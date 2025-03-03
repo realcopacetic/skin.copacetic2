@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<include name="viewmenu_shadow_animation">
+		<animation effect="fade" start="0" end="100" time="default_transition_0.5x" tween="circle" easing="inout">Visible</animation>
+		<animation effect="fade" start="100" end="0" time="default_transition_1x" delay="default_transition_1x" tween="circle" easing="inout">Hidden</animation>
+	</include>
+
+	<include name="strip_viewmenu_hide_animation">
+		<animation effect="fade" start="100" end="0" time="default_transition_1x" tween="circle" easing="inout" reversible="true" condition="$EXP[viewmenu_focus] + !$EXP[viewmenu_focus_search]">true</animation>
+	</include>
+
+	<include name="viewmenu_slide_animation">
+		<animation effect="fade" start="100" end="0" reversible="false" condition="$EXP[viewmenu_focus_search]">Conditional</animation>
+		<animation effect="fade" start="0" end="100" time="default_transition_1x" delay="default_transition_0.5x" tween="circle" easing="inout" reversible="false" condition="!$EXP[viewmenu_focus_search]">Conditional</animation>
+		<animation effect="slide" start="0" end="-120" reversible="false" condition="$EXP[viewmenu_focus_search]">Conditional</animation>
+		<animation effect="slide" start="-120" end="0" time="default_transition_1x" delay="default_transition_0.5x" tween="circle" easing="inout" reversible="false" condition="!$EXP[viewmenu_focus_search] ">Conditional</animation>
+	</include>
+
+	<include name="viewmenu">
+		<control type="group">
+			<animation effect="slide" start="0,0" end="720,0" time="default_transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_focus]">Conditional</animation>
+			<visible>!Window.IsVisible(shutdownmenu)</visible>
+			<include content="visible_fade_delay1x_animation" />
+			<left>-720</left>
+			<width>720</width>
+			<height>1080</height>
+			<control type="image">
+				<visible>$EXP[viewmenu_focus_search]</visible>
+				<include content="viewmenu_shadow_animation" />
+				<texture colordiffuse="stone">common/gradient.png</texture>
+			</control>
+			<control type="grouplist" id="3000">
+				<visible>ControlGroup(3000).HasFocus | Control.HasFocus(3020)</visible>
+				<include content="visible_fade_animation" />
+				<visible allowhiddenfocus="true">true</visible>
+				<orientation>vertical</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<itemgap>-120</itemgap>
+				<defaultcontrol always="true">19</defaultcontrol>
+				<include content="viewmenu_search" />
+				<include content="viewmenu_shortcuts">
+					<param name="window" value="$PARAM[window]" />
+				</include>
+				<include content="viewmenu_items">
+					<param name="window" value="$PARAM[window]" />
+				</include>
+				<onleft>50</onleft>
+				<onright>50</onright>
+				<onup>50</onup>
+				<ondown>50</ondown>
+			</control>
+			<!-- clear button for list filter -->
+			<control type="group">
+				<left>600</left>
+				<width>120</width>
+				<height>120</height>
+				<include content="viewmenu_button">
+					<param name="id" value="3020" />
+					<param name="visible" value="[Control.HasFocus(19) | Control.HasFocus(3020)] + !String.IsEmpty(Control.GetLabel(19).Index(1))" />
+					<param name="width" value="100%" />
+					<param name="img" value="icons/cross.png" />
+					<onleft>19</onleft>
+					<onright>50</onright>
+					<onup>50</onup>
+					<ondown>3010</ondown>
+					<onclick>RunScript(script.copacetic.helper,action=set_edit,id=19,return_id=19)</onclick>
+				</include>
+			</control>
+			<include content="img_divider_vertical" condition="$EXP[background-grid_$PARAM[window]_include]">
+				<param name="visible" value="$EXP[background-grid_$PARAM[window]_visible] + $EXP[viewmenu_focus] + !$EXP[viewmenu_focus_search]" />
+				<include content="visible_fade_delay1x_animation" />
+				<right>0</right>
+			</include>
+		</control>
+	</include>
+
+	<include name="viewmenu_search">
+		<control type="edit" id="19">
+			<visible allowhiddenfocus="true">false</visible>
+			<onright>3020</onright>
+		</control>
+		<control type="image" id="3010">
+			<visible>Control.HasFocus(19) | Control.HasFocus(3020)</visible>
+			<height>120</height>
+			<width>720</width>
+			<texture colordiffuse="$VAR[viewmenu_3011_bgcolor]">common/solid.png</texture>
+			<description>Filter / search hidden button</description>
+		</control>
+		<include content="viewmenu_button">
+			<param name="id" value="3011" />
+			<param name="type" value="label" />
+			<param name="left" value="120" />
+			<param name="width" value="600" />
+			<param name="textoffsetx" value="30" />
+			<param name="label" value="$VAR[viewmenu_3011_label]" />
+			<param name="textcolor" value="$VAR[viewmenu_3011_txtcolor]" />
+			<param name="img" value="icons/search.png" />
+			<description>Filter / search dummy button</description>
+		</include>
+	</include>
+
+	<include name="viewmenu_shortcuts">
+		<control type="wraplist" id="3030">
+			<include content="viewmenu_slide_animation">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<height>120</height>
+			<width>720</width>
+			<top>120</top>
+			<orientation>horizontal</orientation>
+			<scrolltime>0</scrolltime>
+			<itemlayout width="720" height="120">
+				<include content="viewmenu_shortcuts_layout" />
+			</itemlayout>
+			<focusedlayout width="720" height="120">
+				<include content="viewmenu_shortcuts_layout" />
+			</focusedlayout>
+			<content>
+				<include content="skinshortcuts-mainmenu" />
+			</content>
+		</control>
+		<control type="image" id="3031">
+			<width>120</width>
+			<height>120</height>
+			<texture fallback="DefaultShortcut.png" colordiffuse="$VAR[viewmenu_3030_txtcolor]">$INFO[Container(3030).ListItem.Icon]</texture>
+		</control>
+	</include>
+
+	<include name="viewmenu_shortcuts_layout">
+		<control type="group">
+			<visible>Control.HasFocus(3030)</visible>
+			<control type="image">
+				<width>600</width>
+				<texture colordiffuse="gunmetal">common/solid.png</texture>
+			</control>
+			<control type="group">
+				<width>120</width>
+				<right>0</right>
+				<control type="image">
+					<texture colordiffuse="pearl">common/solid.png</texture>
+				</control>
+				<control type="image">
+					<texture colordiffuse="grout">icons/order.png</texture>
+				</control>
+			</control>
+		</control>
+		<control type="label">
+			<left>120</left>
+			<right>120</right>
+			<textoffsetx>30</textoffsetx>
+			<label>$INFO[ListItem.Label]</label>
+			<textcolor>$VAR[viewmenu_3030_txtcolor]</textcolor>
+		</control>
+	</include>
+
+	<include name="viewmenu_items">
+		<include content="viewmenu_button">
+			<param name="id" value="3012" />
+			<param name="top" value="120" />
+			<param name="label" value="View options" />
+			<param name="img" value="icons/views.png" />
+			<include content="viewmenu_slide_animation">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<description>View options</description>
+			<onclick>SetFocus(50)</onclick>
+			<!-- <onclick>ActivateWindow(1145)</onclick> -->
+			<onclick>RunScript(script.copacetic.helper,action=viewsettings_window)</onclick>
+		</include>
+		<include content="viewmenu_button">
+			<param name="id" value="3013" />
+			<param name="top" value="120" />
+			<param name="label" value="$LOCALIZE[31012]  •  $INFO[Container.SortMethod]" />
+			<param name="img" value="icons/sort.png" />
+			<include content="viewmenu_slide_animation">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<description>Sort method</description>
+			<onclick>Container.NextSortMethod</onclick>
+		</include>
+		<include content="viewmenu_button">
+			<param name="id" value="3014" />
+			<param name="top" value="120" />
+			<param name="label" value="$LOCALIZE[31013]  •  $INFO[Container.SortOrder]" />
+			<param name="img" value="icons/order.png" />
+			<include content="viewmenu_slide_animation">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<description>Sort order</description>
+			<onclick>Container.SetSortDirection</onclick>
+		</include>
+		<include content="viewmenu_button">
+			<param name="id" value="3015" />
+			<param name="visible" value="Container.CanFilterAdvanced" />
+			<param name="top" value="120" />
+			<param name="label" value="$LOCALIZE[587]" />
+			<param name="img" value="icons/filter.png" />
+			<include content="viewmenu_slide_animation">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<description>Filter</description>
+			<onclick>Filter</onclick>
+		</include>
+		<include content="viewmenu_button">
+			<param name="id" value="3016" />
+			<param name="visible" value="Control.IsEnabled(20) + !Library.IsScanningVideo" />
+			<param name="top" value="120" />
+			<param name="label" value="$LOCALIZE[653]" />
+			<param name="img" value="icons/refresh.png" />
+			<include content="viewmenu_slide_animation">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<description>Updated library</description>
+			<onclick>SendClick(20)</onclick>
+		</include>
+		<include content="viewmenu_button">
+			<param name="id" value="3017" />
+			<param name="visible" value="Control.IsEnabled(20) + Library.IsScanningVideo" />
+			<param name="top" value="120" />
+			<param name="label" value="$LOCALIZE[13353]" />
+			<param name="img" value="icons/refresh.png" />
+			<include content="viewmenu_slide_animation">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<description>Cancel update</description>
+			<onclick>SendClick(20)</onclick>
+		</include>
+	</include>
+
+	<include name="viewmenu_button">
+		<param name="type" default="button" />
+		<param name="width" default="720" />
+		<param name="top" default="0" />
+		<param name="imgtop" default="0" />
+		<param name="imgleft" default="0" />
+		<param name="textcolor" default="pearl50" />
+		<definition>
+			<include content="settings_button">
+				<param name="type" value="$PARAM[type]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="textoffsetx" value="$PARAM[textoffsetx]" />
+				<top>$PARAM[top]</top>
+				<nested />
+			</include>
+			<control type="image" id="$PARAM[id]0">
+				<visible>$PARAM[visible]</visible>
+				<top>$PARAM[imgtop]</top>
+				<height>120</height>
+				<width>120</width>
+				<left>$PARAM[imgleft]</left>
+				<texture colordiffuse="$VAR[viewmenu_$PARAM[id]_imgcolor]">$PARAM[img]</texture>
+			</control>
+		</definition>
+	</include>
+
+	<variable name="viewmenu_3011_bgcolor">
+		<value condition="Control.HasFocus(3020)">gunmetal</value>
+		<value>pearl</value>
+	</variable>
+	<variable name="viewmenu_3011_label">
+		<value condition="!String.IsEmpty(Control.GetLabel(19).Index(1))">$INFO[Control.GetLabel(19).Index(1)]</value>
+		<value>Type to filter, OK for search</value>
+	</variable>
+	<variable name="viewmenu_3011_txtcolor">
+		<value condition="Control.HasFocus(19)">gunmetal</value>
+		<value condition="Control.HasFocus(3020)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3011_imgcolor">
+		<value condition="Control.HasFocus(19)">grout</value>
+		<value condition="Control.HasFocus(3020)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3012_imgcolor">
+		<value condition="Control.HasFocus(3012)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3013_imgcolor">
+		<value condition="Control.HasFocus(3013)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3014_imgcolor">
+		<value condition="Control.HasFocus(3014)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3015_imgcolor">
+		<value condition="Control.HasFocus(3015)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3016_imgcolor">
+		<value condition="Control.HasFocus(3016)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3017_imgcolor">
+		<value condition="Control.HasFocus(3017)">grout</value>
+		<value>pearl50</value>
+	</variable>
+	<variable name="viewmenu_3020_imgcolor">
+		<value>grout</value>
+	</variable>
+	<variable name="viewmenu_3030_txtcolor">
+		<value condition="Control.HasFocus(3030)">pearl</value>
+		<value>pearl50</value>
+	</variable>
+
+</includes>

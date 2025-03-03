@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<include name="secondary_list">
+		<param name="id" default="3100" />
+		<param name="visible" default="false" />
+		<param name="left" default="0" />
+		<param name="top" default="0" />
+		<param name="width" default="480" />
+		<param name="height" default="720" />
+		<definition>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<width>$PARAM[width]</width>
+				<top>$PARAM[top]</top>
+				<height>$PARAM[height]</height>
+				<include content="default_scrolltime" />
+				<nested />
+				<control type="fixedlist" id="3100">
+					<visible>$PARAM[visible]</visible>
+					<visible>!$EXP[primary_scrolling] + !$EXP[Scrollbar_HasFocus] + !$EXP[container_switching] + !$EXP[Music_Player_HasFocus]</visible>
+					<visible>String.Contains(ListItem.FolderPath,videodb://) | String.Contains(ListItem.FolderPath,musicdb://)</visible>
+					<nested />
+					<preloaditems>2</preloaditems>
+					<left>$PARAM[left]</left>
+					<top>$PARAM[top]</top>
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<orientation>vertical</orientation>
+					<onleft>SetFocus(4100)</onleft>
+					<onright>SetFocus(4100)</onright>
+					<onunfocus>SetFocus(4100)</onunfocus>
+					<include content="default_scrolltime" />
+					<content target="$VAR[secondary_target]" sortby="$VAR[secondary_sort]" sortorder="$VAR[secondary_order]" browse="never" limit="25">$VAR[secondary_path]</content>
+					<itemlayout width="$PARAM[width]" height="$PARAM[height]">
+						<include content="secondary_list_icon">
+							<param name="art_icon" value="$PARAM[art_icon]" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="$PARAM[width]" height="$PARAM[height]" infoupdate="128">
+						<control type="group">
+							<include content="HiddenFocusButton" />
+							<include content="multiart_resetter" condition="!Skin.HasSetting(multiart_disabled)" />
+							<include content="multiart_setter" condition="!Skin.HasSetting(multiart_disabled)" />
+							<include content="secondary_list_icon">
+								<param name="art_icon" value="$PARAM[art_icon]" />
+								<include content="secondary_list_now_playing" />
+							</include>
+							<include content="icon_component_multiart_static" condition="Window.Is(videos) | Window.Is(music)">
+								<param name="visible" value="Control.IsVisible(3400) + Control.HasFocus(3100)" />
+								<param name="art_diffuse" value="false" />
+								<param name="now_playing" value="false" />
+							</include>
+						</control>
+					</focusedlayout>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<variable name="secondary_path">
+		<value condition="String.IsEmpty(Container.PluginName) + ListItem.HasVideoVersions + !String.IsEqual(Container.FolderName,ListItem.Title)">$INFO[ListItem.DBID,videodb://movies/videoversions/0?mediaid=,]</value>
+		<value condition="String.IsEmpty(Container.PluginName) + [ListItem.IsCollection | Integer.IsGreater(ListItem.Property(TotalSeasons),1)]">$INFO[ListItem.FolderPath]</value>
+		<value condition="String.IsEmpty(Container.PluginName) + !String.IsEmpty(Window(home).Property(random_genre)) + !String.IsEmpty(ListItem.TVShowTitle) + !String.IsEmpty(ListItem.MPAA)">videodb://tvshows/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$ESCINFO[Window(home).Property(random_genre)]%5D%7D%2C%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22isnot%22%2C%22value%22%3A%5B%22$INFO[Window(home).Property(url_encoded_label)]%22%5D%7D%2C%7B%22field%22%3A%22mpaarating%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22$INFO[ListItem.MPAA]%22%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
+		<value condition="String.IsEmpty(Container.PluginName) + !String.IsEmpty(Window(home).Property(random_genre)) + !String.IsEmpty(ListItem.TVShowTitle)">videodb://tvshows/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$ESCINFO[Window(home).Property(random_genre)]%5D%7D%2C%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22isnot%22%2C%22value%22%3A%5B%22$INFO[Window(home).Property(url_encoded_label)]%22%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D%</value>
+		<value condition="String.IsEmpty(Container.PluginName) + !String.IsEmpty(Window(home).Property(random_genre)) + !String.IsEmpty(ListItem.MPAA)">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$ESCINFO[Window(home).Property(random_genre)]%5D%7D%2C%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22isnot%22%2C%22value%22%3A%5B%22$INFO[Window(home).Property(url_encoded_label)]%22%5D%7D%2C%7B%22field%22%3A%22mpaarating%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22$INFO[ListItem.MPAA]%22%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="String.IsEmpty(Container.PluginName) + !String.IsEmpty(Window(home).Property(random_genre))">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$ESCINFO[Window(home).Property(random_genre)]%5D%7D%2C%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22isnot%22%2C%22value%22%3A%5B%22$INFO[Window(home).Property(url_encoded_label)]%22%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D%</value>
+		<value condition="String.IsEmpty(Container.PluginName) + !String.IsEmpty(Container(9999).ListItem.Studio) + !String.IsEmpty(ListItem.TVShowTitle)">videodb://tvshows/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22studio%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$ESCINFO[Container(9999).ListItem.Studio]%5D%7D%2C%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22isnot%22%2C%22value%22%3A%5B%22$INFO[Window(home).Property(url_encoded_label)]%22%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
+		<value condition="String.IsEmpty(Container.PluginName) + !String.IsEmpty(Container(9999).ListItem.Studio)">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22studio%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%5B$ESCINFO[Container(9999).ListItem.Studio]%5D%7D%2C%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22isnot%22%2C%22value%22%3A%5B%22$INFO[Window(home).Property(url_encoded_label)]%22%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="String.IsEmpty(Container.PluginName) + !String.IsEmpty(Window(home).Property(random_director))">plugin://script.copacetic.helper/?info=director_credits&amp;label=$INFO[Window(home).Property(random_director)]&amp;exclude_value=$INFO[ListItem.Title]</value>
+	</variable>
+
+	<variable name="secondary_sort">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(TotalSeasons),1)">season</value>
+		<value condition="!String.IsEqual(ListItem.DBType,set) + !String.IsEqual(ListItem.DBType,artist)">random</value>
+		<value>year</value>
+	</variable>
+
+	<variable name="secondary_order">
+		<value condition="Window.Is(music)">descending</value>
+		<value>ascending</value>
+	</variable>
+
+	<variable name="secondary_target">
+		<value condition="Window.Is(music)">music</value>
+		<value>videos</value>
+	</variable>
+
+	<include name="secondary_indicator">
+		<control type="image">
+			<centerleft>50%</centerleft>
+			<bottom>150</bottom>
+			<width>120</width>
+			<height>120</height>
+			<texture colordiffuse="pearl">icons/chevron_down.png</texture>
+			<include content="progress_slides" />
+		</control>
+	</include>
+
+	<include name="secondary_list_icon">
+			<control type="group">
+				<control type="image">
+					<texture background="true">$VAR[img_$PARAM[art_icon]0]</texture>
+					<aspectratio>scale</aspectratio>
+					<fadetime>0</fadetime>
+				</control>
+			<nested />
+			</control>
+	</include>
+
+	<variable name="img_media_poster_secondary0">
+		<value condition="!String.IsEmpty(Control.GetLabel(3400)) + Control.IsVisible(3400) + !$EXP[secondary_switching] + !$EXP[secondary_scrolling]">$INFO[Control.GetLabel(3400)]</value>
+		<value>$VAR[img_media_poster0]</value>
+	</variable>
+	<variable name="img_media_fanart_secondary0">
+		<value condition="!String.IsEmpty(Control.GetLabel(3400)) + Control.IsVisible(3400) + !$EXP[secondary_switching] + !$EXP[secondary_scrolling]">$INFO[Control.GetLabel(3400)]</value>
+		<value>$VAR[img_media_fanart0]</value>
+	</variable>
+	<variable name="img_media_square_secondary0">
+		<value condition="!String.IsEmpty(Control.GetLabel(3400)) + Control.IsVisible(3400) + !$EXP[secondary_switching] + !$EXP[secondary_scrolling]">$INFO[Control.GetLabel(3400)]</value>
+		<value>$VAR[img_media_square0]</value>
+	</variable>
+
+	<include name="secondary_list_now_playing">
+		<control type="group">
+			<visible>$EXP[3100_ListItem(0)_NowPlaying]</visible>
+			<include content="Now_Playing_Icon">
+				<param name="size" value="Large" />
+				<param name="color" value="pearl" />
+			</include>
+		</control>
+	</include>
+
+</includes>
