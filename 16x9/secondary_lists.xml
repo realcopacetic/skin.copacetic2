@@ -20,52 +20,64 @@
 		<param name="orientation" default="vertical" />
 		<param name="fanart_darken" default="false" />
 		<definition>
-			<control type="grouplist" id="3101">
+			<control type="grouplist">
 				<left>$PARAM[left]</left>
 				<width>$PARAM[width]</width>
 				<top>$PARAM[top]</top>
 				<height>$PARAM[height]</height>
-				<include content="default_scrolltime" />
 				<orientation>$PARAM[orientation]</orientation>
-				<include content="secondary_navigation_$PARAM[orientation]" />
+				<usecontrolcoords>true</usecontrolcoords>
 				<itemgap>0</itemgap>
+				<include content="default_scrolltime" />
+				<include content="secondary_navigation_$PARAM[orientation]" />
+				<include content="visible_fade_animation" />
 				<nested />
-				<control type="list" id="3100">
-					<visible>$PARAM[visible]</visible>
-					<visible>!$EXP[primary_scrolling] + !$EXP[Scrollbar_HasFocus] + !$EXP[container_switching] + !$EXP[Music_Player_HasFocus]</visible>
-					<visible>String.Contains(ListItem.FolderPath,videodb://) | String.Contains(ListItem.FolderPath,musicdb://)</visible>
-					<nested />
-					<preloaditems>2</preloaditems>
+				<control type="group">
 					<left>$PARAM[left]</left>
 					<top>$PARAM[top]</top>
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
-					<orientation>$PARAM[orientation]</orientation>
-					<include content="secondary_navigation_$PARAM[orientation]" />
-					<include content="default_scrolltime" />
-					<content target="$VAR[secondary_target]" sortby="$VAR[secondary_sort]" sortorder="$VAR[secondary_order]" browse="never" limit="25">$VAR[secondary_path]</content>
-					<itemlayout width="$PARAM[width]" height="$PARAM[height]">
-						<include content="secondary_list_icon">
-							<param name="art_icon" value="$PARAM[art_icon]" />
-							<param name="art_icon_suffix" value="$PARAM[art_icon_suffix]" />
-							<param name="fanart_darken" value="$PARAM[fanart_darken]" />
+					<control type="list" id="3100">
+						<visible>$PARAM[visible]</visible>
+						<visible>!$EXP[primary_scrolling] + !$EXP[Scrollbar_HasFocus] + !$EXP[container_switching] + !$EXP[Music_Player_HasFocus]</visible>
+						<visible>String.Contains(ListItem.FolderPath,videodb://) | String.Contains(ListItem.FolderPath,musicdb://)</visible>
+						<nested />
+						<preloaditems>2</preloaditems>
+						<orientation>$PARAM[orientation]</orientation>
+						<include content="secondary_navigation_$PARAM[orientation]" />
+						<include content="default_scrolltime" />
+						<content target="$VAR[secondary_target]" sortby="$VAR[secondary_sort]" sortorder="$VAR[secondary_order]" browse="never" limit="25">$VAR[secondary_path]</content>
+						<itemlayout width="$PARAM[width]" height="$PARAM[height]" />
+						<focusedlayout width="$PARAM[width]" height="$PARAM[height]" infoupdate="128">
+							<include content="hidden_focus_button" />
+							<include content="multiart_resetter" />
+						</focusedlayout>
+					</control>
+					<control type="group">
+						<include content="art_icon">
+							<param name="visible" value="![$EXP[secondary_onprevious] + $EXP[secondary_onnext]]" />
+							<param name="texture" value="$VAR[img_secondary_$PARAM[layout]_base]" />
+							<param name="art_diffuse" value="$PARAM[art_diffuse]" />
+							<width>$PARAM[width]</width>
+							<height>$PARAM[height]</height>
 						</include>
-					</itemlayout>
-					<focusedlayout width="$PARAM[width]" height="$PARAM[height]" infoupdate="128">
-						<include content="hidden_focus_button" />
-						<include content="secondary_list_icon">
-							<param name="art_icon" value="$PARAM[art_icon]" />
-							<param name="art_icon_suffix" value="$PARAM[art_icon_suffix]" />
-							<param name="fanart_darken" value="$PARAM[fanart_darken]" />
-							<include content="secondary_list_now_playing" />
-						</include>
-						<!-- <include content="icon_component_multiart_static" condition="Window.Is(videos) | Window.Is(music)">
-							<param name="visible" value="Control.IsVisible(3400) + [!$EXP[switching_and_scrolling] | $EXP[primary_switching]]" />
+						<include content="multiart_icon_focused" condition="Window.Is(videos) | Window.Is(music) | Window.Is(home)">
 							<param name="art_diffuse" value="false" />
-							<param name="now_playing" value="false" />
+							<param name="now_playing" value="$EXP[ListItem($PARAM[position])_NowPlaying]" />
 							<include content="multiart_darken_animation" condition="$PARAM[fanart_darken]" />
-							</include> -->
-					</focusedlayout>
+						</include>
+					</control>
+					<include content="art_transition">
+						<param name="id" value="3100" />
+						<param name="type" value="secondary" />
+						<param name="layout" value="$PARAM[layout]" />
+						<param name="art_diffuse" value="false" />
+						<param name="width" value="$PARAM[width]" />
+						<param name="height" value="$PARAM[height]" />
+						<param name="scroll_zoom" value="$PARAM[scroll_zoom]" />
+						<param name="scroll_zoom_center_x" value="$PARAM[scroll_zoom_center_x]" />
+						<param name="scroll_zoom_center_y" value="$PARAM[scroll_zoom_center_y]" />
+					</include>
 				</control>
 			</control>
 		</definition>
@@ -98,30 +110,5 @@
 		<value condition="Window.Is(music)">music</value>
 		<value>videos</value>
 	</variable>
-
-	<include name="secondary_list_icon">
-		<param name="art_icon_suffix" default="0" />
-		<definition>
-			<control type="group">
-				<include content="fanart_darken_animation" condition="$PARAM[fanart_darken]" />
-				<control type="image">
-					<texture background="true">$VAR[img_$PARAM[art_icon]$PARAM[art_icon_suffix]]</texture>
-					<aspectratio>scale</aspectratio>
-					<fadetime>0</fadetime>
-				</control>
-				<nested />
-			</control>
-		</definition>
-	</include>
-
-	<include name="secondary_list_now_playing">
-		<control type="group">
-			<visible>$EXP[3100_ListItem(0)_NowPlaying]</visible>
-			<include content="Now_Playing_Icon">
-				<param name="size" value="Large" />
-				<param name="color" value="pearl" />
-			</include>
-		</control>
-	</include>
 
 </includes>
