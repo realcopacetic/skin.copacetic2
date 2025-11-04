@@ -1,128 +1,131 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<include name="metadata_helper_primary">
-		<control type="list" id="9999">
-			<visible>!$EXP[plugin_debouncer]</visible>
-			<itemlayout />
-			<focusedlayout />
-			<content>$VAR[metadata_helper_path_primary]</content>
-		</control>
+	<!-- global -->
+	<include name="helper_container">
+		<param name="visible" default="!$EXP[plugin_debouncer]" />
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<visible>$PARAM[visible]</visible>
+				<itemlayout />
+				<focusedlayout />
+				<content>$PARAM[content]</content>
+			</control>
+		</definition>
 	</include>
-	<variable name="metadata_helper_path_primary">
-		<value condition="$EXP[metadata_guard]">plugin://script.copacetic.helper/?info=metadata&amp;focus_guard=$INFO[Container.CurrentItem]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;truncate_label=$INFO[ListItem.Plot]&amp;truncate_id=8870&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
+	<expression name="guard_secondary">Control.HasFocus(3100) + !Container(3100).IsUpdating + !String.IsEmpty(Container(3100).CurrentItem)</expression>
+	<expression name="guard_primary">!String.IsEmpty(Container.CurrentItem)</expression>
+	<variable name="params_focus_secondary">
+		<value>target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]</value>
 	</variable>
-	<expression name="metadata_guard_primary">$EXP[primary_hasfocus] + !$EXP[primary_switching] + !String.IsEmpty(Container.CurrentItem) + !String.IsEmpty(ListItem.DBID)</expression>
+	<variable name="params_focus_primary">
+		<value>focus_guard=$INFO[Container.CurrentItem]</value>
+	</variable>
+
+	<!-- metadata -->
+	<include name="metadata_helper_primary">
+		<include content="helper_container">
+			<param name="id" value="9999" />
+			<param name="content" value="$VAR[metadata_helper_primary_path]" />
+		</include>
+	</include>
+	<variable name="metadata_helper_primary_path">
+		<value condition="$EXP[guard_metadata_primary] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_primary]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;truncate_label=$INFO[ListItem.Plot]&amp;$VAR[params_truncate]</value>
+	</variable>
+	<expression name="guard_metadata_primary">!$EXP[primary_switching] + !String.IsEmpty(ListItem.DBID)</expression>
+	<variable name="params_truncate">
+		<value>truncate_id=8870&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
+	</variable>
 
 	<include name="metadata_helper_secondary">
-		<control type="list" id="9998">
-			<visible>!$EXP[plugin_debouncer]</visible>
-			<itemlayout />
-			<focusedlayout />
-			<content>$VAR[metadata_helper_path_secondary]</content>
-		</control>
+		<include content="helper_container">
+			<param name="id" value="9998" />
+			<param name="content" value="$VAR[metadata_helper_secondary_path]" />
+		</include>
 	</include>
-	<variable name="metadata_helper_path_secondary">
-		<value condition="$EXP[metadata_guard_secondary]">plugin://script.copacetic.helper/?info=metadata&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100)ListItem.DBType]&amp;truncate_label=$INFO[Container(3100).ListItem.Plot]&amp;truncate_id=8870&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
+	<variable name="metadata_helper_secondary_path">
+		<value condition="$EXP[guard_metadata_secondary] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;truncate_label=$INFO[Container(3100).ListItem.Plot]&amp;$VAR[params_truncate]</value>
 	</variable>
-	<expression name="metadata_guard_secondary">$EXP[secondary_hasfocus] + !$EXP[secondary_switching] + !String.IsEmpty(Container(3100).CurrentItem) + !String.IsEmpty(Container(3100).ListItem.DBID)</expression>
+	<expression name="guard_metadata_secondary">!$EXP[secondary_switching] + !String.IsEmpty(Container(3100).ListItem.DBID)</expression>
 
+	<!-- artwork -->
 	<include name="artwork_helper">
-		<control type="list" id="9997">
-			<visible>!$EXP[plugin_debouncer]</visible>
-			<itemlayout />
-			<focusedlayout />
-			<content>$VAR[artwork_helper]</content>
-		</control>
+		<include content="helper_container">
+			<param name="id" value="9997" />
+			<param name="content" value="$VAR[artwork_helper_path]" />
+		</include>
 	</include>
-	<variable name="artwork_helper">
-		<value condition="$EXP[artwork_guard] + Control.HasFocus(3100) + !Container(3100).IsUpdating">plugin://script.copacetic.helper/?info=artwork&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;logo_crop=true&amp;bg_blur=true&amp;multiart=$VAR[multiart_type_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;$VAR[overlay_params]</value>
-		<value condition="$EXP[artwork_guard] + !$EXP[primary_switching]">plugin://script.copacetic.helper/?info=artwork&amp;focus_guard=$INFO[Container.CurrentItem]&amp;logo_crop=true&amp;bg_blur=true&amp;multiart=$VAR[multiart_type_videos]&amp;multiart_max=15&amp;multiart_fadelabel=3400&amp;$VAR[overlay_params]</value>
+	<variable name="artwork_helper_path">
+		<value condition="$EXP[guard_artwork_secondary] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_secondary]&amp;logo_crop=true&amp;bg_blur=true&amp;multiart=$VAR[multiart_type_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;$VAR[params_artwork_overlay]</value>
+		<value condition="$EXP[guard_artwork_primary] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_primary]&amp;logo_crop=true&amp;bg_blur=true&amp;multiart=$VAR[multiart_type_videos]&amp;multiart_max=15&amp;multiart_fadelabel=3400&amp;$VAR[params_artwork_overlay]</value>
 	</variable>
-	<variable name="artwork_ready_checker">
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(clearlogo)) + Control.HasFocus(3100)">$INFO[Container(3100).ListItem.Art(clearlogo)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(fanart)) + Control.HasFocus(3100)">$INFO[Container(3100).ListItem.Art(fanart)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(poster)) + Control.HasFocus(3100)">$INFO[Container(3100).ListItem.Art(poster)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(thumb)) + Control.HasFocus(3100)">$INFO[Container(3100).ListItem.Art(thumb)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
-		<value />
-	</variable>
-	<expression name="artwork_guard">!String.IsEmpty(Control.GetLabel(6301))</expression>
-	<variable name="overlay_params">
-		<value condition="Control.IsVisible(502) + $EXP[videos_layouts_visible_fanart]">overlay_enable=true&amp;overlay_source=clearlogo&amp;overlay_rects=480,720,960,300&amp;overlay_target=2.5</value>
-		<value condition="Control.IsVisible(50) + $EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]">overlay_enable=true&amp;overlay_source=fff0efef&amp;overlay_rects=(120,240,960,600),(1320,240,480,600)&amp;overlay_target=2</value>
+	<expression name="guard_artwork_secondary">!String.IsEmpty(Container(3100).ListItem.Art(clearlogo)) | !String.IsEmpty(Container(3100).ListItem.Art(fanart))</expression>
+	<expression name="guard_artwork_primary">!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(fanart))</expression>
+	<variable name="params_artwork_overlay">
+		<value condition="$EXP[view_visible_showcase] + $EXP[videos_layouts_visible_fanart]">overlay_enable=true&amp;overlay_source=clearlogo&amp;overlay_rects=480,720,960,300&amp;overlay_target=2.5</value>
+		<value condition="$EXP[view_visible_list] + $EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]">overlay_enable=true&amp;overlay_source=fff0efef&amp;overlay_rects=(120,240,960,600),(1320,240,480,600)&amp;overlay_target=2</value>
 		<value>overlay_enable=true&amp;overlay_source=fff0efef&amp;overlay_rects=840,240,960,600&amp;overlay_target=5</value>
 	</variable>
 
 	<include name="darken_helper">
-		<control type="list" id="9990">
-			<visible>!$EXP[plugin_debouncer]</visible>
-			<itemlayout />
-			<focusedlayout />
-			<content>$VAR[darken_helper]</content>
-		</control>
+		<include content="helper_container">
+			<param name="id" value="9990" />
+			<param name="content" value="$VAR[darken_helper_path]" />
+		</include>
 	</include>
-	<variable name="darken_helper">
-		<value condition="$EXP[artwork_guard] + !$EXP[primary_switching] + !String.IsEmpty(Control.GetLabel(3400))">plugin://script.copacetic.helper/?info=darken&amp;focus_guard=$INFO[Container.CurrentItem]&amp;fanart=$INFO[Control.GetLabel(3400)]&amp;$VAR[darken_overlay_params]</value>
+	<variable name="darken_helper_path">
+		<value condition="$EXP[guard_artwork_primary] + $EXP[guard_darken] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=darken&amp;$VAR[params_focus_primary]&amp;fanart=$INFO[Control.GetLabel(3400)]&amp;$VAR[params_darken_overlay]</value>
 	</variable>
-	<variable name="darken_overlay_params">
-		<value condition="Control.IsVisible(502) + $EXP[videos_layouts_visible_fanart]">overlay_enable=true&amp;overlay_source=$INFO[Container(9997).ListItem.Art(clearlogo_color)]&amp;overlay_rects=480,720,960,300&amp;overlay_target=2.5</value>
-		<value condition="Control.IsVisible(50) + $EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]">overlay_enable=true&amp;overlay_source=fff0efef&amp;overlay_rects=(120,240,960,600),(1320,240,480,600)&amp;overlay_target=2</value>
-		<value>overlay_enable=true&amp;overlay_source=fff0efef&amp;overlay_rects=840,240,960,600&amp;overlay_target=5</value>
+	<expression name="guard_darken">!String.IsEmpty(Control.GetLabel(3400))</expression>
+	<variable name="params_darken_overlay">
+		<value condition="$EXP[view_visible_showcase] + $EXP[videos_layouts_visible_fanart]">overlay_enable=true&amp;overlay_source=$INFO[Container(9997).ListItem.Art(clearlogo_color)]&amp;overlay_rects=480,720,960,300&amp;overlay_target=2.5</value>
+		<value condition="$EXP[view_visible_list] + $EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]">overlay_enable=true&amp;overlay_source=fff0efef&amp;overlay_rects=(120,240,960,600),(1320,240,480,600)&amp;overlay_target=2</value>
 	</variable>
 
+	<!-- progressbar -->
 	<include name="progressbar_helper">
-		<control type="list" id="9996">
-			<visible>!$EXP[plugin_debouncer]</visible>
-			<itemlayout />
-			<focusedlayout />
-			<content>$VAR[progressbar_helper_path]</content>
-		</control>
+		<include content="helper_container">
+			<param name="id" value="9996" />
+			<param name="content" value="$VAR[progressbar_helper_path]" />
+		</include>
 	</include>
 	<variable name="progressbar_helper_path">
-		<value condition="$EXP[progressbar_guard] + Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem) + Control.IsVisible(502) + $EXP[videos_layouts_visible_square] + Integer.IsEven(Container(502).CurrentItem)">plugin://script.copacetic.helper/?info=progressbar&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;coords=1245,1052,360,4</value>
-		<value condition="$EXP[progressbar_guard] + Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem) + Control.IsVisible(502) + $EXP[videos_layouts_visible_square]">plugin://script.copacetic.helper/?info=progressbar&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;coords=315,1052,360,4</value>
-		<value condition="$EXP[progressbar_guard] + Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem) + Control.IsVisible(502) + $EXP[videos_layouts_visible_fanart]">plugin://script.copacetic.helper/?info=progressbar&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;coords=780,1052,360,4</value>
-		<value condition="$EXP[progressbar_guard] + Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem) + Control.IsVisible(50) + $EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]">plugin://script.copacetic.helper/?info=progressbar&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;anchor_id=6320&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
-		<value condition="$EXP[progressbar_guard] + Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem)">plugin://script.copacetic.helper/?info=progressbar&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;anchor_id=6320&amp;outside=below&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
-		<value condition="$EXP[progressbar_guard] + !String.IsEmpty(Container.CurrentItem) + Control.IsVisible(502) + $EXP[videos_layouts_visible_square] + Integer.IsEven(Container(502).CurrentItem)">plugin://script.copacetic.helper/?info=progressbar&amp;focus_guard=$INFO[Container.CurrentItem]&amp;coords=1245,1052,360,4</value>
-		<value condition="$EXP[progressbar_guard] + !String.IsEmpty(Container.CurrentItem) + Control.IsVisible(502) + $EXP[videos_layouts_visible_square]">plugin://script.copacetic.helper/?info=progressbar&amp;focus_guard=$INFO[Container.CurrentItem]&amp;coords=315,1052,360,4</value>
-		<value condition="$EXP[progressbar_guard] + !String.IsEmpty(Container.CurrentItem) + Control.IsVisible(502) + $EXP[videos_layouts_visible_fanart]">plugin://script.copacetic.helper/?info=progressbar&amp;focus_guard=$INFO[Container.CurrentItem]&amp;coords=780,1052,360,4</value>
-		<value condition="$EXP[progressbar_guard] + !String.IsEmpty(Container.CurrentItem) + Control.IsVisible(50) + $EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]">plugin://script.copacetic.helper/?info=progressbar&amp;focus_guard=$INFO[Container.CurrentItem]&amp;anchor_id=6320&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
-		<value condition="$EXP[progressbar_guard] + !String.IsEmpty(Container.CurrentItem)">plugin://script.copacetic.helper/?info=progressbar&amp;focus_guard=$INFO[Container.CurrentItem]&amp;anchor_id=6320&amp;outside=below&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+		<value condition="$EXP[guard_progressbar] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=progressbar&amp;$VAR[params_focus_secondary]&amp;$VAR[params_progressbar]</value>
+		<value condition="$EXP[guard_progressbar] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=progressbar&amp;$VAR[params_focus_primary]&amp;$VAR[params_progressbar]</value>
 	</variable>
-	<expression name="progressbar_guard">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes)</expression>
+	<expression name="guard_progressbar">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes)</expression>
+	<variable name="params_progressbar">
+		<value condition="$EXP[view_visible_showcase] + $EXP[videos_layouts_visible_square] + Integer.IsEven(Container(502).CurrentItem)">coords=1245,1052,360,4</value>
+		<value condition="$EXP[view_visible_showcase] + $EXP[videos_layouts_visible_square]">coords=315,1052,360,4</value>
+		<value condition="$EXP[view_visible_showcase] + $EXP[videos_layouts_visible_fanart]">coords=780,1052,360,4</value>
+		<value condition="$EXP[view_visible_list] + [$EXP[videos_layouts_visible_poster] | [$EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]]]">anchor_id=6320&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+		<value>anchor_id=6320&amp;outside=below&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+	</variable>
 
+	<!-- typewriter -->
 	<include name="typewriter_helper">
-		<control type="list" id="9995">
-			<visible>!$EXP[plugin_debouncer] + !Control.IsVisible(50) + !Control.IsVisible(502)</visible>
-			<itemlayout />
-			<focusedlayout />
-			<content>$VAR[typewriter_helper_path]</content>
-		</control>
+		<include content="helper_container">
+			<param name="id" value="9995" />
+			<param name="visible" value="!$EXP[view_visible_list] + !$EXP[view_visible_showcase]" />
+			<param name="content" value="$VAR[typewriter_helper_path]" />
+		</include>
 	</include>
 	<variable name="typewriter_helper_path">
-		<!-- <value condition="Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem) + Control.IsVisible(502) + Integer.IsEven(Container(502).CurrentItem)">plugin://script.copacetic.helper/?info=typewriter&amp;target=3100&amp;label=$INFO[Container(3100).ListItem.Label]$INFO[Container(3100).ListItem.Year,. ]&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;coords=975,180,900,900&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value> -->
-		<!-- <value condition="Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem) + Control.IsVisible(502)">plugin://script.copacetic.helper/?info=typewriter&amp;target=3100&amp;label=$INFO[Container(3100).ListItem.Label]$INFO[Container(3100).ListItem.Year,. ]&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;coords=45,180,900,900&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value> -->
-		<value condition="Control.HasFocus(3100) + !String.IsEmpty(Container(3100).CurrentItem)">plugin://script.copacetic.helper/?info=typewriter&amp;target=3100&amp;label=$INFO[Container(3100).ListItem.Label]$INFO[Container(3100).ListItem.Year,. ]&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;anchor_id=6320&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value>
-		<!-- <value condition="!String.IsEmpty(Container.CurrentItem) + Control.IsVisible(502) + Integer.IsEven(Container(502).CurrentItem)">plugin://script.copacetic.helper/?info=typewriter&amp;label=$INFO[ListItem.Label]$INFO[ListItem.Year,. ]&amp;focus_guard=$INFO[Container.CurrentItem]&amp;coords=975,180,900,900&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value> -->
-		<!-- <value condition="!String.IsEmpty(Container.CurrentItem) + Control.IsVisible(502)">plugin://script.copacetic.helper/?info=typewriter&amp;label=$INFO[ListItem.Label]$INFO[ListItem.Year,. ]&amp;focus_guard=$INFO[Container.CurrentItem]&amp;coords=45,180,900,900&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value> -->
-		<value condition="!String.IsEmpty(Container.CurrentItem)">plugin://script.copacetic.helper/?info=typewriter&amp;label=$INFO[ListItem.Label]$INFO[ListItem.Year,. ]&amp;focus_guard=$INFO[Container.CurrentItem]&amp;anchor_id=6320&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value>
+		<value condition="$EXP[guard_secondary]">plugin://script.copacetic.helper/?info=typewriter&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]$INFO[Container(3100).ListItem.Year,. ]&amp;anchor_id=6320&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value>
+		<value condition="$EXP[guard_primary]">plugin://script.copacetic.helper/?info=typewriter&amp;label=$INFO[ListItem.Label]$INFO[ListItem.Year,. ]&amp;$VAR[params_focus_primary]&amp;anchor_id=6320&amp;inset=15&amp;valign=bottom&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value>
 	</variable>
 
+	<!-- jumpbutton -->
 	<include name="jumpbutton_helper">
-		<control type="list" id="9994">
-			<itemlayout />
-			<focusedlayout />
-			<content>$VAR[jumpbutton_helper_path]</content>
-		</control>
+		<include content="helper_container">
+			<param name="id" value="9994" />
+			<param name="visible" value="true" />
+			<param name="content" value="$VAR[jumpbutton_helper_path]" />
+		</include>
 	</include>
 	<variable name="jumpbutton_helper_path">
-		<value condition="$EXP[jumpbutton_guard]">plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$INFO[ListItem.SortLetter]&amp;anchor_id=61&amp;relative=true&amp;valign=center</value>
+		<value condition="$EXP[guard_jumpbutton]">plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$INFO[ListItem.SortLetter]&amp;anchor_id=61&amp;relative=true&amp;valign=center</value>
 	</variable>
-	<expression name="jumpbutton_guard">Integer.IsGreater(Container.NumItems,25) + !String.IsEmpty(ListItem.SortLetter)</expression>
-	
+	<expression name="guard_jumpbutton">Integer.IsGreater(Container.NumItems,25) + !String.IsEmpty(ListItem.SortLetter)</expression>
+
 </includes>
