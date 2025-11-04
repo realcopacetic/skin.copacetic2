@@ -26,6 +26,7 @@
 			<param name="now_playing" value="$PARAM[now_playing]" />
 			<include content="visible_fade_delay12x_animation" />
 			<animation effect="fadediffuse" end="ff555555" time="default_transition_1x" delay="default_transition_0.5x" tween="sine" easing="inout" reversible="false" condition="$PARAM[now_playing] + Window.IsVisible(1107)">Conditional</animation>
+			<nested />
 		</include>
 	</include>
 
@@ -106,11 +107,15 @@
 		</definition>
 	</include>
 
-	<include name="listicon_static_animated">
+	<include name="listicon_animated">
 		<param name="visible" default="true" />
 		<param name="position" default="0" />
+		<param name="animationeffect" default="fade" />
+		<param name="animationend" default="100" />
+		<param name="animationcondition" default="false" />
+		<param name="animationtype" default="Conditional" />
 		<definition>
-			<include content="listicon">
+			<include content="listicon_static_unfocused">
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="position" value="$PARAM[position]" />
@@ -118,56 +123,25 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="width" value="$PARAM[width]" />
 				<param name="height" value="$PARAM[height]" />
-				<include content="art_icon">
-					<param name="texture" value="$VAR[img_$PARAM[art_icon]$PARAM[position]]" />
-					<param name="fadetime" value="$PARAM[fadetime]" />
-					<param name="aspectratio" value="$PARAM[aspectratio]" />
-					<param name="fallback" value="$PARAM[fallback]" />
-					<animation effect="fadediffuse" end="ff555555" time="0" condition="$EXP[ListItem($PARAM[position])_NowPlaying]">Conditional</animation>
-				</include>
+				<param name="art_icon" value="$PARAM[art_icon]" />
+				<param name="fadetime" value="$PARAM[fadetime]" />
+				<param name="aspectratio" value="$PARAM[aspectratio]" />
+				<param name="fallback" value="$PARAM[fallback]" />
+				<animation effect="$PARAM[animationeffect]" end="$PARAM[animationend]" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="$PARAM[animationcondition]">$PARAM[animationtype]</animation>
 				<nested />
 			</include>
 		</definition>
 	</include>
 
-	<include name="listicon_animated">
-		<param name="visible" default="true" />
-		<param name="position" default="0" />
-		<param name="left" default="0" />
-		<param name="top" default="0" />
-		<param name="width" default="100%" />
-		<param name="height" default="100%" />
-		<param name="art_icon" default="Thumbnail" />
-		<param name="indicator" default="true" />
-		<param name="now_playing_size" default="Large" />
-		<param name="animationeffect" default="fade" />
-		<param name="animationend" default="100" />
-		<param name="animationcondition" default="false" />
-		<param name="animationtype" default="Conditional" />
-		<definition>
-			<control type="group">
-				<visible>$PARAM[visible]</visible>
-				<visible>![String.IsEmpty(Container.ListItemNoWrap($PARAM[position]).Art(thumb)) + String.IsEmpty(Container.ListItemNoWrap($PARAM[position]).Label)] | Window.Is(loginscreen) | Window.Is(videobookmarks)</visible>
-				<animation effect="$PARAM[animationeffect]" end="$PARAM[animationend]" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="$PARAM[animationcondition]">$PARAM[animationtype]</animation>
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
-				<include content="art_icon_unfocused">
-					<param name="texture" value="$VAR[img_$PARAM[art_icon]$PARAM[position]]" />
-					<param name="aspectratio" value="$PARAM[aspectratio]" />
-					<param nam="fadetime" value="$PARAM[fadetime]" />
-					<param name="fallback" value="$PARAM[fallback]" />
-					<param name="now_playing" value="$EXP[ListItem($PARAM[position])_NowPlaying]" />
-				</include>
-				<nested />
-				<include content="Now_Playing_Icon" condition="!Window.Is(loginscreen) + !Window.Is(addoninformation) + !Window.Is(videobookmarks)">
-					<param name="visible" value="$EXP[ListItem($PARAM[position])_NowPlaying]" />
-					<param name="size" value="$PARAM[now_playing_size]" />
-					<param name="color" value="$VAR[Light_Color]" />
-				</include>
-			</control>
-		</definition>
+	<include name="listicon_anchor">
+		<control type="group" id="6320">
+			<visible>$PARAM[visible]</visible>
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<nested />
+		</control>
 	</include>
 
 	<include name="art_transition">
@@ -177,13 +151,13 @@
 				<param name="visible" value="$EXP[$PARAM[type]_onprevious] + Integer.IsGreater(Container($PARAM[id]).NumItems) + !Container($PARAM[id]).OnPrevious + !$EXP[$PARAM[type]_onnext]" />
 				<param name="texture" value="$VAR[img_$PARAM[type]_$PARAM[layout]0]" />
 				<animation effect="fade" start="0" end="100" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Visible</animation>
-				<animation effect="zoom" start="$PARAM[scroll_zoom]" end="100" center="$PARAM[scroll_zoom_center_x],$PARAM[scroll_zoom_center_y]" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnPrevious + ![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Conditional</animation>
+				<animation effect="zoom" start="$PARAM[scroll_zoom]" end="100" center="$PARAM[centerx_onprevious],$PARAM[centery_onprevious]" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnPrevious + ![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Conditional</animation>
 			</include>
 			<include content="art_icon">
 				<param name="visible" value="$EXP[$PARAM[type]_onnext] + Integer.IsGreater(Container($PARAM[id]).NumItems) + !Container($PARAM[id]).OnNext + !$EXP[$PARAM[type]_onprevious]" />
 				<param name="texture" value="$VAR[img_$PARAM[type]_$PARAM[layout]0]" />
 				<animation effect="fade" start="0" end="100" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Visible</animation>
-				<animation effect="zoom" start="$PARAM[scroll_zoom]" end="100" center="$PARAM[scroll_zoom_center_x],0" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnNext + ![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Conditional</animation>
+				<animation effect="zoom" start="$PARAM[scroll_zoom]" end="100" center="$PARAM[centerx_onnext],$PARAM[centery_onnext]" time="default_transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnNext + ![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Conditional</animation>
 			</include>
 		</definition>
 	</include>
