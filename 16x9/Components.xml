@@ -1,6 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<include name="btn_hidden_focus">
+		<param name="widget" default="false" />
+		<definition>
+			<control type="button">
+				<visible allowhiddenfocus="true">false</visible>
+				<onunfocus>Control.SetHidden(8760)</onunfocus><!-- hide typewriter label immediately on scroll -->
+				<!-- Trailer Autoplay -->
+				<onunfocus condition="Skin.TimerIsRunning(trailer_autoplay)">Skin.TimerStop(trailer_autoplay)</onunfocus>
+				<onunfocus condition="Skin.TimerIsRunning(trailer_autoplay_home)">Skin.TimerStop(trailer_autoplay_home)</onunfocus>
+				<onunfocus condition="String.IsEqual(Window(home).Property(Trailer_Autoplay),true) + Player.HasVideo">PlayerControl(Stop)</onunfocus>
+				<onunfocus condition="String.IsEqual(Window(home).Property(Trailer_Autoplay),true)">ClearProperty(Trailer_Autoplay,home)</onunfocus>
+				<!-- infoline_changer timer -->
+				<onfocus>Skin.TimerStart(infoline_changer)</onfocus>
+				<!-- Settings transition from addonbrowser -->
+				<onfocus condition="Window.Is(addonbrowser) + $EXP[Container_Addons_NonRepo]">SetProperty(Container_Addons_NonRepo,true,home)</onfocus>
+				<onfocus condition="Window.Is(addonbrowser) + !$EXP[Container_Addons_NonRepo]">ClearProperty(Container_Addons_NonRepo,home)</onfocus>
+				<!-- Go back if container is empty -->
+				<onfocus condition="Skin.HasSetting(Experiment_ParentDir_IfEmptyContainer) + !Integer.IsGreater(Container.NumItems,0)">ParentDir</onfocus>
+			</control>
+		</definition>
+	</include>
+
 	<include name="lst_custom">
 		<param name="layout_width" default="1920" />
 		<param name="layout_height" default="1080" />
@@ -174,10 +196,10 @@
 			<param name="texture" value="$VAR[texture_mpaa]" />
 		</include>
 		<control type="grouplist">
-			<width>1680</width>
 			<centerleft>50%</centerleft>
-			<height>120</height>
 			<bottom>0</bottom>
+			<width>1680</width>
+			<height>120</height>
 			<orientation>horizontal</orientation>
 			<align>center</align>
 			<itemgap>180</itemgap>
@@ -370,30 +392,6 @@
 		</definition>
 	</include>
 
-	<include name="Light_Theme_Background">
-		<param name="visible" default="true" />
-		<definition>
-			<control type="group">
-				<include content="Light_Theme_Background_Fade_Animation" />
-				<include content="Dialog_Over_Light_Background_Fadediffuse_Animation" />
-				<visible>Skin.String(Theme,Light)</visible>
-				<visible>$PARAM[visible]</visible>
-				<nested />
-				<control type="group">
-					<visible>!String.IsEqual(Window(home).Property(Infoscreen_Transition),true)</visible>s <include content="visible-hidden_fade_animation" />
-					<control type="image">
-						<texture colordiffuse="$VAR[Light_Background_Color]">views/white_100.png</texture>
-					</control>
-					<control type="image">
-						<bottom>0</bottom>
-						<height>50%</height>
-						<texture colordiffuse="$VAR[Light_Grey_Color]">views/gradient_light-background.png</texture>
-					</control>
-				</control>
-			</control>
-		</definition>
-	</include>
-
 	<include name="Background_List">
 		<param name="content_source" default="Background_Home_Content" />
 		<param name="time" default="10000" />
@@ -492,7 +490,6 @@
 	</include>
 
 	<include name="Background_multiart_Settings">
-		<include content="Light_Theme_Background" condition="!$EXP[Library_Has_Content]" />
 		<include content="Background_multiart_Global" condition="$EXP[Library_Has_Content]">
 			<param name="fadein_animation_condition" value="!$EXP[Background_FadeIn_Exceptions]" />
 			<param name="fadeout_animation_condition" value="!$EXP[Background_FadeOut_Exceptions]" />
