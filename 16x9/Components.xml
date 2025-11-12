@@ -50,11 +50,14 @@
 	</include>
 
 	<include name="atr_offscreen">
-		<animation effect="slide" end="1920,1080" time="0" condition="true">Conditional</animation>
-		<bottom>-10</bottom>
-		<right>-10</right>
-		<width>10</width>
-		<height>10</height>
+		<param name="width" default="10" />
+		<param name="height" default="10" />
+		<definition>
+			<left>1920</left>
+			<top>1080</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+		</definition>
 	</include>
 
 	<include name="grp_wrapper">
@@ -126,10 +129,10 @@
 		<definition>
 			<control type="image">
 				<visible>$PARAM[visible]</visible>
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
+				<width>960</width>
+				<height min="60" max="300">auto</height>
 				<texture>$VAR[texture_clearlogo]</texture>
-				<aspectratio align="center" aligny="center">keep</aspectratio>
+				<aspectratio align="center" aligny="bottom">keep</aspectratio>
 				<fadetime>$PARAM[fadetime]</fadetime>
 				<nested />
 			</control>
@@ -179,11 +182,11 @@
 	<include name="img_flag">
 		<param name="visible" default="false" />
 		<param name="colordiffuse" default="ghosted" />
-		<param name="fadetime" default="transition_0.5x" />
+		<param name="fadetime" default="0" />
 		<definition>
 			<control type="image">
 				<visible>$PARAM[visible]</visible>
-				<width>120</width>
+				<width>90</width>
 				<height>60</height>
 				<aspectratio>keep</aspectratio>
 				<texture fallback="flags/blank.png" colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
@@ -193,39 +196,46 @@
 	</include>
 
 	<include name="img_flags">
-		<include content="img_flag_check" condition="$EXP[videos_flags_include_studio]">
-			<param name="id" value="6303" />
-			<param name="texture" value="$VAR[texture_studio]" />
-		</include>
-		<include content="img_flag_check" condition="$EXP[videos_flags_include_mpaa]">
-			<param name="id" value="6304" />
-			<param name="texture" value="$VAR[texture_mpaa]" />
-		</include>
-		<control type="grouplist">
-			<centerleft>50%</centerleft>
-			<bottom>0</bottom>
-			<width>1680</width>
-			<height>120</height>
-			<orientation>horizontal</orientation>
-			<align>center</align>
-			<itemgap>180</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<include content="img_flag" condition="$EXP[videos_flags_include_studio]">
-				<param name="visible" value="$EXP[videos_flags_visible_studio] + !String.IsEqual(Control.GetLabel(6303),flags/blank.png)" />
+		<param name="visible" default="true" />
+		<param name="split_flags" default="false" />
+		<definition>
+			<include content="img_flag_check" condition="$EXP[videos_flags_include_studio]">
+				<param name="id" value="6303" />
 				<param name="texture" value="$VAR[texture_studio]" />
-				<param name="colordiffuse" value="$VAR[color_flag]" />
 			</include>
-			<control type="group"><!-- spacer -->
-				<visible>false</visible>
-				<height>120</height>
-				<width>1380</width>
-			</control>
-			<include content="img_flag" condition="$EXP[videos_flags_include_mpaa]">
-				<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png)" />
+			<include content="img_flag_check" condition="$EXP[videos_flags_include_mpaa]">
+				<param name="id" value="6304" />
 				<param name="texture" value="$VAR[texture_mpaa]" />
-				<param name="colordiffuse" value="$VAR[color_flag]" />
 			</include>
-		</control>
+			<control type="grouplist">
+				<visible>$PARAM[visible]</visible>
+				<left>120</left>
+				<bottom>60</bottom>
+				<width>1680</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>60</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="img_flag" condition="$EXP[videos_flags_include_studio]">
+					<param name="visible" value="$EXP[videos_flags_visible_studio] + !String.IsEqual(Control.GetLabel(6303),flags/blank.png)" />
+					<param name="texture" value="$VAR[texture_studio]" />
+					<param name="colordiffuse" value="$VAR[color_flag]" />
+				</include>
+				<include content="grp_wrapper">
+					<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + $PARAM[split_flags]" />
+					<width>1380</width>
+				</include>
+				<include content="img_divider_vertical">
+					<param name="visible" value="$EXP[videos_flags_visible_studio] + !String.IsEqual(Control.GetLabel(6303),flags/blank.png) + $EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + !$PARAM[split_flags]" />
+				</include>
+				<include content="img_flag">
+					<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png)" />
+					<param name="texture" value="$VAR[texture_mpaa]" />
+					<param name="colordiffuse" value="$VAR[color_flag]" />
+				</include>
+			</control>
+		</definition>
 	</include>
 
 	<include name="img_panel">
@@ -322,12 +332,84 @@
 		</definition>
 	</include>
 
+	<include name="txt_typewriter">
+		<control type="textbox" id="8760">
+			<visible>!$EXP[switching_and_scrolling] + !$EXP[hide_content]</visible>	
+			<include content="ani_flags" />
+			<font>typewriter</font>
+			<textcolor>ghosted</textcolor>
+			<autoscroll>false</autoscroll>
+		</control>
+	</include>
+
+	<include name="txt_variable">
+		<param name="visible" default="true" />
+		<param name="width" default="1200" />
+		<param name="height_min" default="84" />
+		<param name="height_max" default="210" />
+		<param name="large_id" default="6005" />
+		<param name="medium_id" default="6006" />
+		<param name="large_font" default="title_m" />
+		<param name="medium_font" default="title_s" />
+		<param name="small_font" default="title_xs" />
+		<param name="textcolor" default="ghosted" />
+		<definition>
+			<include content="txt_textbox">
+				<param name="visible" value="$PARAM[visible] + !Container($PARAM[large_id]).HasNext" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="height_min" value="$PARAM[height_min]" />
+				<param name="height_max" value="$PARAM[height_max]" />
+				<param name="font" value="$PARAM[large_font]" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="label" value="$PARAM[label]" />
+			</include>
+			<include content="txt_textbox">
+				<param name="visible" value="$PARAM[visible] + Container($PARAM[large_id]).HasNext + !Container($PARAM[medium_id]).HasNext" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="height_min" value="$PARAM[height_min]" />
+				<param name="height_max" value="$PARAM[height_max]" />
+				<param name="font" value="$PARAM[medium_font]" />
+				<param name="textcolor" value="green" />
+				<param name="label" value="$PARAM[label]" />
+			</include>
+			<include content="txt_textbox">
+				<param name="visible" value="$PARAM[visible] + Container($PARAM[large_id]).HasNext + Container($PARAM[medium_id]).HasNext" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="height_min" value="$PARAM[height_min]" />
+				<param name="height_max" value="$PARAM[height_max]" />
+				<param name="font" value="$PARAM[small_font]" />
+				<param name="textcolor" value="blue" />
+				<param name="label" value="$PARAM[label]" />
+			</include>
+		</definition>
+	</include>
+
 	<include name="txt_block_centered">
-		<include content="txt_textbox"><!-- truncator check for showcase -->
+		<include content="grp_wrapper"><!-- length check for title -->
+			<param name="visible" value="$EXP[tagline_checker]" />
+			<include content="atr_offscreen" />
+			<include content="txt_textbox">
+				<param name="id" value="6005" />
+				<param name="height_min" value="60" />
+				<param name="height_max" value="174" />
+				<param name="label" value="$PARAM[title_label]" />
+				<param name="font" value="title_m" />
+				<width>$PARAM[width]</width>
+			</include>
+			<include content="txt_textbox">
+				<param name="id" value="6006" />
+				<param name="height_min" value="60" />
+				<param name="height_max" value="174" />
+				<param name="label" value="$PARAM[title_label]" />
+				<param name="font" value="title_s" />
+				<width>$PARAM[width]</width>
+			</include>
+		</include>
+		<include content="txt_textbox"><!-- truncator check for body -->
 			<param name="id" value="8870" />
 			<param name="visible" value="false" />
 			<param name="height_min" value="60" />
-			<param name="height_max" value="378" />
+			<param name="height_max" value="280" />
 			<width>$PARAM[width]</width>
 		</include>
 		<control type="grouplist">
@@ -340,19 +422,17 @@
 			<orientation>vertical</orientation>
 			<align>center</align>
 			<itemgap>30</itemgap>
-			<include content="txt_textbox">
-				<param name="visible" value="!String.IsEmpty(Control.GetLabel(6008))" />
-				<param name="font" value="title_medium" />
-				<param name="textcolor" value="ghosted" />
+			<include content="txt_variable">
+				<param name="visible" value="$EXP[tagline_checker]" />
+				<param name="width" value="$PARAM[width]" />
 				<param name="height_min" value="60" />
 				<param name="height_max" value="174" />
 				<param name="label" value="$PARAM[title_label]" />
 			</include>
 			<include content="txt_textbox">
 				<param name="height_min" value="60" />
-				<param name="height_max" value="378" />
+				<param name="height_max" value="280" />
 				<param name="label" value="$PARAM[body_label]" />
-				<top>222</top>
 			</include>
 			<nested />
 		</control>
@@ -363,7 +443,7 @@
 			<param name="id" value="8871" />
 			<param name="visible" value="false" />
 			<param name="height_min" value="60" />
-			<param name="height_max" value="276" />
+			<param name="height_max" value="280" />
 			<width>$PARAM[width]</width>
 		</include>
 		<control type="group">
@@ -378,7 +458,7 @@
 				<orientation>vertical</orientation>
 				<align>right</align>
 				<include content="txt_textbox">
-					<param name="font" value="title_medium" />
+					<param name="font" value="title_m" />
 					<param name="textcolor" value="ibis" />
 					<param name="height_min" value="60" />
 					<param name="height_max" value="174" />
@@ -387,7 +467,7 @@
 			</control>
 			<include content="txt_textbox">
 				<param name="height_min" value="60" />
-				<param name="height_max" value="276" />
+				<param name="height_max" value="280" />
 				<param name="label" value="$PARAM[body_label]" />
 				<top>204</top>
 			</include>
