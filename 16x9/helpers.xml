@@ -15,7 +15,7 @@
 	</include>
 	<expression name="plugin_debouncer">Control.IsVisible(5007)</expression>
 	<expression name="guard_secondary">Control.HasFocus(3100) + !Container(3100).IsUpdating + !String.IsEmpty(Container(3100).CurrentItem)</expression>
-	<expression name="guard_primary">!String.IsEmpty(Container.CurrentItem)</expression>
+	<expression name="guard_primary">!Window.IsVisible(1120) + !String.IsEmpty(Container.CurrentItem)</expression>
 	<variable name="params_focus_secondary">
 		<value>target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]</value>
 	</variable>
@@ -31,11 +31,13 @@
 		</include>
 	</include>
 	<variable name="content_metadata_primary">
-		<value condition="!String.IsEmpty(ListItem.DBID) + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_primary]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
+		<value condition="String.Equals(ListItem.DBType,season) + !String.IsEmpty(ListItem.DBID) + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_primary]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;tvshowid=$INFO[ListItem.TvShowDBID]&amp;season=$INFO[ListItem.Season]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
+		<value condition="!String.IsEmpty(ListItem.DBID) + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_primary]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;enrich_with_tmdb=true&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;$VAR[params_truncate]</value>
 	</variable>
 	<variable name="params_truncate">
 		<value condition="$EXP[showcase_visible] + $EXP[videos_layouts_visible_square]">truncate_id=8871&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
 		<value condition="$EXP[list_visible] + $EXP[videos_layouts_visible_fanart] + $EXP[videos_sizes_visible_fullscreen]">truncate_id=8870&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
+		<value>truncate=false</value>
 	</variable>
 
 	<include name="lst_metadata_secondary">
@@ -45,7 +47,8 @@
 		</include>
 	</include>
 	<variable name="content_metadata_secondary">
-		<value condition="!String.IsEmpty(Container(3100).ListItem.DBID) + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
+		<value condition="String.Equals(Container(3100).ListItem.DBType,season) + !String.IsEmpty(Container(3100).ListItem.DBID) + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;tvshowid=$INFO[Container(3100).ListItem.TvShowDBID]&amp;season=$INFO[Container(3100).ListItem.Season]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.DBID) + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;enrich_with_tmdb=true&amp;tmdb_id=$INFO[Container(3100).ListItem.UniqueID(tmdb)]&amp;$VAR[params_truncate]</value>
 	</variable>
 
 	<!-- artwork -->
@@ -56,8 +59,8 @@
 		</include>
 	</include>
 	<variable name="content_artwork">
-		<value condition="$EXP[guard_artwork_secondary] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_secondary]&amp;logo_crop=true&amp;bg_blur=true&amp;multiart=$VAR[label_multiart_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;get_extra_multiart=false&amp;$VAR[params_artwork_overlay]</value>
-		<value condition="$EXP[guard_artwork_primary] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_primary]&amp;logo_crop=true&amp;bg_blur=true&amp;multiart=$VAR[label_multiart_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;get_extra_multiart=false&amp;$VAR[params_artwork_overlay]</value>
+		<value condition="$EXP[guard_artwork_secondary] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_secondary]&amp;logo_crop=$INFO[Container(3100).ListItem.Art(clearlogo)]&amp;bg_blur=$INFO[Container(3100).ListItem.Art(fanart)]&amp;multiart=$VAR[label_multiart_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;get_extra_multiart=false&amp;$VAR[params_artwork_overlay]</value>
+		<value condition="$EXP[guard_artwork_primary] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_primary]&amp;logo_crop=$INFO[ListItem.Art(clearlogo)]&amp;bg_blur=$INFO[ListItem.Art(fanart)]&amp;multiart=$VAR[label_multiart_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;get_extra_multiart=false&amp;$VAR[params_artwork_overlay]</value>
 	</variable>
 	<expression name="guard_artwork_secondary">!String.IsEmpty(Container(3100).ListItem.Art(clearlogo)) | !String.IsEmpty(Container(3100).ListItem.Art(fanart))</expression>
 	<expression name="guard_artwork_primary">!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(fanart))</expression>
@@ -113,8 +116,8 @@
 		</include>
 	</include>
 	<variable name="content_typewriter">
-		<value condition="$EXP[guard_secondary]">plugin://script.copacetic.helper/?info=typewriter&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]$INFO[Container(3100).ListItem.Year,. ]&amp;$VAR[params_typewriter]</value>
-		<value condition="$EXP[guard_primary]">plugin://script.copacetic.helper/?info=typewriter&amp;label=$INFO[ListItem.Label]$INFO[ListItem.Year,. ]&amp;$VAR[params_focus_primary]&amp;$VAR[params_typewriter]</value>
+		<value condition="$EXP[guard_secondary]">plugin://script.copacetic.helper/?info=typewriter&amp;debounce_when_true=$INFO[Window(home).Property(trailer_autoplay)]&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]$INFO[Container(3100).ListItem.Year,. ]&amp;$VAR[params_typewriter]</value>
+		<value condition="$EXP[guard_primary]">plugin://script.copacetic.helper/?info=typewriter&amp;debounce_when_true=$INFO[Window(home).Property(trailer_autoplay)]&amp;label=$INFO[ListItem.Label]$INFO[ListItem.Year,. ]&amp;$VAR[params_focus_primary]&amp;$VAR[params_typewriter]</value>
 	</variable>
 	<variable name="params_typewriter">
 		<value condition="$EXP[showcase_poster_visible_videos]">coords=960,72,720,37&amp;valign=top&amp;track_h=37&amp;line_step=30&amp;max_lines=3</value>
