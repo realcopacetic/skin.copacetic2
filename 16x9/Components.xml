@@ -24,7 +24,7 @@
 				<include content="img_icon">
 					<animation effect="rotate" end="-90" center="auto" time="0" delay="0" condition="$PARAM[horizontal_layout]">Conditional</animation>
 					<animation effect="rotate" end="-90" center="auto" time="0" delay="0" condition="Control.HasFocus(3100)">Conditional</animation>
-					<param name="texture">icons/caret_circle_right.png</param>
+					<param name="texture">$VAR[texture_nav_indicator]</param>
 					<param name="colordiffuse">ghosted</param>
 					<centertop>50%</centertop>
 				</include>
@@ -96,18 +96,19 @@
 	<include name="img_background">
 		<control type="image">
 			<visible>!$EXP[Window.Is(viewsettings)]</visible>
-			<texture colordiffuse="black">common/solid.png</texture>
+			<texture colordiffuse="black">$PARAM[diffuse]</texture>
 			<fadetime>transition_1x</fadetime>
 		</control>
 	</include>
 
 	<include name="img_blur">
 		<param name="visible" default="true" />
+		<param name="texture" default="$INFO[Container(9997).ListItem.Art(fanart)]" />
 		<definition>
 			<control type="image">
-				<visible>!$EXP[container_switching]</visible>
+				<visible>!$EXP[container_switching] + $PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay1x" />
-				<texture>$INFO[Container(9997).ListItem.Art(fanart)]</texture>
+				<texture diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
 				<fadetime>transition_1x</fadetime>
 				<include content="ani_pulse" />
 				<include content="ani_fanart_darken">
@@ -119,6 +120,28 @@
 	</include>
 
 	<include name="img_mask">
+		<control type="grouplist">
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<usecontrolcoords>true</usecontrolcoords>
+			<control type="group">
+				<left>-$PARAM[left]</left>
+				<top>-$PARAM[top]</top>
+				<width>1920</width>
+				<height>1080</height>
+				<include content="img_background">
+					<param name="diffuse" value="$PARAM[diffuse]" />
+				</include>
+				<include content="img_blur">
+					<param name="diffuse" value="$PARAM[diffuse]" />
+				</include>
+			</control>
+		</control>
+	</include>
+
+	<include name="img_mask_old">
 		<param name="left" default="0" />
 		<param name="top" default="0" />
 		<param name="width" default="60" />
@@ -216,7 +239,6 @@
 
 	<include name="img_flags">
 		<param name="visible" default="true" />
-		<param name="split_flags" default="false" />
 		<definition>
 			<include content="img_flag_check" condition="$EXP[videos_flags_include_studio]">
 				<param name="id" value="6303" />
@@ -242,11 +264,11 @@
 					<param name="colordiffuse" value="$VAR[color_flag]" />
 				</include>
 				<include content="grp_wrapper">
-					<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + $PARAM[split_flags]" />
+					<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + $EXP[showcase_fanart_visible_videos]" />
 					<width>1380</width>
 				</include>
 				<include content="img_divider_vertical">
-					<param name="visible" value="$EXP[videos_flags_visible_studio] + !String.IsEqual(Control.GetLabel(6303),flags/blank.png) + $EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + !$PARAM[split_flags]" />
+					<param name="visible" value="$EXP[videos_flags_visible_studio] + !String.IsEqual(Control.GetLabel(6303),flags/blank.png) + $EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + !$EXP[showcase_fanart_visible_videos]" />
 				</include>
 				<include content="img_flag">
 					<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png)" />
@@ -352,12 +374,16 @@
 	</include>
 
 	<include name="txt_typewriter">
-		<control type="textbox" id="8760">
-			<visible>!$EXP[switching_and_scrolling] + !$EXP[hide_content]</visible>
-			<include content="ani_flags" />
-			<font>typewriter</font>
-			<textcolor>ghosted</textcolor>
-			<autoscroll>false</autoscroll>
+		<control type="group">
+			<visible>!$EXP[container_switching] + !$EXP[hide_content]</visible>
+			<include content="ani_visible_fade1x_delay1x" />
+			<control type="textbox" id="8760">
+				<visible>!$EXP[switching_and_scrolling]</visible>
+				<include content="ani_flags" />
+				<font>typewriter</font>
+				<textcolor>ghosted</textcolor>
+				<autoscroll>false</autoscroll>
+			</control>
 		</control>
 	</include>
 
@@ -517,9 +543,9 @@
 				<param name="content_source" value="$PARAM[content_source]" />
 				<param name="time" value="$PARAM[time]" />
 			</include>
-			<include content="multiart_fadelabel_background" condition="$PARAM[include_list]">
+			<!-- <include content="multiart_fadelabel_background" condition="$PARAM[include_list]">
 				<param name="time" value="$PARAM[time]" />
-			</include>
+			</include> -->
 			<control type="group">
 				<visible>!VideoPlayer.IsFullscreen + $PARAM[visible]</visible>
 				<include content="VisibleHidden_Background_Fade_Delayed_Animation" />
