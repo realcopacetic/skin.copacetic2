@@ -130,6 +130,8 @@
 		<param name="ani_end" default="100" />
 		<param name="ani_condition" default="false" />
 		<param name="ani_type" default="Conditional" />
+		<param name="ani_time" default="transition_1x" />
+		<param name="ani_delay" default="0" />
 		<definition>
 			<include content="tpl_art_unfocused">
 				<param name="visible" value="$PARAM[visible]" />
@@ -143,7 +145,7 @@
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="$PARAM[fadetime]" />
 				<param name="aspectratio" value="$PARAM[aspectratio]" />
-				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
+				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="$PARAM[ani_time]" delay="$PARAM[ani_delay]" tween="sine" easing="inout" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
 				<nested />
 			</include>
 		</definition>
@@ -164,21 +166,31 @@
 		<param name="fanart_darken" default="false" />
 		<param name="zoom_start" default="108" />
 		<definition>
-			<include content="img_art">
-				<param name="visible" value="$EXP[$PARAM[type]_onprevious] + Integer.IsGreater(Container($PARAM[id]).NumItems) + !Container($PARAM[id]).OnPrevious + !$EXP[$PARAM[type]_onnext]" />
-				<param name="texture" value="$VAR[texture_$PARAM[type]_$PARAM[layout]0]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<include content="ani_fanart_darken" condition="$PARAM[fanart_darken]" />
-				<animation effect="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Visible</animation>
-				<animation effect="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[prev_zoom_center]" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnPrevious + ![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Conditional</animation>
+			<include content="grp_wrapper">
+				<animation effect="fade" start="100" end="0" time="0" reversible="true" condition="!Container($PARAM[id]).OnPrevious + [Container($PARAM[id]).OnNext | [$EXP[$PARAM[type]_onnext] + String.IsEqual(Window(home).Property(LastScroll),Next)]]">Conditional</animation>
+				<include content="img_art">
+					<param name="visible" value="$EXP[$PARAM[type]_onprevious] + !Container($PARAM[id]).OnPrevious" />
+					<param name="texture" value="$VAR[texture_$PARAM[type]_$PARAM[layout]0]" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<include content="ani_fanart_darken" condition="$PARAM[fanart_darken]" />
+					<animation type="Visible" reversible="false">
+						<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
+						<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[prev_zoom_center]" time="transition_1x" tween="sine" easing="inout" />
+					</animation>
+				</include>
 			</include>
-			<include content="img_art">
-				<param name="visible" value="$EXP[$PARAM[type]_onnext] + Integer.IsGreater(Container($PARAM[id]).NumItems) + !Container($PARAM[id]).OnNext + !$EXP[$PARAM[type]_onprevious]" />
-				<param name="texture" value="$VAR[texture_$PARAM[type]_$PARAM[layout]0]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<include content="ani_fanart_darken" condition="$PARAM[fanart_darken]" />
-				<animation effect="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Visible</animation>
-				<animation effect="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[next_zoom_center]" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnNext + ![$EXP[$PARAM[type]_onprevious] + $EXP[$PARAM[type]_onnext]]">Conditional</animation>
+			<include content="grp_wrapper">
+				<animation effect="fade" start="100" end="0" time="0" reversible="true" condition="!Container($PARAM[id]).OnNext + [Container($PARAM[id]).OnPrevious | [$EXP[$PARAM[type]_onprevious] + String.IsEqual(Window(home).Property(LastScroll),Prev)]]">Conditional</animation>
+				<include content="img_art">
+					<param name="visible" value="$EXP[$PARAM[type]_onnext] + !Container($PARAM[id]).OnNext" />
+					<param name="texture" value="$VAR[texture_$PARAM[type]_$PARAM[layout]0]" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<include content="ani_fanart_darken" condition="$PARAM[fanart_darken]" />
+					<animation type="Visible" reversible="false">
+						<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
+						<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[next_zoom_center]" time="transition_1x" tween="sine" easing="inout" />
+					</animation>
+				</include>
 			</include>
 		</definition>
 	</include>
