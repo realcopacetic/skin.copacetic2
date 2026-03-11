@@ -2,22 +2,17 @@
 <includes>
 
 	<include name="blk_view_list">
-		<param name="id" default="50" />
-		<param name="view" default="list" />
-		<definition>
-			<include content="tpl_view">
+		<include content="tpl_view">
+			<param name="window" value="$PARAM[window]" />
+			<param name="view" value="list" />
+			<param name="id" value="50" />
+			<include content="blk_layout_list_fullscreen" condition="$EXP[$PARAM[window]_views_include_list] + $EXP[$PARAM[window]_layouts_include_fanart] + $EXP[$PARAM[window]_sizes_include_fullscreen]">
+				<param name="visible" value="$EXP[$PARAM[window]_views_visible_list] + $EXP[$PARAM[window]_layouts_visible_fanart] + $EXP[$PARAM[window]_sizes_visible_fullscreen]" />
+				<param name="ani_visible" value="ani_visible_fade1x_delay1x" />
 				<param name="window" value="$PARAM[window]" />
-				<param name="type" value="$PARAM[type]" />
-				<param name="view" value="$PARAM[view]" />
-				<param name="id" value="$PARAM[id]" />
-				<include content="tpl_layout_fullscreen_list" condition="$EXP[$PARAM[window]_views_include_$PARAM[view]] + $EXP[$PARAM[window]_layouts_include_fanart] + $EXP[$PARAM[window]_sizes_include_fullscreen]">
-					<param name="visible" value="$EXP[$PARAM[window]_views_visible_$PARAM[view]] + $EXP[$PARAM[window]_layouts_visible_fanart] + $EXP[$PARAM[window]_sizes_visible_fullscreen]" />
-					<param name="window" value="$PARAM[window]" />
-					<param name="type" value="$PARAM[type]" />
-					<param name="id" value="$PARAM[id]" />
-				</include>
+				<param name="id" value="50" />
 			</include>
-		</definition>
+		</include>
 	</include>
 
 	<include name="tpl_list_itemlayout">
@@ -90,9 +85,9 @@
 	<include name="lst_list">
 		<control type="group">
 			<visible>!$EXP[container_switching]</visible>
-			<include content="ani_visible_fade1x" />
-			<include content="ani_trailer_autoplay_fade" />
-			<include content="tpl_list" condition="!Window.Is(music)"><!-- 9 row (id 50) -->
+			<include content="ani_visible_fade1x_delay1x" />
+			<include content="efx_trailer_autoplay_hide" />
+			<include content="tpl_list"><!-- 9 row (id 50) -->
 				<param name="window" value="$PARAM[window]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="visible" value="![$EXP[$PARAM[window]_layouts_visible_fanart] + $EXP[$PARAM[window]_sizes_visible_thumbnail]]" />
@@ -174,45 +169,23 @@
 			</control> -->
 		</control>
 	</include>
-	
-	<include name="tpl_layout_fanart_list">
-		<include content="tpl_layout_list">
-			<param name="id" value="$PARAM[id]" />
-			<param name="visible" value="$PARAM[visible]" />
-			<param name="window" value="$PARAM[window]" />
-			<param name="type" value="$PARAM[type]" />
-			<param name="layout" value="fanart" />
-			<param name="texture_stub" value="$PARAM[type]_fanart" />
-			<param name="left" value="30" />
-			<param name="width" value="840" />
-			<param name="top" value="304" />
-			<param name="height" value="472" />
-			<param name="centerx" value="420" />
-			<param name="centery" value="236" />
-		</include>
-	</include>
 
-	<include name="tpl_layout_fullscreen_list">
+	<include name="blk_layout_list_fullscreen">
 		<param name="txt_block" default="true" />
 		<definition>
 			<include content="tpl_layout_list"><!-- artwork -->
 				<param name="id" value="$PARAM[id]" />
 				<param name="visible" value="$PARAM[visible]" />
-				<param name="window" value="$PARAM[window]" />
-				<param name="type" value="$PARAM[type]" />
+				<param name="ani_visible" value="$PARAM[ani_visible]" />
 				<param name="layout" value="fanart" />
-				<param name="texture_stub" value="$PARAM[type]_fanart" />
+				<param name="texture_stub" value="primary_fanart" />
 				<param name="width" value="1920" />
 				<param name="height" value="1080" />
 				<param name="fanart_darken" value="true" />
 				<param name="img_mask" value="false" />
 				<param name="centerx" value="960" />
 				<param name="centery" value="540" />
-			</include>
-			<include content="grp_wrapper" condition="$PARAM[txt_block]"><!-- details -->
-				<param name="visible" value="!$EXP[container_switching]" />
-				<include content="ani_visible_fade1x_delay1x" />
-				<include content="txt_block_centered">
+				<include content="txt_block_centered" condition="$PARAM[txt_block]"><!-- details -->
 					<param name="visible" value="$PARAM[visible] + [String.IsEqual(Window(home).Property(trailer_autoplay),true) | [!Container(9999).IsUpdating + !Container(9998).IsUpdating]] + !$EXP[switching_and_scrolling] + !$EXP[hide_content]" />
 					<param name="left" value="1320" />
 					<param name="top" value="240" />
@@ -231,70 +204,85 @@
 						<param name="label" value="$VAR[label_plot]" />
 					</include>
 				</include>
-			</include>
-			<include content="grp_wrapper"><!-- length check for title -->
-				<include content="atr_offscreen" />
-				<include content="txt_textbox">
-					<param name="visible" value="$PARAM[visible] + $EXP[checker_tagline]" />
-					<param name="id" value="6005" />
+				<include content="grp_wrapper"><!-- length check for title -->
+					<include content="atr_offscreen" />
+					<include content="txt_textbox">
+						<param name="visible" value="$EXP[checker_tagline]" />
+						<param name="id" value="6005" />
+						<param name="height_min" value="60" />
+						<param name="height_max" value="174" />
+						<param name="label" value="$VAR[label_tagline]" />
+						<param name="font" value="title_wide_l" />
+						<width>480</width>
+					</include>
+					<include content="txt_textbox">
+						<param name="visible" value="$EXP[checker_tagline]" />
+						<param name="id" value="6006" />
+						<param name="height_min" value="60" />
+						<param name="height_max" value="174" />
+						<param name="label" value="$VAR[label_tagline]" />
+						<param name="font" value="title_wide_m" />
+						<width>480</width>
+					</include>
+				</include>
+				<include content="txt_textbox"><!-- truncator check for body -->
+					<param name="id" value="8870" />
+					<param name="visible" value="false" />
 					<param name="height_min" value="60" />
-					<param name="height_max" value="174" />
-					<param name="label" value="$VAR[label_tagline]" />
-					<param name="font" value="title_wide_l" />
+					<param name="height_max" value="280" />
 					<width>480</width>
 				</include>
-				<include content="txt_textbox">
-					<param name="visible" value="$PARAM[visible] + $EXP[checker_tagline]" />
-					<param name="id" value="6006" />
-					<param name="height_min" value="60" />
-					<param name="height_max" value="174" />
-					<param name="label" value="$VAR[label_tagline]" />
-					<param name="font" value="title_wide_m" />
-					<width>480</width>
-				</include>
-			</include>
-			<include content="txt_textbox"><!-- truncator check for body -->
-				<param name="id" value="8870" />
-				<param name="visible" value="false" />
-				<param name="height_min" value="60" />
-				<param name="height_max" value="280" />
-				<width>480</width>
+				<nested />
 			</include>
 		</definition>
 	</include>
 
-	<include name="tpl_layout_poster_list">
+	<include name="blk_layout_list_fanart">
 		<include content="tpl_layout_list">
 			<param name="id" value="$PARAM[id]" />
 			<param name="visible" value="$PARAM[visible]" />
-			<param name="window" value="$PARAM[window]" />
-			<param name="type" value="$PARAM[type]" />
+			<param name="ani_visible" value="$PARAM[ani_visible]" />
+			<param name="layout" value="fanart" />
+			<param name="texture_stub" value="primary_fanart" />
+			<param name="left" value="30" />
+			<param name="width" value="840" />
+			<param name="top" value="304" />
+			<param name="height" value="472" />
+			<param name="centerx" value="420" />
+			<param name="centery" value="236" />
+			<nested />
+		</include>
+	</include>
+
+	<include name="blk_layout_list_poster">
+		<include content="tpl_layout_list">
+			<param name="id" value="$PARAM[id]" />
+			<param name="visible" value="$PARAM[visible]" />
+			<param name="ani_visible" value="$PARAM[ani_visible]" />
 			<param name="layout" value="poster" />
-			<param name="texture_stub" value="$PARAM[type]_poster" />
+			<param name="texture_stub" value="primary_poster" />
 			<param name="width" value="720" />
 			<param name="height" value="1080" />
 			<param name="centerx" value="360" />
 			<param name="centery" value="540" />
-			<control type="label" id="6321">
-				<label>$VAR[texture_primary_poster_base0]</label>
-			</control>
+			<nested />
 		</include>
 	</include>
 
-	<include name="tpl_layout_square_list">
+	<include name="blk_layout_list_square">
 		<include content="tpl_layout_list">
 			<param name="id" value="$PARAM[id]" />
 			<param name="visible" value="$PARAM[visible]" />
-			<param name="window" value="$PARAM[window]" />
-			<param name="type" value="$PARAM[type]" />
+			<param name="ani_visible" value="$PARAM[ani_visible]" />
 			<param name="layout" value="square" />
-			<param name="texture_stub" value="$PARAM[type]_square" />
+			<param name="texture_stub" value="primary_square" />
 			<param name="left" value="30" />
 			<param name="width" value="720" />
 			<param name="top" value="180" />
 			<param name="height" value="720" />
 			<param name="centerx" value="360" />
 			<param name="centery" value="360" />
+			<nested />
 		</include>
 	</include>
 
@@ -303,17 +291,15 @@
 		<param name="kenburns" default="true" />
 		<param name="fanart_darken" default="false" />
 		<param name="orientation_secondary" default="horizontal" />
-		<param name="fade_on_trailer_autoplay" default="true" />
 		<definition>
 			<include content="grp_art_anchor">
-				<param name="visible" value="$PARAM[visible] + !$EXP[container_switching]" />
+				<param name="visible" value="$PARAM[visible]" />
 				<param name="left" value="$PARAM[left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="width" value="$PARAM[width]" />
 				<param name="height" value="$PARAM[height]" />
-				<include content="ani_visible_fade1x_delay1x" />
+				<include content="$PARAM[ani_visible]" />
 				<include content="tpl_secondary">
-					<param name="visible" value="!$EXP[primary_scrolling]" />
 					<param name="width" value="$PARAM[width]" />
 					<param name="height" value="$PARAM[height]" />
 					<param name="layout" value="$PARAM[layout]" />
@@ -323,7 +309,7 @@
 					<param name="kenburns" value="$PARAM[kenburns]" />
 					<param name="prev_zoom_center" value="$PARAM[width],$PARAM[centery]" />
 					<param name="next_zoom_center" value="0,$PARAM[centery]" />
-					<include content="ani_trailer_autoplay_fade" condition="$PARAM[fade_on_trailer_autoplay]" />
+					<include content="efx_trailer_autoplay_hide" />
 					<include content="tpl_art_focused">
 						<param name="id" value="$PARAM[id]" />
 						<param name="position" value="0" />
@@ -333,12 +319,11 @@
 						<param name="diffuse" value="diffuses/list_$PARAM[layout].png" />
 						<param name="fanart_darken" value="$PARAM[fanart_darken]" />
 						<param name="multiart" value="!$EXP[primary_switching] + !$EXP[secondary_scrolling]" />
-						<include content="ani_kenburns" condition="$PARAM[kenburns]" />
-						<include content="ani_trailer_autoplay_fade" />
+						<include content="efx_kenburns" condition="$PARAM[kenburns]" />
 						<include content="btn_secondary_redirect" />
 						<include content="tpl_layout_transition">
 							<param name="id" value="$PARAM[id]" />
-							<param name="type" value="$PARAM[type]" />
+							<param name="type" value="primary" />
 							<param name="layout" value="$PARAM[layout]" />
 							<param name="diffuse" value="diffuses/list_$PARAM[layout].png" />
 							<param name="left" value="$PARAM[left]" />
@@ -352,15 +337,14 @@
 					</include>
 				</include>
 			</include>
-			<include content="img_background" condition="$PARAM[img_mask]">
+			<include content="grp_wrapper">
 				<param name="visible" value="$PARAM[visible]" />
-				<param name="diffuse" value="masks/list_$PARAM[layout].png" />
-				<include content="ani_trailer_autoplay_fade" condition="$PARAM[fade_on_trailer_autoplay]" />
-			</include>
-			<include content="img_blur" condition="$PARAM[img_mask]">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="diffuse" value="masks/list_$PARAM[layout].png" />
-				<include content="ani_trailer_autoplay_fade" condition="$PARAM[fade_on_trailer_autoplay]" />
+				<include content="$PARAM[ani_visible]" />
+				<include content="efx_trailer_autoplay_hide" />
+				<include content="img_blur" condition="$PARAM[img_mask]">
+					<param name="diffuse" value="masks/list_$PARAM[layout].png" />
+				</include>
+				<nested />
 			</include>
 		</definition>
 	</include>

@@ -36,11 +36,11 @@
 	<include name="blk_videowindow">
 		<control type="videowindow">
 			<visible>!$EXP[primary_scrolling] + !$EXP[strip_fanart_visible_videos]</visible>
-			<include content="ani_trailer_autoplay" />
+			<include content="efx_trailer_autoplay_show" />
 		</control>
 		<control type="videowindow">
 			<visible>!$EXP[primary_scrolling] + $EXP[strip_fanart_visible_videos]</visible>
-			<include content="ani_trailer_autoplay" />
+			<include content="efx_trailer_autoplay_show" />
 			<left>416</left>
 			<top>234</top>
 			<width>1088</width>
@@ -52,8 +52,8 @@
 		<control type="button">
 			<visible allowhiddenfocus="true">false</visible>
 			<onunfocus>Control.SetHidden(8760)</onunfocus><!-- hide typewriter label immediately on scroll -->
-			<onfocus condition="Container.OnPrevious | Container(3100).OnPrevious">SetProperty(LastScroll,Prev,home)</onfocus><!-- prevent prev/next race conditions -->
-			<onfocus condition="Container.OnNext | Container(3100).OnNext">SetProperty(LastScroll,Next,home)</onfocus><!-- prevent prev/next race conditions -->
+			<onfocus condition="Container.OnPrevious | Container(3100).OnPrevious | $EXP[widget_onprevious]">SetProperty(LastScroll,Prev,home)</onfocus><!-- prevent prev/next race conditions -->
+			<onfocus condition="Container.OnNext | Container(3100).OnNext | $EXP[widget_onnext]">SetProperty(LastScroll,Next,home)</onfocus><!-- prevent prev/next race conditions -->
 
 			<onunfocus condition="Skin.TimerIsRunning(trailer_autoplay)">Skin.TimerStop(trailer_autoplay)</onunfocus>
 			<onunfocus condition="String.IsEqual(Window(home).Property(trailer_autoplay),true) + Player.HasVideo">PlayerControl(Stop)</onunfocus>
@@ -72,13 +72,13 @@
 		<onunfocus>ClearProperty(trailer_source,home)</onunfocus>
 	</include>
 
-	<include name="lst_custom">
+	<include name="lst_media">
 		<param name="layout_width" default="1920" />
 		<param name="layout_height" default="1080" />
 		<definition>
 			<control type="list" id="$PARAM[id]">
 				<viewtype label="$PARAM[view]">$PARAM[viewtype]</viewtype>
-				<visible>$EXP[$PARAM[window]_views_visible_$PARAM[view]]</visible>
+				<visible>$PARAM[visible]</visible>
 				<include content="atr_navigation_$PARAM[orientation]" />
 				<pagecontrol>60</pagecontrol>
 				<preloaditems>2</preloaditems>
@@ -154,36 +154,25 @@
 	</include>
 
 	<include name="img_background">
-		<param name="visible" default="true" />
-		<definition>
-			<control type="image">
-				<visible>!$EXP[container_switching] + $PARAM[visible]</visible>
-				<texture colordiffuse="black">$PARAM[diffuse]</texture>
-				<width>1920</width>
-				<height>1080</height>
-				<nested />
-			</control>
-		</definition>
+		<control type="image">
+			<texture colordiffuse="black">$PARAM[diffuse]</texture>
+			<width>1920</width>
+			<height>1080</height>
+		</control>
 	</include>
 
 	<include name="img_blur">
-		<param name="visible" default="true" />
-		<param name="texture" default="$INFO[Container(9997).ListItem.Art(background)]" />
-		<definition>
-			<control type="image">
-				<visible>!$EXP[container_switching] + $PARAM[visible]</visible>
-				<include content="ani_visible_fade1x_delay1x" />
-				<include content="ani_pulse" />
-				<include content="ani_fanart_darken">
-					<param name="time" value="0.25x" />
-				</include>
-				<texture diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
-				<fadetime>transition_1x</fadetime>
-				<width>1920</width>
-				<height>1080</height>
-				<nested />
-			</control>
-		</definition>
+		<control type="image">
+			<include content="efx_pulse" />
+			<include content="efx_fanart_darken">
+				<param name="time" value="0.25x" />
+			</include>
+			<visible>$PARAM[visible]</visible>
+			<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
+			<fadetime>transition_1x</fadetime>
+			<width>1920</width>
+			<height>1080</height>
+		</control>
 	</include>
 
 	<include name="img_clearlogo">
@@ -315,7 +304,7 @@
 		<control type="group" id="4030">
 			<visible>String.IsEqual(Window(home).Property(trailer_autoplay),true) | !Container(9996).IsUpdating</visible>
 			<param name="animation" value="ani_visible_fade1x_delay1x" />
-			<include content="ani_trailer_autoplay_fade">
+			<include content="efx_trailer_autoplay_hide">
 				<param name="condition" value="!$EXP[strip_fanart_visible_videos]" />
 			</include>
 			<control type="image" id="4031">
@@ -371,7 +360,24 @@
 			</control>
 			<control type="group" id="5007"><!-- debouncer for plugin calls -->
 				<visible>Container.OnPrevious | Container.OnNext | Container(3100).OnPrevious | Container(3100).OnNext</visible>
-				<animation effect="slide" end="0,0" time="transition_0.25x" reversible="false">Hidden</animation>
+				<animation effect="slide" end="0,0" time="transition_0.5x" reversible="false">Hidden</animation>
+			</control>
+		</definition>
+	</include>
+
+	<include name="scroll_delays_home">
+		<definition>
+			<control type="group" id="5002">
+				<visible>$EXP[widget_onprevious]</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5003">
+				<visible>$EXP[widget_onnext]</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5007"><!-- debouncer for plugin calls -->
+				<visible>$EXP[widget_onprevious] | $EXP[widget_onnext]</visible>
+				<animation effect="slide" end="0,0" time="transition_0.5x" reversible="false">Hidden</animation>
 			</control>
 		</definition>
 	</include>
@@ -399,7 +405,7 @@
 
 	<include name="txt_typewriter">
 		<control type="group">
-			<visible>!$EXP[container_switching] + !$EXP[hide_content]</visible>
+			<visible>!$EXP[container_switching] + !$EXP[hide_content] + !$EXP[media_overlay_visible]</visible>
 			<include content="ani_visible_fade1x_delay1x" />
 			<control type="textbox" id="8760">
 				<visible>!$EXP[switching_and_scrolling]</visible>
