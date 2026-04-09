@@ -1,30 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<include name="img_icon">
+		<param name="width" default="20%" />
+		<param name="height" default="20%" />
+		<definition>
+			<control type="image">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
+				<aspectratio>keep</aspectratio>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
 	<include name="img_art">
 		<param name="visible" default="true" />
 		<param name="aspectratio" default="scale" />
 		<param name="fadetime" default="0" />
+		<param name="ani_darken" default="false" />
 		<definition>
 			<control type="image">
 				<visible>$PARAM[visible]</visible>
 				<texture background="true" diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
 				<aspectratio scalediffuse="false" align="center" aligny="center">$PARAM[aspectratio]</aspectratio>
 				<fadetime>$PARAM[fadetime]</fadetime>
+				<include content="ani_fadediffuse_darken33">
+					<param name="condition" value="$PARAM[ani_darken]" />
+				</include>
 				<nested />
 			</control>
 		</definition>
-	</include>
-
-	<include name="img_icon">
-		<control type="image">
-			<width>48</width>
-			<height>48</height>
-			<texture colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
-			<aspectratio>keep</aspectratio>
-			<fadetime>0</fadetime>
-			<nested />
-		</control>
 	</include>
 
 	<include name="img_multiart_focused">
@@ -34,30 +41,27 @@
 			<param name="diffuse" value="$PARAM[diffuse]" />
 			<param name="aspectratio" value="$PARAM[aspectratio]" />
 			<param name="fadetime" value="transition_4x" />
-			<param name="now_playing" value="$PARAM[now_playing]" />
+			<param name="ani_darken" value="$PARAM[ani_darken]" />
 			<include content="ani_visible_fade1x_delay12x" />
-			<animation effect="fadediffuse" end="ff555555" time="transition_1x" delay="transition_0.5x" tween="sine" easing="inout" reversible="false" condition="$PARAM[now_playing] + Window.IsVisible(1107)">Conditional</animation>
 			<nested />
 		</include>
 	</include>
 
 	<include name="img_multiart_unfocused">
 		<include content="img_art">
-			<param name="visible" value="Control.IsVisible(3400) + !Container.Scrolling + $PARAM[visible]" />
+			<param name="visible" value="Control.IsVisible(3400) + $PARAM[visible]" />
 			<param name="texture" value="$INFO[Control.GetLabel(3400)]" />
 			<param name="diffuse" value="$PARAM[diffuse]" />
 			<param name="aspectratio" value="$PARAM[aspectratio]" />
 			<param name="fadetime" value="0" />
-			<param name="now_playing" value="$PARAM[now_playing]" />
 			<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="true">Hidden</animation>
-			<animation effect="fadediffuse" end="ff555555" time="0" condition="$PARAM[now_playing]">Conditional</animation>
 		</include>
 	</include>
 
 	<include name="grp_icon">
 		<control type="group">
 			<visible>$PARAM[visible]</visible>
-			<visible>![String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(thumb)) + String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Label)] | Window.Is(loginscreen) | Window.Is(videobookmarks)</visible>
+			<visible>!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Label)</visible>
 			<left>$PARAM[left]</left>
 			<top>$PARAM[top]</top>
 			<width>$PARAM[width]</width>
@@ -66,9 +70,43 @@
 		</control>
 	</include>
 
+	<include name="tpl_focus_region">
+		<param name="visible" default="true" />
+		<param name="left" default="0" />
+		<param name="top" default="0" />
+		<param name="width" default="480" />
+		<param name="height" default="720" />
+		<param name="orientation" default="vertical" />
+		<definition>
+			<control type="grouplist">
+				<visible>$PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<width>$PARAM[width]</width>
+				<top>$PARAM[top]</top>
+				<height>$PARAM[height]</height>
+				<orientation>$PARAM[orientation]</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<itemgap>0</itemgap>
+				<include content="atr_scrolltime_default" />
+				<nested />
+				<include content="blk_secondary_art" condition="$PARAM[secondary]">
+					<param name="width" value="$PARAM[width]" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="texture_stub" value="$PARAM[secondary_texture_stub]" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="fanart_darken" value="$PARAM[fanart_darken]" />
+					<param name="ani_darken" value="$PARAM[ani_darken]" />
+					<param name="prev_zoom_center" value="$PARAM[prev_zoom_center]" />
+					<param name="next_zoom_center" value="$PARAM[next_zoom_center]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
 	<include name="tpl_art_focused">
 		<param name="visible" default="true" />
 		<param name="position" default="0" />
+		<param name="multiart" default="false" />
 		<param name="fanart_darken" default="false" />
 		<definition>
 			<include content="grp_icon">
@@ -83,21 +121,26 @@
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="aspectratio" value="$PARAM[aspectratio]" />
-					<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_16x" condition="Control.IsVisible(3400) + !String.IsEmpty(Control.GetLabel(3400)) + !$EXP[switching_and_scrolling]" reversible="false">Conditional</animation>
-					<animation effect="fadediffuse" end="ff555555" time="transition_1x" delay="transition_0.5x" tween="sine" easing="inout" reversible="false" condition="$EXP[ListItem($PARAM[position])_NowPlaying] + Window.IsVisible(1107)">Conditional</animation>
+					<param name="ani_darken" value="$PARAM[ani_darken]" />
+					<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_16x" condition="Control.IsVisible(3400) + $PARAM[multiart]" reversible="false">Conditional</animation>
 					<include content="efx_fanart_darken" condition="$PARAM[fanart_darken]" />
 				</include>
 				<include content="img_multiart_focused" condition="Window.Is(videos) | Window.Is(music) | Window.Is(home)">
 					<param name="visible" value="$PARAM[multiart]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
-					<param name="now_playing" value="$EXP[ListItem($PARAM[position])_NowPlaying]" />
+					<param name="ani_darken" value="$PARAM[ani_darken]" />
 					<include content="efx_multiart_darken" condition="$PARAM[fanart_darken]" />
+				</include>
+				<include content="img_icon">
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
+					<param name="colordiffuse" value="lemon_meringue" />
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
 				</include>
 				<nested />
 			</include>
 		</definition>
 	</include>
-
 
 	<include name="tpl_art_unfocused">
 		<param name="visible" default="true" />
@@ -116,9 +159,15 @@
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fadetime" value="$PARAM[fadetime]" />
 					<param name="aspectratio" value="$PARAM[aspectratio]" />
-					<animation effect="fadediffuse" end="ff555555" time="0" condition="$EXP[ListItem($PARAM[position])_NowPlaying]">Conditional</animation>
+					<param name="ani_darken" value="$PARAM[ani_darken]" />
 				</include>
 				<nested />
+				<include content="img_icon">
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
+					<param name="colordiffuse" value="lemon_meringue" />
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+				</include>
 			</include>
 		</definition>
 	</include>
@@ -142,6 +191,7 @@
 				<param name="width" value="$PARAM[width]" />
 				<param name="height" value="$PARAM[height]" />
 				<param name="texture_stub" value="$PARAM[texture_stub]" />
+				<param name="fallback_texture_stub" value="$PARAM[fallback_texture_stub]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="$PARAM[fadetime]" />
 				<param name="aspectratio" value="$PARAM[aspectratio]" />
@@ -152,7 +202,7 @@
 	</include>
 
 	<include name="grp_art_anchor">
-		<control type="group" id="6320">
+		<control type="group" id="6300">
 			<visible>$PARAM[visible]</visible>
 			<left>$PARAM[left]</left>
 			<top>$PARAM[top]</top>
@@ -162,149 +212,48 @@
 		</control>
 	</include>
 
-	<include name="tpl_layout_transition">
+	<include name="tpl_art_transition">
 		<param name="fanart_darken" default="false" />
 		<param name="zoom_start" default="108" />
+		<param name="texture_destination_probe" default="6301" />
+		<param name="texture_source_probe" default="6302" />
 		<definition>
+			<control type="label" id="$PARAM[texture_destination_probe]">
+				<visible>false</visible>
+				<label>$VAR[texture_$PARAM[texture_stub]0]</label>
+			</control>
+			<control type="label" id="$PARAM[texture_source_probe]">
+				<visible>false</visible>
+				<label>$VAR[texture_$PARAM[texture_stub]_base0]</label>
+			</control>
 			<include content="img_art">
-				<param name="visible" value="$EXP[$PARAM[type]_onprevious] + !Container($PARAM[id]).OnPrevious" />
-				<param name="texture" value="$VAR[texture_$PARAM[type]_$PARAM[layout]0]" />
+				<param name="visible" value="$EXP[container_scrolling_prev_$PARAM[type]] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_destination_probe]),Control.GetLabel($PARAM[texture_source_probe]))" />
+				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="ani_darken" value="$PARAM[ani_darken]" />
 				<include content="efx_fanart_darken" condition="$PARAM[fanart_darken]" />
-				<animation effect="fade" start="100" end="0" time="0" reversible="true" condition="!Container($PARAM[id]).OnPrevious + [Container($PARAM[id]).OnNext | [$EXP[$PARAM[type]_onnext] + String.IsEqual(Window(home).Property(LastScroll),Next)]]">Conditional</animation>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="Container($PARAM[id]).OnPrevious | [!Container($PARAM[id]).OnNext + [!$EXP[container_scrolling_next_$PARAM[type]] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]" />
+				</include>
 				<animation type="Visible" reversible="false">
 					<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
 					<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[prev_zoom_center]" time="transition_1x" tween="sine" easing="inout" />
 				</animation>
 			</include>
 			<include content="img_art">
-				<param name="visible" value="$EXP[$PARAM[type]_onnext] + !Container($PARAM[id]).OnNext" />
-				<param name="texture" value="$VAR[texture_$PARAM[type]_$PARAM[layout]0]" />
+				<param name="visible" value="$EXP[container_scrolling_next_$PARAM[type]] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_destination_probe]),Control.GetLabel($PARAM[texture_source_probe]))" />
+				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="ani_darken" value="$PARAM[ani_darken]" />
 				<include content="efx_fanart_darken" condition="$PARAM[fanart_darken]" />
-				<animation effect="fade" start="100" end="0" time="0" reversible="true" condition="!Container($PARAM[id]).OnNext + [Container($PARAM[id]).OnPrevious | [$EXP[$PARAM[type]_onprevious] + String.IsEqual(Window(home).Property(LastScroll),Prev)]]">Conditional</animation>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="Container($PARAM[id]).OnNext | [!Container($PARAM[id]).OnPrevious + [!$EXP[container_scrolling_prev_$PARAM[type]] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]" />
+				</include>
 				<animation type="Visible" reversible="false">
 					<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
 					<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[next_zoom_center]" time="transition_1x" tween="sine" easing="inout" />
 				</animation>
 			</include>
-		</definition>
-	</include>
-
-
-
-
-	<!--OLD -->
-	<include name="Icon_Component_Border">
-		<param name="visible" default="false" />
-		<param name="protrusion" default="0" />
-		<definition>
-			<control type="image">
-				<visible>$PARAM[visible]</visible>
-				<visible>!$EXP[TransparentDialog_IsVisible] + !Window.IsVisible(pictureinfo)</visible>
-				<include content="ani_visible_fade1x" />
-				<left>-$PARAM[protrusion]</left>
-				<top>-$PARAM[protrusion]</top>
-				<right>-$PARAM[protrusion]</right>
-				<bottom>-$PARAM[protrusion]</bottom>
-				<aspectratio>stretch</aspectratio>
-				<texture border="$PARAM[size]" colordiffuse="$PARAM[color]" infill="false">$PARAM[texture]</texture>
-			</control>
-		</definition>
-	</include>
-
-	<include name="Icon_Component_Breadcrumb_Overlay">
-		<param name="visible" default="true" />
-		<definition>
-			<control type="image">
-				<visible>$PARAM[visible]</visible>
-				<visible>$EXP[Progress_IsVisible]</visible>
-				<top>0</top>
-				<height>50%</height>
-				<aspectratio>stretch</aspectratio>
-				<texture colordiffuse="$VAR[Dark_Color]" flipy="true">views/progress_overlay.png</texture>
-			</control>
-		</definition>
-	</include>
-
-
-	<include name="Icon_Component_Indicator">
-		<param name="visible" />
-		<param name="top" default="0" />
-		<param name="width" default="60" />
-		<definition>
-			<control type="group">
-				<visible>$PARAM[visible]</visible>
-				<nested />
-				<right>0</right>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>$PARAM[width]</height>
-				<control type="image">
-					<visible>!$EXP[TransparentDialog_IsVisible]</visible>
-					<include content="ani_visible_fade1x_delay1x" />
-					<texture colordiffuse="pearl">views/collection_indicator.png</texture>
-				</control>
-			</control>
-		</definition>
-	</include>
-
-	<include name="Icon_Component_Progress_Overlay">
-		<param name="visible" default="true" />
-		<definition>
-			<control type="image">
-				<visible>$PARAM[visible]</visible>
-				<visible>$EXP[Progress_IsVisible]</visible>
-				<bottom>0</bottom>
-				<height>50%</height>
-				<aspectratio>stretch</aspectratio>
-				<texture colordiffuse="$VAR[Dark_Color]">views/progress_overlay.png</texture>
-			</control>
-		</definition>
-	</include>
-
-	<include name="dropshadow">
-		<param name="visible" default="true" />
-		<param name="left" default="0" />
-		<param name="top" default="0" />
-		<param name="width" default="120" />
-		<param name="height" default="120" />
-		<param name="flipx" default="false" />
-		<param name="flipy" default="false" />
-		<param name="texture" default="views/dropshadow_left_120.png" />
-		<param name="colordiffuse" default="$VAR[Dropshadow_Diffuse]" />
-		<param name="ani_type" default="Visible" />
-		<param name="ani_condition" default="false" />
-		<param name="ani_effect" default="fade" />
-		<param name="ani_end" default="" />
-		<param name="animationtime" default="transition_1x" />
-		<param name="animation2effect" default="" />
-		<param name="animation2start" default="" />
-		<param name="animation2end" default="" />
-		<param name="animation2time" default="" />
-		<param name="animation2delay" default="0" />
-		<param name="animation2center" default="" />
-		<param name="animation3effect" default="" />
-		<param name="animation3start" default="" />
-		<param name="animation3end" default="" />
-		<param name="animation3time" default="" />
-		<param name="animation3delay" default="0" />
-		<definition>
-			<control type="image">
-				<visible>$PARAM[visible]</visible>
-				<animation type="$PARAM[ani_type]" condition="$PARAM[ani_condition]" reversible="false">
-					<effect type="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="$PARAM[animationtime]" tween="sine" easing="inout" />
-					<effect type="$PARAM[animation2effect]" start="$PARAM[animation2start]" end="$PARAM[animation2end]" center="$PARAM[animation2center]" time="$PARAM[animation2time]" delay="$PARAM[animation2delay]" tween="sine" easing="inout" />
-					<effect type="$PARAM[animation3effect]" start="$PARAM[animation3start]" end="$PARAM[animation3end]" time="$PARAM[animation3time]" delay="$PARAM[animation3delay]" tween="sine" easing="inout" />
-				</animation>
-				<left>$PARAM[left]</left>
-				<right>$PARAM[right]</right>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
-				<texture colordiffuse="$PARAM[colordiffuse]" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
-				<nested />
-			</control>
 		</definition>
 	</include>
 

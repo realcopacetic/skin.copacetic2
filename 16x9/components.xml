@@ -1,6 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<include name="atr_offscreen">
+		<param name="width" default="10" />
+		<param name="height" default="10" />
+		<definition>
+			<left>1920</left>
+			<top>1080</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+		</definition>
+	</include>
+
+	<include name="atr_scrolltime_default">
+		<scrolltime tween="sine" easing="inout">256</scrolltime>
+	</include>
+
+	<include name="atr_trailer_autoplay">
+		<onfocus condition="$PARAM[condition]">SetProperty(trailer_viewport,$PARAM[viewport],home)</onfocus>
+		<onfocus condition="$PARAM[condition]">SetProperty(trailer_source,$PARAM[target],home)</onfocus>
+		<onunfocus>ClearProperty(trailer_viewport,home)</onunfocus>
+		<onunfocus>ClearProperty(trailer_source,home)</onunfocus>
+	</include>
+
+	<include name="blk_flags">
+		<param name="visible" default="true" />
+		<param name="window" default="videos" />
+		<definition>
+			<include content="img_texture_check" condition="$EXP[flags_studio_include_$PARAM[window]]">
+				<param name="id" value="6340" />
+				<param name="texture" value="$VAR[texture_studio]" />
+			</include>
+			<include content="img_texture_check" condition="$EXP[flags_mpaa_include_$PARAM[window]]">
+				<param name="id" value="6341" />
+				<param name="texture" value="$VAR[texture_mpaa]" />
+			</include>
+			<control type="grouplist">
+				<visible>$PARAM[visible]</visible>
+				<visible>!Container(9010).IsUpdating</visible>
+				<include content="ani_visible_fade1x" />
+				<left>120</left>
+				<bottom>60</bottom>
+				<width>1680</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>60</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="img_flag" condition="$EXP[flags_studio_include_$PARAM[window]]">
+					<param name="visible" value="$EXP[flags_studio_visible_$PARAM[window]] + !String.IsEqual(Control.GetLabel(6340),flags/blank.png)" />
+					<param name="texture" value="$VAR[texture_studio]" />
+					<param name="colordiffuse" value="$VAR[color_flag]" />
+				</include>
+				<include content="grp_wrapper"><!-- spacer -->
+					<param name="visible" value="$EXP[flags_mpaa_visible_$PARAM[window]] + !String.IsEqual(Control.GetLabel(6341),flags/blank.png) + $EXP[view_showcase_fanart_visible_$PARAM[window]]" />
+					<width>1380</width>
+				</include>
+				<include content="img_divider_vertical">
+					<param name="visible" value="$EXP[flags_studio_visible_$PARAM[window]] + !String.IsEqual(Control.GetLabel(6340),flags/blank.png) + $EXP[flags_mpaa_visible_$PARAM[window]] + !String.IsEqual(Control.GetLabel(6341),flags/blank.png) + !$EXP[view_showcase_fanart_visible_$PARAM[window]]" />
+				</include>
+				<include content="img_flag" condition="$EXP[flags_mpaa_include_$PARAM[window]]">
+					<param name="visible" value="$EXP[flags_mpaa_visible_$PARAM[window]] + !String.IsEqual(Control.GetLabel(6341),flags/blank.png)" />
+					<param name="texture" value="$VAR[texture_mpaa]" />
+					<param name="colordiffuse" value="$VAR[color_flag]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
 	<include name="blk_nav_indicator">
 		<param name="height" default="120" />
 		<param name="right" default="36" />
@@ -33,13 +100,92 @@
 		</definition>
 	</include>
 
+	<include name="blk_progressbar">
+		<param name="visible" default="true" />
+		<definition>
+			<include content="grp_wrapper_hidden">
+				<control type="label" id="6010">
+					<label>$VAR[label_unwatched]</label>
+				</control>
+			</include>
+			<control type="group" id="4010">
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!Container(9010).IsUpdating + ![String.IsEqual(ListItem.DBType,set) + Container(3100).IsUpdating] + $PARAM[visible]" />
+				</include>
+				<include content="ani_visible_fade1x" />
+				<include content="efx_trailer_autoplay_hide" />
+				<control type="progress" id="4011">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="Integer.IsGreater(Container(9010).ListItem.PercentPlayed,0) | $EXP[probe_unwatched]" />
+					</include>
+					<texturebg colordiffuse="ghosted10">common/white.png</texturebg>
+					<midtexture colordiffuse="$VAR[color_progressbar_midtexture]">common/white.png</midtexture>
+					<info>Container(9010).ListItem.PercentPlayed</info>
+				</control>
+				<control type="button" id="4012">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[probe_unwatched]" />
+					</include>
+					<width>30</width>
+					<height>30</height>
+					<texturenofocus colordiffuse="ghosted">common/white.png</texturenofocus>
+					<align>center</align>
+					<label>$VAR[label_unwatched]</label>
+					<textoffsetx>0</textoffsetx>
+					<font>scrollletter</font>
+					<textcolor>gunmetal</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_tagline_and_title">
+		<param name="visible" default="true" />
+		<definition>
+			<include content="grp_wrapper_hidden">
+				<control type="label" id="6030">
+					<label>$VAR[label_tagline]</label>
+				</control>
+			</include>
+			<include content="txt_block_centered">
+				<param name="left" value="960" />
+				<param name="top" value="240" />
+				<param name="width" value="720" />
+				<param name="height" value="600" />
+				<usecontrolcoords>true</usecontrolcoords>
+				<itemgap>0</itemgap>
+				<include content="efx_txt_entrance_conditional">
+					<param name="condition" value="$EXP[probe_tagline] + !Container(9000).IsUpdating + !Container(9100).IsUpdating + !Container(9010).IsUpdating + $PARAM[visible]" />
+				</include>
+				<include content="grp_wrapper">
+					<control type="label">
+						<animation effect="slide" end="-40" time="0" condition="true">Conditional</animation>
+						<width>40</width>
+						<font>title_compact_l</font>
+						<textcolor>lemon_meringue</textcolor>
+						<label>“</label>
+						<aligny>top</aligny>
+					</control>
+				</include>
+				<include content="txt_textbox">
+					<param name="id" value="4030" />
+					<param name="height_min" value="110" />
+					<param name="height_max" value="600" />
+					<param name="font" value="title_compact_l" />
+					<param name="textcolor" value="lemon_meringue" />
+					<param name="label" value="$VAR[label_tagline_quote]" />
+				</include>
+			</include>
+		</definition>
+	</include>
+
 	<include name="blk_videowindow">
 		<control type="videowindow">
-			<visible>!$EXP[primary_scrolling] + !$EXP[strip_fanart_visible_videos]</visible>
+			<visible>!$EXP[container_scrolling_primary] + !$EXP[view_strip_fanart_visible_videos]</visible>
 			<include content="efx_trailer_autoplay_show" />
 		</control>
 		<control type="videowindow">
-			<visible>!$EXP[primary_scrolling] + $EXP[strip_fanart_visible_videos]</visible>
+			<visible>!$EXP[container_scrolling_primary] + $EXP[view_strip_fanart_visible_videos]</visible>
 			<include content="efx_trailer_autoplay_show" />
 			<left>416</left>
 			<top>234</top>
@@ -51,92 +197,13 @@
 	<include name="btn_hidden_focus">
 		<control type="button">
 			<visible allowhiddenfocus="true">false</visible>
-			<onunfocus>Control.SetHidden(8760)</onunfocus><!-- hide typewriter label immediately on scroll -->
-			<onfocus condition="Container.OnPrevious | Container(3100).OnPrevious | $EXP[widget_onprevious]">SetProperty(LastScroll,Prev,home)</onfocus><!-- prevent prev/next race conditions -->
-			<onfocus condition="Container.OnNext | Container(3100).OnNext | $EXP[widget_onnext]">SetProperty(LastScroll,Next,home)</onfocus><!-- prevent prev/next race conditions -->
-
+			<onfocus>Control.SetHidden(4020)</onfocus><!-- hide typewriter label immediately on scroll event -->
+			<onfocus condition="Container.OnPrevious | Container(3100).OnPrevious | $EXP[container_onprevious_widgets]">SetProperty(LastScroll,Prev,home)</onfocus><!-- prevent prev/next race conditions -->
+			<onfocus condition="Container.OnNext | Container(3100).OnNext | $EXP[container_onnext_widgets]">SetProperty(LastScroll,Next,home)</onfocus><!-- prevent prev/next race conditions -->
 			<onunfocus condition="Skin.TimerIsRunning(trailer_autoplay)">Skin.TimerStop(trailer_autoplay)</onunfocus>
 			<onunfocus condition="String.IsEqual(Window(home).Property(trailer_autoplay),true) + Player.HasVideo">PlayerControl(Stop)</onunfocus>
 			<onunfocus condition="String.IsEqual(Window(home).Property(trailer_autoplay),true)">ClearProperty(trailer_autoplay,home)</onunfocus>
-			<onfocus condition="$EXP[primary_onprevious] + !String.IsEqual(Container(9300).CurrentItem,1)">Control.Move(9300,2)</onfocus>
-			<onfocus condition="$EXP[primary_onprevious] + String.IsEqual(Container(9300).CurrentItem,1)">Control.Move(9300,1)</onfocus>
-			<onfocus condition="$EXP[primary_onnext] + !String.IsEqual(Container(9301).CurrentItem,1)">Control.Move(9301,-2)</onfocus>
-			<onfocus condition="$EXP[primary_onnext] + String.IsEqual(Container(9301).CurrentItem,1)">Control.Move(9301,-1)</onfocus>
 		</control>
-	</include>
-
-	<include name="atr_trailer_autoplay">
-		<onfocus condition="$PARAM[condition]">SetProperty(trailer_viewport,$PARAM[viewport],home)</onfocus>
-		<onfocus condition="$PARAM[condition]">SetProperty(trailer_source,$PARAM[target],home)</onfocus>
-		<onunfocus>ClearProperty(trailer_viewport,home)</onunfocus>
-		<onunfocus>ClearProperty(trailer_source,home)</onunfocus>
-	</include>
-
-	<include name="lst_media">
-		<param name="layout_width" default="1920" />
-		<param name="layout_height" default="1080" />
-		<definition>
-			<control type="list" id="$PARAM[id]">
-				<viewtype label="$PARAM[view]">$PARAM[viewtype]</viewtype>
-				<visible>$PARAM[visible]</visible>
-				<include content="atr_navigation_$PARAM[orientation]" />
-				<pagecontrol>60</pagecontrol>
-				<preloaditems>2</preloaditems>
-				<scrolltime>0</scrolltime>
-				<orientation>$PARAM[orientation]</orientation>
-				<nested />
-				<itemlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]" />
-				<focusedlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
-					<include content="btn_hidden_focus" />
-					<include content="btn_multiart_reset" />
-					<include content="btn_secondary_reset" />
-				</focusedlayout>
-			</control>
-		</definition>
-	</include>
-
-	<include name="lst_apple_transition">
-		<control type="wraplist" id="$PARAM[id]">
-			<visible>$PARAM[visible]</visible>
-			<nested />
-			<width>1920</width>
-			<height>1080</height>
-			<orientation>horizontal</orientation>
-			<scrolltime tween="quadratic" easing="in">450</scrolltime>
-			<itemlayout width="1920" height="1080">
-				<include content="img_art">
-					<param name="texture" value="$INFO[ListItem.Label]" />
-				</include>
-			</itemlayout>
-			<focusedlayout width="1920" height="1080">
-				<include content="img_art">
-					<param name="texture" value="$INFO[ListItem.Label]" />
-				</include>
-			</focusedlayout>
-			<content>
-				<item>
-					<label>$INFO[ListItem($PARAM[position]).Art(fanart)]</label>
-				</item>
-				<item>
-					<label />
-				</item>
-			</content>
-		</control>
-	</include>
-
-	<include name="atr_scrolltime_default">
-		<scrolltime tween="sine" easing="inout">256</scrolltime>
-	</include>
-
-	<include name="atr_offscreen">
-		<param name="width" default="10" />
-		<param name="height" default="10" />
-		<definition>
-			<left>1920</left>
-			<top>1080</top>
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
-		</definition>
 	</include>
 
 	<include name="grp_wrapper">
@@ -146,33 +213,78 @@
 		</control>
 	</include>
 
-	<include name="grp_wrapper_hidden">
-		<control type="group">
-			<visible>false</visible>
-			<nested />
-		</control>
+	<include name="dly_container_transitions">
+		<definition>
+			<control type="group" id="5000">
+				<visible>Container.OnPrevious</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5001">
+				<visible>Container.OnNext</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5002">
+				<visible>!Control.HasFocus(50) + !Control.HasFocus(51) + !Control.HasFocus(52) + !Control.HasFocus(53) + !Control.HasFocus(54)</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5100">
+				<visible>Container(3100).OnPrevious</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5101">
+				<visible>Container(3100).OnNext</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5102">
+				<visible>!Control.HasFocus(3100) + !Control.HasFocus(4100)</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5900"><!-- debouncer for plugin calls -->
+				<visible>Container.OnPrevious | Container.OnNext | Container(3100).OnPrevious | Container(3100).OnNext</visible>
+				<animation effect="slide" end="0,0" time="transition_0.5x" reversible="false">Hidden</animation>
+			</control>
+		</definition>
 	</include>
 
-	<include name="img_background">
-		<control type="image">
-			<texture colordiffuse="black">$PARAM[diffuse]</texture>
-			<width>1920</width>
-			<height>1080</height>
-		</control>
+	<include name="dly_widget_transitions">
+		<definition>
+			<control type="group" id="5200">
+				<visible>$EXP[container_onprevious_widgets]</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5201">
+				<visible>$EXP[container_onnext_widgets]</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5900"><!-- debouncer for plugin calls -->
+				<visible>$EXP[container_onprevious_widgets] | $EXP[container_onnext_widgets]</visible>
+				<animation effect="slide" end="0,0" time="transition_0.5x" reversible="false">Hidden</animation>
+			</control>
+			<include content="dly_widget_focus_latches" />
+		</definition>
 	</include>
 
 	<include name="img_blur">
-		<control type="image">
-			<include content="efx_pulse" />
-			<include content="efx_fanart_darken">
-				<param name="time" value="0.25x" />
-			</include>
-			<visible>$PARAM[visible]</visible>
-			<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
-			<fadetime>transition_1x</fadetime>
-			<width>1920</width>
-			<height>1080</height>
-		</control>
+		<param name="visible" default="true" />
+		<definition>
+			<control type="group">
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[visible]" />
+				</include>
+				<control type="image">
+					<texture colordiffuse="black">$PARAM[diffuse]</texture>
+				</control>
+				<control type="image">
+					<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
+					<fadetime>transition_1x</fadetime>
+					<include content="efx_pulse" />
+					<include content="efx_fanart_darken">
+						<param name="time" value="0.25x" />
+					</include>
+				</control>
+				<nested />
+			</control>
+		</definition>
 	</include>
 
 	<include name="img_clearlogo">
@@ -247,48 +359,6 @@
 		</definition>
 	</include>
 
-	<include name="img_flags">
-		<param name="visible" default="true" />
-		<definition>
-			<include content="img_texture_check" condition="$EXP[videos_flags_include_studio]">
-				<param name="id" value="6303" />
-				<param name="texture" value="$VAR[texture_studio]" />
-			</include>
-			<include content="img_texture_check" condition="$EXP[videos_flags_include_mpaa]">
-				<param name="id" value="6304" />
-				<param name="texture" value="$VAR[texture_mpaa]" />
-			</include>
-			<control type="grouplist">
-				<visible>$PARAM[visible]</visible>
-				<left>120</left>
-				<bottom>60</bottom>
-				<width>1680</width>
-				<height>60</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<itemgap>60</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="img_flag" condition="$EXP[videos_flags_include_studio]">
-					<param name="visible" value="$EXP[videos_flags_visible_studio] + !String.IsEqual(Control.GetLabel(6303),flags/blank.png)" />
-					<param name="texture" value="$VAR[texture_studio]" />
-					<param name="colordiffuse" value="$VAR[color_flag]" />
-				</include>
-				<include content="grp_wrapper">
-					<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + $EXP[showcase_fanart_visible_videos]" />
-					<width>1380</width>
-				</include>
-				<include content="img_divider_vertical">
-					<param name="visible" value="$EXP[videos_flags_visible_studio] + !String.IsEqual(Control.GetLabel(6303),flags/blank.png) + $EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png) + !$EXP[showcase_fanart_visible_videos]" />
-				</include>
-				<include content="img_flag">
-					<param name="visible" value="$EXP[videos_flags_visible_mpaa] + !String.IsEqual(Control.GetLabel(6304),flags/blank.png)" />
-					<param name="texture" value="$VAR[texture_mpaa]" />
-					<param name="colordiffuse" value="$VAR[color_flag]" />
-				</include>
-			</control>
-		</definition>
-	</include>
-
 	<include name="img_panel">
 		<param name="visible" default="true" />
 		<definition>
@@ -300,86 +370,71 @@
 		</definition>
 	</include>
 
-	<include name="blk_progressbar">
-		<control type="group" id="4030">
-			<visible>String.IsEqual(Window(home).Property(trailer_autoplay),true) | !Container(9996).IsUpdating</visible>
-			<param name="animation" value="ani_visible_fade1x_delay1x" />
-			<include content="efx_trailer_autoplay_hide">
-				<param name="condition" value="!$EXP[strip_fanart_visible_videos]" />
-			</include>
-			<control type="image" id="4031">
-				<visible>!String.IsEmpty(Control.GetLabel(6011)) | Container(9996).ListItem.IsResumable</visible>
-				<texture colordiffuse="ghosted10">common/white.png</texture>
+	<include name="lst_media">
+		<param name="layout_width" default="1920" />
+		<param name="layout_height" default="1080" />
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<viewtype label="$PARAM[view]">$PARAM[viewtype]</viewtype>
+				<visible>$PARAM[visible]</visible>
+				<include content="atr_navigation_$PARAM[orientation]" />
+				<pagecontrol>60</pagecontrol>
+				<preloaditems>2</preloaditems>
+				<scrolltime>0</scrolltime>
+				<orientation>$PARAM[orientation]</orientation>
+				<nested />
+				<itemlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]" />
+				<focusedlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
+					<include content="btn_hidden_focus" />
+					<include content="btn_multiart_reset" />
+					<include content="btn_secondary_reset" />
+				</focusedlayout>
 			</control>
-			<control type="progress" id="4032">
-				<visible>Integer.IsGreater(Container(9996).ListItem.PercentPlayed,0)</visible>
-				<texturebg colordiffuse="transparent">common/white.png</texturebg>
-				<midtexture colordiffuse="ghosted">common/white.png</midtexture>
-				<info>Container(9996).ListItem.PercentPlayed</info>
-			</control>
-			<control type="button" id="4033">
-				<visible>!String.IsEmpty(Control.GetLabel(6011))</visible>
-				<visible>String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)</visible>
-				<width>30</width>
-				<height>30</height>
-				<texturenofocus colordiffuse="ghosted">views/white_100.png</texturenofocus>
-				<align>center</align>
-				<label>$VAR[label_unwatched]</label>
-				<textoffsetx>0</textoffsetx>
-				<font>scrollletter</font>
-				<textcolor>gunmetal</textcolor>
-			</control>
+		</definition>
+	</include>
+
+	<include name="txt_block_centered">
+		<control type="grouplist">
+			<visible>$PARAM[visible]</visible>
+			<include content="efx_txt_entrance_delay0.5x" />
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<orientation>vertical</orientation>
+			<align>center</align>
+			<nested />
 		</control>
 	</include>
 
-	<include name="scroll_delays">
-		<definition>
-			<control type="group" id="5001">
-				<visible>!Control.HasFocus(50) + !Control.HasFocus(51) + !Control.HasFocus(502) + !Control.HasFocus(504) + !Control.HasFocus(505)</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+	<include name="txt_block_fixed">
+		<control type="group">
+			<visible>$PARAM[visible]</visible>
+			<include content="efx_txt_entrance_delay0.5x" />
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<control type="grouplist">
+				<height>174</height>
+				<orientation>vertical</orientation>
+				<align>right</align>
+				<include content="txt_textbox">
+					<param name="font" value="title_wide_l" />
+					<param name="textcolor" value="ibis" />
+					<param name="height_min" value="60" />
+					<param name="height_max" value="174" />
+					<param name="label" value="$PARAM[title_label]" />
+				</include>
 			</control>
-			<control type="group" id="5002">
-				<visible>Container.OnPrevious</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-			</control>
-			<control type="group" id="5003">
-				<visible>Container.OnNext</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-			</control>
-			<control type="group" id="5004">
-				<visible>!Control.HasFocus(3100) + !Control.HasFocus(4100)</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-			</control>
-			<control type="group" id="5005">
-				<visible>Container(3100).OnPrevious</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-			</control>
-			<control type="group" id="5006">
-				<visible>Container(3100).OnNext</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-			</control>
-			<control type="group" id="5007"><!-- debouncer for plugin calls -->
-				<visible>Container.OnPrevious | Container.OnNext | Container(3100).OnPrevious | Container(3100).OnNext</visible>
-				<animation effect="slide" end="0,0" time="transition_0.5x" reversible="false">Hidden</animation>
-			</control>
-		</definition>
-	</include>
-
-	<include name="scroll_delays_home">
-		<definition>
-			<control type="group" id="5002">
-				<visible>$EXP[widget_onprevious]</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-			</control>
-			<control type="group" id="5003">
-				<visible>$EXP[widget_onnext]</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-			</control>
-			<control type="group" id="5007"><!-- debouncer for plugin calls -->
-				<visible>$EXP[widget_onprevious] | $EXP[widget_onnext]</visible>
-				<animation effect="slide" end="0,0" time="transition_0.5x" reversible="false">Hidden</animation>
-			</control>
-		</definition>
+			<include content="txt_textbox">
+				<param name="height_min" value="60" />
+				<param name="height_max" value="280" />
+				<param name="label" value="$PARAM[body_label]" />
+				<top>204</top>
+			</include>
+			<nested />
+		</control>
 	</include>
 
 	<include name="txt_textbox">
@@ -404,17 +459,17 @@
 	</include>
 
 	<include name="txt_typewriter">
-		<control type="group">
-			<visible>!$EXP[container_switching] + !$EXP[hide_content] + !$EXP[media_overlay_visible]</visible>
-			<include content="ani_visible_fade1x_delay1x" />
-			<control type="textbox" id="8760">
-				<visible>!$EXP[switching_and_scrolling]</visible>
-				<include content="ani_flags" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="textbox" id="4020">
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[visible]" />
+				</include>
 				<font>description_l</font>
 				<textcolor>$VAR[test_bottom_color]</textcolor>
 				<autoscroll>false</autoscroll>
 			</control>
-		</control>
+		</definition>
 	</include>
 
 	<include name="txt_variable_size">
@@ -422,8 +477,8 @@
 		<param name="width" default="100%" />
 		<param name="height_min" default="84" />
 		<param name="height_max" default="210" />
-		<param name="large_id" default="6005" />
-		<param name="medium_id" default="6006" />
+		<param name="large_id" default="6007" />
+		<param name="medium_id" default="6008" />
 		<param name="large_font" default="title_wide_l" />
 		<param name="medium_font" default="title_wide_m" />
 		<param name="small_font" default="title_wide_s" />
@@ -459,55 +514,11 @@
 		</definition>
 	</include>
 
-	<include name="txt_block_centered">
-		<control type="grouplist">
-			<visible>$PARAM[visible]</visible>
-			<include content="test_animation2" />
-			<left>$PARAM[left]</left>
-			<top>$PARAM[top]</top>
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
-			<orientation>vertical</orientation>
-			<align>center</align>
-			<nested />
-		</control>
-	</include>
-
-	<include name="txt_block_fixed">
-		<control type="group">
-			<visible>$PARAM[visible]</visible>
-			<include content="test_animation2" />
-			<left>$PARAM[left]</left>
-			<top>$PARAM[top]</top>
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
-			<control type="grouplist">
-				<height>174</height>
-				<orientation>vertical</orientation>
-				<align>right</align>
-				<include content="txt_textbox">
-					<param name="font" value="title_wide_l" />
-					<param name="textcolor" value="ibis" />
-					<param name="height_min" value="60" />
-					<param name="height_max" value="174" />
-					<param name="label" value="$PARAM[title_label]" />
-				</include>
-			</control>
-			<include content="txt_textbox">
-				<param name="height_min" value="60" />
-				<param name="height_max" value="280" />
-				<param name="label" value="$PARAM[body_label]" />
-				<top>204</top>
-			</include>
-			<nested />
-		</control>
-	</include>
 
 	<!-- OLD -->
 	<include name="Object_Include">
 		<nested />
 	</include>
-
 
 	<include name="Busy_Spinner">
 		<param name="visible" />
@@ -675,7 +686,7 @@
 		<definition>
 			<control type="image">
 				<animation effect="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" tween="circle" easing="inout" reversible="true">Visible</animation>
-				<texture colordiffuse="$VAR[Dark_Color]">views/white_100.png</texture>
+				<texture colordiffuse="$VAR[Dark_Color]">common/white.png</texture>
 			</control>
 			<include content="Background_multiart_Home">
 				<param name="visible" value="$PARAM[visible]" />
@@ -721,7 +732,7 @@
 
 	<include name="VideoPlayer_Mask">
 		<control type="image">
-			<texture colordiffuse="$VAR[OSD_Background_Mask]">views/white_100.png</texture>
+			<texture colordiffuse="$VAR[OSD_Background_Mask]">common/white.png</texture>
 			<visible>$EXP[TransparentDialog_IsVisible] | $PARAM[visible]</visible>
 			<include content="VideoPlayer_Mask_Fade_Animation" />
 		</control>

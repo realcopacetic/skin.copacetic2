@@ -1,22 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<include name="test_animation">
-		<animation type="Visible" reversible="false">
-			<effect type="fade" start="0" end="100" time="transition_2x" tween="quadratic" easing="out" />
-			<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_0.25x" tween="quadratic" easing="out" />
-			<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_0.25x" tween="quadratic" easing="out" />
-		</animation>
-	</include>
-
-	<include name="test_animation2">
-		<animation type="Visible" reversible="false">
-			<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_0.5x" tween="quadratic" easing="out" />
-			<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_0.75x" tween="quadratic" easing="out" />
-			<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_0.75x" tween="quadratic" easing="out" />
-		</animation>
-	</include>
-
 	<include name="ani_flags">
 		<include content="ani_{type}_fade">
 			<param name="type" value="Visible" />
@@ -49,26 +33,34 @@
 		<param name="condition" default="true" />
 		<param name="reversible" default="false" />
 		<definition>
-			<animation effect="fadediffuse" start="$PARAM[start]" end="transition_$PARAM[end]" time="transition_$PARAM[time]" delay="$PARAM[delay]" tween="circle" easing="inout" reversible="$PARAM[reversible]" condition="$PARAM[condition]">$PARAM[type]</animation>
+			<animation effect="fadediffuse" start="$PARAM[start]" end="$PARAM[end]" time="transition_$PARAM[time]" delay="transition_$PARAM[delay]" tween="circle" easing="inout" reversible="$PARAM[reversible]" condition="$PARAM[condition]">$PARAM[type]</animation>
 		</definition>
 	</include>
 
 	<!-- animations: primitives -->
 	<include name="ani_fadediffuse_darken33">
-		<include content="ani_{type}_fadediffuse">
-			<param name="type" value="Conditional" />
-			<param name="end" value="ff555555" /> <!-- 33% -->
-			<param name="time" value="1x" />
-			<param name="condition" value="$EXP[hide_content]" />
-		</include>
+		<param name="condition" default="false" />
+		<definition>
+			<include content="ani_{type}_fadediffuse">
+				<param name="type" value="Conditional" />
+				<param name="end" value="ff555555" /> <!-- 33% -->
+				<param name="time" value="1x" />
+				<param name="reversible" value="true" />
+				<param name="condition" value="$PARAM[condition]" />
+			</include>
+		</definition>
 	</include>
 
+	<!-- visible -->
 	<include name="ani_visible_fade1x">
-		<include content="ani_{type}_fade">
-			<param name="type" value="Visible" />
-			<param name="time" value="1x" />
-			<param name="delay" value="$PARAM[delay]" />
-		</include>
+		<param name="delay" default="0x" />
+		<definition>
+			<include content="ani_{type}_fade">
+				<param name="type" value="Visible" />
+				<param name="time" value="1x" />
+				<param name="delay" value="$PARAM[delay]" />
+			</include>
+		</definition>
 	</include>
 
 	<include name="ani_visible_fade1x_delay1x">
@@ -96,17 +88,20 @@
 	</include>
 
 	<include name="ani_visible_hidden_fade1x">
-		<include content="ani_{type}_fade">
-			<param name="type" value="Visible" />
-			<param name="time" value="1x" />
-			<param name="delay" value="$PARAM[delay]" />
-		</include>
-		<include content="ani_{type}_fade">
-			<param name="type" value="Hidden" />
-			<param name="start" value="100" />
-			<param name="end" value="0" />
-			<param name="time" value="0.5x" />
-		</include>
+		<param name="delay" default="0x" />
+		<definition>
+			<include content="ani_{type}_fade">
+				<param name="type" value="Visible" />
+				<param name="time" value="1x" />
+				<param name="delay" value="$PARAM[delay]" />
+			</include>
+			<include content="ani_{type}_fade">
+				<param name="type" value="Hidden" />
+				<param name="start" value="100" />
+				<param name="end" value="0" />
+				<param name="time" value="0.5x" />
+			</include>
+		</definition>
 	</include>
 
 	<include name="ani_visible_hidden_fade1x_delay1x">
@@ -115,9 +110,61 @@
 		</include>
 	</include>
 
+	<!-- conditional fades: condition follows <visible> polarity (true = show).
+  For non-zero suffixes, hide is always instant and the suffix is fade in duration/delay -->
+	<include name="ani_conditional_fade0x">
+		<include content="ani_{type}_fade">
+			<param name="type" value="Conditional" />
+			<param name="start" value="100" />
+			<param name="end" value="0" />
+			<param name="time" value="0x" />
+			<param name="condition" value="![$PARAM[condition]]" />
+			<param name="reversible" default="false" />
+		</include>
+	</include>
+
+	<include name="ani_conditional_fade1x">
+		<param name="delay" default="0x" />
+		<definition>
+			<include content="ani_{type}_fade">
+				<param name="type" value="Conditional" />
+				<param name="start" value="100" />
+				<param name="end" value="0" />
+				<param name="time" value="0x" />
+				<param name="condition" value="![$PARAM[condition]]" />
+				<param name="reversible" value="false" />
+			</include>
+			<include content="ani_{type}_fade">
+				<param name="type" value="Conditional" />
+				<param name="start" value="0" />
+				<param name="end" value="100" />
+				<param name="time" value="1x" />
+				<param name="delay" value="$PARAM[delay]" />
+				<param name="condition" value="$PARAM[condition]" />
+				<param name="reversible" value="false" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="ani_conditional_fade1x_delay1x">
+		<include content="ani_conditional_fade1x">
+			<param name="delay" value="1x" />
+			<param name="condition" value="$PARAM[condition]" />
+		</include>
+	</include>
+
+	<include name="ani_conditional_fade1x_delay2x">
+		<include content="ani_conditional_fade1x">
+			<param name="delay" value="2x" />
+			<param name="condition" value="$PARAM[condition]" />
+		</include>
+	</include>
+
+	<!-- window open/close-->
 	<include name="ani_windowopen_close_fade1x">
 		<param name="fadein" default="true" />
 		<param name="fadeout" default="true" />
+		<param name="delay" default="0x" />
 		<definition>
 			<include content="ani_{type}_fade">
 				<param name="type" value="WindowOpen" />
@@ -154,18 +201,22 @@
 	</include>
 
 	<include name="ani_windowopen_close_fade1x_settings">
-		<include content="ani_windowopen_close_fade1x">
-			<param name="delay" value="$PARAM[delay]" />
-			<param name="fadein" value="![Window.Previous(skinsettings) | Window.Previous(interfacesettings) | Window.Previous(mediasettings) | Window.Previous(playersettings) | Window.Previous(systemsettings) | Window.Previous(servicesettings) | Window.Previous(gamesettings) | Window.Previous(pvrsettings) | Window.Previous(profiles) | Window.Previous(systeminfo) | Window.Previous(filemanager)]" />
-			<param name="fade" value="![Window.Next(skinsettings) | Window.Next(interfacesettings) | Window.Next(mediasettings) | Window.Next(playersettings) | Window.Next(systemsettings) | Window.Next(servicesettings) | Window.Next(gamesettings) | Window.Next(pvrsettings) | Window.Next(profiles) | Window.Next(systeminfo) | Window.Next(filemanager)]" />
-		</include>
+		<param name="delay" default="0x" />
+		<definition>
+			<include content="ani_windowopen_close_fade1x">
+				<param name="delay" value="$PARAM[delay]" />
+				<param name="fadein" value="![Window.Previous(skinsettings) | Window.Previous(interfacesettings) | Window.Previous(mediasettings) | Window.Previous(playersettings) | Window.Previous(systemsettings) | Window.Previous(servicesettings) | Window.Previous(gamesettings) | Window.Previous(pvrsettings) | Window.Previous(profiles) | Window.Previous(systeminfo) | Window.Previous(filemanager)]" />
+				<param name="fade" value="![Window.Next(skinsettings) | Window.Next(interfacesettings) | Window.Next(mediasettings) | Window.Next(playersettings) | Window.Next(systemsettings) | Window.Next(servicesettings) | Window.Next(gamesettings) | Window.Next(pvrsettings) | Window.Next(profiles) | Window.Next(systeminfo) | Window.Next(filemanager)]" />
+			</include>
+		</definition>
 	</include>
 
 	<!-- animations: custom-->
 	<include name="efx_fanart_darken">
-		<param name="time" default="1x" />
-		<param name="li_item" default="Container(9997).ListItem.Art(background_darken)" />
+		<param name="time" default="0.75x" />
+		<param name="li_item" default="Container(9300).ListItem.Art(background_darken)" />
 		<definition>
+			<animation effect="fadediffuse" end="ff808080" time="transition_$PARAM[time]" condition="String.IsEmpty($PARAM[li_item],90)">Conditional</animation><!-- revert to 50% when integer is empty-->
 			<animation effect="fadediffuse" end="ffe6e6e6" time="transition_$PARAM[time]" condition="Integer.IsGreaterOrEqual($PARAM[li_item],10) + Integer.IsLess($PARAM[li_item],20)">Conditional</animation>
 			<animation effect="fadediffuse" end="ffd1d1d1" time="transition_$PARAM[time]" condition="Integer.IsGreaterOrEqual($PARAM[li_item],20) + Integer.IsLess($PARAM[li_item],30)">Conditional</animation>
 			<animation effect="fadediffuse" end="ffbcbcbc" time="transition_$PARAM[time]" condition="Integer.IsGreaterOrEqual($PARAM[li_item],30) + Integer.IsLess($PARAM[li_item],40)">Conditional</animation>
@@ -180,20 +231,19 @@
 	</include>
 
 	<include name="efx_kenburns">
-		<animation type="Conditional" pulse="true" condition="true" reversible="true">
-			<effect type="zoom" center="auto" end="108" time="21000" tween="bounce" easing="in" />
+		<animation type="Conditional" pulse="true" condition="!$EXP[container_switching_widgets]" reversible="false">
+			<effect type="zoom" center="auto" end="108" time="18000" tween="bounce" easing="in" />
 		</animation>
 	</include>
 
 	<include name="efx_multiart_darken">
 		<include content="efx_fanart_darken">
-			<param name="li_item" value="Container(9990).ListItem.Art(icon_darken)" />
+			<param name="li_item" value="Container(9400).ListItem.Art(icon_darken)" />
 		</include>
 	</include>
 
-
 	<include name="efx_pulse">
-		<animation effect="fadediffuse" start="ffffffff" end="ffcccccc" time="7000" tween="cubic" easing="inout" pulse="true" condition="!Container(9997).IsUpdating + !String.IsEmpty(Container(9997).ListItem.Art(background))">Conditional</animation>
+		<animation effect="fadediffuse" start="ffffffff" end="ffcccccc" time="7000" tween="cubic" easing="inout" pulse="true" condition="!Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Art(background))">Conditional</animation>
 	</include>
 
 	<include name="efx_trailer_autoplay_show">
@@ -209,6 +259,57 @@
 		</definition>
 	</include>
 
+	<include name="efx_txt_entrance">
+		<param name="delay_fade" default="0x" />
+		<param name="delay_zoom_slide" default="0.25x" />
+		<definition>
+			<animation type="Visible" reversible="false">
+				<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
+				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
+				<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
+			</animation>
+		</definition>
+	</include>
+
+	<include name="efx_txt_entrance_delay0.5x">
+		<include content="efx_txt_entrance">
+			<param name="delay_fade" value="0.5x" />
+			<param name="delay_zoom_slide" value="0.75x" />
+		</include>
+	</include>
+
+	<include name="efx_txt_entrance_delay1x">
+		<include content="efx_txt_entrance">
+			<param name="delay_fade" value="1x" />
+			<param name="delay_zoom_slide" value="1.25x" />
+		</include>
+	</include>
+
+	<include name="efx_txt_entrance_delay1.5x">
+		<include content="efx_txt_entrance">
+			<param name="delay_fade" value="1.5x" />
+			<param name="delay_zoom_slide" value="1.75x" />
+		</include>
+	</include>
+
+	<include name="efx_txt_entrance_conditional">
+		<param name="condition" />
+		<param name="delay_fade" default="0x" />
+		<param name="delay_zoom_slide" default="0.25x" />
+		<definition>
+			<animation type="Conditional" condition="![$PARAM[condition]]" reversible="false">
+				<effect type="fade" start="100" end="0" time="0" />
+				<effect type="zoom" start="100,100" end="98,98" center="auto" time="0" />
+				<effect type="slide" start="0,0" end="0,-10" time="0" />
+			</animation>
+			<animation type="Conditional" condition="$PARAM[condition]" reversible="false">
+				<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
+				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
+				<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
+			</animation>
+		</definition>
+	</include>
+
 	<include name="efx_widget_visible">
 		<animation type="Visible" reversible="false">
 			<effect type="slide" start="0,660" end="0" time="transition_0.5x" tween="circle" easing="inout" />
@@ -217,10 +318,9 @@
 	</include>
 
 
-
 	<!-- OLD -->
 	<!-- Rotations -->
-	<include name="rotate180_animation">
+	<include name="ani_visible_rotate180">
 		<animation effect="rotate" start="0" end="180" center="auto" time="0" condition="true">Conditional</animation>
 	</include>
 
@@ -249,7 +349,6 @@
 			<param name="delay" value="0.25x" />
 		</include>
 	</include>
-
 
 
 	<include name="Background_Ellipsis_Animation">
