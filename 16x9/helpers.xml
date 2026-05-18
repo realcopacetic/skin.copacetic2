@@ -2,8 +2,8 @@
 <includes>
 
 	<!-- global -->
-	<include name="lst_helper">
-		<param name="visible" default="!$EXP[plugin_debouncer]" />
+	<include name="ctn_helper">
+		<param name="visible" default="!$EXP[plugin_debouncer] + !$EXP[container_updating_widgets] + !Window.IsVisible(busydialog)" />
 		<definition>
 			<control type="list" id="$PARAM[id]">
 				<visible>$PARAM[visible]</visible>
@@ -14,63 +14,68 @@
 		</definition>
 	</include>
 	<expression name="plugin_debouncer">Control.IsVisible(5900)</expression>
-	<expression name="guard_secondary">Control.HasFocus(3100) + !Container(3100).IsUpdating + !String.IsEmpty(Container(3100).CurrentItem)</expression>
-	<expression name="guard_primary">!Window.IsVisible(home) + !Window.IsVisible(1120) + !String.IsEmpty(Container.CurrentItem)</expression>
+	<expression name="active_secondary">Control.HasFocus(3100) + !Container(3100).IsUpdating + !String.IsEmpty(Container(3100).CurrentItem)</expression>
+	<expression name="active_primary">!Window.IsVisible(home) + !String.IsEmpty(Container.CurrentItem)</expression>
 	<variable name="params_focus_secondary">
-		<value>target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]</value>
+		<value>target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;focus_ids=3100</value>
 	</variable>
 	<variable name="params_focus_primary">
 		<value>focus_guard=$INFO[Container.CurrentItem]</value>
 	</variable>
 
 	<!-- metadata -->
-	<include name="lst_metadata_primary">
-		<include content="lst_helper">
+	<include name="ctn_metadata_primary">
+		<include content="ctn_helper">
 			<param name="id" value="9000" />
 			<param name="content" value="$VAR[content_metadata_primary]" />
 		</include>
 	</include>
-	<variable name="content_metadata_primary">
-		<value condition="!String.IsEmpty(ListItem.DBID) + $EXP[guard_widgets] + [String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_widgets]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;tvshowid=$INFO[ListItem.TvShowDBID]&amp;season=$INFO[ListItem.Season]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
-		<value condition="!String.IsEmpty(ListItem.DBID) + $EXP[guard_widgets]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_widgets]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;enrich_with_tmdb=true&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;$VAR[params_truncate]</value>
-		<value condition="!String.IsEmpty(ListItem.DBID) + $EXP[guard_primary] + [String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_primary]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;tvshowid=$INFO[ListItem.TvShowDBID]&amp;season=$INFO[ListItem.Season]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
-		<value condition="!String.IsEmpty(ListItem.DBID) + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_primary]&amp;label=$INFO[ListItem.Label]&amp;id=$INFO[ListItem.DBID]&amp;type=$INFO[ListItem.DBType]&amp;enrich_with_tmdb=true&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;$VAR[params_truncate]</value>
-	</variable>
-	<include name="lst_metadata_secondary">
-		<include content="lst_helper">
+	<expression name="ready_metadata_primary">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,musicvideo) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)</expression>
+	
+	<include name="ctn_metadata_secondary">
+		<include content="ctn_helper">
 			<param name="id" value="9100" />
 			<param name="content" value="$VAR[content_metadata_secondary]" />
 		</include>
 	</include>
+	<expression name="ready_metadata_secondary">String.IsEqual(Container(3100).ListItem.DBType,movie) | String.IsEqual(Container(3100).ListItem.DBType,set) | String.IsEqual(Container(3100).ListItem.DBType,tvshow) | String.IsEqual(Container(3100).ListItem.DBType,season) | String.IsEqual(Container(3100).ListItem.DBType,episode) | String.IsEqual(Container(3100).ListItem.DBType,musicvideo) | String.IsEqual(Container(3100).ListItem.DBType,artist) | String.IsEqual(Container(3100).ListItem.DBType,album) | String.IsEqual(Container(3100).ListItem.DBType,song)</expression>
 	<variable name="content_metadata_secondary">
-		<value condition="!String.IsEmpty(Container(3100).ListItem.DBID) + $EXP[guard_secondary] + String.IsEqual(Container(3100).ListItem.DBType,season)">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;tvshowid=$INFO[Container(3100).ListItem.TvShowDBID]&amp;season=$INFO[Container(3100).ListItem.Season]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.DBID) + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;enrich_with_tmdb=true&amp;tmdb_id=$INFO[Container(3100).ListItem.UniqueID(tmdb)]&amp;$VAR[params_truncate]</value>
+		<value condition="$EXP[ready_metadata_secondary] + $EXP[active_secondary] + !String.IsEmpty(Container(3100).ListItem.DBID) + String.IsEqual(Container(3100).ListItem.DBType,season)">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;tvshowid=$INFO[Container(3100).ListItem.TvShowDBID]&amp;season=$INFO[Container(3100).ListItem.Season]&amp;enrich_with_tmdb=true&amp;$VAR[params_truncate]</value>
+		<value condition="$EXP[ready_metadata_secondary] + $EXP[active_secondary] + !String.IsEmpty(Container(3100).ListItem.DBID)">plugin://script.copacetic.helper/?info=metadata&amp;$VAR[params_focus_secondary]&amp;label=$INFO[Container(3100).ListItem.Label]&amp;id=$INFO[Container(3100).ListItem.DBID]&amp;type=$INFO[Container(3100).ListItem.DBType]&amp;enrich_with_tmdb=true&amp;tmdb_id=$INFO[Container(3100).ListItem.UniqueID(tmdb)]&amp;$VAR[params_truncate]</value>
 	</variable>
 	<variable name="params_truncate">
-		<value condition="$EXP[view_showcase_square_visible_videos] | $EXP[view_showcase_square_visible_widgets]">truncate_id=6009&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
-		<value condition="$EXP[view_list_square_visible_videos]">truncate_id=6006&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
-		<value condition="$EXP[view_list_fullscreen_visible_videos]">truncate_id=6005&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
+		<value condition="$EXP[vue_showcase_square_visible_videos] | $EXP[vue_showcase_square_visible_widgets]">truncate_id=6009&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
+		<value condition="$EXP[vue_list_square_visible_videos]">truncate_id=6006&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
+		<value condition="$EXP[vue_list_fullscreen_visible_videos]">truncate_id=6005&amp;truncate_min_safe=220&amp;truncate_smart_cap=true</value>
 		<value>truncate=false</value>
 	</variable>
 
-
 	<!-- artwork -->
-	<include name="lst_artwork">
-		<include content="lst_helper">
+	<include name="ctn_artwork">
+		<include content="ctn_helper">
 			<param name="id" value="9300" />
-			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[level_switching]" />
+			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[level_switching] + !$EXP[container_updating_widgets] + !Window.IsVisible(busydialog)" />
 			<param name="content" value="$VAR[content_artwork]" />
 		</include>
 	</include>
-	<variable name="content_artwork">
-    <value condition="$EXP[guard_artwork_secondary] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_secondary]&amp;clearlogo_url=$VAR[art_clearlogo_secondary]&amp;clearlogo_crop=true&amp;background_url=$VAR[art_fanart_secondary]&amp;background_blur=true&amp;background_blur_radius=50&amp;$VAR[params_background_darken]&amp;multiart=$VAR[label_multiart_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15</value>
-    <value condition="$EXP[guard_artwork_primary] + $EXP[guard_widgets]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_widgets]&amp;clearlogo_url=$VAR[art_clearlogo_primary]&amp;clearlogo_crop=true&amp;background_url=$VAR[art_fanart_primary]&amp;background_blur=true&amp;background_blur_radius=50&amp;$VAR[params_background_darken]&amp;$VAR[params_icon_darken]&amp;multiart=$VAR[label_multiart_home]&amp;multiart_fadelabel=3400&amp;multiart_max=15</value>
-    <value condition="$EXP[guard_artwork_primary] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_primary]&amp;clearlogo_url=$VAR[art_clearlogo_primary]&amp;clearlogo_crop=true&amp;background_url=$VAR[art_fanart_primary]&amp;background_blur=true&amp;background_blur_radius=50&amp;$VAR[params_background_darken]&amp;$VAR[params_icon_darken]&amp;multiart=$VAR[label_multiart_videos]&amp;multiart_fadelabel=3400&amp;multiart_max=15</value>	</variable>
-	<expression name="guard_artwork_secondary">!String.IsEmpty(Container(3100).ListItem.Art(clearlogo)) | !String.IsEmpty(Container(3100).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container(3100).ListItem.Art(fanart)) | !String.IsEmpty(Container(3100).ListItem.Art(tvshow.fanart))</expression>
-	<expression name="guard_artwork_primary">!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))</expression>
+	<expression name="ready_artwork_secondary">!String.IsEmpty(Container(3100).ListItem.Art(clearlogo)) | !String.IsEmpty(Container(3100).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container(3100).ListItem.Art(fanart)) | !String.IsEmpty(Container(3100).ListItem.Art(tvshow.fanart))</expression>
+	<expression name="ready_artwork_primary">!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))</expression>
+	<variable name="art_clearlogo_secondary">
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(clearlogo))">$INFO[Container(3100).ListItem.Art(clearlogo)]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(tvshow.clearlogo))">$INFO[Container(3100).ListItem.Art(tvshow.clearlogo)]</value>
+	</variable>
 	<variable name="art_clearlogo_primary">
 		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+	</variable>
+	<variable name="art_fanart_secondary">
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(thumb)) + String.IsEqual(Container(3100).ListItem.DBType,episode)">$INFO[Container(3100).ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(landscape)) + $EXP[art_landscape_visible]">$INFO[Container(3100).ListItem.Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(fanart))">$INFO[Container(3100).ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(tvshow.landscape)) + $EXP[art_landscape_visible]">$INFO[Container(3100).ListItem.Art(tvshow.landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(tvshow.fanart))">$INFO[Container(3100).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(artist.landscape)) + $EXP[art_landscape_visible]">$INFO[Container(3100).ListItem.Art(artist.landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(artist.fanart))">$INFO[Container(3100).ListItem.Art(artist.fanart)]</value>
 	</variable>
 	<variable name="art_fanart_primary">
 		<value condition="!String.IsEmpty(ListItem.Art(thumb)) + String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Art(thumb)]</value>
@@ -84,85 +89,69 @@
 		<value condition="!String.IsEmpty(ListItem.Art(artist.landscape)) + $EXP[art_landscape_visible]">$INFO[ListItem.Art(artist.landscape)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart))">$INFO[ListItem.Art(artist.fanart)]</value>
 	</variable>
-	<variable name="art_clearlogo_secondary">
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(clearlogo))">$INFO[Container(3100).ListItem.Art(clearlogo)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(tvshow.clearlogo))">$INFO[Container(3100).ListItem.Art(tvshow.clearlogo)]</value>
-	</variable>
-	<variable name="art_fanart_secondary">
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(thumb)) + String.IsEqual(Container(3100).ListItem.DBType,episode)">$INFO[Container(3100).ListItem.Art(thumb)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(landscape)) + $EXP[art_landscape_visible]">$INFO[Container(3100).ListItem.Art(landscape)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(fanart))">$INFO[Container(3100).ListItem.Art(fanart)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(tvshow.landscape)) + $EXP[art_landscape_visible]">$INFO[Container(3100).ListItem.Art(tvshow.landscape)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(tvshow.fanart))">$INFO[Container(3100).ListItem.Art(tvshow.fanart)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(artist.landscape)) + $EXP[art_landscape_visible]">$INFO[Container(3100).ListItem.Art(artist.landscape)]</value>
-		<value condition="!String.IsEmpty(Container(3100).ListItem.Art(artist.fanart))">$INFO[Container(3100).ListItem.Art(artist.fanart)]</value>
-	</variable>
 	<variable name="params_background_darken">
-		<value condition="$EXP[view_showcase_fanart_visible_widgets] | $EXP[view_showcase_fanart_visible_videos]">clearlogo_analyze=true&amp;background_darken=artwork&amp;background_darken_source=clearlogo&amp;background_darken_rects=480,720,960,300&amp;background_darken_strength=0.7</value>
-		<value condition="$EXP[view_list_fullscreen_visible_videos]">background_darken=artwork&amp;background_darken_source=fff0efef&amp;background_darken_rects=(120,240,960,600),(1320,240,480,600)&amp;background_darken_strength=0.7</value>
-		<value>background_darken=artwork&amp;background_darken_source=fff0efef&amp;background_darken_rects=840,240,960,600&amp;background_darken_strength=1.2</value>
+		<value condition="$EXP[vue_showcase_fanart_visible_widgets] | $EXP[vue_showcase_fanart_visible_videos]">clearlogo_analyze=true&amp;background_darken=artwork&amp;background_darken_source=clearlogo&amp;background_darken_rects=480,720,960,300&amp;background_darken_strength=0.7</value>
+		<value condition="$EXP[vue_list_fullscreen_visible_videos]">background_darken=artwork&amp;background_darken_source=fff0efef&amp;background_darken_rects=(120,240,960,600),(1320,240,480,600)&amp;background_darken_strength=0.7</value>
+		<value>background_darken=artwork&amp;background_darken_source=fff0efef&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_strength=1.2</value>
+	</variable>
+	<variable name="params_icon_source">
+		<value condition="$EXP[art_poster_visible_widgets] | $EXP[art_poster_visible_videos]">icon_url=$VAR[texture_primary_poster0]&amp;icon_blur=true&amp;icon_blur_radius=50</value>
+		<value condition="$EXP[art_fanart_visible_widgets] | $EXP[art_fanart_visible_videos]">icon_url=$VAR[texture_primary_fanart0]&amp;icon_blur=true&amp;icon_blur_radius=50</value>
+		<value condition="$EXP[art_square_visible_widgets] | $EXP[art_square_visible_videos]">icon_url=$VAR[texture_primary_square0]&amp;icon_blur=true&amp;icon_blur_radius=50</value>
+		<value />
 	</variable>
 	<variable name="params_icon_darken">
-		<value condition="$EXP[view_strip_poster_visible_widgets] | $EXP[view_strip_poster_visible_videos]">icon_url=$VAR[texture_primary_poster0]&amp;icon_blur=true&amp;icon_blur_radius=50&amp;icon_darken=all&amp;icon_darken_source=fff0efef&amp;icon_darken_rects=(120,30,300,30),(0,630,480,90)&amp;icon_darken_frame=480,720&amp;icon_darken_strength=0.5</value>
+		<value>icon_darken=all&amp;icon_darken_source=fff0efef&amp;$VAR[params_icon_darken_rects]&amp;icon_darken_strength=1.0</value>
+	</variable>
+	<variable name="params_icon_darken_rects">
+		<value condition="$EXP[vue_strip_poster_visible_widgets] | $EXP[vue_strip_poster_visible_videos]">icon_darken_rects=0,630,480,90&amp;icon_darken_frame=480,720</value>
+		<value condition="$EXP[vue_strip_square_visible_widgets] | $EXP[vue_strip_square_visible_videos]">icon_darken_rects=0,630,720,90&amp;icon_darken_frame=720,720</value>
+		<value condition="$EXP[vue_strip_fanart_visible_widgets] | $EXP[vue_strip_fanart_visible_videos]">icon_darken_rects=0,630,1280,90&amp;icon_darken_frame=1280,720</value>
 		<value>icon_darken=false</value>
 	</variable>
 
 	<!-- multiart -->
-	<include name="lst_multiart">
-		<include content="lst_helper">
+	<include name="ctn_multiart">
+		<include content="ctn_helper">
 			<param name="id" value="9400" />
 			<param name="content" value="$VAR[content_multiart]" />
 		</include>
 	</include>
-	<variable name="content_multiart">
-		<value condition="$EXP[guard_multiart] + $EXP[guard_widgets]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_widgets]&amp;icon_url=$INFO[Control.GetLabel(3400)]&amp;icon_blur=true&amp;icon_blur_radius=10&amp;$VAR[params_multiart_darken]</value>
-		<value condition="$EXP[guard_multiart] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_focus_primary]&amp;icon_url=$INFO[Control.GetLabel(3400)]&amp;icon_blur=true&amp;icon_blur_radius=10&amp;$VAR[params_multiart_darken]</value>
-	</variable>
-	<expression name="guard_multiart">!String.IsEmpty(Control.GetLabel(6400)) + !String.IsEmpty(Control.GetLabel(3400))</expression>
+	<expression name="ready_multiart">!String.IsEmpty(Control.GetLabel(6400)) + !String.IsEmpty(Control.GetLabel(3400))</expression>
 	<variable name="params_multiart_darken">
-		<value condition="$EXP[view_showcase_fanart_visible_widgets] | $EXP[view_showcase_fanart_visible_videos]">icon_darken=artwork&amp;icon_darken_source=$INFO[Container(9300).ListItem.Art(clearlogo_color)]&amp;icon_darken_rects=480,720,960,300&amp;icon_darken_strength=0.7</value>
-		<value condition="$EXP[view_list_fullscreen_visible_videos]">icon_darken=artwork&amp;icon_darken_source=fff0efef&amp;icon_darken_rects=(120,240,960,600),(1320,240,480,600)&amp;icon_darken_strength=0.5</value>
-		<value condition="$EXP[view_strip_poster_visible_widgets] | $EXP[view_strip_poster_visible_videos]">icon_darken=all&amp;icon_darken_source=fff0efef&amp;icon_darken_rects=(160,0,320,65),(0,630,480,90)&amp;icon_darken_frame=480,720&amp;icon_darken_strength=0.5</value>
+		<value condition="$EXP[vue_showcase_fanart_visible_widgets] | $EXP[vue_showcase_fanart_visible_videos]">icon_darken=artwork&amp;icon_darken_source=$INFO[Container(9300).ListItem.Art(clearlogo_color)]&amp;icon_darken_rects=480,720,960,300&amp;icon_darken_strength=0.7</value>
+		<value condition="$EXP[vue_list_fullscreen_visible_videos]">icon_darken=artwork&amp;icon_darken_source=fff0efef&amp;icon_darken_rects=(120,240,960,600),(1320,240,480,600)&amp;icon_darken_strength=0.7</value>
+		<value>$VAR[params_icon_darken]</value>
 	</variable>
 
 	<!-- progressbar -->
-	<include name="lst_progressbar">
-		<include content="lst_helper">
+	<include name="ctn_progressbar">
+		<include content="ctn_helper">
 			<param name="id" value="9010" />
 			<param name="content" value="$VAR[content_progressbar]" />
 		</include>
 	</include>
-	<variable name="content_progressbar">
-		<value condition="$EXP[guard_progressbar] + $EXP[guard_widgets]">plugin://script.copacetic.helper/?info=progressbar&amp;$VAR[params_focus_widgets]&amp;$VAR[params_progressbar]</value>
-		<value condition="$EXP[guard_progressbar] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=progressbar&amp;$VAR[params_focus_secondary]&amp;$VAR[params_progressbar]</value>
-		<value condition="$EXP[guard_progressbar] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=progressbar&amp;$VAR[params_focus_primary]&amp;$VAR[params_progressbar]&amp;refire=$INFO[Container.Content]</value>
-	</variable>
-	<expression name="guard_progressbar">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
+	<expression name="ready_progressbar">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<variable name="params_progressbar">
-		<value condition="[$EXP[view_showcase_square_visible_videos] + Integer.IsEven(Container(51).CurrentItem)] | [$EXP[view_showcase_square_visible_widgets] + $EXP[container_iseven_widgets]]">coords=1245,1055,360,4</value>
-		<value condition="$EXP[view_showcase_square_visible_widgets] | $EXP[view_showcase_square_visible_videos]">coords=315,1055,360,4</value>
-		<value condition="$EXP[view_showcase_fanart_visible_widgets] | $EXP[view_showcase_fanart_visible_videos]">coords=780,1052,360,4</value>
-		<value condition="$EXP[view_showcase_poster_visible_widgets] | $EXP[view_showcase_poster_visible_videos]">coords=180,1052,360,4</value>
-		<value condition="$EXP[view_list_fullscreen_visible_videos] | $EXP[view_list_poster_visible_videos]">anchor_id=6300&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+		<value condition="[$EXP[vue_showcase_square_visible_videos] + Integer.IsEven(Container(51).CurrentItem)] | [$EXP[vue_showcase_square_visible_widgets] + $EXP[container_iseven_widgets]]">coords=1245,1063,360,4</value>
+		<value condition="$EXP[vue_showcase_square_visible_widgets] | $EXP[vue_showcase_square_visible_videos]">coords=315,1063,360,4</value>
+		<value condition="$EXP[vue_showcase_fanart_visible_widgets] | $EXP[vue_showcase_fanart_visible_videos]">coords=780,1052,360,4</value>
+		<value condition="$EXP[vue_showcase_poster_visible_widgets] | $EXP[vue_showcase_poster_visible_videos]">coords=180,1052,360,4</value>
+		<value condition="$EXP[vue_list_fullscreen_visible_videos] | $EXP[vue_list_poster_visible_videos]">anchor_id=6300&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
 		<value>anchor_id=6300&amp;outside=below&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
 	</variable>
 
 	<!-- typewriter -->
-	<include name="lst_typewriter">
-		<include content="lst_helper">
+	<include name="ctn_typewriter">
+		<include content="ctn_helper">
 			<param name="id" value="9020" />
-			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[level_switching] + [$EXP[layout_strip_visible_videos] | $EXP[layout_strip_visible_widgets] | $EXP[tagline_and_title_visible_videos] | $EXP[tagline_and_title_visible_widgets]]" />
+			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[level_switching] + !$EXP[container_updating_widgets] + !Window.IsVisible(busydialog) + [$EXP[layout_strip_visible_videos] | $EXP[layout_strip_visible_widgets] | $EXP[tagline_and_title_visible_videos] | $EXP[tagline_and_title_visible_widgets]]" />
 			<param name="content" value="$VAR[content_typewriter]" />
 		</include>
 	</include>
-	<expression name="guard_typewriter">!Container(9000).IsUpdating + !Container(9100).IsUpdating</expression>
-	<expression name="guard_typewriter_block_primary">[$EXP[view_strip_poster_visible_videos] | $EXP[view_strip_poster_visible_widgets]] + String.IsEmpty(ListItem.Art(keyart)) + String.IsEmpty(ListItem.Art(tvshow.keyart))</expression>
-	<expression name="guard_typewriter_block_secondary">[$EXP[view_strip_poster_visible_videos] | $EXP[view_strip_poster_visible_widgets]] + String.IsEmpty(Container(3100).ListItem.Art(keyart)) + String.IsEmpty(Container(3100).ListItem.Art(tvshow.keyart))</expression>
-	<variable name="content_typewriter">
-		<value condition="$EXP[guard_typewriter] + !String.IsEmpty(Container(3100).ListItem.Label) + !$EXP[guard_typewriter_block_secondary] + $EXP[guard_secondary]">plugin://script.copacetic.helper/?info=typewriter&amp;$VAR[params_focus_secondary]&amp;label=$VAR[label_typewriter]&amp;$VAR[params_typewriter]</value>
-		<value condition="$EXP[guard_typewriter] + !String.IsEmpty(ListItem.Label) + !$EXP[guard_typewriter_block_primary] + $EXP[guard_widgets]">plugin://script.copacetic.helper/?info=typewriter&amp;label=$VAR[label_typewriter]&amp;$VAR[params_focus_widgets]&amp;$VAR[params_typewriter]</value>
-		<value condition="$EXP[guard_typewriter] + !String.IsEmpty(ListItem.Label) + !$EXP[guard_typewriter_block_primary] + $EXP[guard_primary]">plugin://script.copacetic.helper/?info=typewriter&amp;label=$VAR[label_typewriter]&amp;$VAR[params_focus_primary]&amp;$VAR[params_typewriter]</value>
-	</variable>
+	<expression name="ready_typewriter_widgets">![$EXP[vue_strip_poster_visible_widgets] + ![[$EXP[art_keyart_visible_widgets]] + [!String.IsEmpty(ListItem.Art(keyart)) | !String.IsEmpty(ListItem.Art(tvshow.keyart))]] + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(boxfront)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]]</expression>
+	<expression name="ready_typewriter_secondary">![$EXP[vue_strip_poster_visible_videos] + ![[$EXP[art_keyart_visible_videos]] + [!String.IsEmpty(Container(3100).ListItem.Art(keyart)) | !String.IsEmpty(Container(3100).ListItem.Art(tvshow.keyart))]] + [!String.IsEmpty(Container(3100).ListItem.Art(poster)) | !String.IsEmpty(Container(3100).ListItem.Art(boxfront)) | !String.IsEmpty(Container(3100).ListItem.Art(tvshow.poster))]]</expression>
+	<expression name="ready_typewriter_primary">![$EXP[vue_strip_poster_visible_videos] + ![[$EXP[art_keyart_visible_videos]] + [!String.IsEmpty(ListItem.Art(keyart)) | !String.IsEmpty(ListItem.Art(tvshow.keyart))]] + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(boxfront)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]]</expression>
 	<variable name="params_typewriter">
 		<value condition="[$EXP[tagline_and_title_visible_videos] | $EXP[tagline_and_title_visible_widgets]] + $EXP[probe_tagline]">anchor_id=4030&amp;valign=center&amp;vpad=627&amp;hpad=960&amp;track_h=37&amp;max_lines=3</value>
 		<value condition="[$EXP[tagline_and_title_visible_videos] | $EXP[tagline_and_title_visible_widgets]]">coords=960,485,720,111&amp;valign=center&amp;track_h=37&amp;max_lines=3</value>
@@ -170,16 +159,16 @@
 	</variable>
 
 	<!-- jumpbutton -->
-	<include name="lst_jumpbutton">
-		<include content="lst_helper">
+	<include name="ctn_jumpbutton">
+		<include content="ctn_helper">
 			<param name="id" value="9600" />
-			<param name="visible" value="true" />
+			<param name="visible" value="!Window.IsVisible(busydialog)" />
 			<param name="content" value="$VAR[content_jumpbutton]" />
 		</include>
 	</include>
 	<variable name="content_jumpbutton">
-		<value condition="$EXP[guard_jumpbutton]">plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$INFO[ListItem.SortLetter]&amp;anchor_id=61&amp;relative=true&amp;valign=center</value>
+		<value condition="$EXP[ready_jumpbutton]">plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$INFO[ListItem.SortLetter]&amp;anchor_id=61&amp;relative=true&amp;valign=center</value>
 	</variable>
-	<expression name="guard_jumpbutton">Integer.IsGreater(Container.NumItems,25) + !String.IsEmpty(ListItem.SortLetter)</expression>
+	<expression name="ready_jumpbutton">Integer.IsGreater(Container.NumItems,25) + !String.IsEmpty(ListItem.SortLetter)</expression>
 
 </includes>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+  <!-- 
+  trailer_state: pending → playing → interrupted/orphaned → idle.
+	play_trailer sets pending; PlayerMonitor confirms (playing), demotes
+	(orphaned), or clears to idle; the skin sets interrupted on scroll
+	and on region change. Service watchdog backstops missed demotions and
+	reaps demoted sessions once idle. Demotion pauses the player (silent +
+	frozen, no teardown); reap stops it at a covered frame.
+  -->
+
+  <expression name="trailer_playing">String.IsEqual(Window(home).Property(trailer_state),playing) + Player.HasVideo</expression>
+  <expression name="trailer_orphaned">String.IsEqual(Window(home).Property(trailer_state),orphaned) + Player.HasVideo</expression>
+  <!-- paused+hidden, awaiting reap or replace -->
+  <expression name="trailer_zombie">Player.HasVideo + [String.IsEqual(Window(home).Property(trailer_state),interrupted) | String.IsEqual(Window(home).Property(trailer_state),orphaned)]</expression>
+
+  <include name="atr_trailer_region_interrupt">
+    <!-- in atr_region_reset: interrupt on entering from another region -->
+    <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region]) + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus>
+    <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region]) + $EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onfocus>
+    <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region]) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
+  </include>
+
+  <include name="atr_trailer_interrupt">
+    <!-- in btn_hidden_focus: scroll-WITHIN-a-container only -->
+    <onfocus condition="[$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_widgets]] + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus>
+    <onfocus condition="[$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_widgets]] + $EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onfocus>
+    <onfocus condition="[$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_widgets]] + !String.IsEmpty(Window(home).Property(trailer_played_item)) + !String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label)">ClearProperty(trailer_played_item,home)</onfocus>
+  </include>
+
+  <include name="blk_videowindow">
+    <control type="group">
+      <nested />
+      <control type="group">
+        <visible>[$PARAM[visible]] + !$EXP[vue_strip_fanart_visible_$PARAM[window]]</visible>
+        <include content="efx_trailer_playing_show" />
+        <control type="image">
+          <texture colordiffuse="black">common/white.png</texture>
+        </control>
+        <control type="videowindow" />
+      </control>
+      <control type="group">
+        <visible>[$PARAM[visible]] + $EXP[vue_strip_fanart_visible_$PARAM[window]]</visible>
+        <include content="efx_trailer_playing_show" />
+        <left>416</left>
+        <top>234</top>
+        <width>1088</width>
+        <height>612</height>
+        <control type="image">
+          <texture colordiffuse="black">common/white.png</texture>
+        </control>
+        <control type="videowindow" />
+      </control>
+    </control>
+  </include>
+
+  <include name="btn_trailer">
+    <param name="window" default="videos" />
+    <param name="item" default="ListItem.Label" />
+    <param name="insync" default="true" />
+    <definition>
+      <control type="button">
+        <visible allowhiddenfocus="true">false</visible>
+        <animation effect="slide" end="0,0" time="transition_4x" reversible="false">Focus</animation>
+        <onfocus condition="[$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer=$INFO[$PARAM[trailer]],item=$INFO[$PARAM[item]],source_prefix=$VAR[trailer_source_prefix_$PARAM[window]],viewport=$VAR[trailer_viewport_$PARAM[window]])</onfocus>
+        <onfocus condition="[$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,$INFO[$PARAM[item]],home)</onfocus>
+      </control>
+    </definition>
+  </include>
+
+  <include name="efx_trailer_playing_show">
+    <animation effect="fade" start="0" end="100" time="transition_1x" tween="circle" easing="inout" reversible="false" condition="$EXP[trailer_playing]">Conditional</animation>
+    <animation effect="fade" start="100" end="0" time="0" reversible="false" condition="!$EXP[trailer_playing]">Conditional</animation>
+  </include>
+
+  <include name="efx_trailer_playing_hide">
+    <animation effect="fade" start="100" end="0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" reversible="false" condition="$EXP[trailer_playing]">Conditional</animation>
+    <animation effect="fade" start="0" end="100" time="0" reversible="false" condition="!$EXP[trailer_playing]">Conditional</animation>
+  </include>
+
+  <variable name="trailer_source_prefix_videos">
+    <value condition="$EXP[container_hasfocus_secondary]">3100</value>
+    <value>ListItem</value>
+  </variable>
+  <variable name="trailer_viewport_videos">
+    <value condition="$EXP[vue_strip_fanart_visible_videos]">1088x612</value>
+  </variable>
+
+  <variable name="trailer_viewport_widgets">
+    <value condition="$EXP[vue_strip_fanart_visible_widgets]">1088x612</value>
+  </variable>
+
+</includes>

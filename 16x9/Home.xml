@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- home -->
-	<onunload condition="String.IsEqual(Window(home).Property(Trailer_Autoplay),true) + Player.HasVideo">PlayerControl(Stop)</onunload>
-	<onunload condition="String.IsEqual(Window(home).Property(Trailer_Autoplay),true)">ClearProperty(Trailer_Autoplay,home)</onunload>
+	<onload>RunScript(script.copacetic.helper,action=roll_seed,prop=random_seed)</onload>
+	<onunload condition="$EXP[trailer_playing] | $EXP[trailer_zombie]">PlayerControl(Stop)</onunload>
 	<onunload condition="!String.IsEmpty(Window(home).Property(background_blur))">ClearProperty(background_blur,home)</onunload>
 	<onunload>Control.SetHidden(4020)</onunload>
 	<defaultcontrol always="true">3000</defaultcontrol>
@@ -11,12 +11,12 @@
 	<controls>
 
 		<include content="dly_widget_transitions" />
-		<include content="lst_metadata_primary" />
-		<include content="lst_metadata_secondary" />
-		<include content="lst_artwork" />
-		<include content="lst_multiart" />
-		<include content="lst_progressbar" />
-		<include content="lst_typewriter" />
+		<include content="ctn_metadata_primary" />
+		<include content="ctn_metadata_secondary" />
+		<include content="ctn_artwork" />
+		<include content="ctn_multiart" />
+		<include content="ctn_progressbar" />
+		<include content="ctn_typewriter" />
 		<include content="txt_multiart" condition="!Skin.HasSetting(multiart_disabled)">
 			<param name="window" value="home" />
 		</include>
@@ -27,25 +27,27 @@
 		</control>
 
 		<include content="img_blur" />
+		<include content="blk_videowindow">
+			<param name="window" value="widgets" />
+			<param name="visible" value="$EXP[container_hasfocus_widgets] + !$EXP[container_scrolling_widgets] + !$EXP[container_switching_widgets]" />
+		</include>
 
-		<include content="lst_widget_switcher" />
+		<include content="ctn_widget_switcher" />
 		<include content="widget_layouts" />
+		<include content="widget_layouts_dual" />
 		<include content="blk_bar">
 			<param name="target_id" value="3000" />
-			<param name="visible" value="String.IsEqual(System.CurrentWindow,home) + Control.HasFocus(3000)" />
+			<param name="visible" value="$EXP[content_visible_home] + Control.HasFocus(3000)" />
+			<include content="efx_txt_entrance_windowopen_delay1x" />
 		</include>
-		<include content="blk_tab">
-			<param name="target_id" value="3000" />
-			<param name="visible" value="String.IsEqual(System.CurrentWindow,home) + Control.HasFocus(3000)" />
-		</include>
-
 
 		<control type="grouplist">
 			<defaultcontrol always="true">3000</defaultcontrol>
 			<orientation>vertical</orientation>
 			<usecontrolcoords>true</usecontrolcoords>
-
-			<include content="lst_navigator">
+			<onup>1234</onup>
+			<ondown>1234</ondown>
+			<include content="ctn_navigator">
 				<param name="id" value="3000" />
 				<param name="view" value="bar" />
 				<param name="viewtype" value="bar" />
@@ -53,34 +55,17 @@
 				<content>
 					<include content="mainmenu_items" />
 				</content>
-			</include>
-
-
-			<!-- <include content="lst_biglist">
-				<param name="id" value="3000" />
-				<param name="height" value="800" />
-				<param name="top" value="140" />
-				<content>
-					<include content="mainmenu_items" />
-				</content>
-				<include contnent="atr_home_navigation_vertical" />
-				<include content="efx_txt_entrance_conditional_delay0.5x">
-					<param name="condition" value="String.IsEqual(System.CurrentWindow,home) + Control.HasFocus(3000)" />
+				<include content="atr_region_reset">
+					<param name="region" value="3000" />
 				</include>
-				<animation effect="slide" start="0,0" end="0,50" condition="Integer.IsEqual(Container(3000).NumItems,7)" reversible="true">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,100" condition="Integer.IsEqual(Container(3000).NumItems,6)" reversible="true">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,150" condition="Integer.IsEqual(Container(3000).NumItems,5)" reversible="true">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,200" condition="Integer.IsEqual(Container(3000).NumItems,4)" reversible="true">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,250" condition="Integer.IsEqual(Container(3000).NumItems,3)" reversible="true">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,300" condition="Integer.IsEqual(Container(3000).NumItems,2)" reversible="true">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,350" condition="Integer.IsEqual(Container(3000).NumItems,1)" reversible="true">Conditional</animation>
-			</include> -->
+			</include>
 			<include content="widget_containers" />
 		</control>
 
-		<include content="grp_wrapper"><!-- details -->
+		<!-- content -->
+		<include content="grp_wrapper">
 			<include content="ani_conditional_fade1x_delay1x">
-				<param name="condition" value="String.IsEqual(System.CurrentWindow,home) + $EXP[container_hasfocus_widgets] + !$EXP[container_switching_widgets]" />
+				<param name="condition" value="$EXP[content_visible_home] + $EXP[container_hasfocus_widgets] + !$EXP[container_switching_widgets] + !$EXP[container_updating_widgets] + !$EXP[layout_marquee_panel_visible_widgets]" />
 			</include>
 			<include content="grp_wrapper">
 				<include content="ani_conditional_fade1x">
@@ -89,30 +74,35 @@
 				<include content="blk_tagline_and_title">
 					<param name="window" value="widgets" />
 					<param name="visible" value="$EXP[tagline_and_title_visible_widgets]" />
+					<include content="efx_trailer_playing_hide" />
 				</include>
 				<include content="blk_flags" condition="$EXP[flags_studio_include_widgets] | $EXP[flags_mpaa_include_widgets]">
 					<param name="window" value="widgets" />
-					<param name="visible" value="!$EXP[view_showcase_square_visible_widgets]" />
+					<param name="visible" value="!$EXP[vue_showcase_square_visible_widgets]" />
 				</include>
 				<include content="blk_progressbar" />
 			</include>
 		</include>
 		<include content="txt_typewriter">
-			<param name="visible" value="String.IsEqual(System.CurrentWindow,home) + $EXP[container_hasfocus_widgets] + !$EXP[container_switching_widgets]" />
+			<param name="visible" value="$EXP[container_hasfocus_widgets] + !$EXP[container_switching_widgets] + !$EXP[container_updating_widgets] + !$EXP[layout_marquee_panel_visible_widgets]" />
+			<include content="ani_conditional_fade1x_delay1x">
+				<param name="condition" value="$EXP[content_visible_home]" />
+			</include>
+			<include content="efx_trailer_playing_hide" />
 		</include>
 
-		
 		<include content="blk_breadcrumb">
-			<param name="visible" value="$EXP[container_hasfocus_widgets]" />
+			<param name="visible" value="$EXP[content_visible_home] + $EXP[container_hasfocus_widgets]" />
 			<param name="visible_left" value="true" />
 			<param name="texture_left" value="$VAR[texture_breadcrumb_widgets_left]" />
 			<param name="label_left" value="$VAR[label_breadcrumb_widgets_left]" />
 			<param name="visible_right" value="false" />
 		</include>
 
-
-		<!-- bar -->
-		
+		<control type="label">
+			<align>right</align>
+			<label>9300 artwork background_darken: $INFO[Container(9300).ListItem.Art(background_darken)][CR]9300 artwork icon_darken: $INFO[Container(9300).ListItem.Art(icon_darken_element)][CR]9400 multiart icon_darken: $INFO[Container(9400).ListItem.Art(icon_darken_element)]</label>
+		</control>
 
 	</controls>
 </window>

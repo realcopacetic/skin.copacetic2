@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<include name="lst_widget">
+	<variable name="content_random_movies">
+		<value condition="!String.IsEmpty(Window(home).Property(random_seed))">plugin://script.copacetic.helper/?info=random_movies&amp;limit=20&amp;randomise=$INFO[Window(Home).Property(random_seed)]</value>
+	</variable>
+
+	<variable name="content_random_tvshows">
+		<value condition="!String.IsEmpty(Window(home).Property(random_seed))">plugin://script.copacetic.helper/?info=random_tvshows&amp;limit=20&amp;randomise=$INFO[Window(Home).Property(random_seed)]</value>
+	</variable>
+
+	<include name="ctn_widget">
 		<param name="layout_width" default="1920" />
 		<param name="layout_height" default="1080" />
 		<param name="limit" default="20" />
@@ -10,99 +18,133 @@
 		<definition>
 			<control type="list" id="$PARAM[id]">
 				<viewtype label="$PARAM[view]">$PARAM[viewtype]</viewtype>
-				<visible>$PARAM[visible]</visible>
-				<include content="atr_navigation_$PARAM[orientation]" />
+				<visible allowhiddenfocus="true">$PARAM[visible]</visible>
 				<pagecontrol>60</pagecontrol>
 				<preloaditems>2</preloaditems>
 				<scrolltime>0</scrolltime>
 				<orientation>$PARAM[orientation]</orientation>
-				<onback>SetFocus(3000)</onback>
+				<include content="atr_region_reset">
+					<param name="region" value="$PARAM[id]" />
+				</include>
+				<onfocus condition="$PARAM[autoplay]">SetProperty(autoplay_id,$PARAM[id],home)</onfocus>
+				<onfocus condition="$PARAM[autoscroll]">SetProperty(autoscroll_id,$PARAM[id],home)</onfocus>
+				<onunfocus>ClearProperty(autoplay_id,home)</onunfocus>
+				<onunfocus>ClearProperty(autoscroll_id,home)</onunfocus>
 				<onleft>$PARAM[onleft]</onleft>
-				<onright>$PARAM[onright]</onright>
+				<onback>$PARAM[onback]</onback>
 				<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
 				<itemlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]" />
 				<focusedlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
 					<include content="btn_hidden_focus" />
 					<include content="btn_multiart_reset" />
-					<include content="btn_secondary_reset" />
+					<include content="btn_trailer" condition="$PARAM[autoplay]">
+						<param name="trailer" value="Container(9000).ListItem.Trailer" />
+						<param name="item" value="Container(9000).ListItem.Label" />
+						<param name="window" value="widgets" />
+						<param name="insync" value="String.IsEqual(Container(9000).ListItem.Label,ListItem.Label)" />
+					</include>
 				</focusedlayout>
 			</control>
 		</definition>
 	</include>
 
-	<include name="lst_widget_dual">
-		<include content="lst_navigator">
+	<include name="ctn_widget_dual">
+		<include content="ctn_navigator">
 			<param name="id" value="$PARAM[id]0" />
 			<param name="view" value="tab" />
 			<param name="viewtype" value="tab" />
 			<param name="visible" value="$PARAM[visible]" />
 			<param name="orientation" value="horizontal" />
+			<onfocus>SetProperty(from_tab_$PARAM[id],true,home)</onfocus>
+			<include content="atr_region_reset">
+				<param name="region" value="$PARAM[id]" />
+			</include>
+			<onleft>$PARAM[onleft]</onleft>
+			<onback>$PARAM[onback]</onback>
+			<focusedlayout>
+				<control type="button">
+					<visible allowhiddenfocus="true">false</visible>
+					<!-- typewriter reset -->
+					<onfocus condition="Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
+					<onfocus condition="Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">Control.SetHidden(4020)</onfocus>
+					<!-- reset dualwidget position on container refresh -->
+					<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],$INFO[Container($PARAM[id]).CurrentItem,-])</onfocus>
+					<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],1)</onfocus>
+					<include content="atr_multiart_dualwidget_reset">
+						<param name="id" value="$PARAM[id]" />
+					</include>
+				</control>
+			</focusedlayout>
 			<nested />
 		</include>
-		<include content="lst_widget">
+		<include content="ctn_widget">
 			<param name="id" value="$PARAM[id]" />
 			<param name="view" value="$PARAM[view]" />
 			<param name="viewtype" value="$PARAM[viewtype]" />
 			<param name="visible" value="$PARAM[visible]" />
-			<param name="orientation" value="$PARAM[orientation]" />
 			<param name="onleft" value="$PARAM[onleft]" />
-			<param name="onright" value="$PARAM[onright]" />
+			<param name="onback" value="$PARAM[onback]" />
+			<param name="orientation" value="$PARAM[orientation]" />
 			<param name="sortby" value="$PARAM[sortby]" />
 			<param name="sortorder" value="$PARAM[sortorder]" />
 			<param name="limit" value="$PARAM[limit]" />
 			<param name="content" value="$PARAM[content]" />
+			<param name="autoplay" value="$PARAM[autoplay]" />
+			<param name="autoscroll" value="$PARAM[autoscroll]" />
 		</include>
 	</include>
 
-	<include name="lst_widget_drilldown">
-		<include content="lst_widget_dual">
+	<include name="ctn_widget_drilldown">
+		<include content="ctn_widget_dual">
 			<param name="id" value="$PARAM[id]" />
 			<param name="view" value="$PARAM[view]" />
 			<param name="viewtype" value="$PARAM[viewtype]" />
 			<param name="visible" value="$PARAM[visible]" />
 			<param name="orientation" value="$PARAM[orientation]" />
 			<param name="onleft" value="$PARAM[onleft]" />
-			<param name="onright" value="$PARAM[onright]" />
+			<param name="onback" value="$PARAM[onback]" />
 			<param name="sortby" value="$PARAM[sortby]" />
 			<param name="sortorder" value="$PARAM[sortorder]" />
 			<param name="limit" value="$PARAM[limit]" />
 			<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.FolderPath]" />
 			<content browse="never">$PARAM[content]</content>
+			<param name="autoplay" value="$PARAM[autoplay]" />
+			<param name="autoscroll" value="$PARAM[autoscroll]" />
 		</include>
 	</include>
 
-	<include name="lst_widget_group">
-		<include content="lst_widget_dual">
+	<include name="ctn_widget_group">
+		<include content="ctn_widget_dual">
 			<param name="id" value="$PARAM[id]" />
 			<param name="view" value="$PARAM[view]" />
 			<param name="viewtype" value="$PARAM[viewtype]" />
 			<param name="visible" value="$PARAM[visible]" />
 			<param name="orientation" value="$PARAM[orientation]" />
 			<param name="onleft" value="$PARAM[onleft]" />
-			<param name="onright" value="$PARAM[onright]" />
-			<param name="sortby" value="$PARAM[sortby]" />
-			<param name="sortorder" value="$PARAM[sortorder]" />
-			<param name="limit" value="$PARAM[limit]" />
+			<param name="onback" value="$PARAM[onback]" />
 			<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.Property(path)]" />
+			<param name="sortby" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortby)]" />
+			<param name="sortorder" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortorder)]" />
+			<param name="limit" value="$PARAM[limit]" />
 			<content>
 				<include content="tabs_items_$PARAM[runtime_id]" />
 			</content>
+			<param name="autoplay" value="$PARAM[autoplay]" />
+			<param name="autoscroll" value="$PARAM[autoscroll]" />
 		</include>
 	</include>
 
 	<include name="widget_layout_wrapper">
-		<include content="blk_tab" condition="$PARAM[include_tab]">
-			<param name="target_id" value="$PARAM[id]0" />
-			<param name="visible" value="Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[id]0)" />
-		</include>
-		<include content="blk_$PARAM[layout]_$PARAM[art]">
+		<include content="vue_$PARAM[layout]_$PARAM[art]">
 			<param name="id" value="$PARAM[id]" />
-			<param name="visible" value="Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[id]0)" />
+			<param name="visible" value="$PARAM[visible]" />
+			<param name="texture_scope" value="$PARAM[texture_scope]" />
 			<param name="ani_visible" value="efx_widget_visible" />
 			<param name="type" value="widgets" />
 			<param name="secondary" value="false" />
-			<param name="ani_darken" value="$EXP[ani_darken_home]" />
+			<param name="ani_darken_artwork" value="$EXP[ani_darken_artwork_home]" />
 		</include>
+		<nested />
 	</include>
 
 </includes>
