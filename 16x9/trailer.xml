@@ -10,10 +10,11 @@
 	frozen, no teardown); reap stops it at a covered frame.
   -->
 
-  <expression name="trailer_playing">String.IsEqual(Window(home).Property(trailer_state),playing) + Player.HasVideo</expression>
-  <expression name="trailer_orphaned">String.IsEqual(Window(home).Property(trailer_state),orphaned) + Player.HasVideo</expression>
+  <expression name="trailer_file_match">String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file))</expression>
+  <expression name="trailer_playing">String.IsEqual(Window(home).Property(trailer_state),playing) + Player.HasVideo + $EXP[trailer_file_match]</expression>
+  <expression name="trailer_orphaned">String.IsEqual(Window(home).Property(trailer_state),orphaned) + Player.HasVideo + $EXP[trailer_file_match]</expression>
   <!-- paused+hidden, awaiting reap or replace -->
-  <expression name="trailer_zombie">Player.HasVideo + [String.IsEqual(Window(home).Property(trailer_state),interrupted) | String.IsEqual(Window(home).Property(trailer_state),orphaned)]</expression>
+  <expression name="trailer_zombie">Player.HasVideo + $EXP[trailer_file_match] + [String.IsEqual(Window(home).Property(trailer_state),interrupted) | String.IsEqual(Window(home).Property(trailer_state),orphaned)]</expression>
 
   <include name="atr_trailer_region_interrupt">
     <!-- in atr_region_reset: interrupt on entering from another region -->
@@ -24,35 +25,38 @@
 
   <include name="atr_trailer_interrupt">
     <!-- in btn_hidden_focus: scroll-WITHIN-a-container only -->
-    <onfocus condition="[$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_widgets]] + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus>
-    <onfocus condition="[$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_widgets]] + $EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onfocus>
-    <onfocus condition="[$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_widgets]] + !String.IsEmpty(Window(home).Property(trailer_played_item)) + !String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label)">ClearProperty(trailer_played_item,home)</onfocus>
+    <onfocus condition="[$EXP[container_scrolling]] + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus>
+    <onfocus condition="[$EXP[container_scrolling]] + $EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onfocus>
+    <onfocus condition="[$EXP[container_scrolling]] + !String.IsEmpty(Window(home).Property(trailer_played_item)) + !String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label)">ClearProperty(trailer_played_item,home)</onfocus>
   </include>
 
   <include name="blk_videowindow">
-    <control type="group">
-      <nested />
+    <param name="inset" default="false" />
+    <definition>
       <control type="group">
-        <visible>[$PARAM[visible]] + !$EXP[vue_strip_fanart_visible_$PARAM[window]]</visible>
-        <include content="efx_trailer_playing_show" />
-        <control type="image">
-          <texture colordiffuse="black">common/white.png</texture>
+        <nested />
+        <control type="group">
+          <visible>[$PARAM[visible]] + ![$PARAM[inset]]</visible>
+          <include content="efx_trailer_playing_show" />
+          <control type="image">
+            <texture colordiffuse="black">common/white.png</texture>
+          </control>
+          <control type="videowindow" />
         </control>
-        <control type="videowindow" />
-      </control>
-      <control type="group">
-        <visible>[$PARAM[visible]] + $EXP[vue_strip_fanart_visible_$PARAM[window]]</visible>
-        <include content="efx_trailer_playing_show" />
-        <left>416</left>
-        <top>234</top>
-        <width>1088</width>
-        <height>612</height>
-        <control type="image">
-          <texture colordiffuse="black">common/white.png</texture>
+        <control type="group">
+          <visible>[$PARAM[visible]] + [$PARAM[inset]]</visible>
+          <include content="efx_trailer_playing_show" />
+          <left>strip_fanart_posx0</left>
+          <top>strip_fanart_focus_top</top>
+          <width>strip_fanart_focus_width</width>
+          <height>strip_fanart_focus_height</height>
+          <control type="image">
+            <texture colordiffuse="black">common/white.png</texture>
+          </control>
+          <control type="videowindow" />
         </control>
-        <control type="videowindow" />
       </control>
-    </control>
+    </definition>
   </include>
 
   <include name="btn_trailer">
@@ -87,8 +91,8 @@
     <value condition="$EXP[vue_strip_fanart_visible_videos]">1088x612</value>
   </variable>
 
-  <variable name="trailer_viewport_widgets">
-    <value condition="$EXP[vue_strip_fanart_visible_widgets]">1088x612</value>
+  <variable name="trailer_viewport_home">
+    <value condition="$EXP[vue_strip_fanart_visible_home]">1088x612</value>
   </variable>
 
 </includes>
