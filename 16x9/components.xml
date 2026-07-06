@@ -14,11 +14,14 @@
 
 	<include name="atr_region_reset">
 		<param name="region" />
+		<param name="multiart" default="false" />
+		<param name="multiart_register" default="3400" />
 		<definition>
-			<!-- container switching: immediate reset when entering from another region -->
-			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
-			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">Control.SetHidden(4020)</onfocus>
-			<include content="atr_multiart_region_reset">
+			<include content="atr_multiart_interrupt" condition="$PARAM[multiart]">
+				<param name="region" value="$PARAM[region]" />
+				<param name="register" value="$PARAM[multiart_register]" />
+			</include>
+			<include content="atr_typewriter_region_reset">
 				<param name="region" value="$PARAM[region]" />
 			</include>
 			<include content="atr_trailer_region_interrupt">
@@ -164,17 +167,30 @@
 	</include>
 
 	<include name="btn_hidden_focus">
+		<param name="multiart_register" default="3400" />
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<!-- prevent race conditions on container scrolling -->
-				<onfocus condition="Container.OnPrevious | Container(3100).OnPrevious | $EXP[container_onprevious_widgets]">SetProperty(LastScroll,Prev,home)</onfocus>
-				<onfocus condition="Container.OnNext | Container(3100).OnNext | $EXP[container_onnext_widgets]">SetProperty(LastScroll,Next,home)</onfocus>
-				<!-- typewriter reset on container scrolling -->
-				<onfocus condition="$EXP[container_scrolling]">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
-				<onfocus condition="$EXP[container_scrolling]">Control.SetHidden(4020)</onfocus>
-				<include content="atr_multiart_reset_pending" />
-				<include content="atr_trailer_interrupt" />
+				<onfocus condition="Container($PARAM[id]).OnPrevious">SetProperty(LastScroll,Prev,home)</onfocus>
+				<onfocus condition="Container($PARAM[id]).OnNext">SetProperty(LastScroll,Next,home)</onfocus>
+					<!-- visit token: changes on every focus event; threaded into content_artwork (rebind identity)
+							and artwork_cursor (currency handshake) so revisits suppress-then-retrigger multiart -->
+				<onfocus>SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)],home)</onfocus>
+				<include content="atr_typewriter_reset">
+					<param name="id" value="$PARAM[id]" />
+				</include>
+				<include content="atr_multiart_freeze">
+					<param name="id" value="$PARAM[id]" />
+					<param name="register" value="$PARAM[multiart_register]" />
+				</include>
+				<include content="atr_artwork_cursor">
+					<param name="id" value="$PARAM[id]" />
+					<param name="register" value="$PARAM[multiart_register]" />
+				</include>
+				<include content="atr_trailer_interrupt">
+					<param name="id" value="$PARAM[id]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -410,21 +426,6 @@
 		</definition>
 	</include>
 
-	<include name="txt_typewriter">
-		<param name="visible" default="true" />
-		<definition>
-			<control type="textbox" id="4020">
-				<nested />
-				<include content="ani_conditional_fade0x">
-					<param name="condition" value="Control.IsVisible(9020) + [$PARAM[visible]]" />
-				</include>
-				<font>description_l</font>
-				<textcolor>$VAR[test_bottom_color]</textcolor>
-				<autoscroll>false</autoscroll>
-			</control>
-		</definition>
-	</include>
-
 	<include name="txt_variable_size">
 		<param name="visible" default="true" />
 		<param name="width" default="100%" />
@@ -509,165 +510,6 @@
 		</definition>
 	</include>
 
-	<include name="Background_List">
-		<param name="content_source" default="Background_Home_Content" />
-		<param name="time" default="10000" />
-		<definition>
-			<control type="list" id="3300">
-				<include content="atr_offscreen" />
-				<include content="$PARAM[content_source]" />
-				<autoscroll time="$PARAM[time]">true</autoscroll>
-				<itemlayout />
-				<focusedlayout />
-			</control>
-		</definition>
-	</include>
-
-	<include name="Background_multiart">
-		<param name="visible" default="true" />
-		<param name="time" default="10000" />
-		<param name="include_list" default="true" />
-		<param name="content_source" default="Background_Global_Content" />
-		<param name="fadein_animation_condition" default="true" />
-		<param name="fadeout_animation_condition" default="true" />
-		<param name="include_label" default="true" />
-		<param name="texture_path" default="$INFO[Container(3300).ListItem.Art(fanart)]" />
-		<definition>
-			<include content="Background_List" condition="$PARAM[include_list]">
-				<param name="content_source" value="$PARAM[content_source]" />
-				<param name="time" value="$PARAM[time]" />
-			</include>
-			<!-- <include content="multiart_fadelabel_background" condition="$PARAM[include_list]">
-				<param name="time" value="$PARAM[time]" />
-			</include> -->
-			<control type="group">
-				<visible>!VideoPlayer.IsFullscreen + $PARAM[visible]</visible>
-				<include content="VisibleHidden_Background_Fade_Delayed_Animation" />
-				<include content="ani_windowopen_close_fade1x_delay1x">
-					<param name="fadein" value="$PARAM[fadein_animation_condition]" />
-					<param name="fadeout" value="$PARAM[fadeout_animation_condition]" />
-				</include>
-				<control type="multiimage">
-					<imagepath>$PARAM[texture_path]</imagepath>
-					<colordiffuse>$PARAM[colordiffuse]</colordiffuse>
-					<aspectratio>scale</aspectratio>
-					<fadetime>$PARAM[fadetime]</fadetime>
-					<timeperimage>$PARAM[time]</timeperimage>
-					<randomize>true</randomize>
-				</control>
-				<include content="Common_Details_Textbox" condition="$PARAM[include_label] + [[Window.Is(home) + Skin.HasSetting(Home_Screensaver_Clearlogo_Enabled)] | Skin.HasSetting(Background_Label_Enabled)]">
-					<param name="visible" value="[Window.Is(home) + Skin.HasSetting(Home_Screensaver_Clearlogo_Enabled) + String.IsEmpty(Control.Getlabel(6310)) + Control.HasFocus(4300) + !$EXP[TransparentDialog_IsVisible]] | Skin.HasSetting(Background_Label_Enabled)" />
-					<param name="gap" value="1010" />
-					<param name="maxheight" value="60" />
-					<param name="font" value="Description" />
-					<param name="color" value="ibis" />
-					<param name="label" value="$VAR[Background_Label]" />
-					<param name="align" value="right" />
-					<include content="ani_visible_fade1x_delay1x" />
-					<left>10</left>
-					<right>10</right>
-				</include>
-			</control>
-		</definition>
-	</include>
-
-	<include name="Background_multiart_Global">
-		<param name="visible" default="true" />
-		<param name="texture_path" default="$VAR[Background_Global_Texture]" />
-		<param name="colordiffuse" default="$VAR[LEGACY_diffuse]" />
-		<param name="fadein_animation_condition" default="true" />
-		<param name="fadeout_animation_condition" default="true" />
-		<definition>
-			<control type="group">
-				<visible>!VideoPlayer.IsFullscreen + !$EXP[globalsearch_IsVisible] + $PARAM[visible]</visible>
-				<include content="VisibleHidden_Background_Fade_Delayed_Animation" />
-				<include content="Background_multiart">
-					<param name="include_list" value="false" />
-					<param name="include_label" value="false" />
-					<param name="colordiffuse" value="$PARAM[colordiffuse]" />
-					<param name="texture_path" value="$PARAM[texture_path]" />
-					<param name="fadetime" value="0" />
-					<param name="fadein_animation_condition" value="$PARAM[fadein_animation_condition]" />
-					<param name="fadeout_animation_condition" value="$PARAM[fadeout_animation_condition]" />
-				</include>
-				<include content="Background_multiart">
-					<param name="colordiffuse" value="$PARAM[colordiffuse]" />
-					<param name="texture_path" value="$PARAM[texture_path]" />
-					<param name="fadetime" value="transition_1x" />
-					<param name="fadein_animation_condition" value="$PARAM[fadein_animation_condition]" />
-					<param name="fadeout_animation_condition" value="$PARAM[fadeout_animation_condition]" />
-				</include>
-				<include content="Embedded_VideoPlayer">
-					<param name="visible" value="VideoPlayer.Content(livetv)" />
-					<param name="mask_visible" value="VideoPlayer.Content(livetv)" />
-				</include>
-				<nested />
-			</control>
-		</definition>
-	</include>
-
-	<include name="Background_multiart_Settings">
-		<include content="Background_multiart_Global" condition="$EXP[Library_Has_Content]">
-			<param name="fadein_animation_condition" value="!$EXP[Background_FadeIn_Exceptions]" />
-			<param name="fadeout_animation_condition" value="!$EXP[Background_FadeOut_Exceptions]" />
-		</include>
-	</include>
-
-	<include name="Background_multiart_Home">
-		<include content="Background_multiart">
-			<param name="visible" value="$PARAM[visible]" />
-			<param name="content_source" value="Background_Home_Content" />
-			<param name="fadein_animation_condition" value="!$EXP[Background_FadeIn_Exceptions_home]" />
-			<param name="fadeout_animation_condition" value="!$EXP[Background_FadeOut_Exceptions_home]" />
-			<param name="colordiffuse" value="$VAR[LEGACY_diffuse]" />
-			<param name="texture_path" value="$VAR[texture_home_fanart]" />
-			<param name="fadetime" value="transition_1x" />
-			<param name="time" value="$PARAM[time]" />
-		</include>
-	</include>
-
-	<include name="Background_multiart_Login">
-		<include content="Background_multiart">
-			<param name="content_source" value="Background_Login_Content" />
-			<param name="colordiffuse" value="$VAR[LEGACY_diffuse]" />
-			<param name="fadetime" value="transition_1x" />
-		</include>
-	</include>
-
-	<include name="Background_Home">
-		<param name="visible" default="!VideoPlayer.Content(livetv)" />
-		<definition>
-			<control type="image">
-				<animation effect="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" tween="circle" easing="inout" reversible="true">Visible</animation>
-				<texture colordiffuse="letterbox">common/white.png</texture>
-			</control>
-			<include content="Background_multiart_Home">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="time" value="10000" />
-			</include>
-		</definition>
-	</include>
-
-	<include name="Home_Clearlogo">
-		<control type="button" id="4300">
-			<visible allowhiddenfocus="true">false</visible>
-			<onclick>SetFocus(3000)</onclick>
-			<onup>SetFocus(3000)</onup>
-			<ondown>SetFocus(3000)</ondown>
-			<onleft>SetFocus(3000)</onleft>
-			<onright>SetFocus(3000)</onright>
-			<onback>SetFocus(3000)</onback>
-		</control>
-		<include content="Common_Details_Logo" condition="Skin.HasSetting(Home_Screensaver_Clearlogo_Enabled)">
-			<param name="texture" value="$VAR[texture_home_clearlogo]" />
-			<param name="visible" value="Control.HasFocus(4300) + !$EXP[TransparentDialog_IsVisible]" />
-			<include content="ani_visible_fade1x_delay1x" />
-			<left>60</left>
-			<bottom>60</bottom>
-			<fadetime>transition_1x</fadetime>
-		</include>
-	</include>
-
 	<include name="globalsearch_Button">
 		<control type="button" id="4201">
 			<width>120</width>
@@ -681,28 +523,6 @@
 			<onclick>SetFocus(3000)</onclick>
 			<include content="globalsearch_home_Navigation" />
 		</control>
-	</include>
-
-	<include name="VideoPlayer_Mask">
-		<control type="image">
-			<texture colordiffuse="$VAR[LEGACY_mask]">common/white.png</texture>
-			<visible>$EXP[TransparentDialog_IsVisible] | $PARAM[visible]</visible>
-			<include content="VideoPlayer_Mask_Fade_Animation" />
-		</control>
-	</include>
-
-	<include name="Embedded_VideoPlayer">
-		<param name="mask_visible" default="false" />
-		<definition>
-			<control type="group">
-				<visible>$PARAM[visible]</visible>
-				<include content="ani_visible_fade1x" />
-				<control type="videowindow" />
-				<include content="VideoPlayer_Mask" condition="Window.Is(home) | $EXP[Settings_Window_IsVisible] | $EXP[PVR_IsVisible]">
-					<param name="visible" value="$PARAM[mask_visible]" />
-				</include>
-			</control>
-		</definition>
 	</include>
 
 	<include name="Visualisation">

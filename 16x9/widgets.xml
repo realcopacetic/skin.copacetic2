@@ -9,6 +9,13 @@
 		<value condition="!String.IsEmpty(Window(home).Property(random_seed))">plugin://script.copacetic.helper/?info=random_tvshows&amp;limit=20&amp;randomise=$INFO[Window(Home).Property(random_seed)]</value>
 	</variable>
 
+	<include name="efx_widget_visible">
+		<animation type="Visible" reversible="false">
+			<effect type="slide" start="0,660" end="0" time="transition_0.75x" tween="circle" easing="inout" />
+			<effect type="fade" start="0" end="100" time="transition_0.75x" tween="circle" easing="inout" />
+		</animation>
+	</include>
+
 	<include name="ctn_widget">
 		<param name="layout_width" default="640" />
 		<param name="layout_height" default="320" />
@@ -42,15 +49,18 @@
 					<param name="window" value="$PARAM[window]" />
 					<param name="width" value="$PARAM[layout_width]" />
 					<param name="height" value="$PARAM[layout_height]" />
-					<include content="btn_hidden_focus" />
-					<include content="btn_multiart_reset" />
+				</include>
+				<focusedlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
+					<include content="btn_hidden_focus">
+						<param name="id" value="$PARAM[id]" />
+					</include>
 					<include content="btn_trailer" condition="$PARAM[autoplay]">
 						<param name="trailer" value="Container(9000).ListItem.Trailer" />
 						<param name="item" value="Container(9000).ListItem.Label" />
 						<param name="window" value="home" />
 						<param name="insync" value="String.IsEqual(Container(9000).ListItem.Label,ListItem.Label)" />
 					</include>
-				</include>
+				</focusedlayout>
 			</control>
 		</definition>
 	</include>
@@ -65,20 +75,18 @@
 			<onfocus>SetProperty(from_tab_$PARAM[id],true,home)</onfocus>
 			<include content="atr_region_reset">
 				<param name="region" value="$PARAM[id]" />
+				<param name="multiart" value="true" />
 			</include>
 			<onleft>$PARAM[onleft]</onleft>
 			<onback>$PARAM[onback]</onback>
 			<focusedlayout>
 				<control type="button">
 					<visible allowhiddenfocus="true">false</visible>
-					<!-- typewriter reset -->
-					<onfocus condition="Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
-					<onfocus condition="Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">Control.SetHidden(4020)</onfocus>
 					<!-- reset dualwidget position on container refresh -->
 					<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],$INFO[Container($PARAM[id]).CurrentItem,-])</onfocus>
 					<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],1)</onfocus>
-					<include content="atr_multiart_dualwidget_reset">
-						<param name="id" value="$PARAM[id]" />
+					<include content="atr_typewriter_reset">
+						<param name="id" value="$PARAM[id]0" />
 					</include>
 				</control>
 			</focusedlayout>
@@ -145,13 +153,120 @@
 		<include content="vue_$PARAM[layout]_$PARAM[art]">
 			<param name="id" value="$PARAM[id]" />
 			<param name="visible" value="$PARAM[visible]" />
-			<param name="texture_scope" value="$PARAM[texture_scope]" />
-			<param name="ani_visible" value="efx_widget_visible" />
+			<param name="window" value="home" />
 			<param name="region" value="widgets" />
 			<param name="secondary" value="false" />
+			<param name="texture_scope" value="$PARAM[texture_scope]" />
+			<param name="ani_visible" value="efx_widget_visible" />
 			<param name="overlay_dim" value="$EXP[overlay_dim_home]" />
 		</include>
 		<nested />
+	</include>
+
+	<include name="blk_autoscroll_dots">
+		<param name="visible" default="true" />
+		<definition>
+			<control type="group">
+				<include content="efx_txt_entrance" />
+				<visible>!String.IsEmpty(Window(home).Property(autoscroll_id)) + [$PARAM[visible]]</visible>
+				<centerleft>50%</centerleft>
+				<bottom>15</bottom>
+				<width>104</width>
+				<height>30</height>
+				<!-- background -->
+				<control type="image">
+					<texture colordiffuse="squidink">common/dot_background.png</texture>
+				</control>
+				<!-- exit ghosts: absolute, outside the grouplist -->
+				<!-- on next: departed dot rides off the left edge -->
+				<include content="tpl_dot">
+					<param name="visible" value="$EXP[container_onnext_widgets] + !String.IsEmpty(ListItemNoWrap(-3).Label) + !String.IsEmpty(ListItemNoWrap(2).Label)" />
+					<visible>$EXP[container_onnext_widgets] | [!$EXP[container_onprev_widgets] + [!$EXP[container_scrolling_widgets_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]</visible><!-- next-ghost guard -->
+					<left>12</left>
+					<centertop>50%</centertop>
+					<animation type="Hidden" reversible="false">
+						<effect type="slide" end="-16,0" time="transition_1x" tween="sine" easing="inout" />
+						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
+					</animation>
+				</include>
+				<!-- on prev: mirror, off the right edge -->
+				<include content="tpl_dot">
+					<param name="visible" value="$EXP[container_onprev_widgets] + !String.IsEmpty(ListItemNoWrap(3).Label) + !String.IsEmpty(ListItemNoWrap(-2).Label)" />
+					<visible>$EXP[container_onprev_widgets] | [!$EXP[container_onnext_widgets] + [!$EXP[container_scrolling_widgets_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]</visible><!-- prev-ghost guard -->
+					<left>84</left>
+					<centertop>50%</centertop>
+					<animation type="Hidden" reversible="false">
+						<effect type="slide" end="16,0" time="transition_1x" tween="sine" easing="inout" />
+						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
+					</animation>
+				</include>
+				<!-- main wraplist -->
+				<control type="grouplist">
+					<animation effect="slide" start="16,0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[container_onnext_widgets] + !String.IsEmpty(ListItemNoWrap(-3).Label) + !String.IsEmpty(ListItemNoWrap(2).Label)]">Conditional</animation>
+					<animation effect="slide" start="-16,0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[container_onprev_widgets] + !String.IsEmpty(ListItemNoWrap(3).Label) + !String.IsEmpty(ListItemNoWrap(-2).Label)]">Conditional</animation>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>8</itemgap>
+					<left>12</left>
+					<right>12</right>
+					<height>8</height>
+					<centertop>50%</centertop>
+					<include content="tpl_dot">
+						<param name="offset" value="-4" />
+						<param name="visible" value="String.IsEmpty(ListItemNoWrap(1).Label)" />
+					</include>
+					<include content="tpl_dot">
+						<param name="offset" value="-3" />
+						<param name="visible" value="String.IsEmpty(ListItemNoWrap(2).Label)" />
+					</include>
+					<include content="tpl_dot">
+						<param name="offset" value="-2" />
+						<animation effect="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[container_onprev_widgets] + !String.IsEmpty(ListItemNoWrap(3).Label) + !String.IsEmpty(ListItemNoWrap(-2).Label)]">Conditional</animation>
+					</include>
+					<include content="tpl_dot">
+						<param name="offset" value="-1" />
+					</include>
+					<include content="tpl_dot">
+						<param name="size" value="16" />
+						<param name="texture" value="common/dot_focused.png" />
+						<param name="colordiffuse" value="ghosted" />
+					</include>
+					<include content="tpl_dot">
+						<param name="offset" value="1" />
+					</include>
+					<include content="tpl_dot">
+						<param name="offset" value="2" />
+						<animation effect="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="![$EXP[container_onnext_widgets] + !String.IsEmpty(ListItemNoWrap(-3).Label) + !String.IsEmpty(ListItemNoWrap(2).Label)]">Conditional</animation>
+					</include>
+					<include content="tpl_dot">
+						<param name="offset" value="3" />
+						<param name="visible" value="String.IsEmpty(ListItemNoWrap(-2).Label)" />
+					</include>
+					<include content="tpl_dot">
+						<param name="offset" value="4" />
+						<param name="visible" value="String.IsEmpty(ListItemNoWrap(-1).Label)" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_dot">
+		<param name="offset" default="0" />
+		<param name="visible" default="true" />
+		<param name="size" default="8" />
+		<param name="texture" default="common/dot_unfocused.png" />
+		<param name="colordiffuse" default="dot" />
+		<definition>
+			<control type="image">
+				<visible>!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Label)</visible>
+				<visible>$PARAM[visible]</visible>
+				<width>$PARAM[size]</width>
+				<height>8</height>
+				<texture colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
+				<nested />
+			</control>
+		</definition>
 	</include>
 
 </includes>

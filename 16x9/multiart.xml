@@ -1,49 +1,78 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-  <expression name="multiart_visible">Control.IsVisible(3400) + !String.IsEmpty(Control.GetLabel(3400))</expression>
+  <expression name="multiart_visible">[Control.HasFocus(3100) + !String.IsEmpty(Control.GetLabel(3401))] | [!Control.HasFocus(3100) + !String.IsEmpty(Control.GetLabel(3400))]</expression>
+  <expression name="multiart_window">Window.Is(videos) | Window.Is(music) | Window.Is(home)</expression>
+  <expression name="multiart_current_3400">$EXP[artwork_current_3400] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
+  <expression name="multiart_current_3401">$EXP[artwork_current_3401] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
 
-  <include name="atr_multiart_region_reset">
-    <!-- embedded in atr_region_reset, fires on container focus change -->
-    <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">Control.SetHidden(3400)</onfocus>
-  </include>
+  <expression name="multiart_band_current">String.IsEqual(Container(9400).ListItem.Property(previous),Container(9300).ListItem.Property(previous))</expression>
+  <expression name="blur_band_source_multiart">$EXP[multiart_visible] + $EXP[multiart_band_current]</expression>
 
-  <include name="atr_multiart_reset_pending">
-    <!-- embedded in btn_hidden_focus, fires at 0x on scroll -->
-    <onfocus condition="$EXP[container_scrolling]">SetProperty(multiart_reset_pending,true,home)</onfocus>
-  </include>
-
-  <include name="atr_multiart_dualwidget_reset">
-    <!-- embedded in dualwidget tablist -->
-    <onfocus condition="Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">Control.SetHidden(3400)</onfocus>
-  </include>
-
-  <include name="btn_multiart_reset">
-    <!-- 1x after onfocus -->
-    <control type="button">
-      <visible allowhiddenfocus="true">false</visible>
-      <animation effect="slide" end="0,0" time="265" reversible="false">Focus</animation>
-      <onfocus condition="String.IsEqual(Window(home).Property(multiart_reset_pending),true)">Control.SetHidden(3400)</onfocus>
-      <onfocus>ClearProperty(multiart_reset_pending,home)</onfocus>
-    </control>
-  </include>
-
-  <include name="txt_multiart">
-    <param name="include_type_label" default="true" />
-    <param name="template" default="default" />
+  <include name="atr_multiart_interrupt">
+    <!-- in atr_region_reset (opt-in): for regions with no atr_artwork_cursor writer -->
+    <param name="register" default="3400" />
     <definition>
-      <include content="grp_wrapper_hidden" condition="$PARAM[include_type_label]">
-        <control type="label" id="6400">
-          <label>$VAR[label_multiart_$PARAM[window]]</label>
-        </control>
+      <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">ClearProperty(artwork_cursor_$PARAM[register],home)</onfocus>
+      <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">ClearProperty(multiart_frozen_$PARAM[register],home)</onfocus>
+    </definition>
+  </include>
+
+  <include name="atr_multiart_freeze">
+    <!-- in btn_hidden_focus: scroll-WITHIN-a-container only -->
+    <param name="register" default="3400" />
+    <definition>
+      <onfocus condition="$EXP[artwork_current_$PARAM[register]]">SetProperty(multiart_frozen_$PARAM[register],$INFO[Control.GetLabel($PARAM[register])],home)</onfocus>
+      <onfocus condition="!$EXP[artwork_current_$PARAM[register]]">ClearProperty(multiart_frozen_$PARAM[register],home)</onfocus>
+    </definition>
+  </include>
+
+  <include name="atr_multiart_register_reset">
+    <onunload>ClearProperty(multiart_frozen_$PARAM[register],home)</onunload>
+    <include content="atr_artwork_register_exit">
+      <param name="register" value="$PARAM[register]" />
+    </include>
+    <onload>RunScript(script.copacetic.helper,action=clear_label,id=$PARAM[register])</onload>
+  </include>
+
+  <include name="atr_multiart_window_reset">
+    <param name="secondary" default="false" />
+    <definition>
+      <include content="atr_multiart_register_reset">
+        <param name="register" value="3400" />
       </include>
-      <control type="fadelabel" id="3400">
+      <include content="atr_multiart_register_reset" condition="$PARAM[secondary]">
+        <param name="register" value="3401" />
+      </include>
+    </definition>
+  </include>
+
+  <include name="tpl_multiart_register">
+    <definition>
+      <control type="fadelabel" id="$PARAM[register]">
         <include content="atr_offscreen" />
         <font>Body</font>
         <pauseatend>transition_16x</pauseatend>
         <scroll>false</scroll>
         <scrollout>false</scrollout>
       </control>
+    </definition>
+  </include>
+
+  <include name="txt_multiart">
+    <param name="secondary" default="false" />
+    <definition>
+      <include content="grp_wrapper_hidden">
+        <control type="label" id="6400">
+          <label>$VAR[label_multiart_$PARAM[window]]</label>
+        </control>
+      </include>
+      <include content="tpl_multiart_register">
+        <param name="register" value="3400" />
+      </include>
+      <include content="tpl_multiart_register" condition="$PARAM[secondary]">
+        <param name="register" value="3401" />
+      </include>
     </definition>
   </include>
 
@@ -71,5 +100,14 @@
     <value condition="!String.IsEmpty(ListItem.Art(square1)) + $EXP[art_square_visible_videos]">square</value>
     <value condition="!String.IsEmpty(ListItem.Art(tvshow.square1)) + $EXP[art_square_visible_videos]">tvshow.square</value>
   </variable>
+
+  <variable name="texture_multiart_3400">
+		<value condition="!$EXP[multiart_current_3400] | String.IsEmpty(Control.GetLabel(3400))">$INFO[Window(home).Property(multiart_frozen_3400)]</value>
+		<value>$INFO[Control.GetLabel(3400)]</value>
+	</variable>
+	<variable name="texture_multiart_3401">
+		<value condition="!$EXP[multiart_current_3401] | String.IsEmpty(Control.GetLabel(3401))">$INFO[Window(home).Property(multiart_frozen_3401)]</value>
+		<value>$INFO[Control.GetLabel(3401)]</value>
+	</variable>
 
 </includes>

@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+  <!--
+	Reel: uniform-pitch horizontal view, focused item first position, left edge.
+	Poster: 700x1050, pitch 715. Square: 1050x1050, pitch 1065. 15px margins, centered vertically.
+
+	Construction: single static row; the container jumps instantly (scrolltime 0), the row is pinned one
+	pitch displaced during the rebind pulse and settles back via conditional replay slide. Row items are
+	alpha-gated keep-alives (always processed), so every dim and fade is a timed Conditional keyed to the
+	scroll window latches — edges are never missed and every ramp replays.
+
+	Item dims ride the ani_dim hook on tpl_art_unfocused/tpl_art_focused. Context items hold at 50;
+	every focused-role control (region art, exit item, prev exit overlay) shares one darken50_ease off
+	the tpl_reel undim param, so handoffs stay continuous in every mode — see undim for the test values.
+	Context items (+1/+2/+3) and the focused-slot border fade out after the scroll settles
+	(efx_reel_context_fade) to clear space for the details area; border and title share one overlay group
+	riding the slider transforms, never moving vertically — secondary pages inside the slot beneath it.
+
+	Assets:
+	  diffuses/reel_poster.png, diffuses/reel_square.png   (item-shaped corner masks, authored 1:1)
+	  masks/reel_poster.png, masks/reel_square.png         (full-frame, transparent hole at focused slot: 15,15 + item size)
+	  borders/reel_poster.png, borders/reel_square.png     (full-size rings authored 1x, item+12 both dims: 18px outer
+	                                                        radius, 7px inside stroke = 6px external + 1px overdrawing
+	                                                        the art's AA fringe)
+-->
+
+  <!-- focused slot quiet long enough for the context fade to complete (5500: scroll + 4x dwell + 1x fade;
+       per-window instances in dly_latches_primary / dly_latches_widgets share the id — never both in one window) -->
+  <expression name="reel_focus_lit">!Control.IsVisible(5500)</expression>
+  <!-- third consumer of the clock: reel_spotlight_ready_{window} (builder, expressions_windows.json) chains off
+       5501 (2x past lit-rise) and folds in layout_reel_visible, gating the window-level spotlight blocks -->
+
+  <!-- reel_label_visible_{window} (builder, expressions_windows.json): the ready_typewriter clause sans view term —
+       suppress the title over a textful poster, show over keyart or icon fallback; focus-relative ListItem, masked
+       by the HasFocus gates on every consumer -->
+
+  <include name="ctn_reel">
+    <param name="base" default="ctn_primary" />
+    <definition>
+      <include content="$PARAM[base]">
+        <param name="id" value="$PARAM[id]" />
+        <param name="layout" value="reel" />
+        <param name="viewtype" value="bigwide" />
+        <param name="visible" value="$PARAM[visible]" />
+        <param name="orientation" value="horizontal" />
+        <param name="runtime_id" value="$PARAM[runtime_id]" />
+        <param name="onleft" value="$PARAM[onleft]" />
+        <param name="onback" value="$PARAM[onback]" />
+        <param name="layout_width" value="384" />
+        <param name="content" value="$PARAM[content]" />
+        <param name="target" value="$PARAM[target]" />
+        <param name="sortby" value="$PARAM[sortby]" />
+        <param name="sortorder" value="$PARAM[sortorder]" />
+        <param name="limit" value="$PARAM[limit]" />
+        <param name="autoplay" value="$PARAM[autoplay]" />
+        <param name="autoscroll" value="$PARAM[autoscroll]" />
+      </include>
+    </definition>
+  </include>
+
+  <include name="vue_reel">
+    <definition>
+      <include content="vue_reel_poster" condition="$EXP[art_poster_include_$PARAM[window]]">
+        <param name="id" value="$PARAM[id]" />
+        <param name="visible" value="[$PARAM[visible]] + $EXP[art_poster_visible_$PARAM[window]]" />
+        <param name="region" value="primary" />
+        <param name="texture_scope" value="primary" />
+        <param name="secondary" value="true" />
+        <param name="overlay_dim" value="$EXP[overlay_dim_$PARAM[window]]" />
+        <param name="window" value="$PARAM[window]" />
+      </include>
+      <include content="vue_reel_square" condition="$EXP[art_square_include_$PARAM[window]]">
+        <param name="id" value="$PARAM[id]" />
+        <param name="visible" value="[$PARAM[visible]] + $EXP[art_square_visible_$PARAM[window]]" />
+        <param name="region" value="primary" />
+        <param name="texture_scope" value="primary" />
+        <param name="secondary" value="true" />
+        <param name="overlay_dim" value="$EXP[overlay_dim_$PARAM[window]]" />
+      </include>
+    </definition>
+  </include>
+
+  <include name="vue_reel_poster">
+    <definition>
+      <include content="tpl_reel">
+        <param name="id" value="$PARAM[id]" />
+        <param name="visible" value="$PARAM[visible]" />
+        <param name="label_visible" value="$EXP[reel_label_visible_$PARAM[window]]" />
+        <param name="undim" value="[$EXP[reel_focus_lit]] | ![$EXP[reel_label_visible_$PARAM[window]]] | ![Control.HasFocus($PARAM[id])]" /><!-- lit riding the label fade
+             (reel_focus_lit rises as the fade begins), or from the pulse itself when the destination item
+             suppresses the label (textful poster) — travelling pieces follow the destination's mood.
+             Test values: $EXP[reel_focus_lit] always waits the window; false never lit -->
+        <param name="ani_visible" value="$PARAM[ani_visible]" />
+        <param name="region" value="$PARAM[region]" />
+        <param name="secondary" value="$PARAM[secondary]" />
+        <param name="texture_scope" value="$PARAM[texture_scope]" />
+        <param name="art" value="poster" />
+        <param name="diffuse" value="diffuses/reel_poster" />
+        <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+        <param name="item_top" value="15" />
+        <param name="item_width" value="700" />
+        <param name="item_height" value="1050" />
+        <param name="item_slide" value="715" />
+        <param name="posx-1" value="-700" />
+        <param name="posx0" value="15" />
+        <param name="posx1" value="730" />
+        <param name="posx2" value="1445" />
+        <param name="posx3" value="2160" />
+        <param name="outer" value="true" />
+        <param name="centerx" value="350" />
+      </include>
+    </definition>
+  </include>
+
+  <include name="vue_reel_square">
+    <definition>
+      <include content="tpl_reel">
+        <param name="id" value="$PARAM[id]" />
+        <param name="visible" value="$PARAM[visible]" />
+        <param name="undim" value="[$EXP[reel_focus_lit]] | ![Control.HasFocus($PARAM[id])]" />
+        <param name="ani_visible" value="$PARAM[ani_visible]" />
+        <param name="region" value="$PARAM[region]" />
+        <param name="secondary" value="$PARAM[secondary]" />
+        <param name="texture_scope" value="$PARAM[texture_scope]" />
+        <param name="art" value="square" />
+        <param name="diffuse" value="diffuses/reel_square" />
+        <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+        <param name="item_top" value="15" />
+        <param name="item_width" value="1050" />
+        <param name="item_height" value="1050" />
+        <param name="item_slide" value="1065" />
+        <param name="posx-1" value="-1050" />
+        <param name="posx0" value="15" />
+        <param name="posx1" value="1080" />
+        <param name="posx2" value="2145" />
+        <param name="outer" value="false" />
+        <param name="centerx" value="525" />
+      </include>
+    </definition>
+  </include>
+
+  <include name="efx_reel_context_fade"><!-- context items clear the details area, keyed to the single dwell clock:
+       furniture fades out as reel_focus_lit rises (the same boolean the undim rides, so the two can never drift)
+       and reverses back in when 5500 re-arms. HasFocus of the container itself (never the {id}0 tab — the widgets
+       hasfocus expression is couple-form and can't discriminate) keeps dualwidget tab browsing settled; it is a
+       stateless term shared identically by every consumer, so the single-countdown guarantee holds -->
+    <definition>
+      <animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" reversible="true" condition="[$EXP[reel_focus_lit]] | ![Control.HasFocus($PARAM[id])]">Conditional</animation>
+    </definition>
+  </include>
+
+  <include name="blk_reel_focus_overlay"><!-- focused-slot overlay: 6px external ring + vertically centred title;
+       rides the slider transforms, shares the context fade -->
+    <param name="colordiffuse" default="lemon_meringue" />
+    <param name="label_visible" default="true" />
+    <param name="id" />
+    <definition>
+      <control type="group">
+        <left>$PARAM[posx0]</left>
+        <top>$PARAM[item_top]</top>
+        <width>$PARAM[item_width]</width>
+        <height>$PARAM[item_height]</height>
+        <include content="efx_reel_context_fade">
+          <param name="id" value="$PARAM[id]" />
+        </include>
+        <control type="image">
+          <left>-6</left>
+          <top>-6</top>
+          <right>-6</right>
+          <bottom>-6</bottom>
+          <texture colordiffuse="$PARAM[colordiffuse]">borders/reel_$PARAM[art].png</texture>
+        </control>
+        <control type="label">
+          <visible>$PARAM[label_visible]</visible>
+          <left>32</left>
+          <right>32</right>
+          <centertop>50%</centertop>
+          <height>360</height>
+          <align>center</align>
+          <font>title_compact_l</font>
+          <textcolor>ghosted</textcolor>
+          <wrapmultiline>true</wrapmultiline>
+          <aligny>center</aligny>
+          <label>$VAR[label_title]</label>
+        </control>
+      </control>
+    </definition>
+  </include>
+
+  <include name="tpl_reel">
+    <param name="outer" default="false" />
+    <param name="ani_visible" default="ani_visible_fade1x_delay1x" />
+    <param name="label_visible" default="true" />
+    <param name="undim" default="false" /><!-- when the focused art runs at 100%; composed at the variant vue call
+         sites ($PARAM-bearing values are unreliable in default attributes). false = never lit -->
+    <definition>
+      <include content="grp_art_anchor"><!-- focused artwork -->
+        <param name="visible" value="$PARAM[visible]" />
+        <param name="left" value="$PARAM[posx0]" />
+        <param name="top" value="$PARAM[item_top]" />
+        <param name="width" value="$PARAM[item_width]" />
+        <param name="height" value="$PARAM[item_height]" />
+        <include content="$PARAM[ani_visible]" />
+        <include content="tpl_focus_region">
+          <param name="width" value="$PARAM[item_width]" />
+          <param name="height" value="$PARAM[item_height]" />
+          <param name="secondary" value="$PARAM[secondary]" />
+          <param name="secondary_texture_stub" value="secondary_$PARAM[art]" />
+          <param name="diffuse" value="$PARAM[diffuse]" />
+          <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+          <param name="prev_zoom_center" value="$PARAM[centerx],$PARAM[item_height]" />
+          <param name="next_zoom_center" value="$PARAM[centerx],0" />
+          <include content="ani_conditional_fade0x">
+            <param name="condition" value="!$EXP[container_scrolling_$PARAM[region]]" />
+          </include>
+          <include content="efx_trailer_playing_hide" />
+          <include content="tpl_art_focused">
+            <param name="id" value="$PARAM[id]" />
+            <param name="position" value="0" />
+            <param name="width" value="$PARAM[item_width]" />
+            <param name="height" value="$PARAM[item_height]" />
+            <param name="texture_stub" value="$PARAM[texture_scope]_$PARAM[art]" />
+            <param name="diffuse" value="$PARAM[diffuse]" />
+            <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+            <param name="multiart" value="!$EXP[container_scrolling_$PARAM[region]] + $EXP[multiart_current_3400] + [$PARAM[undim]]" /><!-- deferred until lit: the plugin takeover transient (base alpha-drop + Visible fade + 4x crossfade, all plugin-anchored) must never run against the 50% dwell where it reads as a mistimed undim -->
+            <param name="ani_dim" value="ani_fadediffuse_darken50_ease" />
+            <param name="ani_dim_condition" value="![$PARAM[undim]]" />
+            <include content="btn_secondary_redirect" condition="$PARAM[secondary]" />
+          </include>
+        </include>
+      </include>
+      <include content="img_blur_background"><!-- mask -->
+        <param name="visible" value="[$PARAM[visible]] + [$EXP[container_switchingto_primary] | $EXP[container_switchingto_secondary] | $EXP[container_scrolling_secondary] | $EXP[trailer_playing]]" />
+        <param name="diffuse" value="masks/reel_$PARAM[art].png" />
+        <include content="efx_trailer_playing_hide" />
+      </include>
+      <include content="grp_wrapper">
+        <param name="visible" value="$PARAM[visible]" />
+        <include content="$PARAM[ani_visible]" />
+        <include content="efx_trailer_playing_hide" />
+        <include content="grp_wrapper"><!-- slider: container jumps instantly, row starts displaced one pitch and settles back -->
+          <param name="visible" value="true" />
+          <!-- pulse holds: pin the row one pitch displaced during the rebind pulse (OnNext/OnPrevious frame),
+               so the pulse frame renders pixel-identical to the pre-scroll frame; the replay slide takes over
+               from the same displacement at the falling edge. Replay gating divides two jobs: the per-direction
+               primary scroll latch is a primary-only signal (secondary scrolling, which shares LastScroll,
+               can never edge it), while LastScroll arbitrates quick direction reversals — the latches overlap
+               for 1x on a reversal, and only the exclusive property kills the opposite in-flight replay -->
+          <animation effect="slide" end="$PARAM[item_slide],0" time="0" reversible="false" condition="Container($PARAM[id]).OnNext + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+          <animation effect="slide" end="-$PARAM[item_slide],0" time="0" reversible="false" condition="Container($PARAM[id]).OnPrevious + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+          <animation effect="slide" start="$PARAM[item_slide],0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnNext + $EXP[container_scrolling_$PARAM[region]_next] + !String.IsEqual(Window(home).Property(LastScroll),Prev) + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+          <animation effect="slide" start="-$PARAM[item_slide],0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnPrevious + $EXP[container_scrolling_$PARAM[region]_prev] + !String.IsEqual(Window(home).Property(LastScroll),Next) + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+          <include content="tpl_art_unfocused"><!-- exit lane: rides off the left edge on next -->
+            <param name="id" value="$PARAM[id]" />
+            <param name="position" value="-1" />
+            <param name="left" value="$PARAM[posx-1]" />
+            <param name="top" value="$PARAM[item_top]" />
+            <param name="width" value="$PARAM[item_width]" />
+            <param name="height" value="$PARAM[item_height]" />
+            <param name="texture_stub" value="$PARAM[texture_scope]_$PARAM[art]" />
+            <param name="diffuse" value="$PARAM[diffuse]" />
+            <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+            <param name="ani_dim" value="ani_fadediffuse_darken50_ease" />
+            <param name="ani_dim_condition" value="[$EXP[container_scrolling_$PARAM[region]_next]] | ![$PARAM[undim]]" /><!-- always ends the ride at 50; tracks the region at rest so it starts from the displayed value -->
+            <include content="img_multiart_unfocused" condition="$EXP[multiart_window]">
+              <param name="visible" value="Container($PARAM[id]).OnNext + String.IsEqual(Container(9300).ListItem.Property(next_pos),Container($PARAM[id]).CurrentItem) + !String.IsEmpty(Container(9300).ListItem.Art(multiart))" />
+              <param name="diffuse" value="$PARAM[diffuse]" />
+              <param name="ani_dim" value="ani_fadediffuse_darken50_ease" />
+              <param name="ani_dim_condition" value="[$EXP[container_scrolling_$PARAM[region]]] | ![$PARAM[undim]]" />
+            </include>
+          </include>
+          <include content="tpl_art_unfocused"><!-- incoming focused: alpha-gated so the focus region owns the slot at rest -->
+            <param name="id" value="$PARAM[id]" />
+            <param name="position" value="0" />
+            <param name="left" value="$PARAM[posx0]" />
+            <param name="top" value="$PARAM[item_top]" />
+            <param name="width" value="$PARAM[item_width]" />
+            <param name="height" value="$PARAM[item_height]" />
+            <param name="texture_stub" value="$PARAM[texture_scope]_$PARAM[art]" />
+            <param name="diffuse" value="$PARAM[diffuse]" />
+            <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+            <param name="ani_dim" value="ani_fadediffuse_darken50_out" />
+            <param name="ani_dim_condition" value="[$EXP[container_scrolling_$PARAM[region]]] + [$PARAM[undim]]" /><!-- always
+                 replaces a context item at 50: the hold row snaps it back there the instant a ride ends or
+                 aborts, so rapid transit through a lit item leaves no bright residue on the next arrival;
+                 the ramp replays 50->100 across rides toward lit destinations -->
+            <include content="ani_conditional_fade0x"><!-- keep-alive: held dim never resets -->
+              <param name="condition" value="$EXP[container_scrolling_$PARAM[region]]" />
+            </include>
+          </include>
+          <include content="tpl_art_unfocused"><!-- context item at +1; the overlay below carries the prev-exit role -->
+            <param name="id" value="$PARAM[id]" />
+            <param name="position" value="1" />
+            <param name="left" value="$PARAM[posx1]" />
+            <param name="top" value="$PARAM[item_top]" />
+            <param name="width" value="$PARAM[item_width]" />
+            <param name="height" value="$PARAM[item_height]" />
+            <param name="texture_stub" value="$PARAM[texture_scope]_$PARAM[art]" />
+            <param name="diffuse" value="$PARAM[diffuse]" />
+            <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+            <param name="ani_dim_condition" value="true" />
+            <include content="efx_reel_context_fade">
+              <param name="id" value="$PARAM[id]" />
+            </include>
+          </include>
+          <include content="tpl_art_unfocused"><!-- prev exit overlay: keep-alive twin of position 1, opaque only through the prev window;
+               carries the outgoing focused item at full alpha (dimming to 50 as it rides) while the context item beneath
+               reverses its fade unseen — at the window's end both sit at 50 and the handoff is invisible -->
+            <param name="id" value="$PARAM[id]" />
+            <param name="position" value="1" />
+            <param name="left" value="$PARAM[posx1]" />
+            <param name="top" value="$PARAM[item_top]" />
+            <param name="width" value="$PARAM[item_width]" />
+            <param name="height" value="$PARAM[item_height]" />
+            <param name="texture_stub" value="$PARAM[texture_scope]_$PARAM[art]" />
+            <param name="diffuse" value="$PARAM[diffuse]" />
+            <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+            <param name="ani_dim" value="ani_fadediffuse_darken50_ease" />
+            <param name="ani_dim_condition" value="[$EXP[container_scrolling_$PARAM[region]_prev]] | ![$PARAM[undim]]" /><!-- always ends the ride at 50: hands off to the context item beneath -->
+            <include content="ani_conditional_fade0x">
+              <param name="condition" value="$EXP[container_scrolling_$PARAM[region]_prev] + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)" />
+            </include>
+            <include content="img_multiart_unfocused" condition="$EXP[multiart_window]">
+              <param name="visible" value="Container($PARAM[id]).OnPrevious + String.IsEqual(Container(9300).ListItem.Property(previous_pos),Container($PARAM[id]).CurrentItem) + !String.IsEmpty(Container(9300).ListItem.Art(multiart))" />
+              <param name="diffuse" value="$PARAM[diffuse]" />
+              <param name="ani_dim" value="ani_fadediffuse_darken50_ease" />
+              <param name="ani_dim_condition" value="[$EXP[container_scrolling_$PARAM[region]]] | ![$PARAM[undim]]" />
+            </include>
+          </include>
+          <include content="tpl_art_unfocused">
+            <param name="id" value="$PARAM[id]" />
+            <param name="position" value="2" />
+            <param name="left" value="$PARAM[posx2]" />
+            <param name="top" value="$PARAM[item_top]" />
+            <param name="width" value="$PARAM[item_width]" />
+            <param name="height" value="$PARAM[item_height]" />
+            <param name="texture_stub" value="$PARAM[texture_scope]_$PARAM[art]" />
+            <param name="diffuse" value="$PARAM[diffuse]" />
+            <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+            <param name="ani_dim_condition" value="true" />
+            <include content="efx_reel_context_fade">
+              <param name="id" value="$PARAM[id]" />
+            </include>
+          </include>
+          <include content="tpl_art_unfocused" condition="$PARAM[outer]">
+            <param name="id" value="$PARAM[id]" />
+            <param name="position" value="3" />
+            <param name="left" value="$PARAM[posx3]" />
+            <param name="top" value="$PARAM[item_top]" />
+            <param name="width" value="$PARAM[item_width]" />
+            <param name="height" value="$PARAM[item_height]" />
+            <param name="texture_stub" value="$PARAM[texture_scope]_$PARAM[art]" />
+            <param name="diffuse" value="$PARAM[diffuse]" />
+            <param name="overlay_dim" value="$PARAM[overlay_dim]" />
+            <param name="ani_dim_condition" value="true" />
+            <include content="efx_reel_context_fade">
+              <param name="id" value="$PARAM[id]" />
+            </include>
+          </include>
+          <include content="blk_reel_focus_overlay">
+            <param name="id" value="$PARAM[id]" />
+            <param name="art" value="$PARAM[art]" />
+            <param name="label_visible" value="$PARAM[label_visible]" />
+            <param name="posx0" value="$PARAM[posx0]" />
+            <param name="item_top" value="$PARAM[item_top]" />
+            <param name="item_width" value="$PARAM[item_width]" />
+            <param name="item_height" value="$PARAM[item_height]" />
+          </include>
+        </include>
+      </include>
+    </definition>
+  </include>
+
+</includes>

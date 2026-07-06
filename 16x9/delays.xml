@@ -1,28 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-<!-- region latch primitives -->
+
+	<include name="dly_reel_lit">
+		<param name="tab_arm" default="false" />
+		<definition>
+			<control type="group" id="5500"><!-- reel focus lit: the single dwell clock — context fade and undim both key on !IsVisible(5500).
+		     Arms only on genuine focused scrolls of the list itself, holds 4x; the focus param must be a container-only
+		     signal (couple-form hasfocus lets tab resets arm it) -->
+				<visible>$EXP[container_scrolling_$PARAM[region]] + $PARAM[focus]</visible>
+				<animation effect="slide" end="0,0" time="transition_4x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5501"><!-- reel spotlight delay: chained off 5500 so it can never drift from the clock;
+		     holds 2x past lit-rise = furniture fade-out (1x) + breathing room (1x) -->
+				<visible>Control.IsVisible(5500)</visible>
+				<animation effect="slide" end="0,0" time="transition_2x" reversible="false">Hidden</animation>
+			</control>
+		<control type="group" id="5502"><!-- tab dwell: tab-driven rebinds of the reel content, spotlight-only —
+		     5500 untouched so reel dims and context fades stay settled during tab browsing. Hold mirrors the
+		     container path's spotlight quiet (4x lit + 2x spotlight) sans the scroll leg -->
+			<visible>$PARAM[tab_arm]</visible>
+			<animation effect="slide" end="0,0" time="transition_6x" reversible="false">Hidden</animation>
+		</control>
+		</definition>
+	</include>
+
+	<!-- region latch primitives -->
 	<include name="dly_latches_primary">
 		<control type="group" id="5000">
-			<visible>Container.OnPrevious</visible>
+			<visible>Container.OnPrevious + Integer.IsGreater(Container.NumItems,1)</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5001">
-			<visible>Container.OnNext</visible>
+			<visible>Container.OnNext + Integer.IsGreater(Container.NumItems,1)</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5002">
 			<visible>!$EXP[container_hasfocus_primary]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
+		<include content="dly_reel_lit">
+			<param name="region" value="primary" />
+			<param name="focus" value="$EXP[container_hasfocus_primary]" />
+		</include>
 	</include>
 
 	<include name="dly_latches_secondary">
 		<control type="group" id="5100">
-			<visible>Container(3100).OnPrevious</visible>
+			<visible>Container(3100).OnPrevious + Integer.IsGreater(Container(3100).NumItems,1)</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5101">
-			<visible>Container(3100).OnNext</visible>
+			<visible>Container(3100).OnNext + Integer.IsGreater(Container(3100).NumItems,1)</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5102">
@@ -33,7 +61,7 @@
 
 	<include name="dly_latches_widgets">
 		<control type="group" id="5200">
-			<visible>$EXP[container_onprevious_widgets]</visible>
+			<visible>$EXP[container_onprev_widgets]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5201">
@@ -42,6 +70,11 @@
 		</control>
 		<include content="dly_widget_focus_latches" />
 		<include content="dly_widget_updating_latches" />
+		<include content="dly_reel_lit">
+			<param name="region" value="widgets" />
+			<param name="focus" value="$EXP[container_hasfocus_widgets_list]" />
+			<param name="tab_arm" value="$EXP[container_hasfocus_widgets] + !$EXP[container_hasfocus_widgets_list] + $EXP[container_updating_widgets]" />
+		</include>
 	</include>
 
 	<!-- plugin-call debouncer -->
@@ -49,7 +82,7 @@
 		<definition>
 			<control type="group" id="5900">
 				<visible>$PARAM[condition]</visible>
-				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+				<animation effect="slide" end="0,0" time="192" reversible="false">Hidden</animation>
 			</control>
 		</definition>
 	</include>
@@ -59,14 +92,14 @@
 		<include content="dly_latches_primary" />
 		<include content="dly_latches_secondary" />
 		<include content="dly_debouncer">
-			<param name="condition" value="Container.OnPrevious | Container.OnNext | Container(3100).OnPrevious | Container(3100).OnNext" />
+			<param name="condition" value="Container.OnPrevious | Container.OnNext | Container(3100).OnPrevious | Container(3100).OnNext | $EXP[container_switchingto_primary] | $EXP[container_switchingto_secondary]" />
 		</include>
 	</include>
 
 	<include name="dly_transitions_hub">
 		<include content="dly_latches_widgets" />
 		<include content="dly_debouncer">
-			<param name="condition" value="$EXP[container_onprevious_widgets] | $EXP[container_onnext_widgets]" />
+			<param name="condition" value="$EXP[container_onprev_widgets] | $EXP[container_onnext_widgets] | $EXP[container_switchingto_widgets]" />
 		</include>
 	</include>
 
