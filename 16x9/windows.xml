@@ -1,6 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<include name="tpl_window">
+		<param name="window" default="videos" />
+		<param name="mode" default="media" />
+		<param name="secondary" default="false" />
+		<param name="flags" default="true" />
+		<param name="progressbar" default="true" />
+		<param name="sets" default="true" />
+		<param name="videowindow" default="true" />
+		<definition>
+			<!-- backstage -->
+			<include content="blk_window_controls_$PARAM[window]" />
+			<include content="dly_transitions_$PARAM[mode]" />
+			<include content="blk_probes">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<include content="ctn_metadata_primary" />
+			<include content="ctn_metadata_secondary" />
+			<include content="ctn_artwork" />
+			<include content="ctn_multiart" />
+			<include content="ctn_progressbar" />
+			<include content="ctn_typewriter" />
+			<include content="ctn_hidden" condition="$PARAM[sets]">
+				<param name="id" value="6050" />
+				<param name="visible" value="!String.IsEmpty(ListItem.Set)" />
+				<param name="content" value="videodb://movies/titles/?setid=$INFO[ListItem.SetID]" />
+			</include>
+			<include content="txt_multiart">
+				<param name="window" value="$PARAM[window]" />
+				<param name="secondary" value="$PARAM[secondary]" />
+			</include>
+			<include content="img_blur_background" />
+			<include content="blk_videowindow" condition="$PARAM[videowindow]">
+				<param name="visible" value="$EXP[details_steady_$PARAM[window]]" />
+				<param name="inset" value="$EXP[vue_strip_fanart_visible_$PARAM[window]]" />
+			</include>
+			<include content="blk_mode_$PARAM[mode]">
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<!-- spotlight -->
+			<include content="grp_wrapper">
+				<include content="ani_conditional_fade1x_delay1x">
+					<param name="condition" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
+				</include>
+				<include content="grp_wrapper">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
+					</include>
+					<include content="blk_tagline_and_title">
+						<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
+						<include content="efx_trailer_playing_hide" />
+					</include>
+					<include content="blk_flags" condition="$PARAM[flags]">
+						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]]" />
+						<param name="split_flags" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
+					</include>
+					<include content="blk_progressbar" condition="$PARAM[progressbar]" />
+				</include>
+				<include content="blk_breadcrumb">
+					<param name="visible_left" value="$EXP[breadcrumb_visible_left_$PARAM[window]]" />
+					<param name="label_left" value="$VAR[label_breadcrumb_left_$PARAM[window]]" />
+					<param name="texture_left" value="$VAR[texture_breadcrumb_left_$PARAM[window]]" />
+					<param name="visible_right" value="$EXP[breadcrumb_visible_right_$PARAM[window]]" />
+					<param name="label_right" value="$VAR[label_breadcrumb_right_$PARAM[window]]" />
+					<param name="texture_right" value="$VAR[texture_breadcrumb_right_$PARAM[window]]" />
+					<param name="rotate_icon" value="$EXP[layout_vertical_$PARAM[window]]" />
+				</include>
+			</include>
+			<include content="txt_typewriter">
+				<param name="visible" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
+				<include content="efx_trailer_playing_hide" />
+			</include>
+		</definition>
+	</include>
+
 	<include name="blk_controls_media">
 		<control type="button" id="2">
 			<description>Select viewtype</description>
@@ -38,22 +112,17 @@
 			<animation effect="slide" end="0,0" time="500">Focus</animation>
 			<onfocus>SetFocus(6001)</onfocus>
 		</control> -->
-		<include content="grp_wrapper_hidden"><!-- probes -->
-			<control type="label" id="6003">
-				<label>$VAR[label_plot]</label>
-			</control>
-		</include>
 		<!-- <include content="Music_Player_Controls" condition="Skin.HasSetting(Music_Player_Enabled)" /> -->
 	</include>
 
-	<include name="blk_window_home">
+	<include name="blk_window_controls_home">
 		<control type="button" id="8000">
 			<onfocus>SetFocus(3000)</onfocus>
 			<onfocus>ActivateWindow(shutdownmenu)</onfocus>
 		</control>
 	</include>
 
-	<include name="blk_window_music">
+	<include name="blk_window_controls_music">
 		<control type="edit" id="8">
 			<description>Search for a string anywhere in the Kodi music database</description>
 			<visible allowhiddenfocus="true">false</visible>
@@ -72,7 +141,7 @@
 		</control>
 	</include>
 
-	<include name="blk_window_videos">
+	<include name="blk_window_controls_videos">
 		<control type="edit" id="8">
 			<description>Search for a string anywhere in the Kodi music database</description>
 			<visible allowhiddenfocus="true">false</visible>
@@ -216,7 +285,7 @@
 		<param name="visible" default="!$EXP[Infoscreen_IsVisible] + !$EXP[globalsearch_IsVisible] + !Window.IsVisible(slideshow)" />
 		<definition>
 			<!-- Background -->
-			 
+
 			<!-- Layer 1 -->
 			<control type="group">
 				<include content="ani_windowopen_close_fade1x_delay1x" />

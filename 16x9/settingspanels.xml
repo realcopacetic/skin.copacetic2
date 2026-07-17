@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+  <expression name="settings_hasfocus_edit">ControlGroup(5).HasFocus | Control.HasFocus(20)</expression>
+
+  <include name="blk_settings_panels">
+    <param name="left" default="330" />
+    <definition>
+
+      <include content="tpl_settings_category" />
+      <include content="blk_settings_defaults" />
+
+      <control type="group">
+        <left>$PARAM[left]</left>
+        <include content="efx_panel_slide">
+          <param name="left" value="$PARAM[left]" />
+          <param name="condition" value="$EXP[settings_hasfocus_edit]" />
+        </include>
+
+        <!-- Categories: editor list-100 column. Engine clones tpl_settings_category (10) per category -->
+        <include content="ctn_panel_grouplist">
+          <param name="id" value="3" />
+          <param name="left" value="0" />
+          <param name="width" value="630" />
+          <param name="dim_condition" value="Control.HasFocus(4610) | ControlGroup(5).HasFocus" />
+          <onback>4610</onback>
+          <onup>4610</onup>
+          <onleft>20</onleft>
+          <onright>5</onright>
+        </include>
+
+        <!-- Settings: editor grouplist-101 column. Engine clones templates 7-15 -->
+        <include content="ctn_panel_grouplist">
+          <param name="id" value="5" />
+          <param name="dim_condition" value="!ControlGroup(5).HasFocus" />
+          <onup>4610</onup>
+          <onleft>3</onleft>
+          <onright>20</onright>
+          <onback>3</onback>
+        </include>
+
+
+      </control>
+
+      <!-- Description: identical to editor -->
+      <include content="blk_panel_description">
+        <param name="visible" value="!Control.HasFocus(20)" />
+      </include>
+
+      <!-- Levels: hidden button, label surfaced bottom-right (C1 pattern) -->
+      <control type="button" id="20">
+        <visible allowhiddenfocus="true">false</visible>
+        <onleft>5</onleft>
+        <onright>3</onright>
+        <onback>5</onback>
+      </control>
+      <control type="textbox">
+        <visible>Control.HasFocus(20)</visible>
+        <left>120</left>
+        <right>150</right>
+        <bottom>30</bottom>
+        <height>120</height>
+        <label>$INFO[Control.GetLabel(20)]</label>
+        <align>right</align>
+        <aligny>center</aligny>
+        <textcolor>ghosted</textcolor>
+      </control>
+    </definition>
+  </include>
+
+  <!-- Hidden templates the engine clones into their host grouplists.
+       Engine hides the originals itself (SetupControls SetVisible(false)) before first frame -->
+  <include name="tpl_settings_category"><!-- category rows: left-bar focus, mirroring the editor list -->
+    <control type="togglebutton" id="10">
+      <width>630</width>
+      <textoffsetx>30</textoffsetx>
+      <texturenofocus border="4,0,0,0" colordiffuse="ghosted20">dialogs/Sideline.png</texturenofocus>
+    </control>
+  </include>
+
+  <include name="blk_settings_defaults">
+    <control type="button" id="7"><!-- control types -->
+      <include content="atr_panel_focus" />
+    </control>
+    <control type="radiobutton" id="8">
+      <include content="atr_panel_focus" />
+    </control>
+    <control type="spincontrolex" id="9">
+      <include content="atr_panel_focus" />
+    </control>
+    <control type="edit" id="12">
+      <include content="atr_panel_focus" />
+    </control>
+    <control type="sliderex" id="13">
+      <include content="atr_panel_focus" />
+    </control>
+    <control type="colorbutton" id="15">
+      <include content="atr_panel_focus" />
+    </control>
+    <control type="label" id="14"><!-- group title -->
+      <label />
+      <align>center</align>
+      <font>title_compact_xs</font>
+      <textcolor>ghosted50</textcolor>
+    </control>
+    <control type="image" id="11"><!-- separator -->
+      <height>1</height>
+      <left>1230</left>
+      <texture colordiffuse="ghosted10">common/white.png</texture>
+    </control>
+  </include>
+
+  <include name="ctn_settings_switcher">
+    <definition>
+      <control type="button" id="4610"><!-- THE switcher: pure synchronous nav actions -->
+        <visible allowhiddenfocus="true">false</visible>
+        <onleft>SetProperty(settings_tab_direction,prev,home)</onleft>
+        <onleft>ReplaceWindow($INFO[Container(3000).ListItem(-1).Property(window)])</onleft>
+        <onright>SetProperty(settings_tab_direction,next,home)</onright>
+        <onright>ReplaceWindow($INFO[Container(3000).ListItem(1).Property(window)])</onright>
+        <onup>SetProperty(settings_tab_armed,true)</onup>
+        <onup>$PARAM[onup]</onup>
+        <ondown>SetProperty(settings_tab_armed,true)</ondown>
+        <ondown>$PARAM[ondown]</ondown>
+      </control>
+      <control type="list" id="3000"><!-- pure lookup/rotation table: never focused, never scrolled -->
+        <visible>false</visible>
+        <orientation>horizontal</orientation>
+        <itemlayout />
+        <focusedlayout />
+        <content>
+          <include content="settings_tab_items" />
+        </content>
+      </control>
+    </definition>
+  </include>
+
+  <include name="settings_tab_onload_item">
+    <onload condition="Window.Is($PARAM[window])">ClearProperty(settings_tab_armed)</onload>
+    <onload condition="Window.Is($PARAM[window])">Control.Move(3000,$INFO[Container(3000).CurrentItem,-])</onload><!-- wrap-exploiting slam: lands on the last item from any position -->
+    <onload condition="Window.Is($PARAM[window])">Control.Move(3000,$PARAM[position])</onload><!-- last + position wraps to the window's own item -->
+  </include>
+
+  <include name="blk_settings_tabs"><!-- switcher + strip, one call per settings window -->
+    <param name="onup" default="noop" />
+    <param name="ondown" default="3" />
+    <definition>
+      <include content="ctn_settings_switcher">
+        <param name="onup" value="$PARAM[onup]" />
+        <param name="ondown" value="$PARAM[ondown]" />
+      </include>
+      <include content="blk_tab">
+        <param name="target_id" value="3000" />
+        <param name="ani_slide" value="efx_tab_slide_windowopen" />
+        <param name="ani_entrance" value="efx_tab_entrance_windowopen" />
+        <param name="icon_fadetime" value="0" />
+        <param name="label_compact" value="$INFO[Container(3000).ListItemNoWrap(0).Label]" />
+        <param name="expanded" value="Control.HasFocus(4610) | String.IsEmpty(Window.Property(settings_tab_armed))" />
+        <param name="icon_texture" value="$INFO[Container(3000).ListItem.Icon]" />
+      </include>
+    </definition>
+  </include>
+
+</includes>

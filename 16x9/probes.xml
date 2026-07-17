@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+  <expression name="probe_plot">!String.IsEmpty(Control.GetLabel(6003))</expression>
+  <expression name="probe_info_fit">!Container(6004).HasNext</expression>
+  <expression name="probe_set_populated">!Container(6050).IsUpdating + Integer.IsGreater(Container(6050).NumItems,1)</expression>
+  <expression name="probe_tagline">!String.IsEmpty(Control.GetLabel(6030))</expression>
+  <expression name="probe_unwatched">!String.IsEmpty(Control.GetLabel(6010)) + [String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)]</expression>
+
+  <include name="prb_label">
+    <definition>
+      <include content="grp_wrapper_hidden">
+        <control type="label" id="$PARAM[id]">
+          <label>$PARAM[label]</label>
+        </control>
+      </include>
+    </definition>
+  </include>
+
+  <include name="prb_plot_truncator">
+    <param name="height_max" default="280" />
+    <definition>
+      <include content="txt_textbox">
+        <param name="id" value="$PARAM[id]" />
+        <param name="height_min" value="60" />
+        <param name="height_max" value="$PARAM[height_max]" />
+        <width>$PARAM[width]</width>
+      </include>
+    </definition>
+  </include>
+
+  <include name="prb_list_info_fit">
+    <control type="grouplist" id="6004">
+      <width>1050</width><!-- 900 for fanart track: 990 max - 90 for track;  -->
+      <height>60</height>
+      <orientation>horizontal</orientation>
+      <itemgap>10</itemgap>
+      <control type="group"><!-- unwatched indicator proxy -->
+        <visible>String.IsEqual(ListItem.Overlay,OverlayUnwatched.png)</visible>
+        <width>10</width>
+        <height>100%</height>
+      </control>
+      <include content="tpl_list_row_title">
+        <param name="visible" value="$EXP[art_fanart_visible_$PARAM[window]] + $EXP[size_thumbnail_visible_$PARAM[window]]" />
+        <param name="width_max" value="880" />
+        <param name="label" value="$VAR[label_list_title0]" />
+      </include>
+      <include content="tpl_list_row_title">
+        <param name="visible" value="!$EXP[art_fanart_visible_$PARAM[window]] | !$EXP[size_thumbnail_visible_$PARAM[window]]" />
+        <param name="width_max" value="1030" />
+        <param name="label" value="$VAR[label_list_title0]" />
+      </include>
+      <include content="tpl_list_row_info" />
+      <control type="group"><!-- fanart margin: present only in fanart+thumbnail -->
+        <visible>$EXP[art_fanart_visible_$PARAM[window]] + $EXP[size_thumbnail_visible_$PARAM[window]]</visible>
+        <width>140</width>
+        <height>100%</height>
+      </control>
+    </control>
+  </include>
+
+  <include name="blk_probes">
+    <param name="window" default="videos" />
+    <definition>
+      <!-- label !empty probes -->
+      <include content="prb_label">
+        <param name="id" value="6003" />
+        <param name="label" value="$VAR[label_plot]" />
+      </include>
+      <include content="prb_label">
+        <param name="id" value="6010" />
+        <param name="label" value="$VAR[label_unwatched]" />
+      </include>
+      <include content="prb_label">
+        <param name="id" value="6030" />
+        <param name="label" value="$VAR[label_tagline]" />
+      </include>
+      <!-- layout probes: offscreen, processed -->
+      <include content="grp_wrapper">
+        <include content="atr_offscreen" />
+        <include content="prb_plot_truncator"><!-- list -->
+          <param name="id" value="6005" />
+          <param name="width" value="480" />
+        </include>
+        <include content="prb_plot_truncator"><!-- list square -->
+          <param name="id" value="6006" />
+          <param name="width" value="480" />
+        </include>
+        <include content="prb_plot_truncator"><!-- showcase -->
+          <param name="id" value="6009" />
+          <param name="width" value="520" />
+        </include>
+        <include content="txt_textbox"><!-- tagline size: large -->
+          <param name="visible" value="$EXP[probe_tagline]" />
+          <param name="id" value="6007" />
+          <param name="height_min" value="60" />
+          <param name="height_max" value="174" />
+          <param name="label" value="$VAR[label_tagline]" />
+          <param name="font" value="title_wide_l" />
+          <width>480</width>
+        </include>
+        <include content="txt_textbox"><!-- tagline size: medium -->
+          <param name="visible" value="$EXP[probe_tagline]" />
+          <param name="id" value="6008" />
+          <param name="height_min" value="60" />
+          <param name="height_max" value="174" />
+          <param name="label" value="$VAR[label_tagline]" />
+          <param name="font" value="title_wide_m" />
+          <width>480</width>
+        </include>
+        <include content="prb_list_info_fit"><!-- 6004 -->
+          <param name="window" value="$PARAM[window]" />
+        </include>
+      </include>
+    </definition>
+  </include>
+
+</includes>

@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<expression name="editor_hasfocus_list">Control.HasFocus(100)</expression>
+	<expression name="editor_hasfocus_rail">$EXP[editor_hasfocus_list] | ControlGroup(400).HasFocus</expression>
+
+	<include name="tpl_editor">
+		<param name="left" default="240" />
+		<param name="dynamic" default="true" />
+		<param name="screenshots" default="false" />
+		<param name="screenshot_texture" default="" />
+		<definition>
+			<control type="group">
+				<include content="ani_windowopen_close_fade1x_delay1x" />
+				<visible>String.IsEqual(Window(home).Property(active_editor_name),$PARAM[window])</visible>
+				<include content="ani_visible_fade1x_delay1x" />
+
+				<control type="group">
+					<left>$PARAM[left]</left>
+					<include content="efx_panel_slide">
+						<param name="left" value="$PARAM[left]" />
+						<param name="condition" value="!$EXP[editor_hasfocus_rail]" />
+					</include>
+					<include content="ctn_editor">
+						<param name="dynamic" value="$PARAM[dynamic]" />
+						<param name="screenshots" value="$PARAM[screenshots]" />
+						<onleft>415</onleft>
+						<onright condition="$PARAM[dynamic]">410</onright>
+						<onright condition="![$PARAM[dynamic]]">101</onright>
+					</include>
+					<include content="ctn_editor_controls">
+						<param name="items" value="$PARAM[window]_items" />
+						<param name="screenshots" value="$PARAM[screenshots]" />
+					</include>
+				</control>
+
+
+				<include content="blk_editor_colors" />
+				<include content="blk_mgmt_buttons" condition="$PARAM[dynamic]" />
+
+				<include content="ctn_editor_screenshots" condition="$PARAM[screenshots]">
+					<param name="texture" value="$PARAM[screenshot_texture]" />
+				</include>
+
+				<include content="blk_editor_buttons">
+					<param name="screenshots" value="$PARAM[screenshots]" />
+				</include>
+
+				<include content="blk_panel_description" />
+
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="ctn_editor">
+		<param name="left" default="240" />
+		<param name="dynamic" default="false" />
+		<param name="screenshots" default="false" />
+		<definition>
+			<control type="list" id="100"><!-- pinned: dynamiceditor.py getControl(100) -->
+				<left>0</left>
+				<centertop>50%</centertop>
+				<width>630</width>
+				<height>720</height>
+				<include content="atr_panel_scrolltime" />
+				<include content="atr_editor_screenshots_show" condition="$PARAM[screenshots]" />
+				<include content="atr_editor_screenshots_hide" condition="$PARAM[screenshots]" />
+				<nested />
+				<itemlayout height="120" width="630">
+					<include content="ctn_editor_itemlayout">
+						<param name="screenshots" value="$PARAM[screenshots]" />
+					</include>
+				</itemlayout>
+				<focusedlayout height="120" width="630" infoupdate="40">
+					<include content="ctn_editor_focusedlayout">
+						<param name="dynamic" value="$PARAM[dynamic]" />
+						<param name="screenshots" value="$PARAM[screenshots]" />
+						<nested />
+					</include>
+				</focusedlayout>
+			</control>
+		</definition>
+	</include>
+
+	<include name="ctn_editor_itemlayout">
+		<param name="color" default="ghosted50" />
+		<param name="dim" default="20" />
+		<param name="icon_dim" default="true" />
+		<param name="screenshots" default="false" />
+		<definition>
+			<control type="group">
+				<control type="image">
+					<visible>$EXP[editor_hasfocus_rail]</visible>
+					<left>1</left>
+					<width>1</width>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<control type="image">
+					<visible>!String.IsEmpty(ListItem.Art(icon))</visible>
+					<left>36</left>
+					<top>36</top>
+					<include content="atr_icon" />
+					<include content="efx_focus_dim" condition="$PARAM[icon_dim]">
+						<param name="condition" value="!$EXP[editor_hasfocus_rail]" />
+						<param name="end" value="$PARAM[dim]" />
+					</include>
+					<texture colordiffuse="$PARAM[color]">$INFO[ListItem.Art(icon)]</texture>
+				</control>
+				<control type="label">
+					<include content="efx_label_retract" condition="$PARAM[screenshots]">
+						<param name="condition" value="!$EXP[editor_hasfocus_rail]" />
+					</include>
+					<include content="efx_focus_dim" condition="![$PARAM[screenshots]]">
+						<param name="condition" value="!$EXP[editor_hasfocus_rail]" />
+						<param name="end" value="$PARAM[dim]" />
+					</include>
+					<left>120</left>
+					<right>0</right>
+					<label>$INFO[ListItem.Label]</label>
+					<textcolor>$PARAM[color]</textcolor>
+				</control>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="ctn_editor_focusedlayout">
+		<control type="image">
+			<width>3</width>
+			<texture colordiffuse="ghosted">common/white.png</texture>
+		</control>
+		<include content="ctn_editor_itemlayout">
+			<param name="color" value="ghosted" />
+			<param name="dim" value="50" />
+			<param name="icon_dim" value="false" />
+			<param name="screenshots" value="$PARAM[screenshots]" />
+		</include>
+		<include content="img_mgmt_icon" condition="$PARAM[dynamic]" />
+		<nested />
+	</include>
+
+	<include name="img_mgmt_icon">
+		<control type="image">
+			<visible>$EXP[editor_hasfocus_rail]</visible>
+			<include content="ani_visible_fade1x" />
+			<right>36</right>
+			<width>48</width>
+			<height>120</height>
+			<texture colordiffuse="ghosted">$VAR[texture_mgmt_buttons]</texture>
+			<aspectratio>keep</aspectratio>
+			<animation effect="fade" start="100" end="50" condition="!ControlGroup(400).HasFocus">Conditional</animation>
+		</control>
+	</include>
+
+	<variable name="texture_mgmt_buttons">
+		<value condition="Control.HasFocus(413)">icons/XCircle_filled.png</value>
+		<value condition="Control.HasFocus(412)">icons/CaretCircleDown_filled.png</value>
+		<value condition="Control.HasFocus(411)">icons/CaretCircleUp_filled.png</value>
+		<value condition="Control.HasFocus(410)">icons/PlusCircle_filled.png</value>
+		<value>icons/PlusCircle.png</value>
+	</variable>
+
+	<include name="blk_mgmt_buttons">
+		<control type="grouplist" id="400">
+			<orientation>horizontal</orientation>
+			<onleft>100</onleft>
+			<onright>101</onright>
+			<control type="button" id="410">
+				<visible allowhiddenfocus="true">false</visible>
+			</control>
+			<control type="button" id="411">
+				<visible allowhiddenfocus="true">false</visible>
+			</control>
+			<control type="button" id="412">
+				<visible allowhiddenfocus="true">false</visible>
+			</control>
+			<control type="button" id="413">
+				<visible allowhiddenfocus="true">false</visible>
+			</control>
+		</control>
+	</include>
+
+	<include name="ctn_editor_controls"><!-- thin wrapper over the shared column: id 101, rail dim, rail-park slide -->
+		<param name="screenshots" default="false" />
+		<definition>
+			<include content="ctn_panel_grouplist">
+				<param name="id" value="101" />
+				<param name="dim_condition" value="$EXP[editor_hasfocus_rail]" />
+				<param name="slide_condition" value="!$EXP[editor_hasfocus_rail]" />
+				<onleft>100</onleft>
+				<onright>414</onright>
+				<include content="atr_editor_screenshots_show" condition="$PARAM[screenshots]" />
+				<include content="$PARAM[items]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_editor_buttons"><!-- select handled by dynamiceditor.py onAction -->
+		<param name="screenshots" default="false" />
+		<definition>
+			<control type="group">
+				<bottom>45</bottom>
+				<right>60</right>
+				<height>90</height>
+				<width>180</width>
+				<control type="image">
+					<texture colordiffuse="ghosted10">borders/button_group.png</texture>
+				</control>
+				<control type="grouplist" id="4000">
+					<left>21</left>
+					<right>21</right>
+					<top>21</top>
+					<bottom>21</bottom>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>42</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<onleft>101</onleft>
+					<onright>100</onright>
+					<include content="atr_editor_screenshots_show" condition="$PARAM[screenshots]" />
+					<control type="button" id="414">
+						<width>48</width>
+						<height>48</height>
+						<include content="atr_icon" />
+						<texturenofocus colordiffuse="ghosted50">icons/ClockCounterClockwise.png</texturenofocus>
+						<texturefocus colordiffuse="ghosted">icons/ClockCounterClockwise.png</texturefocus>
+					</control>
+					<control type="button" id="415">
+						<width>48</width>
+						<height>48</height>
+						<include content="atr_icon" />
+						<texturenofocus colordiffuse="ghosted50">icons/X.png</texturenofocus>
+						<texturefocus colordiffuse="ghosted">icons/X.png</texturefocus>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="ctn_editor_screenshots">
+		<param name="texture" />
+		<definition>
+			<control type="wraplist" id="5000">
+				<left>135</left>
+				<centertop>50%</centertop>
+				<width>480</width>
+				<height>720</height>
+				<orientation>horizontal</orientation>
+				<include content="atr_panel_scrolltime" />
+				<itemlayout width="480" height="720">
+					<control type="image">
+						<texture diffuse="diffuses/strip_poster.png">$INFO[ListItem.Label]</texture>
+						<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+					</control>
+				</itemlayout>
+				<focusedlayout width="480" height="720">
+					<control type="image">
+						<texture diffuse="diffuses/strip_poster.png">$INFO[ListItem.Label]</texture>
+						<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+					</control>
+				</focusedlayout>
+				<content>
+					<item>
+						<label />
+					</item>
+					<item>
+						<label>$PARAM[texture]</label>
+					</item>
+				</content>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_editor_colors">
+		<!-- skin→python colours for sliderex; read once by dynamiceditor.py onInit.
+	     	 Literal palette names or AARRGGBB hex only — $VAR/$INFO are not evaluated here. -->
+		<control type="label" id="420">
+			<visible>false</visible>
+			<label>ghosted</label><!-- focused text -->
+		</control>
+		<control type="label" id="421">
+			<visible>false</visible>
+			<label>ghosted50</label><!-- unfocused text -->
+		</control>
+	</include>
+
+	<!-- control leaves — names match control_type values in controls_*.json -->
+	<include name="tpl_editor_button">
+		<param name="id" />
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<include content="atr_panel_focus" />
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_editor_cycle"><!-- cycle renders as a button -->
+		<param name="id" />
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<include content="atr_panel_focus" />
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_editor_edit">
+		<param name="id" />
+		<definition>
+			<control type="edit" id="$PARAM[id]">
+				<include content="atr_panel_focus" />
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_editor_radiobutton">
+		<param name="id" />
+		<definition>
+			<control type="radiobutton" id="$PARAM[id]">
+				<include content="atr_panel_focus" />
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_editor_sliderex"><!-- {id} slider, {id}0 button, {id}1 wrapper — control_factory.py suffix convention -->
+		<param name="id" />
+		<param name="onup" default="" />
+		<param name="ondown" default="" />
+		<definition>
+			<control type="group" id="$PARAM[id]1"><!-- plain group: absolute layout, no flow, no scroll -->
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<defaultcontrol always="true">$PARAM[id]0</defaultcontrol>
+				<width>1230</width>
+				<height>120</height>
+				<control type="image"><!-- focus sideline: persists across button<->slider focus swaps -->
+					<visible>Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[id]0)</visible>
+					<width>1230</width>
+					<height>120</height>
+					<texture border="0,0,4,0" flipx="true" colordiffuse="ghosted">dialogs/Sideline_filled.png</texture>
+				</control>
+				<control type="image"><!-- nofocus sideline: matches atr_panel_focus -->
+					<visible>!Control.HasFocus($PARAM[id]) + !Control.HasFocus($PARAM[id]0)</visible>
+					<width>1230</width>
+					<height>120</height>
+					<texture border="0,0,4,0" flipx="true" colordiffuse="ghosted20">dialogs/Sideline.png</texture>
+				</control>
+				<control type="button" id="$PARAM[id]0"><!-- functional only: text re-rendered by overlays below -->
+					<width>1110</width>
+					<textoffsetx>30</textoffsetx>
+					<texturefocus />
+					<onleft>100</onleft>
+					<onright>414</onright>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+				</control>
+				<control type="slider" id="$PARAM[id]">
+					<right>30</right>
+					<centertop>50%</centertop>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="atr_editor_screenshots_show"><!-- fires on leaving the list; in the screenshots editor (dynamic=false) the only exit is into controls -->
+		<onunfocus condition="String.IsEqual(Container(5000).CurrentItem,1)">Control.Move(5000,1)</onunfocus>
+	</include>
+
+	<include name="atr_editor_screenshots_hide">
+		<onfocus condition="String.IsEqual(Container(5000).CurrentItem,2)">Control.Move(5000,-1)</onfocus>
+	</include>
+
+</includes>

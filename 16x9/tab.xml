@@ -4,17 +4,25 @@
   <include name="blk_tab">
     <param name="visible" default="true" />
     <param name="left" default="240" />
-    <param name="icon_texture" default="$VAR[texture_tab_icon]" />
+    <param name="icon_texture" default="" /><!-- call sites pass explicitly; no dangling $VAR default -->
+    <param name="ani_slide" default="efx_tab_slide_scroll" />
+    <param name="ani_entrance" default="efx_txt_entrance_conditional_delay0.5x" />
+    <param name="icon_fadetime" default="transition_1x" />
+    <param name="expanded" default="true" /><!-- false: chrome hidden, strip parks at breadcrumb position (icon 36 / label 120) -->
+    <param name="label_compact" default="" />
     <definition>
       <control type="group">
         <nested />
         <left>$PARAM[left]</left>
         <right>0</right>
         <height>120</height>
-        <include content="efx_txt_entrance_conditional_delay0.5x">
+        <include content="$PARAM[ani_entrance]">
           <param name="condition" value="$PARAM[visible]" />
         </include>
+        <animation effect="slide" start="0,0" end="-$PARAM[left],0" time="transition_1x" tween="circle" easing="inout" condition="![$PARAM[expanded]]">Conditional</animation><!-- editor park gesture -->
         <control type="image">
+          <visible>$PARAM[expanded]</visible>
+          <include content="ani_visible_fade1x" />
           <left>120</left>
           <right>0</right>
           <top>118</top>
@@ -22,8 +30,9 @@
           <texture colordiffuse="ghosted10">common/white.png</texture>
         </control>
         <control type="grouplist">
-          <animation effect="slide" start="120" end="0" condition="!Container($PARAM[target_id]).OnNext" reversible="false" time="transition_0.5x" tween="easing" easing="inout">Conditional</animation>
-          <animation effect="slide" start="-120" end="0" condition="!Container($PARAM[target_id]).OnPrevious" reversible="false" time="transition_0.5x" tween="easing" easing="inout">Conditional</animation>
+          <include content="$PARAM[ani_slide]">
+            <param name="target_id" value="$PARAM[target_id]" />
+          </include>
           <width>100%</width>
           <height>100%</height>
           <itemgap>150</itemgap>
@@ -36,31 +45,46 @@
             <param name="texture" value="$PARAM[icon_texture]" />
             <left>36</left>
             <centertop>50%</centertop>
-            <fadetime>transition_1x</fadetime>
+            <fadetime>$PARAM[icon_fadetime]</fadetime>
           </include>
           <control type="button">
+            <visible>$PARAM[expanded]</visible>
             <left>-114</left>
             <width>auto</width>
             <label>$INFO[Container($PARAM[target_id]).ListItemNoWrap(0).Label]</label>
             <texturenofocus border="2,2,2,2" colordiffuse="ghosted">common/tab_underline.png</texturenofocus>
             <textcolor>ghosted</textcolor>
           </control>
+          <control type="button"><!-- compact twin: identical flow slot, no underline; instant swap, no reflow -->
+            <visible>![$PARAM[expanded]]</visible>
+            <left>-114</left>
+            <width>auto</width>
+            <label>$PARAM[label_compact]</label>
+            <texturenofocus />
+            <textcolor>ghosted</textcolor>
+          </control>
           <include content="tpl_tab_unfocused">
+            <param name="visible" value="$PARAM[expanded]" />
             <param name="label" value="$INFO[Container($PARAM[target_id]).ListItemNoWrap(1).Label]" />
           </include>
           <include content="tpl_tab_unfocused">
+            <param name="visible" value="$PARAM[expanded]" />
             <param name="label" value="$INFO[Container($PARAM[target_id]).ListItemNoWrap(2).Label]" />
           </include>
           <include content="tpl_tab_unfocused">
+            <param name="visible" value="$PARAM[expanded]" />
             <param name="label" value="$INFO[Container($PARAM[target_id]).ListItemNoWrap(3).Label]" />
           </include>
           <include content="tpl_tab_unfocused">
+            <param name="visible" value="$PARAM[expanded]" />
             <param name="label" value="$INFO[Container($PARAM[target_id]).ListItemNoWrap(4).Label]" />
           </include>
           <include content="tpl_tab_unfocused">
+            <param name="visible" value="$PARAM[expanded]" />
             <param name="label" value="$INFO[Container($PARAM[target_id]).ListItemNoWrap(5).Label]" />
           </include>
           <include content="tpl_tab_unfocused">
+            <param name="visible" value="$PARAM[expanded]" />
             <param name="label" value="$INFO[Container($PARAM[target_id]).ListItemNoWrap(6).Label]" />
           </include>
         </control>
@@ -68,12 +92,31 @@
     </definition>
   </include>
 
+  <include name="efx_tab_slide_scroll"><!-- in-window scroll: dualwidget tabs -->
+    <animation effect="slide" start="120" end="0" condition="!Container($PARAM[target_id]).OnNext" reversible="false" time="transition_0.5x" tween="easing" easing="inout">Conditional</animation>
+    <animation effect="slide" start="-120" end="0" condition="!Container($PARAM[target_id]).OnPrevious" reversible="false" time="transition_0.5x" tween="easing" easing="inout">Conditional</animation>
+  </include>
+
+  <include name="efx_tab_slide_windowopen"><!-- cross-window switch: settings; direction latched by old window's switcher -->
+    <animation effect="slide" start="120" end="0" time="transition_0.5x" tween="easing" easing="inout" condition="String.IsEqual(Window(home).Property(settings_tab_direction),next)">WindowOpen</animation>
+    <animation effect="slide" start="-120" end="0" time="transition_0.5x" tween="easing" easing="inout" condition="String.IsEqual(Window(home).Property(settings_tab_direction),prev)">WindowOpen</animation>
+  </include>
+
+  <include name="efx_tab_entrance_windowopen"><!-- external entry fades; switcher entries (direction set) suppress for continuity -->
+    <animation effect="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" condition="String.IsEmpty(Window(home).Property(settings_tab_direction))">WindowOpen</animation>
+  </include>
+
   <include name="tpl_tab_unfocused">
-    <control type="label">
-      <width>auto</width>
-      <label>$PARAM[label]</label>
-      <textcolor>ghosted50</textcolor>
-    </control>
+    <param name="visible" default="true" />
+    <definition>
+      <control type="label">
+        <visible>$PARAM[visible]</visible>
+        <include content="ani_visible_fade1x" />
+        <width>auto</width>
+        <label>$PARAM[label]</label>
+        <textcolor>ghosted50</textcolor>
+      </control>
+    </definition>
   </include>
 
 </includes>
