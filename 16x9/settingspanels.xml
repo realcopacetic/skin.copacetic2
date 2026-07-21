@@ -6,17 +6,14 @@
   <include name="blk_settings_panels">
     <param name="left" default="330" />
     <definition>
-
       <include content="tpl_settings_category" />
       <include content="blk_settings_defaults" />
-
       <control type="group">
         <left>$PARAM[left]</left>
         <include content="efx_panel_slide">
           <param name="left" value="$PARAM[left]" />
           <param name="condition" value="$EXP[settings_hasfocus_edit]" />
         </include>
-
         <!-- Categories: editor list-100 column. Engine clones tpl_settings_category (10) per category -->
         <include content="ctn_panel_grouplist">
           <param name="id" value="3" />
@@ -28,7 +25,6 @@
           <onleft>20</onleft>
           <onright>5</onright>
         </include>
-
         <!-- Settings: editor grouplist-101 column. Engine clones templates 7-15 -->
         <include content="ctn_panel_grouplist">
           <param name="id" value="5" />
@@ -38,15 +34,11 @@
           <onright>20</onright>
           <onback>3</onback>
         </include>
-
-
       </control>
-
       <!-- Description: identical to editor -->
       <include content="blk_panel_description">
         <param name="visible" value="!Control.HasFocus(20)" />
       </include>
-
       <!-- Levels: hidden button, label surfaced bottom-right (C1 pattern) -->
       <control type="button" id="20">
         <visible allowhiddenfocus="true">false</visible>
@@ -78,8 +70,8 @@
     </control>
   </include>
 
-  <include name="blk_settings_defaults">
-    <control type="button" id="7"><!-- control types -->
+  <include name="blk_settings_defaults"><!-- control types -->
+    <control type="button" id="7">
       <include content="atr_panel_focus" />
     </control>
     <control type="radiobutton" id="8">
@@ -111,16 +103,20 @@
   </include>
 
   <include name="ctn_settings_switcher">
+    <param name="dialog" default="false" />
     <definition>
-      <control type="button" id="4610"><!-- THE switcher: pure synchronous nav actions -->
+      <control type="button" id="4610"><!-- switcher. Dialog mode records intent;
+           python forwards post-modal (ReplaceWindow refused while a modal lives) -->
         <visible allowhiddenfocus="true">false</visible>
         <onleft>SetProperty(settings_tab_direction,prev,home)</onleft>
-        <onleft>ReplaceWindow($INFO[Container(3000).ListItem(-1).Property(window)])</onleft>
+        <onleft condition="$PARAM[dialog]">SetProperty(host_exit_target,$INFO[Container(3000).ListItem(-1).Property(window)],home)</onleft>
+        <onleft condition="![$PARAM[dialog]]">ReplaceWindow($INFO[Container(3000).ListItem(-1).Property(window)])</onleft>
         <onright>SetProperty(settings_tab_direction,next,home)</onright>
-        <onright>ReplaceWindow($INFO[Container(3000).ListItem(1).Property(window)])</onright>
-        <onup>SetProperty(settings_tab_armed,true)</onup>
+        <onright condition="$PARAM[dialog]">SetProperty(host_exit_target,$INFO[Container(3000).ListItem(1).Property(window)],home)</onright>
+        <onright condition="![$PARAM[dialog]]">ReplaceWindow($INFO[Container(3000).ListItem(1).Property(window)])</onright>
+        <onup condition="![$PARAM[dialog]]">SetProperty(settings_tab_armed,true)</onup>
         <onup>$PARAM[onup]</onup>
-        <ondown>SetProperty(settings_tab_armed,true)</ondown>
+        <ondown condition="![$PARAM[dialog]]">SetProperty(settings_tab_armed,true)</ondown>
         <ondown>$PARAM[ondown]</ondown>
       </control>
       <control type="list" id="3000"><!-- pure lookup/rotation table: never focused, never scrolled -->
@@ -144,8 +140,11 @@
   <include name="blk_settings_tabs"><!-- switcher + strip, one call per settings window -->
     <param name="onup" default="noop" />
     <param name="ondown" default="3" />
+    <param name="dialog" default="false" />
+    <param name="expanded" default="Control.HasFocus(4610) | String.IsEmpty(Window.Property(settings_tab_armed))" />
     <definition>
       <include content="ctn_settings_switcher">
+        <param name="dialog" value="$PARAM[dialog]" />
         <param name="onup" value="$PARAM[onup]" />
         <param name="ondown" value="$PARAM[ondown]" />
       </include>
@@ -155,7 +154,7 @@
         <param name="ani_entrance" value="efx_tab_entrance_windowopen" />
         <param name="icon_fadetime" value="0" />
         <param name="label_compact" value="$INFO[Container(3000).ListItemNoWrap(0).Label]" />
-        <param name="expanded" value="Control.HasFocus(4610) | String.IsEmpty(Window.Property(settings_tab_armed))" />
+        <param name="expanded" value="$PARAM[expanded]" />
         <param name="icon_texture" value="$INFO[Container(3000).ListItem.Icon]" />
       </include>
     </definition>
