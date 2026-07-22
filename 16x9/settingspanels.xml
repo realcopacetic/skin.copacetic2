@@ -8,54 +8,60 @@
     <definition>
       <include content="tpl_settings_category" />
       <include content="blk_settings_defaults" />
-      <control type="group">
-        <left>$PARAM[left]</left>
-        <include content="efx_panel_slide">
-          <param name="left" value="$PARAM[left]" />
-          <param name="condition" value="$EXP[settings_hasfocus_edit]" />
+      <control type="group"><!-- content fades every arrival; strip stays outside for slide continuity -->
+        <include content="ani_windowopen_close_fade1x_delay1x">
+          <param name="fadeout" value="false" />
         </include>
-        <!-- Categories: editor list-100 column. Engine clones tpl_settings_category (10) per category -->
-        <include content="ctn_panel_grouplist">
-          <param name="id" value="3" />
-          <param name="left" value="0" />
-          <param name="width" value="630" />
-          <param name="dim_condition" value="Control.HasFocus(4610) | ControlGroup(5).HasFocus" />
-          <onback>4610</onback>
-          <onup>4610</onup>
-          <onleft>20</onleft>
-          <onright>5</onright>
+        <control type="group">
+          <left>$PARAM[left]</left>
+          <include content="efx_panel_slide">
+            <param name="left" value="$PARAM[left]" />
+            <param name="condition" value="$EXP[settings_hasfocus_edit]" />
+          </include>
+          <!-- Categories: editor list-100 column. Engine clones tpl_settings_category (10) per category -->
+          <include content="ctn_panel_grouplist">
+            <param name="id" value="3" />
+            <param name="left" value="0" />
+            <param name="width" value="630" />
+            <param name="dim_condition" value="Control.HasFocus(4610) | ControlGroup(5).HasFocus" />
+            <onback>4610</onback>
+            <onup>4610</onup>
+            <onleft>20</onleft>
+            <onright>5</onright>
+          </include>
+          <!-- Settings: editor grouplist-101 column. Engine clones templates 7-15 -->
+          <include content="ctn_panel_grouplist">
+            <param name="id" value="5" />
+            <param name="dim_condition" value="!ControlGroup(5).HasFocus + !Control.HasFocus(4610)" />
+            <param name="dim2x_condition" value="Control.HasFocus(4610)" />
+            <onup>4610</onup>
+            <onleft>3</onleft>
+            <onright>20</onright>
+            <onback>3</onback>
+          </include>
+        </control>
+        <!-- Description: identical to editor -->
+        <include content="blk_panel_description">
+          <param name="visible" value="!Control.HasFocus(20)" />
         </include>
-        <!-- Settings: editor grouplist-101 column. Engine clones templates 7-15 -->
-        <include content="ctn_panel_grouplist">
-          <param name="id" value="5" />
-          <param name="dim_condition" value="!ControlGroup(5).HasFocus" />
-          <onup>4610</onup>
-          <onleft>3</onleft>
-          <onright>20</onright>
-          <onback>3</onback>
-        </include>
-      </control>
-      <!-- Description: identical to editor -->
-      <include content="blk_panel_description">
-        <param name="visible" value="!Control.HasFocus(20)" />
-      </include>
-      <!-- Levels: hidden button, label surfaced bottom-right (C1 pattern) -->
-      <control type="button" id="20">
-        <visible allowhiddenfocus="true">false</visible>
-        <onleft>5</onleft>
-        <onright>3</onright>
-        <onback>5</onback>
-      </control>
-      <control type="textbox">
-        <visible>Control.HasFocus(20)</visible>
-        <left>120</left>
-        <right>150</right>
-        <bottom>30</bottom>
-        <height>120</height>
-        <label>$INFO[Control.GetLabel(20)]</label>
-        <align>right</align>
-        <aligny>center</aligny>
-        <textcolor>ghosted</textcolor>
+        <!-- Levels: hidden button, label surfaced bottom-right (C1 pattern) -->
+        <control type="button" id="20">
+          <visible allowhiddenfocus="true">false</visible>
+          <onleft>5</onleft>
+          <onright>3</onright>
+          <onback>5</onback>
+        </control>
+        <control type="textbox">
+          <visible>Control.HasFocus(20)</visible>
+          <left>120</left>
+          <right>150</right>
+          <bottom>30</bottom>
+          <height>120</height>
+          <label>$INFO[Control.GetLabel(20)]</label>
+          <align>right</align>
+          <aligny>center</aligny>
+          <textcolor>ghosted</textcolor>
+        </control>
       </control>
     </definition>
   </include>
@@ -142,6 +148,7 @@
     <param name="ondown" default="3" />
     <param name="dialog" default="false" />
     <param name="expanded" default="Control.HasFocus(4610) | String.IsEmpty(Window.Property(settings_tab_armed))" />
+    <param name="label_compact" default="$INFO[Container(3000).ListItemNoWrap(0).Label]" />
     <definition>
       <include content="ctn_settings_switcher">
         <param name="dialog" value="$PARAM[dialog]" />
@@ -153,11 +160,19 @@
         <param name="ani_slide" value="efx_tab_slide_windowopen" />
         <param name="ani_entrance" value="efx_tab_entrance_windowopen" />
         <param name="icon_fadetime" value="0" />
-        <param name="label_compact" value="$INFO[Container(3000).ListItemNoWrap(0).Label]" />
+        <param name="label_compact" value="$PARAM[label_compact]" />
         <param name="expanded" value="$PARAM[expanded]" />
         <param name="icon_texture" value="$INFO[Container(3000).ListItem.Icon]" />
       </include>
     </definition>
   </include>
+
+  <variable name="label_settings_active">
+    <value condition="String.IsEqual(Window(home).Property(active_editor_name),widgetsettings)">$INFO[Container(3000).ListItemNoWrap(0).Label] • Widgets</value>
+    <value condition="String.IsEqual(Window(home).Property(active_editor_name),viewsettings)">$INFO[Container(3000).ListItemNoWrap(0).Label] • View options</value>
+    <value condition="String.IsEqual(Window(home).Property(current_mapping),mainmenu)">$INFO[Container(3000).ListItemNoWrap(0).Label] • Main menu</value>
+    <value condition="String.IsEqual(Window(home).Property(current_mapping),shutdownmenu)">$INFO[Container(3000).ListItemNoWrap(0).Label] • Shutdown menu</value>
+    <value>$INFO[Container(3000).ListItemNoWrap(0).Label]</value>
+  </variable>
 
 </includes>
