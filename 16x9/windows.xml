@@ -11,7 +11,6 @@
 		<param name="videowindow" default="true" />
 		<definition>
 			<!-- backstage -->
-			<include content="blk_window_controls_$PARAM[window]" />
 			<include content="dly_transitions_$PARAM[mode]" />
 			<include content="blk_probes">
 				<param name="window" value="$PARAM[window]" />
@@ -36,6 +35,7 @@
 				<param name="visible" value="$EXP[details_steady_$PARAM[window]]" />
 				<param name="inset" value="$EXP[vue_strip_fanart_visible_$PARAM[window]]" />
 			</include>
+			<include content="blk_window_$PARAM[window]" />
 			<include content="blk_mode_$PARAM[mode]">
 				<param name="window" value="$PARAM[window]" />
 			</include>
@@ -75,54 +75,125 @@
 		</definition>
 	</include>
 
-	<include name="blk_controls_media">
-		<control type="button" id="2">
-			<description>Select viewtype</description>
-			<visible allowhiddenfocus="true">false</visible>
-		</control>
-		<control type="button" id="3">
-			<description>Select sort method</description>
-			<visible allowhiddenfocus="true">false</visible>
-		</control>
-		<control type="togglebutton" id="4">
-			<description>Select sortmode (ascending or descending)</description>
-			<visible allowhiddenfocus="true">false</visible>
-		</control>
-		<control type="button" id="4603"><!-- Sset focus to view -->
-			<visible allowhiddenfocus="true">false</visible>
-			<onfocus>ClearProperty(Scrollbars,home)</onfocus>
-			<onfocus>SetFocus(50)</onfocus>
-		</control>
-		<control type="button" id="4604"><!-- set focus to scrollbars -->
-			<visible allowhiddenfocus="true">false</visible>
-			<onfocus>SetProperty(Scrollbars,true,home)</onfocus>
-			<onfocus>SetFocus(60)</onfocus>
-		</control>
-		<!-- container update bounce test for Info_Infoscreens_Label -->
-		<!-- <control type="button" id="6001">
-			<visible allowhiddenfocus="true">false</visible>
-			<animation effect="slide" end="0,0" time="100">Focus</animation>
-			<onfocus condition="Container.IsUpdating">SetFocus(6002)</onfocus>
-			<onfocus condition="!Container.IsUpdating">ClearProperty(Infoscreen_Transition,home)</onfocus>
-			<onfocus condition="!Container.IsUpdating">SetFocus(50)</onfocus>
-			<onfocus condition="!Container.IsUpdating + !String.IsEmpty(Window(movieinformation).Property(Breadcrumb_level))">Action(Info)</onfocus>
-		</control>
-		<control type="button" id="6002">
-			<visible allowhiddenfocus="true">false</visible>
-			<animation effect="slide" end="0,0" time="500">Focus</animation>
-			<onfocus>SetFocus(6001)</onfocus>
-		</control> -->
-		<!-- <include content="Music_Player_Controls" condition="Skin.HasSetting(Music_Player_Enabled)" /> -->
-	</include>
-
-	<include name="blk_window_controls_home">
+	<include name="blk_window_home">
 		<control type="button" id="8000">
+			<visible allowhiddenfocus="true">false</visible>
 			<onfocus>SetFocus(3000)</onfocus>
 			<onfocus>ActivateWindow(shutdownmenu)</onfocus>
 		</control>
+		<include content="img_slideshow_fanart">
+			<param name="visible" value="$EXP[content_visible_home] + Control.HasFocus(3000)" />
+		</include>
+		<include content="home_layout">
+			<param name="window" value="home" />
+		</include>
 	</include>
 
-	<include name="blk_window_controls_music">
+	<include name="home_layout_horizontal">
+		<definition>
+			<include content="tpl_home_layout">
+				<param name="window" value="$PARAM[window]" />
+				<param name="bar_id" value="3000" />
+				<param name="bar_content" value="mainmenu_items" />
+				<param name="panel_id" value="3299" />
+				<param name="panel_content" value="widget_switcher_items" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="home_layout_vertical">
+		<definition>
+			<include content="tpl_home_layout">
+				<param name="window" value="$PARAM[window]" />
+				<param name="bar_id" value="3299" />
+				<param name="bar_content" value="widget_switcher_items" />
+				<param name="panel_id" value="3000" />
+				<param name="panel_content" value="mainmenu_items" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="tpl_home_layout">
+		<definition>
+			<include content="home_bar">
+				<param name="window" value="$PARAM[window]" />
+				<param name="id" value="$PARAM[bar_id]" />
+				<param name="content" value="$PARAM[bar_content]" />
+			</include>
+			<include content="home_panel">
+				<param name="id" value="$PARAM[panel_id]" />
+				<param name="content" value="$PARAM[panel_content]" />
+				<param name="peer_id" value="$PARAM[bar_id]" />
+			</include>
+			<control type="grouplist" id="3600">
+				<!-- always: skip last-focused; a hidden 3200 falls through to first
+				     focusable in document order = current hub's first widget -->
+				<defaultcontrol always="true">3200</defaultcontrol>
+				<orientation>vertical</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<onup>SetFocus($PARAM[bar_id])</onup>
+				<ondown>noop</ondown>
+				<include content="widget_containers" />
+			</control>
+		</definition>
+	</include>
+
+	<include name="home_bar">
+		<definition>
+			<include content="ctn_navigator">
+				<param name="id" value="$PARAM[id]" />
+				<param name="view" value="bar" />
+				<param name="viewtype" value="bar" />
+				<param name="orientation" value="horizontal" />
+				<!-- outbound: property-presence dispatch — switcher items carry jump
+				     properties, menu items don't, so one row set serves both modes.
+				     rows are mutually exclusive; every matching row executes, so no
+				     bare fallback -->
+				<ondown condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + $EXP[widget_visible]">SetFocus(3600)</ondown>
+				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright)]</ondown>
+				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright_per_menu)]</ondown>
+				<!-- switcher-bar → menu; inert when the bar IS the menu -->
+				<onback condition="!Control.HasFocus(3000)">SetFocus(3000)</onback>
+				<content>
+					<include content="$PARAM[content]" />
+				</content>
+				<include content="atr_region_reset">
+					<param name="region" value="$PARAM[id]" />
+				</include>
+				<include content="widget_cursor_resets" />
+			</include>
+			<include content="blk_bar">
+				<param name="target_id" value="$PARAM[id]" />
+				<param name="visible" value="$EXP[content_visible_$PARAM[window]] + Control.HasFocus($PARAM[id])" />
+				<include content="efx_txt_entrance_windowopen_delay1x" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- generic left-panel slot: NumItems-centred marquee; property-presence
+	     dispatch, same as home_bar -->
+	<include name="home_panel">
+		<definition>
+			<include content="ctn_marquee_vertical">
+				<param name="id" value="$PARAM[id]" />
+				<param name="fadein" value="String.IsEqual(System.CurrentWindow,home) + Control.HasFocus($PARAM[id])" />
+				<onup>SetFocus($PARAM[peer_id])</onup><!-- traversal-axis: fires at top edge only -->
+				<onright condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + $EXP[widget_visible]">SetFocus(3600)</onright>
+				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright)]</onright>
+				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright_per_menu)]</onright>
+				<onback condition="!Control.HasFocus(3000)">SetFocus(3000)</onback><!-- inert when the panel IS the menu -->
+				<content>
+					<include content="$PARAM[content]" />
+				</content>
+				<include content="atr_region_reset">
+					<param name="region" value="$PARAM[id]" />
+				</include>
+				<include content="widget_cursor_resets" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_window_music">
 		<control type="edit" id="8">
 			<description>Search for a string anywhere in the Kodi music database</description>
 			<visible allowhiddenfocus="true">false</visible>
@@ -141,7 +212,7 @@
 		</control>
 	</include>
 
-	<include name="blk_window_controls_videos">
+	<include name="blk_window_videos">
 		<control type="edit" id="8">
 			<description>Search for a string anywhere in the Kodi music database</description>
 			<visible allowhiddenfocus="true">false</visible>
