@@ -15,12 +15,12 @@
 				<visible>Control.IsVisible(5500)</visible>
 				<animation effect="slide" end="0,0" time="transition_2x" reversible="false">Hidden</animation>
 			</control>
-		<control type="group" id="5502"><!-- tab dwell: tab-driven rebinds of the reel content, spotlight-only —
+			<control type="group" id="5502"><!-- tab dwell: tab-driven rebinds of the reel content, spotlight-only —
 		     5500 untouched so reel dims and context fades stay settled during tab browsing. Hold mirrors the
 		     container path's spotlight quiet (4x lit + 2x spotlight) sans the scroll leg -->
-			<visible>$PARAM[tab_arm]</visible>
-			<animation effect="slide" end="0,0" time="transition_6x" reversible="false">Hidden</animation>
-		</control>
+				<visible>$PARAM[tab_arm]</visible>
+				<animation effect="slide" end="0,0" time="transition_6x" reversible="false">Hidden</animation>
+			</control>
 		</definition>
 	</include>
 
@@ -59,22 +59,26 @@
 		</control>
 	</include>
 
-	<include name="dly_latches_widgets">
-		<control type="group" id="5200">
-			<visible>$EXP[container_onprev_widgets]</visible>
-			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-		</control>
-		<control type="group" id="5201">
-			<visible>$EXP[container_onnext_widgets]</visible>
-			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-		</control>
-		<include content="dly_widget_focus_latches" />
-		<include content="dly_widget_updating_latches" />
-		<include content="dly_reel_lit">
-			<param name="region" value="widgets" />
-			<param name="focus" value="$EXP[container_hasfocus_widgets_list]" />
-			<param name="tab_arm" value="$EXP[container_hasfocus_widgets] + !$EXP[container_hasfocus_widgets_list] + $EXP[container_updating_widgets]" />
-		</include>
+	<include name="dly_latches_hub"><!-- scope = the hub's mapping name; region stays literal
+	     so a second hub reuses the widgets region rather than inventing one -->
+		<param name="scope" default="widgets" />
+		<definition>
+			<control type="group" id="5200">
+				<visible>$EXP[container_onprev_$PARAM[scope]]</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<control type="group" id="5201">
+				<visible>$EXP[container_onnext_$PARAM[scope]]</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<include content="dly_$PARAM[scope]_focus_latches" />
+			<include content="dly_$PARAM[scope]_updating_latches" />
+			<include content="dly_reel_lit">
+				<param name="region" value="widgets" />
+				<param name="focus" value="$EXP[container_hasfocus_$PARAM[scope]_list]" />
+				<param name="tab_arm" value="$EXP[container_hasfocus_$PARAM[scope]] + !$EXP[container_hasfocus_$PARAM[scope]_list] + $EXP[container_updating_$PARAM[scope]]" />
+			</include>
+		</definition>
 	</include>
 
 	<!-- plugin-call debouncer -->
@@ -97,10 +101,15 @@
 	</include>
 
 	<include name="dly_transitions_hub">
-		<include content="dly_latches_widgets" />
-		<include content="dly_debouncer">
-			<param name="condition" value="$EXP[container_onprev_widgets] | $EXP[container_onnext_widgets] | $EXP[container_switchingto_widgets]" />
-		</include>
+		<param name="scope" default="widgets" />
+		<definition>
+			<include content="dly_latches_hub">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
+			<include content="dly_debouncer">
+				<param name="condition" value="$EXP[container_onprev_$PARAM[scope]] | $EXP[container_onnext_$PARAM[scope]] | $EXP[container_switchingto_$PARAM[scope]]" />
+			</include>
+		</definition>
 	</include>
 
 </includes>

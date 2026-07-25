@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- playnext -->
+<window type="dialog" id="1190">
+	<!-- <defaultcontrol always="true">4700</defaultcontrol>  re-add with the buttons -->
+	<onload>Dialog.Close(videoosd,true)</onload>
+	<include content="playnext_hold" />
+	<include content="ani_windowopen_close_fade1x_delay1x" />
+	<controls>
+
+		<!-- surface area
+		skin.hassetting(playnext_enabled):  feature gate; python only. mirrored
+		                                    from the playnext_enabled config
+		skin.string(playnext_lead):         seconds before file end; read at
+		                                    runtime by the playnext timer in
+		                                    Timers.xml. mirrored from the
+		                                    playnext_lead config (default 30)
+		playnext_hold (generated include):  emitted by includes_playnext.xml
+		                                    from the still_watching /
+		                                    playnext_idle configs. contains at
+		                                    most one onload:
+		                                      <onload condition="Player.Playing
+		                                      + System.IdleTime(N)">
+		                                      PlayerControl(Play)</onload>
+		                                    N is a parse-time literal
+		                                    (GUIInfoManager.cpp:10235 atoi's
+		                                    the param at registration). that is
+		                                    why idle is baked at build time
+		                                    while playnext_lead stays a runtime
+		                                    skin string: integer comparisons
+		                                    resolve operands per frame,
+		                                    IdleTime params do not. disabled
+		                                    resolves to 999999999 — an
+		                                    unreachable threshold — because an
+		                                    empty substitution would atoi to 0
+		                                    and IdleTime(0) is always true.
+
+		nothing else crosses the python/xml boundary. python appends the next
+		episode to the playlist at onAVStarted and nothing else — v1 strict
+		season/episode order. metadata is read back natively via
+		VideoPlayer.Offset(1).*.
+
+		opened and closed by the playnext timer (Timers.xml):
+		onstart ActivateWindow(1190), onstop Dialog.Close(1190).
+		ActivateWindow on a dialog routes to Open() (GUIWindowManager.cpp).
+
+		do NOT add a window-level <visible> here. a custom dialog carrying one
+		is instantiated MODELESS (ApplicationSkinHandling.cpp:334) and modeless
+		dialogs never receive input — HandleAction routes actions to modal
+		dialogs only. without a <visible> this window defaults MODAL, so its
+		buttons work; while open it captures all player keys.
+
+		still watching: the dialog only exists inside the lead window (the
+		timer is the only opener), so the hold fires iff remaining < lead AND
+		idle >= N AND playing — the AND is containment, not a clause. when it
+		fires, playback pauses, Player.TimeRemaining freezes, the timer
+		condition holds true and the dialog holds indefinitely: the timeout
+		cannot arrive because the file cannot end. any user input anywhere
+		resets kodi's global idle clock, so interaction is the reset — no
+		counter, no boundary token. the Player.Playing gate keeps
+		PlayerControl(Play) pause-only (the dialog can open over externally
+		paused video, e.g. pause then seek into the lead window via kore).
+		Player.Paused is the variant discriminator for the hold title and
+		buttons — the hold is the only thing that pauses under an open 1190.
+		back during a hold closes the dialog and leaves the video paused with
+		the queue intact; unpausing manually resumes the binge.
+
+		because the timer, not a condition, owns reopening, Dialog.Close is
+		permanent until the next onstart edge:
+		  back          dismisses; the queue is kept and the advance happens
+		                silently at the end of the episode
+		  play now      Dialog.Close(1190) + PlayerControl(Next)
+		  continue      (hold variant) PlayerControl(Play) gated on
+		                !Player.Playing + Dialog.Close(1190)
+		  stop autoplay Dialog.Close(1190) + Playlist.Clear — empties the video
+		                AND music playlists without touching playback; the
+		                episode plays out and nothing follows. in the hold
+		                variant, prepend PlayerControl(Play) gated on
+		                !Player.Playing so the episode can finish
+		  timeout       nothing; kodi advances the playlist itself and the
+		                timer's onstop closes this window
+
+		shell caveat: while <controls> is empty this modal window swallows
+		every key except back once opened — harmless, but expected.
+	-->
+
+	</controls>
+</window>

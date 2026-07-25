@@ -4,6 +4,8 @@
 	<include name="tpl_window">
 		<param name="window" default="videos" />
 		<param name="mode" default="media" />
+		<param name="scope" default="media" /><!-- content-provider family owning this window's plugin cascade -->
+		<param name="dual" default="true" /><!-- dual-container presets (drilldown/group) exist in this hub -->
 		<param name="secondary" default="false" />
 		<param name="flags" default="true" />
 		<param name="progressbar" default="true" />
@@ -11,16 +13,28 @@
 		<param name="videowindow" default="true" />
 		<definition>
 			<!-- backstage -->
-			<include content="dly_transitions_$PARAM[mode]" />
+			<include content="dly_transitions_$PARAM[mode]">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
 			<include content="blk_probes">
 				<param name="window" value="$PARAM[window]" />
 			</include>
-			<include content="ctn_metadata_primary" />
+			<include content="ctn_metadata_primary">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
 			<include content="ctn_metadata_secondary" />
-			<include content="ctn_artwork" />
-			<include content="ctn_multiart" />
-			<include content="ctn_progressbar" />
-			<include content="ctn_typewriter" />
+			<include content="ctn_artwork">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
+			<include content="ctn_multiart">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
+			<include content="ctn_progressbar">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
+			<include content="ctn_typewriter">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
 			<include content="ctn_hidden" condition="$PARAM[sets]">
 				<param name="id" value="6050" />
 				<param name="visible" value="!String.IsEmpty(ListItem.Set)" />
@@ -38,6 +52,8 @@
 			<include content="blk_window_$PARAM[window]" />
 			<include content="blk_mode_$PARAM[mode]">
 				<param name="window" value="$PARAM[window]" />
+				<param name="scope" value="$PARAM[scope]" />
+				<param name="dual" value="$PARAM[dual]" />
 			</include>
 			<!-- spotlight -->
 			<include content="grp_wrapper">
@@ -75,6 +91,7 @@
 		</definition>
 	</include>
 
+	<!-- home -->
 	<include name="blk_window_home">
 		<control type="button" id="8000">
 			<visible allowhiddenfocus="true">false</visible>
@@ -88,7 +105,6 @@
 			<param name="window" value="home" />
 		</include>
 	</include>
-
 	<include name="home_layout_horizontal">
 		<definition>
 			<include content="tpl_home_layout">
@@ -100,7 +116,6 @@
 			</include>
 		</definition>
 	</include>
-
 	<include name="home_layout_vertical">
 		<definition>
 			<include content="tpl_home_layout">
@@ -112,7 +127,6 @@
 			</include>
 		</definition>
 	</include>
-
 	<include name="tpl_home_layout">
 		<definition>
 			<include content="home_bar">
@@ -133,11 +147,10 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<onup>SetFocus($PARAM[bar_id])</onup>
 				<ondown>noop</ondown>
-				<include content="widget_containers" />
+				<include content="widgets_containers" />
 			</control>
 		</definition>
 	</include>
-
 	<include name="home_bar">
 		<definition>
 			<include content="ctn_navigator">
@@ -150,10 +163,11 @@
 				     rows are mutually exclusive; every matching row executes, so no
 				     bare fallback -->
 				<ondown condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + $EXP[widget_visible]">SetFocus(3600)</ondown>
-				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright)]</ondown>
-				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright_per_menu)]</ondown>
+				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump)]</ondown>
+				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump_per_menu)]</ondown>
 				<!-- switcher-bar → menu; inert when the bar IS the menu -->
 				<onback condition="!Control.HasFocus(3000)">SetFocus(3000)</onback>
+				<onup>ActivateWindow(1180)</onup>
 				<content>
 					<include content="$PARAM[content]" />
 				</content>
@@ -169,18 +183,17 @@
 			</include>
 		</definition>
 	</include>
-
-	<!-- generic left-panel slot: NumItems-centred marquee; property-presence
-	     dispatch, same as home_bar -->
 	<include name="home_panel">
+		<!-- generic left-panel slot: NumItems-centred marquee; property-presence
+	     dispatch, same as home_bar -->
 		<definition>
 			<include content="ctn_marquee_vertical">
 				<param name="id" value="$PARAM[id]" />
 				<param name="fadein" value="String.IsEqual(System.CurrentWindow,home) + Control.HasFocus($PARAM[id])" />
 				<onup>SetFocus($PARAM[peer_id])</onup><!-- traversal-axis: fires at top edge only -->
 				<onright condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + $EXP[widget_visible]">SetFocus(3600)</onright>
-				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright)]</onright>
-				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(onright_per_menu)]</onright>
+				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump)]</onright>
+				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump_per_menu)]</onright>
 				<onback condition="!Control.HasFocus(3000)">SetFocus(3000)</onback><!-- inert when the panel IS the menu -->
 				<content>
 					<include content="$PARAM[content]" />
@@ -193,6 +206,31 @@
 		</definition>
 	</include>
 
+	<!-- search -->
+	<include name="blk_window_search">
+		<include content="atr_multiart_window_reset" />
+		<control type="edit" id="4200">
+			<left>120</left>
+			<top>60</top>
+			<width>1680</width>
+			<height>75</height>
+			<font>title_compact_l</font>
+			<textcolor>ghosted</textcolor>
+			<label>$LOCALIZE[137]</label>
+			<ondown>SetFocus(3600)</ondown>
+		</control>
+		<control type="grouplist" id="3600">
+			<defaultcontrol always="true">3200</defaultcontrol>
+			<top>180</top>
+			<orientation>vertical</orientation>
+			<usecontrolcoords>true</usecontrolcoords>
+			<onup>SetFocus(4200)</onup>
+			<ondown>noop</ondown>
+			<include content="search_containers" />
+		</control>
+	</include>
+
+	<!-- music -->
 	<include name="blk_window_music">
 		<control type="edit" id="8">
 			<description>Search for a string anywhere in the Kodi music database</description>
@@ -212,6 +250,7 @@
 		</control>
 	</include>
 
+	<!-- videos -->
 	<include name="blk_window_videos">
 		<control type="edit" id="8">
 			<description>Search for a string anywhere in the Kodi music database</description>
@@ -253,7 +292,7 @@
 	</include>
 
 	<include name="addonbrowser_Views">
-		<param name="visible" default="!$EXP[Infoscreen_IsVisible] + !$EXP[globalsearch_IsVisible]" />
+		<param name="visible" default="!$EXP[Infoscreen_IsVisible]" />
 		<definition>
 
 			<!-- Layer 1 -->
@@ -300,7 +339,7 @@
 	</include>
 
 	<include name="favourites_Views">
-		<param name="visible" default="!$EXP[Infoscreen_IsVisible] + !$EXP[globalsearch_IsVisible]" />
+		<param name="visible" default="!$EXP[Infoscreen_IsVisible]" />
 		<definition>
 			<!-- Background -->
 
@@ -353,7 +392,7 @@
 	</include>
 
 	<include name="pictures_Views">
-		<param name="visible" default="!$EXP[Infoscreen_IsVisible] + !$EXP[globalsearch_IsVisible] + !Window.IsVisible(slideshow)" />
+		<param name="visible" default="!$EXP[Infoscreen_IsVisible] + !Window.IsVisible(slideshow)" />
 		<definition>
 			<!-- Background -->
 
@@ -480,24 +519,6 @@
 				<include content="ListView_Container" />
 				<include content="ListView_Details" />
 			</control>
-		</definition>
-	</include>
-
-	<include name="OptionsMenu_Slides">
-		<param name="id" default="3000" />
-		<definition>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,12)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,11)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,10)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,9)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,8)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,7)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,6)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,5)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,4)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,3)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,2)">Conditional</animation>
-			<animation effect="slide" start="0" end="0,30" time="0" condition="Integer.IsLessOrEqual(Container($PARAM[id]).NumItems,1)">Conditional</animation>
 		</definition>
 	</include>
 
