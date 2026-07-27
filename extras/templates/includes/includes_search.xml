@@ -2,6 +2,30 @@
 <xml>
 	<mapping>search</mapping>
 	<includes>
+		<!-- Search container switching latches. NOTE: unlike dualwidgets, the
+		     edit (4200) is NOT coupled here — preview is render-only. Search
+		     content is a live filter, so plugin identity params are only
+		     valid under real rail focus; see search_preview_* in
+		     expressions.xml for the render-side selection. -->
+		<template>
+			<index start="3200" />
+			<include name="dly_search_focus_latches">
+				<control type="group" id="{index+2002}">
+					<visible>!Control.HasFocus({index}) + !$EXP[search_preview_{index}]</visible>
+					<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+				</control>
+			</include>
+		</template>
+		<!-- Search container updating latches -->
+		<template>
+			<index start="3200" />
+			<include name="dly_search_updating_latches">
+				<control type="group" id="{index+2052}">
+					<visible>Container({index}).IsUpdating</visible>
+					<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+				</control>
+			</include>
+		</template>
 		<!-- Search rail containers (inside grouplist for automatic control) -->
 		<template>
 			<index start="3200" />
@@ -26,38 +50,21 @@
 				</include>
 			</include>
 		</template>
-		<!-- Search rail layouts (single layer only; marquee has no art layer) -->
+		<!-- Search rail layouts (single layer only; marquee has no art layer).
+		     Visible while focused, or as the render-only preview when the edit
+		     is focused and this is the first rail with results. -->
 		<template>
 			<index start="3200" />
 			<filter>not In({layout}, [marquee])</filter>
 			<include name="search_layouts">
 				<include content="widget_layout_wrapper">
 					<param name="id" value="{index}" />
-					<param name="visible" value="Control.HasFocus({index})" />
+					<param name="visible" value="Control.HasFocus({index}) | $EXP[search_preview_{index}]" />
+					<param name="window" value="search" />
 					<param name="layout" value="{layout}" />
 					<param name="art" value="{art}" />
-					<param name="texture_scope" value="primary" />
+					<param name="texture_scope" value="search_{index}" />
 				</include>
-			</include>
-		</template>
-		<!-- Search container switching latches -->
-		<template>
-			<index start="3200" />
-			<include name="dly_search_focus_latches">
-				<control type="group" id="{index+2002}">
-					<visible>!Control.HasFocus({index})</visible>
-					<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-				</control>
-			</include>
-		</template>
-		<!-- Search container updating latches -->
-		<template>
-			<index start="3200" />
-			<include name="dly_search_updating_latches">
-				<control type="group" id="{index+2052}">
-					<visible>Container({index}).IsUpdating</visible>
-					<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-				</control>
 			</include>
 		</template>
 	</includes>
