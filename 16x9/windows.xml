@@ -7,6 +7,7 @@
 		<param name="scope" default="media" /><!-- content-provider family owning this window's plugin cascade -->
 		<param name="breadcrumb" default="label" />
 		<param name="dual" default="true" /><!-- dual-container presets (drilldown/group) exist in this hub -->
+		<param name="slide_condition" default="false" />
 		<param name="flags" default="true" />
 		<param name="multiart" default="false" />
 		<param name="progressbar" default="true" />
@@ -51,36 +52,43 @@
 				<param name="visible" value="$EXP[details_steady_$PARAM[window]]" />
 				<param name="inset" value="$EXP[vue_strip_fanart_visible_$PARAM[window]]" />
 			</include>
-			<include content="blk_window_$PARAM[window]" />
-			<include content="blk_mode_$PARAM[mode]">
-				<param name="window" value="$PARAM[window]" />
-				<param name="scope" value="$PARAM[scope]" />
-				<param name="dual" value="$PARAM[dual]" />
-			</include>
-			<!-- spotlight -->
-			<include content="grp_wrapper">
-				<include content="ani_conditional_fade1x_delay1x">
-					<param name="condition" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
+			<control type="group">
+				<include content="atr_kb_search_slide">
+					<param name="condition" value="$PARAM[slide_condition]" />
 				</include>
+				<include content="blk_window_$PARAM[window]" />
+				<include content="blk_mode_$PARAM[mode]">
+					<param name="window" value="$PARAM[window]" />
+					<param name="scope" value="$PARAM[scope]" />
+					<param name="dual" value="$PARAM[dual]" />
+				</include>
+				<!-- spotlight -->
 				<include content="grp_wrapper">
-					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
+					<include content="ani_conditional_fade1x_delay1x">
+						<param name="condition" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
 					</include>
-					<include content="blk_tagline_and_title">
-						<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
-						<include content="efx_trailer_playing_hide" />
+					<include content="grp_wrapper">
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="$EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
+						</include>
+						<include content="blk_tagline_and_title">
+							<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
+							<include content="efx_trailer_playing_hide" />
+						</include>
+						<include content="blk_flags" condition="$PARAM[flags]">
+							<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]]" />
+							<param name="split_flags" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
+						</include>
+						<include content="blk_progressbar" condition="$PARAM[progressbar]">
+							<param name="visible" value="$EXP[typewriter_hold_$PARAM[window]]" />
+						</include>
 					</include>
-					<include content="blk_flags" condition="$PARAM[flags]">
-						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]]" />
-						<param name="split_flags" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
-					</include>
-					<include content="blk_progressbar" condition="$PARAM[progressbar]" />
 				</include>
-			</include>
-			<include content="txt_typewriter">
-				<param name="visible" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
-				<include content="efx_trailer_playing_hide" />
-			</include>
+				<include content="txt_typewriter">
+					<param name="visible" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]]" />
+					<include content="efx_trailer_playing_hide" />
+				</include>
+			</control>
 			<include content="blk_breadcrumb_$PARAM[breadcrumb]">
 				<param name="window" value="$PARAM[window]" />
 				<param name="visible" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
@@ -203,20 +211,6 @@
 		</definition>
 	</include>
 
-	<!-- search -->
-	<include name="blk_window_search">
-		<include content="atr_multiart_window_reset" />
-		<control type="grouplist" id="3600">
-			<defaultcontrol always="true">3200</defaultcontrol>
-			<top>180</top>
-			<orientation>vertical</orientation>
-			<usecontrolcoords>true</usecontrolcoords>
-			<onup>SetFocus(4200)</onup>
-			<ondown>noop</ondown>
-			<include content="search_containers" />
-		</control>
-	</include>
-
 	<!-- music -->
 	<include name="blk_window_music">
 		<control type="edit" id="8">
@@ -284,7 +278,7 @@
 
 			<!-- Layer 1 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay1x" />
+				<include content="ani_windowopen/close_fade1x_delay1x" />
 				<include content="ani_fadediffuse_darken33" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay1x" />
@@ -306,7 +300,7 @@
 			</control>
 			<!-- Layer 2 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay2x" />
+				<include content="ani_windowopen/close_fade1x_delay2x" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay2x" />
 				<include content="ListView_Container" />
@@ -332,7 +326,7 @@
 
 			<!-- Layer 1 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay1x" />
+				<include content="ani_windowopen/close_fade1x_delay1x" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_fadediffuse_darken33" />
 				<include content="ani_visible_fade1x_delay1x" />
@@ -350,7 +344,7 @@
 			</control>
 			<!-- Layer 2 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay2x" />
+				<include content="ani_windowopen/close_fade1x_delay2x" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay2x" />
 				<include content="ListView_Container" />
@@ -385,7 +379,7 @@
 
 			<!-- Layer 1 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay1x" />
+				<include content="ani_windowopen/close_fade1x_delay1x" />
 				<include content="ani_fadediffuse_darken33" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay1x" />
@@ -407,7 +401,7 @@
 			</control>
 			<!-- Layer 2 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay2x" />
+				<include content="ani_windowopen/close_fade1x_delay2x" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay2x" />
 				<include content="ListView_Container" />
@@ -424,7 +418,7 @@
 		<definition>
 			<!-- Layer 1 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay1x" />
+				<include content="ani_windowopen/close_fade1x_delay1x" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay1x" />
 				<include content="ListView_Display" />
@@ -440,7 +434,7 @@
 			</control>
 			<!-- Layer 2 -->
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay2x" />
+				<include content="ani_windowopen/close_fade1x_delay2x" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay2x" />
 				<include content="ListView_Container" />
@@ -490,7 +484,7 @@
 		<param name="art_icon" default="playlist" />
 		<definition>
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay1x" />
+				<include content="ani_windowopen/close_fade1x_delay1x" />
 				<include content="ani_fadediffuse_darken33" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay1x" />
@@ -500,7 +494,7 @@
 				<include content="Shared_Dialog_Layouts" condition="Skin.HasSetting(Music_Player_Enabled)" />
 			</control>
 			<control type="group">
-				<include content="ani_windowopen_close_fade1x_delay2x" />
+				<include content="ani_windowopen/close_fade1x_delay2x" />
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible_fade1x_delay2x" />
 				<include content="ListView_Container" />

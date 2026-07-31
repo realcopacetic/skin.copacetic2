@@ -1,29 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-  <expression name="multiart_visible">[Control.HasFocus(3100) + !String.IsEmpty(Control.GetLabel(3401))] | [!Control.HasFocus(3100) + !String.IsEmpty(Control.GetLabel(3400))]</expression>
+  <expression name="multiart_visible">[$EXP[container_hasfocus_secondary] + !String.IsEmpty(Control.GetLabel(3401))] | [!$EXP[container_hasfocus_secondary] + !String.IsEmpty(Control.GetLabel(3400))]</expression>
   <expression name="multiart_window">Window.Is(videos) | Window.Is(music) | Window.Is(home)</expression>
-  <expression name="multiart_current_3400">$EXP[artwork_current_3400] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
-  <expression name="multiart_current_3401">$EXP[artwork_current_3401] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
+  <expression name="multiart_current_3400">$EXP[artwork_current_primary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
+  <expression name="multiart_current_3401">$EXP[artwork_current_secondary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
 
   <expression name="multiart_band_current">String.IsEqual(Container(9400).ListItem.Property(previous),Container(9300).ListItem.Property(previous))</expression>
   <expression name="blur_band_source_multiart">$EXP[multiart_visible] + $EXP[multiart_band_current]</expression>
 
-  <include name="atr_multiart_interrupt">
-    <!-- in atr_region_reset (opt-in): for regions with no atr_artwork_cursor writer -->
+  <include name="atr_artwork_interrupt">
+    <!-- in atr_region_reset (opt-in): channel interrupt for regions with no
+         atr_artwork_cursor writer; clears the currency channel AND the frozen
+         register snapshot -->
+    <param name="cursor" default="primary" />
     <param name="register" default="3400" />
     <definition>
-      <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">ClearProperty(artwork_cursor_$PARAM[register],home)</onfocus>
+      <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">ClearProperty(artwork_cursor_$PARAM[cursor],home)</onfocus>
       <onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region])">ClearProperty(multiart_frozen_$PARAM[register],home)</onfocus>
     </definition>
   </include>
 
-  <include name="atr_multiart_tab_interrupt">
+  <include name="atr_artwork_tab_interrupt">
     <!-- in the dual navigator's focusedlayout: tab scroll rebinds the content
          container — identity changes with no cursor writer, nothing survives -->
-   <param name="register" default="3400" />
+    <param name="cursor" default="primary" />
+    <param name="register" default="3400" />
     <definition>
-      <onfocus condition="Container($PARAM[tab]).OnPrevious | Container($PARAM[tab]).OnNext">ClearProperty(artwork_cursor_$PARAM[register],home)</onfocus>
+      <onfocus condition="Container($PARAM[tab]).OnPrevious | Container($PARAM[tab]).OnNext">ClearProperty(artwork_cursor_$PARAM[cursor],home)</onfocus>
       <onfocus condition="Container($PARAM[tab]).OnPrevious | Container($PARAM[tab]).OnNext">ClearProperty(multiart_frozen_$PARAM[register],home)</onfocus>
     </definition>
   </include>
@@ -37,13 +41,15 @@
     <definition>
       <onfocus condition="$EXP[multiart_current_$PARAM[register]]">SetProperty(multiart_frozen_$PARAM[register],$INFO[Control.GetLabel($PARAM[register])],home)</onfocus>
       <onfocus condition="!$EXP[multiart_current_$PARAM[register]]">ClearProperty(multiart_frozen_$PARAM[register],home)</onfocus>
+      <onfocus condition="!$EXP[multiart_current_$PARAM[register]]">ClearProperty(multiart_seed_sig_$PARAM[register],home)</onfocus>
     </definition>
   </include>
 
   <include name="atr_multiart_register_reset">
     <onunload>ClearProperty(multiart_frozen_$PARAM[register],home)</onunload>
-    <include content="atr_artwork_register_exit">
-      <param name="register" value="$PARAM[register]" />
+    <onunload>ClearProperty(multiart_seed_sig_$PARAM[register],home)</onunload>
+    <include content="atr_artwork_cursor_exit">
+      <param name="cursor" value="$PARAM[cursor]" />
     </include>
     <onload>RunScript(script.copacetic.helper,action=clear_label,id=$PARAM[register])</onload>
   </include>
@@ -52,9 +58,11 @@
     <param name="secondary" default="false" />
     <definition>
       <include content="atr_multiart_register_reset">
+        <param name="cursor" value="primary" />\
         <param name="register" value="3400" />
       </include>
       <include content="atr_multiart_register_reset" condition="$PARAM[secondary]">
+        <param name="cursor" value="secondary" />
         <param name="register" value="3401" />
       </include>
     </definition>

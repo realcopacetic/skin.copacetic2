@@ -1,20 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- artwork payload handshake: does the 9300 payload reflect the focused item of a register -->
-	<expression name="artwork_current_3400">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_3400))</expression>
-	<expression name="artwork_current_3401">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_3401))</expression>
-	<expression name="artwork_current_focused">[$EXP[container_hasfocus_secondary] + $EXP[artwork_current_3401]] | [![$EXP[container_hasfocus_secondary]] + $EXP[artwork_current_3400]]</expression>
+	<!-- artwork payload handshake: does the 9300 payload reflect the focused
+	     item of a currency channel -->
+	<expression name="artwork_current_primary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression>
+	<expression name="artwork_current_secondary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_secondary))</expression>
+	<expression name="artwork_current_focused">[$EXP[container_hasfocus_secondary] + $EXP[artwork_current_secondary]] | [![$EXP[container_hasfocus_secondary]] + $EXP[artwork_current_primary]]</expression>
 
 	<include name="atr_artwork_cursor">
-		<param name="register" default="3400" />
+		<param name="cursor" default="primary" />
 		<definition>
-			<onfocus>SetProperty(artwork_cursor_$PARAM[register],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
+			<onfocus>SetProperty(artwork_cursor_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
 		</definition>
 	</include>
 
-	<include name="atr_artwork_register_exit">
-		<onunload>ClearProperty(artwork_cursor_$PARAM[register],home)</onunload>
+	<include name="atr_artwork_cursor_exit">
+		<onunload>ClearProperty(artwork_cursor_$PARAM[cursor],home)</onunload>
+	</include>
+
+	<include name="atr_artwork_visit_stamp">
+		<param name="id" />
+		<definition>
+			<onfocus condition="String.IsEmpty(Window(home).Property(from_tab_$PARAM[id])) + String.IsEmpty(Window(home).Property(from_search_edit)) + String.IsEmpty(Window(home).Property(from_interlude))">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)],home)</onfocus>
+		</definition>
 	</include>
 
 	<include name="img_icon">
@@ -83,7 +91,7 @@
 		<param name="band" default="full" />
 		<param name="band_min" default="0" />
 		<param name="band_max" default="1920" />
-		<param name="ani" default="ani_visible_hidden_fade1x" />
+		<param name="ani" default="ani_visible/hidden_fade1x" />
 		<param name="fadetime_base" default="transition_1x" />
 		<param name="fadetime_multiart" default="transition_4x" />
 		<definition>
@@ -100,7 +108,7 @@
 				<include content="$PARAM[ani]" />
 				<include content="efx_blur_contrast_boost" />
 			</include>
-			<!-- multiart band: partners img_multiart_focused (4x tempo) -->
+	<!-- multiart band: partners img_multiart_focused (4x tempo) -->
 			<include content="img_art">
 				<param name="visible" value="$EXP[blur_band_source_multiart] + !Container(9300).IsUpdating + String.IsEqual(Container(9300).ListItem.Art(icon_darken_element),-1) + !String.IsEmpty(Container(9300).ListItem.Art(icon_darken_label_width)) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_min]) + Integer.IsLess(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_max]) + [$PARAM[visible]]" />
 				<param name="texture" value="$INFO[Container(9400).ListItem.Art(icon)]" />
