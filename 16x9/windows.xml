@@ -62,47 +62,51 @@
 					<param name="scope" value="$PARAM[scope]" />
 					<param name="dual" value="$PARAM[dual]" />
 				</include>
-				<!-- spotlight -->
-				<include content="grp_wrapper">
-					<include content="ani_conditional_fade1x_delay1x">
-						<param name="condition" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
+				<include content="grp_spotlight">
+					<param name="gate" value="$EXP[spotlight_gate_$PARAM[window]]" />
+					<param name="hold" value="$EXP[spotlight_hold_$PARAM[window]]" />
+					<include content="blk_tagline_and_title">
+						<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[spotlight_hold_$PARAM[window]]" />
+						<include content="efx_trailer_playing_hide" />
 					</include>
-					<include content="grp_wrapper">
-						<include content="ani_conditional_fade1x">
-							<param name="condition" value="$EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
-						</include>
-						<include content="blk_tagline_and_title">
-							<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[details_steady_$PARAM[window]] + $EXP[reel_spotlight_ready_$PARAM[window]]" />
-							<include content="efx_trailer_playing_hide" />
-						</include>
-						<include content="blk_flags" condition="$PARAM[flags]">
-							<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]]" />
-							<param name="split_flags" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
-						</include>
-						<include content="blk_progressbar" condition="$PARAM[progressbar]">
-							<param name="visible" value="$EXP[typewriter_hold_$PARAM[window]]" />
-						</include>
+					<include content="blk_flags" condition="$PARAM[flags]">
+						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]]" />
+						<param name="split_flags" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
+					</include>
+					<include content="blk_progressbar" condition="$PARAM[progressbar]">
+						<param name="visible" value="$EXP[typewriter_hold_$PARAM[window]]" />
 					</include>
 				</include>
 				<include content="txt_typewriter">
-					<param name="visible" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]]" />
+					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] + $EXP[window_current_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]]" />
 					<include content="efx_trailer_playing_hide" />
 				</include>
 			</control>
 			<include content="blk_breadcrumb_$PARAM[breadcrumb]">
 				<param name="window" value="$PARAM[window]" />
-				<param name="visible" value="$EXP[window_active_$PARAM[window]] + $EXP[details_ready_$PARAM[window]]" />
+				<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]]" />
 			</include>
+		</definition>
+	</include>
+
+	<include name="grp_spotlight">
+		<param name="gate" default="$EXP[spotlight_gate_active]" />
+		<param name="hold" default="$EXP[spotlight_hold_active]" />
+		<definition>
+			<control type="group">
+				<include content="ani_conditional_fade1x_delay1x">
+					<param name="condition" value="$PARAM[gate]" />
+				</include>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$PARAM[hold]" />
+				</include>
+				<nested />
+			</control>
 		</definition>
 	</include>
 
 	<!-- home -->
 	<include name="blk_window_home">
-		<control type="button" id="8000">
-			<visible allowhiddenfocus="true">false</visible>
-			<onfocus>SetFocus(3000)</onfocus>
-			<onfocus>ActivateWindow(shutdownmenu)</onfocus>
-		</control>
 		<include content="img_slideshow_fanart">
 			<param name="visible" value="$EXP[content_visible_home] + Control.HasFocus(3000)" />
 		</include>
@@ -170,8 +174,8 @@
 				<ondown condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + $EXP[widget_visible]">SetFocus(3600)</ondown>
 				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump)]</ondown>
 				<ondown condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump_per_menu)]</ondown>
-				<!-- switcher-bar → menu; inert when the bar IS the menu -->
-				<onback condition="!Control.HasFocus(3000)">SetFocus(3000)</onback>
+				<onback condition="!Control.HasFocus(3000)">SetFocus(3000)</onback><!-- switcher-bar → menu; inert when the bar IS the menu -->
+				<onback condition="Control.HasFocus(3000)">AlarmClock(shutdownmenu,ActivateWindow(shutdownmenu),00:00,silent)</onback><!-- deferred: parked Back dispatch must retire before the modal opens, else its unwind fires PreviousWindow -->
 				<onup>ActivateWindow(1180)</onup>
 				<content>
 					<include content="$PARAM[content]" />
@@ -200,6 +204,7 @@
 				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump)]</onright>
 				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump_per_menu)]</onright>
 				<onback condition="!Control.HasFocus(3000)">SetFocus(3000)</onback><!-- inert when the panel IS the menu -->
+				<onback condition="Control.HasFocus(3000)">AlarmClock(shutdownmenu,ActivateWindow(shutdownmenu),00:00,silent)</onback><!-- deferred: parked Back dispatch must retire before the modal opens, else its unwind fires PreviousWindow -->
 				<content>
 					<include content="$PARAM[content]" />
 				</content>

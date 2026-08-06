@@ -17,7 +17,10 @@
       "rules": [ { "condition": "equals({mode}, hub)", "type": "append", "value": "$EXP[container_updating_{scope}]" } ]
     },
     "content_visible_{window}": {
-      "rules": [ { "type": "assign", "value": "{window_check} | $EXP[dialog_passthrough]" } ]
+      "rules": [
+        { "condition": "equals({window}, search)", "type": "assign", "value": "Window.IsVisible(1180) + $EXP[dialog_passthrough]" },
+        { "type": "assign", "value": "{window_check} | $EXP[dialog_passthrough]" }
+      ]
     },
     "details_ready_{window}": {
       "rules": [
@@ -33,10 +36,10 @@
       ]
     },
     "layout_billboard_active": {
-      "rules": [ { "type": "append", "value": "[$EXP[layout_billboard_visible_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "type": "append", "value": "[$EXP[layout_billboard_visible_{window}] + {window_is}]" } ]
     },
     "layout_teaser_active": {
-      "rules": [ { "type": "append", "value": "[$EXP[layout_teaser_visible_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "type": "append", "value": "[$EXP[layout_teaser_visible_{window}] + {window_is}]" } ]
     },
     "layout_vertical_{window}": {
       "rules": [
@@ -60,7 +63,7 @@
       ]
     },
     "reel_spotlight_ready_active": {
-      "rules": [ { "type": "append", "value": "[$EXP[reel_spotlight_ready_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "type": "append", "value": "[$EXP[reel_spotlight_ready_{window}] + {window_is}]" } ]
     },
     "size_fullscreen_visible_{window}": {
       "filter": "equals({mode}, hub)",
@@ -70,8 +73,20 @@
       "filter": "equals({mode}, hub)",
       "rules": [ { "type": "assign", "value": "false" } ]
     },
+    "spotlight_gate_{window}": {
+      "rules": [ { "type": "assign", "value": "$EXP[window_active_{window}] + $EXP[details_ready_{window}]" } ]
+    },
+    "spotlight_gate_active": {
+      "rules": [ { "type": "append", "value": "[$EXP[spotlight_gate_{window}]]" } ]
+    },
+    "spotlight_hold_{window}": {
+      "rules": [ { "type": "assign", "value": "$EXP[details_steady_{window}] + $EXP[reel_spotlight_ready_{window}]" } ]
+    },
+    "spotlight_hold_active": {
+      "rules": [ { "type": "append", "value": "[$EXP[spotlight_hold_{window}] + $EXP[window_active_{window}]]" } ]
+    },
     "tagline_and_title_active": {
-      "rules": [ { "type": "append", "value": "[$EXP[tagline_and_title_visible_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "type": "append", "value": "[$EXP[tagline_and_title_visible_{window}] + {window_is}]" } ]
     },
     "tagline_and_title_visible_{window}": {
       "rules": [
@@ -89,29 +104,35 @@
       "rules": [ { "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[tagline_and_title_visible_{window}]" } ]
     },
     "typewriter_views_active": {
-      "rules": [ { "type": "append", "value": "[$EXP[typewriter_views_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "type": "append", "value": "[$EXP[typewriter_views_{window}] + {window_is}]" } ]
     },
     "vue_{item}_active": {
       "items": [ "strip_poster", "strip_fanart", "strip_square", "showcase_square", "list_square", "list_poster" ],
-      "rules": [ { "type": "append", "value": "[$EXP[vue_{item}_visible_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "type": "append", "value": "[$EXP[vue_{item}_visible_{window}] + {window_is}]" } ]
     },
     "vue_list_fullscreen_visible_{window}": {
       "filter": "equals({mode}, media)",
       "rules": [ { "type": "assign", "value": "$EXP[layout_list_visible_{window}] + $EXP[art_fanart_visible_{window}] + $EXP[size_fullscreen_visible_{window}]" } ]
     },
     "vue_list_fullscreen_active": {
-      "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[vue_list_fullscreen_visible_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[vue_list_fullscreen_visible_{window}] + {window_is}]" } ]
     },
     "vue_showcase_square_iseven_{window}": {
       "filter": "equals({mode}, media)",
       "rules": [ { "type": "assign", "value": "$EXP[vue_showcase_square_visible_{window}] + Integer.IsEven(Container.CurrentItem)" } ]
     },
     "vue_showcase_square_iseven_active": {
-      "rules": [ { "type": "append", "value": "[$EXP[vue_showcase_square_iseven_{window}] + $EXP[window_active_{window}]]" } ]
+      "rules": [ { "type": "append", "value": "[$EXP[vue_showcase_square_iseven_{window}] + {window_is}]" } ]
+    },
+    "window_current_{window}": {
+      "rules": [
+        { "condition": "equals({window}, search)", "type": "assign", "value": "$EXP[content_visible_{window}]" },
+        { "type": "assign", "value": "{window_check} | $EXP[overlay_passthrough]" }
+      ]
     },
     "window_active_{window}": {
       "rules": [
-        { "condition": "equals({window}, search)", "type": "assign", "value": "Window.IsVisible(1180)" },
+        { "condition": "equals({window}, search)", "type": "assign", "value": "$EXP[content_visible_{window}]" },
         { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[content_visible_{window}] + !$EXP[level_switching] + !Window.IsVisible(1180)" },
         { "type": "assign", "value": "$EXP[content_visible_{window}] + !Window.IsVisible(1180)" }
       ]
