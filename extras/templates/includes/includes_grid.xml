@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<mapping>grid</mapping>
+	<includes>
+		<!-- per-layout cell dims: one blk per art x size combo, dims from mapping metadata -->
+		<template>
+			<include name="blk_grid_layout_{grid_layout}">
+				<include content="tpl_grid_layouts">
+					<param name="id" value="$PARAM[id]" />
+					<param name="condition" value="$PARAM[condition]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="art" value="{art}" />
+					<param name="size" value="{size}" />
+					<param name="texture" value="$VAR[texture_primary_{art}0]" />
+					<param name="zoom_start" value="{100 + 1000//max(art_w,art_h)}" />
+					<param name="cell_width" value="{cell_w}" />
+					<param name="cell_height" value="{cell_h}" />
+					<param name="art_width" value="{art_w}" />
+					<param name="art_height" value="{art_h}" />
+					<param name="border_visible" value="$PARAM[border_visible]" />
+				</include>
+			</include>
+		</template>
+		<!-- primary mounts: compile-gated per include, runtime-gated per itemlayout condition -->
+		<template>
+			<include name="blk_grid_layouts_primary">
+				<include content="blk_grid_layout_{grid_layout}" condition="$EXP[art_{art}_include_$PARAM[window]] + $EXP[size_{size}_include_$PARAM[window]]">
+					<param name="id" value="$PARAM[id]" />
+					<param name="condition" value="$EXP[art_{art}_visible_$PARAM[window]] + $EXP[size_{size}_visible_$PARAM[window]]" />
+					<param name="overlay_dim" value="$EXP[overlay_dim_$PARAM[window]]" />
+					<param name="border_visible" value="!$EXP[overlay_dim_$PARAM[window]]" />
+				</include>
+			</include>
+		</template>
+		<!-- vertical centering: offset from the 180 base top; zero-offset layouts filtered out -->
+		<template>
+			<filter>not_equals({top}, 180)</filter>
+			<include name="ani_grid_centering">
+				<animation effect="slide" end="0,{top-180}" time="0" condition="$EXP[art_{art}_visible_$PARAM[window]] + $EXP[size_{size}_visible_$PARAM[window]]">Conditional</animation>
+			</include>
+		</template>
+	</includes>
+</xml>

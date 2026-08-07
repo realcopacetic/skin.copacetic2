@@ -8,16 +8,14 @@
         "teaser": "Teaser",
         "reel": "Reel",
         "strip": "Strip",
-        "grid": "Grid",
+        "grid": "Gallery",
         "marquee": "Marquee"
       },
       "filter_mode": "exclude",
       "rules": [
         {
-          "condition": "In({widget_preset}, [drilldown, group])",
-          "value": [
-            "marquee"
-          ]
+          "condition": "In({widget_preset}, [latest_albums, recent_albums, random_albums, liked_songs, favourites])",
+          "value": [ "billboard", "teaser", "reel" ]
         }
       ],
       "defaults": {
@@ -53,6 +51,14 @@
         "*": "poster"
       }
     },
+    "{widget_preset}_size": {
+      "items": { "small": "Small", "large": "Large" },
+      "dependent_fields": [ "art" ],
+      "filter_mode": "exclude",
+      "rules": [ ],
+      "default_key": "art",
+      "defaults": { "fanart": "large", "*": "small" }
+    },
     "{widget_preset}_autoplay": {
       "items": {
         "true": "$LOCALIZE[186]",
@@ -76,16 +82,11 @@
         "*": "false"
       }
     },
-    "{widget_preset}_art_landscape": {
-      "items": {
-        "true": "$LOCALIZE[186]",
-        "false": "$LOCALIZE[106]"
-      },
+    "{widget_preset}_art_clearlogo": {
+      "items": { "true": "$LOCALIZE[186]", "false": "$LOCALIZE[106]" },
       "filter_mode": "exclude",
       "rules": [ ],
-      "defaults": {
-        "*": "false"
-      }
+      "defaults": { "*": "true" }
     },
     "{widget_preset}_art_keyart": {
       "items": {
@@ -97,6 +98,23 @@
       "defaults": {
         "*": "true"
       }
+    },
+    "{widget_preset}_art_landscape": {
+      "items": {
+        "true": "$LOCALIZE[186]",
+        "false": "$LOCALIZE[106]"
+      },
+      "filter_mode": "exclude",
+      "rules": [ ],
+      "defaults": {
+        "*": "false"
+      }
+    },
+    "{widget_preset}_details": {
+      "items": { "true": "$LOCALIZE[186]", "false": "$LOCALIZE[106]" },
+      "filter_mode": "exclude",
+      "rules": [ ],
+      "defaults": { "in_progress": "true", "*": "false" }
     },
     "content_{widget_preset}": {
       "dependent_fields": [ "autoplay" ],
@@ -231,6 +249,74 @@
         "showcase": "5",
         "*": "20"
       }
+    },
+    "widget": {
+      "dependent_fields": [ "layout" ],
+      "items": [ "ctn_grid_widget", "ctn_marquee_widget", "ctn_widget" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({layout}, grid)", "value": [ "ctn_grid_widget" ] },
+        { "condition": "equals({layout}, marquee)", "value": [ "ctn_marquee_widget" ] },
+        { "condition": "true", "value": [ "ctn_widget" ] }
+      ]
+    },
+    "base": {
+      "dependent_fields": [ "layout" ],
+      "items": [ "ctn_grid_widget", "ctn_widget_hosted", "ctn_widget" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({layout}, grid)", "value": [ "ctn_grid_widget" ] },
+        { "condition": "equals({layout}, marquee)", "value": [ "ctn_widget_hosted" ] },
+        { "condition": "true", "value": [ "ctn_widget" ] }
+      ]
+    },
+    "dual": {
+      "dependent_fields": [ "layout" ],
+      "items": [ "ctn_widget_hosted", "ctn_widget_dual" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "In({layout}, [grid, marquee])", "value": [ "ctn_widget_hosted" ] },
+        { "condition": "true", "value": [ "ctn_widget_dual" ] }
+      ]
+    },
+    "grid_top": {
+      "dependent_fields": [ "layout", "art", "size" ],
+      "items": [ "180", "176", "267", "175" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({layout}, grid) + equals({art}, poster) + equals({size}, small)", "value": [ "180" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, poster) + equals({size}, large)", "value": [ "267" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, fanart) + equals({size}, small)", "value": [ "176" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, fanart) + equals({size}, large)", "value": [ "267" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, square) + equals({size}, small)", "value": [ "180" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, square) + equals({size}, large)", "value": [ "267" ] },
+        { "condition": "true", "value": [ "175" ] }
+      ]
+    },
+    "grid_height": {
+      "dependent_fields": [ "layout", "art", "size" ],
+      "items": [ "900", "904", "813", "905" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({layout}, grid) + equals({art}, poster) + equals({size}, small)", "value": [ "900" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, poster) + equals({size}, large)", "value": [ "813" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, fanart) + equals({size}, small)", "value": [ "904" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, fanart) + equals({size}, large)", "value": [ "813" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, square) + equals({size}, small)", "value": [ "900" ] },
+        { "condition": "equals({layout}, grid) + equals({art}, square) + equals({size}, large)", "value": [ "813" ] },
+        { "condition": "true", "value": [ "905" ] }
+      ]
+    },
+    "vue_art": {
+      "dependent_fields": [ "layout", "art" ],
+      "items": [ "", "_poster", "_fanart", "_square" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "In({layout}, [grid, marquee])", "value": [ "" ] },
+        { "condition": "equals({art}, poster)", "value": [ "_poster" ] },
+        { "condition": "equals({art}, fanart)", "value": [ "_fanart" ] },
+        { "condition": "equals({art}, square)", "value": [ "_square" ] }
+      ]
     },
     "tab_left": {
       "dependent_fields": [ "layout", "art" ],

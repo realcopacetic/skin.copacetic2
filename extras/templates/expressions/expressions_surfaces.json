@@ -1,6 +1,24 @@
 {
   "mapping": "surfaces",
   "expressions": {
+    "billboard_body_visible_{window}": {
+      "filter": "not equals({window}, search)",
+      "rules": [
+        {
+          "type": "assign",
+          "value": "$EXP[details_visible_{window}] | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)"
+        }
+      ]
+    },
+    "billboard_slide_{window}": {
+      "filter": "not equals({window}, search)",
+      "rules": [
+        {
+          "type": "assign",
+          "value": "$EXP[billboard_body_visible_{window}] | ![$EXP[art_clearlogo_visible_{window}] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]]"
+        }
+      ]
+    },
     "breadcrumb_visible_left_{window}": {
       "rules": [
         { "condition": "equals({mode}, media)", "type": "assign", "value": "![$EXP[container_hasfocus_secondary] + Container(9000).IsUpdating]" },
@@ -22,6 +40,12 @@
         { "type": "assign", "value": "{window_check} | $EXP[dialog_passthrough]" }
       ]
     },
+    "details_active": {
+      "filter": "not equals({window}, search)",
+      "rules": [
+        { "type": "append", "value": "[$EXP[details_visible_{window}] + {window_is}]" }
+      ]
+    },
     "details_ready_{window}": {
       "rules": [
         { "condition": "equals({mode}, media)", "type": "assign", "value": "!$EXP[viewmenu_hasfocus] + !$EXP[container_switchingto_primary] + !$EXP[container_switchingto_secondary]" },
@@ -37,6 +61,9 @@
     },
     "layout_billboard_active": {
       "rules": [ { "condition": "not equals({window}, search)", "type": "append", "value": "[$EXP[layout_billboard_visible_{window}] + {window_is}]" } ]
+    },
+    "layout_grid_active": {
+      "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[layout_grid_visible_{window}] + {window_is}]" } ]
     },
     "layout_teaser_active": {
       "rules": [ { "condition": "not equals({window}, search)", "type": "append", "value": "[$EXP[layout_teaser_visible_{window}] + {window_is}]" } ]
@@ -67,13 +94,12 @@
     "reel_spotlight_ready_active": {
       "rules": [ { "type": "append", "value": "[$EXP[reel_spotlight_ready_{window}] + {window_is}]" } ]
     },
-    "size_fullscreen_visible_{window}": {
-      "filter": "equals({mode}, hub)",
-      "rules": [ { "type": "assign", "value": "false" } ]
+    "secondary_visible_{window}": {
+      "filter": "equals({mode}, media)",
+      "rules": [ { "type": "assign", "value": "!$EXP[layout_grid_visible_{window}]" } ]
     },
-    "size_thumbnail_visible_{window}": {
-      "filter": "equals({mode}, hub)",
-      "rules": [ { "type": "assign", "value": "false" } ]
+    "secondary_active": {
+      "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[secondary_visible_{window}] + {window_is}]" } ]
     },
     "spotlight_gate_{window}": {
       "rules": [ { "type": "assign", "value": "$EXP[window_active_{window}] + $EXP[details_ready_{window}]" } ]
@@ -82,7 +108,7 @@
       "rules": [ { "type": "append", "value": "[$EXP[spotlight_gate_{window}]]" } ]
     },
     "spotlight_hold_{window}": {
-      "rules": [ { "type": "assign", "value": "$EXP[details_steady_{window}] + $EXP[reel_spotlight_ready_{window}]" } ]
+      "rules": [ { "type": "assign", "value": "$EXP[details_steady_{window}] + $EXP[reel_spotlight_ready_{window}] + $EXP[typewriter_hold_{window}] + $EXP[progressbar_quiet]" } ]
     },
     "spotlight_hold_active": {
       "rules": [ { "type": "append", "value": "[$EXP[spotlight_hold_{window}] + $EXP[window_active_{window}]]" } ]
@@ -116,12 +142,40 @@
         { "condition": "equals({window}, search) + In({item}, [strip_poster, strip_fanart, strip_square])", "type": "append", "value": "[$EXP[vue_{item}_visible_{window}] + {window_is}]" }
       ]
     },
-    "vue_list_fullscreen_visible_{window}": {
+    "vue_grid_poster_small_visible_{window}": {
       "filter": "equals({mode}, media)",
-      "rules": [ { "type": "assign", "value": "$EXP[layout_list_visible_{window}] + $EXP[art_fanart_visible_{window}] + $EXP[size_fullscreen_visible_{window}]" } ]
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[art_poster_visible_{window}] + $EXP[size_small_visible_{window}]" } ]
     },
-    "vue_list_fullscreen_active": {
-      "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[vue_list_fullscreen_visible_{window}] + {window_is}]" } ]
+    "vue_grid_poster_large_visible_{window}": {
+      "filter": "equals({mode}, media)",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[art_poster_visible_{window}] + $EXP[size_large_visible_{window}]" } ]
+    },
+    "vue_grid_fanart_small_visible_{window}": {
+      "filter": "equals({mode}, media)",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[art_fanart_visible_{window}] + $EXP[size_small_visible_{window}]" } ]
+    },
+    "vue_grid_fanart_large_visible_{window}": {
+      "filter": "equals({mode}, media)",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[art_fanart_visible_{window}] + $EXP[size_large_visible_{window}]" } ]
+    },
+    "vue_grid_square_small_visible_{window}": {
+      "filter": "equals({mode}, media)",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[art_square_visible_{window}] + $EXP[size_small_visible_{window}]" } ]
+    },
+    "vue_grid_square_large_visible_{window}": {
+      "filter": "equals({mode}, media)",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[art_square_visible_{window}] + $EXP[size_large_visible_{window}]" } ]
+    },
+    "vue_grid_{item}_active": {
+      "items": [ "poster_small", "poster_large", "fanart_small", "fanart_large", "square_small", "square_large" ],
+      "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[vue_grid_{item}_visible_{window}] + {window_is}]" } ]
+    },
+    "vue_list_large_visible_{window}": {
+      "filter": "equals({mode}, media)",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_list_visible_{window}] + $EXP[art_fanart_visible_{window}] + $EXP[size_large_visible_{window}]" } ]
+    },
+    "vue_list_large_active": {
+      "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[vue_list_large_visible_{window}] + {window_is}]" } ]
     },
     "vue_showcase_square_iseven_{window}": {
       "filter": "equals({mode}, media)",

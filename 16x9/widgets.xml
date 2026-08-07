@@ -9,6 +9,45 @@
 		<value condition="!String.IsEmpty(Window(home).Property(random_seed))">plugin://script.copacetic.helper/?info=random_tvshows&amp;limit=20&amp;randomise=$INFO[Window(Home).Property(random_seed)]</value>
 	</variable>
 
+	<include name="atr_widget_focus_props">
+		<!-- shared widget focus bookkeeping: autoplay/autoscroll advertising, search recall,
+		     and the standard unfocus clears. Inert on defaults for layouts without the
+		     autoplay/autoscroll config fields. -->
+		<param name="autoplay" default="false" />
+		<param name="autoscroll" default="false" />
+		<definition>
+			<onfocus condition="$PARAM[autoplay]">SetProperty(autoplay_id,$PARAM[id],home)</onfocus>
+			<onfocus condition="$PARAM[autoscroll]">SetProperty(autoscroll_id,$PARAM[id],home)</onfocus>
+			<onfocus>SetProperty(search_recall,$PARAM[id],home)</onfocus>
+			<onunfocus>ClearProperty(autoplay_id,home)</onunfocus>
+			<onunfocus>ClearProperty(autoscroll_id,home)</onunfocus>
+			<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
+		</definition>
+	</include>
+
+	<include name="atr_hosted_exits">
+		<!-- exit nav for hosted (wrapped) widget bodies. ENGINE LAW (CGUIAction): with
+		     multiple rows, the FIRST condition-true row supplies navigation, but EVERY
+		     condition-true BUILTIN row executes as a side effect — fallback rows must be
+		     bare ids, never SetFocus (a builtin here executes on every press and, via the
+		     bar's widget_cursor_resets, replays widget position resets). Up: prev unit when
+		     visible, else the bar (horizontal menu 3000, vertical 3299 — tpl_home_layout
+		     bar_id). Down: next unit tab-first like the auto-chain; the unconditional final
+		     row gives hidden targets the OnMove walk (auto-chain parity), nonexistent =
+		     inert on the last unit. Defaults keep every row inert for standalone /
+		     search-rail call sites (and grouplist auto-chain overwrites direct children). -->
+		<param name="up_target" default="0" />
+		<param name="bar_fallback" default="false" />
+		<param name="next" default="0" />
+		<definition>
+			<onup condition="Control.IsVisible($PARAM[up_target])">$PARAM[up_target]</onup>
+			<onup condition="[$PARAM[bar_fallback]] + !String.IsEqual(Skin.String(menu_style),vertical)">3000</onup>
+			<onup condition="[$PARAM[bar_fallback]]">3299</onup>
+			<ondown condition="Control.IsVisible($PARAM[next]0)">$PARAM[next]0</ondown>
+			<ondown>$PARAM[next]</ondown>
+		</definition>
+	</include>
+
 	<include name="efx_widget_visible">
 		<animation type="Visible" reversible="false">
 			<effect type="slide" start="0,660" end="0" time="transition_0.75x" tween="circle" easing="inout" />
@@ -40,30 +79,28 @@
 		<param name="sortorder" default="descending" />
 		<definition>
 			<control type="fixedlist" id="$PARAM[id]">
-				<viewtype label="$PARAM[view]">$PARAM[viewtype]</viewtype>
-				<visible>$PARAM[visible]</visible>
 				<include content="atr_offscreen">
 					<param name="width" value="1920" />
 					<param name="height" value="1080" />
 				</include>
+				<include content="atr_region_reset">
+					<param name="region" value="$PARAM[id]" />
+				</include>
+				<include content="atr_widget_focus_props">
+					<param name="id" value="$PARAM[id]" />
+					<param name="autoplay" value="$PARAM[autoplay]" />
+					<param name="autoscroll" value="$PARAM[autoscroll]" />
+				</include>
+				<viewtype label="$PARAM[view]">$PARAM[viewtype]</viewtype>
+				<visible>$PARAM[visible]</visible>
 				<focusposition>0</focusposition>
 				<pagecontrol>60</pagecontrol>
 				<preloaditems>2</preloaditems>
 				<scrolltime>0</scrolltime>
 				<orientation>$PARAM[orientation]</orientation>
-				<include content="atr_region_reset">
-					<param name="region" value="$PARAM[id]" />
-				</include>
-				<onfocus condition="$PARAM[autoplay]">SetProperty(autoplay_id,$PARAM[id],home)</onfocus>
-				<onfocus condition="$PARAM[autoscroll]">SetProperty(autoscroll_id,$PARAM[id],home)</onfocus>
-				<onunfocus>ClearProperty(autoplay_id,home)</onunfocus>
-				<onunfocus>ClearProperty(autoscroll_id,home)</onunfocus>
-				<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
-				<onfocus>SetProperty(search_recall,$PARAM[id],home)</onfocus>
 				<onleft condition="!String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft]</onleft>
 				<onleft condition="String.IsEqual(Skin.String(menu_style),vertical)">SetFocus(3000)</onleft>
 				<onback>$PARAM[onback]</onback>
-				<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
 				<itemlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
 					<include content="img_layout_preload">
 						<param name="texture_scope" value="$PARAM[texture_scope]" />
@@ -81,6 +118,7 @@
 						<param name="insync" value="String.IsEqual(Container(9000).ListItem.Label,ListItem.Label)" />
 					</include>
 				</focusedlayout>
+				<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
 			</control>
 		</definition>
 	</include>
@@ -92,11 +130,11 @@
 			<param name="viewtype" value="tab" />
 			<param name="visible" value="$PARAM[visible]" />
 			<param name="orientation" value="horizontal" />
-			<onfocus>SetProperty(from_tab_$PARAM[id],true,home)</onfocus>
 			<include content="atr_region_reset">
 				<param name="region" value="$PARAM[id]" />
 				<param name="artwork_interrupt" value="true" />
 			</include>
+			<onfocus>SetProperty(from_tab_$PARAM[id],true,home)</onfocus>
 			<onleft condition="!String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft]</onleft>
 			<onleft condition="String.IsEqual(Skin.String(menu_style),vertical)">SetFocus(3000)</onleft>
 			<onback>$PARAM[onback]</onback>
@@ -117,11 +155,13 @@
 			</focusedlayout>
 			<nested />
 		</include>
-		<include content="ctn_widget">
+		<include content="$PARAM[widget]">
+			<param name="window" value="$PARAM[window]" />
 			<param name="id" value="$PARAM[id]" />
 			<param name="view" value="$PARAM[view]" />
 			<param name="viewtype" value="$PARAM[viewtype]" />
 			<param name="visible" value="$PARAM[visible]" />
+			<param name="size" value="$PARAM[size]" />
 			<param name="onleft" value="$PARAM[onleft]" />
 			<param name="onback" value="$PARAM[onback]" />
 			<param name="orientation" value="$PARAM[orientation]" />
@@ -136,55 +176,206 @@
 		</include>
 	</include>
 
+	<include name="atr_dual_tab_content_path">
+		<content browse="never">$PARAM[content]</content>
+	</include>
+
+	<include name="atr_dual_tab_content_items">
+		<content>
+			<include content="tabs_items_$PARAM[runtime_id]" />
+		</content>
+	</include>
+
+	<!-- hosted dual: grid/marquee bodies render internally, so both children must sit at
+	     REAL layout coordinates inside one honest viewport-sized unit (Kodi clips panels
+	     in layout space pre-transform: CGraphicContext::SetClipRegion adds origin, never
+	     the animation transform, and an empty intersection skips item rendering wholly).
+	     The grouplist auto-chain targets this group like any sibling (id required) and
+	     scrolls the whole unit for focus on either child. Inner nav is manual: id-based
+	     rows only, so CGUIWindow::OnMove walks hidden/empty neighbours dynamically.
+	     LOCKSTEP: mirror structural edits with plain ctn_widget_dual below. -->
+	<include name="atr_none">
+		<control type="group" />
+	</include>
+
+	<include name="blk_dual_navigator">
+		<param name="tab_content" default="atr_dual_tab_content_path" />
+		<param name="runtime_id" default="" />
+		<definition>
+			<include content="ctn_navigator">
+				<param name="id" value="$PARAM[id]0" />
+				<param name="view" value="tab" />
+				<param name="viewtype" value="tab" />
+				<param name="visible" value="true" /><!-- wrapper owns hub visibility -->
+				<param name="orientation" value="horizontal" />
+				<include content="atr_region_reset">
+					<param name="region" value="$PARAM[id]" />
+					<param name="artwork_interrupt" value="true" />
+				</include>
+				<include content="$PARAM[tab_content]">
+					<param name="content" value="$PARAM[tab_path]" />
+					<param name="runtime_id" value="$PARAM[runtime_id]" />
+				</include>
+				<!-- exits: id-nav rows; hidden prev = first-visible-of-hub (hub groups are
+				     contiguous) so the bar fallback is correct; bar mirrors tpl_home_layout
+				     bar_id (horizontal menu: 3000, vertical: 3299) -->
+				<onup condition="Control.IsVisible($PARAM[prev])">$PARAM[prev]</onup>
++				<onup condition="!String.IsEqual(Skin.String(menu_style),vertical)">3000</onup>
++				<onup>3299</onup>
+				<ondown>$PARAM[id]</ondown>
+				<onfocus>SetProperty(from_tab_$PARAM[id],true,home)</onfocus>
+				<onleft condition="!String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft]</onleft>
+				<onleft condition="String.IsEqual(Skin.String(menu_style),vertical)">SetFocus(3000)</onleft>
+				<onback>$PARAM[onback]</onback>
+				<focusedlayout>
+					<control type="button">
+						<visible allowhiddenfocus="true">false</visible>
+						<!-- reset dualwidget position on container refresh -->
+						<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],$INFO[Container($PARAM[id]).CurrentItem,-])</onfocus>
+						<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],1)</onfocus>
+						<include content="atr_artwork_tab_interrupt">
+							<param name="tab" value="$PARAM[id]0" />
+							<param name="register" value="3400" />
+						</include>
+						<include content="atr_typewriter_reset">
+							<param name="id" value="$PARAM[id]0" />
+						</include>
+					</control>
+				</focusedlayout>
+			</include>
+		</definition>
+	</include>
+
+	<include name="ctn_widget_hosted">
+		<param name="navigator" default="atr_none" /><!-- blk_dual_navigator for duals; atr_none = bare (solo) host -->
+		<param name="entry" default="$PARAM[id]" /><!-- defaultcontrol: body for bare, tab ({id}0) for duals -->
+		<param name="up_target" default="$PARAM[prev]" /><!-- body up: prev unit for bare, tab for duals -->
+		<param name="tab_content" default="atr_dual_tab_content_path" />
+		<param name="runtime_id" default="" />
+		<definition>
+			<control type="group" id="$PARAM[id]5">
+				<width>1920</width>
+				<height>1080</height>
+				<visible>$PARAM[visible]</visible>
+				<defaultcontrol>$PARAM[entry]</defaultcontrol>
+				<include content="$PARAM[navigator]">
+					<param name="id" value="$PARAM[id]" />
+					<param name="onleft" value="$PARAM[onleft]" />
+					<param name="onback" value="$PARAM[onback]" />
+					<param name="prev" value="$PARAM[prev]" />
+					<param name="tab_content" value="$PARAM[tab_content]" />
+					<param name="tab_path" value="$PARAM[tab_path]" />
+					<param name="runtime_id" value="$PARAM[runtime_id]" />
+				</include>
+				<include content="$PARAM[widget]">
+					<param name="window" value="$PARAM[window]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="view" value="$PARAM[view]" />
+					<param name="viewtype" value="$PARAM[viewtype]" />
+					<param name="visible" value="true" /><!-- wrapper owns hub visibility -->
+					<param name="size" value="$PARAM[size]" />
+					<param name="up_target" value="$PARAM[up_target]" />
+					<param name="bar_fallback" value="true" />
+					<param name="next" value="$PARAM[next]" />
+					<param name="target" value="$PARAM[target]" />
+					<param name="grid_top" value="$PARAM[grid_top]" />
+					<param name="grid_height" value="$PARAM[grid_height]" />
+					<param name="onleft" value="$PARAM[onleft]" />
+					<param name="onback" value="$PARAM[onback]" />
+					<param name="orientation" value="$PARAM[orientation]" />
+					<param name="sortby" value="$PARAM[sortby]" />
+					<param name="sortorder" value="$PARAM[sortorder]" />
+					<param name="limit" value="$PARAM[limit]" />
+					<param name="content" value="$PARAM[content]" />
+					<param name="autoplay" value="$PARAM[autoplay]" />
+					<param name="autoscroll" value="$PARAM[autoscroll]" />
+					<param name="texture_scope" value="$PARAM[texture_scope]" />
+					<param name="art" value="$PARAM[art]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
 	<include name="ctn_widget_drilldown">
-		<include content="ctn_widget_dual">
-			<param name="id" value="$PARAM[id]" />
-			<param name="view" value="$PARAM[view]" />
-			<param name="viewtype" value="$PARAM[viewtype]" />
-			<param name="visible" value="$PARAM[visible]" />
-			<param name="orientation" value="$PARAM[orientation]" />
-			<param name="onleft" value="$PARAM[onleft]" />
-			<param name="onback" value="$PARAM[onback]" />
-			<param name="sortby" value="$PARAM[sortby]" />
-			<param name="sortorder" value="$PARAM[sortorder]" />
-			<param name="limit" value="$PARAM[limit]" />
-			<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.FolderPath]" />
-			<content browse="never">$PARAM[content]</content>
-			<param name="autoplay" value="$PARAM[autoplay]" />
-			<param name="autoscroll" value="$PARAM[autoscroll]" />
-			<param name="texture_scope" value="$PARAM[texture_scope]" />
-			<param name="art" value="$PARAM[art]" />
-		</include>
+		<param name="widget" default="ctn_widget" />
+		<param name="dual" default="ctn_widget_dual" /><!-- routed: ctn_widget_hosted for grid/marquee layouts (dual config field) -->
+		<definition>
+			<include content="$PARAM[dual]">
+				<param name="widget" value="$PARAM[widget]" />
+				<param name="window" value="$PARAM[window]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="view" value="$PARAM[view]" />
+				<param name="viewtype" value="$PARAM[viewtype]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="size" value="$PARAM[size]" />
+				<param name="orientation" value="$PARAM[orientation]" />
+				<param name="onleft" value="$PARAM[onleft]" />
+				<param name="onback" value="$PARAM[onback]" />
+				<param name="sortby" value="$PARAM[sortby]" />
+				<param name="sortorder" value="$PARAM[sortorder]" />
+				<param name="limit" value="$PARAM[limit]" />
+				<param name="tab_path" value="$PARAM[content]" /><!-- hosted path: tab browse path as param -->
+				<param name="prev" value="$PARAM[prev]" />
+				<param name="next" value="$PARAM[next]" />
+				<param name="navigator" value="blk_dual_navigator" />
+				<param name="entry" value="$PARAM[id]0" />
+				<param name="up_target" value="$PARAM[id]0" />
+				<param name="grid_top" value="$PARAM[grid_top]" />
+				<param name="grid_height" value="$PARAM[grid_height]" />
+				<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.FolderPath]" />
+				<param name="autoplay" value="$PARAM[autoplay]" />
+				<param name="autoscroll" value="$PARAM[autoscroll]" />
+				<param name="texture_scope" value="$PARAM[texture_scope]" />
+				<param name="art" value="$PARAM[art]" />
+				<content browse="never">$PARAM[content]</content><!-- plain path only; dropped by hosted (one-level nested rule) -->
+			</include>
+		</definition>
 	</include>
 
 	<include name="ctn_widget_group">
-		<include content="ctn_widget_dual">
-			<param name="id" value="$PARAM[id]" />
-			<param name="view" value="$PARAM[view]" />
-			<param name="viewtype" value="$PARAM[viewtype]" />
-			<param name="visible" value="$PARAM[visible]" />
-			<param name="orientation" value="$PARAM[orientation]" />
-			<param name="onleft" value="$PARAM[onleft]" />
-			<param name="onback" value="$PARAM[onback]" />
-			<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.Property(path)]" />
-			<param name="sortby" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortby)]" />
-			<param name="sortorder" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortorder)]" />
-			<param name="limit" value="$PARAM[limit]" />
-			<content>
-				<include content="tabs_items_$PARAM[runtime_id]" />
-			</content>
-			<param name="autoplay" value="$PARAM[autoplay]" />
-			<param name="autoscroll" value="$PARAM[autoscroll]" />
-			<param name="texture_scope" value="$PARAM[texture_scope]" />
-			<param name="art" value="$PARAM[art]" />
-		</include>
+		<param name="widget" default="ctn_widget" />
+		<param name="dual" default="ctn_widget_dual" /><!-- routed: ctn_widget_hosted for grid/marquee layouts (dual config field) -->
+		<definition>
+			<include content="$PARAM[dual]">
+				<param name="widget" value="$PARAM[widget]" />
+				<param name="window" value="$PARAM[window]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="view" value="$PARAM[view]" />
+				<param name="viewtype" value="$PARAM[viewtype]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="size" value="$PARAM[size]" />
+				<param name="orientation" value="$PARAM[orientation]" />
+				<param name="onleft" value="$PARAM[onleft]" />
+				<param name="onback" value="$PARAM[onback]" />
+				<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.Property(path)]" />
+				<param name="sortby" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortby)]" />
+				<param name="sortorder" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortorder)]" />
+				<param name="limit" value="$PARAM[limit]" />
+				<param name="tab_content" value="atr_dual_tab_content_items" /><!-- hosted path -->
+				<param name="runtime_id" value="$PARAM[runtime_id]" />
+				<param name="prev" value="$PARAM[prev]" />
+				<param name="next" value="$PARAM[next]" />
+				<param name="navigator" value="blk_dual_navigator" />
+				<param name="entry" value="$PARAM[id]0" />
+				<param name="up_target" value="$PARAM[id]0" />
+				<param name="grid_top" value="$PARAM[grid_top]" />
+				<param name="grid_height" value="$PARAM[grid_height]" />
+				<content>
+					<include content="tabs_items_$PARAM[runtime_id]" />
+				</content><!-- plain path only; dropped by hosted (one-level nested rule) -->
+				<param name="autoplay" value="$PARAM[autoplay]" />
+				<param name="autoscroll" value="$PARAM[autoscroll]" />
+				<param name="texture_scope" value="$PARAM[texture_scope]" />
+				<param name="art" value="$PARAM[art]" />
+			</include>
+		</definition>
 	</include>
 
 	<include name="widget_layout_wrapper">
-		<include content="vue_$PARAM[layout]_$PARAM[art]">
+		<include content="vue_$PARAM[layout]$PARAM[vue_art]">
+			<param name="window" value="$PARAM[window]" />
 			<param name="id" value="$PARAM[id]" />
 			<param name="visible" value="$PARAM[visible]" />
-			<param name="window" value="$PARAM[window]" />
 			<param name="region" value="hub" />
 			<param name="secondary" value="false" />
 			<param name="texture_scope" value="$PARAM[texture_scope]" />

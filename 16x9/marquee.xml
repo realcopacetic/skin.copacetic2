@@ -2,10 +2,16 @@
 <includes>
 
 	<include name="ctn_marquee">
-		<param name="role" default="primary" />
+		<param name="base" default="ctn_marquee_primary" /><!-- mount target: default for tpl_vues; plain rails resolve ctn_marquee_widget via the widget config; duals pass ctn_widget_drilldown/_group -->
 		<definition>
-			<include content="ctn_marquee_$PARAM[role]">
+			<include content="$PARAM[base]">
+				<param name="widget" value="$PARAM[widget]" /><!-- layout body for dual bases; unused otherwise -->
+				<param name="dual" value="$PARAM[dual]" /><!-- dual template routing; unused by non-dual bases -->
+				<param name="prev" value="$PARAM[prev]" />
+				<param name="next" value="$PARAM[next]" />
+				<param name="window" value="$PARAM[window]" />
 				<param name="id" value="$PARAM[id]" />
+				<param name="runtime_id" value="$PARAM[runtime_id]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="onleft" value="$PARAM[onleft]" />
 				<param name="onback" value="$PARAM[onback]" />
@@ -14,6 +20,10 @@
 				<param name="sortby" value="$PARAM[sortby]" />
 				<param name="sortorder" value="$PARAM[sortorder]" />
 				<param name="limit" value="$PARAM[limit]" />
+				<param name="art" value="$PARAM[art]" />
+				<param name="size" value="$PARAM[size]" />
+				<param name="autoplay" value="$PARAM[autoplay]" />
+				<param name="autoscroll" value="$PARAM[autoscroll]" />
 			</include>
 		</definition>
 	</include>
@@ -38,30 +48,46 @@
 	</include>
 
 	<include name="ctn_marquee_widget">
-		<include content="ctn_marquee_base">
-			<param name="id" value="$PARAM[id]" />
-			<param name="visible" value="$PARAM[visible]" />
-			<param name="type" value="panel" />
-			<param name="top" value="780" />
-			<param name="height" value="300" />
-			<param name="orientation" value="horizontal" />
-			<param name="onleft" value="$PARAM[onleft]" />
-			<param name="onback" value="$PARAM[onback]" />
-			<param name="item_width" value="860" />
-			<param name="unfocused_icons" value="true" />
-			<param name="focused_icon_color" value="lemon_meringue" />
-			<include content="atr_region_reset">
-				<param name="region" value="$PARAM[id]" />
+		<param name="up_target" default="0" /><!-- hosted only; 0 = inert probe elsewhere -->
+		<param name="bar_fallback" default="false" /><!-- hosted only: gates bar rows off for search rails / legacy call sites -->
+		<param name="next" default="0" /><!-- hosted dual only; 0 = inert IsVisible probe when standalone -->
+		<param name="autoplay" default="false" />
+		<param name="autoscroll" default="false" />
+		<definition>
+			<include content="ctn_marquee_base">
+				<param name="id" value="$PARAM[id]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="type" value="panel" />
+				<param name="top" value="390" />
+				<param name="height" value="300" />
+				<param name="orientation" value="horizontal" />
+				<param name="onleft" value="$PARAM[onleft]" />
+				<param name="onback" value="$PARAM[onback]" />
+				<param name="item_width" value="860" />
+				<param name="unfocused_icons" value="true" />
+				<param name="focused_icon_color" value="lemon_meringue" />
+				<include content="atr_hosted_exits">
+					<param name="up_target" value="$PARAM[up_target]" />
+					<param name="bar_fallback" value="$PARAM[bar_fallback]" />
+					<param name="next" value="$PARAM[next]" />
+				</include>
+				<include content="atr_region_reset">
+					<param name="region" value="$PARAM[id]" />
+				</include>
+				<include content="atr_widget_focus_props">
+					<param name="id" value="$PARAM[id]" />
+					<param name="autoplay" value="$PARAM[autoplay]" />
+					<param name="autoscroll" value="$PARAM[autoscroll]" />
+				</include>
+				<include content="efx_widget_conditional">
+					<param name="condition" value="[Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[id]0) | $EXP[search_preview_$PARAM[id]]] + !Container($PARAM[id]).IsUpdating" />
+					<param name="offset" value="0" /><!-- layout = resting position; entrance travel matches efx_widget_visible -->
+					<param name="entrance" value="660" />
+				</include>
+				<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[window_active_$PARAM[window]]">Conditional</animation><!-- modal hide: fade, never <visible> — plugin container -->
+				<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
 			</include>
-			<onfocus>SetProperty(search_recall,$PARAM[id],home)</onfocus>
-			<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
-			<include content="efx_widget_conditional">
-				<param name="condition" value="Control.HasFocus($PARAM[id]) | $EXP[search_preview_$PARAM[id]]" />
-				<param name="offset" value="-390" />
-				<param name="entrance" value="270" />
-			</include>
-			<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
-		</include>
+		</definition>
 	</include>
 
 	<include name="ctn_marquee_vertical">
