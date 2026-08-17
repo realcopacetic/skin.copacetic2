@@ -1,19 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<include name="efx_window_arrive">
+		<!-- window transition: content rises over the persistent blur after a beat.
+		     Mirrors efx_txt_entrance grammar: fade leads, zoom settles (+0.25x). -->
+		<param name="delay_fade" default="0.5x" />
+		<param name="delay_zoom" default="0.75x" />
+		<definition>
+			<animation type="WindowOpen">
+				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
+				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[delay_zoom]" tween="quadratic" easing="out" />
+			</animation>
+		</definition>
+	</include>
+
+	<include name="efx_window_depart">
+		<!-- window transition: content cuts at close; backgrounds carry the melt -->
+		<include content="ani_windowopen/close_fade1x">
+			<param name="fadein" value="false" />
+			<param name="close_time" value="0x" />
+		</include>
+	</include>
+
+	<include name="efx_window_transition">
+		<!-- one mount for the window open/close language; either leg can be
+		     switched off statically per call site -->
+		<param name="arrive" default="true" />
+		<param name="depart" default="true" />
+		<definition>
+			<include content="efx_window_arrive" condition="$PARAM[arrive]">
+				<param name="delay_fade" value="$PARAM[delay_fade]" />
+				<param name="delay_zoom" value="$PARAM[delay_zoom]" />
+			</include>
+			<include content="efx_window_depart" condition="$PARAM[depart]" />
+		</definition>
+	</include>
+
 	<include name="tpl_window">
 		<param name="window" default="videos" />
 		<param name="mode" default="media" />
 		<param name="scope" default="media" /><!-- content-provider family owning this window's plugin cascade -->
 		<param name="breadcrumb" default="label" />
 		<param name="dual" default="true" /><!-- dual-container presets (drilldown/group) exist in this hub -->
-		<param name="slide_condition" default="false" />
 		<param name="flags" default="true" />
 		<param name="multiart" default="false" />
 		<param name="progressbar" default="true" />
 		<param name="secondary" default="false" />
 		<param name="sets" default="false" />
 		<param name="videowindow" default="true" />
+		<param name="arrival" default="0" /><!-- this window's arrival latch id -->
 		<definition>
 			<!-- backstage -->
 			<include content="dly_transitions_$PARAM[mode]">
@@ -47,15 +82,20 @@
 				<param name="visible" value="!String.IsEmpty(ListItem.Set)" />
 				<param name="content" value="videodb://movies/titles/?setid=$INFO[ListItem.SetID]" />
 			</include>
-			<include content="img_blur_background" />
+			<include content="img_blur_slideshow" />
+			<include content="img_blur_background">
+				<param name="base" value="false" /><!-- floor shows through when live art is empty -->
+				<param name="window_fades" value="true" /><!-- the melt -->
+				<param name="visible" value="![Window.Is(home) + $EXP[home_nav_hasfocus]]" /><!-- home menu/switcher: floor+fanart only, so a stale 9300 payload can't muddy the depart melt; inert in every other window -->
+				<param name="arrival" value="$PARAM[arrival]" />
+			</include>
+			<include content="blk_background_$PARAM[window]" />
 			<include content="blk_videowindow" condition="$PARAM[videowindow]">
 				<param name="visible" value="$EXP[details_steady_$PARAM[window]]" />
 				<param name="inset" value="$EXP[vue_strip_fanart_visible_$PARAM[window]]" />
 			</include>
 			<control type="group">
-				<include content="atr_kb_search_slide">
-					<param name="condition" value="$PARAM[slide_condition]" />
-				</include>
+				<include content="efx_window_transition" />
 				<include content="blk_window_$PARAM[window]" />
 				<include content="blk_mode_$PARAM[mode]">
 					<param name="window" value="$PARAM[window]" />
@@ -76,7 +116,7 @@
 					<param name="gate" value="$EXP[spotlight_gate_$PARAM[window]]" />
 					<param name="hold" value="![ListItem.IsCollection + [$EXP[container_scrolling_primary] | Container(3100).IsUpdating]]" />
 					<include content="blk_flags">
-						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + !$EXP[layout_marquee_visible_$PARAM[window]]" />
+						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]]" />
 						<param name="split_flags" value="[$EXP[layout_billboard_visible_$PARAM[window]] + !$EXP[billboard_slide_$PARAM[window]]]" />
 						<param name="autoscroll_lift" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
 					</include>
@@ -88,7 +128,7 @@
 			</control>
 			<include content="blk_breadcrumb_$PARAM[breadcrumb]">
 				<param name="window" value="$PARAM[window]" />
-				<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]]" />
+				<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] | [$EXP[window_active_$PARAM[window]] + $EXP[home_nav_hasfocus] + !Control.IsVisible(5300)]" />
 			</include>
 		</definition>
 	</include>
@@ -109,15 +149,38 @@
 		</definition>
 	</include>
 
-	<!-- home -->
-	<include name="blk_window_home">
+	<include name="blk_background_home">
 		<include content="img_slideshow_fanart">
 			<param name="visible" value="$EXP[content_visible_home] + Control.HasFocus(3000)" />
 		</include>
+	</include>
+	<include name="blk_background_videos">
+		<control type="group" />
+	</include>
+	<include name="blk_background_music">
+		<control type="group" />
+	</include>
+	<include name="blk_background_addonbrowser">
+		<control type="group" />
+	</include>
+	<include name="blk_background_favourites">
+		<control type="group" />
+	</include>
+	<include name="blk_background_pictures">
+		<control type="group" />
+	</include>
+	<include name="blk_background_search">
+		<control type="group" />
+	</include>
+
+	<!-- home -->
+	<include name="blk_window_home">
+		<include content="dly_latch_mainmenu" />
 		<include content="home_layout">
 			<param name="window" value="home" />
 		</include>
 	</include>
+
 	<include name="home_layout_horizontal">
 		<definition>
 			<include content="tpl_home_layout">
@@ -129,6 +192,7 @@
 			</include>
 		</definition>
 	</include>
+
 	<include name="home_layout_vertical">
 		<definition>
 			<include content="tpl_home_layout">
@@ -140,6 +204,7 @@
 			</include>
 		</definition>
 	</include>
+
 	<include name="tpl_home_layout">
 		<definition>
 			<include content="home_bar">
@@ -205,7 +270,8 @@
 			<include content="ctn_marquee_vertical">
 				<param name="id" value="$PARAM[id]" />
 				<param name="fadein" value="String.IsEqual(System.CurrentWindow,home) + Control.HasFocus($PARAM[id])" />
-				<onup>SetFocus($PARAM[peer_id])</onup><!-- traversal-axis: fires at top edge only -->
+				<onup condition="Control.HasFocus(3000)">ActivateWindow(1180)</onup><!-- menu-in-panel: up = search, matching home_bar -->
+				<onup condition="!Control.HasFocus(3000)">SetFocus($PARAM[peer_id])</onup><!-- switcher-in-panel: traversal-axis to the bar; fires at top edge only -->
 				<onright condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + $EXP[widget_visible]">SetFocus(3600)</onright>
 				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump)) + !Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump)]</onright>
 				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(jump_per_menu)) + Skin.HasSetting(widgets_per_menu)">$INFO[Container($PARAM[id]).ListItem.Property(jump_per_menu)]</onright>

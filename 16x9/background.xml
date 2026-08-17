@@ -2,11 +2,8 @@
 <includes>
 
 	<variable name="texture_blur">
-		<value condition="Window.IsVisible(home) + Control.HasFocus(3000) + !String.IsEmpty(Window(home).Property(slideshow_blur))">$INFO[Window(home).Property(slideshow_blur)]</value>
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background))">$INFO[Container(9300).ListItem.Art(background)]</value>
-		<value condition="!String.IsEmpty(Window(home).Property(background_blur))">$INFO[Window(home).Property(background_blur)]</value>
-		<value condition="!String.IsEmpty(Window(home).Property(slideshow_blur))">$INFO[Window(home).Property(slideshow_blur)]</value>
-		<value>common/squidink.png</value>
+		<value condition="!String.IsEmpty(Window(home).Property(background_blur))">$INFO[Window(home).Property(background_blur)]</value><!-- bridge: holds the last served blur while 9300 rebinds on fast scroll; cleared at every window exit -->
 	</variable>
 
 	<include name="efx_art_darken">
@@ -38,28 +35,69 @@
 		</include>
 	</include>
 
+	<include name="img_blur_slideshow">
+		<!-- floor layer: base darkness + persistent slideshow blur; deliberately NO
+		     window animations — it rides every window melt in both directions -->
+		<definition>
+			<control type="group">
+				<control type="image">
+					<texture colordiffuse="squidink">common/white.png</texture>
+				</control>
+				<control type="image">
+					<visible>!String.IsEmpty(Window(home).Property(slideshow_blur))</visible>
+					<texture>$INFO[Window(home).Property(slideshow_blur)]</texture><!-- 0x copy: snap-populates at window open; the fading copy above handles slideshow crossfades -->
+					<aspectratio>scale</aspectratio>
+					<include content="efx_art_darken">
+						<param name="target" value="Window(home).Property(slideshow_darken)" />
+					</include>
+				</control>
+				<control type="image">
+					<visible>!String.IsEmpty(Window(home).Property(slideshow_blur))</visible>
+					<texture background="true">$INFO[Window(home).Property(slideshow_blur)]</texture>
+					<aspectratio>scale</aspectratio>
+					<fadetime>transition_3x</fadetime>
+					<include content="efx_art_darken">
+						<param name="target" value="Window(home).Property(slideshow_darken)" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 	<include name="img_blur_background">
 		<param name="visible" default="true" />
 		<param name="fadetime" default="transition_3x" />
 		<param name="diffuse" default="common/white.png" />
+		<param name="base" default="true" /><!-- squidink under-layer; backstage passes false so the floor shows through -->
+		<param name="window_fades" default="false" /><!-- close melt; backstage mount only -->
+		<param name="arrival" default="0" /><!-- arrival latch id; 0 = ungated (view mask mounts) -->
 		<definition>
 			<control type="group">
+				<include content="ani_windowopen/close_fade1x" condition="$PARAM[window_fades]">
+					<param name="fadein" value="false" /><!-- arrival is latch-gated below: open clocks burn on slow loads and never arm on fast ones -->
+					<param name="close_time" value="1x" /><!-- the melt: live blur fades to reveal the floor -->
+				</include>
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
 				<control type="image">
+					<visible>$PARAM[base]</visible>
 					<texture colordiffuse="squidink">$PARAM[diffuse]</texture>
 				</control>
-				<control type="image">
-					<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture><!-- 0x fadetime fills empty transition when infolabel textures rebound on db refresh -->
-					<include content="efx_pulse" />
-					<include content="efx_art_darken" />
-				</control>
-				<control type="image">
-					<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
-					<fadetime>$PARAM[fadetime]</fadetime>
-					<include content="efx_pulse" />
-					<include content="efx_art_darken" />
+				<control type="group">
+					<visible>[!String.IsEmpty(Container(9300).ListItem.Art(background)) | !String.IsEmpty(Window(home).Property(background_blur))] + !Window.IsVisible($PARAM[arrival])</visible><!-- latch forces a per-entry visibility edge even when the warm payload persists; bridge keeps scroll rebinds steady -->
+					<include content="ani_visible_fade3x" />
+					<control type="image">
+						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture><!-- 0x fadetime fills empty transition on infolabel rebinds -->
+						<include content="efx_pulse" />
+						<include content="efx_art_darken" />
+					</control>
+					<control type="image">
+						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
+						<fadetime>$PARAM[fadetime]</fadetime>
+						<include content="efx_pulse" />
+						<include content="efx_art_darken" />
+					</control>
 				</control>
 				<nested />
 			</control>
@@ -70,8 +108,9 @@
 		<definition>
 			<control type="image">
 				<visible>[$PARAM[visible]] + !String.IsEmpty(Window(home).Property(slideshow_fanart))</visible>
-				<include content="ani_windowopen/close_fade1x_delay1x">
-					<param name="fadeout" value="false" />
+				<include content="ani_windowopen/close_fade1x">
+					<param name="delay" value="0.5x" /><!-- align with content arrive; was delay1x -->
+					<param name="close_time" value="1x" />
 				</include>
 				<include content="ani_visible_fade1x_delay1x" />
 				<include content="ani_hidden_fade1x">
