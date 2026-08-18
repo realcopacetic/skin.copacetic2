@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<!-- ══ PARALLAX v15.1 — 3-CHANNEL VARIANT (test build vs v15.0) ══
+	     Identical to v15.0 minus channel D per direction. Stall budget drops
+	     360ms -> 120ms (~7 idle frames, ~2-3 under texture-churn load). If
+	     held-key + tint + FPS-overlay hammering never shows a dirty reuse,
+	     this is the lighter shipping default; any sighting -> ship v15.0.
+	     THE ROGUE-SLIDE BUG (present v12.0-v14.0, fixed here): the fallback
+	     latch was direction-agnostic and BOTH fallback images keyed on it; the
+	     direction pulse in their conditions controlled only the replay edge,
+	     not which image shows. On the first fallback press of any run both
+	     slides armed: the correct one plus the opposite one (Prev fb binds
+	     ListItem(1), sliding right on a Next press — on top for Next, under
+	     for Prev, by listing order). Deterministic fingerprints: +1 fanart in
+	     a Next run; z-order asymmetry between directions. FIX: parallax_fb_n /
+	     parallax_fb_p; each image keys only on its own latch; hot presses set
+	     their direction's latch and clear the other; cool presses and the
+	     sweeper clear both. RETROSPECT: this artifact, not scroller reuse and
+	     not margin erosion, best explains the corruption sightings in
+	     v12.x-v14 at moderate pace (genuine dirty reuse in this design needs
+	     4 cool selections inside 600ms — held-key territory — and is gated by
+	     the pacer anyway); the stall-budget analysis below stands as
+	     defense-in-depth.
+	     WHY A FOURTH CHANNEL (the residual corrupt pace, diagnosed): the v12.1
+	     invariant margin was computed with idle-frame arithmetic. Dirty window
+	     from a press = fire(60 eff) + scrolltime(540) = 600; reuse at 3 x
+	     pacer(240) = 720; nominal margin 86ms ≈ 5 idle frames. But the
+	     exposure has ~3 frame-quantized hops (fire APPLIED check, PAGE_CHANGE
+	     processing, reopen render), and frames are NOT idle at the exact pace
+	     that matters: rhythmic pressing just above threshold rebinds two 4K
+	     fanart paths across floor + settle + covers every ~250ms — texture
+	     churn inflates frame time on the Shield precisely during those runs.
+	     At ~45ms loaded frames the 86ms margin is fully consumed: a
+	     reproducible corrupt PACE, not a structural hole (the reuse-law proof
+	     survives; its frame term was optimistic). This variant: reuse span 3 x
+	     pacer = 720; budget 720 - 600 = 120ms. Threshold (240) unchanged:
+	     no collapse band is sacrificed. Texture cost ≈ nil: all P-channel
+	     slots share one path (ListItem(1) fanart) and all N-channel slots
+	     another (ListItem(-1)); the texture manager dedupes by path, so 8
+	     resting slots are still 2 resident textures.
+	     STALL-BUDGET FORM OF THE INVARIANT (use this, not idle frames):
+	         pacer_eff x channels_per_direction - (fire_eff + scrolltime)
+	             >= worst sustained GUI stall (budget >= ~200ms).
+	     TIMING TAXONOMY: edge-triggered constructs (pulses, bridges, property
+	     truth, clamp, snapshot bursts) are frame-logical and self-scale.
+	     Wall-clock constructs are classified by failure mode: fire and sweeper
+	     fail HONEST when frames run late (swallowed no-op fire = cover-then-
+	     cut; early-enough sweep is invisible) — same class as the strip view's
+	     256ms static/transition gate (late flip = one frame of stale styling).
+	     The pacer alone fails CORRUPT on undershoot; it alone carries margin.
+	     PRINCIPLE (unchanged): collapse when there is time to perceive one;
+	     honest slide when there is not — threshold MEASURED by the pacer.
+	     GATE: every pulse sets parallax_hot; the pacer clears it 240 eff after
+	     the last press. hot empty at a pulse <=> preceding gap >= 240. Cool
+	     presses select the family successor and fire; hot presses latch
+	     the direction's fb latch, hard-cut all channels, fire nothing, and never touch
+	     rotation memory.
+	     CSCROLLER FACTS (why the dirty window exists): clamp-home teleports
+	     the VALUE, not the FLIGHT — SetValue writes m_scrollValue only
+	     (VisibleEffect.h:250); Update rewrites from the original tween until
+	     the duration elapses (VisibleEffect.cpp:816-836); Stop() is
+	     unreachable from skin-land (GUIBaseContainer.cpp:989 only). NEVER
+	     retarget an interrupted channel (ScrollTo restarts the full duration);
+	     never SetHidden a channel (Process runs both the clamp and the Update
+	     that lets an orphan delta die — alpha-0-live is the garbage
+	     collector). Snapshot-then-execute (GUIAction.cpp:62-93) keeps the
+	     selection burst race-free.
+	     ROTATION MEMORY: parallax_next_p/next_n hold the family's next letter
+	     (a/b/c/d), persist across interrupts, fallbacks, and sweeps; cleared
+	     only on window unload (closes the post-sweep reuse hole).
+	     CHANNELS/IDS (RENUMBERED in v12.2): PREV unrotated A-C = 3910/3911,
+	     3912/3913, 3914/3915 (exit right); NEXT rotated A-C =
+	     3920/3921, 3922/3923, 3924/3925 (apparent exit left;
+	     apparent = MINUS written under the 180; rotate listed before slide;
+	     texture-space flipx+flipy un-flip; centre-aligned art exact for any
+	     aspect ratio, clip-before-orientate; images only, never text).
+	     PROPERTIES (12): parallax_pa/pb/pc/pd/na/nb/nc/nd, parallax_next_p/
+	     next_n, parallax_hot, parallax_fb_n, parallax_fb_p, parallax_armed
+	     (cool presses only). 13 properties.
+	     TIMING (360-set): slides/darkens 360 written (540 eff); scrolltime 540
+	     raw (RATIO LAW: written_slide x multiplier x ratio; 1.0 strict);
+	     incoming 720 / no delay / sine out; fire 40 written (60 eff, pipeline
+	     floor); pacer 160 written (240 eff); sweeper 420 written (630 eff,
+	     hard bound = visible tail ~556 eff, kept > fire + scrolltime so
+	     "post-sweep = all deltas dead" stays true). effectslowdown scales
+	     written anim times, NOT scrolltime. Debug@5x: scrolltime 1800. -->
+
+	<!-- ── slots ─────────────────────────────────────────────────────────── -->
+
+	<include name="tpl_parallax_slot">
+		<param name="gated" />
+		<param name="ch" />
+		<definition>
+			<control type="image">
+				<visible>$PARAM[gated]</visible>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<fadetime>0</fadetime>
+				<texture background="true">$INFO[Container(55).ListItem(1).Art(fanart)]</texture>
+				<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_parallax_slot_rotated">
+		<param name="gated" />
+		<param name="ch" />
+		<definition>
+			<control type="image">
+				<visible>$PARAM[gated]</visible>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<fadetime>0</fadetime>
+				<texture background="true" flipx="true" flipy="true">$INFO[Container(55).ListItem(-1).Art(fanart)]</texture>
+				<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+
+	<!-- ── channels ──────────────────────────────────────────────────────── -->
+
+	<include name="tpl_parallax_channel_prev">
+		<param name="id" />
+		<param name="pagecontrol" />
+		<param name="ch" />
+		<definition>
+			<control type="grouplist" id="$PARAM[id]">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<!-- RAW ms. Floor at ratio 1.0; below leaks. Tween MUST match the
+				     frame slide. Also sets the channel DIRTY time (stall-budget
+				     invariant). Debug@5x: 1800. -->
+				<scrolltime tween="quadratic" easing="in">540</scrolltime>
+				<pagecontrol>$PARAM[pagecontrol]</pagecontrol>
+				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property($PARAM[ch])) + !Container(55).OnPrevious" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0,0" end="1920,0" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
+				<include content="tpl_parallax_slot">
+					<param name="gated" value="true" />
+					<param name="ch" value="$PARAM[ch]" />
+				</include>
+				<include content="tpl_parallax_slot">
+					<param name="gated" value="!String.IsEmpty(Window(home).Property($PARAM[ch]))" />
+					<param name="ch" value="$PARAM[ch]" />
+				</include>
+			</control>
+			<control type="scrollbar" id="$PARAM[pagecontrol]">
+				<include content="atr_offscreen" />
+				<orientation>horizontal</orientation>
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_parallax_channel_next">
+		<param name="id" />
+		<param name="pagecontrol" />
+		<param name="ch" />
+		<definition>
+			<control type="grouplist" id="$PARAM[id]">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<!-- RAW ms. Floor at ratio 1.0; below leaks. Tween MUST match the
+				     frame slide. Also sets the channel DIRTY time (stall-budget
+				     invariant). Debug@5x: 1800. -->
+				<scrolltime tween="quadratic" easing="in">540</scrolltime>
+				<pagecontrol>$PARAM[pagecontrol]</pagecontrol>
+				<animation effect="rotate" start="180" end="180" time="0" center="auto" condition="true">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property($PARAM[ch])) + !Container(55).OnNext" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0,0" end="1920,0" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
+				<include content="tpl_parallax_slot_rotated">
+					<param name="gated" value="true" />
+					<param name="ch" value="$PARAM[ch]" />
+				</include>
+				<include content="tpl_parallax_slot_rotated">
+					<param name="gated" value="!String.IsEmpty(Window(home).Property($PARAM[ch]))" />
+					<param name="ch" value="$PARAM[ch]" />
+				</include>
+			</control>
+			<control type="scrollbar" id="$PARAM[pagecontrol]">
+				<include content="atr_offscreen" />
+				<orientation>horizontal</orientation>
+			</control>
+		</definition>
+	</include>
+
+	<!-- ── the block ─────────────────────────────────────────────────────── -->
+
+	<include name="blk_parallax_strip_prototype">
+		<definition>
+
+			<!-- floor: the only resting resident -->
+			<control type="image">
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio align="center" aligny="center">scale</aspectratio>
+				<fadetime>10</fadetime>
+				<texture background="true">$INFO[Container(55).ListItem.Art(fanart)]</texture>
+			</control>
+
+			<!-- incoming settle x2: alpha-gated, always warm; plays on collapse
+			     AND fallback presses (union | fb), negated-pulse replay edge -->
+			<control type="image">
+				<visible>true</visible>
+				<animation effect="fade" start="100" end="0" time="0" condition="[String.IsEmpty(Window(home).Property(parallax_na)) + String.IsEmpty(Window(home).Property(parallax_nb)) + String.IsEmpty(Window(home).Property(parallax_nc)) + String.IsEmpty(Window(home).Property(parallax_fb_n))] + !Container(55).OnNext" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="-720" time="360" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_na)) | !String.IsEmpty(Window(home).Property(parallax_nb)) | !String.IsEmpty(Window(home).Property(parallax_nc)) | !String.IsEmpty(Window(home).Property(parallax_fb_n))] + !Container(55).OnNext" reversible="false">Conditional</animation>
+				<left>720</left>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio align="center" aligny="center">scale</aspectratio>
+				<fadetime>0</fadetime>
+				<texture background="true">$INFO[Container(55).ListItem.Art(fanart)]</texture>
+			</control>
+			<control type="image">
+				<visible>true</visible>
+				<animation effect="fade" start="100" end="0" time="0" condition="[String.IsEmpty(Window(home).Property(parallax_pa)) + String.IsEmpty(Window(home).Property(parallax_pb)) + String.IsEmpty(Window(home).Property(parallax_pc)) + String.IsEmpty(Window(home).Property(parallax_fb_p))] + !Container(55).OnPrevious" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="720" time="360" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_pa)) | !String.IsEmpty(Window(home).Property(parallax_pb)) | !String.IsEmpty(Window(home).Property(parallax_pc)) | !String.IsEmpty(Window(home).Property(parallax_fb_p))] + !Container(55).OnPrevious" reversible="false">Conditional</animation>
+				<left>-720</left>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio align="center" aligny="center">scale</aspectratio>
+				<fadetime>0</fadetime>
+				<texture background="true">$INFO[Container(55).ListItem.Art(fanart)]</texture>
+			</control>
+
+			<!-- PREV family A-D -->
+			<include content="tpl_parallax_channel_prev">
+				<param name="id" value="3910" />
+				<param name="pagecontrol" value="3911" />
+				<param name="ch" value="parallax_pa" />
+			</include>
+			<include content="tpl_parallax_channel_prev">
+				<param name="id" value="3912" />
+				<param name="pagecontrol" value="3913" />
+				<param name="ch" value="parallax_pb" />
+			</include>
+			<include content="tpl_parallax_channel_prev">
+				<param name="id" value="3914" />
+				<param name="pagecontrol" value="3915" />
+				<param name="ch" value="parallax_pc" />
+			</include>
+
+			<!-- NEXT family A-D -->
+			<include content="tpl_parallax_channel_next">
+				<param name="id" value="3920" />
+				<param name="pagecontrol" value="3921" />
+				<param name="ch" value="parallax_na" />
+			</include>
+			<include content="tpl_parallax_channel_next">
+				<param name="id" value="3922" />
+				<param name="pagecontrol" value="3923" />
+				<param name="ch" value="parallax_nb" />
+			</include>
+			<include content="tpl_parallax_channel_next">
+				<param name="id" value="3924" />
+				<param name="pagecontrol" value="3925" />
+				<param name="ch" value="parallax_nc" />
+			</include>
+
+			<!-- honest-slide fallbacks: alpha-0-live, negated-pulse replay -->
+			<control type="image">
+				<visible>true</visible>
+				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container(55).OnNext" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="-1920" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container(55).OnNext" reversible="false">Conditional</animation>
+				<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container(55).OnNext" reversible="false">Conditional</animation>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<fadetime>0</fadetime>
+				<texture background="true">$INFO[Container(55).ListItem(-1).Art(fanart)]</texture>
+			</control>
+			<control type="image">
+				<visible>true</visible>
+				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container(55).OnPrevious" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="1920" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container(55).OnPrevious" reversible="false">Conditional</animation>
+				<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container(55).OnPrevious" reversible="false">Conditional</animation>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<fadetime>0</fadetime>
+				<texture background="true">$INFO[Container(55).ListItem(1).Art(fanart)]</texture>
+			</control>
+
+		</definition>
+	</include>
+
+	<!-- ── selection burst (mounts inside btn_hidden_focus) ──────────────── -->
+	<!-- All conditions read PRE-burst state (snapshot semantics). Cool press
+	     = gap >= pacer: select the family successor (a->b->c->d->a), arm,
+	     retire fb. Hot press = fast: latch fb, hard-cut all channels, leave
+	     rotation memory and armed alone. -->
+
+	<include name="atr_parallax_select">
+		<definition>
+			<!-- every press: re-latch hot (pacer clears it 240 eff later) -->
+			<onfocus condition="Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious">SetProperty(parallax_hot,1,home)</onfocus>
+			<!-- cool press: arm the fire, retire any fallback -->
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_armed,1,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_fb_n,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_fb_p,home)</onfocus>
+			<!-- hot press: fallback latch + hard-cut every channel -->
+			<onfocus condition="Container($PARAM[id]).OnNext + !String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_fb_n,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_fb_p,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + !String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_fb_p,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_fb_n,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_pa,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_pb,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_pc,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_na,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_nb,home)</onfocus>
+			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_nc,home)</onfocus>
+			<!-- cool press: interrupt the opposite family -->
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_pa,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_pb,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_pc,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_na,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_nb,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_nc,home)</onfocus>
+			<!-- NEXT successor: empty/a -> A (next=b) -->
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">SetProperty(parallax_na,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">SetProperty(parallax_next_n,b,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">ClearProperty(parallax_nb,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">ClearProperty(parallax_nc,home)</onfocus>
+			<!-- NEXT successor: b -> B (next=c) -->
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">SetProperty(parallax_nb,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">SetProperty(parallax_next_n,c,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">ClearProperty(parallax_na,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">ClearProperty(parallax_nc,home)</onfocus>
+			<!-- NEXT successor: c -> C (next=a) -->
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">SetProperty(parallax_nc,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">SetProperty(parallax_next_n,a,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">ClearProperty(parallax_na,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">ClearProperty(parallax_nb,home)</onfocus>
+			<!-- PREV successor: empty/a -> A (next=b) -->
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">SetProperty(parallax_pa,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">SetProperty(parallax_next_p,b,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">ClearProperty(parallax_pb,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">ClearProperty(parallax_pc,home)</onfocus>
+			<!-- PREV successor: b -> B (next=c) -->
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">SetProperty(parallax_pb,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">SetProperty(parallax_next_p,c,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">ClearProperty(parallax_pa,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">ClearProperty(parallax_pc,home)</onfocus>
+			<!-- PREV successor: c -> C (next=a) -->
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">SetProperty(parallax_pc,1,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">SetProperty(parallax_next_p,a,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">ClearProperty(parallax_pa,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">ClearProperty(parallax_pb,home)</onfocus>
+		</definition>
+	</include>
+
+	<!-- ── pacer ─────────────────────────────────────────────────────────── -->
+
+	<include name="btn_parallax_pacer">
+		<definition>
+			<control type="button">
+				<!-- The gate's clock. 160 written = 240 eff. Fires (clears hot)
+				     only if no press arrives for 240 eff. STALL-BUDGET INVARIANT:
+				     pacer_eff x channels_per_direction - (fire_eff + scrolltime)
+				     >= worst sustained GUI stall. 240 x 3 - 600 = 120ms budget
+				     (~7 idle frames) in this variant; v15.0 carries 360ms. The pacer is the ONLY timing number
+				     whose undershoot can corrupt; everything else fails honest.
+				     Pacer scales under effectslowdown, scrolltime does not. -->
+				<animation effect="slide" end="0,0" time="160" reversible="false">Focus</animation>
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
+			</control>
+		</definition>
+	</include>
+
+	<!-- ── fire ──────────────────────────────────────────────────────────── -->
+
+	<include name="btn_parallax_fire">
+		<definition>
+			<control type="button">
+				<!-- 40 written = 60 eff: pipeline floor. armed is set only on cool
+				     presses; the unconditional clear also retires any armed left
+				     by a cancelled fire. -->
+				<animation effect="slide" end="0,0" time="40" reversible="false">Focus</animation>
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_pa))">PageDown(3911)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_pb))">PageDown(3913)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_pc))">PageDown(3915)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_na))">PageDown(3921)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_nb))">PageDown(3923)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_nc))">PageDown(3925)</onfocus>
+				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
+			</control>
+		</definition>
+	</include>
+
+	<!-- ── sweeper ───────────────────────────────────────────────────────── -->
+
+	<include name="btn_parallax_sweeper">
+		<definition>
+			<control type="button">
+				<!-- Debounced end-of-scroll trigger. 420 written = 630 eff. HARD
+				     bound is only the visible tail (last slide ends ~556 eff) —
+				     rotation memory decoupled the sweep from the scroll clock.
+				     Retained > fire(60) + scrolltime(540) so "post-sweep = all
+				     deltas dead" stays a true invariant. Undershoot is honest
+				     (visible cut), never corrupt. Clears the visual latches only
+				     — NEVER parallax_next_p/next_n. -->
+				<animation effect="slide" end="0,0" time="420" reversible="false">Focus</animation>
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus>ClearProperty(parallax_pa,home)</onfocus>
+				<onfocus>ClearProperty(parallax_pb,home)</onfocus>
+				<onfocus>ClearProperty(parallax_pc,home)</onfocus>
+				<onfocus>ClearProperty(parallax_na,home)</onfocus>
+				<onfocus>ClearProperty(parallax_nb,home)</onfocus>
+				<onfocus>ClearProperty(parallax_nc,home)</onfocus>
+				<onfocus>ClearProperty(parallax_fb_n,home)</onfocus>
+				<onfocus>ClearProperty(parallax_fb_p,home)</onfocus>
+				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
+				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
+			</control>
+		</definition>
+	</include>
+
+	<!-- ── stable mounts (single-file iteration) ─────────────────────────── -->
+	<!-- Host files mount these three names and never change: btn_hidden_focus
+	     mounts atr_parallax_select; the focusedlayout mounts
+	     blk_parallax_buttons; MyVideoNav mounts atr_parallax_unload. -->
+
+	<include name="blk_parallax_buttons">
+		<definition>
+			<include content="btn_parallax_fire" />
+			<include content="btn_parallax_sweeper" />
+			<include content="btn_parallax_pacer" />
+		</definition>
+	</include>
+
+	<include name="atr_parallax_unload">
+		<definition>
+			<onunload>ClearProperty(parallax_pa,home)</onunload>
+			<onunload>ClearProperty(parallax_pb,home)</onunload>
+			<onunload>ClearProperty(parallax_pc,home)</onunload>
+			<onunload>ClearProperty(parallax_na,home)</onunload>
+			<onunload>ClearProperty(parallax_nb,home)</onunload>
+			<onunload>ClearProperty(parallax_nc,home)</onunload>
+			<onunload>ClearProperty(parallax_fb_n,home)</onunload>
+			<onunload>ClearProperty(parallax_fb_p,home)</onunload>
+			<onunload>ClearProperty(parallax_hot,home)</onunload>
+			<onunload>ClearProperty(parallax_armed,home)</onunload>
+			<onunload>ClearProperty(parallax_next_p,home)</onunload>
+			<onunload>ClearProperty(parallax_next_n,home)</onunload>
+		</definition>
+	</include>
+
+</includes>
