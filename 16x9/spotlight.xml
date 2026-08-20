@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<!-- slot composites: the text slots (typewriter lives in typewriter.xml)
+	     rendered as reusable blocks. Bindings come in as params; geometry is
+	     parameterised where berths vary. Hand-written slot variables can migrate
+	     here from labels.xml as the regions templates land. -->
+	<expression name="spotlight_phase_b">Skin.TimerIsRunning(spotlight_dwell) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(spotlight_dwell),4) + Integer.IsLess(Skin.TimerElapsedSecs(spotlight_dwell),12) + String.IsEmpty(Window(home).Property(autoscroll_id))</expression>
+	<expression name="spotlight_phase_c">Skin.TimerIsRunning(spotlight_dwell) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(spotlight_dwell),12) + String.IsEmpty(Window(home).Property(autoscroll_id))</expression>
+
+	<include name="grp_spotlight">
+		<param name="gate" default="$EXP[spotlight_gate_active]" />
+		<param name="hold" default="$EXP[spotlight_hold_active]" />
+		<definition>
+			<control type="group">
+				<include content="ani_conditional_fade1x_delay1x">
+					<param name="condition" value="$PARAM[gate]" />
+				</include>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$PARAM[hold]" />
+				</include>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_clearlogo">
+		<param name="align" default="center" />
+		<param name="fadetime" default="transition_0.5x" />
+		<param name="height" default="300" />
+		<param name="id" default="" />
+		<param name="texture" default="$VAR[texture_clearlogo]" />
+		<param name="visible" default="true" />
+		<param name="width" default="960" />
+		<definition>
+			<control type="image" id="$PARAM[id]">
+				<visible>$PARAM[visible]</visible>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture>$PARAM[texture]</texture>
+				<aspectratio align="$PARAM[align]" aligny="bottom">keep</aspectratio>
+				<fadetime>$PARAM[fadetime]</fadetime>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_slot_title">
+		<param name="clearlogo" default="false" />
+		<param name="logo_height" default="174" />
+		<param name="logo_id" default="" />
+		<param name="textcolor" default="ibis" />
+		<param name="visible" default="true" />
+		<definition>
+			<include content="img_clearlogo">
+				<param name="align" value="left" />
+				<param name="height" value="$PARAM[logo_height]" />
+				<param name="id" value="$PARAM[logo_id]" />
+				<param name="visible" value="$PARAM[visible] + $PARAM[clearlogo] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]" />
+				<param name="width" value="$PARAM[width]" />
+			</include>
+			<include content="txt_textbox">
+				<param name="font" value="title_wide_l" />
+				<param name="height_max" value="174" />
+				<param name="height_min" value="60" />
+				<param name="label" value="$PARAM[title_label]" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="visible" value="$PARAM[visible] + ![$PARAM[clearlogo] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_tagline_and_title">
+		<param name="entrance" default="efx_txt_entrance_delay0.5x" />
+		<param name="left" default="960" />
+		<param name="quote_id" default="4030" />
+		<param name="visible" default="true" />
+		<param name="width" default="720" />
+		<definition>
+			<include content="grp_stack_centered">
+				<param name="entrance" value="$PARAM[entrance]" />
+				<param name="height" value="600" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="240" />
+				<param name="visible" value="[$PARAM[visible]] + $EXP[probe_tagline] + !Container(9000).IsUpdating + !Container(9100).IsUpdating + !Container(9010).IsUpdating" />
+				<param name="width" value="$PARAM[width]" />
+				<usecontrolcoords>true</usecontrolcoords>
+				<itemgap>0</itemgap>
+				<include content="grp_wrapper">
+					<control type="label">
+						<animation effect="slide" end="-40" time="0" condition="true">Conditional</animation>
+						<width>40</width>
+						<font>title_compact_l</font>
+						<textcolor>lemon_meringue</textcolor>
+						<label>“</label>
+						<aligny>top</aligny>
+					</control>
+				</include>
+				<include content="txt_textbox">
+					<param name="id" value="$PARAM[quote_id]" />
+					<param name="height_min" value="110" />
+					<param name="height_max" value="600" />
+					<param name="font" value="title_compact_l" />
+					<param name="textcolor" value="lemon_meringue" />
+					<param name="label" value="$VAR[label_tagline_quote]" />
+				</include>
+				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_title_description_fixed">
+		<param name="clearlogo" default="false" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<include content="efx_txt_entrance_delay0.5x" />
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<control type="grouplist">
+					<height>174</height>
+					<orientation>vertical</orientation>
+					<align>right</align>
+					<include content="blk_slot_title">
+						<param name="clearlogo" value="$PARAM[clearlogo]" />
+						<param name="width" value="$PARAM[width]" />
+						<param name="title_label" value="$PARAM[title_label]" />
+						<param name="textcolor" value="$PARAM[textcolor]" />
+					</include>
+				</control>
+				<include content="txt_textbox">
+					<param name="height_min" value="60" />
+					<param name="height_max" value="280" />
+					<param name="label" value="$PARAM[body_label]" />
+					<top>204</top>
+				</include>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_title_description_centered">
+		<param name="clearlogo" default="false" />
+		<param name="entrance" default="efx_txt_entrance_delay0.5x" />
+		<param name="height" default="600" />
+		<param name="left" default="1060" />
+		<param name="textcolor" default="ibis" />
+		<param name="top" default="240" />
+		<param name="visible" default="true" />
+		<param name="width" default="520" />
+		<definition>
+			<include content="grp_stack_centered">
+				<param name="entrance" value="$PARAM[entrance]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="$PARAM[width]" />
+				<itemgap>30</itemgap>
+				<include content="blk_slot_title">
+					<param name="clearlogo" value="$PARAM[clearlogo]" />
+					<param name="logo_id" value="4040" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="title_label" value="$PARAM[title_label]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="txt_textbox">
+					<param name="height_max" value="280" />
+					<param name="height_min" value="60" />
+					<param name="label" value="$PARAM[body_label]" />
+				</include>
+				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_title_description_bottom">
+		<param name="body_visible" default="true" />
+		<param name="bottom" default="60" />
+		<param name="clearlogo" default="false" />
+		<param name="slide_end" default="-480" />
+		<param name="visible" default="true" />
+		<param name="width" default="720" />
+		<definition>
+			<control type="grouplist">
+				<visible>$PARAM[visible]</visible>
+				<include content="efx_txt_entrance_delay0.5x" />
+				<centerleft>50%</centerleft>
+				<bottom>$PARAM[bottom]</bottom>
+				<width>$PARAM[width]</width>
+				<height>600</height>
+				<orientation>vertical</orientation>
+				<align>right</align>
+				<itemgap>20</itemgap>
+				<animation effect="slide" end="$PARAM[slide_end],0" time="0" condition="[$PARAM[body_visible]] | ![$PARAM[clearlogo] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]]">Conditional</animation>
+				<include content="img_clearlogo"><!-- bare centered clearlogo: logo-only mode -->
+					<param name="height" value="200" />
+					<param name="visible" value="!$PARAM[body_visible] + $PARAM[clearlogo] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="blk_slot_title">
+					<param name="clearlogo" value="$PARAM[clearlogo]" />
+					<param name="logo_height" value="200" />
+					<param name="textcolor" value="ghosted" />
+					<param name="title_label" value="$PARAM[title_label]" />
+					<param name="visible" value="[$PARAM[body_visible] | ![$PARAM[clearlogo] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]]]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="txt_textbox">
+					<param name="height_max" value="190" />
+					<param name="height_min" value="30" />
+					<param name="label" value="$PARAM[body_label]" />
+					<param name="visible" value="$PARAM[body_visible]" />
+				</include>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_spotlight_label">
+		<param name="entrance" default="efx_txt_entrance_delay0.5x" />
+		<param name="left" default="1060" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="label">
+				<visible>$PARAM[visible]</visible>
+				<visible>!Container(9000).IsUpdating + !Container(9100).IsUpdating + !Container(9010).IsUpdating</visible>
+				<include content="$PARAM[entrance]" />
+				<left>$PARAM[left]</left>
+				<top>240</top>
+				<width>520</width>
+				<height>600</height>
+				<font>title_wide_l</font>
+				<textcolor>ibis</textcolor>
+				<label>$VAR[label_spotlight_info]</label>
+				<align>left</align>
+				<aligny>center</aligny>
+				<wrapmultiline>true</wrapmultiline>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_spotlight_states">
+		<param name="window" default="videos" />
+		<definition>
+			<include content="blk_tagline_and_title"><!-- state A · poster berth -->
+				<param name="entrance" value="efx_txt_entrance_delay1x" />
+				<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + !$EXP[spotlight_narrow_$PARAM[window]] + !$EXP[spotlight_phase_b] + !$EXP[spotlight_phase_c]" />
+				<include content="efx_trailer_playing_hide" />
+			</include>
+			<include content="blk_tagline_and_title" condition="$EXP[layout_reel_include_$PARAM[window]]"><!-- state A · square berth: 1920-1080 art = 840, minus 2x120 margins -->
+				<param name="entrance" value="efx_txt_entrance_delay1x" />
+				<param name="left" value="1200" />
+				<param name="quote_id" value="4031" />
+				<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[spotlight_narrow_$PARAM[window]] + !$EXP[spotlight_phase_b] + !$EXP[spotlight_phase_c]" />
+				<param name="width" value="600" />
+				<include content="efx_trailer_playing_hide" />
+			</include>
+			<include content="blk_title_description_centered"><!-- state B · 520w shared berth, slides for square -->
+				<param name="body_label" value="$VAR[label_plot]" />
+				<param name="clearlogo" value="$EXP[art_clearlogo_visible_$PARAM[window]]" />
+				<param name="entrance" value="efx_txt_entrance_delay1x" />
+				<param name="left" value="1060" />
+				<param name="title_label" value="$VAR[label_title_identity]" />
+				<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[spotlight_phase_b] + $EXP[metadata_quiet]" />
+				<param name="width" value="520" />
+				<include content="efx_trailer_playing_hide" />
+				<animation effect="slide" end="180,0" time="0" condition="$EXP[spotlight_narrow_$PARAM[window]]">Conditional</animation>
+			</include>
+			<include content="blk_spotlight_label"><!-- state C · 520w shared berth, slides for square -->
+				<param name="entrance" value="efx_txt_entrance_delay1x" />
+				<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]] + $EXP[spotlight_phase_c]" />
+				<include content="efx_trailer_playing_hide" />
+				<animation effect="slide" end="180,0" time="0" condition="$EXP[spotlight_narrow_$PARAM[window]]">Conditional</animation>
+			</include>
+		</definition>
+	</include>
+
+	<variable name="texture_clearlogo">
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(clearlogo))">$INFO[Container(9300).ListItem.Art(clearlogo)]</value>
+		<value condition="Container(9300).IsUpdating" />
+		<value condition="Control.HasFocus(3100) + !String.IsEmpty(Container(3100).ListItem.Art(clearlogo))">$INFO[Container(3100).ListItem.Art(clearlogo)]</value>
+		<value condition="Control.HasFocus(3100) + !String.IsEmpty(Container(3100).ListItem.Art(tvshow.clearlogo))">$INFO[Container(3100).ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="Control.HasFocus(3100)" />
+		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+	</variable>
+
+</includes>

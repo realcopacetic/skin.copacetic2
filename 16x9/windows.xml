@@ -17,8 +17,8 @@
 	<include name="efx_window_depart">
 		<!-- window transition: content cuts at close; backgrounds carry the melt -->
 		<include content="ani_windowopen/close_fade1x">
-			<param name="fadein" value="false" />
 			<param name="close_time" value="0x" />
+			<param name="fadein" value="false" />
 		</include>
 	</include>
 
@@ -37,18 +37,18 @@
 	</include>
 
 	<include name="tpl_window">
-		<param name="window" default="videos" />
-		<param name="mode" default="media" />
-		<param name="scope" default="media" /><!-- content-provider family owning this window's plugin cascade -->
+		<param name="arrival" default="true" /><!-- this window's arrival gate; latched windows pass !Window.IsVisible({latch}) -->
 		<param name="breadcrumb" default="label" />
-		<param name="dual" default="true" /><!-- dual-container presets (drilldown/group) exist in this hub -->
-		<param name="flags" default="true" />
+		<param name="dual" default="false" /><!-- dual-container presets (drilldown/group) exist in this hub -->
+		<param name="flags" default="false" />
+		<param name="mode" default="media" />
 		<param name="multiart" default="false" />
-		<param name="progressbar" default="true" />
+		<param name="progressbar" default="false" />
+		<param name="scope" default="media" /><!-- content-provider family owning this window's plugin cascade -->
 		<param name="secondary" default="false" />
 		<param name="sets" default="false" />
-		<param name="videowindow" default="true" />
-		<param name="arrival" default="0" /><!-- this window's arrival latch id -->
+		<param name="trailer" default="false" />
+		<param name="window" default="videos" />
 		<definition>
 			<!-- backstage -->
 			<include content="dly_transitions_$PARAM[mode]">
@@ -68,8 +68,8 @@
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
 			<include content="txt_multiart" condition="$PARAM[multiart]">
-				<param name="window" value="$PARAM[window]" />
 				<param name="secondary" value="$PARAM[secondary]" />
+				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="ctn_progressbar" condition="$PARAM[progressbar]">
 				<param name="scope" value="$PARAM[scope]" />
@@ -77,75 +77,58 @@
 			<include content="ctn_typewriter">
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
+			<include content="ctn_reposition">
+				<param name="content" value="$VAR[content_reposition_spotlight]" />
+			</include>
 			<include content="ctn_hidden" condition="$PARAM[sets]">
+				<param name="content" value="videodb://movies/titles/?setid=$INFO[ListItem.SetID]" />
 				<param name="id" value="6050" />
 				<param name="visible" value="!String.IsEmpty(ListItem.Set)" />
-				<param name="content" value="videodb://movies/titles/?setid=$INFO[ListItem.SetID]" />
 			</include>
 			<include content="img_blur_slideshow" />
 			<include content="img_blur_background">
-				<param name="base" value="false" /><!-- floor shows through when live art is empty -->
-				<param name="window_fades" value="true" /><!-- the melt -->
-				<param name="visible" value="![Window.Is(home) + $EXP[home_nav_hasfocus]]" /><!-- home menu/switcher: floor+fanart only, so a stale 9300 payload can't muddy the depart melt; inert in every other window -->
 				<param name="arrival" value="$PARAM[arrival]" />
+				<param name="base" value="false" /><!-- floor shows through when live art is empty -->
+				<param name="visible" value="![Window.Is(home) + $EXP[home_nav_hasfocus]]" /><!-- home menu/switcher: floor+fanart only, so a stale 9300 payload can't muddy the depart melt; inert in every other window -->
+				<param name="window_fades" value="true" /><!-- the melt -->
 			</include>
 			<include content="blk_background_$PARAM[window]" />
-			<include content="blk_videowindow" condition="$PARAM[videowindow]">
-				<param name="visible" value="$EXP[details_steady_$PARAM[window]]" />
+			<include content="blk_videowindow" condition="$PARAM[trailer]">
 				<param name="inset" value="$EXP[vue_strip_fanart_visible_$PARAM[window]]" />
+				<param name="visible" value="$EXP[details_steady_$PARAM[window]]" />
 			</include>
 			<control type="group">
 				<include content="efx_window_transition" />
 				<include content="blk_window_$PARAM[window]" />
 				<include content="blk_mode_$PARAM[mode]">
-					<param name="window" value="$PARAM[window]" />
-					<param name="scope" value="$PARAM[scope]" />
 					<param name="dual" value="$PARAM[dual]" />
+					<param name="scope" value="$PARAM[scope]" />
 					<param name="secondary" value="$PARAM[secondary]" />
+					<param name="window" value="$PARAM[window]" />
 				</include>
 				<include content="grp_spotlight">
 					<param name="gate" value="$EXP[spotlight_gate_$PARAM[window]]" />
 					<param name="hold" value="$EXP[spotlight_hold_$PARAM[window]]" />
-					<include content="blk_tagline_and_title">
-						<param name="visible" value="$EXP[tagline_and_title_visible_$PARAM[window]]" />
-						<include content="efx_trailer_playing_hide" />
+					<include content="blk_spotlight_states" condition="$EXP[spotlight_states_include_$PARAM[window]]">
+						<param name="window" value="$PARAM[window]" />
 					</include>
 					<include content="blk_progressbar" condition="$PARAM[progressbar]" />
-				</include>
-				<include content="grp_spotlight" condition="$PARAM[flags]">
-					<param name="gate" value="$EXP[spotlight_gate_$PARAM[window]]" />
-					<param name="hold" value="![ListItem.IsCollection + [$EXP[container_scrolling_primary] | Container(3100).IsUpdating]]" />
-					<include content="blk_flags">
-						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]]" />
-						<param name="split_flags" value="[$EXP[layout_billboard_visible_$PARAM[window]] + !$EXP[billboard_slide_$PARAM[window]]]" />
+					<include content="blk_flags" condition="$PARAM[flags]">
 						<param name="autoscroll_lift" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
+						<param name="scope" value="$PARAM[scope]" />
+						<param name="split_flags" value="[$EXP[layout_billboard_visible_$PARAM[window]] + !$EXP[billboard_slide_$PARAM[window]]]" />
+						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]]" />
 					</include>
 				</include>
 				<include content="txt_typewriter">
-					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] + $EXP[window_current_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]]" />
+					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] + $EXP[window_current_$PARAM[window]] + $EXP[typewriter_hold_$PARAM[window]] + !$EXP[spotlight_phase_b] + !$EXP[spotlight_phase_c]" />
 					<include content="efx_trailer_playing_hide" />
 				</include>
 			</control>
 			<include content="blk_breadcrumb_$PARAM[breadcrumb]">
-				<param name="window" value="$PARAM[window]" />
 				<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] | [$EXP[window_active_$PARAM[window]] + $EXP[home_nav_hasfocus] + !Control.IsVisible(5300)]" />
+				<param name="window" value="$PARAM[window]" />
 			</include>
-		</definition>
-	</include>
-
-	<include name="grp_spotlight">
-		<param name="gate" default="$EXP[spotlight_gate_active]" />
-		<param name="hold" default="$EXP[spotlight_hold_active]" />
-		<definition>
-			<control type="group">
-				<include content="ani_conditional_fade1x_delay1x">
-					<param name="condition" value="$PARAM[gate]" />
-				</include>
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$PARAM[hold]" />
-				</include>
-				<nested />
-			</control>
 		</definition>
 	</include>
 

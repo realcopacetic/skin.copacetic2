@@ -3,7 +3,7 @@
 
 	<variable name="texture_blur">
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background))">$INFO[Container(9300).ListItem.Art(background)]</value>
-		<value condition="!String.IsEmpty(Window(home).Property(background_blur))">$INFO[Window(home).Property(background_blur)]</value><!-- bridge: holds the last served blur while 9300 rebinds on fast scroll; cleared at every window exit -->
+		<value condition="!String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value><!-- bridge: holds the last served blur while 9300 rebinds on fast scroll; cleared at every window exit -->
 	</variable>
 
 	<include name="efx_art_darken">
@@ -20,17 +20,17 @@
 			<animation effect="fadediffuse" end="ff898989" time="transition_$PARAM[time]" condition="$PARAM[condition] + Integer.IsGreaterOrEqual($PARAM[target],70) + Integer.IsLess($PARAM[target],80)">Conditional</animation>
 			<animation effect="fadediffuse" end="ff838383" time="transition_$PARAM[time]" condition="$PARAM[condition] + Integer.IsGreaterOrEqual($PARAM[target],80) + Integer.IsLess($PARAM[target],90)">Conditional</animation>
 			<animation effect="fadediffuse" end="ff808080" time="transition_$PARAM[time]" condition="$PARAM[condition] + Integer.IsGreaterOrEqual($PARAM[target],90) + Integer.IsLess($PARAM[target],100)">Conditional</animation>
-			<animation effect="fadediffuse" end="ff666666" time="transition_$PARAM[time]" condition="$PARAM[condition] + [Integer.IsGreaterOrEqual($PARAM[target],100) | String.IsEmpty($PARAM[target])]">Conditional</animation>
+			<animation effect="fadediffuse" end="ff666666" time="transition_$PARAM[time]" condition="$PARAM[condition] + Integer.IsGreaterOrEqual($PARAM[target],100)">Conditional</animation>
 		</definition>
 	</include>
 
 	<include name="efx_multiart_darken">
 		<include content="efx_art_darken">
-			<param name="target" value="Container(9300).ListItem.Art(background_darken)" />
+			<param name="target" value="Window(home).Property(background_darken_9300)" />
 			<param name="condition" value="!$EXP[blur_band_source_multiart]" />
 		</include>
 		<include content="efx_art_darken">
-			<param name="target" value="Container(9400).ListItem.Art(icon_darken)" />
+			<param name="target" value="Window(home).Property(icon_darken_9400)" />
 			<param name="condition" value="$EXP[blur_band_source_multiart]" />
 		</include>
 	</include>
@@ -65,37 +65,35 @@
 	</include>
 
 	<include name="img_blur_background">
-		<param name="visible" default="true" />
-		<param name="fadetime" default="transition_3x" />
-		<param name="diffuse" default="common/white.png" />
+		<param name="arrival" default="true" /><!-- latched mounts pass !Window.IsVisible({latch}); view mask mounts leave default -->
 		<param name="base" default="true" /><!-- squidink under-layer; backstage passes false so the floor shows through -->
+		<param name="diffuse" default="common/white.png" />
+		<param name="fadetime" default="transition_3x" />
+		<param name="visible" default="true" />
 		<param name="window_fades" default="false" /><!-- close melt; backstage mount only -->
-		<param name="arrival" default="0" /><!-- arrival latch id; 0 = ungated (view mask mounts) -->
 		<definition>
 			<control type="group">
 				<include content="ani_windowopen/close_fade1x" condition="$PARAM[window_fades]">
-					<param name="fadein" value="false" /><!-- arrival is latch-gated below: open clocks burn on slow loads and never arm on fast ones -->
 					<param name="close_time" value="1x" /><!-- the melt: live blur fades to reveal the floor -->
+					<param name="fadein" value="false" /><!-- arrival is latch-gated below: open clocks burn on slow loads and never arm on fast ones -->
 				</include>
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
 				<control type="image">
 					<visible>$PARAM[base]</visible>
-					<texture colordiffuse="squidink">$PARAM[diffuse]</texture>
+					<texture diffuse="$PARAM[diffuse]" colordiffuse="squidink">$PARAM[diffuse]</texture>
 				</control>
 				<control type="group">
-					<visible>[!String.IsEmpty(Container(9300).ListItem.Art(background)) | !String.IsEmpty(Window(home).Property(background_blur))] + !Window.IsVisible($PARAM[arrival])</visible><!-- latch forces a per-entry visibility edge even when the warm payload persists; bridge keeps scroll rebinds steady -->
+					<visible>[!String.IsEmpty(Container(9300).ListItem.Art(background)) | !String.IsEmpty(Window(home).Property(background_blur_9300))] + [$PARAM[arrival]]</visible>
 					<include content="ani_visible_fade3x" />
 					<control type="image">
 						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture><!-- 0x fadetime fills empty transition on infolabel rebinds -->
-						<include content="efx_pulse" />
 						<include content="efx_art_darken" />
 					</control>
 					<control type="image">
 						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
 						<fadetime>$PARAM[fadetime]</fadetime>
-						<include content="efx_pulse" />
 						<include content="efx_art_darken" />
 					</control>
 				</control>
@@ -115,6 +113,9 @@
 				<include content="ani_visible_fade1x_delay1x" />
 				<include content="ani_hidden_fade1x">
 					<param name="condition" value="!$EXP[content_visible_home]" />
+				</include>
+				<include content="efx_kenburns_fullscreen">
+					<param name="gate" value="Control.HasFocus(3000) + !String.IsEmpty(Window(home).Property(slideshow_fanart))" />
 				</include>
 				<texture background="true">$INFO[Window(home).Property(slideshow_fanart)]</texture>
 				<aspectratio>scale</aspectratio>

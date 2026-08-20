@@ -1,6 +1,17 @@
 {
   "mapping": "search",
   "variables": {
+    "_probe_flags_search": {
+      "index": { "start": 3200 },
+      "outputs": { "mpaa": "label_mpaa_search", "episodic": "label_episodic_search", "studio": "label_studio_search" },
+      "rows": [
+        { "condition": "{focus} + [String.IsEqual(Container({index}).ListItem.DBType,tvshow) | String.IsEqual(Container({index}).ListItem.DBType,episode) | String.IsEqual(Container({index}).ListItem.DBType,season)]", "episodic": "tv" },
+        { "condition": "{focus}", "mpaa": "$INFO[Container({index}).ListItem.mpaa]" },
+        { "condition": "{focus} + String.Contains(Container({index}).ListItem.Path,themoviedb.helper)", "studio": "$INFO[Container(9000).ListItem.Studio]" },
+        { "condition": "{focus}", "studio": "$INFO[Container({index}).ListItem.Studio]" }
+
+      ]
+    },
     "art_fanart_search": {
       "index": {
         "start": 3200
@@ -46,7 +57,7 @@
         [
           {
             "condition": "[Control.HasFocus({index}) | $EXP[search_preview_{index}]] + [!Container({index}).IsUpdating | $EXP[search_preview_{index}]] + [!String.IsEmpty(Container({index}).ListItem.Art(clearlogo)) | !String.IsEmpty(Container({index}).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container({index}).ListItem.Art(fanart)) | !String.IsEmpty(Container({index}).ListItem.Art(tvshow.fanart))]",
-            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_search]&clearlogo_url=$VAR[art_clearlogo_search]&clearlogo_crop=true&background_url=$VAR[art_fanart_search]&background_blur=true&background_blur_radius=50&$VAR[params_background_darken]&$VAR[params_icon_source]&$VAR[params_icon_darken]&visit=$INFO[Window(home).Property(artwork_visit)]&cursor_key=primary"
+            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_search]&clearlogo_url=$VAR[art_clearlogo_search]&clearlogo_crop=true&background_url=$VAR[art_fanart_search]&background_blur=true&background_blur_radius=50&$VAR[params_background_darken]&$VAR[params_icon_source]&$VAR[params_icon_darken]&visit=$INFO[Window(home).Property(artwork_visit)]&cursor_key=primary&prop_key=9300"
           }
         ]
       ]
@@ -134,6 +145,17 @@
         ]
       ]
     },
+    "params_progressbar_grid_search": {
+      "index": { "start": 3200 },
+      "range": { "start": 0, "end": 15 },
+      "filter": "equals({layout}, grid) + lessthan({range}, {{@grid:{art}_{size}.rows}*{@grid:{art}_{size}.cols}})",
+      "values": [
+        {
+          "condition": "{focus} + Container({index}).Position({range})",
+          "value": "coords={60+(range//{@grid:{art}_{size}.rows})*{@grid:{art}_{size}.cell_w}},{{@grid:{art}_{size}.top}+{@grid:{art}_{size}.art_h}+{@grid:{art}_{size}.bar_gap}+(range%{@grid:{art}_{size}.rows})*{@grid:{art}_{size}.cell_h}},{@grid:{art}_{size}.art_w},4"
+        }
+      ]
+    },
     "search_path_{index}": {
       "index": {
         "start": 3200
@@ -170,61 +192,6 @@
             "value": "{icon}"
           }
         ]
-      ]
-    },
-    "texture_mpaa_search": {
-      "index": {
-        "start": 3200
-      },
-      "items": [
-        "ACB",
-        "DJCTQ",
-        "EIRIN",
-        "FSK",
-        "KIJKWIJZER"
-      ],
-      "values": [
-        [
-          {
-            "condition": "[Control.HasFocus({index}) | $EXP[search_preview_{index}]] + Skin.HasSetting(Preferred_Rating_MPAA)",
-            "value": "$VAR[texture_mpaa_search_{index}_us]"
-          },
-          {
-            "condition": "[Control.HasFocus({index}) | $EXP[search_preview_{index}]] + Skin.HasSetting(Preferred_Rating_CHVRS)",
-            "value": "$VAR[texture_mpaa_search_{index}_ca]"
-          },
-          {
-            "condition": "[Control.HasFocus({index}) | $EXP[search_preview_{index}]] + Skin.HasSetting(Preferred_Rating_{item})",
-            "value": "$VAR[texture_mpaa_search_{index}_{item}]"
-          },
-          {
-            "condition": "[Control.HasFocus({index}) | $EXP[search_preview_{index}]]",
-            "value": "$VAR[texture_mpaa_search_{index}_BBFC]"
-          }
-        ],
-        {
-          "value": "flags/blank.png"
-        }
-      ]
-    },
-    "texture_studio_search": {
-      "index": {
-        "start": 3200
-      },
-      "values": [
-        [
-          {
-            "condition": "[Control.HasFocus({index}) | $EXP[search_preview_{index}]] + String.Contains(Container({index}).ListItem.Path,themoviedb.helper) + !String.IsEmpty(Container(9000).ListItem.Studio)",
-            "value": "$INFO[Container(9000).ListItem.Studio,flags/studios/,.png]"
-          },
-          {
-            "condition": "[Control.HasFocus({index}) | $EXP[search_preview_{index}]] + !String.IsEmpty(Container({index}).ListItem.Studio)",
-            "value": "$INFO[Container({index}).ListItem.Studio,flags/studios/,.png]"
-          }
-        ],
-        {
-          "value": "flags/blank.png"
-        }
       ]
     }
   }

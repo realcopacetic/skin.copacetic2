@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<expression name="probe_episodic">!String.IsEmpty(Control.GetLabel(6346))</expression>
+	<expression name="probe_studio">!String.IsEmpty(Control.GetLabel(6347))</expression>
+
+	<include name="blk_flags">
+		<param name="autoscroll_lift" default="false" />
+		<param name="scope" default="media" />
+		<param name="split_flags" default="false" />
+		<param name="visible" default="true" />
+		<definition>
+			<include content="prb_flags">
+				<param name="scope" value="$PARAM[scope]" />
+			</include>
+			<include content="img_texture_check">
+				<param name="id" value="6340" />
+				<param name="texture" value="$VAR[texture_studio]" />
+			</include>
+			<include content="img_texture_check">
+				<param name="id" value="6341" />
+				<param name="texture" value="$VAR[texture_mpaa]" />
+			</include>
+			<control type="grouplist">
+				<visible>$PARAM[visible]</visible>
+				<visible>![String.Contains(ListItem.Path,themoviedb.helper) + Container(9000).IsUpdating] | $EXP[search_input_focused]</visible>
+				<include content="ani_visible_fade1x" />
+				<animation effect="slide" end="0,-60" time="0" condition="[$PARAM[autoscroll_lift]] + !String.IsEmpty(Window(home).Property(autoscroll_id))">Conditional</animation>
+				<left>120</left>
+				<bottom>60</bottom>
+				<width>1680</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>60</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="img_flag">
+					<param name="visible" value="!String.IsEqual(Control.GetLabel(6340),flags/blank.png)" />
+					<param name="texture" value="$VAR[texture_studio]" />
+					<param name="colordiffuse" value="$VAR[color_flag]" />
+				</include>
+				<include content="grp_wrapper"><!-- spacer -->
+					<param name="visible" value="!String.IsEqual(Control.GetLabel(6341),flags/blank.png) + $PARAM[split_flags]" />
+					<width>1380</width>
+				</include>
+				<include content="img_divider_vertical">
+					<param name="visible" value="!String.IsEqual(Control.GetLabel(6340),flags/blank.png) + !String.IsEqual(Control.GetLabel(6341),flags/blank.png) + !$PARAM[split_flags]" />
+				</include>
+				<include content="img_flag">
+					<param name="visible" value="!String.IsEqual(Control.GetLabel(6341),flags/blank.png)" />
+					<param name="texture" value="$VAR[texture_mpaa]" />
+					<param name="colordiffuse" value="$VAR[color_flag]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="prb_flags"><!-- 6345 mpaa string · 6346 "tv" marker · 6347 studio -->
+		<param name="scope" default="media" />
+		<definition>
+			<include content="prb_label">
+				<param name="id" value="6345" />
+				<param name="label" value="$VAR[label_mpaa_$PARAM[scope]]" />
+			</include>
+			<include content="prb_label">
+				<param name="id" value="6346" />
+				<param name="label" value="$VAR[label_episodic_$PARAM[scope]]" />
+			</include>
+			<include content="prb_label">
+				<param name="id" value="6347" />
+				<param name="label" value="$VAR[label_studio_$PARAM[scope]]" />
+			</include>
+		</definition>
+	</include>
+
+	<variable name="texture_mpaa">
+		<value condition="Skin.HasSetting(Preferred_Rating_MPAA)">$VAR[texture_mpaa_us]</value>
+		<value condition="Skin.HasSetting(Preferred_Rating_CHVRS)">$VAR[texture_mpaa_ca]</value>
+		<value condition="Skin.HasSetting(Preferred_Rating_ACB)">$VAR[texture_mpaa_ACB]</value>
+		<value condition="Skin.HasSetting(Preferred_Rating_FSK)">$VAR[texture_mpaa_FSK]</value>
+		<value condition="Skin.HasSetting(Preferred_Rating_DJCTQ)">$VAR[texture_mpaa_DJCTQ]</value>
+		<value condition="Skin.HasSetting(Preferred_Rating_EIRIN)">$VAR[texture_mpaa_EIRIN]</value>
+		<value condition="Skin.HasSetting(Preferred_Rating_KIJKWIJZER)">$VAR[texture_mpaa_KIJKWIJZER]</value>
+		<value>$VAR[texture_mpaa_BBFC]</value>
+	</variable>
+	<variable name="texture_studio">
+		<value condition="$EXP[probe_studio]">$INFO[Control.GetLabel(6347),flags/studios/,.png]</value>
+		<value condition="VideoPlayer.IsFullscreen + !String.IsEmpty(Player.Icon)">$INFO[Player.Icon]</value>
+	</variable>
+
+	<variable name="label_mpaa_media">
+		<value condition="ListItem.IsCollection + Window.Is(movieinformation)">$INFO[Container(50).ListItem.mpaa]</value>
+		<value condition="Control.HasFocus(3100) | ListItem.IsCollection">$INFO[Container(3100).ListItem.mpaa]</value>
+		<value>$INFO[ListItem.mpaa]</value>
+	</variable>
+	<variable name="label_episodic_media">
+		<value condition="[Control.HasFocus(3100) | ListItem.IsCollection] + [String.IsEqual(Container(3100).ListItem.DBType,tvshow) | String.IsEqual(Container(3100).ListItem.DBType,episode) | String.IsEqual(Container(3100).ListItem.DBType,season)]">tv</value>
+		<value condition="!Control.HasFocus(3100) + !ListItem.IsCollection + [String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)]">tv</value>
+	</variable>
+	<variable name="label_studio_media">
+		<value condition="Control.HasFocus(3100) | ListItem.IsCollection">$INFO[Container(3100).ListItem.Studio]</value>
+		<value condition="String.Contains(ListItem.Path,themoviedb.helper)">$INFO[Container(9000).ListItem.Studio]</value>
+		<value>$INFO[ListItem.Studio]</value>
+	</variable>
+
+	<variable name="label_mpaa_player">
+		<value>$INFO[VideoPlayer.mpaa]</value>
+	</variable>
+	<variable name="label_episodic_player">
+		<value condition="!String.IsEmpty(VideoPlayer.TVShowDBID)">tv</value>
+	</variable>
+	<variable name="label_studio_player">
+		<value>$INFO[VideoPlayer.Studio]</value>
+	</variable>
+
+</includes>

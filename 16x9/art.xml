@@ -19,226 +19,35 @@
 	</include>
 
 	<include name="atr_artwork_visit_stamp">
-		<param name="id" />
 		<param name="hold" default="false" />
+		<param name="id" />
 		<definition>
 			<onfocus condition="String.IsEmpty(Window(home).Property(from_tab_$PARAM[id])) + String.IsEmpty(Window(home).Property(from_search_edit)) + String.IsEmpty(Window(home).Property(from_interlude)) + String.IsEmpty(Window(home).Property(edit_scripted_write)) + ![$PARAM[hold]]">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)],home)</onfocus>
 		</definition>
 	</include>
 
-	<include name="img_icon">
-		<param name="width" default="20%" />
-		<param name="height" default="20%" />
-		<definition>
-			<control type="image">
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
-				<texture colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
-				<aspectratio>keep</aspectratio>
-				<nested />
-			</control>
-		</definition>
-	</include>
-
-	<include name="img_art">
-		<param name="visible" default="true" />
-		<param name="aspectratio_aligny" default="center" />
-		<param name="fadetime" default="0" />
-		<param name="overlay_dim" default="false" />
-		<definition>
-			<control type="image">
-				<visible>$PARAM[visible]</visible>
-				<texture background="true" diffuse="$PARAM[diffuse].png">$PARAM[texture]</texture>
-				<aspectratio scalediffuse="false" align="center" aligny="$PARAM[aspectratio_aligny]">scale</aspectratio>
-				<fadetime>$PARAM[fadetime]</fadetime>
-				<include content="ani_fadediffuse_darken33">
-					<param name="condition" value="$PARAM[overlay_dim]" />
-				</include>
-				<nested />
-			</control>
-		</definition>
-	</include>
-
-	<include name="img_multiart_focused">
-		<param name="register" default="3400" />
-		<definition>
-			<include content="img_art">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="texture" value="$VAR[texture_multiart_$PARAM[register]]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="fadetime" value="transition_4x" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<include content="ani_visible_fade1x" />
-				<nested />
-			</include>
-		</definition>
-	</include>
-
-	<include name="img_multiart_unfocused">
-		<param name="register" default="3400" />
-		<definition>
-			<include content="img_art">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="texture" value="$VAR[texture_multiart_$PARAM[register]]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="fadetime" value="0" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<include content="ani_hidden_fade1x" />
-			</include>
-		</definition>
-	</include>
-
-	<include name="img_blur_band">
-		<param name="band" default="full" />
-		<param name="band_min" default="0" />
-		<param name="band_max" default="1920" />
-		<param name="ani" default="ani_visible/hidden_fade1x" />
-		<param name="fadetime_base" default="transition_1x" />
-		<param name="fadetime_multiart" default="transition_4x" />
-		<definition>
-			<!-- base band: partners the base art transition (1x tempo) -->
-			<include content="img_art">
-				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + String.IsEqual(Container(9300).ListItem.Art(icon_darken_element),-1) + !String.IsEmpty(Container(9300).ListItem.Art(icon_darken_label_width)) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_min]) + Integer.IsLess(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_max]) + [$PARAM[visible]]" />
-				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon)]" />
-				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
-				<param name="aspectratio_aligny" value="bottom" />
-				<param name="fadetime" value="$PARAM[fadetime_base]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<height>140</height>
-				<bottom>0</bottom>
-				<include content="$PARAM[ani]" />
-				<include content="efx_blur_contrast_boost" />
-			</include>
-	<!-- multiart band: partners img_multiart_focused (4x tempo) -->
-			<include content="img_art">
-				<param name="visible" value="$EXP[blur_band_source_multiart] + !Container(9300).IsUpdating + String.IsEqual(Container(9300).ListItem.Art(icon_darken_element),-1) + !String.IsEmpty(Container(9300).ListItem.Art(icon_darken_label_width)) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_min]) + Integer.IsLess(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_max]) + [$PARAM[visible]]" />
-				<param name="texture" value="$INFO[Container(9400).ListItem.Art(icon)]" />
-				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
-				<param name="aspectratio_aligny" value="bottom" />
-				<param name="fadetime" value="$PARAM[fadetime_multiart]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<height>140</height>
-				<bottom>0</bottom>
-				<include content="$PARAM[ani]" />
-				<include content="efx_blur_contrast_boost" />
-			</include>
-		</definition>
-	</include>
-
-	<include name="blk_blur_bands">
-		<param name="visible" default="true" />
-		<param name="overlay_dim" default="false" />
-		<!-- band_medium/band_full are label widths in icon_darken_frame px; must match the widths baked into $PARAM[diffuse]_blur_bands_{narrow,medium,full} masks -->
-		<param name="band_medium" default="1920" />
-		<param name="band_full" default="1920" />
-		<definition>
-			<include content="img_blur_band">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<param name="band" value="narrow" />
-				<param name="band_min" value="0" />
-				<param name="band_max" value="$PARAM[band_medium]" />
-				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
-				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
-				<param name="ani" value="$PARAM[ani]" />
-			</include>
-			<include content="img_blur_band">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<param name="band" value="medium" />
-				<param name="band_min" value="$PARAM[band_medium]" />
-				<param name="band_max" value="$PARAM[band_full]" />
-				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
-				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
-				<param name="ani" value="$PARAM[ani]" />
-			</include>
-			<include content="img_blur_band">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<param name="band" value="full" />
-				<param name="band_min" value="$PARAM[band_full]" />
-				<param name="band_max" value="1920" />
-				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
-				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
-				<param name="ani" value="$PARAM[ani]" />
-			</include>
-		</definition>
-	</include>
-
-	<include name="grp_icon">
-		<control type="group">
-			<visible>$PARAM[visible]</visible>
-			<visible>!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Label)</visible>
-			<left>$PARAM[left]</left>
-			<top>$PARAM[top]</top>
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
-			<nested />
-		</control>
-	</include>
-
-	<include name="tpl_focus_region">
-		<param name="visible" default="true" />
-		<param name="left" default="0" />
-		<param name="top" default="0" />
-		<param name="width" default="480" />
-		<param name="height" default="720" />
-		<param name="orientation" default="vertical" />
-		<param name="secondary_blur_bands" default="false" />
-		<definition>
-			<control type="grouplist">
-				<visible>$PARAM[visible]</visible>
-				<left>$PARAM[left]</left>
-				<width>$PARAM[width]</width>
-				<top>$PARAM[top]</top>
-				<height>$PARAM[height]</height>
-				<orientation>$PARAM[orientation]</orientation>
-				<usecontrolcoords>true</usecontrolcoords>
-				<itemgap>0</itemgap>
-				<include content="atr_scrolltime_default" />
-				<nested />
-				<include content="blk_secondary_art" condition="$PARAM[secondary]">
-					<param name="width" value="$PARAM[width]" />
-					<param name="height" value="$PARAM[height]" />
-					<param name="texture_stub" value="$PARAM[secondary_texture_stub]" />
-					<param name="diffuse" value="$PARAM[diffuse]" />
-					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
-					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-					<param name="prev_zoom_center" value="$PARAM[prev_zoom_center]" />
-					<param name="next_zoom_center" value="$PARAM[next_zoom_center]" />
-					<param name="blur_bands" value="$PARAM[secondary_blur_bands]" />
-					<param name="blur_bands_medium" value="$PARAM[blur_bands_medium]" />
-					<param name="blur_bands_full" value="$PARAM[blur_bands_full]" />
-				</include>
-			</control>
-		</definition>
-	</include>
-
 	<include name="tpl_art_focused">
-		<param name="visible" default="true" />
-		<param name="position" default="0" />
-		<param name="multiart" default="false" />
-		<param name="multiart_register" default="3400" />
-		<param name="efx_art_darken" default="false" />
-		<param name="blur_bands" default="false" />
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
+		<param name="blur_bands" default="false" />
+		<param name="efx_art_darken" default="false" />
+		<param name="multiart" default="false" />
+		<param name="multiart_register" default="3400" />
+		<param name="position" default="0" />
+		<param name="visible" default="true" />
 		<definition>
 			<include content="grp_icon">
-				<param name="id" value="$PARAM[id]" />
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="position" value="$PARAM[position]" />
-				<param name="left" value="$PARAM[left]" />
-				<param name="top" value="$PARAM[top]" />
-				<param name="width" value="$PARAM[width]" />
 				<param name="height" value="$PARAM[height]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="position" value="$PARAM[position]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="$PARAM[width]" />
 				<include content="img_art">
-					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_1x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation>
 					<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 						<param name="time" value="1x" />
@@ -248,57 +57,84 @@
 					</include>
 				</include>
 				<include content="img_multiart_focused" condition="$EXP[multiart_window]">
-					<param name="visible" value="$PARAM[multiart]" />
-					<param name="register" value="$PARAM[multiart_register]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="register" value="$PARAM[multiart_register]" />
+					<param name="visible" value="$PARAM[multiart]" />
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
 				<include content="blk_blur_bands" condition="$PARAM[blur_bands]">
-					<param name="visible" value="$PARAM[blur_bands_visible]" />
+					<param name="band_full" value="$PARAM[blur_bands_full]" />
+					<param name="band_medium" value="$PARAM[blur_bands_medium]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-					<param name="band_medium" value="$PARAM[blur_bands_medium]" />
-					<param name="band_full" value="$PARAM[blur_bands_full]" />
+					<param name="visible" value="$PARAM[blur_bands_visible]" />
 				</include>
 				<include content="img_icon">
-					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
 					<param name="colordiffuse" value="lemon_meringue" />
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
 				</include>
+				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="tpl_art_animated">
+		<param name="ani_condition" default="false" />
+		<param name="ani_delay" default="0" />
+		<param name="ani_effect" default="fade" />
+		<param name="ani_end" default="100" />
+		<param name="ani_time" default="transition_1x" />
+		<param name="ani_type" default="Conditional" />
+		<param name="position" default="0" />
+		<param name="visible" default="true" />
+		<definition>
+			<include content="tpl_art_unfocused">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime" value="$PARAM[fadetime]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="position" value="$PARAM[position]" />
+				<param name="texture_stub" value="$PARAM[texture_stub]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="$PARAM[width]" />
+				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="$PARAM[ani_time]" delay="$PARAM[ani_delay]" tween="sine" easing="inout" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
 				<nested />
 			</include>
 		</definition>
 	</include>
 
 	<include name="tpl_art_unfocused">
-		<param name="visible" default="true" />
-		<param name="position" default="0" />
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
+		<param name="position" default="0" />
+		<param name="visible" default="true" />
 		<definition>
 			<include content="grp_icon">
-				<param name="id" value="$PARAM[id]" />
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="position" value="$PARAM[position]" />
-				<param name="left" value="$PARAM[left]" />
-				<param name="top" value="$PARAM[top]" />
-				<param name="width" value="$PARAM[width]" />
 				<param name="height" value="$PARAM[height]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="position" value="$PARAM[position]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="$PARAM[width]" />
 				<include content="img_art">
-					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fadetime" value="$PARAM[fadetime]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<include content="$PARAM[ani_dim]"><!-- image-level dim hook: fadediffuse is inert at group level -->
 						<param name="condition" value="$PARAM[ani_dim_condition]" />
 					</include>
 				</include>
 				<nested />
 				<include content="img_icon">
-					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
 					<param name="colordiffuse" value="lemon_meringue" />
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
 				</include>
@@ -306,29 +142,90 @@
 		</definition>
 	</include>
 
-	<include name="tpl_art_animated">
-		<param name="visible" default="true" />
-		<param name="position" default="0" />
-		<param name="ani_effect" default="fade" />
-		<param name="ani_end" default="100" />
-		<param name="ani_condition" default="false" />
-		<param name="ani_type" default="Conditional" />
-		<param name="ani_time" default="transition_1x" />
-		<param name="ani_delay" default="0" />
+	<include name="tpl_art_transition">
+		<param name="efx_art_darken" default="false" />
+		<param name="texture_probe_destination" default="6301" />
+		<param name="texture_probe_source" default="6302" />
+		<param name="zoom_start" default="108" />
 		<definition>
-			<include content="tpl_art_unfocused">
-				<param name="visible" value="$PARAM[visible]" />
-				<param name="id" value="$PARAM[id]" />
-				<param name="position" value="$PARAM[position]" />
-				<param name="left" value="$PARAM[left]" />
-				<param name="top" value="$PARAM[top]" />
-				<param name="width" value="$PARAM[width]" />
-				<param name="height" value="$PARAM[height]" />
-				<param name="texture_stub" value="$PARAM[texture_stub]" />
+			<control type="label" id="$PARAM[texture_probe_destination]">
+				<visible>false</visible>
+				<label>$VAR[texture_$PARAM[texture_stub]0]</label>
+			</control>
+			<control type="label" id="$PARAM[texture_probe_source]">
+				<visible>false</visible>
+				<label>$VAR[texture_$PARAM[texture_stub]_base0]</label>
+			</control>
+			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="fadetime" value="$PARAM[fadetime]" />
-				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="$PARAM[ani_time]" delay="$PARAM[ani_delay]" tween="sine" easing="inout" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
-				<nested />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
+				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
+				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="Container($PARAM[id]).OnPrevious | [!Container($PARAM[id]).OnNext + [!$EXP[container_scrolling_$PARAM[region]_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]" />
+				</include>
+				<animation type="Visible" reversible="false">
+					<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
+					<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[zoom_center_prev]" time="transition_1x" tween="sine" easing="inout" />
+				</animation>
+			</include>
+			<include content="img_art">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
+				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
+				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="Container($PARAM[id]).OnNext | [!Container($PARAM[id]).OnPrevious + [!$EXP[container_scrolling_$PARAM[region]_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]" />
+				</include>
+				<animation type="Visible" reversible="false">
+					<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
+					<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[zoom_center_next]" time="transition_1x" tween="sine" easing="inout" />
+				</animation>
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_blur_bands">
+		<param name="band_full" default="1920" />
+		<!-- band_medium/band_full are label widths in icon_darken_frame px; must match the widths baked into $PARAM[diffuse]_blur_bands_{narrow,medium,full} masks -->
+		<param name="band_medium" default="1920" />
+		<param name="overlay_dim" default="false" />
+		<param name="visible" default="true" />
+		<definition>
+			<include content="img_blur_band">
+				<param name="ani" value="$PARAM[ani]" />
+				<param name="band" value="narrow" />
+				<param name="band_max" value="$PARAM[band_medium]" />
+				<param name="band_min" value="0" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
+				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="visible" value="$PARAM[visible]" />
+			</include>
+			<include content="img_blur_band">
+				<param name="ani" value="$PARAM[ani]" />
+				<param name="band" value="medium" />
+				<param name="band_max" value="$PARAM[band_full]" />
+				<param name="band_min" value="$PARAM[band_medium]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
+				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="visible" value="$PARAM[visible]" />
+			</include>
+			<include content="img_blur_band">
+				<param name="ani" value="$PARAM[ani]" />
+				<param name="band" value="full" />
+				<param name="band_max" value="1920" />
+				<param name="band_min" value="$PARAM[band_full]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
+				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="visible" value="$PARAM[visible]" />
 			</include>
 		</definition>
 	</include>
@@ -344,48 +241,159 @@
 		</control>
 	</include>
 
-	<include name="tpl_art_transition">
-		<param name="efx_art_darken" default="false" />
-		<param name="zoom_start" default="108" />
-		<param name="texture_destination_probe" default="6301" />
-		<param name="texture_source_probe" default="6302" />
+	<include name="img_icon">
+		<param name="height" default="20%" />
+		<param name="width" default="20%" />
 		<definition>
-			<control type="label" id="$PARAM[texture_destination_probe]">
-				<visible>false</visible>
-				<label>$VAR[texture_$PARAM[texture_stub]0]</label>
+			<control type="image">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
+				<aspectratio>keep</aspectratio>
+				<nested />
 			</control>
-			<control type="label" id="$PARAM[texture_source_probe]">
-				<visible>false</visible>
-				<label>$VAR[texture_$PARAM[texture_stub]_base0]</label>
+		</definition>
+	</include>
+
+	<include name="img_multiart_unfocused">
+		<param name="ani" default="ani_hidden_fade1x" />
+		<param name="flipx" default="false" />
+		<param name="flipy" default="false" />
+		<param name="register" default="3400" />
+		<definition>
+			<include content="img_art">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime" value="0" />
+				<param name="flipx" value="$PARAM[flipx]" />
+				<param name="flipy" value="$PARAM[flipy]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="texture" value="$VAR[texture_multiart_$PARAM[register]]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<include content="$PARAM[ani]" />
+				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="tpl_focus_region">
+		<param name="blur_bands_secondary" default="false" />
+		<param name="height" default="720" />
+		<param name="left" default="0" />
+		<param name="orientation" default="vertical" />
+		<param name="top" default="0" />
+		<param name="visible" default="true" />
+		<param name="width" default="480" />
+		<definition>
+			<control type="grouplist">
+				<visible>$PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<width>$PARAM[width]</width>
+				<top>$PARAM[top]</top>
+				<height>$PARAM[height]</height>
+				<orientation>$PARAM[orientation]</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<itemgap>0</itemgap>
+				<include content="atr_scrolltime_default" />
+				<nested />
+				<include content="blk_secondary_art" condition="$PARAM[secondary]">
+					<param name="blur_bands" value="$PARAM[blur_bands_secondary]" />
+					<param name="blur_bands_full" value="$PARAM[blur_bands_full]" />
+					<param name="blur_bands_medium" value="$PARAM[blur_bands_medium]" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="texture_stub" value="$PARAM[texture_stub_secondary]" />
+					<param name="width" value="$PARAM[width]" />
+					<param name="zoom_center_next" value="$PARAM[zoom_center_next]" />
+					<param name="zoom_center_prev" value="$PARAM[zoom_center_prev]" />
+				</include>
 			</control>
+		</definition>
+	</include>
+
+	<include name="grp_icon">
+		<control type="group">
+			<visible>$PARAM[visible]</visible>
+			<visible>!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Label)</visible>
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<nested />
+		</control>
+	</include>
+
+	<include name="img_blur_band">
+		<param name="ani" default="ani_visible/hidden_fade1x" />
+		<param name="band" default="full" />
+		<param name="band_max" default="1920" />
+		<param name="band_min" default="0" />
+		<param name="fadetime_base" default="transition_1x" />
+		<param name="fadetime_multiart" default="transition_4x" />
+		<definition>
+			<!-- base band: partners the base art transition (1x tempo) -->
 			<include content="img_art">
-				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_destination_probe]),Control.GetLabel($PARAM[texture_source_probe]))" />
-				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="aspectratio_aligny" value="bottom" />
+				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
+				<param name="fadetime" value="$PARAM[fadetime_base]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
-				<include content="ani_conditional_fade0x">
-					<param name="condition" value="Container($PARAM[id]).OnPrevious | [!Container($PARAM[id]).OnNext + [!$EXP[container_scrolling_$PARAM[region]_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]" />
-				</include>
-				<animation type="Visible" reversible="false">
-					<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
-					<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[prev_zoom_center]" time="transition_1x" tween="sine" easing="inout" />
-				</animation>
+				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon)]" />
+				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + String.IsEqual(Container(9300).ListItem.Art(icon_darken_element),-1) + !String.IsEmpty(Container(9300).ListItem.Art(icon_darken_label_width)) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_min]) + Integer.IsLess(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_max]) + [$PARAM[visible]]" />
+				<bottom>0</bottom>
+				<height>140</height>
+				<include content="$PARAM[ani]" />
+				<include content="efx_blur_contrast_boost" />
 			</include>
+			<!-- multiart band: partners img_multiart_focused (4x tempo) -->
 			<include content="img_art">
-				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_destination_probe]),Control.GetLabel($PARAM[texture_source_probe]))" />
-				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="aspectratio_aligny" value="bottom" />
+				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
+				<param name="fadetime" value="$PARAM[fadetime_multiart]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
-				<include content="ani_conditional_fade0x">
-					<param name="condition" value="Container($PARAM[id]).OnNext | [!Container($PARAM[id]).OnPrevious + [!$EXP[container_scrolling_$PARAM[region]_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]" />
-				</include>
-				<animation type="Visible" reversible="false">
-					<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
-					<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[next_zoom_center]" time="transition_1x" tween="sine" easing="inout" />
-				</animation>
+				<param name="texture" value="$INFO[Container(9400).ListItem.Art(icon)]" />
+				<param name="visible" value="$EXP[blur_band_source_multiart] + !Container(9300).IsUpdating + String.IsEqual(Container(9300).ListItem.Art(icon_darken_element),-1) + !String.IsEmpty(Container(9300).ListItem.Art(icon_darken_label_width)) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_min]) + Integer.IsLess(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_max]) + [$PARAM[visible]]" />
+				<bottom>0</bottom>
+				<height>140</height>
+				<include content="$PARAM[ani]" />
+				<include content="efx_blur_contrast_boost" />
 			</include>
+		</definition>
+	</include>
+
+	<include name="img_multiart_focused">
+		<param name="register" default="3400" />
+		<definition>
+			<include content="img_art">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime" value="transition_4x" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="texture" value="$VAR[texture_multiart_$PARAM[register]]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<include content="ani_visible_fade1x" />
+				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_art">
+		<param name="aspectratio_aligny" default="center" />
+		<param name="fadetime" default="0" />
+		<param name="flipx" default="false" />
+		<param name="flipy" default="false" />
+		<param name="overlay_dim" default="false" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="image">
+				<visible>$PARAM[visible]</visible>
+				<texture background="true" diffuse="$PARAM[diffuse].png" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
+				<aspectratio scalediffuse="false" align="center" aligny="$PARAM[aspectratio_aligny]">scale</aspectratio>
+				<fadetime>$PARAM[fadetime]</fadetime>
+				<include content="ani_fadediffuse_darken33">
+					<param name="condition" value="$PARAM[overlay_dim]" />
+				</include>
+				<nested />
+			</control>
 		</definition>
 	</include>
 
