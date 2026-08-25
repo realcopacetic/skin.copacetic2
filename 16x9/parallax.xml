@@ -22,15 +22,18 @@
 	     direction's fb and clears the other, hard-cuts all channels, fires
 	     nothing, never touches rotation memory. Sweeper clears visual latches
 	     only — NEVER next_p/next_n (those die on window unload only).
-	     TIMING (written x1.5 = eff): slides/darkens 360; scrolltime 540 RAW
+	     TIMING (written x1.2 = eff): slides/darkens 360 (432 eff); scrolltime 432 RAW
 	     ms (RATIO LAW: written_slide x multiplier x ratio, 1.0 strict;
 	     effectslowdown scales written times, NOT scrolltime — debug@5x use
-	     1800); fire 40 (60 eff, pipeline floor); pacer 160 (240 eff);
-	     sweeper 420 (630 eff, kept > fire + scrolltime so
+	     1800); fire 50 (60 eff, pipeline floor); pacer 200 (240 eff);
+	     sweeper 440 (528 eff, kept > fire + scrolltime so
 	     "post-sweep = all deltas dead" stays true).
+	     Fire/pacer/sweeper are defined in EFFECTIVE ms (pipeline and stall
+	     physics) — rewrite as eff/multiplier when effectslowdown changes;
+	     slides stay written, scrolltime follows them.
 	     STALL-BUDGET INVARIANT (the load-bearing arithmetic):
 	         pacer_eff x channels_per_direction - (fire_eff + scrolltime)
-	             >= worst sustained GUI stall     (240 x 3 - 600 = 120ms).
+	             >= worst sustained GUI stall     (240 x 3 - 492 = 228ms).
 	     The pacer is the ONLY timing whose undershoot can corrupt; fire and
 	     sweeper fail honest (swallowed no-op / early cut).
 	     CSCROLLER LAWS: clamp-home teleports the VALUE, not the FLIGHT;
@@ -192,10 +195,10 @@
 				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_nb))">PageDown($PARAM[id]923)</onfocus>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_nc))">PageDown($PARAM[id]925)</onfocus>
 				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
-				<!-- 40 written = 60 eff pipeline floor. armed is cool-press-only;
+				<!-- 50 written = 60 eff pipeline floor (1.2x effectslowdown). armed is cool-press-only;
 				     the unconditional clear also retires armed from a cancelled
 				     fire. -->
-				<animation effect="slide" end="0,0" time="40" reversible="false">Focus</animation>
+				<animation effect="slide" end="0,0" time="50" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
@@ -205,11 +208,11 @@
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
-				<!-- The gate's clock: clears hot 240 eff after the last press.
+				<!-- 200 written = 240 eff: clears hot 240 eff after the last press.
 				     The ONLY timing whose undershoot corrupts — it alone carries
 				     the stall-budget margin (header). Scales under
 				     effectslowdown; scrolltime does not. -->
-				<animation effect="slide" end="0,0" time="160" reversible="false">Focus</animation>
+				<animation effect="slide" end="0,0" time="200" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
@@ -232,7 +235,7 @@
 				     > fire + scrolltime so "post-sweep = all deltas dead" stays
 				     true. Undershoot is honest (visible cut), never corrupt.
 				     Clears visual latches only — NEVER next_p/next_n. -->
-				<animation effect="slide" end="0,0" time="420" reversible="false">Focus</animation>
+				<animation effect="slide" end="0,0" time="440" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
@@ -446,7 +449,7 @@
 				<!-- RAW ms (ratio law: header). Tween MUST match the frame slide.
 				     Also sets the channel DIRTY time (stall-budget invariant).
 				     Debug@5x: 1800. -->
-				<scrolltime tween="quadratic" easing="in">540</scrolltime>
+				<scrolltime tween="quadratic" easing="in">432</scrolltime>
 				<pagecontrol>$PARAM[pagecontrol]</pagecontrol>
 				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property($PARAM[ch])) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
 				<animation effect="slide" start="0,0" end="1920,0" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
@@ -497,7 +500,7 @@
 				<!-- RAW ms (ratio law: header). Tween MUST match the frame slide.
 				     Also sets the channel DIRTY time (stall-budget invariant).
 				     Debug@5x: 1800. -->
-				<scrolltime tween="quadratic" easing="in">540</scrolltime>
+				<scrolltime tween="quadratic" easing="in">432</scrolltime>
 				<pagecontrol>$PARAM[pagecontrol]</pagecontrol>
 				<animation effect="rotate" start="180" end="180" time="0" center="auto" condition="true">Conditional</animation>
 				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property($PARAM[ch])) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>

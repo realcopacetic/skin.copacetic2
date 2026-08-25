@@ -1,48 +1,211 @@
 {
   "mapping": "regions",
   "variables": {
-    "art_clearlogo_{region}": {
-      "filter": "In({region}, [primary, secondary])",
-      "values": [
-        { "condition": "!String.IsEmpty({listitem}.Art(clearlogo))", "value": "$INFO[{listitem}.Art(clearlogo)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(tvshow.clearlogo))", "value": "$INFO[{listitem}.Art(tvshow.clearlogo)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(artist.clearlogo))", "value": "$INFO[{listitem}.Art(artist.clearlogo)]" }
+    "_probe_flags_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "outputs": { "mpaa": "label_mpaa_{region}", "episodic": "label_episodic_{region}", "studio": "label_studio_{region}" },
+      "rows": [
+        { "condition": "{guard} + [String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,season)]", "episodic": "tv" },
+        { "condition": "{guard}", "mpaa": "$INFO[{listitem}.mpaa]" },
+        { "condition": "{guard} + String.Contains({listitem}.Path,themoviedb.helper)", "studio": "$INFO[{metadata}.ListItem.Studio]" },
+        { "condition": "{guard}", "studio": "$INFO[{listitem}.Studio]" }
       ]
     },
-    "art_fanart_{region}": {
-      "filter": "In({region}, [primary, secondary])",
-      "values": [
-        { "condition": "!String.IsEmpty({listitem}.Art(thumb)) + String.IsEqual({listitem}.DBType,episode) + !Window.Is(home)", "value": "$INFO[{listitem}.Art(thumb)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(landscape)) + $EXP[art_landscape_visible]", "value": "$INFO[{listitem}.Art(landscape)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(fanart))", "value": "$INFO[{listitem}.Art(fanart)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(tvshow.landscape)) + $EXP[art_landscape_visible]", "value": "$INFO[{listitem}.Art(tvshow.landscape)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(tvshow.fanart))", "value": "$INFO[{listitem}.Art(tvshow.fanart)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(artist.landscape)) + $EXP[art_landscape_visible]", "value": "$INFO[{listitem}.Art(artist.landscape)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(artist.fanart))", "value": "$INFO[{listitem}.Art(artist.fanart)]" },
-        { "condition": "!String.IsEmpty({listitem}.Art(thumb)) + [String.IsEqual({listitem}.DBType,album) | String.IsEqual({listitem}.DBType,song)]", "value": "$INFO[{listitem}.Art(thumb)]" }
-      ]
+    "label_body_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + {identity_show} + String.IsEqual({listitem}.DBType,episode) + !String.IsEmpty({listitem}.Season)", "value": "$INFO[{listitem}.Season]$VAR[label_episode_{region}]$INFO[{listitem}.Title, \u2022 ]$INFO[{listitem}.Duration(mins), \u2022 ,m]$INFO[{listitem}.Plot, \u2022 ]" },
+          { "condition": "{guard} + {identity_show} + String.IsEqual({listitem}.DBType,episode)", "value": "$INFO[{listitem}.Title]$INFO[{listitem}.Duration(mins), \u2022 ,m]$INFO[{listitem}.Plot, \u2022 ]" },
+          { "condition": "{guard} + {identity_show} + String.IsEqual({listitem}.DBType,season)", "value": "$INFO[{listitem}.Label]$INFO[{listitem}.Episode, \u2022 , episodes]$INFO[{listitem}.Property(WatchedEpisodes), \u2022 ]$INFO[{listitem}.Property(TotalEpisodes),/, $LOCALIZE[16102]]$INFO[{metadata}.ListItem.Plot, \u2022 ]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Plot)", "value": "$VAR[label_meta_{region}] \u2022 $INFO[{listitem}.Plot]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Property(Artist_Description))", "value": "$VAR[label_meta_{region}] \u2022 $INFO[{listitem}.Property(Artist_Description)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Property(Album_Description))", "value": "$VAR[label_meta_{region}] \u2022 $INFO[{listitem}.Property(Album_Description)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.AddonDescription)", "value": "$VAR[label_meta_{region}] \u2022 $INFO[{listitem}.AddonDescription]" },
+          { "condition": "{guard} + !String.IsEmpty({metadata}.ListItem.Plot)", "value": "$VAR[label_meta_{region}] \u2022 $INFO[{metadata}.ListItem.Plot]" },
+          { "condition": "{guard}", "value": "$VAR[label_meta_{region}]" }
+        ] ]
+    },
+    "label_body_truncated_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({metadata}.ListItem.Property(truncated_label))", "value": "$INFO[{metadata}.ListItem.Property(truncated_label)]" },
+          { "condition": "{guard}", "value": "$VAR[label_body_{region}]" }
+        ] ]
     },
     "label_episode_{region}": {
-      "filter": "In({region}, [primary, secondary])",
-      "values": [
-        { "condition": "Integer.IsLess({listitem}.Episode,10)", "value": "$INFO[{listitem}.Episode,x0]" },
-        { "value": "$INFO[{listitem}.Episode,x]" }
-      ]
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + Integer.IsLess({listitem}.Episode,10)", "value": "$INFO[{listitem}.Episode,x0]" },
+          { "condition": "{guard}", "value": "$INFO[{listitem}.Episode,x]" }
+        ] ]
     },
-    "label_textbox_{region}": {
-      "filter": "In({region}, [primary, secondary])",
+    "label_identity_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + {identity_show} + [String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,season)] + !String.IsEmpty({listitem}.TVShowTitle)", "value": "$INFO[{listitem}.TVShowTitle]" },
+          { "condition": "{guard}", "value": "$VAR[label_title_{region}]" }
+        ] ]
+    },
+    "label_meta_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Year) + Integer.IsGreater({listitem}.Property(TotalSeasons),1) + !String.IsEmpty({listitem}.Property(WatchedEpisodes))", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.Property(TotalSeasons), \u2022 ,S]$INFO[{listitem}.Property(WatchedEpisodes), \u2022 ]$INFO[{listitem}.Property(TotalEpisodes),/, $LOCALIZE[16102]]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Year) + !String.IsEmpty({listitem}.Property(WatchedEpisodes))", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.Property(WatchedEpisodes), \u2022 ]$INFO[{listitem}.Property(TotalEpisodes),/, $LOCALIZE[16102]]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Year) + String.IsEqual({listitem}.DBType,movie) + !String.IsEmpty({listitem}.EndTime)", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.EndTime, \u2022 $LOCALIZE[31100] ]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Year)", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.EndTime, \u2022 $LOCALIZE[31100] ]" },
+          { "condition": "{guard} + {listitem}.IsCollection + Integer.IsGreater(Container(3100).NumItems,0) + !String.IsEmpty(Container(3100).ListItem(0).Year)", "value": "$INFO[Container(3100).ListItem(0).Year]$INFO[Container(3100).ListItem(-1).Year,-]$INFO[Container(3100).NumItems, \u2022 , $LOCALIZE[342]]" },
+          { "condition": "{guard} + {listitem}.IsCollection + Integer.IsGreater(Container(3100).NumItems,0)", "value": "$INFO[Container(3100).NumItems,, $LOCALIZE[342]]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,artist) + !String.IsEmpty({listitem}.Genre)", "value": "$INFO[{listitem}.Genre]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.Year)", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album)", "value": "$INFO[{listitem}.Genre]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,song) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Album, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,song)", "value": "$INFO[{listitem}.Album]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,tvshow) + !String.IsEmpty({listitem}.Year)", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,tvshow)", "value": "$INFO[{listitem}.Genre]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,season)", "value": "$INFO[{listitem}.TVShowTitle]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,episode) + !String.IsEmpty({listitem}.Premiered)", "value": "$INFO[{listitem}.Premiered]$INFO[{listitem}.Duration(mins), \u2022 ,m]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,episode)", "value": "$INFO[{listitem}.TVShowTitle]$INFO[{listitem}.Duration(mins), \u2022 ,m]" },
+          { "condition": "{guard} + {listitem}.IsCollection + Integer.IsGreater(Container(3100).NumItems,0) + !String.IsEmpty(Container(3100).ListItem(0).Year)", "value": "$INFO[Container(3100).ListItem(0).Year]$INFO[Container(3100).ListItem(-1).Year,\u2013]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + {listitem}.IsCollection", "value": "$INFO[{listitem}.Genre]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,movie) + !String.IsEmpty({listitem}.Year)", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,movie)", "value": "$INFO[{listitem}.Genre]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,musicvideo) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Year, \u2022 ]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,artist) + !String.IsEmpty({listitem}.Genre)", "value": "$INFO[{listitem}.Genre]$INFO[{listitem}.Property(Artist_Style), \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,artist)", "value": "$INFO[{listitem}.Property(Artist_YearsActive)]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.AlbumArtist)", "value": "$INFO[{listitem}.AlbumArtist]$INFO[{listitem}.Year, \u2022 ]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Year, \u2022 ]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.Year)", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.Genre, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,song) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Album, \u2022 ]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,song) + !String.IsEmpty({listitem}.Album)", "value": "$INFO[{listitem}.Album]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.AddonType)", "value": "$INFO[{listitem}.AddonType]$INFO[{listitem}.AddonCreator, \u2022 ]$INFO[{listitem}.AddonVersion, \u2022 v]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.PictureResolution)", "value": "$INFO[{listitem}.PictureResolution]$INFO[{listitem}.PictureDate, \u2022 ]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Date)", "value": "$INFO[{listitem}.Date]$INFO[{listitem}.Size, \u2022 ]" },
+          { "condition": "{guard}", "value": "$INFO[{listitem}.Label]" }
+        ] ]
+    },
+    "label_meta_spotlight_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Duration) + !String.IsEmpty({listitem}.VideoResolution) + !String.IsEmpty({listitem}.EndTime)", "value": "$INFO[{listitem}.Duration(mins),, mins][CR]$VAR[label_resolution_{region}][CR]$LOCALIZE[31100] $INFO[{listitem}.EndTime]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Duration) + !String.IsEmpty({listitem}.VideoResolution)", "value": "$INFO[{listitem}.Duration(mins),, mins][CR]$VAR[label_resolution_{region}]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Duration) + !String.IsEmpty({listitem}.EndTime)", "value": "$INFO[{listitem}.Duration(mins),, mins][CR]$LOCALIZE[31100] $INFO[{listitem}.EndTime]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Duration) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,musicvideo)]", "value": "$INFO[{listitem}.Duration(mins),, mins]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.VideoResolution)", "value": "$VAR[label_resolution_{region}]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,tvshow) + !String.IsEmpty({listitem}.Property(TotalSeasons)) + !String.IsEmpty({listitem}.Studio)", "value": "$INFO[{listitem}.Property(TotalSeasons),, seasons][CR]$INFO[{listitem}.Property(WatchedEpisodes)]$INFO[{listitem}.Property(TotalEpisodes),/, $LOCALIZE[16102]][CR]$INFO[{listitem}.Studio]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,tvshow) + !String.IsEmpty({listitem}.Property(TotalSeasons))", "value": "$INFO[{listitem}.Property(TotalSeasons),, seasons][CR]$INFO[{listitem}.Property(WatchedEpisodes)]$INFO[{listitem}.Property(TotalEpisodes),/, $LOCALIZE[16102]]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,season) + !String.IsEmpty({listitem}.Episode) + !String.IsEmpty({listitem}.Studio)", "value": "$INFO[{listitem}.Episode,, episodes][CR]$INFO[{listitem}.Property(WatchedEpisodes)]$INFO[{listitem}.Property(TotalEpisodes),/, $LOCALIZE[16102]][CR]$INFO[{listitem}.Studio]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,season) + !String.IsEmpty({listitem}.Episode)", "value": "$INFO[{listitem}.Episode,, episodes][CR]$INFO[{listitem}.Property(WatchedEpisodes)]$INFO[{listitem}.Property(TotalEpisodes),/, $LOCALIZE[16102]]" },
+          { "condition": "{guard} + {listitem}.IsCollection + Integer.IsGreater(Container(3100).NumItems,0)", "value": "$INFO[Container(3100).NumItems,, $LOCALIZE[342]][CR]$INFO[{listitem}.mpaa]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,artist)", "value": "$INFO[{listitem}.Property(Artist_Formed)]$INFO[{listitem}.Property(Artist_Born)][CR]$INFO[{listitem}.Property(Artist_YearsActive)][CR]$INFO[{listitem}.Property(Artist_Disbanded)]$INFO[{listitem}.Property(Artist_Died)]" }
+        ] ]
+    },
+    "label_plot_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({metadata}.ListItem.Property(truncated_label))", "value": "$INFO[{metadata}.ListItem.Property(truncated_label)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Plot)", "value": "$INFO[{listitem}.Plot]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Property(Artist_Description))", "value": "$INFO[{listitem}.Property(Artist_Description)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Property(Album_Description))", "value": "$INFO[{listitem}.Property(Album_Description)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.AddonDescription)", "value": "$INFO[{listitem}.AddonDescription]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.AddonSummary)", "value": "$INFO[{listitem}.AddonSummary]" },
+          { "condition": "{guard} + !String.IsEmpty({metadata}.ListItem.Plot)", "value": "$INFO[{metadata}.ListItem.Plot]" },
+          { "condition": "{guard}", "value": "$VAR[label_meta_{region}]" }
+        ] ]
+    },
+    "label_prose_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({metadata}.ListItem.Property(truncated_label))", "value": "$INFO[{metadata}.ListItem.Property(truncated_label)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Plot)", "value": "$INFO[{listitem}.Plot]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Property(Artist_Description))", "value": "$INFO[{listitem}.Property(Artist_Description)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Property(Album_Description))", "value": "$INFO[{listitem}.Property(Album_Description)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.AddonDescription)", "value": "$INFO[{listitem}.AddonDescription]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.AddonSummary)", "value": "$INFO[{listitem}.AddonSummary]" },
+          { "condition": "{guard}", "value": "$INFO[{metadata}.ListItem.Plot]" }
+        ] ]
+    },
+    "label_quote_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Tagline)", "value": "$INFO[{listitem}.Tagline,,\u201d]" },
+          { "condition": "{guard} + !String.IsEmpty({metadata}.ListItem.Tagline)", "value": "$INFO[{metadata}.ListItem.Tagline,,\u201d]" },
+          { "condition": "{guard}", "value": "$VAR[label_title_{region}]" }
+        ] ]
+    },
+    "label_resolution_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + String.StartsWith({listitem}.VideoResolution,8K)", "value": "8K" },
+          { "condition": "{guard} + String.StartsWith({listitem}.VideoResolution,4K)", "value": "4K" },
+          { "condition": "{guard} + String.StartsWith({listitem}.VideoResolution,1080)", "value": "1080p" },
+          { "condition": "{guard} + String.StartsWith({listitem}.VideoResolution,720)", "value": "720p" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.VideoResolution)", "value": "SD" }
+        ] ]
+    },
+    "label_tagline_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Tagline)", "value": "$INFO[{listitem}.Tagline]" },
+          { "condition": "{guard}", "value": "$INFO[{metadata}.ListItem.Tagline]" }
+        ] ]
+    },
+    "label_title_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,episode) + !String.IsEmpty({listitem}.Season)", "value": "$INFO[{listitem}.Season]$VAR[label_episode_{region}]$INFO[{listitem}.Title, - ]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Title)", "value": "$INFO[{listitem}.Title]" },
+          { "condition": "{guard}", "value": "$INFO[{listitem}.Label]" }
+        ] ]
+    },
+    "label_typewriter_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + [!String.IsEmpty({listitem}.Tagline) | !String.IsEmpty({metadata}.ListItem.Tagline)]", "value": "$INFO[{listitem}.Label]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.TVShowTitle)", "value": "$INFO[{listitem}.TVShowTitle]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,musicvideo) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.AlbumArtist)", "value": "$INFO[{listitem}.AlbumArtist]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Year, \u2022 ]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,song) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.TrackNumber, \u2022 ]$INFO[{listitem}.Album, \u2022 ]" },
+          { "condition": "{guard}", "value": "$VAR[label_meta_{region}]" }
+        ] ]
+    },
+    "texture_{texture_prefix}_genre{range}": {
+      "index": { "start": 3200 },
+      "range": { "start": -3, "end": 3 },
+      "filter": "{slot_filter} + In({range}, {slot_range}) | {slot_filter} + In({range}, [-1, 0, 1])",
+      "items": [ "Sci-Fi & Fantasy", "Action & Adventure", "War & Politics", "Science Fiction", "TV Movie", "Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Kids", "Music", "Mystery", "News", "Reality", "Romance", "Soap", "Talk", "Thriller", "War", "Western" ],
       "values": [
-        { "condition": "String.IsEqual({listitem}.DBType,episode) + !String.IsEmpty({listitem}.Season) + $EXP[details_active]", "value": "$INFO[{listitem}.Season]$VAR[label_episode_{region}]$INFO[{listitem}.Title, • ]$INFO[{listitem}.Plot, • ]" },
-        { "condition": "String.IsEqual({listitem}.DBType,episode) + $EXP[details_active]", "value": "$INFO[{listitem}.Title]$INFO[{listitem}.Plot, • ]" },
-        { "condition": "String.IsEqual({listitem}.DBType,episode) + !String.IsEmpty({listitem}.Season)", "value": "$INFO[{listitem}.Season]$VAR[label_episode_{region}]$INFO[{listitem}.Title, • ]" },
-        { "condition": "String.IsEqual({listitem}.DBType,episode)", "value": "$INFO[{listitem}.Title]" },
-        { "condition": "String.IsEqual({listitem}.DBType,season) + $EXP[details_active]", "value": "$INFO[{listitem}.Label]$INFO[{listitem}.Episode, • , episodes]$INFO[{listitem}.Plot, • ]" },
-        { "condition": "String.IsEqual({listitem}.DBType,season)", "value": "$INFO[{listitem}.Label]$INFO[{listitem}.Episode, • , episodes]" },
-        { "condition": "String.IsEqual({listitem}.DBType,song)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Album, • ]$INFO[{listitem}.Duration, • ]" },
-        { "condition": "String.IsEqual({listitem}.DBType,musicvideo) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Year, • ]$INFO[{listitem}.Duration, • ]" },
-        { "condition": "String.IsEqual({listitem}.DBType,album) + String.IsEmpty({listitem}.Plot)", "value": "$INFO[{listitem}.Year]$INFO[{listitem}.Genre, • ]$INFO[{listitem}.Duration, • ]" },
-        { "condition": "!String.IsEmpty({listitem}.Plot)", "value": "$INFO[{listitem}.Plot]" },
-        { "value": "$INFO[{listitem}.Duration]$INFO[{listitem}.Date, • ]" }
+        { "condition": "String.StartsWith({listitem}({range}).Genre,{item})", "value": "icons/genres/{item}.png" },
+        { "condition": "!String.IsEmpty({listitem}({range}).ActualIcon)", "value": "$INFO[{listitem}({range}).ActualIcon]" },
+        { "value": "icons/Copacetic.png" }
       ]
     }
   }

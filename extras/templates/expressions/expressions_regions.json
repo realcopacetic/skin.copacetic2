@@ -1,28 +1,82 @@
 {
   "mapping": "regions",
   "expressions": {
-    "ready_artwork_{region}": {
+    "active_{region}": {
       "filter": "In({region}, [primary, secondary])",
       "rules": [
-        { "type": "assign", "value": "!String.IsEmpty({listitem}.Art(clearlogo)) | !String.IsEmpty({listitem}.Art(tvshow.clearlogo)) | !String.IsEmpty({listitem}.Art(fanart)) | !String.IsEmpty({listitem}.Art(tvshow.fanart)) | !String.IsEmpty({listitem}.Art(artist.clearlogo)) | !String.IsEmpty({listitem}.Art(artist.fanart)) | [!String.IsEmpty({listitem}.Art(thumb)) + [String.IsEqual({listitem}.DBType,album) | String.IsEqual({listitem}.DBType,song)]]" }
+        { "condition": "equals({region}, primary)", "type": "assign", "value": "!Window.IsVisible(home) + !String.IsEmpty(Container.CurrentItem)" },
+        { "condition": "equals({region}, secondary)", "type": "assign", "value": "$EXP[container_hasfocus_{region}] + !{container}.IsUpdating + !String.IsEmpty({container}.CurrentItem)" }
       ]
     },
-    "ready_typewriter_{region}_{range}": {
-      "range": { "start": -1, "end": 1 },
+    "container_hasfocus_{region}": {
+      "templates_from": [ "regions", "widgets", "search", "views" ],
+      "index": { "start": 3200 },
+      "filter": "{id_filter}",
+      "rules": [ { "type": "append", "value": "{hasfocus}" } ]
+    },
+    "container_hasfocus_{region}_list": {
+      "templates_from": [ "widgets", "search" ],
+      "index": { "start": 3200 },
+      "rules": [ { "type": "append", "value": "Control.HasFocus({index})" } ]
+    },
+    "container_onnext_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "In({region}, [primary, secondary, widgets, search])",
       "rules": [
-        {
-          "condition": "In({region}, [secondary])",
-          "type": "assign",
-          "value": "![Window.Is(videos) + $EXP[layout_strip_visible_{window}] + ![[$EXP[art_keyart_visible_{window}]] + [!String.IsEmpty({listitem}({range}).Art(keyart)) | !String.IsEmpty({listitem}({range}).Art(tvshow.keyart))]] + [!String.IsEmpty({listitem}({range}).Art(poster)) | !String.IsEmpty({listitem}({range}).Art(boxfront)) | !String.IsEmpty({listitem}({range}).Art(tvshow.poster))]]"
-        },
+        { "type": "append", "value": "[{onnext}]" }
+      ]
+    },
+    "container_onprev_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "In({region}, [primary, secondary, widgets, search])",
+      "rules": [
+        { "type": "append", "value": "[{onprev}]" }
+      ]
+    },
+    "container_scrolling_{region}": {
+      "rules": [ { "type": "assign", "value": "Control.IsVisible({latch_prev}) | Control.IsVisible({latch_next})" } ]
+    },
+    "container_scrolling_{region}_next": {
+      "rules": [ { "type": "assign", "value": "Control.IsVisible({latch_next})" } ]
+    },
+    "container_scrolling_{region}_prev": {
+      "rules": [ { "type": "assign", "value": "Control.IsVisible({latch_prev})" } ]
+    },
+    "container_switchingto_{region}": {
+      "templates_from": [ "regions", "widgets", "search", "views" ],
+      "index": { "start": 3200 },
+      "filter": "{id_filter}",
+      "rules": [ { "type": "append", "value": "[[{hasfocus}] + Control.IsVisible({latch_switching})]" } ]
+    },
+    "container_updating_{region}": {
+      "templates_from": [ "regions", "widgets", "search", "views" ],
+      "index": { "start": 3200 },
+      "filter": "{id_filter}",
+      "rules": [ { "type": "append", "value": "{updating}" } ]
+    },
+    "ready_typewriter_{region}_{range}": {
+      "note": "Hub row is deliberately true with no rail focused; it carries home and search instances because the hub spans both windows.",
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "range": { "start": -1, "end": 1 },
+      "filter": "In({region}, [primary, hub]) | equals({range}, 0)",
+      "rules": [
         {
           "condition": "In({region}, [hub])",
           "type": "assign",
           "value": "![$EXP[vue_strip_poster_visible_home] + ![[$EXP[art_keyart_visible_home]] + [!String.IsEmpty({listitem}({range}).Art(keyart)) | !String.IsEmpty({listitem}({range}).Art(tvshow.keyart))]] + [!String.IsEmpty({listitem}({range}).Art(poster)) | !String.IsEmpty({listitem}({range}).Art(boxfront)) | !String.IsEmpty({listitem}({range}).Art(tvshow.poster))]] + ![$EXP[vue_strip_poster_visible_search] + ![[$EXP[art_keyart_visible_search]] + [!String.IsEmpty({listitem}({range}).Art(keyart)) | !String.IsEmpty({listitem}({range}).Art(tvshow.keyart))]] + [!String.IsEmpty({listitem}({range}).Art(poster)) | !String.IsEmpty({listitem}({range}).Art(boxfront)) | !String.IsEmpty({listitem}({range}).Art(tvshow.poster))]]"
         },
         {
+          "condition": "In({region}, [primary, secondary])",
           "type": "assign",
           "value": "![$EXP[vue_strip_poster_visible_{window}] + ![[$EXP[art_keyart_visible_{window}]] + [!String.IsEmpty({listitem}({range}).Art(keyart)) | !String.IsEmpty({listitem}({range}).Art(tvshow.keyart))]] + [!String.IsEmpty({listitem}({range}).Art(poster)) | !String.IsEmpty({listitem}({range}).Art(boxfront)) | !String.IsEmpty({listitem}({range}).Art(tvshow.poster))]]"
+        },
+        {
+          "condition": "In({region}, [widgets, search])",
+          "type": "append",
+          "value": "[{guard} + ![$EXP[vue_strip_poster_visible_{window}] + ![[$EXP[art_keyart_visible_{window}]] + [!String.IsEmpty({listitem}({range}).Art(keyart)) | !String.IsEmpty({listitem}({range}).Art(tvshow.keyart))]] + [!String.IsEmpty({listitem}({range}).Art(poster)) | !String.IsEmpty({listitem}({range}).Art(boxfront)) | !String.IsEmpty({listitem}({range}).Art(tvshow.poster))]]]"
         }
       ]
     }

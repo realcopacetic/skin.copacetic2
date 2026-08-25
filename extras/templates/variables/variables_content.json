@@ -1,0 +1,164 @@
+{
+  "mapping": "none",
+  "variables": {
+    "{item}": {
+      "items": [ "label_body", "label_body_truncated", "label_episode", "label_identity", "label_meta", "label_meta_spotlight", "label_plot", "label_prose", "label_quote", "label_resolution", "label_tagline", "label_title" ],
+      "values": [
+        { "condition": "Window.IsVisible(1180)", "value": "$VAR[{item}_search]" },
+        { "condition": "Window.Is(home) + $EXP[container_hasfocus_dual]", "value": "$VAR[{item}_widgets]" },
+        { "condition": "Window.Is(home)", "value": "$VAR[{item}_primary]" },
+        { "condition": "$EXP[context_secondary]", "value": "$VAR[{item}_secondary]" },
+        { "value": "$VAR[{item}_primary]" }
+      ]
+    },
+    "art_clearlogo_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(clearlogo))", "value": "$INFO[{listitem}.Art(clearlogo)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))", "value": "$INFO[{listitem}.Art(tvshow.clearlogo)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(artist.clearlogo))", "value": "$INFO[{listitem}.Art(artist.clearlogo)]" }
+        ] ]
+    },
+    "art_fanart_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(thumb)) + String.IsEqual({listitem}.DBType,episode) + !Window.Is(home)", "value": "$INFO[{listitem}.Art(thumb)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(landscape)) + $EXP[art_landscape_visible]", "value": "$INFO[{listitem}.Art(landscape)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(fanart))", "value": "$INFO[{listitem}.Art(fanart)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(tvshow.landscape)) + $EXP[art_landscape_visible]", "value": "$INFO[{listitem}.Art(tvshow.landscape)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(tvshow.fanart))", "value": "$INFO[{listitem}.Art(tvshow.fanart)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(artist.landscape)) + $EXP[art_landscape_visible]", "value": "$INFO[{listitem}.Art(artist.landscape)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(artist.fanart))", "value": "$INFO[{listitem}.Art(artist.fanart)]" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(thumb)) + [String.IsEqual({listitem}.DBType,album) | String.IsEqual({listitem}.DBType,song)]", "value": "$INFO[{listitem}.Art(thumb)]" }
+        ] ]
+    },
+    "content_{item}_media": {
+      "items": [ "artwork", "artwork_clearlogo", "multiart", "progressbar", "typewriter" ],
+      "values": [
+        { "condition": "$EXP[container_hasfocus_secondary]", "value": "$VAR[content_{item}_secondary]" },
+        { "value": "$VAR[content_{item}_primary]" }
+      ]
+    },
+    "content_artwork_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + $EXP[ready_artwork_{region}] + $EXP[active_{region}]",
+            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&clearlogo_url=$VAR[art_clearlogo_{region}]&clearlogo_crop=true&background_url=$VAR[art_fanart_{region}]&background_blur=true&background_blur_radius=50&$VAR[params_background_darken]&$VAR[params_icon_source_{region}]&$VAR[params_icon_darken]{multiart_params}&visit=$INFO[Window(home).Property(artwork_visit)]&cursor_key={cursor}&prop_key=9300" }
+        ] ]
+    },
+    "content_artwork_clearlogo_{region}": {
+      "templates_from": [ "regions" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))",
+            "value": "plugin://script.copacetic.helper/?info=artwork&clearlogo_url=$INFO[{listitem}.Art(tvshow.clearlogo)]&clearlogo_crop=true&prop_key=9301" }
+        ] ]
+    },
+    "content_metadata_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.DBID)",
+            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true&$VAR[params_truncate]" },
+          { "condition": "{guard} + $EXP[ready_metadata_{region}] + $EXP[active_{region}] + !String.IsEmpty({listitem}.DBID)",
+            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&$VAR[params_truncate]" },
+          { "condition": "{guard} + $EXP[active_{region}] + String.IsEmpty({listitem}.DBID) + !String.IsEmpty({listitem}.UniqueID(tmdb))",
+            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&$VAR[params_truncate]" }
+        ] ]
+    },
+    "content_metadata_media": {
+      "values": [
+        { "value": "$VAR[content_metadata_primary]" }
+      ]
+    },
+    "content_multiart_{region}": {
+      "templates_from": [ "regions", "widgets" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + $EXP[ready_multiart] + {artwork_current} + $EXP[active_{region}]",
+            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&icon_url=$INFO[Control.GetLabel({multiart_register})]&icon_blur=true&icon_blur_radius=4&$VAR[params_multiart_darken]&prop_key=9400" }
+        ] ]
+    },
+    "content_progressbar_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + $EXP[ready_progressbar_{region}] + $EXP[active_{region}]",
+            "value": "plugin://script.copacetic.helper/?info=progressbar&$VAR[params_focus_{region}]&$VAR[params_progressbar]{refire}&btn_width=45&btn_height=30" }
+        ] ]
+    },
+    "content_typewriter_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [
+        [
+          { "condition": "{guard} + $EXP[typewriter_views_active] + $EXP[reel_spotlight_ready_active] + {artwork_current} + !$EXP[container_switchingto_{region}] + $EXP[ready_typewriter_{region}_0] + $EXP[active_{region}] + !String.IsEmpty({listitem}.Label)",
+            "value": "plugin://script.copacetic.helper/?info=typewriter&$VAR[params_focus_{region}]&label=$VAR[label_typewriter_{region}]&$VAR[params_typewriter]&visit=$INFO[Window(home).Property(artwork_visit)]" }
+        ],
+        { "condition": "!$EXP[container_updating_{region}]", "value": "plugin://script.copacetic.helper/?info=typewriter&reset=true" }
+      ]
+    },
+    "label_multiart": {
+      "values": [
+        { "condition": "Window.Is(home)", "value": "$VAR[label_multiart_widgets]" },
+        { "condition": "$EXP[container_hasfocus_secondary]", "value": "$VAR[label_multiart_secondary]" },
+        { "value": "$VAR[label_multiart_primary]" }
+      ]
+    },
+    "label_multiart_{region}": {
+      "templates_from": [ "regions", "widgets" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(thumb1)) + [String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,album) | String.IsEqual({listitem}.DBType,song) | String.IsEqual({listitem}.DBType,artist)]", "value": "thumb" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(keyart1)) + $EXP[art_poster_visible] + $EXP[art_keyart_visible]", "value": "keyart" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(poster1)) + $EXP[art_poster_visible] + [!$EXP[art_keyart_visible] | String.IsEmpty({listitem}.Art(keyart))]", "value": "poster" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(landscape1)) + $EXP[art_fanart_visible] + $EXP[art_landscape_visible]", "value": "landscape" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(fanart1)) + $EXP[art_fanart_visible] + [!$EXP[art_landscape_visible] | String.IsEmpty({listitem}.Art(landscape))]", "value": "fanart" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(artist.landscape1)) + $EXP[art_fanart_visible] + $EXP[art_landscape_visible]", "value": "artist.landscape" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(artist.fanart1)) + $EXP[art_fanart_visible] + [!$EXP[art_landscape_visible] | String.IsEmpty({listitem}.Art(landscape))]", "value": "artist.fanart" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(square1)) + $EXP[art_square_visible]", "value": "square" },
+          { "condition": "{guard} + !String.IsEmpty({listitem}.Art(tvshow.square1)) + $EXP[art_square_visible]", "value": "tvshow.square" }
+        ] ]
+    },
+    "label_typewriter": {
+      "values": [
+        { "condition": "Window.IsVisible(1180)", "value": "$VAR[label_typewriter_search]" },
+        { "condition": "Window.Is(home)", "value": "$VAR[label_typewriter_widgets]" },
+        { "condition": "$EXP[context_secondary]", "value": "$VAR[label_typewriter_secondary]" },
+        { "value": "$VAR[label_typewriter_primary]" }
+      ]
+    },
+    "params_icon_source": {
+      "values": [
+        { "condition": "Window.IsVisible(1180)", "value": "$VAR[params_icon_source_search]" },
+        { "condition": "Window.Is(home)", "value": "$VAR[params_icon_source_widgets]" },
+        { "condition": "$EXP[context_secondary]", "value": "$VAR[params_icon_source_secondary]" },
+        { "value": "$VAR[params_icon_source_primary]" }
+      ]
+    },
+    "params_icon_source_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "items": [ "poster", "fanart", "square" ],
+      "filter": "{slot_filter} + {icon_source_filter} + {region_filter} + In({art}, [all, {item}])",
+      "values": [
+        [
+          { "condition": "{guard} + $EXP[vue_strip_{item}_{view_context}]", "value": "icon_url=$VAR[texture_{texture_prefix}_{item}_base0]&icon_blur=true&icon_blur_radius=4" }
+        ],
+        { "value": "{icon_source_fallback}" }
+      ]
+    }
+  }
+}
