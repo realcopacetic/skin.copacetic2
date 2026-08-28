@@ -40,7 +40,7 @@
   </include>
 
   <include name="vue_showcase_square">
-    <param name="ani_visible" default="ani_visible_fade1x_delay1x" />
+    <param name="ani_visible" default="ani_conditional_fade1x_delay1x" /><!-- alpha-only or undelayed Visible-type only: a delayed Visible animation holds the anchor in DELAYED and breaks 6300 lookup -->
     <definition>
       <include content="grp_art_anchor">
         <param name="height" value="875" />
@@ -48,7 +48,13 @@
         <param name="top" value="150" />
         <param name="visible" value="$PARAM[visible]" />
         <param name="width" value="875" />
-        <include content="$PARAM[ani_visible]" />
+        <include content="$PARAM[ani_visible]">
+          <param name="condition" value="$PARAM[visible]" />
+        </include>
+        <include content="ani_conditional_fade0x">
+          <param name="condition" value="!$EXP[container_scrolling_$PARAM[region]]" />
+        </include>
+        <include content="efx_trailer_playing_hide" />
         <include content="tpl_focus_region">
           <param name="diffuse" value="diffuses/showcase_square" />
           <param name="height" value="875" />
@@ -60,10 +66,6 @@
           <param name="width" value="875" />
           <param name="zoom_center_next" value="0,438" />
           <param name="zoom_center_prev" value="875,438" />
-          <include content="ani_conditional_fade0x">
-            <param name="condition" value="!$EXP[container_scrolling_$PARAM[region]]" />
-          </include>
-          <include content="efx_trailer_playing_hide" />
           <animation effect="slide" end="905" time="0" condition="Integer.IsEven(Container($PARAM[id]).CurrentItem)">Conditional</animation>
           <include content="tpl_art_focused">
             <param name="diffuse" value="diffuses/showcase_square" />
@@ -90,7 +92,9 @@
       </include>
       <include content="grp_wrapper">
         <param name="visible" value="$PARAM[visible]" />
-        <include content="$PARAM[ani_visible]" />
+        <include content="$PARAM[ani_visible]">
+          <param name="condition" value="$PARAM[visible]" />
+        </include>
         <include content="efx_trailer_playing_hide" />
         <include content="tpl_art_unfocused"><!-- secondary static icon -->
           <param name="diffuse" value="diffuses/showcase_square" />
@@ -105,7 +109,7 @@
           <animation effect="slide" end="-730" time="0" condition="Integer.IsEven(Container($PARAM[id]).CurrentItem)">Conditional</animation>
         </include>
         <include content="grp_wrapper"><!-- prev -->
-          <param name="visible" value="Integer.IsGreater(Container($PARAM[id]).NumItems,1)" />
+          <param name="visible" value="Integer.IsGreater(Container($PARAM[id]).NumItems,1) + !$EXP[jumpbar_hasfocus]" />
           <include content="ani_conditional_fade0x">
             <param name="condition" value="Container($PARAM[id]).OnPrevious | [!Container($PARAM[id]).OnNext + [!$EXP[container_scrolling_$PARAM[region]_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]" />
           </include>
@@ -187,7 +191,7 @@
           </include>
         </include>
         <include content="grp_wrapper"><!-- next -->
-          <param name="visible" value="Integer.IsGreater(Container($PARAM[id]).NumItems,1)" />
+          <param name="visible" value="Integer.IsGreater(Container($PARAM[id]).NumItems,1) + !$EXP[jumpbar_hasfocus]" />
           <include content="ani_conditional_fade0x">
             <param name="condition" value="Container($PARAM[id]).OnNext | [!Container($PARAM[id]).OnPrevious + [!$EXP[container_scrolling_$PARAM[region]_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]" />
           </include>

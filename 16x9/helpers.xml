@@ -4,7 +4,7 @@
 	<expression name="metadata_quiet">!Container(9000).IsUpdating + !Container(9100).IsUpdating + !$EXP[container_updating_widgets]</expression>
 	<expression name="progressbar_quiet">!Container(9010).IsUpdating | $EXP[search_input_focused]</expression>
 
-	<!-- global -->
+	<!-- global plugin defaults -->
 	<include name="ctn_helper">
 		<param name="visible" default="!$EXP[plugin_debouncer] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog)" />
 		<definition>
@@ -24,18 +24,19 @@
 		<value>focus_guard=$INFO[Container.CurrentItem]</value>
 	</variable>
 
-	<!-- metadata -->
+	<!-- metadata plugin -->
 	<include name="ctn_metadata_primary">
 		<include content="ctn_helper">
-			<param name="id" value="9000" />
 			<param name="content" value="$VAR[content_metadata_$PARAM[scope]]" />
+			<param name="id" value="9000" />
 		</include>
 	</include>
 
+	<!-- metadata secondary plugin -->
 	<include name="ctn_metadata_secondary">
 		<include content="ctn_helper">
-			<param name="id" value="9100" />
 			<param name="content" value="$VAR[content_metadata_secondary]" />
+			<param name="id" value="9100" />
 		</include>
 	</include>
 	<variable name="params_truncate">
@@ -47,12 +48,12 @@
 		<value>truncate=false</value>
 	</variable>
 
-	<!-- artwork -->
+	<!-- artwork plugin -->
 	<include name="ctn_artwork">
 		<include content="ctn_helper">
+			<param name="content" value="$VAR[content_artwork_$PARAM[scope]]" />
 			<param name="id" value="9300" />
 			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog)" />
-			<param name="content" value="$VAR[content_artwork_$PARAM[scope]]" />
 		</include>
 	</include>
 	<variable name="params_background_darken">
@@ -71,32 +72,35 @@
 		<value>icon_darken=false</value>
 	</variable>
 
+	<!-- clearlogo plugin -->
 	<include name="ctn_artwork_clearlogo">
 		<include content="ctn_helper">
+			<param name="content" value="$VAR[content_artwork_clearlogo_media]" />
 			<param name="id" value="9301" />
 			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog)" />
-			<param name="content" value="$VAR[content_artwork_clearlogo_media]" />
 		</include>
 	</include>
 
-	<!-- jumpbutton -->
+	<!-- jumpbutton plugin
 	<include name="ctn_jumpbutton">
 		<include content="ctn_helper">
-			<param name="id" value="9600" />
-			<param name="visible" value="!Window.IsVisible(busydialog)" />
 			<param name="content" value="$VAR[content_jumpbutton]" />
+			<param name="id" value="9600" />
+			<param name="visible" value="true" />
 		</include>
 	</include>
 	<variable name="content_jumpbutton">
-		<value condition="$EXP[ready_jumpbutton]">plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$INFO[ListItem.SortLetter]&amp;anchor_id=61&amp;relative=true&amp;valign=center</value>
+		<value condition="$EXP[jumpbutton_ready]">plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$VAR[label_jumpbutton]&amp;anchor_id=61&amp;target_id=62</value>
+	</variable> -->
+	<variable name="action_jumpbutton"><!-- event-driven, not <content>: a content plugin is a LOW-priority directory job (max 3 with the image loaders) and a URL change deletes a still-queued job, so it loses runs during a scroll. RunPlugin goes through the script invoker: no cap, no cancel -->
+		<value>RunPlugin(plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$VAR[label_jumpbutton]&amp;anchor_id=61&amp;target_id=62)</value>
 	</variable>
-	<expression name="ready_jumpbutton">Integer.IsGreater(Container.NumItems,25) + !String.IsEmpty(ListItem.SortLetter)</expression>
 
-	<!-- multiart -->
+	<!-- multiart plugin -->
 	<include name="ctn_multiart">
 		<include content="ctn_helper">
-			<param name="id" value="9400" />
 			<param name="content" value="$VAR[content_multiart_$PARAM[scope]]" />
+			<param name="id" value="9400" />
 		</include>
 	</include>
 	<expression name="ready_multiart">!String.IsEmpty(Control.GetLabel(6400)) + $EXP[multiart_visible]</expression>
@@ -107,32 +111,33 @@
 		<value>$VAR[params_icon_darken]</value>
 	</variable>
 
-	<!-- progressbar -->
+	<!-- progressbar plugin -->
 	<include name="ctn_progressbar">
 		<include content="ctn_helper">
-			<param name="id" value="9010" />
 			<param name="content" value="$VAR[content_progressbar_$PARAM[scope]]" />
+			<param name="id" value="9010" />
 		</include>
 	</include>
-	<variable name="params_progressbar">
+	<variable name="params_progressbar"><!-- 30 px clear between the track and the edge it hangs off: inside the berth (valign=bottom&vpad=30), below the art (outside=below&vpad=30), or the screen bottom for full-screen fanart (fallback) -->
 		<value condition="$EXP[layout_grid_active]">$VAR[params_progressbar_grid]</value>
 		<value condition="Window.IsVisible(1180) + $EXP[layout_grid_visible_search]">$VAR[params_progressbar_grid_search]</value>
 		<value condition="Window.Is(home) + $EXP[layout_grid_visible_home]">$VAR[params_progressbar_grid_widgets]</value>
-		<value condition="$EXP[layout_marquee_visible_home]">coords=780,1052,360,4</value>
+		<value condition="$EXP[layout_marquee_visible_home]">coords=780,1046,360,4</value>
 		<value condition="$EXP[vue_showcase_square_iseven_active]">coords=1245,1050,360,4</value>
 		<value condition="$EXP[vue_showcase_square_active]">coords=315,1050,360,4</value>
 		<value condition="$EXP[layout_billboard_active] + !String.IsEmpty(Window(home).Property(autoscroll_id))">coords=780,992,360,4</value>
-		<value condition="$EXP[layout_billboard_active]">coords=780,1052,360,4</value>
-		<value condition="$EXP[layout_teaser_active]">coords=180,1052,360,4</value>
-		<value condition="$EXP[vue_list_large_active] | $EXP[vue_list_poster_active]">anchor_id=6300&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
-		<value>anchor_id=6300&amp;outside=below&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+		<value condition="$EXP[layout_teaser_active]">coords=180,1046,360,4</value>
+		<value condition="$EXP[layout_reel_active]">anchor_id=6300&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+		<value condition="$EXP[layout_strip_active]">anchor_id=6300&amp;outside=below&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+		<value condition="$EXP[vue_list_poster_active]">anchor_id=6300&amp;valign=bottom&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
+		<value>coords=780,1046,360,4</value>
 	</variable>
 
-	<!-- reposition -->
+	<!-- reposition plugin -->
 	<include name="ctn_reposition">
 		<include content="ctn_helper">
-			<param name="id" value="9601" />
 			<param name="content" value="$PARAM[content]" />
+			<param name="id" value="9601" />
 		</include>
 	</include>
 	<variable name="content_reposition_textrenderer">
@@ -142,23 +147,23 @@
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(clearlogo_height)) + $EXP[artwork_current_focused]">plugin://script.copacetic.helper/?info=reposition&amp;target_id=4040&amp;fit=520,174&amp;src=$INFO[Container(9300).ListItem.Art(clearlogo_width)],$INFO[Container(9300).ListItem.Art(clearlogo_height)]</value>
 	</variable>
 
-	<!-- text renderer -->
+	<!-- text renderer plugin -->
 	<include name="ctn_textrenderer">
 		<include content="ctn_helper">
-			<param name="id" value="9360" />
 			<param name="content" value="$VAR[content_textrenderer]" />
+			<param name="id" value="9360" />
 		</include>
 	</include>
 	<variable name="content_textrenderer">
 		<value condition="!String.IsEmpty(ListItem.Plot)">plugin://script.copacetic.helper/?info=text&amp;$VAR[params_focus_primary]&amp;text=$INFO[ListItem.Plot]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=660</value>
 	</variable>
 
-	<!-- typewriter -->
+	<!-- typewriter plugin -->
 	<include name="ctn_typewriter">
 		<include content="ctn_helper">
+			<param name="content" value="$VAR[content_typewriter_$PARAM[scope]]" />
 			<param name="id" value="9020" />
 			<param name="visible" value="![$EXP[plugin_debouncer] + [$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]]] + !$EXP[level_switching] + !Window.IsVisible(busydialog) + ![Container(9000).IsUpdating | Container(9010).IsUpdating | Container(9100).IsUpdating]" />
-			<param name="content" value="$VAR[content_typewriter_$PARAM[scope]]" />
 		</include>
 	</include>
 	<variable name="params_typewriter">

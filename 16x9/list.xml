@@ -433,7 +433,7 @@
 	</include>
 
 	<include name="tpl_list_art">
-		<param name="ani_visible" default="ani_visible_fade1x_delay1x" />
+		<param name="ani_visible" default="ani_conditional_fade1x_delay1x" /><!-- alpha-only or undelayed Visible-type only: a delayed Visible animation holds the anchor in DELAYED and breaks 6300 lookup -->
 		<param name="efx_art_darken" default="false" />
 		<param name="img_mask" default="true" />
 		<param name="img_mask_transform" default="false" />
@@ -447,11 +447,13 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
+				<include content="$PARAM[ani_visible]">
+					<param name="condition" value="$PARAM[visible]" />
+				</include>
 				<include content="efx_trailer_playing_hide" />
 				<include content="efx_kenburns_$PARAM[kenburns_type]" condition="$PARAM[kenburns]">
 					<param name="gate" value="!$EXP[container_switchingto_widgets] + $PARAM[visible]" />
 				</include>
-				<include content="$PARAM[ani_visible]" />
 				<include content="tpl_focus_region">
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="height" value="$PARAM[height]" />
@@ -464,14 +466,16 @@
 					<param name="zoom_center_next" value="$PARAM[zoom_center_next_secondary]" />
 					<param name="zoom_center_prev" value="$PARAM[zoom_center_prev_secondary]" />
 					<include content="tpl_art_focused">
+						<param name="base" value="img_art_base_ladder_landing" />
 						<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 						<param name="height" value="$PARAM[height]" />
 						<param name="id" value="$PARAM[id]" />
-						<param name="multiart" value="$EXP[multiart_current_3400] | [$EXP[container_scrolling_$PARAM[region]] + !Container($PARAM[id]).OnPrevious + !Container($PARAM[id]).OnNext + !String.IsEmpty(Window(home).Property(multiart_frozen_3400))]" />
+						<param name="multiart" value="$EXP[multiart_current_3400] | [!$EXP[jumpbar_hasfocus] + $EXP[container_scrolling_$PARAM[region]] + !Container($PARAM[id]).OnPrevious + !Container($PARAM[id]).OnNext + !String.IsEmpty(Window(home).Property(multiart_frozen_3400))]" />
 						<!-- <param name="diffuse" value="diffuses/list_$PARAM[art].png" /> -->
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 						<param name="position" value="0" />
 						<param name="texture_stub" value="$PARAM[texture_prefix]_$PARAM[art]_base" />
+						<param name="texture_stub_landing" value="$PARAM[texture_prefix]_$PARAM[art]" />
 						<param name="width" value="$PARAM[width]" />
 						<include content="btn_secondary_redirect" condition="$PARAM[secondary]" />
 						<include content="tpl_art_transition">
@@ -499,9 +503,42 @@
 			</include>
 			<include content="grp_wrapper"><!-- layout-specific content -->
 				<param name="visible" value="$PARAM[visible]" />
-				<include content="$PARAM[ani_visible]" />
+				<include content="$PARAM[ani_visible]">
+					<param name="condition" value="$PARAM[visible]" />
+				</include>
 				<include content="efx_trailer_playing_hide" />
 				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_art_base_ladder_landing"><!-- list base-image provider: ladder base for step scrolls, current-item crossfade base while the jumpbar has focus (bar-driven moves have no ±1 outgoing) -->
+		<param name="efx_art_darken" default="false" />
+		<param name="multiart" default="false" />
+		<param name="position" default="0" />
+		<definition>
+			<include content="img_art_base">
+				<param name="ani_dim" value="$PARAM[ani_dim]" />
+				<param name="ani_dim_condition" value="$PARAM[ani_dim_condition]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
+				<param name="multiart" value="$PARAM[multiart]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="position" value="$PARAM[position]" />
+				<param name="texture_stub" value="$PARAM[texture_stub]" />
+				<param name="visible" value="!$EXP[jumpbar_hasfocus]" />
+			</include>
+			<include content="img_art_base">
+				<param name="ani_dim" value="$PARAM[ani_dim]" />
+				<param name="ani_dim_condition" value="$PARAM[ani_dim_condition]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
+				<param name="fadetime" value="transition_1x" />
+				<param name="multiart" value="$PARAM[multiart]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="position" value="$PARAM[position]" />
+				<param name="texture_stub" value="$PARAM[texture_stub_landing]" />
+				<param name="visible" value="$EXP[jumpbar_hasfocus]" />
 			</include>
 		</definition>
 	</include>

@@ -114,7 +114,7 @@
   </include>
 
   <include name="tpl_reel">
-    <param name="ani_visible" default="ani_visible_fade1x_delay1x" />
+    <param name="ani_visible" default="ani_conditional_fade1x_delay1x" /><!-- alpha-only or undelayed Visible-type only: a delayed Visible animation holds the anchor in DELAYED and breaks 6300 lookup -->
     <param name="label_visible" default="true" />
     <param name="outer" default="false" />
     <param name="undim" default="false" /><!-- when the focused art runs at 100%; composed at the variant vue call
@@ -126,7 +126,13 @@
         <param name="top" value="$PARAM[item_top]" />
         <param name="visible" value="$PARAM[visible]" />
         <param name="width" value="$PARAM[item_width]" />
-        <include content="$PARAM[ani_visible]" />
+        <include content="$PARAM[ani_visible]">
+          <param name="condition" value="$PARAM[visible]" />
+        </include>
+        <include content="ani_conditional_fade0x">
+          <param name="condition" value="!$EXP[container_scrolling_$PARAM[region]] | $EXP[jumpbar_hasfocus]" />
+        </include>
+        <include content="efx_trailer_playing_hide" />
         <include content="tpl_focus_region">
           <param name="diffuse" value="$PARAM[diffuse]" />
           <param name="height" value="$PARAM[item_height]" />
@@ -136,13 +142,9 @@
           <param name="width" value="$PARAM[item_width]" />
           <param name="zoom_center_next" value="$PARAM[centerx],0" />
           <param name="zoom_center_prev" value="$PARAM[centerx],$PARAM[item_height]" />
-          <include content="ani_conditional_fade0x">
-            <param name="condition" value="!$EXP[container_scrolling_$PARAM[region]]" />
-          </include>
-          <include content="efx_trailer_playing_hide" />
           <include content="tpl_art_focused">
             <param name="ani_dim" value="ani_fadediffuse_darken50_out" />
-            <param name="ani_dim_condition" value="!$EXP[container_scrolling_$PARAM[region]] + [$PARAM[undim]]" /><!-- brighten
+            <param name="ani_dim_condition" value="[!$EXP[container_scrolling_$PARAM[region]] | $EXP[jumpbar_hasfocus]] + [$PARAM[undim]]" /><!-- brighten
                  at the settle, not in transit: same boolean as the fade0x alpha swap above, so the region
                  alphas in at the hold row's 50 (matching the keep-alive) and ramps 50->100; non-reversible,
                  replays per settle/lit rise. Transit-time brightening was retired: reversible eases can't
@@ -168,7 +170,9 @@
       </include>
       <include content="grp_wrapper">
         <param name="visible" value="$PARAM[visible]" />
-        <include content="$PARAM[ani_visible]" />
+        <include content="$PARAM[ani_visible]">
+          <param name="condition" value="$PARAM[visible]" />
+        </include>
         <include content="efx_trailer_playing_hide" />
         <include content="grp_wrapper"><!-- slider: container jumps instantly, row starts displaced one pitch and settles back -->
           <param name="visible" value="true" />

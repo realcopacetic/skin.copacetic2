@@ -22,18 +22,16 @@
 	     direction's fb and clears the other, hard-cuts all channels, fires
 	     nothing, never touches rotation memory. Sweeper clears visual latches
 	     only — NEVER next_p/next_n (those die on window unload only).
-	     TIMING (written x1.2 = eff): slides/darkens 360 (432 eff); scrolltime 432 RAW
-	     ms (RATIO LAW: written_slide x multiplier x ratio, 1.0 strict;
-	     effectslowdown scales written times, NOT scrolltime — debug@5x use
-	     1800); fire 50 (60 eff, pipeline floor); pacer 200 (240 eff);
-	     sweeper 440 (528 eff, kept > fire + scrolltime so
-	     "post-sweep = all deltas dead" stays true).
-	     Fire/pacer/sweeper are defined in EFFECTIVE ms (pipeline and stall
-	     physics) — rewrite as eff/multiplier when effectslowdown changes;
-	     slides stay written, scrolltime follows them.
+	     TIMING (real ms, effectslowdown 1.0): slides/darkens transition_1.5x
+	     (450); scrolltime 450 LITERAL (RATIO LAW: scrolltime = slide x ratio,
+	     1.0 strict; scrolltime cannot resolve constants, so it is the one
+	     number that must be edited by hand when 1.5x moves); fire 60 (RAW —
+	     pipeline floor, engine physics, not a transition); pacer
+	     transition_1x (300); sweeper transition_1.75x (525, kept > fire +
+	     scrolltime = 510 so "post-sweep = all deltas dead" stays true).
 	     STALL-BUDGET INVARIANT (the load-bearing arithmetic):
-	         pacer_eff x channels_per_direction - (fire_eff + scrolltime)
-	             >= worst sustained GUI stall     (240 x 3 - 492 = 228ms).
+	         pacer x channels_per_direction - (fire + scrolltime)
+	             >= worst sustained GUI stall     (300 x 3 - 510 = 390ms).
 	     The pacer is the ONLY timing whose undershoot can corrupt; fire and
 	     sweeper fail honest (swallowed no-op / early cut).
 	     CSCROLLER LAWS: clamp-home teleports the VALUE, not the FLIGHT;
@@ -195,10 +193,10 @@
 				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_nb))">PageDown($PARAM[id]923)</onfocus>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + !String.IsEmpty(Window(home).Property(parallax_nc))">PageDown($PARAM[id]925)</onfocus>
 				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
-				<!-- 50 written = 60 eff pipeline floor (1.2x effectslowdown). armed is cool-press-only;
+				<!-- 60 RAW = pipeline floor (engine physics, not a transition). armed is cool-press-only;
 				     the unconditional clear also retires armed from a cancelled
 				     fire. -->
-				<animation effect="slide" end="0,0" time="50" reversible="false">Focus</animation>
+				<animation effect="slide" end="0,0" time="60" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
@@ -208,11 +206,10 @@
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
-				<!-- 200 written = 240 eff: clears hot 240 eff after the last press.
-				     The ONLY timing whose undershoot corrupts — it alone carries
-				     the stall-budget margin (header). Scales under
-				     effectslowdown; scrolltime does not. -->
-				<animation effect="slide" end="0,0" time="200" reversible="false">Focus</animation>
+				<!-- 1x: clears hot 300 ms after the last press (presses closer
+				     than this are hot). The ONLY timing whose undershoot corrupts
+				     — it alone carries the stall-budget margin (header). -->
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
@@ -232,10 +229,10 @@
 				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
 				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
 				<!-- Debounced end-of-scroll. Hard bound = visible tail only; kept
-				     > fire + scrolltime so "post-sweep = all deltas dead" stays
-				     true. Undershoot is honest (visible cut), never corrupt.
-				     Clears visual latches only — NEVER next_p/next_n. -->
-				<animation effect="slide" end="0,0" time="440" reversible="false">Focus</animation>
+				     > fire + scrolltime (525 > 510) so "post-sweep = all deltas
+				     dead" stays true. Undershoot is honest (visible cut), never
+				     corrupt. Clears visual latches only — NEVER next_p/next_n. -->
+				<animation effect="slide" end="0,0" time="transition_1.75x" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
@@ -262,7 +259,7 @@
 				<fadetime>0</fadetime>
 				<texture background="true">$PARAM[floor]</texture>
 				<animation effect="fade" start="100" end="0" time="0" condition="[String.IsEmpty(Window(home).Property(parallax_na)) + String.IsEmpty(Window(home).Property(parallax_nb)) + String.IsEmpty(Window(home).Property(parallax_nc)) + String.IsEmpty(Window(home).Property(parallax_fb_n))] + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
-				<animation effect="slide" start="0" end="-720" time="360" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_na)) | !String.IsEmpty(Window(home).Property(parallax_nb)) | !String.IsEmpty(Window(home).Property(parallax_nc)) | !String.IsEmpty(Window(home).Property(parallax_fb_n))] + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="-720" time="transition_1.5x" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_na)) | !String.IsEmpty(Window(home).Property(parallax_nb)) | !String.IsEmpty(Window(home).Property(parallax_nc)) | !String.IsEmpty(Window(home).Property(parallax_fb_n))] + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]"><!-- darken uniformity: header -->
 					<param name="time" value="1x" />
 				</include>
@@ -279,7 +276,7 @@
 				<fadetime>0</fadetime>
 				<texture background="true">$PARAM[floor]</texture>
 				<animation effect="fade" start="100" end="0" time="0" condition="[String.IsEmpty(Window(home).Property(parallax_pa)) + String.IsEmpty(Window(home).Property(parallax_pb)) + String.IsEmpty(Window(home).Property(parallax_pc)) + String.IsEmpty(Window(home).Property(parallax_fb_p))] + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
-				<animation effect="slide" start="0" end="720" time="360" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_pa)) | !String.IsEmpty(Window(home).Property(parallax_pb)) | !String.IsEmpty(Window(home).Property(parallax_pc)) | !String.IsEmpty(Window(home).Property(parallax_fb_p))] + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="720" time="transition_1.5x" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_pa)) | !String.IsEmpty(Window(home).Property(parallax_pb)) | !String.IsEmpty(Window(home).Property(parallax_pc)) | !String.IsEmpty(Window(home).Property(parallax_fb_p))] + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]"><!-- darken uniformity: header -->
 					<param name="time" value="1x" />
 				</include>
@@ -350,11 +347,11 @@
 				<width>1920</width>
 				<height>1080</height>
 				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
-				<animation effect="slide" start="0" end="-1920" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="-1920" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
 				<include content="img_art">
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture" value="$PARAM[outgoing_next]" />
-					<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
 					<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 						<param name="time" value="1x" />
 					</include>
@@ -363,7 +360,7 @@
 					<param name="ani" value="ani_hidden_fade0x" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="visible" value="$EXP[parallax_multiart_overlay]" />
-					<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
 			</control>
@@ -372,11 +369,11 @@
 				<width>1920</width>
 				<height>1080</height>
 				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
-				<animation effect="slide" start="0" end="1920" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="1920" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
 				<include content="img_art">
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture" value="$PARAM[outgoing_prev]" />
-					<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
 					<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 						<param name="time" value="1x" />
 					</include>
@@ -385,7 +382,7 @@
 					<param name="ani" value="ani_hidden_fade0x" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="visible" value="$EXP[parallax_multiart_overlay]" />
-					<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
 			</control>
@@ -412,7 +409,7 @@
 					<param name="flipy" value="$PARAM[flip]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture" value="$PARAM[texture]" />
-					<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
 					<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 						<param name="time" value="1x" />
 					</include>
@@ -423,7 +420,7 @@
 					<param name="flipy" value="$PARAM[flip]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="visible" value="$EXP[parallax_multiart_overlay]" />
-					<animation effect="fadediffuse" end="ff323232" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
 			</control>
@@ -497,14 +494,14 @@
 				<height>1080</height>
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
-				<!-- RAW ms (ratio law: header). Tween MUST match the frame slide.
-				     Also sets the channel DIRTY time (stall-budget invariant).
-				     Debug@5x: 1800. -->
-				<scrolltime tween="quadratic" easing="in">432</scrolltime>
+				<!-- LITERAL = transition_1.5x (ratio law: header; scrolltime cannot
+				     resolve constants). Tween MUST match the frame slide. Also sets
+				     the channel DIRTY time (stall-budget invariant). Debug@5x: 2250. -->
+				<scrolltime tween="quadratic" easing="in">450</scrolltime>
 				<pagecontrol>$PARAM[pagecontrol]</pagecontrol>
 				<animation effect="rotate" start="180" end="180" time="0" center="auto" condition="true">Conditional</animation>
 				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Window(home).Property($PARAM[ch])) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
-				<animation effect="slide" start="0,0" end="1920,0" time="360" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0,0" end="1920,0" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property($PARAM[ch]))" reversible="false">Conditional</animation>
 				<include content="tpl_parallax_slot">
 					<param name="ch" value="$PARAM[ch]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />

@@ -2,7 +2,8 @@
 <includes>
 
 	<expression name="context_secondary">$EXP[container_hasfocus_secondary] | $EXP[container_switchingto_primary]</expression>
-	<!-- secondary-pane details gate: hasfocus + settled, metadata plugins quiet -->
+	<expression name="secondary_present">Control.IsVisible(3100) + Integer.IsGreater(Container(3100).NumItems,0)</expression>
+	<expression name="secondary_route">$EXP[secondary_present] + !Container(3100).IsUpdating + !Container(9000).IsUpdating</expression>
 	<expression name="spotlight_secondary">$EXP[metadata_quiet] + $EXP[container_hasfocus_secondary] + !$EXP[container_switchingto_secondary] + !$EXP[container_scrolling_secondary]</expression>
 
 	<variable name="sortby_secondary">
@@ -27,13 +28,13 @@
 			</include>
 			<focusposition>0</focusposition>
 			<visible>$PARAM[visible]</visible>
-			<visible>!$EXP[container_scrolling_primary] + !$EXP[Scrollbar_HasFocus] + !$EXP[level_switching] + !$EXP[Music_Player_HasFocus]</visible>
+			<visible>!$EXP[container_scrolling_primary] + !$EXP[level_switching]</visible>
 			<visible>String.Contains(ListItem.FolderPath,videodb://) | String.Contains(ListItem.FolderPath,musicdb://)</visible>
 			<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(artists)</visible>
 			<nested />
 			<preloaditems>2</preloaditems>
 			<orientation>$PARAM[orientation]</orientation>
-			<include content="atr_navigation_$PARAM[orientation]_secondary" />
+			<include content="atr_navigation_secondary_$PARAM[orientation]" />
 			<include content="atr_scrolltime_default" />
 			<include content="atr_region_reset">
 				<param name="multiart_register" value="3401" />
@@ -47,9 +48,28 @@
 				<include content="btn_hidden_focus">
 					<param name="cursor" value="secondary" />
 					<param name="id" value="3100" />
+					<param name="multiart_register" value="3401" />
 				</include>
 			</focusedlayout>
 		</control>
+	</include>
+
+	<include name="atr_navigation_secondary_horizontal">
+		<onup condition="!$EXP[trailer_playing]">SetFocus(4100)</onup>
+		<onup condition="$EXP[trailer_playing]">PlayerControl(Stop)</onup>
+		<ondown condition="!$EXP[trailer_playing]">SetFocus(4100)</ondown>
+		<ondown condition="$EXP[trailer_playing]">PlayerControl(Stop)</ondown>
+		<onleft>0</onleft>
+		<onright>4605</onright>
+	</include>
+
+	<include name="atr_navigation_secondary_vertical">
+		<onup>0</onup>
+		<ondown>4605</ondown>
+		<onleft condition="!$EXP[trailer_playing]">SetFocus(4100)</onleft>
+		<onleft condition="$EXP[trailer_playing]">PlayerControl(Stop)</onleft>
+		<onright condition="!$EXP[trailer_playing]">SetFocus(4100)</onright>
+		<onright condition="$EXP[trailer_playing]">PlayerControl(Stop)</onright>
 	</include>
 
 	<include name="blk_secondary_art">

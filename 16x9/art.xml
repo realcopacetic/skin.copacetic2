@@ -3,7 +3,7 @@
 
 	<!-- artwork payload handshake: does the 9300 payload reflect the focused
 	     item of a currency channel -->
-	<expression name="artwork_current_primary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression>
+	<expression name="artwork_current_primary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary)) + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression>
 	<expression name="artwork_current_secondary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_secondary))</expression>
 	<expression name="artwork_current_focused">[$EXP[container_hasfocus_secondary] + $EXP[artwork_current_secondary]] | [![$EXP[container_hasfocus_secondary]] + $EXP[artwork_current_primary]]</expression>
 
@@ -29,6 +29,7 @@
 	<include name="tpl_art_focused">
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
+		<param name="base" default="img_art_base" />
 		<param name="blur_bands" default="false" />
 		<param name="efx_art_darken" default="false" />
 		<param name="multiart" default="false" />
@@ -44,17 +45,16 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
-				<include content="img_art">
+				<include content="$PARAM[base]">
+					<param name="ani_dim" value="$PARAM[ani_dim]" />
+					<param name="ani_dim_condition" value="$PARAM[ani_dim_condition]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
+					<param name="multiart" value="$PARAM[multiart]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
-					<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_1x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation>
-					<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
-						<param name="time" value="1x" />
-					</include>
-					<include content="$PARAM[ani_dim]"><!-- image-level dim hook: fadediffuse is inert at group level -->
-						<param name="condition" value="$PARAM[ani_dim_condition]" />
-					</include>
+					<param name="position" value="$PARAM[position]" />
+					<param name="texture_stub" value="$PARAM[texture_stub]" />
+					<param name="texture_stub_landing" value="$PARAM[texture_stub_landing]" />
 				</include>
 				<include content="img_multiart_focused" condition="$EXP[multiart_window]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
@@ -75,8 +75,35 @@
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
+					<include content="ani_fadediffuse_darken33">
+						<param name="condition" value="$PARAM[overlay_dim]" />
+					</include>
 				</include>
 				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_art_base"><!-- default base-image provider for tpl_art_focused -->
+		<param name="efx_art_darken" default="false" />
+		<param name="fadetime" default="0" />
+		<param name="multiart" default="false" />
+		<param name="position" default="0" />
+		<param name="visible" default="true" />
+		<definition>
+			<include content="img_art">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime" value="$PARAM[fadetime]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_1x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation>
+				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
+					<param name="time" value="1x" />
+				</include>
+				<include content="$PARAM[ani_dim]"><!-- image-level dim hook: fadediffuse is inert at group level -->
+					<param name="condition" value="$PARAM[ani_dim_condition]" />
+				</include>
 			</include>
 		</definition>
 	</include>
@@ -160,7 +187,7 @@
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
-				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
+				<param name="visible" value="!$EXP[jumpbar_hasfocus] + $EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="Container($PARAM[id]).OnPrevious | [!Container($PARAM[id]).OnNext + [!$EXP[container_scrolling_$PARAM[region]_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]" />
@@ -174,7 +201,7 @@
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
-				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
+				<param name="visible" value="!$EXP[jumpbar_hasfocus] + $EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="Container($PARAM[id]).OnNext | [!Container($PARAM[id]).OnPrevious + [!$EXP[container_scrolling_$PARAM[region]_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]" />
@@ -371,6 +398,9 @@
 				<param name="texture" value="$VAR[texture_multiart_$PARAM[register]]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<include content="ani_visible_fade1x" />
+				<include content="ani_hidden_fade1x"><!-- bar-scoped: under step scrolls the frozen frame must vanish at release -->
+					<param name="condition" value="$EXP[jumpbar_hasfocus]" />
+				</include>
 				<nested />
 			</include>
 		</definition>
