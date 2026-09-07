@@ -20,6 +20,9 @@
 				<param name="dual" value="$PARAM[dual]" /><!-- dual template routing; unused by non-dual bases -->
 				<param name="id" value="$PARAM[id]" />
 				<param name="limit" value="$PARAM[limit]" />
+				<param name="marquee_height" value="$PARAM[marquee_height]" />
+				<param name="marquee_offset" value="$PARAM[marquee_offset]" />
+				<param name="marquee_top" value="$PARAM[marquee_top]" />
 				<param name="next" value="$PARAM[next]" />
 				<param name="onback" value="$PARAM[onback]" />
 				<param name="onleft" value="$PARAM[onleft]" />
@@ -59,12 +62,15 @@
 		<param name="autoplay" default="false" />
 		<param name="autoscroll" default="false" />
 		<param name="bar_fallback" default="false" /><!-- hosted only: gates bar rows off for search rails / legacy call sites -->
+		<param name="marquee_height" default="300" /><!-- rows × 100 (itemlayout height); horizontal panel derives rows from height (CGUIPanelContainer::CalculateLayout) -->
+		<param name="marquee_offset" default="-390" /><!-- render top − static top; centred on 540 = 50·rows − 540 -->
+		<param name="marquee_top" default="780" /><!-- 1080 − height; search rails are direct grouplist children, so the invariant is live there -->
 		<param name="next" default="0" /><!-- hosted dual only; 0 = inert IsVisible probe when standalone -->
 		<param name="prev" default="0" /><!-- hosted only; solo up fallback for atr_hosted_exits -->
 		<param name="up_target" default="0" /><!-- hosted only; 0 = inert probe elsewhere -->
 		<definition>
 			<include content="ctn_marquee_base">
-				<param name="height" value="300" />
+				<param name="height" value="$PARAM[marquee_height]" />
 				<param name="icon_color_focused" value="lemon_meringue" />
 				<param name="icon_unfocused" value="true" />
 				<param name="id" value="$PARAM[id]" />
@@ -72,7 +78,7 @@
 				<param name="onback" value="$PARAM[onback]" />
 				<param name="onleft" value="$PARAM[onleft]" />
 				<param name="orientation" value="horizontal" />
-				<param name="top" value="780" /><!-- grouplist 3600 measures children as top+height (CGUIControlGroupList::Size); every rail must total 1080 -->
+				<param name="top" value="$PARAM[marquee_top]" /><!-- grouplist 3600 measures children as top+height (CGUIControlGroupList::Size); every rail must total 1080 -->
 				<param name="type" value="panel" />
 				<param name="visible" value="$PARAM[visible]" />
 				<include content="atr_hosted_exits">
@@ -94,8 +100,10 @@
 					<param name="entrance" value="660" />
 					<param name="offset" value="0" /><!-- layout = resting position; entrance travel matches efx_widget_visible -->
 				</include>
-				<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[window_active_$PARAM[window]]">Conditional</animation><!-- modal hide: fade, never <visible> — plugin container -->
-				<animation effect="slide" end="0,-390" time="0" condition="true">Conditional</animation><!-- render at 390; static top carries the grouplist page-size invariant -->
+				<include content="ani_conditional_fade1x"><!-- modal hide: alpha, never <visible> — plugin container; instant out, 1x back like every spotlight block -->
+					<param name="condition" value="$EXP[window_active_$PARAM[window]]" />
+				</include>
+				<animation effect="slide" end="0,$PARAM[marquee_offset]" time="0" condition="true">Conditional</animation><!-- render centred on 540; static top carries the grouplist page-size invariant -->
 				<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
 			</include>
 		</definition>

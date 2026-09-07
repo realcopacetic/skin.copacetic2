@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<include name="blk_hud_pill">
+		<!-- shell for the HUD pills: glass (floor + live 9300 blur, masked to the berth),
+		     content slot, ring over the content. one full-screen mask and one ring per
+		     berth; content is unconditional, shell toggles via $PARAM[shell].
+		     no wrapper group: CGUIIncludes::InsertNested only finds <nested/> as a
+		     top-level definition element or a direct child of one -->
+		<param name="background_blur" default="true" /><!-- full stack; picked once at window load via include conditions. both false = ring only -->
+		<param name="background_flat" default="false" /><!-- squidink through the mask, nothing else -->
+		<param name="height" default="120" />
+		<param name="left" default="660" />
+		<param name="mask" default="masks/hud_pill.png" /><!-- full-screen -->
+		<param name="ring" default="borders/hud_pill.png" /><!-- 1:1 at the berth's size -->
+		<param name="shell" default="true" />
+		<param name="top" default="15" />
+		<param name="width" default="600" />
+		<definition>
+			<control type="grouplist"><!-- scissor: CGUIControlGroupList::Render clips to its rect, so the full-screen layers below only fill the pill -->
+				<visible>$PARAM[shell]</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="group"><!-- single child: a grouplist stacks every child along its axis even with usecontrolcoords -->
+					<left>-$PARAM[left]</left>
+					<top>-$PARAM[top]</top>
+					<width>1920</width>
+					<height>1080</height>
+					<include content="img_hud_flat" condition="$PARAM[background_flat]"><!-- include conditions take true/false literals; String.IsEqual($PARAM[x],y) does NOT work — the first operand must be an infolabel -->
+						<param name="diffuse" value="$PARAM[mask]" />
+					</include>
+					<include content="img_blur_slideshow" condition="$PARAM[background_blur]"><!-- floor: squidink + slideshow blur, masked to the pill -->
+						<param name="diffuse" value="$PARAM[mask]" />
+					</include>
+					<include content="img_blur_background" condition="$PARAM[background_blur]"><!-- live 9300 blur over the floor; same gate as the backstage -->
+						<param name="base" value="false" />
+						<param name="darken_target" value="Window(home).Property(background_darken_9300)" />
+						<param name="diffuse" value="$PARAM[mask]" />
+						<param name="fadetime" value="transition_3x" /><!-- HUD tracks currency: lands with the 1x fanart layer, leads the 3x blur floor -->
+						<param name="hold" value="true" /><!-- Control.IsVisible resolves against the dialog; the pill is scissored, so a permanent 0x copy is free -->
+						<param name="visible" value="!$EXP[home_nav_region]" />
+					</include>
+				</control>
+			</control>
+			<control type="group"><!-- content slot in berth-local coords, ring drawn over it -->
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<nested />
+				<control type="image">
+					<visible>$PARAM[shell]</visible>
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture colordiffuse="ghosted20">$PARAM[ring]</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_hud_content">
+		<!-- one row for every pill: [thumb 104] 15 [icon 64] 15 [labels]. horizontal
+		     grouplist so hidden slots take no space and the rest slides left.
+		     widths are absolute (%/r resolve against 0 inside a horizontal grouplist):
+		     label_width = pill width - 8 - 15 - (104+15 if thumb) - (64+15 if icon).
+		     ids default to 0 (no id); the kodi dialogs pass their fixed ids -->
+		<param name="icon" default="" />
+		<param name="icon_spin" default="false" />
+		<param name="icon_visible" default="true" />
+		<param name="id_label_bottom" default="0" />
+		<param name="id_label_top" default="0" />
+		<param name="id_thumb" default="0" />
+		<param name="label_bottom" default="" />
+		<param name="label_bottom_visible" default="true" />
+		<param name="label_top" default="" />
+		<param name="label_top_offset" default="24" /><!-- 42 centres a lone top label -->
+		<param name="label_width" default="379" />
+		<param name="thumb" default="" />
+		<param name="thumb_visible" default="true" />
+		<param name="width" default="592" /><!-- pill width - 8 -->
+		<definition>
+			<control type="grouplist">
+				<left>8</left>
+				<width>$PARAM[width]</width>
+				<height>120</height>
+				<orientation>horizontal</orientation>
+				<itemgap>15</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="image" id="$PARAM[id_thumb]">
+					<visible>$PARAM[thumb_visible]</visible>
+					<top>8</top>
+					<width>104</width>
+					<height>104</height>
+					<aspectratio>scale</aspectratio>
+					<texture diffuse="diffuses/hud_thumb.png">$PARAM[thumb]</texture>
+				</control>
+				<control type="image">
+					<visible>$PARAM[icon_visible]</visible>
+					<top>28</top>
+					<width>64</width>
+					<height>64</height>
+					<animation effect="rotate" start="0" end="360" center="auto" time="1000" loop="true" condition="$PARAM[icon_spin]">Conditional</animation><!-- flip the sign if it spins anticlockwise -->
+					<texture colordiffuse="ghosted">$PARAM[icon]</texture>
+				</control>
+				<control type="group">
+					<width>$PARAM[label_width]</width>
+					<height>120</height>
+					<control type="label" id="$PARAM[id_label_top]">
+						<top>$PARAM[label_top_offset]</top>
+						<width>$PARAM[label_width]</width>
+						<height>37</height>
+						<aligny>center</aligny>
+						<font>description_l</font>
+						<textcolor>ghosted</textcolor>
+						<label>$PARAM[label_top]</label>
+					</control>
+					<control type="fadelabel" id="$PARAM[id_label_bottom]"><!-- fadelabel: kai toast holds until AllLabelsShown(), so long messages scroll through instead of truncating -->
+						<visible>$PARAM[label_bottom_visible]</visible>
+						<top>61</top>
+						<width>$PARAM[label_width]</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>description_s</font>
+						<textcolor>ibis</textcolor>
+						<scroll>true</scroll>
+						<scrollout>false</scrollout>
+						<pauseatend>1500</pauseatend>
+						<label>$PARAM[label_bottom]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_hud_fill">
+		<!-- fill-as-background progress for a pill: reveal keeps the midtexture full-size and
+		     scissors it, so the pill diffuse stays true at any percentage. texturebg is
+		     required: CGUIProgressControl::UpdateLayout scales the midtexture by
+		     m_height / bg texture height, so with no bg it renders at white.png's pixel height.
+		     info may be empty for dialogs kodi drives via CONTROL_SELECT_ITEM -->
+		<param name="diffuse" default="diffuses/hud_pill.png" />
+		<param name="id" default="0" />
+		<param name="info" default="" />
+		<param name="width" default="600" />
+		<definition>
+			<control type="progress" id="$PARAM[id]">
+				<width>$PARAM[width]</width>
+				<height>120</height>
+				<info>$PARAM[info]</info>
+				<reveal>true</reveal>
+				<texturebg colordiffuse="transparent">common/white.png</texturebg>
+				<midtexture diffuse="$PARAM[diffuse]" colordiffuse="ghosted10">common/white.png</midtexture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_hud_flat">
+		<param name="diffuse" default="common/white.png" />
+		<definition>
+			<control type="image">
+				<texture colordiffuse="squidink">$PARAM[diffuse]</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="ani_windowopen/close_hud_pill">
+		<!-- window-level arrive/depart for a HUD pill: slide in from its screen edge with a
+		     fade and a slight zoom, settling at 100%. slide covers the mid-fade layer
+		     bleed (no group compositing: a fade multiplies each child's alpha in turn).
+		     slide = "x,y" start offset in skin coords, enough to clear the berth;
+		     zoom_center = berth centre in screen coords so the zoom is about the pill -->
+		<param name="close_time" default="0.5x" />
+		<param name="open_time" default="1x" />
+		<param name="slide" default="0,-135" /><!-- centre berths drop from the top edge -->
+		<param name="zoom_center" default="960,75" />
+		<param name="zoom_start" default="85" />
+		<definition>
+			<animation type="WindowOpen" reversible="false">
+				<effect type="slide" start="$PARAM[slide]" end="0,0" time="transition_$PARAM[open_time]" tween="sine" easing="inout" />
+				<effect type="fade" start="0" end="100" time="transition_$PARAM[open_time]" tween="sine" easing="inout" />
+				<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[zoom_center]" time="transition_$PARAM[open_time]" tween="sine" easing="inout" />
+			</animation>
+			<animation type="WindowClose" reversible="false">
+				<effect type="slide" start="0,0" end="$PARAM[slide]" time="transition_$PARAM[close_time]" tween="sine" easing="inout" />
+				<effect type="fade" start="100" end="0" time="transition_$PARAM[close_time]" tween="sine" easing="inout" />
+				<effect type="zoom" start="100" end="$PARAM[zoom_start]" center="$PARAM[zoom_center]" time="transition_$PARAM[close_time]" tween="sine" easing="inout" />
+			</animation>
+		</definition>
+	</include>
+
+	<variable name="texture_volume_icon">
+		<value condition="Player.Muted">icons/SpeakerSimpleSlash.png</value><!-- also true at 0%: GetVolumeRatio() <= VOLUME_MINIMUM -->
+		<value condition="Integer.IsLess(Player.Volume,34)">icons/SpeakerSimpleNone.png</value>
+		<value condition="Integer.IsLess(Player.Volume,67)">icons/SpeakerSimpleLow.png</value>
+		<value>icons/SpeakerSimpleHigh.png</value>
+	</variable>
+
+	<variable name="label_volume_percent"><!-- Player.Volume is dB as a label, percent as an integer; same GetInt path as the progress bar -->
+		<value condition="Integer.IsEqual(Player.Volume,0)">0%</value>
+		<value condition="Integer.IsEqual(Player.Volume,1)">1%</value>
+		<value condition="Integer.IsEqual(Player.Volume,2)">2%</value>
+		<value condition="Integer.IsEqual(Player.Volume,3)">3%</value>
+		<value condition="Integer.IsEqual(Player.Volume,4)">4%</value>
+		<value condition="Integer.IsEqual(Player.Volume,5)">5%</value>
+		<value condition="Integer.IsEqual(Player.Volume,6)">6%</value>
+		<value condition="Integer.IsEqual(Player.Volume,7)">7%</value>
+		<value condition="Integer.IsEqual(Player.Volume,8)">8%</value>
+		<value condition="Integer.IsEqual(Player.Volume,9)">9%</value>
+		<value condition="Integer.IsEqual(Player.Volume,10)">10%</value>
+		<value condition="Integer.IsEqual(Player.Volume,11)">11%</value>
+		<value condition="Integer.IsEqual(Player.Volume,12)">12%</value>
+		<value condition="Integer.IsEqual(Player.Volume,13)">13%</value>
+		<value condition="Integer.IsEqual(Player.Volume,14)">14%</value>
+		<value condition="Integer.IsEqual(Player.Volume,15)">15%</value>
+		<value condition="Integer.IsEqual(Player.Volume,16)">16%</value>
+		<value condition="Integer.IsEqual(Player.Volume,17)">17%</value>
+		<value condition="Integer.IsEqual(Player.Volume,18)">18%</value>
+		<value condition="Integer.IsEqual(Player.Volume,19)">19%</value>
+		<value condition="Integer.IsEqual(Player.Volume,20)">20%</value>
+		<value condition="Integer.IsEqual(Player.Volume,21)">21%</value>
+		<value condition="Integer.IsEqual(Player.Volume,22)">22%</value>
+		<value condition="Integer.IsEqual(Player.Volume,23)">23%</value>
+		<value condition="Integer.IsEqual(Player.Volume,24)">24%</value>
+		<value condition="Integer.IsEqual(Player.Volume,25)">25%</value>
+		<value condition="Integer.IsEqual(Player.Volume,26)">26%</value>
+		<value condition="Integer.IsEqual(Player.Volume,27)">27%</value>
+		<value condition="Integer.IsEqual(Player.Volume,28)">28%</value>
+		<value condition="Integer.IsEqual(Player.Volume,29)">29%</value>
+		<value condition="Integer.IsEqual(Player.Volume,30)">30%</value>
+		<value condition="Integer.IsEqual(Player.Volume,31)">31%</value>
+		<value condition="Integer.IsEqual(Player.Volume,32)">32%</value>
+		<value condition="Integer.IsEqual(Player.Volume,33)">33%</value>
+		<value condition="Integer.IsEqual(Player.Volume,34)">34%</value>
+		<value condition="Integer.IsEqual(Player.Volume,35)">35%</value>
+		<value condition="Integer.IsEqual(Player.Volume,36)">36%</value>
+		<value condition="Integer.IsEqual(Player.Volume,37)">37%</value>
+		<value condition="Integer.IsEqual(Player.Volume,38)">38%</value>
+		<value condition="Integer.IsEqual(Player.Volume,39)">39%</value>
+		<value condition="Integer.IsEqual(Player.Volume,40)">40%</value>
+		<value condition="Integer.IsEqual(Player.Volume,41)">41%</value>
+		<value condition="Integer.IsEqual(Player.Volume,42)">42%</value>
+		<value condition="Integer.IsEqual(Player.Volume,43)">43%</value>
+		<value condition="Integer.IsEqual(Player.Volume,44)">44%</value>
+		<value condition="Integer.IsEqual(Player.Volume,45)">45%</value>
+		<value condition="Integer.IsEqual(Player.Volume,46)">46%</value>
+		<value condition="Integer.IsEqual(Player.Volume,47)">47%</value>
+		<value condition="Integer.IsEqual(Player.Volume,48)">48%</value>
+		<value condition="Integer.IsEqual(Player.Volume,49)">49%</value>
+		<value condition="Integer.IsEqual(Player.Volume,50)">50%</value>
+		<value condition="Integer.IsEqual(Player.Volume,51)">51%</value>
+		<value condition="Integer.IsEqual(Player.Volume,52)">52%</value>
+		<value condition="Integer.IsEqual(Player.Volume,53)">53%</value>
+		<value condition="Integer.IsEqual(Player.Volume,54)">54%</value>
+		<value condition="Integer.IsEqual(Player.Volume,55)">55%</value>
+		<value condition="Integer.IsEqual(Player.Volume,56)">56%</value>
+		<value condition="Integer.IsEqual(Player.Volume,57)">57%</value>
+		<value condition="Integer.IsEqual(Player.Volume,58)">58%</value>
+		<value condition="Integer.IsEqual(Player.Volume,59)">59%</value>
+		<value condition="Integer.IsEqual(Player.Volume,60)">60%</value>
+		<value condition="Integer.IsEqual(Player.Volume,61)">61%</value>
+		<value condition="Integer.IsEqual(Player.Volume,62)">62%</value>
+		<value condition="Integer.IsEqual(Player.Volume,63)">63%</value>
+		<value condition="Integer.IsEqual(Player.Volume,64)">64%</value>
+		<value condition="Integer.IsEqual(Player.Volume,65)">65%</value>
+		<value condition="Integer.IsEqual(Player.Volume,66)">66%</value>
+		<value condition="Integer.IsEqual(Player.Volume,67)">67%</value>
+		<value condition="Integer.IsEqual(Player.Volume,68)">68%</value>
+		<value condition="Integer.IsEqual(Player.Volume,69)">69%</value>
+		<value condition="Integer.IsEqual(Player.Volume,70)">70%</value>
+		<value condition="Integer.IsEqual(Player.Volume,71)">71%</value>
+		<value condition="Integer.IsEqual(Player.Volume,72)">72%</value>
+		<value condition="Integer.IsEqual(Player.Volume,73)">73%</value>
+		<value condition="Integer.IsEqual(Player.Volume,74)">74%</value>
+		<value condition="Integer.IsEqual(Player.Volume,75)">75%</value>
+		<value condition="Integer.IsEqual(Player.Volume,76)">76%</value>
+		<value condition="Integer.IsEqual(Player.Volume,77)">77%</value>
+		<value condition="Integer.IsEqual(Player.Volume,78)">78%</value>
+		<value condition="Integer.IsEqual(Player.Volume,79)">79%</value>
+		<value condition="Integer.IsEqual(Player.Volume,80)">80%</value>
+		<value condition="Integer.IsEqual(Player.Volume,81)">81%</value>
+		<value condition="Integer.IsEqual(Player.Volume,82)">82%</value>
+		<value condition="Integer.IsEqual(Player.Volume,83)">83%</value>
+		<value condition="Integer.IsEqual(Player.Volume,84)">84%</value>
+		<value condition="Integer.IsEqual(Player.Volume,85)">85%</value>
+		<value condition="Integer.IsEqual(Player.Volume,86)">86%</value>
+		<value condition="Integer.IsEqual(Player.Volume,87)">87%</value>
+		<value condition="Integer.IsEqual(Player.Volume,88)">88%</value>
+		<value condition="Integer.IsEqual(Player.Volume,89)">89%</value>
+		<value condition="Integer.IsEqual(Player.Volume,90)">90%</value>
+		<value condition="Integer.IsEqual(Player.Volume,91)">91%</value>
+		<value condition="Integer.IsEqual(Player.Volume,92)">92%</value>
+		<value condition="Integer.IsEqual(Player.Volume,93)">93%</value>
+		<value condition="Integer.IsEqual(Player.Volume,94)">94%</value>
+		<value condition="Integer.IsEqual(Player.Volume,95)">95%</value>
+		<value condition="Integer.IsEqual(Player.Volume,96)">96%</value>
+		<value condition="Integer.IsEqual(Player.Volume,97)">97%</value>
+		<value condition="Integer.IsEqual(Player.Volume,98)">98%</value>
+		<value condition="Integer.IsEqual(Player.Volume,99)">99%</value>
+		<value condition="Integer.IsEqual(Player.Volume,100)">100%</value>
+	</variable>
+
+</includes>
