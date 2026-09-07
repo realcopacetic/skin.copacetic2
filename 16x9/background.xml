@@ -65,8 +65,9 @@
 	</include>
 
 	<include name="img_blur_background">
-		<param name="arrival" default="true" /><!-- latched mounts pass !Window.IsVisible({latch}); view mask mounts leave default -->
-		<param name="base" default="true" /><!-- squidink under-layer; backstage passes false so the floor shows through -->
+		<param name="ani_visible" default="ani_conditional_fade0x" /><!-- view masks pass the anchor's intro so hole and art share a clock -->
+		<param name="arrival" default="true" /><!-- latched mounts pass !Window.IsVisible({latch}) -->
+		<param name="base" default="true" /><!-- squidink fallback; backstage passes false so the floor shows through -->
 		<param name="diffuse" default="common/white.png" />
 		<param name="fadetime" default="transition_3x" />
 		<param name="visible" default="true" />
@@ -74,21 +75,25 @@
 		<definition>
 			<control type="group">
 				<include content="ani_windowopen/close_fade1x" condition="$PARAM[window_fades]">
-					<param name="close_time" value="1x" /><!-- the melt: live blur fades to reveal the floor -->
-					<param name="fadein" value="false" /><!-- arrival is latch-gated below: open clocks burn on slow loads and never arm on fast ones -->
+					<param name="close_time" value="1x" />
+					<param name="fadein" value="false" /><!-- arrival is latch-gated below -->
 				</include>
-				<include content="ani_conditional_fade0x">
+				<include content="$PARAM[ani_visible]">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
-				<control type="image">
-					<visible>$PARAM[base]</visible>
+				<control type="image"><!-- fallback only: outlives the blur fade-in, then drops under an opaque layer -->
+					<visible>$PARAM[base] + [String.IsEmpty(Container(9300).ListItem.Art(background)) + String.IsEmpty(Window(home).Property(background_blur_9300))]</visible>
+					<include content="ani_hidden_fade">
+						<param name="delay" value="3x" />
+						<param name="time" value="0.5x" />
+					</include>
 					<texture diffuse="$PARAM[diffuse]" colordiffuse="squidink">$PARAM[diffuse]</texture>
 				</control>
 				<control type="group">
 					<visible>[!String.IsEmpty(Container(9300).ListItem.Art(background)) | !String.IsEmpty(Window(home).Property(background_blur_9300))] + [$PARAM[arrival]]</visible>
 					<include content="ani_visible_fade3x" />
-					<control type="image">
-						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture><!-- 0x fadetime fills empty transition on infolabel rebinds -->
+					<control type="image"><!-- 0x copy fills the fadetime dip on rebinds -->
+						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
 						<include content="efx_art_darken" />
 					</control>
 					<control type="image">
