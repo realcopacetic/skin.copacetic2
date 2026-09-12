@@ -2,6 +2,7 @@
 <includes>
 
 	<variable name="texture_blur">
+		<value condition="$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value><!-- slide blur: same radius as the base, so slide 0 resolves to the base's cache path -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background))">$INFO[Container(9300).ListItem.Art(background)]</value>
 		<value condition="!String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value><!-- bridge: holds the last served blur while 9300 rebinds on fast scroll; cleared at every window exit -->
 	</variable>
@@ -25,14 +26,21 @@
 	</include>
 
 	<include name="efx_multiart_darken">
-		<include content="efx_art_darken">
-			<param name="target" value="Window(home).Property(background_darken_9300)" />
-			<param name="condition" value="!$EXP[blur_band_source_multiart]" />
-		</include>
-		<include content="efx_art_darken">
-			<param name="target" value="Window(home).Property(icon_darken_9400)" />
-			<param name="condition" value="$EXP[blur_band_source_multiart]" />
-		</include>
+		<param name="target" default="Window(home).Property(background_darken_9300)" />
+		<param name="target_multiart" default="Window(home).Property(icon_darken_9400)" />
+		<param name="time" default="0.5x" />
+		<definition>
+			<include content="efx_art_darken">
+				<param name="condition" value="!$EXP[blur_band_source_multiart]" />
+				<param name="target" value="$PARAM[target]" />
+				<param name="time" value="$PARAM[time]" />
+			</include>
+			<include content="efx_art_darken">
+				<param name="condition" value="$EXP[blur_band_source_multiart]" />
+				<param name="target" value="$PARAM[target_multiart]" />
+				<param name="time" value="$PARAM[time]" />
+			</include>
+		</definition>
 	</include>
 
 	<include name="img_blur_slideshow">
@@ -64,6 +72,7 @@
 						<param name="time" value="3x" />
 					</include>
 				</control>
+				<nested />
 			</control>
 		</definition>
 	</include>
@@ -73,6 +82,7 @@
 		<param name="arrival" default="true" /><!-- latched mounts pass !Window.IsVisible({latch}) -->
 		<param name="base" default="true" /><!-- floor twin under the live blur so a cold 9300 reads as the backstage, not a squidink cut-out; backstage and pill pass false because they mount the floor themselves -->
 		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" /><!-- ladder, not a colour variable: fadetime shares one diffuse across both textures, so the 0.5x tween is what eases the outgoing image onto the new darken -->
+		<param name="darken_target_multiart" default="Container(9400).ListItem.Art(background_darken)" />
 		<param name="darken_time" default="3x" /><!-- multiplier of fadetime: the outgoing texture is opaque on frame one and inherits the new darken, so the tween must ride the whole crossfade or it reads as a third image -->
 		<param name="diffuse" default="common/white.png" />
 		<param name="fadetime" default="transition_3x" />
@@ -104,16 +114,20 @@
 					<control type="image"><!-- 0x copy: fills the fadetime dip, present only for the crossfade window -->
 						<visible>$PARAM[hold]</visible>
 						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
-						<include content="efx_art_darken">
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<include content="efx_multiart_darken">
 							<param name="target" value="$PARAM[darken_target]" />
+							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
 							<param name="time" value="$PARAM[darken_time]" />
 						</include>
 					</control>
 					<control type="image">
 						<fadetime>$PARAM[fadetime]</fadetime>
 						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
-						<include content="efx_art_darken">
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<include content="efx_multiart_darken">
 							<param name="target" value="$PARAM[darken_target]" />
+							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
 							<param name="time" value="$PARAM[darken_time]" />
 						</include>
 					</control>

@@ -11,6 +11,18 @@
         { "value": "$VAR[{item}_primary]" }
       ]
     },
+    "art_background_{region}": {
+      "templates_from": [ "regions", "widgets", "search" ],
+      "index": { "start": 3200 },
+      "items": [ "poster", "fanart", "square" ],
+      "filter": "{slot_filter} + {region_filter} + In({art}, [all, {item}])",
+      "values": [
+        [
+          { "condition": "{guard} + $EXP[art_{item}_visible]", "value": "$VAR[texture_{texture_prefix}_{item}_base0]" }
+        ],
+        { "value": "{background_fallback}" }
+      ]
+    },
     "art_clearlogo_{region}": {
       "templates_from": [ "regions", "widgets", "search" ],
       "index": { "start": 3200 },
@@ -49,7 +61,7 @@
       "filter": "{region_filter}",
       "values": [ [
           { "condition": "{guard} + $EXP[ready_artwork_{region}] + $EXP[active_{region}]",
-            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&clearlogo_url=$VAR[art_clearlogo_{region}]&clearlogo_crop=true&background_url=$VAR[art_fanart_{region}]&background_blur=true&background_blur_radius=50&$VAR[params_background_darken]&$VAR[params_icon_source_{region}]&$VAR[params_icon_darken]{multiart_params}&visit=$INFO[Window(home).Property(artwork_visit)]&cursor_key={cursor}&prop_key=9300" }
+            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&clearlogo_url=$VAR[art_clearlogo_{region}]&clearlogo_crop=true&background_url=$VAR[art_background_{region}]&$VAR[params_background_blur]&$VAR[params_background_darken]&$VAR[params_icon_source_{region}]&$VAR[params_icon_darken]{multiart_params}&visit=$INFO[Window(home).Property(artwork_visit)]&cursor_key={cursor}&prop_key=9300" }
         ] ]
     },
     "content_artwork_clearlogo_{region}": {
@@ -67,11 +79,11 @@
       "filter": "{region_filter}",
       "values": [ [
           { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.DBID)",
-            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true&$VAR[params_truncate]" },
+            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true&{truncate_params}" },
           { "condition": "{guard} + $EXP[ready_metadata_{region}] + $EXP[active_{region}] + !String.IsEmpty({listitem}.DBID)",
-            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&$VAR[params_truncate]" },
+            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&{truncate_params}" },
           { "condition": "{guard} + $EXP[active_{region}] + String.IsEmpty({listitem}.DBID) + !String.IsEmpty({listitem}.UniqueID(tmdb))",
-            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&$VAR[params_truncate]" }
+            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]&label=$INFO[{listitem}.Label]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&{truncate_params}" }
         ] ]
     },
     "content_metadata_media": {
@@ -85,7 +97,7 @@
       "filter": "{region_filter}",
       "values": [ [
           { "condition": "{guard} + $EXP[ready_multiart] + {artwork_current} + $EXP[active_{region}]",
-            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&icon_url=$INFO[Control.GetLabel({multiart_register})]&icon_blur=true&icon_blur_radius=4&$VAR[params_multiart_darken]&prop_key=9400" }
+            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&background_url=$INFO[Control.GetLabel({multiart_register})]&$VAR[params_background_blur]&$VAR[params_background_darken]&icon_url=$INFO[Control.GetLabel({multiart_register})]&icon_blur=true&icon_blur_radius=4&$VAR[params_multiart_darken]&prop_key=9400" }
         ] ]
     },
     "content_progressbar_{region}": {
@@ -143,6 +155,13 @@
         { "condition": "Window.Is(home)", "value": "$VAR[label_typewriter_widgets]" },
         { "condition": "$EXP[context_secondary]", "value": "$VAR[label_typewriter_secondary]" },
         { "value": "$VAR[label_typewriter_primary]" }
+      ]
+    },
+    "params_background_blur": {
+      "values": [
+        { "condition": "$EXP[art_poster_visible]", "value": "background_blur=true&background_blur_radius=30&background_edge_trim=2" },
+        { "condition": "$EXP[art_square_visible]", "value": "background_blur=true&background_blur_radius=35&background_edge_trim=2" },
+        { "value": "background_blur=true&background_blur_radius=50&background_edge_trim=2" }
       ]
     },
     "params_icon_source": {

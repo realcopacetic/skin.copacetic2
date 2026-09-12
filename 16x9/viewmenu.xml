@@ -4,6 +4,19 @@
 	<expression name="viewmenu_hasfocus">ControlGroup(3000).HasFocus</expression>
 	<expression name="viewmenu_hasfocus_search">ControlGroup(3010).HasFocus</expression>
 	<expression name="viewmenu_hasfocus_items">$EXP[viewmenu_hasfocus] + !$EXP[viewmenu_hasfocus_search]</expression>
+	<expression name="viewmenu_library_scanning">[Window.Is(videos) + Library.IsScanningVideo] | [Window.Is(music) + Library.IsScanningMusic]</expression>
+	<variable name="label_viewmenu_library">
+		<value condition="$EXP[viewmenu_library_scanning]">$LOCALIZE[13353]</value>
+		<value>$LOCALIZE[653]</value>
+	</variable>
+	<variable name="texture_viewmenu_library">
+		<value condition="$EXP[viewmenu_library_scanning]">icons/XCircle.png</value>
+		<value>icons/ArrowClockwise.png</value>
+	</variable>
+	<variable name="texture_viewmenu_unwatched"><!-- radiobutton GetDescription() appends " (*)" when selected -->
+		<value condition="String.EndsWith(Control.GetLabel(14),(*))">icons/EyeClosed.png</value>
+		<value>icons/Eye.png</value>
+	</variable>
 
 	<include name="viewmenu">
 		<control type="group">
@@ -161,6 +174,7 @@
 			<param name="id" value="3031" />
 			<param name="label" value="$LOCALIZE[31012]  •  $INFO[Container.SortMethod]" />
 			<param name="img" value="icons/FunnelSimple.png" />
+			<param name="rotate_icon" value="Container.SortDirection(descending)" />
 			<description>Sort method</description>
 			<onclick>Container.NextSortMethod</onclick>
 		</include>
@@ -179,34 +193,33 @@
 			<description>Filter</description>
 			<onclick>Filter</onclick>
 		</include>
-		<include content="btn_viewmenu">
-			<param name="id" value="3034" />
-			<param name="visible" value="Control.IsEnabled(20) + !Library.IsScanningVideo" />
-			<param name="label" value="$LOCALIZE[653]" />
-			<param name="img" value="icons/ArrowClockwise.png" />
-			<description>Library update</description>
-			<onclick>SendClick(20)</onclick>
+		<include content="btn_viewmenu" condition="Window.IsActive(videos)" >
+			<param name="id" value="14" />
+			<param name="img" value="$VAR[texture_viewmenu_unwatched]" />
+			<param name="label" value="$LOCALIZE[16101]" />
+			<param name="type" value="radiobutton" />
+			<description>Unwatched only</description>
 		</include>
-		<include content="btn_viewmenu">
-			<param name="id" value="3035" />
-			<param name="visible" value="Control.IsEnabled(20) + Library.IsScanningVideo" />
-			<param name="label" value="$LOCALIZE[13353]" />
-			<param name="img" value="icons/XCircle.png" />
-			<description>Cancel library update</description>
-			<onclick>SendClick(20)</onclick>
+		<include content="btn_viewmenu" condition="Window.IsActive(videos) | Window.IsActive(music)">
+			<param name="id" value="20" />
+			<param name="img" value="$VAR[texture_viewmenu_library]" />
+			<param name="label" value="$VAR[label_viewmenu_library]" />
+			<param name="visible" value="Control.IsEnabled(20)" />
+			<description>Library update</description>
 		</include>
 	</include>
 
 	<include name="btn_viewmenu">
 		<include content="btn_icon">
-			<param name="type" value="$PARAM[type]" />
 			<param name="id" value="$PARAM[id]" />
+			<param name="img" value="$PARAM[img]" />
+			<param name="label" value="$PARAM[label]" />
+			<param name="radioposx" value="600" />
+			<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+			<param name="textwidth" value="600" />
+			<param name="type" value="$PARAM[type]" />
 			<param name="visible" value="$PARAM[visible]" />
 			<param name="width" value="720" />
-			<param name="textwidth" value="600" />
-			<param name="radioposx" value="600" />
-			<param name="label" value="$PARAM[label]" />
-			<param name="img" value="$PARAM[img]" />
 			<nested />
 			<include content="efx_label_retract">
 				<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />

@@ -49,6 +49,7 @@
         <param name="secondary" value="true" />
         <param name="texture_prefix" value="primary" />
         <param name="visible" value="[$PARAM[visible]] + $EXP[art_square_visible_$PARAM[window]]" />
+        <param name="window" value="$PARAM[window]" />
       </include>
     </definition>
   </include>
@@ -154,6 +155,34 @@
     <param name="undim" default="false" /><!-- when the focused art runs at 100%; composed at the variant vue call
          sites ($PARAM-bearing values are unreliable in default attributes). false = never lit -->
     <definition>
+      <control type="group"><!-- focus ring: 6px external band with an inward lip, drawn first so the opaque art
+           (fadediffuse dim, alpha stays 1.0) hides the lip and its fade only ever shows the band; rides the slider
+           like the label so the ring stays on the incoming item -->
+        <visible>$PARAM[visible]</visible>
+        <left>$PARAM[posx0]</left>
+        <top>$PARAM[item_top]</top>
+        <width>$PARAM[item_width]</width>
+        <height>$PARAM[item_height]</height>
+        <include content="$PARAM[ani_visible]">
+          <param name="condition" value="$PARAM[visible]" />
+        </include>
+        <include content="efx_trailer_playing_hide" />
+        <include content="efx_reel_slide">
+          <param name="id" value="$PARAM[id]" />
+          <param name="item_slide" value="$PARAM[item_slide]" />
+          <param name="region" value="$PARAM[region]" />
+        </include>
+        <include content="efx_reel_context_fade">
+          <param name="id" value="$PARAM[id]" />
+        </include>
+        <control type="image">
+          <left>-6</left>
+          <right>-6</right>
+          <top>-6</top>
+          <bottom>-6</bottom>
+          <texture colordiffuse="lemon_meringue">borders/reel_$PARAM[art].png</texture>
+        </control>
+      </control>
       <include content="grp_art_anchor"><!-- focused artwork -->
         <param name="height" value="$PARAM[item_height]" />
         <param name="left" value="$PARAM[posx0]" />
@@ -210,16 +239,11 @@
         <include content="efx_trailer_playing_hide" />
         <include content="grp_wrapper"><!-- slider: container jumps instantly, row starts displaced one pitch and settles back -->
           <param name="visible" value="true" />
-          <!-- pulse holds: pin the row one pitch displaced during the rebind pulse (OnNext/OnPrevious frame),
-               so the pulse frame renders pixel-identical to the pre-scroll frame; the replay slide takes over
-               from the same displacement at the falling edge. Replay gating divides two jobs: the per-direction
-               primary scroll latch is a primary-only signal (secondary scrolling, which shares LastScroll,
-               can never edge it), while LastScroll arbitrates quick direction reversals — the latches overlap
-               for 1x on a reversal, and only the exclusive property kills the opposite in-flight replay -->
-          <animation effect="slide" end="$PARAM[item_slide],0" time="0" reversible="false" condition="Container($PARAM[id]).OnNext + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
-          <animation effect="slide" end="-$PARAM[item_slide],0" time="0" reversible="false" condition="Container($PARAM[id]).OnPrevious + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
-          <animation effect="slide" start="$PARAM[item_slide],0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnNext + $EXP[container_scrolling_$PARAM[region]_next] + !String.IsEqual(Window(home).Property(LastScroll),Prev) + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
-          <animation effect="slide" start="-$PARAM[item_slide],0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnPrevious + $EXP[container_scrolling_$PARAM[region]_prev] + !String.IsEqual(Window(home).Property(LastScroll),Next) + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+          <include content="efx_reel_slide">
+            <param name="id" value="$PARAM[id]" />
+            <param name="item_slide" value="$PARAM[item_slide]" />
+            <param name="region" value="$PARAM[region]" />
+          </include>
           <include content="tpl_art_unfocused"><!-- exit lane: rides off the left edge on next -->
             <param name="ani_dim" value="ani_fadediffuse_darken50_ease" />
             <param name="ani_dim_condition" value="[$EXP[container_scrolling_$PARAM[region]_next]] | ![$PARAM[undim]]" /><!-- always ends the ride at 50; tracks the region at rest so it starts from the displayed value. Latching through a burst is correct here: transit items render at 50 in this slot -->
@@ -325,57 +349,45 @@
               <param name="id" value="$PARAM[id]" />
             </include>
           </include>
-          <include content="blk_reel_focus_overlay">
-            <param name="art" value="$PARAM[art]" />
-            <param name="id" value="$PARAM[id]" />
-            <param name="item_height" value="$PARAM[item_height]" />
-            <param name="item_top" value="$PARAM[item_top]" />
-            <param name="item_width" value="$PARAM[item_width]" />
-            <param name="label_visible" value="$PARAM[label_visible]" />
-            <param name="posx0" value="$PARAM[posx0]" />
-          </include>
+          <control type="group"><!-- focused-slot title, vertically centred; last so it sits over the art -->
+            <left>$PARAM[posx0]</left>
+            <top>$PARAM[item_top]</top>
+            <width>$PARAM[item_width]</width>
+            <height>$PARAM[item_height]</height>
+            <include content="efx_reel_context_fade">
+              <param name="id" value="$PARAM[id]" />
+            </include>
+            <control type="label">
+              <visible>$PARAM[label_visible]</visible>
+              <left>32</left>
+              <right>32</right>
+              <centertop>50%</centertop>
+              <height>360</height>
+              <align>center</align>
+              <font>title_compact_l</font>
+              <textcolor>ghosted</textcolor>
+              <wrapmultiline>true</wrapmultiline>
+              <aligny>center</aligny>
+              <label>$VAR[label_title]</label>
+            </control>
+          </control>
         </include>
       </include>
     </definition>
   </include>
 
-  <include name="blk_reel_focus_overlay"><!-- focused-slot overlay: 6px external ring + vertically centred title;
-       rides the slider transforms, shares the context fade -->
-    <param name="colordiffuse" default="lemon_meringue" />
-    <param name="id" />
-    <param name="label_visible" default="true" />
-    <definition>
-      <control type="group">
-        <left>$PARAM[posx0]</left>
-        <top>$PARAM[item_top]</top>
-        <width>$PARAM[item_width]</width>
-        <height>$PARAM[item_height]</height>
-        <include content="efx_reel_context_fade">
-          <param name="id" value="$PARAM[id]" />
-        </include>
-        <control type="image">
-          <left>-6</left>
-          <right>-6</right>
-          <top>-6</top>
-          <bottom>-6</bottom>
-          <texture colordiffuse="$PARAM[colordiffuse]">borders/reel_$PARAM[art].png</texture>
-        </control>
-        <control type="label">
-          <visible>$PARAM[label_visible]</visible>
-          <left>32</left>
-          <right>32</right>
-          <centertop>50%</centertop>
-          <height>360</height>
-          <align>center</align>
-          <font>title_compact_l</font>
-          <textcolor>ghosted</textcolor>
-          <wrapmultiline>true</wrapmultiline>
-          <aligny>center</aligny>
-          <label>$VAR[label_title]</label>
-        </control>
-      </control>
-    </definition>
-  </include>
+  <include name="efx_reel_slide"><!-- slider transforms, shared by the ring group and the item row.
+       pulse holds: pin the row one pitch displaced during the rebind pulse (OnNext/OnPrevious frame),
+       so the pulse frame renders pixel-identical to the pre-scroll frame; the replay slide takes over
+       from the same displacement at the falling edge. Replay gating divides two jobs: the per-direction
+       primary scroll latch is a primary-only signal (secondary scrolling, which shares LastScroll,
+       can never edge it), while LastScroll arbitrates quick direction reversals — the latches overlap
+       for 1x on a reversal, and only the exclusive property kills the opposite in-flight replay -->
+      <animation effect="slide" end="$PARAM[item_slide],0" time="0" reversible="false" condition="Container($PARAM[id]).OnNext + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+      <animation effect="slide" end="-$PARAM[item_slide],0" time="0" reversible="false" condition="Container($PARAM[id]).OnPrevious + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+      <animation effect="slide" start="$PARAM[item_slide],0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnNext + $EXP[container_scrolling_$PARAM[region]_next] + !String.IsEqual(Window(home).Property(LastScroll),Prev) + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+      <animation effect="slide" start="-$PARAM[item_slide],0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!Container($PARAM[id]).OnPrevious + $EXP[container_scrolling_$PARAM[region]_prev] + !String.IsEqual(Window(home).Property(LastScroll),Next) + Control.HasFocus($PARAM[id]) + Integer.IsGreater(Container($PARAM[id]).NumItems,1)">Conditional</animation>
+   </include>
 
   <include name="efx_reel_context_fade"><!-- context items clear the details area, keyed to the single dwell clock:
        furniture fades out as reel_focus_lit rises (the same boolean the undim rides, so the two can never drift)

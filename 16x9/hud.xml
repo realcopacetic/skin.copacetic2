@@ -2,47 +2,34 @@
 <includes>
 
 	<include name="blk_hud_pill">
-		<!-- shell for the HUD pills: glass (floor + live 9300 blur, masked to the berth),
-		     content slot, ring over the content. one full-screen mask and one ring per
-		     berth; content is unconditional, shell toggles via $PARAM[shell].
+		<!-- shell for the HUD pills: ring over the content, plus a flat fill through the berth
+		    mask wherever no host window is drawing blk_hud_blur underneath. the glass lives
+		     in the host: GUIInfoHelper::GetWindow resolves Container()/Control() against the
+		     dialog itself, so a dialog can never read 9300/9400. one full-screen mask with
+		     both berths cut, scissored to this one; one ring per berth.
 		     no wrapper group: CGUIIncludes::InsertNested only finds <nested/> as a
 		     top-level definition element or a direct child of one -->
-		<param name="background_blur" default="true" /><!-- full stack; picked once at window load via include conditions. both false = ring only -->
-		<param name="background_flat" default="false" /><!-- squidink through the mask, nothing else -->
+		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- live: squidink through the mask only where the content is the picture and there is no blur backstage; every skin window mounts blk_hud_blur -->
 		<param name="height" default="120" />
 		<param name="left" default="660" />
-		<param name="mask" default="masks/hud_pill.png" /><!-- full-screen -->
 		<param name="ring" default="borders/hud_pill.png" /><!-- 1:1 at the berth's size -->
 		<param name="shell" default="true" />
 		<param name="top" default="15" />
 		<param name="width" default="600" />
 		<definition>
-			<control type="grouplist"><!-- scissor: CGUIControlGroupList::Render clips to its rect, so the full-screen layers below only fill the pill -->
-				<visible>$PARAM[shell]</visible>
+			<control type="grouplist"><!-- scissor: CGUIControlGroupList::Render clips to its rect, so the full-screen mask below only fills this berth -->
+				<visible>[$PARAM[shell]] + [$PARAM[background_flat]]</visible>
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<control type="group"><!-- single child: a grouplist stacks every child along its axis even with usecontrolcoords -->
+				<control type="image"><!-- the mask itself, full-screen at screen origin: the scissor keeps this berth's hole -->
 					<left>-$PARAM[left]</left>
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
 					<height>1080</height>
-					<include content="img_hud_flat" condition="$PARAM[background_flat]"><!-- include conditions take true/false literals; String.IsEqual($PARAM[x],y) does NOT work — the first operand must be an infolabel -->
-						<param name="diffuse" value="$PARAM[mask]" />
-					</include>
-					<include content="img_blur_slideshow" condition="$PARAM[background_blur]"><!-- floor: squidink + slideshow blur, masked to the pill -->
-						<param name="diffuse" value="$PARAM[mask]" />
-					</include>
-					<include content="img_blur_background" condition="$PARAM[background_blur]"><!-- live 9300 blur over the floor; same gate as the backstage -->
-						<param name="base" value="false" />
-						<param name="darken_target" value="Window(home).Property(background_darken_9300)" />
-						<param name="diffuse" value="$PARAM[mask]" />
-						<param name="fadetime" value="transition_3x" /><!-- HUD tracks currency: lands with the 1x fanart layer, leads the 3x blur floor -->
-						<param name="hold" value="true" /><!-- Control.IsVisible resolves against the dialog; the pill is scissored, so a permanent 0x copy is free -->
-						<param name="visible" value="!$EXP[home_nav_region]" />
-					</include>
+					<texture colordiffuse="squidink">masks/hud_pill.png</texture>
 				</control>
 			</control>
 			<control type="group"><!-- content slot in berth-local coords, ring drawn over it -->
@@ -56,6 +43,59 @@
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
 					<texture colordiffuse="ghosted20">$PARAM[ring]</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_hud_blur">
+		<!-- host-window glass for one HUD berth: floor + live 9300/9400 blur through the
+		     shared mask, scissored to the berth, drawn last in tpl_window so it covers
+		     breadcrumbs, tabs and scrolling art and sits under the dialog (RenderPass draws
+		     dialogs after the window). in the window because the containers resolve here.
+		     keyed on Window.IsActive: it drops the frame the dialog's WindowClose starts, so
+		     the Hidden depart runs with it -->
+		<param name="glass" default="true" /><!-- live: the volume berth passes its cover cases; centre berth is always glass. no fade: hosted glass is blur-on-blur, so the cut is invisible except over fullscreen art -->
+		<param name="height" default="120" />
+		<param name="left" default="660" />
+		<param name="slide" default="0,-135" />
+		<param name="top" default="15" />
+		<param name="visible" />
+		<param name="width" default="600" />
+		<param name="zoom_center" default="960,75" />
+		<definition>
+			<control type="grouplist"><!-- scissor: the shared mask has both berths cut; the rect keeps this one -->
+				<visible>$PARAM[visible]</visible>
+				<include content="ani_visible/hidden_hud_pill">
+					<param name="slide" value="$PARAM[slide]" />
+					<param name="zoom_center" value="$PARAM[zoom_center]" />
+				</include>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="group"><!-- gated by alpha, not <visible>: a hidden group's children are never processed (CGUIControl::DoProcess), so on show the blur path and darken ladder would catch up from stale state over 3x. culled at alpha 0, so no draw cost. 1x in / instant out: invisible blur-on-blur, a soft landing over fullscreen art -->
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$PARAM[glass]" />
+					</include>
+					<left>-$PARAM[left]</left>
+					<top>-$PARAM[top]</top>
+					<width>1920</width>
+					<height>1080</height>
+					<include content="img_blur_slideshow"><!-- home menu: the backstage is the slideshow fanart, so the glass is the slideshow blur — published with the fanart, nothing to wait out -->
+						<param name="diffuse" value="masks/hud_pill.png" />
+						<include content="ani_conditional_fade0x">
+							<param name="condition" value="Window.Is(home) + $EXP[home_nav_hasfocus]" />
+						</include>
+					</include>
+					<include content="img_blur_background"><!-- live blur. bridge properties, not container reads: 9300 rebinds on every container switch and an empty read drops the whole darken ladder for those frames. hold=true: scissored, the permanent 0x copy is free and covers the fadetime dip. default base: the floor twin only exists while 9300 and the bridge are both empty, then retires -->
+						<param name="darken_target" value="Window(home).Property(background_darken_9300)" />
+						<param name="darken_target_multiart" value="Window(home).Property(background_darken_9400)" />
+						<param name="diffuse" value="masks/hud_pill.png" />
+						<param name="hold" value="true" />
+						<param name="visible" value="![Window.Is(home) + $EXP[home_nav_hasfocus]]" />
+					</include>
 				</control>
 			</control>
 		</definition>
@@ -157,37 +197,55 @@
 		</definition>
 	</include>
 
-	<include name="img_hud_flat">
-		<param name="diffuse" default="common/white.png" />
+	<include name="ani_{in}/{out}_hud_pill">
+		<!-- arrive/depart for a HUD pill: slide in from its screen edge with a fade and a
+		     slight zoom, settling at 100%. in/out are the animation types — WindowOpen/
+		     WindowClose on the dialog, Visible/Hidden on its host glass — so both run the
+		     same clock. slide covers the mid-fade layer bleed (no group compositing: a
+		     fade multiplies each child's alpha in turn).
+		     slide = "x,y" start offset in skin coords, enough to clear the berth;
+		     zoom_center = berth centre in screen coords so the zoom is about the pill -->
+		<param name="in" />
+		<param name="out" />
+		<param name="slide" default="0,-135" /><!-- centre berths drop from the top edge -->
+		<param name="zoom_center" default="960,75" />
 		<definition>
-			<control type="image">
-				<texture colordiffuse="squidink">$PARAM[diffuse]</texture>
-			</control>
+			<animation type="$PARAM[in]" reversible="false">
+				<effect type="slide" start="$PARAM[slide]" end="0,0" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="zoom" start="85" end="100" center="$PARAM[zoom_center]" time="transition_1x" tween="sine" easing="inout" />
+			</animation>
+			<animation type="$PARAM[out]" reversible="false">
+				<effect type="slide" start="0,0" end="$PARAM[slide]" time="transition_0.5x" tween="sine" easing="inout" />
+				<effect type="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" />
+				<effect type="zoom" start="100" end="85" center="$PARAM[zoom_center]" time="transition_0.5x" tween="sine" easing="inout" />
+			</animation>
 		</definition>
 	</include>
 
 	<include name="ani_windowopen/close_hud_pill">
-		<!-- window-level arrive/depart for a HUD pill: slide in from its screen edge with a
-		     fade and a slight zoom, settling at 100%. slide covers the mid-fade layer
-		     bleed (no group compositing: a fade multiplies each child's alpha in turn).
-		     slide = "x,y" start offset in skin coords, enough to clear the berth;
-		     zoom_center = berth centre in screen coords so the zoom is about the pill -->
-		<param name="close_time" default="0.5x" />
-		<param name="open_time" default="1x" />
-		<param name="slide" default="0,-135" /><!-- centre berths drop from the top edge -->
+		<param name="slide" default="0,-135" />
 		<param name="zoom_center" default="960,75" />
-		<param name="zoom_start" default="85" />
 		<definition>
-			<animation type="WindowOpen" reversible="false">
-				<effect type="slide" start="$PARAM[slide]" end="0,0" time="transition_$PARAM[open_time]" tween="sine" easing="inout" />
-				<effect type="fade" start="0" end="100" time="transition_$PARAM[open_time]" tween="sine" easing="inout" />
-				<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[zoom_center]" time="transition_$PARAM[open_time]" tween="sine" easing="inout" />
-			</animation>
-			<animation type="WindowClose" reversible="false">
-				<effect type="slide" start="0,0" end="$PARAM[slide]" time="transition_$PARAM[close_time]" tween="sine" easing="inout" />
-				<effect type="fade" start="100" end="0" time="transition_$PARAM[close_time]" tween="sine" easing="inout" />
-				<effect type="zoom" start="100" end="$PARAM[zoom_start]" center="$PARAM[zoom_center]" time="transition_$PARAM[close_time]" tween="sine" easing="inout" />
-			</animation>
+			<include content="ani_{in}/{out}_hud_pill">
+				<param name="in" value="WindowOpen" />
+				<param name="out" value="WindowClose" />
+				<param name="slide" value="$PARAM[slide]" />
+				<param name="zoom_center" value="$PARAM[zoom_center]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="ani_visible/hidden_hud_pill">
+		<param name="slide" default="0,-135" />
+		<param name="zoom_center" default="960,75" />
+		<definition>
+			<include content="ani_{in}/{out}_hud_pill">
+				<param name="in" value="Visible" />
+				<param name="out" value="Hidden" />
+				<param name="slide" value="$PARAM[slide]" />
+				<param name="zoom_center" value="$PARAM[zoom_center]" />
+			</include>
 		</definition>
 	</include>
 
