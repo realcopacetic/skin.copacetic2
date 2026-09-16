@@ -35,33 +35,49 @@
   </include>
 
 
-  <include name="blk_videowindow">
-    <param name="inset" default="false" />
+  <include name="blk_videowindow"><!-- window + visible params; berths gate themselves, fullscreen takes the remainder via trailer_inset_{window} -->
     <definition>
       <control type="group">
         <nested />
         <control type="group">
-          <visible>[$PARAM[visible]] + ![$PARAM[inset]]</visible>
+          <visible>[$PARAM[visible]] + !$EXP[trailer_inset_$PARAM[window]]</visible>
           <include content="efx_trailer_playing_show" />
           <control type="image">
             <texture colordiffuse="letterbox">common/white.png</texture>
           </control>
           <control type="videowindow" />
         </control>
-        <control type="group">
-          <visible>[$PARAM[visible]] + [$PARAM[inset]]</visible>
-          <include content="efx_trailer_playing_show" />
-          <left>strip_fanart_posx0</left>
-          <top>strip_fanart_focus_top</top>
-          <width>strip_fanart_focus_width</width>
-          <height>strip_fanart_focus_height</height>
-          <control type="image">
-            <texture colordiffuse="letterbox">common/white.png</texture>
-          </control>
-          <control type="videowindow" />
-        </control>
+        <include content="tpl_videowindow_inset">
+          <param name="height" value="strip_fanart_focus_height" />
+          <param name="left" value="strip_fanart_posx0" />
+          <param name="top" value="strip_fanart_focus_top" />
+          <param name="visible" value="[$PARAM[visible]] + $EXP[vue_strip_fanart_visible_$PARAM[window]]" />
+          <param name="width" value="strip_fanart_focus_width" />
+        </include>
+        <include content="tpl_videowindow_inset">
+          <param name="height" value="panorama_fanart_focus_height" />
+          <param name="left" value="panorama_fanart_posx0" />
+          <param name="top" value="panorama_fanart_focus_top" />
+          <param name="visible" value="[$PARAM[visible]] + $EXP[vue_panorama_fanart_visible_$PARAM[window]]" />
+          <param name="width" value="panorama_fanart_focus_width" />
+        </include>
       </control>
     </definition>
+  </include>
+
+  <include name="tpl_videowindow_inset">
+    <control type="group">
+      <visible>$PARAM[visible]</visible>
+      <include content="efx_trailer_playing_show" />
+      <left>$PARAM[left]</left>
+      <top>$PARAM[top]</top>
+      <width>$PARAM[width]</width>
+      <height>$PARAM[height]</height>
+      <control type="image">
+        <texture colordiffuse="letterbox">common/white.png</texture>
+      </control>
+      <control type="videowindow" />
+    </control>
   </include>
 
   <include name="btn_trailer">
@@ -72,9 +88,9 @@
     <definition>
       <control type="button">
         <visible allowhiddenfocus="true">false</visible>
-        <animation effect="slide" end="0,0" time="transition_4x" reversible="false">Focus</animation>
-        <onfocus condition="[$PARAM[enabled]] + [$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer="$INFO[$PARAM[trailer]]",item="$INFO[$PARAM[item]]",source_prefix=$VAR[trailer_source_prefix_$PARAM[window]],viewport=$VAR[trailer_viewport_$PARAM[window]])</onfocus>
-        <onfocus condition="[$PARAM[enabled]] + [$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,"$INFO[$PARAM[item]]",home)</onfocus><!-- quoted: titles carry commas ("Batman, The") and the builtin splitter would eat the stamp -->
+        <animation effect="slide" end="0,0" time="transition_8x" reversible="false">Focus</animation>
+        <onfocus condition="[$PARAM[enabled]] + [$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,"trailer=$INFO[$PARAM[trailer]]","item=$INFO[$PARAM[item]]",source_prefix=$VAR[trailer_source_prefix_$PARAM[window]],viewport=$VAR[trailer_viewport_$PARAM[window]])</onfocus>
+        <onfocus condition="[$PARAM[enabled]] + [$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,"$INFO[$PARAM[item]]",home)</onfocus><!-- whole-token quoting on both rows: titles and paths carry commas ("Batman, The"); Omega SplitParams truncates name="value" (erase(quotaPos) bug), so the quote must wrap the entire k=v token -->
       </control>
     </definition>
   </include>
@@ -85,8 +101,11 @@
   </include>
 
   <include name="efx_trailer_playing_hide">
-    <animation effect="fade" start="100" end="0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" reversible="false" condition="$EXP[trailer_playing]">Conditional</animation>
-    <animation effect="fade" start="0" end="100" time="0" reversible="false" condition="!$EXP[trailer_playing]">Conditional</animation>
+    <param name="condition" default="true" /><!-- extra gate ANDed with trailer_playing; false = stay visible during this trailer -->
+    <definition>
+      <animation effect="fade" start="100" end="0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" reversible="false" condition="$EXP[trailer_playing] + [$PARAM[condition]]">Conditional</animation>
+      <animation effect="fade" start="0" end="100" time="0" reversible="false" condition="!$EXP[trailer_playing] | ![$PARAM[condition]]">Conditional</animation>
+     </definition>
   </include>
 
   <variable name="trailer_source_prefix_videos">
@@ -95,10 +114,12 @@
   </variable>
   <variable name="trailer_viewport_videos">
     <value condition="$EXP[vue_strip_fanart_visible_videos]">1088x612</value>
+    <value condition="$EXP[vue_panorama_fanart_visible_videos]">1404x790</value>
   </variable>
 
   <variable name="trailer_viewport_home">
     <value condition="$EXP[vue_strip_fanart_visible_home]">1088x612</value>
+    <value condition="$EXP[vue_panorama_fanart_visible_home]">1404x790</value>
   </variable>
 
 </includes>

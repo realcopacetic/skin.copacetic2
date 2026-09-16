@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- busydialog -->
-	 <visible>false</visible>
+	<!-- Self-referential: Window.IsActive(busydialog) means this condition can never auto-open the dialog
+	     (Open_Internal no-ops when already active), so the engine's WaitOnEvent stays the only opener.
+	     Once open it stays open (normal modal busy) unless a trailer request is pending, in which case
+	     UpdateVisibility closes it on the next frame, evicting the modal and letting input flow — which
+	     is what <visible>false</visible> did for every busy. busydialognocancel shares this file and keeps
+	     the old always-evict behaviour, deliberately: referencing it here would cross-open the two. -->
+	<visible>Window.IsActive(busydialog) + !String.IsEqual(Window(home).Property(trailer_state),pending)</visible>
+	<controls>
+		<control type="image">
+			<left>1830</left>
+			<top>30</top>
+			<width>60</width>
+			<height>60</height>
+			<texture colordiffuse="ghosted">icons/CircleNotch.png</texture>
+			<animation effect="rotate" start="0" end="360" center="auto" time="1200" loop="true" condition="true">Conditional</animation>
+			<include content="ani_visible_fade1x" />
+		</control>
+	</controls>
 </window>
