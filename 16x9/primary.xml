@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<include name="atr_folderwatch">
+		<!-- folder change latch: a new listing rebuilds this layout and refocuses it; record the path so 5005 (processed
+		     earlier in the window) has already seen the mismatch this frame and releases next frame -->
+		<onfocus condition="Window.IsMedia + !String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">SetProperty(folder_path,$INFO[Container.FolderPath],home)</onfocus>
+	</include>
+
 	<include name="tpl_vues">
 		<param name="visible" default="true" />
 		<definition>
 			<include content="grp_wrapper">
 				<include content="ani_conditional_fade1x_delay1x">
-					<param name="condition" value="!$EXP[level_switching] + !$EXP[container_updating_primary]" />
+					<param name="condition" value="!$EXP[level_switching] + !$EXP[container_updating_primary] + !$EXP[contextmenu_thumbnail]" />
 				</include>
 				<include content="vue_$PARAM[layout]">
 					<param name="window" value="$PARAM[window]" />
@@ -53,22 +59,37 @@
 					<param name="height" value="$PARAM[layout_height]" />
 				</include>
 				<focusedlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
-					<include content="btn_hidden_focus">
+					<include content="blk_focus_hooks_primary">
 						<param name="id" value="$PARAM[id]" />
-						<param name="jumpbutton" value="true" />
 						<param name="parallax" value="$PARAM[parallax]" />
-					</include>
-					<include content="blk_parallax_buttons" condition="$EXP[parallax_enabled_$PARAM[window]]">
-						<param name="id" value="$PARAM[id]" />
-					</include>
-					<include content="btn_secondary_reset" />
-					<include content="btn_trailer" condition="$EXP[trailer_include_$PARAM[window]]">
-						<param name="enabled" value="$EXP[trailer_visible_$PARAM[window]]" />
-						<param name="trailer" value="Container(9000).ListItem.Trailer" />
 						<param name="window" value="$PARAM[window]" />
 					</include>
 				</focusedlayout>
 			</control>
+		</definition>
+	</include>
+
+	<include name="blk_focus_hooks_primary"><!-- per-item focus hooks for every primary view container's focusedlayout -->
+		<param name="constructed" default="true" /><!-- false for grid/marquee: no slot hooks, parallax or secondary rail -->
+		<param name="parallax" default="false" />
+		<definition>
+			<include content="btn_hidden_focus">
+				<param name="constructed" value="$PARAM[constructed]" />
+				<param name="folderwatch" value="true" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="jumpbutton" value="true" />
+				<param name="parallax" value="$PARAM[parallax]" />
+				<param name="ready_artwork" value="$EXP[ready_artwork_primary]" />
+			</include>
+			<include content="blk_parallax_buttons" condition="$PARAM[constructed] + $EXP[parallax_enabled_$PARAM[window]]">
+				<param name="id" value="$PARAM[id]" />
+			</include>
+			<include content="btn_secondary_reset" condition="$PARAM[constructed]" />
+			<include content="btn_trailer" condition="$EXP[trailer_include_$PARAM[window]]">
+				<param name="enabled" value="$EXP[trailer_visible_$PARAM[window]]" />
+				<param name="trailer" value="Container(9000).ListItem.Trailer" />
+				<param name="window" value="$PARAM[window]" />
+			</include>
 		</definition>
 	</include>
 

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<expression name="backstage_slideshow">Window.Is(home) + $EXP[home_nav_hasfocus]</expression><!-- the backstage blur is the slideshow blur, not 9300/9400: the backstage mount, the HUD glass source and its cover case all key on this so they can never disagree -->
+	<expression name="dialog_passthrough">String.IsEmpty(System.CurrentWindow)</expression>
+	<expression name="home_nav_hasfocus">$EXP[mainmenu_hasfocus] | $EXP[widgetswitcher_hasfocus]</expression>
+	<expression name="mainmenu_hasfocus">Control.HasFocus(3000)</expression>
+	<expression name="widgetswitcher_hasfocus">Control.HasFocus(3299)</expression>
+
 	<include name="efx_window_arrive">
 		<!-- window transition: content rises over the persistent blur after a beat.
 		     Mirrors efx_txt_entrance grammar: fade leads, zoom settles (+0.25x). -->
@@ -37,7 +43,6 @@
 	</include>
 
 	<include name="tpl_window">
-		<param name="arrival" default="true" /><!-- this window's arrival gate; latched windows pass !Window.IsVisible({latch}) -->
 		<param name="breadcrumb" default="label" />
 		<param name="dual" default="false" /><!-- dual-container presets (drilldown/group) exist in this hub -->
 		<param name="flags" default="false" />
@@ -55,6 +60,7 @@
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
 			<include content="blk_probes">
+				<param name="breadcrumb" value="$PARAM[breadcrumb]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="ctn_metadata_primary">
@@ -86,9 +92,8 @@
 			</include>
 			<include content="img_blur_slideshow" />
 			<include content="img_blur_background">
-				<param name="arrival" value="$PARAM[arrival]" />
 				<param name="base" value="false" /><!-- floor shows through when live art is empty -->
-				<param name="visible" value="![Window.Is(home) + $EXP[home_nav_hasfocus]]" /><!-- home menu/switcher: floor+fanart only, so a stale 9300 payload can't muddy the depart melt; inert in every other window -->
+				<param name="visible" value="!$EXP[backstage_slideshow]" />
 				<param name="window_fades" value="true" /><!-- the melt -->
 			</include>
 			<include content="blk_background_$PARAM[window]" />
@@ -129,18 +134,10 @@
 				<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] | [$EXP[window_active_$PARAM[window]] + $EXP[home_nav_hasfocus] + !Control.IsVisible(5300)]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
-			<include content="blk_hud_blur"><!-- centre berth: music pill and the transients; 1170's yield to them is content-only, one glass -->
+			<include content="blk_hud_berths">
 				<param name="dim" value="$EXP[hud_dim_$PARAM[window]]" />
-				<param name="visible" value="Window.IsActive(1170) | Window.IsActive(notification) | Window.IsActive(extendedprogressdialog)" />
-			</include>
-			<include content="blk_hud_blur"><!-- right berth: volumebar; geometry mirrors DialogVolumeBar -->
-				<param name="dim" value="$EXP[hud_dim_$PARAM[window]]" />
-				<param name="glass" value="$EXP[container_hasfocus_dual_tab] | $EXP[layout_showcase_visible_$PARAM[window]] | [Window.Is(home) + $EXP[home_nav_hasfocus]] | [[$EXP[layout_billboard_visible_$PARAM[window]] | $EXP[vue_list_large_active]] + $EXP[artwork_current_focused] + !Control.IsVisible(5301)]" /><!-- cover cases: dual tab row, focused showcase; fullscreen art: home menu (slideshow, in sync), billboard / list fanart-large only once the 9300 payload is current AND its 3x crossfade has landed (5301 down), so the previous item's blur never sits on the new fanart -->
-				<param name="left" value="1725" />
-				<param name="slide" value="195,0" />
-				<param name="visible" value="Window.IsActive(volumebar)" />
-				<param name="width" value="180" />
-				<param name="zoom_center" value="1815,75" />
+				<param name="glass" value="$EXP[hud_glass_$PARAM[window]]" />
+				<param name="slideshow" value="$EXP[backstage_slideshow]" />
 			</include>
 		</definition>
 	</include>
@@ -168,8 +165,6 @@
 	<include name="blk_background_search">
 		<control type="group" />
 	</include>
-
-
 
 
 	<!-- OLD -->
@@ -217,7 +212,6 @@
 				<include content="StripView_Display" condition="$EXP[StripView_Enabled]">
 					<param name="art_icon" value="addonbrowser" />
 				</include>
-				<include content="Shared_Dialog_Layouts" condition="Skin.HasSetting(Music_Player_Enabled)" />
 				<include content="GridView_Container" condition="$EXP[GridView_Enabled]">
 					<param name="art_icon" value="addonbrowser" />
 				</include>
@@ -274,7 +268,6 @@
 				<include content="StripView_Display" condition="$EXP[StripView_Enabled]">
 					<param name="art_icon" value="addonbrowser" />
 				</include>
-				<include content="Shared_Dialog_Layouts" condition="Skin.HasSetting(Music_Player_Enabled)" />
 				<include content="GridView_Container" condition="$EXP[GridView_Enabled]">
 					<param name="art_icon" value="pictures" />
 				</include>
@@ -308,7 +301,6 @@
 				<include content="ShowcaseView_Display" condition="$EXP[ShowcaseView_Enabled]" />
 				<include content="StripView_Container" condition="$EXP[StripView_Enabled]" />
 				<include content="StripView_Display" condition="$EXP[StripView_Enabled]" />
-				<include content="Shared_Dialog_Layouts" condition="Skin.HasSetting(Music_Player_Enabled)" />
 				<include content="GridView_Container" condition="$EXP[GridView_Enabled]" />
 				<include content="MediaFlags" />
 			</control>
@@ -371,7 +363,6 @@
 				<include content="ListView_Display">
 					<param name="art_icon" value="$PARAM[art_icon]" />
 				</include>
-				<include content="Shared_Dialog_Layouts" condition="Skin.HasSetting(Music_Player_Enabled)" />
 			</control>
 			<control type="group">
 				<include content="ani_windowopen/close_fade1x_delay2x" />

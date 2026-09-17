@@ -94,31 +94,26 @@
 			<itemgap>0</itemgap>
 			<include content="tpl_list_row">
 				<param name="offset" value="-10" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(1).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="-9" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(2).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="-8" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(3).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="-7" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(4).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="-6" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(5).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
@@ -148,7 +143,6 @@
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row"><!-- focused -->
-				<param name="id" value="7777" />
 				<param name="textcolor" value="lemon_meringue" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
@@ -183,34 +177,50 @@
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="6" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(-5).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="7" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(-4).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="8" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(-3).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="9" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(-2).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="offset" value="10" />
-				<param name="visible" value="String.IsEmpty(ListItemNoWrap(-1).Label)" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
+		</control>
+		<control type="image"><!-- now playing: one glyph outside the rows, so its APNG clock is never handed between controls
+		     (a row collapsed near the list ends stops processing its children). y = 60·offset + 30·(rows drawn above focus −
+		     rows drawn below): the centred grouplist re-flows around collapsed rows; "drawn" is $EXP[list_row_drawn_N], the
+		     same expression that shows the row (includes_list.xml builds the slides). Entrance is keyed on the view gate, not
+		     on visibility, so scroll-driven show/hide is instant -->
+			<visible>$PARAM[visible] + $EXP[nowplaying_list_any]</visible>
+			<include content="efx_txt_entrance_conditional">
+				<param name="condition" value="$PARAM[visible]" />
+				<param name="delay_fade" value="1.5x" />
+				<param name="delay_zoom_slide" value="1.75x" />
+			</include>
+			<left>$PARAM[left]</left>
+			<centertop>50%</centertop>
+			<width>80</width>
+			<height>64</height>
+			<aspectratio align="right" aligny="center">keep</aspectratio>
+			<texture colordiffuse="ghosted">$VAR[texture_nowplaying]</texture>
+			<include content="efx_nowplaying_list_offsets" />
+			<include content="efx_nowplaying_list_votes_above" />
+			<include content="efx_nowplaying_list_votes_below" />
 		</control>
 	</include>
 
@@ -218,11 +228,9 @@
 		<param name="indicator_font" default="info" />
 		<param name="offset" default="0" />
 		<param name="textcolor" default="ghosted" />
-		<param name="visible" default="true" />
 		<definition>
-			<control type="grouplist" id="$PARAM[id]">
-				<visible>!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Label)</visible>
-				<visible>$PARAM[visible]</visible>
+			<control type="grouplist">
+				<visible>$EXP[list_row_drawn_$PARAM[offset]]</visible>
 				<width>100%</width>
 				<height>60</height>
 				<orientation>horizontal</orientation>
@@ -231,6 +239,7 @@
 					<width>80</width>
 					<height>100%</height>
 					<control type="label">
+						<visible>!$EXP[nowplaying_primary_$PARAM[offset]]</visible>
 						<visible>!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Label)</visible>
 						<left>15</left>
 						<right>5</right>
@@ -375,6 +384,10 @@
 			<param name="id" value="$PARAM[id]" />
 			<param name="img_mask_texture" value="masks/list_fanart.png" />
 			<param name="left" value="15" />
+			<param name="mask_height" value="580" /><!-- hole 15,306 832x468 + 12% band 100 / 56, clamped left -->
+			<param name="mask_left" value="0" />
+			<param name="mask_top" value="250" />
+			<param name="mask_width" value="932" />
 			<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 			<param name="region" value="$PARAM[region]" />
 			<param name="secondary" value="$PARAM[secondary]" />
@@ -435,6 +448,10 @@
 				<param name="id" value="$PARAM[id]" />
 				<param name="img_mask_texture" value="masks/reel_poster.png" />
 				<param name="left" value="15" />
+				<param name="mask_height" value="1080" /><!-- hole 15,15 700x1050 + 12% band 84 / 126, clamped to the screen -->
+				<param name="mask_left" value="0" />
+				<param name="mask_top" value="0" />
+				<param name="mask_width" value="784" />
 				<param name="orientation_secondary" value="$PARAM[orientation_secondary]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="region" value="$PARAM[region]" />
@@ -460,6 +477,10 @@
 			<param name="id" value="$PARAM[id]" />
 			<param name="img_mask_texture" value="masks/list_square.png" />
 			<param name="left" value="15" />
+			<param name="mask_height" value="892" /><!-- hole 15,180 720x720 + 12% band 86 / 86, clamped left -->
+			<param name="mask_left" value="0" />
+			<param name="mask_top" value="94" />
+			<param name="mask_width" value="806" />
 			<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 			<param name="region" value="$PARAM[region]" />
 			<param name="secondary" value="$PARAM[secondary]" />
@@ -516,7 +537,7 @@
 				</include>
 				<include content="efx_trailer_playing_hide" />
 				<include content="efx_kenburns_$PARAM[kenburns_type]" condition="$PARAM[kenburns]">
-					<param name="gate" value="!$EXP[container_switchingto_widgets] + $PARAM[visible]" />
+					<param name="gate" value="[$PARAM[visible]] + !$EXP[level_switching] + !$EXP[container_switchingto_widgets]" />
 				</include>
 				<include content="tpl_focus_region">
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
@@ -556,11 +577,14 @@
 					</include>
 				</include>
 			</include>
-			<include content="img_blur_background" condition="$PARAM[img_mask]">
+			<include content="blk_view_mask" condition="$PARAM[img_mask]"><!-- mask, scissored: 12% band for Ken Burns (106) composed with the secondary/transition zoom (108) -->
 				<param name="ani_visible" value="ani_mask_$PARAM[region]" />
 				<param name="diffuse" value="$PARAM[img_mask_texture]" />
+				<param name="mask_height" value="$PARAM[mask_height]" />
+				<param name="mask_left" value="$PARAM[mask_left]" />
+				<param name="mask_top" value="$PARAM[mask_top]" />
+				<param name="mask_width" value="$PARAM[mask_width]" />
 				<param name="visible" value="$PARAM[visible]" />
-				<include content="efx_trailer_playing_hide" />
 			</include>
 			<include content="grp_wrapper"><!-- layout-specific content -->
 				<param name="visible" value="$PARAM[visible]" />
@@ -582,12 +606,28 @@
 		</include>
 	</include>
 	<include name="ani_mask_primary">
-		<include content="ani_conditional_fade1x_delay1x">
+		<include content="ani_{type}_fade"><!-- out instantly with the content -->
+			<param name="type" value="Conditional" />
+			<param name="start" value="100" />
+			<param name="end" value="0" />
+			<param name="condition" value="![$PARAM[condition]]" />
+		</include>
+		<include content="ani_{type}_fade"><!-- back instantly at the content's fade-in start: no translucent hole -->
+			<param name="type" value="Conditional" />
+			<param name="delay" value="1x" />
 			<param name="condition" value="$PARAM[condition]" />
 		</include>
 	</include>
 	<include name="ani_mask_secondary">
-		<include content="ani_conditional_fade1x_delay1x">
+		<include content="ani_{type}_fade">
+			<param name="type" value="Conditional" />
+			<param name="start" value="100" />
+			<param name="end" value="0" />
+			<param name="condition" value="![$PARAM[condition]]" />
+		</include>
+		<include content="ani_{type}_fade">
+			<param name="type" value="Conditional" />
+			<param name="delay" value="1x" />
 			<param name="condition" value="$PARAM[condition]" />
 		</include>
 	</include>

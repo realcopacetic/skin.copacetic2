@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<!-- levels: 5005 is visible for the one frame between a listing swap and btn_hidden_focus recording the new path
+	     (the button lives in every focusedlayout and is processed after this block), then held 1x by its Hidden
+	     animation; the NumItems term stops an empty listing (no focus, no write) pinning it. 5003 covers plugin
+	     containers that report Container.IsUpdating -->
+	<expression name="level_switching">[Window.IsMedia + !String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + Integer.IsGreater(Container.NumItems,0)] | Control.IsVisible(5005) | Control.IsVisible(5003)</expression>
+
 	<include name="dly_reel_lit">
 		<param name="tab_arm" default="false" />
 		<definition>
@@ -41,6 +47,14 @@
 		</control>
 	</include>
 
+	<include name="dly_latch_nowplaying">
+		<control type="group" id="5006"><!-- now-playing fade gate: any region's scroll motion, held 1x past the scroll latch so a
+		     static slot's re-show (its children flip on the frame the latch drops) still counts as scrolling -->
+			<visible>$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]</visible>
+			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+		</control>
+	</include>
+
 	<include name="dly_latches_primary">
 		<control type="group" id="5000">
 			<visible>$EXP[container_onprev_primary]</visible>
@@ -60,6 +74,10 @@
 		</control>
 		<control type="group" id="5004"><!-- jumpbar flight: any bar-driven move + 1x settle. Keyed on the move pulse, not Container.Scrolling: at scrolltime 0 only the scrollbar's 200ms page-change timer raises Scrolling; letter jumps (SelectItem) never do -->
 			<visible>$EXP[jumpbar_hasfocus] + [Container.OnNext | Container.OnPrevious]</visible>
+			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+		</control>
+		<control type="group" id="5005"><!-- listing changed: see level_switching -->
+			<visible>!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + Integer.IsGreater(Container.NumItems,0)</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<include content="dly_reel_lit">
@@ -121,6 +139,7 @@
 		<include content="dly_latch_artwork" />
 		<include content="dly_latches_primary" />
 		<include content="dly_latches_secondary" />
+		<include content="dly_latch_nowplaying" />
 		<include content="dly_debouncer">
 			<param name="condition" value="$EXP[container_onprev_primary] | $EXP[container_onnext_primary] | $EXP[container_onprev_secondary] | $EXP[container_onnext_secondary] | $EXP[container_switchingto_primary] | $EXP[container_switchingto_secondary]" />
 		</include>
@@ -133,6 +152,7 @@
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
 			<include content="dly_latch_artwork" />
+			<include content="dly_latch_nowplaying" />
 			<include content="dly_debouncer">
 				<param name="condition" value="$EXP[container_onprev_$PARAM[scope]] | $EXP[container_onnext_$PARAM[scope]] | $EXP[container_switchingto_$PARAM[scope]]" />
 			</include>

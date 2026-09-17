@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<include name="blk_hud_pill">
-		<!-- shell for the HUD pills: ring over the content, plus a flat fill through the berth
-		    mask wherever no host window is drawing blk_hud_blur underneath. the glass lives
+	<include name="blk_hud_shell">
+		<!-- shell for the HUD: ring over the content, plus a flat fill through the berth
+		     mask wherever no host window is drawing blk_hud_blur underneath. the glass lives
 		     in the host: GUIInfoHelper::GetWindow resolves Container()/Control() against the
 		     dialog itself, so a dialog can never read 9300/9400. one full-screen mask with
-		     both berths cut, scissored to this one; one ring per berth.
+		     every berth cut (HUD and modal), scissored to this one; one ring per berth.
 		     no wrapper group: CGUIIncludes::InsertNested only finds <nested/> as a
 		     top-level definition element or a direct child of one -->
 		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- live: squidink through the mask only where the content is the picture and there is no blur backstage; every skin window mounts blk_hud_blur -->
 		<param name="height" default="120" />
-		<param name="left" default="660" />
-		<param name="ring" default="borders/hud_pill.png" /><!-- 1:1 at the berth's size -->
+		<param name="left" default="600" />
+		<param name="ring" default="borders/hud_center.png" />
 		<param name="shell" default="true" />
 		<param name="top" default="15" />
-		<param name="width" default="600" />
+		<param name="width" default="720" />
 		<definition>
 			<control type="grouplist"><!-- scissor: CGUIControlGroupList::Render clips to its rect, so the full-screen mask below only fills this berth -->
 				<visible>[$PARAM[shell]] + [$PARAM[background_flat]]</visible>
@@ -29,7 +29,7 @@
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
 					<height>1080</height>
-					<texture colordiffuse="squidink">masks/hud_pill.png</texture>
+					<texture colordiffuse="squidink">masks/modal.png</texture>
 				</control>
 			</control>
 			<control type="group"><!-- content slot in berth-local coords, ring drawn over it -->
@@ -56,18 +56,18 @@
 		     keyed on Window.IsActive: it drops the frame the dialog's WindowClose starts, so
 		     the Hidden depart runs with it -->
 		<param name="dim" /><!-- the fullscreen art under this berth is dimming (modal / viewmenu): the glass takes the same darken33, multiplied onto its own ladder -->
-		<param name="glass" default="true" /><!-- live: the volume berth passes its cover cases; centre berth is always glass. no fade: hosted glass is blur-on-blur, so the cut is invisible except over fullscreen art -->
+		<param name="glass" default="false" /><!-- live: tpl_window passes hud_glass_{window} to both berths. transparent by default (nothing under the berth but the backstage, so nothing to match); glass only in the cover cases: dual tab row, focused showcase, home menu (slideshow, in sync), a breadcrumb label long enough to reach the centre berth (probe_breadcrumb_overflow), and fullscreen art (billboard / list fanart-large) once the 9300 payload is current AND its 3x crossfade has landed (5301 down), so the previous item's blur never sits on the new fanart -->
 		<param name="height" default="120" />
-		<param name="left" default="660" />
-		<param name="slide" default="0,-135" />
+		<param name="left" default="600" />
+		<param name="motion" default="hud" /><!-- ani_visible/hidden_{motion}: the twin of the dialog's ani_windowopen/close_{motion} -->
+		<param name="slideshow" default="false" /><!-- live: the backstage is the slideshow blur, so the glass is too; tpl_editor passes true -->
 		<param name="top" default="15" />
 		<param name="visible" />
-		<param name="width" default="600" />
-		<param name="zoom_center" default="960,75" />
+		<param name="width" default="720" />
 		<definition>
-			<control type="grouplist"><!-- scissor: the shared mask has both berths cut; the rect keeps this one -->
+			<control type="grouplist"><!-- scissor: the shared mask has every berth cut; the rect keeps this one -->
 				<visible>$PARAM[visible]</visible>
-				<include content="ani_visible/hidden_hud_pill">
+				<include content="ani_visible/hidden_$PARAM[motion]">
 					<param name="slide" value="$PARAM[slide]" />
 					<param name="zoom_center" value="$PARAM[zoom_center]" />
 				</include>
@@ -87,21 +87,57 @@
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
 					<height>1080</height>
-					<include content="img_blur_slideshow"><!-- home menu: the backstage is the slideshow fanart, so the glass is the slideshow blur — published with the fanart, nothing to wait out -->
-						<param name="diffuse" value="masks/hud_pill.png" />
+					<include content="img_blur_slideshow"><!-- slideshow blur: the backstage is the slideshow fanart, so the glass is the slideshow blur — published with the fanart, nothing to wait out -->
+						<param name="diffuse" value="masks/modal.png" />
 						<include content="ani_conditional_fade0x">
-							<param name="condition" value="Window.Is(home) + $EXP[home_nav_hasfocus]" />
+							<param name="condition" value="$PARAM[slideshow]" />
 						</include>
 					</include>
-					<include content="img_blur_background"><!-- live blur. bridge properties, not container reads: 9300 rebinds on every container switch and an empty read drops the whole darken ladder for those frames. hold=true: scissored, the permanent 0x copy is free and covers the fadetime dip. default base: the floor twin only exists while 9300 and the bridge are both empty, then retires -->
-						<param name="darken_target" value="Window(home).Property(background_darken_9300)" />
-						<param name="darken_target_multiart" value="Window(home).Property(background_darken_9400)" />
-						<param name="diffuse" value="masks/hud_pill.png" />
+					<include content="img_blur_background"><!-- live blur. same sources as the backstage mount (img_blur_background defaults), so the glass can never disagree with what it sits on. hold=true: scissored, the permanent 0x copy is free and covers the fadetime dip. default base: the floor twin only exists while 9300 and the bridge are both empty, then retires -->
+						<param name="diffuse" value="masks/modal.png" />
 						<param name="hold" value="true" />
-						<param name="visible" value="![Window.Is(home) + $EXP[home_nav_hasfocus]]" />
+						<param name="visible" value="![$PARAM[slideshow]]" />
 					</include>
 				</control>
 			</control>
+		</definition>
+	</include>
+
+	<include name="blk_hud_berths">
+		<!-- host glass for all HUD berths, mounted last so it covers the hosts top row and
+		     sits under the pill dialogs: tpl_window, tpl_editor -->
+		<param name="dim" default="false" />
+		<param name="glass" default="false" />
+		<param name="slideshow" default="false" />
+		<definition>
+			<include content="blk_hud_blur"><!-- center berth: shared -->
+				<param name="dim" value="$PARAM[dim]" />
+				<param name="glass" value="$PARAM[glass]" />
+				<param name="slideshow" value="$PARAM[slideshow]" />
+				<param name="visible" value="Window.IsActive(1170) | Window.IsActive(notification) | Window.IsActive(extendedprogressdialog)" />
+			</include>
+			<include content="blk_hud_blur"><!-- right berth: volumebar -->
+				<param name="dim" value="$PARAM[dim]" />
+				<param name="glass" value="$PARAM[glass]" />
+				<param name="left" value="1725" />
+				<param name="slide" value="195,0" />
+				<param name="slideshow" value="$PARAM[slideshow]" />
+				<param name="visible" value="Window.IsActive(volumebar)" />
+				<param name="width" value="180" />
+				<param name="zoom_center" value="1815,75" />
+			</include>
+			<include content="blk_hud_blur"><!-- modal berth: glass always on, the shell covers whatever is under it -->
+				<param name="dim" value="$PARAM[dim]" />
+				<param name="glass" value="true" />
+				<param name="height" value="752" />
+				<param name="left" value="320" />
+				<param name="motion" value="modal" />
+				<param name="slideshow" value="$PARAM[slideshow]" />
+				<param name="top" value="150" />
+				<param name="visible" value="Window.IsActive(selectdialog)" />
+				<param name="width" value="1280" />
+				<param name="zoom_center" value="960,526" />
+			</include>
 		</definition>
 	</include>
 
@@ -121,10 +157,10 @@
 		<param name="label_bottom_visible" default="true" />
 		<param name="label_top" default="" />
 		<param name="label_top_offset" default="24" /><!-- 42 centres a lone top label -->
-		<param name="label_width" default="379" />
+		<param name="label_width" default="499" />
 		<param name="thumb" default="" />
 		<param name="thumb_visible" default="true" />
-		<param name="width" default="592" /><!-- pill width - 8 -->
+		<param name="width" default="712" /><!-- pill width - 8 -->
 		<definition>
 			<control type="grouplist">
 				<left>8</left>
@@ -185,10 +221,10 @@
 		     required: CGUIProgressControl::UpdateLayout scales the midtexture by
 		     m_height / bg texture height, so with no bg it renders at white.png's pixel height.
 		     info may be empty for dialogs kodi drives via CONTROL_SELECT_ITEM -->
-		<param name="diffuse" default="diffuses/hud_pill.png" />
+		<param name="diffuse" default="diffuses/hud_center.png" />
 		<param name="id" default="0" />
 		<param name="info" default="" />
-		<param name="width" default="600" />
+		<param name="width" default="720" />
 		<definition>
 			<control type="progress" id="$PARAM[id]">
 				<width>$PARAM[width]</width>
@@ -196,12 +232,12 @@
 				<info>$PARAM[info]</info>
 				<reveal>true</reveal>
 				<texturebg colordiffuse="transparent">common/white.png</texturebg>
-				<midtexture diffuse="$PARAM[diffuse]" colordiffuse="ghosted10">common/white.png</midtexture>
+				<midtexture diffuse="$PARAM[diffuse]" colordiffuse="ghosted5">common/white.png</midtexture>
 			</control>
 		</definition>
 	</include>
 
-	<include name="ani_{in}/{out}_hud_pill">
+	<include name="ani_{in}/{out}_hud">
 		<!-- arrive/depart for a HUD pill: slide in from its screen edge with a fade and a
 		     slight zoom, settling at 100%. in/out are the animation types — WindowOpen/
 		     WindowClose on the dialog, Visible/Hidden on its host glass — so both run the
@@ -211,15 +247,13 @@
 		     zoom_center = berth centre in screen coords so the zoom is about the pill -->
 		<param name="in" />
 		<param name="out" />
-		<param name="slide" default="0,-135" /><!-- centre berths drop from the top edge -->
-		<param name="zoom_center" default="960,75" />
 		<definition>
-			<animation type="$PARAM[in]" reversible="false">
+			<animation type="$PARAM[in]">
 				<effect type="slide" start="$PARAM[slide]" end="0,0" time="transition_1x" tween="sine" easing="inout" />
 				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
 				<effect type="zoom" start="85" end="100" center="$PARAM[zoom_center]" time="transition_1x" tween="sine" easing="inout" />
 			</animation>
-			<animation type="$PARAM[out]" reversible="false">
+			<animation type="$PARAM[out]">
 				<effect type="slide" start="0,0" end="$PARAM[slide]" time="transition_0.5x" tween="sine" easing="inout" />
 				<effect type="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" />
 				<effect type="zoom" start="100" end="85" center="$PARAM[zoom_center]" time="transition_0.5x" tween="sine" easing="inout" />
@@ -227,11 +261,11 @@
 		</definition>
 	</include>
 
-	<include name="ani_windowopen/close_hud_pill">
+	<include name="ani_windowopen/close_hud">
 		<param name="slide" default="0,-135" />
 		<param name="zoom_center" default="960,75" />
 		<definition>
-			<include content="ani_{in}/{out}_hud_pill">
+			<include content="ani_{in}/{out}_hud">
 				<param name="in" value="WindowOpen" />
 				<param name="out" value="WindowClose" />
 				<param name="slide" value="$PARAM[slide]" />
@@ -240,11 +274,11 @@
 		</definition>
 	</include>
 
-	<include name="ani_visible/hidden_hud_pill">
+	<include name="ani_visible/hidden_hud">
 		<param name="slide" default="0,-135" />
 		<param name="zoom_center" default="960,75" />
 		<definition>
-			<include content="ani_{in}/{out}_hud_pill">
+			<include content="ani_{in}/{out}_hud">
 				<param name="in" value="Visible" />
 				<param name="out" value="Hidden" />
 				<param name="slide" value="$PARAM[slide]" />
@@ -254,114 +288,10 @@
 	</include>
 
 	<variable name="texture_volume_icon">
-		<value condition="Player.Muted">icons/SpeakerSimpleSlash.png</value><!-- also true at 0%: GetVolumeRatio() <= VOLUME_MINIMUM -->
-		<value condition="Integer.IsLess(Player.Volume,34)">icons/SpeakerSimpleNone.png</value>
-		<value condition="Integer.IsLess(Player.Volume,67)">icons/SpeakerSimpleLow.png</value>
-		<value>icons/SpeakerSimpleHigh.png</value>
-	</variable>
-
-	<variable name="label_volume_percent"><!-- Player.Volume is dB as a label, percent as an integer; same GetInt path as the progress bar -->
-		<value condition="Integer.IsEqual(Player.Volume,0)">0%</value>
-		<value condition="Integer.IsEqual(Player.Volume,1)">1%</value>
-		<value condition="Integer.IsEqual(Player.Volume,2)">2%</value>
-		<value condition="Integer.IsEqual(Player.Volume,3)">3%</value>
-		<value condition="Integer.IsEqual(Player.Volume,4)">4%</value>
-		<value condition="Integer.IsEqual(Player.Volume,5)">5%</value>
-		<value condition="Integer.IsEqual(Player.Volume,6)">6%</value>
-		<value condition="Integer.IsEqual(Player.Volume,7)">7%</value>
-		<value condition="Integer.IsEqual(Player.Volume,8)">8%</value>
-		<value condition="Integer.IsEqual(Player.Volume,9)">9%</value>
-		<value condition="Integer.IsEqual(Player.Volume,10)">10%</value>
-		<value condition="Integer.IsEqual(Player.Volume,11)">11%</value>
-		<value condition="Integer.IsEqual(Player.Volume,12)">12%</value>
-		<value condition="Integer.IsEqual(Player.Volume,13)">13%</value>
-		<value condition="Integer.IsEqual(Player.Volume,14)">14%</value>
-		<value condition="Integer.IsEqual(Player.Volume,15)">15%</value>
-		<value condition="Integer.IsEqual(Player.Volume,16)">16%</value>
-		<value condition="Integer.IsEqual(Player.Volume,17)">17%</value>
-		<value condition="Integer.IsEqual(Player.Volume,18)">18%</value>
-		<value condition="Integer.IsEqual(Player.Volume,19)">19%</value>
-		<value condition="Integer.IsEqual(Player.Volume,20)">20%</value>
-		<value condition="Integer.IsEqual(Player.Volume,21)">21%</value>
-		<value condition="Integer.IsEqual(Player.Volume,22)">22%</value>
-		<value condition="Integer.IsEqual(Player.Volume,23)">23%</value>
-		<value condition="Integer.IsEqual(Player.Volume,24)">24%</value>
-		<value condition="Integer.IsEqual(Player.Volume,25)">25%</value>
-		<value condition="Integer.IsEqual(Player.Volume,26)">26%</value>
-		<value condition="Integer.IsEqual(Player.Volume,27)">27%</value>
-		<value condition="Integer.IsEqual(Player.Volume,28)">28%</value>
-		<value condition="Integer.IsEqual(Player.Volume,29)">29%</value>
-		<value condition="Integer.IsEqual(Player.Volume,30)">30%</value>
-		<value condition="Integer.IsEqual(Player.Volume,31)">31%</value>
-		<value condition="Integer.IsEqual(Player.Volume,32)">32%</value>
-		<value condition="Integer.IsEqual(Player.Volume,33)">33%</value>
-		<value condition="Integer.IsEqual(Player.Volume,34)">34%</value>
-		<value condition="Integer.IsEqual(Player.Volume,35)">35%</value>
-		<value condition="Integer.IsEqual(Player.Volume,36)">36%</value>
-		<value condition="Integer.IsEqual(Player.Volume,37)">37%</value>
-		<value condition="Integer.IsEqual(Player.Volume,38)">38%</value>
-		<value condition="Integer.IsEqual(Player.Volume,39)">39%</value>
-		<value condition="Integer.IsEqual(Player.Volume,40)">40%</value>
-		<value condition="Integer.IsEqual(Player.Volume,41)">41%</value>
-		<value condition="Integer.IsEqual(Player.Volume,42)">42%</value>
-		<value condition="Integer.IsEqual(Player.Volume,43)">43%</value>
-		<value condition="Integer.IsEqual(Player.Volume,44)">44%</value>
-		<value condition="Integer.IsEqual(Player.Volume,45)">45%</value>
-		<value condition="Integer.IsEqual(Player.Volume,46)">46%</value>
-		<value condition="Integer.IsEqual(Player.Volume,47)">47%</value>
-		<value condition="Integer.IsEqual(Player.Volume,48)">48%</value>
-		<value condition="Integer.IsEqual(Player.Volume,49)">49%</value>
-		<value condition="Integer.IsEqual(Player.Volume,50)">50%</value>
-		<value condition="Integer.IsEqual(Player.Volume,51)">51%</value>
-		<value condition="Integer.IsEqual(Player.Volume,52)">52%</value>
-		<value condition="Integer.IsEqual(Player.Volume,53)">53%</value>
-		<value condition="Integer.IsEqual(Player.Volume,54)">54%</value>
-		<value condition="Integer.IsEqual(Player.Volume,55)">55%</value>
-		<value condition="Integer.IsEqual(Player.Volume,56)">56%</value>
-		<value condition="Integer.IsEqual(Player.Volume,57)">57%</value>
-		<value condition="Integer.IsEqual(Player.Volume,58)">58%</value>
-		<value condition="Integer.IsEqual(Player.Volume,59)">59%</value>
-		<value condition="Integer.IsEqual(Player.Volume,60)">60%</value>
-		<value condition="Integer.IsEqual(Player.Volume,61)">61%</value>
-		<value condition="Integer.IsEqual(Player.Volume,62)">62%</value>
-		<value condition="Integer.IsEqual(Player.Volume,63)">63%</value>
-		<value condition="Integer.IsEqual(Player.Volume,64)">64%</value>
-		<value condition="Integer.IsEqual(Player.Volume,65)">65%</value>
-		<value condition="Integer.IsEqual(Player.Volume,66)">66%</value>
-		<value condition="Integer.IsEqual(Player.Volume,67)">67%</value>
-		<value condition="Integer.IsEqual(Player.Volume,68)">68%</value>
-		<value condition="Integer.IsEqual(Player.Volume,69)">69%</value>
-		<value condition="Integer.IsEqual(Player.Volume,70)">70%</value>
-		<value condition="Integer.IsEqual(Player.Volume,71)">71%</value>
-		<value condition="Integer.IsEqual(Player.Volume,72)">72%</value>
-		<value condition="Integer.IsEqual(Player.Volume,73)">73%</value>
-		<value condition="Integer.IsEqual(Player.Volume,74)">74%</value>
-		<value condition="Integer.IsEqual(Player.Volume,75)">75%</value>
-		<value condition="Integer.IsEqual(Player.Volume,76)">76%</value>
-		<value condition="Integer.IsEqual(Player.Volume,77)">77%</value>
-		<value condition="Integer.IsEqual(Player.Volume,78)">78%</value>
-		<value condition="Integer.IsEqual(Player.Volume,79)">79%</value>
-		<value condition="Integer.IsEqual(Player.Volume,80)">80%</value>
-		<value condition="Integer.IsEqual(Player.Volume,81)">81%</value>
-		<value condition="Integer.IsEqual(Player.Volume,82)">82%</value>
-		<value condition="Integer.IsEqual(Player.Volume,83)">83%</value>
-		<value condition="Integer.IsEqual(Player.Volume,84)">84%</value>
-		<value condition="Integer.IsEqual(Player.Volume,85)">85%</value>
-		<value condition="Integer.IsEqual(Player.Volume,86)">86%</value>
-		<value condition="Integer.IsEqual(Player.Volume,87)">87%</value>
-		<value condition="Integer.IsEqual(Player.Volume,88)">88%</value>
-		<value condition="Integer.IsEqual(Player.Volume,89)">89%</value>
-		<value condition="Integer.IsEqual(Player.Volume,90)">90%</value>
-		<value condition="Integer.IsEqual(Player.Volume,91)">91%</value>
-		<value condition="Integer.IsEqual(Player.Volume,92)">92%</value>
-		<value condition="Integer.IsEqual(Player.Volume,93)">93%</value>
-		<value condition="Integer.IsEqual(Player.Volume,94)">94%</value>
-		<value condition="Integer.IsEqual(Player.Volume,95)">95%</value>
-		<value condition="Integer.IsEqual(Player.Volume,96)">96%</value>
-		<value condition="Integer.IsEqual(Player.Volume,97)">97%</value>
-		<value condition="Integer.IsEqual(Player.Volume,98)">98%</value>
-		<value condition="Integer.IsEqual(Player.Volume,99)">99%</value>
-		<value condition="Integer.IsEqual(Player.Volume,100)">100%</value>
+		<value condition="Player.Muted">icons/SpeakerSlash.png</value><!-- also true at 0%: GetVolumeRatio() <= VOLUME_MINIMUM -->
+		<value condition="Integer.IsLess(Player.Volume,34)">icons/SpeakerNone.png</value>
+		<value condition="Integer.IsLess(Player.Volume,67)">icons/SpeakerLow.png</value>
+		<value>icons/SpeakerHigh.png</value>
 	</variable>
 
 </includes>

@@ -1,9 +1,104 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- contextmenu -->
-	<defaultcontrol always="true">996</defaultcontrol>
+	<defaultcontrol>996</defaultcontrol><!-- no always: OnInitWindow sets m_lastControlID = 1001 + the caller's index on every open, so focus lands on row 1 (or where the caller asked) -->
 	<controls>
-		<include content="DialogContextMenu_Default_Template" condition="!Window.IsVisible(filemanager) + !Window.IsVisible(musicplaylisteditor)" />
-		<include content="DialogContextMenu_Alt_Template" condition="Window.IsVisible(filemanager) | Window.IsVisible(musicplaylisteditor)" />
+		<control type="group"><!-- full-screen extent: the window is sized to its top-level controls, so PositionAtCurrentFocus clamps the dialog to 0,0 -->
+			<width>1920</width>
+			<height>1080</height>
+			<visible>!Window.IsVisible(shutdownmenu) + !Window.IsVisible(textviewer)</visible>
+			<!-- thumb berth at l120, one image per shape; the shape is chosen by the host's Container.Content (modal.xml), so it never changes between items -->
+			<include content="img_modal_thumb"><!-- 2:3 -->
+				<param name="diffuse" value="diffuses/modal_thumb_2x3.png" />
+				<param name="height" value="720" />
+				<param name="left" value="120" />
+				<param name="texture" value="$VAR[texture_contextmenu_2x3]" />
+				<param name="top" value="180" />
+				<param name="width" value="480" />
+			</include>
+			<include content="img_modal_thumb"><!-- 1:1 -->
+				<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
+				<param name="height" value="480" />
+				<param name="left" value="120" />
+				<param name="texture" value="$VAR[texture_contextmenu_1x1]" />
+				<param name="top" value="300" />
+				<param name="width" value="480" />
+			</include>
+			<include content="img_modal_thumb"><!-- 16:9 -->
+				<param name="diffuse" value="diffuses/modal_thumb_16x9.png" />
+				<param name="height" value="270" />
+				<param name="left" value="120" />
+				<param name="texture" value="$VAR[texture_contextmenu_16x9]" />
+				<param name="top" value="405" />
+				<param name="width" value="480" />
+			</include>
+			<control type="grouplist"><!-- mirror of 996 in the marquee row geometry: rows 600..1800, label from 840 (r120). align center centres up to six rows; contextmenu_row_N windows six rows around the focused clone, so rows outside it collapse and the list reflows. no id: not focusable -->
+				<left>600</left>
+				<top>240</top>
+				<width>1200</width>
+				<height>600</height>
+				<orientation>vertical</orientation>
+				<align>center</align>
+				<itemgap>0</itemgap>
+				<include content="efx_txt_entrance_windowopen_delay1x" />
+				<include content="contextmenu_berths" />
+				<include content="blk_contextmenu_row"><!-- Shuffle artist -->
+					<param name="id" value="4015" />
+					<param name="visible" value="Control.IsVisible(4015)" />
+				</include>
+				<include content="blk_contextmenu_row"><!-- Create radiostation -->
+					<param name="id" value="4016" />
+					<param name="visible" value="Control.IsVisible(4016)" />
+				</include>
+				<include content="blk_contextmenu_row"><!-- Like song -->
+					<param name="id" value="4017" />
+					<param name="visible" value="Control.IsVisible(4017)" />
+				</include>
+				<include content="blk_contextmenu_row"><!-- Unlike song -->
+					<param name="id" value="4018" />
+					<param name="visible" value="Control.IsVisible(4018)" />
+				</include>
+			</control>
+		</control>
+		<control type="grouplist" id="996"><!-- the engine clones 1000 into this list once per choice (ids 1001…, inserted at 1000's position) and closes on any click from them; hidden, it owns focus and navigation. own buttons after 1000 so the clones keep positions 1001… and the mirror order matches -->
+			<visible allowhiddenfocus="true">false</visible>
+			<onleft>Close</onleft>
+			<onright>Close</onright>
+			<control type="button" id="1000">
+				<texturefocus />
+			</control>
+			<!-- Shuffle artist -->
+			<control type="button" id="4015">
+				<visible>System.AddonIsEnabled(script.copacetic.helper) + String.IsEqual(ListItem.DBType,artist)</visible>
+				<texturefocus />
+				<label>$LOCALIZE[191]</label>
+				<onclick condition="!String.IsEmpty(Window(home).Property(Widget_DBID))">RunScript(script.copacetic.helper,action=shuffle_artist,id=$INFO[Window(home).Property(Widget_DBID)])</onclick>
+				<onclick condition="String.IsEmpty(Window(home).Property(Widget_DBID))">RunScript(script.copacetic.helper,action=shuffle_artist,id=$INFO[ListItem.DBID])</onclick>
+			</control>
+			<!-- Create radiostation -->
+			<control type="button" id="4016">
+				<visible>System.AddonIsEnabled(script.copacetic.helper)</visible>
+				<visible>[String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Genre)] | [String.IsEqual(Window(home).Property(Widget_DBType),song) + !String.IsEmpty(Window(home).Property(Widget_Genre))]</visible>
+				<texturefocus />
+				<label>$LOCALIZE[31011]</label>
+				<onclick condition="!String.IsEmpty(Window(home).Property(Widget_DBID))">RunScript(script.copacetic.helper,action=play_radio,id=$INFO[Window(home).Property(Widget_DBID)])</onclick>
+				<onclick condition="String.IsEmpty(Window(home).Property(Widget_DBID))">RunScript(script.copacetic.helper,action=play_radio)</onclick>
+			</control>
+			<!-- Like/Unlike song -->
+			<control type="button" id="4017">
+				<visible>System.AddonIsEnabled(script.copacetic.helper) + Skin.String(Music_Rating_Like_Threshold) + !Window.IsVisible(musicplaylist)</visible>
+				<visible>String.IsEqual(ListItem.DBType,song) + Integer.IsLess(ListItem.UserRating,Skin.String(Music_Rating_Like_Threshold))</visible>
+				<texturefocus />
+				<label>$LOCALIZE[31009]</label>
+				<onclick>RunScript(script.copacetic.helper,action=rate_song,id=$INFO[ListItem.DBID],rating=$INFO[Skin.String(Music_Rating_Like_Threshold)])</onclick>
+			</control>
+			<control type="button" id="4018">
+				<visible>System.AddonIsEnabled(script.copacetic.helper) + Skin.String(Music_Rating_Like_Threshold) + !Window.IsVisible(musicplaylist)</visible>
+				<visible>String.IsEqual(ListItem.DBType,song) + !Integer.IsLess(ListItem.UserRating,Skin.String(Music_Rating_Like_Threshold))</visible>
+				<texturefocus />
+				<label>$LOCALIZE[31010]</label>
+				<onclick>RunScript(script.copacetic.helper,action=rate_song,id=$INFO[ListItem.DBID],rating=0)</onclick>
+			</control>
+		</control>
 	</controls>
 </window>

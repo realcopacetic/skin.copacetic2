@@ -2,27 +2,29 @@
 <includes>
 
 	<include name="btn_hidden_focus">
-		<param name="multiart_register" default="3400" />
+		<param name="constructed" default="true" /><!-- false for grid/marquee: real itemlayouts have no slot transitions, typewriter, multiart texture or parallax to service -->
 		<param name="cursor" default="primary" />
+		<param name="folderwatch" default="false" />
 		<param name="jumpbutton" default="false" />
+		<param name="multiart_register" default="3400" />
 		<param name="parallax" default="false" />
+		<param name="ready_artwork" default="true" /><!-- this region's ready_artwork expression: false = the focused item will never be served, so the 9300 bridge must drop -->
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<!-- prevent race conditions on container scrolling -->
-				<onfocus condition="Container($PARAM[id]).OnPrevious">SetProperty(LastScroll,Prev,home)</onfocus>
-				<onfocus condition="Container($PARAM[id]).OnNext">SetProperty(LastScroll,Next,home)</onfocus>
-				<!-- visit token: changes on every focus event; threaded into content_artwork (rebind identity)
-						 and artwork_cursor (currency handshake) so revisits suppress-then-retrigger multiart. -->
+				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnPrevious">SetProperty(LastScroll,Prev,home)</onfocus>
+				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnNext">SetProperty(LastScroll,Next,home)</onfocus>
+				<include content="atr_folderwatch" condition="$PARAM[folderwatch]" />
 				<include content="atr_artwork_visit_stamp">
 					<param name="id" value="$PARAM[id]" />
 				</include>
 				<onfocus>ClearProperty(from_tab_$PARAM[id],home)</onfocus>
 				<onfocus>ClearProperty(from_interlude,home)</onfocus>
-				<include content="atr_typewriter_reset">
+				<include content="atr_typewriter_reset" condition="$PARAM[constructed]">
 					<param name="id" value="$PARAM[id]" />
 				</include>
-				<include content="atr_multiart_freeze">
+				<include content="atr_multiart_freeze" condition="$PARAM[constructed]">
 					<param name="id" value="$PARAM[id]" />
 					<param name="register" value="$PARAM[multiart_register]" />
 				</include>
@@ -30,13 +32,15 @@
 					<param name="id" value="$PARAM[id]" />
 					<param name="cursor" value="$PARAM[cursor]" />
 				</include>
-				<include content="atr_parallax_select">
+				<include content="atr_parallax_select" condition="$PARAM[constructed]">
 					<param name="id" value="$PARAM[id]" />
 					<param name="gate" value="$PARAM[parallax]" />
 				</include>
 				<include content="atr_trailer_interrupt">
 					<param name="id" value="$PARAM[id]" />
 				</include>
+				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onfocus><!-- no artwork, no plugin call, so nothing else retires the bridge: without this the last served blur sits over the slideshow floor until window exit -->
+				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(background_darken_9300))">ClearProperty(background_darken_9300,home)</onfocus>
 				<onfocus condition="[$PARAM[jumpbutton]] + $EXP[jumpbutton_visible] + !String.IsEqual(Control.GetLabel(62),Control.GetLabel(6401))">$VAR[action_jumpbutton]</onfocus><!-- per letter change, not per item. Thread-messaged like every onfocus, so the 6401 probe has been processed by the time this runs -->
 			</control>
 		</definition>

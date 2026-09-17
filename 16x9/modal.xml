@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<!-- modal shell: 1280x752 at 320,150, radius 28, built as the HUD pills (hud.xml).
+	     the dialog draws ring + content + flat fill; the glass is the modal berth of
+	     blk_hud_berths in the host window, keyed on Window.IsActive(<dialog>).
+	     all rects below are shell-local unless marked screen -->
+
+	<!-- context menu thumb, shaped by the host's Container.Content so it never changes between
+	     items (a missing art leaves the berth empty for that item). Container.Content in the
+	     dialog resolves through GetMediaWindow to the host, so dialog and host agree; bare
+	     ListItem falls through to the host's focused item (media windows only). -->
+
+			 <expression name="contextmenu_content_2x3">Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(sets) | Container.Content(musicvideos)</expression>
+	<expression name="contextmenu_content_16x9">Container.Content(episodes)</expression>
+	<expression name="contextmenu_content_1x1">Container.Content(albums) | Container.Content(songs) | Container.Content(artists)</expression>
+	<expression name="contextmenu_thumbnail">Window.IsActive(contextmenu) + [$EXP[contextmenu_content_2x3] | $EXP[contextmenu_content_16x9] | $EXP[contextmenu_content_1x1]]</expression>
+
+	<variable name="texture_contextmenu_2x3">
+		<value condition="$EXP[contextmenu_content_2x3] + !String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value condition="$EXP[contextmenu_content_2x3] + !String.IsEmpty(ListItem.Art(keyart))">$INFO[ListItem.Art(keyart)]</value>
+		<value condition="$EXP[contextmenu_content_2x3]">$INFO[ListItem.Art(tvshow.poster)]</value>
+	</variable>
+	<variable name="texture_contextmenu_16x9">
+		<value condition="$EXP[contextmenu_content_16x9]">$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="texture_contextmenu_1x1">
+		<value condition="$EXP[contextmenu_content_1x1]">$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+
+
+	<include name="ani_{in}/{out}_modal">
+		<!-- arrive/depart for the modal: fade with a slight zoom about the shell centre
+		     (screen 960,526). in/out are the animation types — WindowOpen/WindowClose on
+		     the dialog, Visible/Hidden on the host glass — so both run the same clock.
+		     no slide: a centred modal has no edge to arrive from -->
+		<param name="in" />
+		<param name="out" />
+		<definition>
+			<animation type="$PARAM[in]">
+				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="zoom" start="96" end="100" center="960,526" time="transition_1x" tween="sine" easing="inout" />
+			</animation>
+			<animation type="$PARAM[out]">
+				<effect type="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" />
+				<effect type="zoom" start="100" end="96" center="960,526" time="transition_0.5x" tween="sine" easing="inout" />
+			</animation>
+		</definition>
+	</include>
+
+	<include name="ani_windowopen/close_modal">
+		<include content="ani_{in}/{out}_modal">
+			<param name="in" value="WindowOpen" />
+			<param name="out" value="WindowClose" />
+		</include>
+	</include>
+
+	<include name="ani_visible/hidden_modal">
+		<include content="ani_{in}/{out}_modal">
+			<param name="in" value="Visible" />
+			<param name="out" value="Hidden" />
+		</include>
+	</include>
+
+	<include name="blk_modal_shell">
+		<!-- blk_hud_shell at the modal rect. the empty group fixes the window extent at
+		     1920x1080: CGUIWindow::LoadControl sizes the window to its top-level controls,
+		     and the context menu clamps its position to the screen with that size
+		     (CGUIDialogContextMenu::SetPosition), so a full-screen extent pins it at 0,0.
+		     no control 999 anywhere: with a background image the engine takes the size
+		     from it and resizes it to the button count -->
+		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- as the pills: squidink through the mask where the content is the picture and there is no blur backstage; over a window that mounts no glass the shell is transparent -->
+		<definition>
+			<control type="group">
+				<width>1920</width>
+				<height>1080</height>
+			</control>
+			<include content="blk_hud_shell">
+				<param name="background_flat" value="$PARAM[background_flat]" />
+				<param name="height" value="752" />
+				<param name="left" value="320" />
+				<param name="ring" value="borders/modal.png" />
+				<param name="top" value="150" />
+				<param name="width" value="1280" />
+				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_modal_thumb">
+		<!-- one masked image. diffuse is a plain filename read at parse time
+		     (GUIControlFactory: image.diffuse = XMLUtils::GetAttribute), so there is one
+		     image per mask; texture_modal_{site}_{shape} hands each its texture only
+		     while the shape matches, so the others draw nothing. aspect: scale for a
+		     rect that is the shape, keep (centred) for unmasked art. scalediffuse=false
+		     maps the mask to the control rect, not the image vertex
+		     (CGUITexture::CalculateSize), so an off-ratio source cropped by scale keeps
+		     its rounded corners. no fadetime: the shapes swap with the row, so the
+		     switch stays a cut like the rest of the modal -->
+		<param name="aspect" default="scale" />
+		<param name="diffuse" />
+		<param name="height" />
+		<param name="left" />
+		<param name="texture" />
+		<param name="top" />
+		<param name="width" />
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio align="center" aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
+				<texture diffuse="$PARAM[diffuse]" background="true">$PARAM[texture]</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_thumb">
+		<!-- thumbnail berth: 16,16 480x720 (the 16 gutter makes the 12 radius concentric
+		     with the shell's 28). art is 480 wide, scaled by height, centred vertically.
+		     shape classification lives in the builder: mappings_modal.json names the
+		     ListItem path per site, expressions_modal.json turns the art choosers' type
+		     tags into modal_shape_{site}_*, and variables_modal.json hands each shape its
+		     texture only while it matches, so a non-matching shape draws nothing. 1:1 is
+		     the complement of the other three, so it is also the untyped fallback -->
+		<param name="site" /><!-- mappings_modal.json item: select -->
+		<param name="visible" default="true" />
+		<definition>
+			<control type="group"><!-- gated by alpha, not <visible>, so the $VAR textures keep processing while hidden -->
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[visible]" />
+				</include>
+				<include content="img_modal_thumb"><!-- 2:3 -->
+					<param name="diffuse" value="diffuses/modal_thumb_2x3.png" />
+					<param name="height" value="720" />
+					<param name="left" value="16" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_2x3]" />
+					<param name="top" value="16" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_modal_thumb"><!-- 1:1, and untyped -->
+					<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
+					<param name="height" value="480" />
+					<param name="left" value="16" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
+					<param name="top" value="136" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_modal_thumb"><!-- 16:9 -->
+					<param name="diffuse" value="diffuses/modal_thumb_16x9.png" />
+					<param name="height" value="270" />
+					<param name="left" value="16" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_16x9]" />
+					<param name="top" value="241" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_modal_thumb"><!-- unmasked: clearlogo, clearart, banner, discart — inset 60 so irregular art floats in the berth rather than filling it -->
+					<param name="aspect" value="keep" />
+					<param name="diffuse" value="" />
+					<param name="height" value="600" />
+					<param name="left" value="76" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_flat]" />
+					<param name="top" value="76" />
+					<param name="width" value="360" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_row_icon">
+		<!-- row icon for a detailed row: a 100x100 berth (row-local 0,0; the caller places
+		     it 30 in from the track), icons sized for equal area (~4,600 px²) so the three
+		     shapes weigh the same. the row site reads the layout's own item -->
+		<definition>
+			<include content="img_modal_thumb"><!-- 2:3 -->
+				<param name="diffuse" value="diffuses/modal_row_2x3.png" />
+				<param name="height" value="84" />
+				<param name="left" value="22" />
+				<param name="texture" value="$VAR[texture_modal_row_2x3]" />
+				<param name="top" value="8" />
+				<param name="width" value="56" />
+			</include>
+			<include content="img_modal_thumb"><!-- 1:1, and untyped -->
+				<param name="diffuse" value="diffuses/modal_row_1x1.png" />
+				<param name="height" value="68" />
+				<param name="left" value="16" />
+				<param name="texture" value="$VAR[texture_modal_row_1x1]" />
+				<param name="top" value="16" />
+				<param name="width" value="68" />
+			</include>
+			<include content="img_modal_thumb"><!-- 16:9 -->
+				<param name="diffuse" value="diffuses/modal_row_16x9.png" />
+				<param name="height" value="51" />
+				<param name="left" value="5" />
+				<param name="texture" value="$VAR[texture_modal_row_16x9]" />
+				<param name="top" value="24" />
+				<param name="width" value="90" />
+			</include>
+			<include content="img_modal_thumb"><!-- unmasked, inset 12 -->
+				<param name="aspect" value="keep" />
+				<param name="diffuse" value="" />
+				<param name="height" value="76" />
+				<param name="left" value="12" />
+				<param name="texture" value="$VAR[texture_modal_row_flat]" />
+				<param name="top" value="12" />
+				<param name="width" value="76" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_modal_column">
+		<!-- content column, agnostic to what fills it: title row, track, then <nested/>
+		     (a list, or the context menu's grouplist) in column-local coords — title
+		     0..100, rows 100..700, track at x 0. written once at the no-thumbnail
+		     column (44,26) and slid 512 right on thumbnail: 512 = 556 - 44 is also
+		     1192 - 680 and 1112 - 600, so the column's right edge never moves and only
+		     width-bearing text needs a twin — a wide label with right 0 and a narrow
+		     one with right 512, alpha-switched (GUIControlFactory::GetDimensions:
+		     left + right resolves width against the parent). the rows' twins live in
+		     the list templates; grouplist 996 keeps one width and slides (a button's
+		     label can't twin: labels over 680 px cross the ring in thumbnail mode).
+		     heading: two labels share the title rect, the window heading while the list
+		     has focus and the focused button's label (System.CurrentControl =
+		     GetDescription() of the focused control in the topmost dialog) while a
+		     button has; the button label is short, so it takes the narrow width only -->
+		<param name="buttons_focused" default="false" /><!-- e.g. Control.HasFocus(5) | Control.HasFocus(7) | Control.HasFocus(8): per button, Control.HasFocus(grouplist) resolves to the leaf -->
+		<param name="heading" /><!-- $INFO[...]: the engine heading read back with Control.GetLabel(id), or ListItem.Label -->
+		<param name="thumbnail" default="false" />
+		<param name="width" /><!-- no-thumbnail column: 1192, or 1112 with buttons -->
+		<definition>
+			<control type="group">
+				<animation effect="slide" end="512,0" time="0" condition="$PARAM[thumbnail]">Conditional</animation>
+				<left>44</left>
+				<top>26</top>
+				<width>$PARAM[width]</width>
+				<height>700</height>
+				<control type="label"><!-- heading, wide -->
+					<include content="ani_conditional_fade0x">
+						<param name="condition" value="![$PARAM[thumbnail]] + ![$PARAM[buttons_focused]]" />
+					</include>
+					<left>0</left>
+					<right>0</right>
+					<height>100</height>
+					<font>title_wide_l</font>
+					<textcolor>ghosted</textcolor>
+					<label>$PARAM[heading]</label>
+				</control>
+				<control type="label"><!-- heading, narrow -->
+					<include content="ani_conditional_fade0x">
+						<param name="condition" value="[$PARAM[thumbnail]] + ![$PARAM[buttons_focused]]" />
+					</include>
+					<left>0</left>
+					<right>512</right>
+					<height>100</height>
+					<font>title_wide_l</font>
+					<textcolor>ghosted</textcolor>
+					<label>$PARAM[heading]</label>
+				</control>
+				<control type="label"><!-- focused button's label -->
+					<include content="ani_conditional_fade0x">
+						<param name="condition" value="$PARAM[buttons_focused]" />
+					</include>
+					<left>0</left>
+					<right>512</right>
+					<height>100</height>
+					<font>title_wide_l</font>
+					<textcolor>ghosted</textcolor>
+					<label>$INFO[System.CurrentControl]</label>
+				</control>
+				<control type="image"><!-- track -->
+					<top>100</top>
+					<width>1</width>
+					<height>600</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_label_twins">
+		<!-- one width-bearing row label in both column widths: wide (right 0) while the
+		     column sits at 44, narrow (right 512) while it is slid under the thumbnail,
+		     alpha-switched so both keep processing. anything per-row (a slide, a
+		     <visible>) rides <nested/> and lands in both twins: CGUIIncludes::InsertNested
+		     copies the payload into every top-level definition element with a marker -->
+		<param name="font" />
+		<param name="height" />
+		<param name="label" />
+		<param name="left" />
+		<param name="textcolor" />
+		<param name="thumbnail" />
+		<param name="top" default="0" />
+		<definition>
+			<control type="label"><!-- wide -->
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="![$PARAM[thumbnail]]" />
+				</include>
+				<left>$PARAM[left]</left>
+				<right>0</right>
+				<top>$PARAM[top]</top>
+				<height>$PARAM[height]</height>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$PARAM[label]</label>
+				<nested />
+			</control>
+			<control type="label"><!-- narrow -->
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[thumbnail]" />
+				</include>
+				<left>$PARAM[left]</left>
+				<right>512</right>
+				<top>$PARAM[top]</top>
+				<height>$PARAM[height]</height>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$PARAM[label]</label>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_row_simple">
+		<!-- a simple row: one label, centred on the 100 row -->
+		<param name="textcolor" />
+		<param name="thumbnail" />
+		<definition>
+			<include content="blk_modal_label_twins">
+				<param name="font" value="description_l" />
+				<param name="height" value="100" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+				<param name="left" value="30" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="thumbnail" value="$PARAM[thumbnail]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_modal_row_detailed">
+		<!-- a detailed row: the 100x100 icon berth 30 in from the track, then a two-line
+		     label 15 after it (the HUD content row's rhythm): label at +16 x38
+		     description_l, detail at +54 x30 description_s. a row with no Label2 (the
+		     video art chooser sets label only) hides the detail and slides the label 15
+		     down to sit centred; both are item conditions, evaluated per row. the row
+		     icon reads the row's own type tags and icon -->
+		<param name="detailcolor" />
+		<param name="textcolor" />
+		<param name="thumbnail" />
+		<definition>
+			<control type="group">
+				<left>30</left>
+				<width>100</width>
+				<height>100</height>
+				<include content="blk_modal_row_icon" />
+			</control>
+			<include content="blk_modal_label_twins">
+				<param name="font" value="description_l" />
+				<param name="height" value="38" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+				<param name="left" value="145" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="thumbnail" value="$PARAM[thumbnail]" />
+				<param name="top" value="16" />
+				<animation effect="slide" end="0,15" time="0" condition="String.IsEmpty(ListItem.Label2)">Conditional</animation>
+			</include>
+			<include content="blk_modal_label_twins">
+				<param name="font" value="description_s" />
+				<param name="height" value="30" />
+				<param name="label" value="$INFO[ListItem.Label2]" />
+				<param name="left" value="145" />
+				<param name="textcolor" value="$PARAM[detailcolor]" />
+				<param name="thumbnail" value="$PARAM[thumbnail]" />
+				<param name="top" value="54" />
+				<visible>!String.IsEmpty(ListItem.Label2)</visible>
+			</include>
+		</definition>
+	</include>
+
+	<include name="tpl_modal_list">
+		<!-- the modal list: one shell, rows from blk_modal_row_{style}. the row keeps
+		     the layout's colours (ghosted50 at rest, ghosted focused, ibis detail
+		     focused) and the focused layout adds the 4px bar -->
+		<param name="id" />
+		<param name="onleft" default="noop" />
+		<param name="onright" default="noop" />
+		<param name="style" /><!-- simple | detailed -->
+		<param name="thumbnail" default="false" />
+		<param name="width" />
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<top>100</top>
+				<width>$PARAM[width]</width>
+				<height>600</height>
+				<onleft>$PARAM[onleft]</onleft>
+				<onright>$PARAM[onright]</onright>
+				<orientation>vertical</orientation>
+				<include content="atr_scrolltime_default" />
+				<itemlayout height="100" width="$PARAM[width]">
+					<include content="blk_modal_row_$PARAM[style]">
+						<param name="detailcolor" value="ghosted50" />
+						<param name="textcolor" value="ghosted50" />
+						<param name="thumbnail" value="$PARAM[thumbnail]" />
+					</include>
+				</itemlayout>
+				<focusedlayout height="100" width="$PARAM[width]">
+					<include content="blk_modal_row_$PARAM[style]">
+						<param name="detailcolor" value="ibis" />
+						<param name="textcolor" value="ghosted" />
+						<param name="thumbnail" value="$PARAM[thumbnail]" />
+					</include>
+				</focusedlayout>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_buttons">
+		<!-- vertical grouplist at 1172,16 64x720, itemgap 36, centred: each 64 circle gets
+		     an effective 100 row, and the grouplist centres its visible children only
+		     (CGUIControlGroupList::GetAlignOffset), so the engine hiding Select's 5 and
+		     8 reflows the rest. 16 right of the list column, 44 from the shell edge.
+		     4000 is the skin's button-group id; the heading swap keys on the buttons.
+		     the buttons are the circles; their icons ride a twin grouplist
+		     (blk_modal_button_icons) that reflows identically -->
+		<param name="onleft" />
+		<definition>
+			<control type="grouplist" id="4000">
+				<left>1172</left>
+				<top>16</top>
+				<width>64</width>
+				<height>720</height>
+				<onleft>$PARAM[onleft]</onleft>
+				<orientation>vertical</orientation>
+				<align>center</align>
+				<itemgap>36</itemgap>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_button_icons">
+		<!-- the icons for blk_modal_buttons: a second, non-focusable grouplist over the
+		     same column with 32 children and itemgap 68, so each child pitches at 100
+		     like the 64+36 buttons and its centred total sits 16 lower — the icon lands
+		     centred in its circle for any button count. each icon mirrors its button's
+		     engine visibility (Control.IsVisible), so both lists reflow together.
+		     a button draws one texture and can't hold a child; a radiobutton could carry
+		     the icon but its GetDescription appends " ( )" / " (*)", which System.
+		     CurrentControl would show in the heading swap -->
+		<definition>
+			<control type="grouplist">
+				<left>1188</left>
+				<top>16</top>
+				<width>32</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<align>center</align>
+				<itemgap>68</itemgap>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_modal">
+		<!-- the 64x64 circle: texturefocus/nofocus, label real but transparent — it is
+		     what the heading swap reads. a plain grouplist child, not a wrapped one:
+		     CGUIWindow::OnMove reads the focused control's own actions and never its
+		     parent's, so a button inside a wrapper group would swallow up/down -->
+		<param name="id" />
+		<param name="label" default="" /><!-- Select's are set by the engine (222 for 7, the caller's for 5/8); FileBrowser's are not -->
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>64</width>
+				<height>64</height>
+				<label>$PARAM[label]</label>
+				<textcolor>transparent</textcolor>
+				<focusedcolor>transparent</focusedcolor>
+				<texturefocus colordiffuse="ghosted20">buttons/modal_circle.png</texturefocus>
+				<texturenofocus colordiffuse="ghosted10">buttons/modal_circle.png</texturenofocus>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_modal_button">
+		<!-- the 32 icon for btn_modal $PARAM[id], in blk_modal_button_icons -->
+		<param name="icon" />
+		<param name="id" />
+		<definition>
+			<control type="image">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<include content="ani_{type}_fade">
+					<param name="type" value="Conditional" />
+					<param name="start" value="100" />
+					<param name="end" value="50" />
+					<param name="time" value="0x" />
+					<param name="condition" value="!Control.HasFocus($PARAM[id])" />
+				</include>
+				<width>32</width>
+				<height>32</height>
+				<texture colordiffuse="ghosted">$PARAM[icon]</texture>
+			</control>
+		</definition>
+	</include>
+
+</includes>

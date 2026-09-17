@@ -78,7 +78,6 @@
 
 	<include name="img_blur_background">
 		<param name="ani_visible" default="ani_conditional_fade0x" /><!-- view masks pass the anchor's intro so hole and art share a clock -->
-		<param name="arrival" default="true" /><!-- latched mounts pass !Window.IsVisible({latch}) -->
 		<param name="base" default="true" /><!-- floor twin under the live blur so a cold 9300 reads as the backstage, not a squidink cut-out; backstage and pill pass false because they mount the floor themselves -->
 		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" /><!-- ladder, not a colour variable: fadetime shares one diffuse across both textures, so the 0.5x tween is what eases the outgoing image onto the new darken -->
 		<param name="darken_target_multiart" default="Container(9400).ListItem.Art(background_darken)" />
@@ -92,7 +91,7 @@
 			<control type="group">
 				<include content="ani_windowopen/close_fade1x" condition="$PARAM[window_fades]">
 					<param name="close_time" value="1x" />
-					<param name="fadein" value="false" /><!-- arrival is latch-gated below -->
+					<param name="fadein" value="false" />
 				</include>
 				<include content="$PARAM[ani_visible]">
 					<param name="condition" value="$PARAM[visible]" />
@@ -108,8 +107,16 @@
 					</include>
 				</control>
 				<control type="group">
-					<visible>[!String.IsEmpty(Container(9300).ListItem.Art(background)) | !String.IsEmpty(Window(home).Property(background_blur_9300))] + [$PARAM[arrival]]</visible>
-					<include content="ani_visible_fade3x" />
+					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | !String.IsEmpty(Window(home).Property(background_blur_9300))</visible>
+					<include content="ani_{type}_fade" condition="$PARAM[window_fades]"><!-- warm entry: payload already true at init, so no Visible edge; WindowOpen is refused when hidden at init, so cold entries get ani_visible_fade3x alone -->
+						<param name="delay" value="2x" />
+						<param name="reversible" value="true" />
+						<param name="time" value="3x" />
+						<param name="type" value="WindowOpen" />
+					</include>
+					<include content="ani_hidden_fade"><!-- payload retired (focused item has no artwork): melt back to the floor instead of cutting -->
+						<param name="time" value="3x" />
+					</include>
 					<control type="image"><!-- 0x copy: fills the fadetime dip, present only for the crossfade window -->
 						<visible>$PARAM[hold]</visible>
 						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
