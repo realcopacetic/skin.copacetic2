@@ -26,6 +26,16 @@
 		</definition>
 	</include>
 
+	<include name="efx_icon_tint"><!-- fadediffuse only multiplies, so the control's own diffuse must be the brighter state
+	     (ghosted) and the tint is applied while condition is true; the reverse leg restores the base colour.
+	     default end is lemon_meringue pre-divided by ghosted (f2ebc4 / f0efef), so ghosted × end lands on true lemon -->
+		<param name="condition" />
+		<param name="end" default="fffffbd1" />
+		<definition>
+			<animation effect="fadediffuse" end="$PARAM[end]" time="transition_1x" tween="sine" easing="inout" reversible="true" condition="$PARAM[condition]">Conditional</animation>
+		</definition>
+	</include>
+
 	<include name="tpl_art_focused">
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
@@ -51,14 +61,14 @@
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="multiart" value="$PARAM[multiart]" />
-					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]]" />
 					<param name="position" value="$PARAM[position]" />
 					<param name="texture_stub" value="$PARAM[texture_stub]" />
 					<param name="texture_stub_landing" value="$PARAM[texture_stub_landing]" />
 				</include>
 				<include content="img_multiart_focused" condition="$EXP[multiart_window]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
-					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]]" />
 					<param name="register" value="$PARAM[multiart_register]" />
 					<param name="visible" value="$PARAM[multiart]" />
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
@@ -67,16 +77,20 @@
 					<param name="band_full" value="$PARAM[blur_bands_full]" />
 					<param name="band_medium" value="$PARAM[blur_bands_medium]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
-					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]]" />
 					<param name="visible" value="$PARAM[blur_bands_visible]" />
 				</include>
 				<include content="img_icon">
-					<param name="colordiffuse" value="lemon_meringue" />
+					<param name="colordiffuse" value="ghosted" />
+					<param name="fadetime" value="transition_1x" />
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
 					<include content="ani_fadediffuse_darken33">
 						<param name="condition" value="$PARAM[overlay_dim]" />
+					</include>
+					<include content="efx_icon_tint">
+						<param name="condition" value="!$EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]]" />
 					</include>
 				</include>
 				<nested />
@@ -152,7 +166,7 @@
 				<include content="img_art">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fadetime" value="$PARAM[fadetime]" />
-					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]]" />
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<include content="$PARAM[ani_dim]"><!-- image-level dim hook: fadediffuse is inert at group level -->
 						<param name="condition" value="$PARAM[ani_dim_condition]" />
@@ -160,8 +174,15 @@
 				</include>
 				<nested />
 				<include content="img_icon">
-					<param name="colordiffuse" value="lemon_meringue" />
+					<param name="colordiffuse" value="ghosted" />
+					<param name="fadetime" value="transition_1x" />
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
+					<include content="ani_fadediffuse_darken33">
+						<param name="condition" value="$PARAM[overlay_dim]" />
+					</include>
+					<include content="efx_icon_tint">
+						<param name="condition" value="!$EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]]" />
+					</include>
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
 				</include>
@@ -185,7 +206,7 @@
 			</control>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_$PARAM[texture_stub]_0]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="visible" value="!$EXP[jumpbar_hasfocus] + $EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
@@ -199,7 +220,7 @@
 			</include>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_$PARAM[texture_stub]_0]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="visible" value="!$EXP[jumpbar_hasfocus] + $EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]" />
@@ -269,12 +290,14 @@
 	</include>
 
 	<include name="img_icon">
+		<param name="fadetime" default="0" />
 		<param name="height" default="20%" />
 		<param name="width" default="20%" />
 		<definition>
 			<control type="image">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
+				<fadetime>$PARAM[fadetime]</fadetime>
 				<texture colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
 				<aspectratio>keep</aspectratio>
 				<nested />
