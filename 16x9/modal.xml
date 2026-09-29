@@ -6,23 +6,30 @@
 	<!-- Modal shell: 1280x752 at 320,150, radius 28, built like the HUD pills; rects are shell-local
 	     unless marked screen. (notes: Modal shell) -->
 
-	<!-- Context menu thumb: shaped by the DBType of the last focused item, stashed on home by the focus
-	     hooks (the dialog can only read the main list's item itself). (notes: Context menu thumbnail) -->
+	<!-- Context menu thumb: the dialog's bare ListItem is the main list's item, so primary reads it live
+	     (art that loads late still arrives); other regions read the stash the focus hooks write on home.
+	     (notes: Context menu thumbnail) -->
 
-	<expression name="contextmenu_content_2x3">String.IsEqual(Window(home).Property(contextmenu_dbtype),movie) | String.IsEqual(Window(home).Property(contextmenu_dbtype),tvshow) | String.IsEqual(Window(home).Property(contextmenu_dbtype),season) | String.IsEqual(Window(home).Property(contextmenu_dbtype),set) | String.IsEqual(Window(home).Property(contextmenu_dbtype),musicvideo)</expression>
-	<expression name="contextmenu_content_16x9">String.IsEqual(Window(home).Property(contextmenu_dbtype),episode)</expression>
-	<expression name="contextmenu_content_1x1">String.IsEqual(Window(home).Property(contextmenu_dbtype),album) | String.IsEqual(Window(home).Property(contextmenu_dbtype),song) | String.IsEqual(Window(home).Property(contextmenu_dbtype),artist)</expression>
+	<expression name="contextmenu_live">String.IsEqual(Window(home).Property(contextmenu_region),primary)</expression>
+	<expression name="contextmenu_content_2x3">[$EXP[contextmenu_live] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)]] | [!$EXP[contextmenu_live] + [String.IsEqual(Window(home).Property(contextmenu_dbtype),movie) | String.IsEqual(Window(home).Property(contextmenu_dbtype),tvshow) | String.IsEqual(Window(home).Property(contextmenu_dbtype),season) | String.IsEqual(Window(home).Property(contextmenu_dbtype),set) | String.IsEqual(Window(home).Property(contextmenu_dbtype),musicvideo)]]</expression>
+	<expression name="contextmenu_content_16x9">[$EXP[contextmenu_live] + [String.IsEqual(ListItem.DBType,episode)]] | [!$EXP[contextmenu_live] + [String.IsEqual(Window(home).Property(contextmenu_dbtype),episode)]]</expression>
+	<expression name="contextmenu_content_1x1">[$EXP[contextmenu_live] + [String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song) | String.IsEqual(ListItem.DBType,artist)]] | [!$EXP[contextmenu_live] + [String.IsEqual(Window(home).Property(contextmenu_dbtype),album) | String.IsEqual(Window(home).Property(contextmenu_dbtype),song) | String.IsEqual(Window(home).Property(contextmenu_dbtype),artist)]]</expression>
 	<expression name="contextmenu_thumbnail">Window.IsActive(contextmenu) + [$EXP[contextmenu_content_2x3] | $EXP[contextmenu_content_16x9] | $EXP[contextmenu_content_1x1]]</expression>
 
 	<variable name="texture_contextmenu_2x3">
+		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_2x3] + !String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_2x3] + !String.IsEmpty(ListItem.Art(keyart))">$INFO[ListItem.Art(keyart)]</value>
+		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_2x3]">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value condition="$EXP[contextmenu_content_2x3] + !String.IsEmpty(Window(home).Property(contextmenu_poster))">$INFO[Window(home).Property(contextmenu_poster)]</value>
 		<value condition="$EXP[contextmenu_content_2x3] + !String.IsEmpty(Window(home).Property(contextmenu_keyart))">$INFO[Window(home).Property(contextmenu_keyart)]</value>
 		<value condition="$EXP[contextmenu_content_2x3]">$INFO[Window(home).Property(contextmenu_tvshow_poster)]</value>
 	</variable>
 	<variable name="texture_contextmenu_16x9">
+		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_16x9]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="$EXP[contextmenu_content_16x9]">$INFO[Window(home).Property(contextmenu_thumb)]</value>
 	</variable>
 	<variable name="texture_contextmenu_1x1">
+		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_1x1]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="$EXP[contextmenu_content_1x1]">$INFO[Window(home).Property(contextmenu_thumb)]</value>
 	</variable>
 
@@ -30,7 +37,9 @@
 		<!-- Mounted in btn_hidden_focus: every focused item in every region writes what the context menu
 		     thumb needs, empty values included, so the menu always matches the item it opens for -->
 		<param name="id" />
+		<param name="region" />
 		<definition>
+			<onfocus>SetProperty(contextmenu_region,$PARAM[region],home)</onfocus>
 			<onfocus>SetProperty(contextmenu_dbtype,$INFO[Container($PARAM[id]).ListItem.DBType],home)</onfocus>
 			<onfocus>SetProperty(contextmenu_poster,"$INFO[Container($PARAM[id]).ListItem.Art(poster)]",home)</onfocus>
 			<onfocus>SetProperty(contextmenu_keyart,"$INFO[Container($PARAM[id]).ListItem.Art(keyart)]",home)</onfocus>
