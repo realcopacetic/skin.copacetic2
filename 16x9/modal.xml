@@ -159,12 +159,13 @@
 	<include name="blk_modal_row_icon">
 		<!-- Row icon for a detailed row: a 100x100 berth the caller places 30 in from the track;
 		     icons sized for equal area (~4,600 px²). (notes: blk_modal_row_icon) -->
+		<param name="site" default="row" /><!-- mappings_modal.json item: row, or browse_row for FileBrowser -->
 		<definition>
 			<include content="img_modal_thumb"><!-- 2:3 -->
 				<param name="diffuse" value="diffuses/modal_row_2x3.png" />
 				<param name="height" value="84" />
 				<param name="left" value="22" />
-				<param name="texture" value="$VAR[texture_modal_row_2x3]" />
+				<param name="texture" value="$VAR[texture_modal_$PARAM[site]_2x3]" />
 				<param name="top" value="8" />
 				<param name="width" value="56" />
 			</include>
@@ -172,7 +173,7 @@
 				<param name="diffuse" value="diffuses/modal_row_1x1.png" />
 				<param name="height" value="68" />
 				<param name="left" value="16" />
-				<param name="texture" value="$VAR[texture_modal_row_1x1]" />
+				<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
 				<param name="top" value="16" />
 				<param name="width" value="68" />
 			</include>
@@ -180,7 +181,7 @@
 				<param name="diffuse" value="diffuses/modal_row_16x9.png" />
 				<param name="height" value="51" />
 				<param name="left" value="5" />
-				<param name="texture" value="$VAR[texture_modal_row_16x9]" />
+				<param name="texture" value="$VAR[texture_modal_$PARAM[site]_16x9]" />
 				<param name="top" value="24" />
 				<param name="width" value="90" />
 			</include>
@@ -188,7 +189,7 @@
 				<param name="diffuse" value="diffuses/modal_row_27x5.png" />
 				<param name="height" value="17" />
 				<param name="left" value="5" />
-				<param name="texture" value="$VAR[texture_modal_row_27x5]" />
+				<param name="texture" value="$VAR[texture_modal_$PARAM[site]_27x5]" />
 				<param name="top" value="41" />
 				<param name="width" value="90" />
 			</include>
@@ -197,7 +198,7 @@
 				<param name="diffuse" value="" />
 				<param name="height" value="76" />
 				<param name="left" value="12" />
-				<param name="texture" value="$VAR[texture_modal_row_flat]" />
+				<param name="texture" value="$VAR[texture_modal_$PARAM[site]_flat]" />
 				<param name="top" value="12" />
 				<param name="width" value="76" />
 			</include>
@@ -311,6 +312,7 @@
 		<!-- Detailed row: 100x100 icon berth, then a two-line label; with no Label2 the detail hides
 		     and the label centres. (notes: blk_modal_row_detailed) -->
 		<param name="detailcolor" />
+		<param name="site" default="row" />
 		<param name="textcolor" />
 		<param name="thumbnail" />
 		<definition>
@@ -318,7 +320,9 @@
 				<left>30</left>
 				<width>100</width>
 				<height>100</height>
-				<include content="blk_modal_row_icon" />
+				<include content="blk_modal_row_icon">
+					<param name="site" value="$PARAM[site]" />
+				</include>
 			</control>
 			<include content="blk_modal_label_twins">
 				<param name="font" value="description_l" />
@@ -349,6 +353,8 @@
 		<param name="id" />
 		<param name="onleft" default="noop" />
 		<param name="onright" default="noop" />
+		<param name="row_site" default="row" /><!-- icon shape source for detailed rows: row, or browse_row for FileBrowser -->
+		<param name="stash_arttype" default="false" /><!-- Select: publish the focused row's art type for the FileBrowser that follows -->
 		<param name="style" /><!-- simple | detailed -->
 		<param name="thumbnail" default="false" />
 		<param name="width" />
@@ -364,6 +370,7 @@
 				<itemlayout height="100" width="$PARAM[width]">
 					<include content="blk_modal_row_$PARAM[style]">
 						<param name="detailcolor" value="ghosted50" />
+						<param name="site" value="$PARAM[row_site]" />
 						<param name="textcolor" value="ghosted50" />
 						<param name="thumbnail" value="$PARAM[thumbnail]" />
 					</include>
@@ -375,12 +382,28 @@
 						<height>100</height>
 						<texture colordiffuse="ghosted">common/white.png</texture>
 					</control>
+					<include content="btn_modal_stash_arttype" condition="$PARAM[stash_arttype]">
+						<param name="id" value="$PARAM[id]" />
+					</include>
 					<include content="blk_modal_row_$PARAM[style]">
 						<param name="detailcolor" value="ibis" />
+						<param name="site" value="$PARAM[row_site]" />
 						<param name="textcolor" value="ghosted" />
 						<param name="thumbnail" value="$PARAM[thumbnail]" />
 					</include>
 				</focusedlayout>
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_modal_stash_arttype">
+		<!-- Refocused with every row, so the chosen row's type is set when Select closes; FileBrowser's
+		     browse sites read it and clear it on unload. onfocus has no layout item, so the id is explicit -->
+		<param name="id" />
+		<definition>
+			<control type="button">
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus>SetProperty(modal_arttype,$INFO[Container($PARAM[id]).ListItem.Property(type)],home)</onfocus>
 			</control>
 		</definition>
 	</include>
