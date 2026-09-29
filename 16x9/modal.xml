@@ -442,11 +442,11 @@
 				<animation effect="slide" end="0,100" time="0" condition="Integer.IsEqual(Container(4000).NumItems,3) + Integer.IsEqual(Container(4000).CurrentItem,3)">Conditional</animation>
 				<animation effect="slide" end="0,150" time="0" condition="Integer.IsEqual(Container(4000).NumItems,4) + Integer.IsEqual(Container(4000).CurrentItem,4)">Conditional</animation>
 				<nested /><!-- caller's correction slides, e.g. for a visible but disabled button the counts skip -->
-				<control type="grouplist"><!-- 2x caps scale cleanly as plain images; only the flat middle stretches with the label -->
+				<control type="grouplist"><!-- backing: 2x caps scale cleanly as plain images; the middle is sized by an invisible copy of the label -->
 					<width>358</width>
 					<height>42</height>
 					<orientation>horizontal</orientation>
-					<itemgap>-5</itemgap><!-- caps are 21 (the radius), text padding is 16: the label starts 5 inside each cap -->
+					<itemgap>-5</itemgap><!-- caps are 21 (the radius), text padding is 16, so the middle starts 5 inside each cap -->
 					<control type="image">
 						<width>21</width>
 						<height>42</height>
@@ -458,9 +458,8 @@
 						<height>42</height>
 						<label>$INFO[System.CurrentControl]</label>
 						<font>button_s</font>
-						<aligny>center</aligny>
 						<textoffsetx>0</textoffsetx>
-						<disabledcolor>ghosted</disabledcolor>
+						<disabledcolor>transparent</disabledcolor>
 						<texturenofocus colordiffuse="squidink">common/white.png</texturenofocus>
 					</control>
 					<control type="image">
@@ -468,6 +467,15 @@
 						<height>42</height>
 						<texture flipx="true" colordiffuse="squidink">controls/PillCap.png</texture>
 					</control>
+				</control>
+				<control type="label"><!-- drawn over the backing, so the right cap's overlap can't cover it -->
+					<left>16</left>
+					<width>auto</width>
+					<height>42</height>
+					<label>$INFO[System.CurrentControl]</label>
+					<font>button_s</font>
+					<aligny>center</aligny>
+					<textcolor>ghosted</textcolor>
 				</control>
 			</control>
 		</definition>
@@ -501,8 +509,15 @@
 			<control type="image">
 				<visible>Control.IsVisible($PARAM[id])</visible>
 				<include content="ani_{type}_fade">
-					<param name="condition" value="!Control.HasFocus($PARAM[id])" />
+					<param name="condition" value="!Control.HasFocus($PARAM[id]) + Control.IsEnabled($PARAM[id])" />
 					<param name="end" value="50" />
+					<param name="start" value="100" />
+					<param name="time" value="0x" />
+					<param name="type" value="Conditional" />
+				</include>
+				<include content="ani_{type}_fade"><!-- disabled (FileBrowser's OK on a folder): ghosted20 -->
+					<param name="condition" value="!Control.IsEnabled($PARAM[id])" />
+					<param name="end" value="20" />
 					<param name="start" value="100" />
 					<param name="time" value="0x" />
 					<param name="type" value="Conditional" />
