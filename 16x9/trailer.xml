@@ -1,14 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-  <!--
-  trailer_state: pending → playing → interrupted/orphaned → idle.
-	play_trailer sets pending; PlayerMonitor confirms (playing), demotes
-	(orphaned), or clears to idle; the skin sets interrupted on scroll
-	and on region change. Service watchdog backstops missed demotions and
-	reaps demoted sessions once idle. Demotion pauses the player (silent +
-	frozen, no teardown); reap stops it at a covered frame.
-  -->
+  <!-- Notes: coding-notes/copacetic/skin/trailer.md -->
+
+  <!-- trailer_state: pending → playing → interrupted/orphaned → idle. (notes: trailer_state) -->
 
   <expression name="trailer_file_match">String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file))</expression>
   <expression name="trailer_playing">String.IsEqual(Window(home).Property(trailer_state),playing) + Player.HasVideo + $EXP[trailer_file_match]</expression>
@@ -90,7 +85,7 @@
         <visible allowhiddenfocus="true">false</visible>
         <animation effect="slide" end="0,0" time="transition_8x" reversible="false">Focus</animation>
         <onfocus condition="[$PARAM[enabled]] + [$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,"trailer=$INFO[$PARAM[trailer]]","item=$INFO[$PARAM[item]]",source_prefix=$VAR[trailer_source_prefix_$PARAM[window]],viewport=$VAR[trailer_viewport_$PARAM[window]])</onfocus>
-        <onfocus condition="[$PARAM[enabled]] + [$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,"$INFO[$PARAM[item]]",home)</onfocus><!-- whole-token quoting on both rows: titles and paths carry commas ("Batman, The"); Omega SplitParams truncates name="value" (erase(quotaPos) bug), so the quote must wrap the entire k=v token -->
+        <onfocus condition="[$PARAM[enabled]] + [$PARAM[insync]] + [!Player.HasMedia | $EXP[trailer_zombie]] + !String.IsEmpty($PARAM[trailer]) + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,"$INFO[$PARAM[item]]",home)</onfocus><!-- quote the whole k=v token: titles and paths carry commas (notes: btn_trailer quoting) -->
       </control>
     </definition>
   </include>

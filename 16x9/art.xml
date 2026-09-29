@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- Notes: coding-notes/copacetic/skin/art.md -->
 
-	<!-- artwork payload handshake: does the 9300 payload reflect the focused
-	     item of a currency channel -->
+	<!-- Handshake: does the artwork payload (list 9300) match the focused item? -->
 	<expression name="artwork_current_primary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary)) + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression>
 	<expression name="artwork_current_secondary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_secondary))</expression>
 	<expression name="artwork_current_focused">[$EXP[container_hasfocus_secondary] + $EXP[artwork_current_secondary]] | [![$EXP[container_hasfocus_secondary]] + $EXP[artwork_current_primary]]</expression>
@@ -18,8 +18,7 @@
 		<onunload>ClearProperty(artwork_cursor_$PARAM[cursor],home)</onunload>
 	</include>
 
-	<include name="atr_artwork_visit_stamp"><!-- visit token: changes on every focus event; threaded into content_artwork (rebind identity)
-	     and artwork_cursor (currency handshake) so revisits suppress-then-retrigger multiart. -->
+	<include name="atr_artwork_visit_stamp"><!-- Visit stamp: changes on every focus, so revisiting an item restarts multiart (notes: atr_artwork_visit_stamp) -->
 		<param name="hold" default="false" />
 		<param name="id" />
 		<definition>
@@ -27,9 +26,8 @@
 		</definition>
 	</include>
 
-	<include name="efx_icon_tint"><!-- fadediffuse only multiplies, so the control's own diffuse must be the brighter state
-	     (ghosted) and the tint is applied while condition is true; the reverse leg restores the base colour.
-	     default end is lemon_meringue pre-divided by ghosted (f2ebc4 / f0efef), so ghosted × end lands on true lemon -->
+	<include name="efx_icon_tint"><!-- Tint by fadediffuse, which only multiplies, so the control's own diffuse is the brighter state
+	     (notes: efx_icon_tint) -->
 		<param name="condition" />
 		<param name="end" default="fffffbd1" />
 		<definition>
@@ -37,10 +35,8 @@
 		</definition>
 	</include>
 
-	<!-- now playing in the constructed views: an overlay dim and a glyph, both keyed on the slot's nowplaying expression and
-	     both gated so a scroll remap is instant (state follows the item) while play start/stop fades. Suppressed on the
-	     list views' landing art, where the row carries the indicator. -->
-	<expression name="nowplaying_landing_suppressed">$EXP[layout_list_active]</expression>
+	<!-- Now playing in the constructed views: an overlay dim and an icon; instant on scroll, fading on play start/stop (notes: Now playing) -->
+	<expression name="nowplaying_landing_suppressed">$EXP[layout_list_active]</expression><!-- Off on the list views' landing art; the row carries the indicator -->
 
 	<variable name="texture_nowplaying">
 		<value condition="Player.Paused">icons/Waveform.png</value>
@@ -53,7 +49,7 @@
 		</definition>
 	</include>
 
-	<include name="img_nowplaying_dim"><!-- overlay, not fadediffuse: a tween can't be made instant on scroll -->
+	<include name="img_nowplaying_dim"><!-- An overlay rather than fadediffuse, which can't switch instantly on scroll -->
 		<definition>
 			<control type="image">
 				<visible>$EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]] + !$EXP[nowplaying_landing_suppressed]</visible>
@@ -66,7 +62,7 @@
 		</definition>
 	</include>
 
-	<include name="blk_nowplaying_berth"><!-- fallback glyph while not playing, now-playing glyph while playing; each fades only at rest -->
+	<include name="blk_nowplaying_berth"><!-- Fallback icon when not playing, now-playing icon when playing; each fades only at rest -->
 		<definition>
 			<include content="img_icon">
 				<param name="colordiffuse" value="lemon_meringue" />
@@ -156,7 +152,7 @@
 		</definition>
 	</include>
 
-	<include name="img_art_base"><!-- default base-image provider for tpl_art_focused -->
+	<include name="img_art_base"><!-- Default base image for tpl_art_focused -->
 		<param name="efx_art_darken" default="false" />
 		<param name="fadetime" default="0" />
 		<param name="multiart" default="false" />
@@ -169,11 +165,11 @@
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 				<param name="visible" value="$PARAM[visible]" />
-				<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_4x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation><!-- delay = img_multiart_focused fadetime: a <visible>-hidden image is freed (CGUIImage::AllocateOnDemand) and re-fades from 0 over its fadetime on show, so the base must stay opaque until the overlay is -->
+				<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_4x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation><!-- Delay matches img_multiart_focused's fadetime, so the base stays opaque until the overlay is (notes: img_art_base) -->
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 					<param name="time" value="1x" />
 				</include>
-				<include content="$PARAM[ani_dim]"><!-- image-level dim hook: fadediffuse is inert at group level -->
+				<include content="$PARAM[ani_dim]"><!-- Dim hook on the image itself; fadediffuse does nothing on a group -->
 					<param name="condition" value="$PARAM[ani_dim_condition]" />
 				</include>
 			</include>
@@ -227,7 +223,7 @@
 					<param name="fadetime" value="$PARAM[fadetime]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
-					<include content="$PARAM[ani_dim]"><!-- image-level dim hook: fadediffuse is inert at group level -->
+					<include content="$PARAM[ani_dim]"><!-- Dim hook on the image itself; fadediffuse does nothing on a group -->
 						<param name="condition" value="$PARAM[ani_dim_condition]" />
 					</include>
 				</include>
@@ -296,7 +292,7 @@
 
 	<include name="blk_blur_bands">
 		<param name="band_full" default="1920" />
-		<!-- band_medium/band_full are label widths in icon_darken_frame px; must match the widths baked into $PARAM[diffuse]_blur_bands_{narrow,medium,full} masks -->
+		<!-- band_medium and band_full are label widths in icon_darken_frame px; they must match the widths baked into the _blur_bands_ masks -->
 		<param name="band_medium" default="1920" />
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
@@ -385,21 +381,12 @@
 	</include>
 
 	<include name="blk_view_mask">
-		<!-- a view's inverse mask, scissored: the focused art can only escape its hole by
-		     the animations below the anchor (secondary zoom_start 108 about the hole's edge
-		     centre = 8% one way; Ken Burns thumbnail 106 = 3% each way; parallax spill),
-		     so hole + band is the whole job. the image stays full-screen so the blur maps
-		     1:1 to the screen; the grouplist only restricts where it is drawn (CGUITexture::
-		     Render -> ClipRect shrinks the quad). the clip is origin-space (CGraphicContext::
-		     SetClipRegion), so the intro animation sits on the scissor — above the clip,
-		     carrying it — and nothing inside may transform; the gate inside is alpha only.
-		     an inset trailer never draws outside its hole (CBaseRenderer::ManageRenderArea
-		     clips to the videowindow in GUI mode), so a mask kept up through a trailer
-		     only rounds the corners -->
-		<param name="ani_visible" default="ani_conditional_fade0x" /><!-- the anchor's intro, so hole and art share a clock -->
-		<param name="diffuse" /><!-- masks/<view>_<art>.png, full-screen -->
+		<!-- A view's inverse mask: clips to the hole plus a band, over a full-screen image so the blur maps 1:1 to the screen
+		     (notes: blk_view_mask) -->
+		<param name="ani_visible" default="ani_conditional_fade0x" /><!-- Same intro as the anchor, so hole and art share a clock -->
+		<param name="diffuse" /><!-- Full-screen mask image, masks/<view>_<art>.png -->
 		<param name="hide_on_trailer_playing" default="true" />
-		<param name="mask_height" /><!-- hole + band, literal per call site: position tags take no arithmetic -->
+		<param name="mask_height" /><!-- Hole plus band, written out per call site: position tags take no arithmetic -->
 		<param name="mask_left" />
 		<param name="mask_top" />
 		<param name="mask_width" />
@@ -487,8 +474,7 @@
 		<param name="fadetime_base" default="transition_1x" />
 		<param name="fadetime_multiart" default="transition_4x" />
 		<definition>
-			<!-- base band: partners the base art transition (1x tempo) -->
-			<include content="img_art">
+			<include content="img_art"><!-- Base band: pairs with the base art transition (1x tempo) -->
 				<param name="aspectratio_aligny" value="bottom" />
 				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
 				<param name="fadetime" value="$PARAM[fadetime_base]" />
@@ -500,8 +486,7 @@
 				<include content="$PARAM[ani]" />
 				<include content="efx_blur_contrast_boost" />
 			</include>
-			<!-- multiart band: partners img_multiart_focused (4x tempo) -->
-			<include content="img_art">
+			<include content="img_art"><!-- Multiart band: pairs with img_multiart_focused (4x tempo) -->
 				<param name="aspectratio_aligny" value="bottom" />
 				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
 				<param name="fadetime" value="$PARAM[fadetime_multiart]" />
@@ -526,7 +511,7 @@
 				<param name="texture" value="$VAR[texture_multiart_$PARAM[register]]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<include content="ani_visible_fade1x" />
-				<include content="ani_hidden_fade1x"><!-- bar-scoped: under step scrolls the frozen frame must vanish at release -->
+				<include content="ani_hidden_fade1x"><!-- Only while the jumpbar has focus: on step scrolls the frozen frame must vanish on release -->
 					<param name="condition" value="$EXP[jumpbar_hasfocus]" />
 				</include>
 				<nested />

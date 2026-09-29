@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- Notes: coding-notes/copacetic/skin/hud.md -->
 
 	<include name="blk_hud_shell">
-		<!-- shell for the HUD: ring over the content, plus a flat fill through the berth
-		     mask wherever no host window is drawing blk_hud_blur underneath. the glass lives
-		     in the host: GUIInfoHelper::GetWindow resolves Container()/Control() against the
-		     dialog itself, so a dialog can never read 9300/9400. one full-screen mask with
-		     every berth cut (HUD and modal), scissored to this one; one ring per berth.
-		     no wrapper group: CGUIIncludes::InsertNested only finds <nested/> as a
-		     top-level definition element or a direct child of one -->
-		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- live: squidink through the mask only where the content is the picture and there is no blur backstage; every skin window mounts blk_hud_blur -->
+		<!-- HUD shell: a ring over the content, plus a flat fill where no host window draws the glass.
+		     (notes: blk_hud_shell) -->
+		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- Flat fill only over full-screen video, visualisation and slideshow; other windows mount blk_hud_blur. -->
 		<param name="height" default="120" />
 		<param name="left" default="600" />
 		<param name="ring" default="borders/hud_center.png" />
@@ -17,14 +13,14 @@
 		<param name="top" default="15" />
 		<param name="width" default="720" />
 		<definition>
-			<control type="grouplist"><!-- scissor: CGUIControlGroupList::Render clips to its rect, so the full-screen mask below only fills this berth -->
+			<control type="grouplist"><!-- Clips the mask below to this berth (notes: blk_hud_shell) -->
 				<visible>[$PARAM[shell]] + [$PARAM[background_flat]]</visible>
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<control type="image"><!-- the mask itself, full-screen at screen origin: the scissor keeps this berth's hole -->
+				<control type="image"><!-- Full-screen mask at the screen origin; the clip keeps only this berth's hole -->
 					<left>-$PARAM[left]</left>
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
@@ -32,7 +28,7 @@
 					<texture colordiffuse="squidink">masks/modal.png</texture>
 				</control>
 			</control>
-			<control type="group"><!-- content slot in berth-local coords, ring drawn over it -->
+			<control type="group"><!-- Content goes here, in berth coordinates; the ring is drawn over it -->
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
@@ -49,23 +45,19 @@
 	</include>
 
 	<include name="blk_hud_blur">
-		<!-- host-window glass for one HUD berth: floor + live 9300/9400 blur through the
-		     shared mask, scissored to the berth, drawn last in tpl_window so it covers
-		     breadcrumbs, tabs and scrolling art and sits under the dialog (RenderPass draws
-		     dialogs after the window). in the window because the containers resolve here.
-		     keyed on Window.IsActive: it drops the frame the dialog's WindowClose starts, so
-		     the Hidden depart runs with it -->
-		<param name="dim" /><!-- the fullscreen art under this berth is dimming (modal / viewmenu): the glass takes the same darken33, multiplied onto its own ladder -->
-		<param name="glass" default="false" /><!-- live: tpl_window passes hud_glass_{window} to both berths. transparent by default (nothing under the berth but the backstage, so nothing to match); glass only in the cover cases: dual tab row, focused showcase, home menu (slideshow, in sync), a breadcrumb label long enough to reach the centre berth (probe_breadcrumb_overflow), and fullscreen art (billboard / list fanart-large) once the 9300 payload is current AND its 3x crossfade has landed (5301 down), so the previous item's blur never sits on the new fanart -->
+		<!-- Host-window glass for one HUD berth, drawn last in tpl_window so it covers the top row.
+		     (notes: blk_hud_blur) -->
+		<param name="dim" /><!-- Set while the art under this berth is dimmed (modal, view menu); the glass darkens to match -->
+		<param name="glass" default="false" /><!-- tpl_window passes hud_glass_{window}; transparent unless the berth needs cover (notes: blk_hud_blur) -->
 		<param name="height" default="120" />
 		<param name="left" default="600" />
-		<param name="motion" default="hud" /><!-- ani_visible/hidden_{motion}: the twin of the dialog's ani_windowopen/close_{motion} -->
-		<param name="slideshow" default="false" /><!-- live: the backstage is the slideshow blur, so the glass is too; tpl_editor passes true -->
+		<param name="motion" default="hud" /><!-- Picks ani_visible/hidden_{motion}, the twin of the dialog's ani_windowopen/close_{motion} -->
+		<param name="slideshow" default="false" /><!-- True when the backstage is the slideshow blur; tpl_editor passes true -->
 		<param name="top" default="15" />
 		<param name="visible" />
 		<param name="width" default="720" />
 		<definition>
-			<control type="grouplist"><!-- scissor: the shared mask has every berth cut; the rect keeps this one -->
+			<control type="grouplist"><!-- Clips the shared mask to this berth -->
 				<visible>$PARAM[visible]</visible>
 				<include content="ani_visible/hidden_$PARAM[motion]">
 					<param name="slide" value="$PARAM[slide]" />
@@ -76,7 +68,7 @@
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<control type="group"><!-- gated by alpha, not <visible>: a hidden group's children are never processed (CGUIControl::DoProcess), so on show the blur path and darken ladder would catch up from stale state over 3x. culled at alpha 0, so no draw cost. 1x in / instant out: invisible blur-on-blur, a soft landing over fullscreen art -->
+				<control type="group"><!-- Fades by alpha, not visible, so the blur stays current while hidden (notes: blk_hud_blur) -->
 					<include content="ani_conditional_fade1x">
 						<param name="condition" value="$PARAM[glass]" />
 					</include>
@@ -87,13 +79,14 @@
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
 					<height>1080</height>
-					<include content="img_blur_slideshow"><!-- slideshow blur: the backstage is the slideshow fanart, so the glass is the slideshow blur — published with the fanart, nothing to wait out -->
+					<include content="img_blur_slideshow"><!-- Slideshow blur: the backstage is the slideshow fanart, so the glass matches it -->
 						<param name="diffuse" value="masks/modal.png" />
 						<include content="ani_conditional_fade0x">
 							<param name="condition" value="$PARAM[slideshow]" />
 						</include>
 					</include>
-					<include content="img_blur_background"><!-- live blur. same sources as the backstage mount (img_blur_background defaults), so the glass can never disagree with what it sits on. hold=true: scissored, the permanent 0x copy is free and covers the fadetime dip. default base: the floor twin only exists while 9300 and the bridge are both empty, then retires -->
+					<include content="img_blur_background"><!-- Live blur from the same sources as the backstage, so the glass never disagrees with it
+					     (notes: blk_hud_blur) -->
 						<param name="diffuse" value="masks/modal.png" />
 						<param name="hold" value="true" />
 						<param name="visible" value="![$PARAM[slideshow]]" />
@@ -104,19 +97,19 @@
 	</include>
 
 	<include name="blk_hud_berths">
-		<!-- host glass for all HUD berths, mounted last so it covers the hosts top row and
-		     sits under the pill dialogs: tpl_window, tpl_editor -->
+		<!-- Glass for all HUD berths, mounted last so it covers the host's top row and sits under the
+		     pill dialogs. Used by tpl_window and tpl_editor. -->
 		<param name="dim" default="false" />
 		<param name="glass" default="false" />
 		<param name="slideshow" default="false" />
 		<definition>
-			<include content="blk_hud_blur"><!-- center berth: shared -->
+			<include content="blk_hud_blur"><!-- Centre berth, shared by 1170, notification and extended progress -->
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="glass" value="$PARAM[glass]" />
 				<param name="slideshow" value="$PARAM[slideshow]" />
 				<param name="visible" value="Window.IsActive(1170) | Window.IsActive(notification) | Window.IsActive(extendedprogressdialog)" />
 			</include>
-			<include content="blk_hud_blur"><!-- right berth: volumebar -->
+			<include content="blk_hud_blur"><!-- Right berth: volumebar -->
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="glass" value="$PARAM[glass]" />
 				<param name="left" value="1725" />
@@ -126,7 +119,7 @@
 				<param name="width" value="180" />
 				<param name="zoom_center" value="1815,75" />
 			</include>
-			<include content="blk_hud_blur"><!-- modal berth: glass always on, the shell covers whatever is under it -->
+			<include content="blk_hud_blur"><!-- Modal berth: glass always on; the shell covers whatever is under it -->
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="glass" value="true" />
 				<param name="height" value="752" />
@@ -142,11 +135,8 @@
 	</include>
 
 	<include name="blk_hud_content">
-		<!-- one row for every pill: [thumb 104] 15 [icon 64] 15 [labels]. horizontal
-		     grouplist so hidden slots take no space and the rest slides left.
-		     widths are absolute (%/r resolve against 0 inside a horizontal grouplist):
-		     label_width = pill width - 8 - 15 - (104+15 if thumb) - (64+15 if icon).
-		     ids default to 0 (no id); the kodi dialogs pass their fixed ids -->
+		<!-- One row for every pill: thumb, icon, labels. Hidden slots take no space; widths are absolute.
+		     (notes: blk_hud_content) -->
 		<param name="icon" default="" />
 		<param name="icon_spin" default="false" />
 		<param name="icon_visible" default="true" />
@@ -197,7 +187,7 @@
 						<textcolor>ghosted</textcolor>
 						<label>$PARAM[label_top]</label>
 					</control>
-					<control type="fadelabel" id="$PARAM[id_label_bottom]"><!-- fadelabel: kai toast holds until AllLabelsShown(), so long messages scroll through instead of truncating -->
+					<control type="fadelabel" id="$PARAM[id_label_bottom]"><!-- Fadelabel, so long messages scroll instead of truncating (notes: blk_hud_content) -->
 						<visible>$PARAM[label_bottom_visible]</visible>
 						<top>61</top>
 						<width>$PARAM[label_width]</width>
@@ -216,11 +206,7 @@
 	</include>
 
 	<include name="blk_hud_fill">
-		<!-- fill-as-background progress for a pill: reveal keeps the midtexture full-size and
-		     scissors it, so the pill diffuse stays true at any percentage. texturebg is
-		     required: CGUIProgressControl::UpdateLayout scales the midtexture by
-		     m_height / bg texture height, so with no bg it renders at white.png's pixel height.
-		     info may be empty for dialogs kodi drives via CONTROL_SELECT_ITEM -->
+		<!-- Progress bar used as a pill's fill; reveal keeps the midtexture full-size (notes: blk_hud_fill) -->
 		<param name="diffuse" default="diffuses/hud_center.png" />
 		<param name="id" default="0" />
 		<param name="info" default="" />
@@ -238,13 +224,8 @@
 	</include>
 
 	<include name="ani_{in}/{out}_hud">
-		<!-- arrive/depart for a HUD pill: slide in from its screen edge with a fade and a
-		     slight zoom, settling at 100%. in/out are the animation types — WindowOpen/
-		     WindowClose on the dialog, Visible/Hidden on its host glass — so both run the
-		     same clock. slide covers the mid-fade layer bleed (no group compositing: a
-		     fade multiplies each child's alpha in turn).
-		     slide = "x,y" start offset in skin coords, enough to clear the berth;
-		     zoom_center = berth centre in screen coords so the zoom is about the pill -->
+		<!-- Arrive/depart for a HUD pill: slides in from its edge with a fade and slight zoom.
+		     slide is the start offset x,y; zoom_center the berth centre. (notes: ani_{in}/{out}_hud) -->
 		<param name="in" />
 		<param name="out" />
 		<definition>
@@ -288,7 +269,7 @@
 	</include>
 
 	<variable name="texture_volume_icon">
-		<value condition="Player.Muted">icons/SpeakerSlash.png</value><!-- also true at 0%: GetVolumeRatio() <= VOLUME_MINIMUM -->
+		<value condition="Player.Muted">icons/SpeakerSlash.png</value><!-- Also true at 0% volume (notes: texture_volume_icon) -->
 		<value condition="Integer.IsLess(Player.Volume,34)">icons/SpeakerNone.png</value>
 		<value condition="Integer.IsLess(Player.Volume,67)">icons/SpeakerLow.png</value>
 		<value>icons/SpeakerHigh.png</value>

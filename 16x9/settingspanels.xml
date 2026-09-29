@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+  <!-- Notes: coding-notes/copacetic/skin/settingspanels.md -->
 
   <expression name="settings_hasfocus_edit">ControlGroup(5).HasFocus | Control.HasFocus(20)</expression>
 
@@ -8,7 +9,7 @@
     <definition>
       <include content="tpl_settings_category" />
       <include content="blk_settings_defaults" />
-      <control type="group"><!-- content fades every arrival; strip stays outside for slide continuity -->
+      <control type="group"><!-- Content fades on every arrival; the tab strip stays outside it so its slide is continuous -->
         <include content="ani_windowopen/close_fade1x_delay1x">
           <param name="fadeout" value="false" />
         </include>
@@ -18,7 +19,7 @@
             <param name="condition" value="$EXP[settings_hasfocus_edit]" />
             <param name="left" value="$PARAM[left]" />
           </include>
-          <!-- Categories: editor list-100 column. Engine clones tpl_settings_category (10) per category -->
+          <!-- Categories column (editor list 100); the engine clones tpl_settings_category (10) per category -->
           <include content="ctn_panel_grouplist">
             <param name="dim_condition" value="Control.HasFocus(4610) | ControlGroup(5).HasFocus" />
             <param name="id" value="3" />
@@ -29,7 +30,7 @@
             <onleft>20</onleft>
             <onright>5</onright>
           </include>
-          <!-- Settings: editor grouplist-101 column. Engine clones templates 7-15 -->
+          <!-- Settings column (editor grouplist 101); the engine clones templates 7-15 -->
           <include content="ctn_panel_grouplist">
             <param name="dim2x_condition" value="Control.HasFocus(4610)" />
             <param name="dim_condition" value="!ControlGroup(5).HasFocus + !Control.HasFocus(4610)" />
@@ -66,8 +67,7 @@
     </definition>
   </include>
 
-  <!-- Hidden templates the engine clones into their host grouplists.
-       Engine hides the originals itself (SetupControls SetVisible(false)) before first frame -->
+  <!-- Hidden templates that the engine clones into their host grouplists (notes: Hidden templates) -->
   <include name="tpl_settings_category"><!-- category rows: left-bar focus, mirroring the editor list -->
     <control type="togglebutton" id="10">
       <width>630</width>
@@ -76,7 +76,7 @@
     </control>
   </include>
 
-  <include name="blk_settings_defaults"><!-- control types -->
+  <include name="blk_settings_defaults"><!-- Templates for each setting control type -->
     <control type="button" id="7">
       <include content="atr_panel_focus" />
     </control>
@@ -111,8 +111,7 @@
   <include name="ctn_settings_switcher">
     <param name="dialog" default="false" />
     <definition>
-      <control type="button" id="4610"><!-- switcher. Dialog mode records intent;
-           python forwards post-modal (ReplaceWindow refused while a modal lives) -->
+      <control type="button" id="4610"><!-- Switcher; in a dialog it only records the intent (notes: ctn_settings_switcher) -->
         <visible allowhiddenfocus="true">false</visible>
         <onleft>SetProperty(settings_tab_direction,prev,home)</onleft>
         <onleft condition="$PARAM[dialog]">SetProperty(host_exit_target,$INFO[Container(3000).ListItem(-1).Property(window)],home)</onleft>
@@ -125,7 +124,7 @@
         <ondown condition="![$PARAM[dialog]]">SetProperty(settings_tab_armed,true)</ondown>
         <ondown>$PARAM[ondown]</ondown>
       </control>
-      <control type="list" id="3000"><!-- pure lookup/rotation table: never focused, never scrolled -->
+      <control type="list" id="3000"><!-- Lookup and rotation table only: never focused or scrolled -->
         <visible>false</visible>
         <orientation>horizontal</orientation>
         <itemlayout />
@@ -139,8 +138,8 @@
 
   <include name="settings_tab_onload_item">
     <onload condition="Window.Is($PARAM[window])">ClearProperty(settings_tab_armed)</onload>
-    <onload condition="Window.Is($PARAM[window])">Control.Move(3000,$INFO[Container(3000).CurrentItem,-])</onload><!-- wrap-exploiting slam: lands on the last item from any position -->
-    <onload condition="Window.Is($PARAM[window])">Control.Move(3000,$PARAM[position])</onload><!-- last + position wraps to the window's own item -->
+    <onload condition="Window.Is($PARAM[window])">Control.Move(3000,$INFO[Container(3000).CurrentItem,-])</onload><!-- Wraps to the last item from any position (notes: settings_tab_onload_item) -->
+    <onload condition="Window.Is($PARAM[window])">Control.Move(3000,$PARAM[position])</onload><!-- From the last item, moving by position wraps to this window's own item -->
   </include>
 
   <include name="blk_settings_tabs"><!-- switcher + strip, one call per settings window -->

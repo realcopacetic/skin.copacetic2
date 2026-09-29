@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- Notes: coding-notes/copacetic/skin/widgets.md -->
 
 	<variable name="content_random_movies">
 		<value condition="!String.IsEmpty(Window(home).Property(random_seed))">plugin://script.copacetic.helper/?info=random_movies&amp;limit=20&amp;randomise=$INFO[Window(Home).Property(random_seed)]</value>
@@ -10,9 +11,7 @@
 	</variable>
 
 	<include name="atr_widget_focus_props">
-		<!-- shared widget focus bookkeeping: autoplay/autoscroll advertising, search recall,
-		     and the standard unfocus clears. Inert on defaults for layouts without the
-		     autoplay/autoscroll config fields. -->
+		<!-- Shared widget focus bookkeeping: autoplay/autoscroll ids, search recall, unfocus clears. Inert on defaults. -->
 		<param name="autoplay" default="false" />
 		<param name="autoscroll" default="false" />
 		<definition>
@@ -26,16 +25,8 @@
 	</include>
 
 	<include name="atr_hosted_exits">
-		<!-- exit nav for hosted (wrapped) widget bodies. ENGINE LAW (CGUIAction): with
-		     multiple rows, the FIRST condition-true row supplies navigation, but EVERY
-		     condition-true BUILTIN row executes as a side effect — fallback rows must be
-		     bare ids, never SetFocus (a builtin here executes on every press and, via the
-		     bar's widget_cursor_resets, replays widget position resets). Up: prev unit when
-		     visible, else the bar (horizontal menu 3000, vertical 3299 — tpl_home_layout
-		     bar_id). Down: next unit tab-first like the auto-chain; the unconditional final
-		     row gives hidden targets the OnMove walk (auto-chain parity), nonexistent =
-		     inert on the last unit. Defaults keep every row inert for standalone /
-		     search-rail call sites (and grouplist auto-chain overwrites direct children). -->
+		<!-- Exit navigation for hosted widget bodies. Up: previous unit, else the bar. Down: next unit.
+		     Fallback rows must be bare ids, not builtins (notes: atr_hosted_exits). -->
 		<param name="bar_fallback" default="false" />
 		<param name="next" default="0" />
 		<param name="prev" default="0" /><!-- solo-hosted fallback: previous rail; duals only reach it when the tab is hidden -->
@@ -213,14 +204,8 @@
 		</content>
 	</include>
 
-	<!-- hosted dual: grid/marquee bodies render internally, so both children must sit at
-	     REAL layout coordinates inside one honest viewport-sized unit (Kodi clips panels
-	     in layout space pre-transform: CGraphicContext::SetClipRegion adds origin, never
-	     the animation transform, and an empty intersection skips item rendering wholly).
-	     The grouplist auto-chain targets this group like any sibling (id required) and
-	     scrolls the whole unit for focus on either child. Inner nav is manual: id-based
-	     rows only, so CGUIWindow::OnMove walks hidden/empty neighbours dynamically.
-	     LOCKSTEP: mirror structural edits with plain ctn_widget_dual below. -->
+	<!-- Hosted dual: grid/marquee bodies render internally, so both children sit at real layout
+	     coordinates in one viewport-sized unit. Keep in step with ctn_widget_dual (notes: Hosted dual). -->
 	<include name="atr_none">
 		<control type="group" />
 	</include>
@@ -243,9 +228,7 @@
 					<param name="content" value="$PARAM[tab_path]" />
 					<param name="runtime_id" value="$PARAM[runtime_id]" />
 				</include>
-				<!-- exits: id-nav rows; hidden prev = first-visible-of-hub (hub groups are
-				     contiguous) so the bar fallback is correct; bar mirrors tpl_home_layout
-				     bar_id (horizontal menu: 3000, vertical: 3299) -->
+				<!-- exits: id-based rows; a hidden prev falls back to the hub's first visible unit, then the bar (3000 horizontal, 3299 vertical) -->
 				<onup condition="Control.IsVisible($PARAM[prev])">$PARAM[prev]</onup>
 +				<onup condition="!String.IsEqual(Skin.String(menu_style),vertical)">3000</onup>
 +				<onup>3299</onup>
@@ -274,12 +257,12 @@
 	</include>
 
 	<include name="ctn_widget_hosted">
-		<param name="entry" default="" /><!-- defaultcontrol: tab ({id}0) for duals, passed explicitly; empty for bare = engine falls through to first focusable child (the body) -->
+		<param name="entry" default="" /><!-- defaultcontrol: the tab ({id}0) for duals; empty for bare hosts, so focus falls to the body -->
 		<param name="navigator" default="atr_none" /><!-- blk_dual_navigator for duals; atr_none = bare (solo) host -->
 		<param name="parallax" default="false" />
 		<param name="runtime_id" default="" />
 		<param name="tab_content" default="atr_dual_tab_content_path" />
-		<param name="up_target" default="0" /><!-- body up: tab ({id}0) for duals, passed explicitly; bare hosts fall back to prev inside atr_hosted_exits -->
+		<param name="up_target" default="0" /><!-- body up: the tab ({id}0) for duals; bare hosts fall back to prev in atr_hosted_exits -->
 		<definition>
 			<control type="group" id="$PARAM[id]5">
 				<width>1920</width>
@@ -362,7 +345,7 @@
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="widget" value="$PARAM[widget]" />
 				<param name="window" value="$PARAM[window]" />
-				<content browse="never">$PARAM[content]</content><!-- plain path only; dropped by hosted (one-level nested rule) -->
+				<content browse="never">$PARAM[content]</content><!-- plain path only; dropped when hosted (nesting is one level deep) -->
 			</include>
 		</definition>
 	</include>
@@ -403,7 +386,7 @@
 				<param name="window" value="$PARAM[window]" />
 				<content>
 					<include content="tabs_items_$PARAM[runtime_id]" />
-				</content><!-- plain path only; dropped by hosted (one-level nested rule) -->
+				</content><!-- plain path only; dropped when hosted (nesting is one level deep) -->
 			</include>
 		</definition>
 	</include>

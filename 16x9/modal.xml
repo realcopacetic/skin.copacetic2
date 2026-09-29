@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- modal shell: 1280x752 at 320,150, radius 28, built as the HUD pills (hud.xml).
-	     the dialog draws ring + content + flat fill; the glass is the modal berth of
-	     blk_hud_berths in the host window, keyed on Window.IsActive(<dialog>).
-	     all rects below are shell-local unless marked screen -->
+	<!-- Notes: coding-notes/copacetic/skin/modal.md -->
 
-	<!-- context menu thumb, shaped by the host's Container.Content so it never changes between
-	     items (a missing art leaves the berth empty for that item). Container.Content in the
-	     dialog resolves through GetMediaWindow to the host, so dialog and host agree; bare
-	     ListItem falls through to the host's focused item (media windows only). -->
+	<!-- Modal shell: 1280x752 at 320,150, radius 28, built like the HUD pills; rects are shell-local
+	     unless marked screen. (notes: Modal shell) -->
+
+	<!-- Context menu thumb: shaped by the host window's Container.Content, so it never changes
+	     between items. (notes: Context menu thumbnail) -->
 
 			 <expression name="contextmenu_content_2x3">Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(sets) | Container.Content(musicvideos)</expression>
 	<expression name="contextmenu_content_16x9">Container.Content(episodes)</expression>
@@ -30,10 +28,8 @@
 
 
 	<include name="ani_{in}/{out}_modal">
-		<!-- arrive/depart for the modal: fade with a slight zoom about the shell centre
-		     (screen 960,526). in/out are the animation types — WindowOpen/WindowClose on
-		     the dialog, Visible/Hidden on the host glass — so both run the same clock.
-		     no slide: a centred modal has no edge to arrive from -->
+		<!-- Fade with a slight zoom about the shell centre; no slide, as a centred modal has no edge
+		     to arrive from. (notes: Modal animations) -->
 		<param name="in" />
 		<param name="out" />
 		<definition>
@@ -63,13 +59,9 @@
 	</include>
 
 	<include name="blk_modal_shell">
-		<!-- blk_hud_shell at the modal rect. the empty group fixes the window extent at
-		     1920x1080: CGUIWindow::LoadControl sizes the window to its top-level controls,
-		     and the context menu clamps its position to the screen with that size
-		     (CGUIDialogContextMenu::SetPosition), so a full-screen extent pins it at 0,0.
-		     no control 999 anywhere: with a background image the engine takes the size
-		     from it and resizes it to the button count -->
-		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- as the pills: squidink through the mask where the content is the picture and there is no blur backstage; over a window that mounts no glass the shell is transparent -->
+		<!-- blk_hud_shell at the modal rect, plus an empty full-screen group so the context menu
+		     stays pinned at 0,0. (notes: blk_modal_shell) -->
+		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- flat fill where there is no blur backstage (notes: blk_modal_shell) -->
 		<definition>
 			<control type="group">
 				<width>1920</width>
@@ -88,15 +80,8 @@
 	</include>
 
 	<include name="img_modal_thumb">
-		<!-- one masked image. diffuse is a plain filename read at parse time
-		     (GUIControlFactory: image.diffuse = XMLUtils::GetAttribute), so there is one
-		     image per mask; texture_modal_{site}_{shape} hands each its texture only
-		     while the shape matches, so the others draw nothing. aspect: scale for a
-		     rect that is the shape, keep (centred) for unmasked art. scalediffuse=false
-		     maps the mask to the control rect, not the image vertex
-		     (CGUITexture::CalculateSize), so an off-ratio source cropped by scale keeps
-		     its rounded corners. no fadetime: the shapes swap with the row, so the
-		     switch stays a cut like the rest of the modal -->
+		<!-- One masked image per shape; each gets its texture only while the shape matches.
+		     (notes: img_modal_thumb) -->
 		<param name="aspect" default="scale" />
 		<param name="diffuse" />
 		<param name="height" />
@@ -117,13 +102,8 @@
 	</include>
 
 	<include name="blk_modal_thumb">
-		<!-- thumbnail berth: 16,16 480x720 (the 16 gutter makes the 12 radius concentric
-		     with the shell's 28). art is 480 wide, scaled by height, centred vertically.
-		     shape classification lives in the builder: mappings_modal.json names the
-		     ListItem path per site, expressions_modal.json turns the art choosers' type
-		     tags into modal_shape_{site}_*, and variables_modal.json hands each shape its
-		     texture only while it matches, so a non-matching shape draws nothing. 1:1 is
-		     the complement of the other three, so it is also the untyped fallback -->
+		<!-- Thumbnail berth: 16,16 480x720, art scaled by height and centred vertically.
+		     (notes: blk_modal_thumb) -->
 		<param name="site" /><!-- mappings_modal.json item: select -->
 		<param name="visible" default="true" />
 		<definition>
@@ -155,7 +135,7 @@
 					<param name="top" value="241" />
 					<param name="width" value="480" />
 				</include>
-				<include content="img_modal_thumb"><!-- unmasked: clearlogo, clearart, banner, discart — inset 60 so irregular art floats in the berth rather than filling it -->
+				<include content="img_modal_thumb"><!-- unmasked (clearlogo, clearart, banner, discart), inset 60 so it floats in the berth -->
 					<param name="aspect" value="keep" />
 					<param name="diffuse" value="" />
 					<param name="height" value="600" />
@@ -169,9 +149,8 @@
 	</include>
 
 	<include name="blk_modal_row_icon">
-		<!-- row icon for a detailed row: a 100x100 berth (row-local 0,0; the caller places
-		     it 30 in from the track), icons sized for equal area (~4,600 px²) so the three
-		     shapes weigh the same. the row site reads the layout's own item -->
+		<!-- Row icon for a detailed row: a 100x100 berth the caller places 30 in from the track;
+		     icons sized for equal area (~4,600 px²). (notes: blk_modal_row_icon) -->
 		<definition>
 			<include content="img_modal_thumb"><!-- 2:3 -->
 				<param name="diffuse" value="diffuses/modal_row_2x3.png" />
@@ -210,21 +189,9 @@
 	</include>
 
 	<include name="blk_modal_column">
-		<!-- content column, agnostic to what fills it: title row, track, then <nested/>
-		     (a list, or the context menu's grouplist) in column-local coords — title
-		     0..100, rows 100..700, track at x 0. written once at the no-thumbnail
-		     column (44,26) and slid 512 right on thumbnail: 512 = 556 - 44 is also
-		     1192 - 680 and 1112 - 600, so the column's right edge never moves and only
-		     width-bearing text needs a twin — a wide label with right 0 and a narrow
-		     one with right 512, alpha-switched (GUIControlFactory::GetDimensions:
-		     left + right resolves width against the parent). the rows' twins live in
-		     the list templates; grouplist 996 keeps one width and slides (a button's
-		     label can't twin: labels over 680 px cross the ring in thumbnail mode).
-		     heading: two labels share the title rect, the window heading while the list
-		     has focus and the focused button's label (System.CurrentControl =
-		     GetDescription() of the focused control in the topmost dialog) while a
-		     button has; the button label is short, so it takes the narrow width only -->
-		<param name="buttons_focused" default="false" /><!-- e.g. Control.HasFocus(5) | Control.HasFocus(7) | Control.HasFocus(8): per button, Control.HasFocus(grouplist) resolves to the leaf -->
+		<!-- Content column for whatever fills it (title row, track, then <nested/>), in column-local
+		     coords; slides 512 right when there is a thumbnail. (notes: blk_modal_column) -->
+		<param name="buttons_focused" default="false" /><!-- one Control.HasFocus per button, e.g. Control.HasFocus(5) | Control.HasFocus(7) (notes: blk_modal_column) -->
 		<param name="heading" /><!-- $INFO[...]: the engine heading read back with Control.GetLabel(id), or ListItem.Label -->
 		<param name="thumbnail" default="false" />
 		<param name="width" /><!-- no-thumbnail column: 1192, or 1112 with buttons -->
@@ -280,11 +247,8 @@
 	</include>
 
 	<include name="blk_modal_label_twins">
-		<!-- one width-bearing row label in both column widths: wide (right 0) while the
-		     column sits at 44, narrow (right 512) while it is slid under the thumbnail,
-		     alpha-switched so both keep processing. anything per-row (a slide, a
-		     <visible>) rides <nested/> and lands in both twins: CGUIIncludes::InsertNested
-		     copies the payload into every top-level definition element with a marker -->
+		<!-- One row label in two widths: wide (right 0) at column x 44, narrow (right 512) when slid
+		     under the thumbnail; alpha-switched. (notes: blk_modal_label_twins) -->
 		<param name="font" />
 		<param name="height" />
 		<param name="label" />
@@ -339,12 +303,8 @@
 	</include>
 
 	<include name="blk_modal_row_detailed">
-		<!-- a detailed row: the 100x100 icon berth 30 in from the track, then a two-line
-		     label 15 after it (the HUD content row's rhythm): label at +16 x38
-		     description_l, detail at +54 x30 description_s. a row with no Label2 (the
-		     video art chooser sets label only) hides the detail and slides the label 15
-		     down to sit centred; both are item conditions, evaluated per row. the row
-		     icon reads the row's own type tags and icon -->
+		<!-- Detailed row: 100x100 icon berth, then a two-line label; with no Label2 the detail hides
+		     and the label centres. (notes: blk_modal_row_detailed) -->
 		<param name="detailcolor" />
 		<param name="textcolor" />
 		<param name="thumbnail" />
@@ -379,9 +339,8 @@
 	</include>
 
 	<include name="tpl_modal_list">
-		<!-- the modal list: one shell, rows from blk_modal_row_{style}. the row keeps
-		     the layout's colours (ghosted50 at rest, ghosted focused, ibis detail
-		     focused) and the focused layout adds the 4px bar -->
+		<!-- The modal list: one shell, rows from blk_modal_row_{style}; the focused layout adds the
+		     4px bar. (notes: tpl_modal_list) -->
 		<param name="id" />
 		<param name="onleft" default="noop" />
 		<param name="onright" default="noop" />
@@ -416,13 +375,8 @@
 	</include>
 
 	<include name="blk_modal_buttons">
-		<!-- vertical grouplist at 1172,16 64x720, itemgap 36, centred: each 64 circle gets
-		     an effective 100 row, and the grouplist centres its visible children only
-		     (CGUIControlGroupList::GetAlignOffset), so the engine hiding Select's 5 and
-		     8 reflows the rest. 16 right of the list column, 44 from the shell edge.
-		     4000 is the skin's button-group id; the heading swap keys on the buttons.
-		     the buttons are the circles; their icons ride a twin grouplist
-		     (blk_modal_button_icons) that reflows identically -->
+		<!-- Vertical grouplist at 1172,16 64x720, itemgap 36, centred; hidden buttons reflow the rest.
+		     (notes: blk_modal_buttons) -->
 		<param name="onleft" />
 		<definition>
 			<control type="grouplist" id="4000">
@@ -440,14 +394,8 @@
 	</include>
 
 	<include name="blk_modal_button_icons">
-		<!-- the icons for blk_modal_buttons: a second, non-focusable grouplist over the
-		     same column with 32 children and itemgap 68, so each child pitches at 100
-		     like the 64+36 buttons and its centred total sits 16 lower — the icon lands
-		     centred in its circle for any button count. each icon mirrors its button's
-		     engine visibility (Control.IsVisible), so both lists reflow together.
-		     a button draws one texture and can't hold a child; a radiobutton could carry
-		     the icon but its GetDescription appends " ( )" / " (*)", which System.
-		     CurrentControl would show in the heading swap -->
+		<!-- Icons for blk_modal_buttons: a second grouplist that reflows identically, so each icon sits
+		     centred in its circle. (notes: blk_modal_button_icons) -->
 		<definition>
 			<control type="grouplist">
 				<left>1188</left>
@@ -463,10 +411,8 @@
 	</include>
 
 	<include name="btn_modal">
-		<!-- the 64x64 circle: texturefocus/nofocus, label real but transparent — it is
-		     what the heading swap reads. a plain grouplist child, not a wrapped one:
-		     CGUIWindow::OnMove reads the focused control's own actions and never its
-		     parent's, so a button inside a wrapper group would swallow up/down -->
+		<!-- The 64x64 circle; its label is real but transparent, as the heading swap reads it.
+		     (notes: btn_modal) -->
 		<param name="id" />
 		<param name="label" default="" /><!-- Select's are set by the engine (222 for 7, the caller's for 5/8); FileBrowser's are not -->
 		<definition>

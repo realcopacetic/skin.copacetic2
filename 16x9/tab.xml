@@ -4,9 +4,9 @@
   <include name="blk_tab">
     <param name="ani_entrance" default="efx_txt_entrance_conditional_delay0.5x" />
     <param name="ani_slide" default="efx_tab_slide_scroll" />
-    <param name="expanded" default="true" /><!-- false: chrome hidden, strip parks at breadcrumb position (icon 36 / label 120) -->
+    <param name="expanded" default="true" /><!-- false: hides the extras and parks the tab at the breadcrumb position (icon 36 / label 120) -->
     <param name="icon_fadetime" default="transition_1x" />
-    <param name="icon_texture" default="" /><!-- call sites pass explicitly; no dangling $VAR default -->
+    <param name="icon_texture" default="" /><!-- call sites always pass it, so no $VAR default -->
     <param name="label_compact" default="" />
     <param name="left" default="240" />
     <param name="visible" default="true" />
@@ -19,7 +19,7 @@
         <include content="$PARAM[ani_entrance]">
           <param name="condition" value="$PARAM[visible]" />
         </include>
-        <animation effect="slide" start="0,0" end="-$PARAM[left],0" time="transition_1x" tween="circle" easing="inout" condition="![$PARAM[expanded]]">Conditional</animation><!-- editor park gesture -->
+        <animation effect="slide" start="0,0" end="-$PARAM[left],0" time="transition_1x" tween="circle" easing="inout" condition="![$PARAM[expanded]]">Conditional</animation><!-- slides the tab out to the left when collapsed for the editor -->
         <control type="image">
           <visible>$PARAM[expanded]</visible>
           <include content="ani_visible_fade1x" />
@@ -55,7 +55,7 @@
             <texturenofocus border="2,2,2,2" colordiffuse="ghosted">common/tab_underline.png</texturenofocus>
             <textcolor>ghosted</textcolor>
           </control>
-          <control type="button"><!-- compact twin: identical flow slot, no underline; instant swap, no reflow -->
+          <control type="button"><!-- compact copy: same position, no underline; swaps instantly without reflowing -->
             <visible>![$PARAM[expanded]]</visible>
             <left>-114</left>
             <width>auto</width>
@@ -97,12 +97,12 @@
     <animation effect="slide" start="-120" end="0" condition="!Container($PARAM[target_id]).OnPrevious" reversible="false" time="transition_0.5x" tween="easing" easing="inout">Conditional</animation>
   </include>
 
-  <include name="efx_tab_slide_windowopen"><!-- cross-window switch: settings; direction latched by old window's switcher -->
+  <include name="efx_tab_slide_windowopen"><!-- switching between settings windows; the old window's switcher sets the direction -->
     <animation effect="slide" start="120" end="0" time="transition_0.5x" tween="easing" easing="inout" condition="String.IsEqual(Window(home).Property(settings_tab_direction),next)">WindowOpen</animation>
     <animation effect="slide" start="-120" end="0" time="transition_0.5x" tween="easing" easing="inout" condition="String.IsEqual(Window(home).Property(settings_tab_direction),prev)">WindowOpen</animation>
   </include>
 
-  <include name="efx_tab_entrance_windowopen"><!-- external entry fades; switcher entries (direction set) suppress for continuity -->
+  <include name="efx_tab_entrance_windowopen"><!-- fades in on outside entry; skipped when arriving via the switcher (direction set) -->
     <animation effect="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" condition="String.IsEmpty(Window(home).Property(settings_tab_direction))">WindowOpen</animation>
   </include>
 
