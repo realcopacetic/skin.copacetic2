@@ -190,23 +190,22 @@
 
 	<include name="blk_modal_column">
 		<!-- Content column for whatever fills it (title row, track, then <nested/>), in column-local
-		     coords; slides 512 right when there is a thumbnail. (notes: blk_modal_column) -->
-		<param name="buttons_focused" default="false" /><!-- one Control.HasFocus per button, e.g. Control.HasFocus(5) | Control.HasFocus(7) (notes: blk_modal_column) -->
+		     coords; slides 482 right when there is a thumbnail. (notes: blk_modal_column) -->
 		<param name="heading" /><!-- $INFO[...]: the engine heading read back with Control.GetLabel(id), or ListItem.Label -->
 		<param name="thumbnail" default="false" />
-		<param name="width" /><!-- no-thumbnail column: 1192, or 1112 with buttons -->
+		<param name="width" /><!-- no-thumbnail column: 1192, or 1054 with buttons -->
 		<definition>
 			<control type="group">
-				<animation effect="slide" end="512,0" time="0" condition="$PARAM[thumbnail]">Conditional</animation>
+				<animation effect="slide" end="482,0" time="0" condition="$PARAM[thumbnail]">Conditional</animation>
 				<left>44</left>
 				<top>26</top>
 				<width>$PARAM[width]</width>
 				<height>700</height>
 				<control type="label"><!-- heading, wide -->
 					<include content="ani_conditional_fade0x">
-						<param name="condition" value="![$PARAM[thumbnail]] + ![$PARAM[buttons_focused]]" />
+						<param name="condition" value="![$PARAM[thumbnail]]" />
 					</include>
-					<left>0</left>
+					<left>30</left>
 					<right>0</right>
 					<height>100</height>
 					<font>title_wide_l</font>
@@ -215,29 +214,19 @@
 				</control>
 				<control type="label"><!-- heading, narrow -->
 					<include content="ani_conditional_fade0x">
-						<param name="condition" value="[$PARAM[thumbnail]] + ![$PARAM[buttons_focused]]" />
+						<param name="condition" value="$PARAM[thumbnail]" />
 					</include>
-					<left>0</left>
-					<right>512</right>
+					<left>30</left>
+					<right>482</right>
 					<height>100</height>
 					<font>title_wide_l</font>
 					<textcolor>ghosted</textcolor>
 					<label>$PARAM[heading]</label>
 				</control>
-				<control type="label"><!-- focused button's label -->
-					<include content="ani_conditional_fade0x">
-						<param name="condition" value="$PARAM[buttons_focused]" />
-					</include>
-					<left>0</left>
-					<right>512</right>
-					<height>100</height>
-					<font>title_wide_l</font>
-					<textcolor>ghosted</textcolor>
-					<label>$INFO[System.CurrentControl]</label>
-				</control>
-				<control type="image"><!-- track -->
+				<control type="image"><!-- track, centred on the 4px focus bar -->
+					<left>1</left>
 					<top>100</top>
-					<width>1</width>
+					<width>2</width>
 					<height>600</height>
 					<texture colordiffuse="ghosted10">common/white.png</texture>
 				</control>
@@ -247,7 +236,7 @@
 	</include>
 
 	<include name="blk_modal_label_twins">
-		<!-- One row label in two widths: wide (right 0) at column x 44, narrow (right 512) when slid
+		<!-- One row label in two widths: wide (right 0) at column x 44, narrow (right 482) when slid
 		     under the thumbnail; alpha-switched. (notes: blk_modal_label_twins) -->
 		<param name="font" />
 		<param name="height" />
@@ -275,7 +264,7 @@
 					<param name="condition" value="$PARAM[thumbnail]" />
 				</include>
 				<left>$PARAM[left]</left>
-				<right>512</right>
+				<right>482</right>
 				<top>$PARAM[top]</top>
 				<height>$PARAM[height]</height>
 				<font>$PARAM[font]</font>
@@ -364,6 +353,12 @@
 					</include>
 				</itemlayout>
 				<focusedlayout height="100" width="$PARAM[width]">
+					<control type="image">
+						<visible>Control.HasFocus($PARAM[id])</visible>
+						<width>4</width>
+						<height>100</height>
+						<texture colordiffuse="ghosted">common/white.png</texture>
+					</control>
 					<include content="blk_modal_row_$PARAM[style]">
 						<param name="detailcolor" value="ibis" />
 						<param name="textcolor" value="ghosted" />
@@ -375,10 +370,15 @@
 	</include>
 
 	<include name="blk_modal_buttons">
-		<!-- Vertical grouplist at 1172,16 64x720, itemgap 36, centred; hidden buttons reflow the rest.
-		     (notes: blk_modal_buttons) -->
+		<!-- Button strip: a 2px divider at 1128, then a grouplist at 1172,16 64x720, itemgap 36, centred;
+		     44 either side of the buttons, hidden buttons reflow the rest. (notes: blk_modal_buttons) -->
 		<param name="onleft" />
 		<definition>
+			<include content="img_divider_vertical"><!-- 2..750: meets the ring without overlap -->
+				<left>1128</left>
+				<top>2</top>
+				<height>748</height>
+			</include>
 			<control type="grouplist" id="4000">
 				<left>1172</left>
 				<top>16</top>
@@ -395,7 +395,7 @@
 
 	<include name="blk_modal_button_icons">
 		<!-- Icons for blk_modal_buttons: a second grouplist that reflows identically, so each icon sits
-		     centred in its circle. (notes: blk_modal_button_icons) -->
+		     centred in its button. (notes: blk_modal_button_icons) -->
 		<definition>
 			<control type="grouplist">
 				<left>1188</left>
@@ -411,8 +411,8 @@
 	</include>
 
 	<include name="btn_modal">
-		<!-- The 64x64 circle; its label is real but transparent, as the heading swap reads it.
-		     (notes: btn_modal) -->
+		<!-- The 64x64 button: a 4px underline when focused; its label is real but transparent, for
+		     System.CurrentControl. (notes: btn_modal) -->
 		<param name="id" />
 		<param name="label" default="" /><!-- Select's are set by the engine (222 for 7, the caller's for 5/8); FileBrowser's are not -->
 		<definition>
@@ -422,8 +422,8 @@
 				<label>$PARAM[label]</label>
 				<textcolor>transparent</textcolor>
 				<focusedcolor>transparent</focusedcolor>
-				<texturefocus colordiffuse="ghosted20">buttons/modal_circle.png</texturefocus>
-				<texturenofocus colordiffuse="ghosted10">buttons/modal_circle.png</texturenofocus>
+				<texturefocus border="2,2,2,5" colordiffuse="ghosted">common/tab_underline.png</texturefocus>
+				<texturenofocus />
 			</control>
 		</definition>
 	</include>
