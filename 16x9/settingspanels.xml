@@ -124,16 +124,20 @@
         <onright condition="$PARAM[dialog]">SetProperty(host_exit_target,$INFO[Container(3000).ListItem(1).Property(window)],home)</onright>
         <onright condition="![$PARAM[dialog]]">ReplaceWindow($INFO[Container(3000).ListItem(1).Property(window)])</onright>
       </control>
-      <control type="list" id="3000"><!-- Lookup and rotation table only: never focused or scrolled -->
-        <visible>false</visible>
-        <orientation>horizontal</orientation>
-        <content>
-          <include content="settings_tab_items" />
-        </content>
-        <itemlayout />
-        <focusedlayout />
-      </control>
+      <include content="ctn_settings_tab_list" />
     </definition>
+  </include>
+
+  <include name="ctn_settings_tab_list">
+    <control type="list" id="3000"><!-- Lookup and rotation table only: never focused or scrolled -->
+      <visible>false</visible>
+      <orientation>horizontal</orientation>
+      <content>
+        <include content="settings_tab_items" />
+      </content>
+      <itemlayout />
+      <focusedlayout />
+    </control>
   </include>
 
   <include name="settings_tab_onload_item">
@@ -144,6 +148,8 @@
   </include>
 
   <include name="blk_settings_tabs"><!-- switcher + strip, one call per settings window -->
+    <param name="ani_entrance" default="efx_tab_entrance_windowopen" />
+    <param name="ani_slide" default="efx_tab_slide_windowopen" />
     <param name="dialog" default="false" />
     <param name="expanded" default="Control.HasFocus(4610) | String.IsEmpty(Window.Property(settings_tab_armed))" />
     <param name="label_compact" default="$INFO[Container(3000).ListItemNoWrap(0).Label]" />
@@ -156,8 +162,8 @@
         <param name="onup" value="$PARAM[onup]" />
       </include>
       <include content="blk_tab">
-        <param name="ani_entrance" value="efx_tab_entrance_windowopen" />
-        <param name="ani_slide" value="efx_tab_slide_windowopen" />
+        <param name="ani_entrance" value="$PARAM[ani_entrance]" />
+        <param name="ani_slide" value="$PARAM[ani_slide]" />
         <param name="expanded" value="$PARAM[expanded]" />
         <param name="icon_fadetime" value="0" />
         <param name="icon_texture" value="$INFO[Container(3000).ListItem.Icon]" />
@@ -168,6 +174,26 @@
         </include>
       </include>
     </definition>
+  </include>
+
+  <include name="blk_settings_tabs_shell"><!-- skinsettings shell: covers the gaps while the editor dialog opens and closes (notes: settings shell strip) -->
+    <control type="group">
+      <include content="ani_{type}_fade"><!-- same 1.5x as the dialog's hold, so the handover lands on one frame; stays hidden on a Back exit -->
+        <param name="condition" value="Window.IsVisible(copaceticsettings.xml) | [String.IsEmpty(Window(home).Property(settings_tab_direction)) + !String.IsEmpty(Window(home).Property(editor_label))]" />
+        <param name="delay" value="1.5x" />
+        <param name="end" value="0" />
+        <param name="start" value="100" />
+        <param name="type" value="Conditional" />
+      </include>
+      <include content="ctn_settings_tab_list" />
+      <include content="blk_tab">
+        <param name="ani_entrance" value="efx_tab_entrance_windowopen" />
+        <param name="ani_slide" value="efx_tab_slide_windowopen" />
+        <param name="icon_fadetime" value="0" />
+        <param name="icon_texture" value="$INFO[Container(3000).ListItem.Icon]" />
+        <param name="target_id" value="3000" />
+      </include>
+    </control>
   </include>
 
   <variable name="label_settings_active">
