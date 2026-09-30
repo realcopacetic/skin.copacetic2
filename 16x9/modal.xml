@@ -10,6 +10,7 @@
 	     (art that loads late still arrives); other regions read the stash the focus hooks write on home.
 	     (notes: Context menu thumbnail) -->
 
+	<expression name="modal_open">System.HasVisibleModalDialog + !Window.IsModalDialogTopmost(busydialog) + !Window.IsModalDialogTopmost(busydialognocancel)</expression><!-- a modal dialog is up, busy spinners aside: host content steps back -->
 	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(filebrowser) | Window.IsActive(mediasource) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter)</expression><!-- dialogs on the modal shell; DialogSettings.xml names follow mediasource -->
 
 	<expression name="contextmenu_live">String.IsEqual(Window(home).Property(contextmenu_region),primary)</expression>
@@ -80,6 +81,21 @@
 			<param name="in" value="Visible" />
 			<param name="out" value="Hidden" />
 		</include>
+	</include>
+
+	<include name="grp_modal_topmost">
+		<!-- Everything a shell dialog draws, faded out while another modal dialog is on top of it, so
+		     stacked shells never overlap; alpha, not <visible>, so focus survives. Busy spinners don't count -->
+		<param name="xml" /><!-- the dialog's own xml file: Kodi matches topmost dialogs by file name too -->
+		<definition>
+			<control type="group">
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="Window.IsModalDialogTopmost($PARAM[xml]) | Window.IsModalDialogTopmost(busydialog) | Window.IsModalDialogTopmost(busydialognocancel)" />
+					<param name="fadeout_time" value="0.5x" />
+				</include>
+				<nested />
+			</control>
+		</definition>
 	</include>
 
 	<include name="blk_modal_shell">
@@ -468,8 +484,8 @@
 	</include>
 
 	<include name="tpl_modal_settings">
-		<!-- Settings grouplist 5 in the column's six berths, plus the templates Kodi clones into it; every
-		     row is 100 tall, with the track in its unfocused texture so group titles get none -->
+		<!-- Settings grouplist 5 in the column's six berths, plus the templates Kodi clones into it; rows are
+		     100 tall, the track is each row's unfocused texture, and no separator template means no separators -->
 		<param name="onright" />
 		<param name="width" />
 		<definition>
