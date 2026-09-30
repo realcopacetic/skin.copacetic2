@@ -264,6 +264,7 @@
 		     coords; slides 500 right when there is a thumbnail. (notes: blk_modal_column) -->
 		<param name="heading" /><!-- $INFO[...]: the engine heading read back with Control.GetLabel(id), or ListItem.Label -->
 		<param name="thumbnail" default="false" />
+		<param name="track" default="true" /><!-- false: the caller draws its own, e.g. blk_modal_field beside each field -->
 		<param name="width" /><!-- no-thumbnail column: 1192, or 1054 with buttons -->
 		<definition>
 			<control type="group">
@@ -281,6 +282,7 @@
 					<param name="thumbnail" value="$PARAM[thumbnail]" />
 				</include>
 				<control type="image"><!-- track, centred on the 4px focus bar -->
+					<visible>$PARAM[track]</visible>
 					<left>1</left>
 					<top>100</top>
 					<width>2</width>
@@ -328,6 +330,27 @@
 					<param name="condition" value="$PARAM[thumbnail]" />
 				</include>
 				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_field">
+		<!-- Field backing for a form row in blk_modal_column: a ghosted5 fill with the 2px track at its
+		     left edge, so only fields get a track and label rows don't. -->
+		<param name="height" />
+		<param name="top" />
+		<definition>
+			<control type="image">
+				<top>$PARAM[top]</top>
+				<height>$PARAM[height]</height>
+				<texture colordiffuse="ghosted5">common/white.png</texture>
+			</control>
+			<control type="image"><!-- track, centred on the 4px focus bar -->
+				<left>1</left>
+				<top>$PARAM[top]</top>
+				<width>2</width>
+				<height>$PARAM[height]</height>
+				<texture colordiffuse="ghosted10">common/white.png</texture>
 			</control>
 		</definition>
 	</include>
@@ -390,19 +413,23 @@
 	<include name="tpl_modal_list">
 		<!-- The modal list: one shell, rows from blk_modal_row_{style}; the focused layout adds the
 		     4px bar. (notes: tpl_modal_list) -->
+		<param name="height" default="600" />
 		<param name="id" />
+		<param name="ondown" default="noop" />
 		<param name="onleft" default="noop" />
 		<param name="onright" default="noop" />
+		<param name="onup" default="noop" />
 		<param name="row_site" default="row" /><!-- icon shape source for detailed rows: row, or browse_row for FileBrowser -->
 		<param name="stash_arttype" default="false" /><!-- Select: publish the focused row's art type for the FileBrowser that follows -->
 		<param name="style" /><!-- simple | detailed -->
 		<param name="thumbnail" default="false" />
+		<param name="top" default="100" />
 		<param name="width" />
 		<definition>
 			<control type="list" id="$PARAM[id]">
-				<top>100</top>
+				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
-				<height>600</height>
+				<height>$PARAM[height]</height>
 				<orientation>vertical</orientation>
 				<itemlayout height="100" width="$PARAM[width]">
 					<include content="blk_modal_row_$PARAM[style]">
@@ -429,6 +456,8 @@
 						<param name="thumbnail" value="$PARAM[thumbnail]" />
 					</include>
 				</focusedlayout>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
 				<onleft>$PARAM[onleft]</onleft>
 				<onright>$PARAM[onright]</onright>
 				<include content="atr_scrolltime_default" />
@@ -451,7 +480,9 @@
 	<include name="blk_modal_buttons">
 		<!-- Button strip: a 2px divider at 1128, then a grouplist at 1172,30 64x720, itemgap 36, centred;
 		     44 either side of the buttons, hidden buttons reflow the rest. (notes: blk_modal_buttons) -->
+		<param name="ondown" default="4000" /><!-- 4000: wrap; pass a hand-placed button's id when one sits below -->
 		<param name="onleft" />
+		<param name="onup" default="4000" /><!-- 4000: wrap; likewise for one above -->
 		<definition>
 			<include content="img_divider_vertical"><!-- 2..778: meets the ring without overlap -->
 				<left>1128</left>
@@ -466,6 +497,8 @@
 				<orientation>vertical</orientation>
 				<align>center</align>
 				<itemgap>36</itemgap>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
 				<onleft>$PARAM[onleft]</onleft>
 				<nested />
 			</control>
@@ -505,41 +538,64 @@
 				<animation effect="slide" end="0,100" time="0" condition="Integer.IsEqual(Container(4000).NumItems,3) + Integer.IsEqual(Container(4000).CurrentItem,3)">Conditional</animation>
 				<animation effect="slide" end="0,150" time="0" condition="Integer.IsEqual(Container(4000).NumItems,4) + Integer.IsEqual(Container(4000).CurrentItem,4)">Conditional</animation>
 				<nested /><!-- caller's correction slides, e.g. for a visible but disabled button the counts skip -->
-				<control type="grouplist"><!-- backing: 2x caps scale cleanly as plain images; the middle is sized by an invisible copy of the label -->
-					<width>358</width>
+				<include content="blk_modal_pill" />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_button_label_pinned">
+		<!-- The pill for a hand-placed button (blk_modal_button_pinned): shown while it has focus;
+		     top is screen = shell top 150 + the button's top + 11 -->
+		<param name="id" />
+		<param name="top" />
+		<definition>
+			<control type="group">
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<left>1562</left>
+				<top>$PARAM[top]</top>
+				<height>42</height>
+				<include content="blk_modal_pill" />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_pill">
+		<!-- The pill itself: squidink backing sized to the focused control's label -->
+		<definition>
+			<control type="grouplist"><!-- backing: 2x caps scale cleanly as plain images; the middle is sized by an invisible copy of the label -->
+				<width>358</width>
+				<height>42</height>
+				<orientation>horizontal</orientation>
+				<itemgap>-5</itemgap><!-- caps are 21 (the radius), text padding is 16, so the middle starts 5 inside each cap -->
+				<control type="image">
+					<width>21</width>
 					<height>42</height>
-					<orientation>horizontal</orientation>
-					<itemgap>-5</itemgap><!-- caps are 21 (the radius), text padding is 16, so the middle starts 5 inside each cap -->
-					<control type="image">
-						<width>21</width>
-						<height>42</height>
-						<texture colordiffuse="squidink">controls/PillCap.png</texture>
-					</control>
-					<control type="button">
-						<enable>false</enable>
-						<width>auto</width>
-						<height>42</height>
-						<textoffsetx>0</textoffsetx>
-						<label>$INFO[System.CurrentControl]</label>
-						<font>button_s</font>
-						<disabledcolor>transparent</disabledcolor>
-						<texturenofocus colordiffuse="squidink">common/white.png</texturenofocus>
-					</control>
-					<control type="image">
-						<width>21</width>
-						<height>42</height>
-						<texture flipx="true" colordiffuse="squidink">controls/PillCap.png</texture>
-					</control>
+					<texture colordiffuse="squidink">controls/PillCap.png</texture>
 				</control>
-				<control type="label"><!-- drawn over the backing, so the right cap's overlap can't cover it -->
-					<left>16</left>
+				<control type="button">
+					<enable>false</enable>
 					<width>auto</width>
 					<height>42</height>
-					<aligny>center</aligny>
+					<textoffsetx>0</textoffsetx>
 					<label>$INFO[System.CurrentControl]</label>
 					<font>button_s</font>
-					<textcolor>ghosted</textcolor>
+					<disabledcolor>transparent</disabledcolor>
+					<texturenofocus colordiffuse="squidink">common/white.png</texturenofocus>
 				</control>
+				<control type="image">
+					<width>21</width>
+					<height>42</height>
+					<texture flipx="true" colordiffuse="squidink">controls/PillCap.png</texture>
+				</control>
+			</control>
+			<control type="label"><!-- drawn over the backing, so the right cap's overlap can't cover it -->
+				<left>16</left>
+				<width>auto</width>
+				<height>42</height>
+				<aligny>center</aligny>
+				<label>$INFO[System.CurrentControl]</label>
+				<font>button_s</font>
+				<textcolor>ghosted</textcolor>
 			</control>
 		</definition>
 	</include>
@@ -561,6 +617,37 @@
 				<disabledcolor>transparent</disabledcolor>
 				<texturefocus border="1,0,1,4" colordiffuse="ghosted">controls/Underline.png</texturefocus>
 				<texturenofocus />
+				<nested /><!-- navigation, for buttons outside the 4000 grouplist -->
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_button_pinned">
+		<!-- A strip button placed by hand at a berth, outside the centred 4000 grouplist, with its icon;
+		     navigation goes in as nested content. Pair with blk_modal_button_label_pinned -->
+		<param name="icon" />
+		<param name="id" />
+		<param name="label" />
+		<param name="top" /><!-- shell-local: berth centre - 32 -->
+		<definition>
+			<control type="group">
+				<left>1172</left>
+				<top>$PARAM[top]</top>
+				<width>64</width>
+				<height>64</height>
+				<include content="btn_modal">
+					<param name="id" value="$PARAM[id]" />
+					<param name="label" value="$PARAM[label]" />
+					<nested />
+				</include>
+				<control type="group">
+					<left>16</left>
+					<top>16</top>
+					<include content="img_modal_button">
+						<param name="icon" value="$PARAM[icon]" />
+						<param name="id" value="$PARAM[id]" />
+					</include>
+				</control>
 			</control>
 		</definition>
 	</include>
