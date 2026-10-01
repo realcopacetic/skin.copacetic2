@@ -14,9 +14,13 @@
 		<!-- Shared widget focus bookkeeping: region reset, autoplay/autoscroll ids (inert on defaults), search recall, unfocus clears. -->
 		<param name="autoplay" default="false" />
 		<param name="autoscroll" default="false" />
+		<param name="click" default="none" /><!-- atr_widget_click_{click}; none keeps the list's own click -->
 		<definition>
 			<include content="atr_region_reset">
 				<param name="region" value="$PARAM[id]" />
+			</include>
+			<include content="atr_widget_click_$PARAM[click]">
+				<param name="id" value="$PARAM[id]" />
 			</include>
 			<onfocus condition="$PARAM[autoplay]">SetProperty(autoplay_id,$PARAM[id],home)</onfocus>
 			<onfocus condition="$PARAM[autoscroll]">SetProperty(autoscroll_id,$PARAM[id],home)</onfocus>
@@ -24,6 +28,25 @@
 			<onunfocus>ClearProperty(autoplay_id,home)</onunfocus>
 			<onunfocus>ClearProperty(autoscroll_id,home)</onunfocus>
 			<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
+		</definition>
+	</include>
+
+	<include name="atr_widget_click_none"><!-- no override: the list provider's own click -->
+		<param name="id" />
+		<definition><!-- nothing --></definition>
+	</include>
+
+	<include name="atr_widget_click_open_album"><!-- albums open by id, so Back returns to the albums list, not the widget's node -->
+		<param name="id" />
+		<definition>
+			<onclick>ActivateWindow(music,"musicdb://albums/$INFO[ListItem.DBID]/",return)</onclick>
+		</definition>
+	</include>
+
+	<include name="atr_widget_click_play_all"><!-- songs: play the whole list from the clicked song -->
+		<param name="id" />
+		<definition>
+			<onclick>RunScript(script.copacetic.helper,action=play_items,id=$PARAM[id],type=music,method=from_here)</onclick>
 		</definition>
 	</include>
 
@@ -130,6 +153,7 @@
 				<include content="atr_widget_focus_props">
 					<param name="autoplay" value="$PARAM[autoplay]" />
 					<param name="autoscroll" value="$PARAM[autoscroll]" />
+					<param name="click" value="$PARAM[click]" />
 					<param name="id" value="$PARAM[id]" />
 				</include>
 			</control>
@@ -276,6 +300,7 @@
 					<param name="autoplay" value="$PARAM[autoplay]" />
 					<param name="autoscroll" value="$PARAM[autoscroll]" />
 					<param name="bar_fallback" value="true" />
+					<param name="click" value="$PARAM[click]" />
 					<param name="content" value="$PARAM[content]" />
 					<param name="grid_height" value="$PARAM[grid_height]" />
 					<param name="grid_top" value="$PARAM[grid_top]" />
