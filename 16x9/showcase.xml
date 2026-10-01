@@ -16,6 +16,7 @@
 
   <include name="vue_showcase_square">
     <param name="ani_visible" default="ani_conditional_fade1x_delay1x" /><!-- Alpha-only or undelayed Visible animations only: a delayed one breaks the 6300 lookup (notes: vue_showcase_square) -->
+    <param name="body" default="true" />
     <definition>
       <include content="grp_art_anchor">
         <param name="height" value="875" />
@@ -251,27 +252,50 @@
             </include>
           </include>
         </include>
-        <include content="grp_spotlight"><!-- layout-specific content -->
-          <include content="blk_identity_body">
-            <param name="align" value="left" />
-            <param name="body_label" value="$VAR[label_plot]" />
-            <param name="clearlogo" value="$EXP[art_clearlogo_visible_$PARAM[window]]" />
-            <param name="clearlogo_aligny" value="top" />
-            <param name="clearlogo_id" value="4041" />
-            <param name="height" value="495" />
-            <param name="identity_label" value="$VAR[label_identity]" />
-            <param name="left" value="1060" />
-            <param name="top" value="150" />
-            <param name="visible" value="$EXP[spotlight_body_ready]" />
-            <param name="width" value="520" />
-            <animation effect="slide" end="-720" time="0" condition="Integer.IsEven(Container($PARAM[id]).CurrentItem)" reversible="false">Conditional</animation>
-            <include content="ani_conditional_fade0x"><!-- Pulse-frame guard: the hold's latch term can be stale before 5000 is processed (notes: vue_showcase_square) -->
-              <param name="condition" value="!Container($PARAM[id]).OnNext + !Container($PARAM[id]).OnPrevious + !$EXP[container_scrolling_$PARAM[region]]" />
-            </include>
+        <include content="blk_showcase_body" condition="$PARAM[body]"><!-- layout-specific content -->
+          <param name="even" value="Integer.IsEven(Container($PARAM[id]).CurrentItem)" />
+          <param name="steady" value="!Container($PARAM[id]).OnNext + !Container($PARAM[id]).OnPrevious + !$EXP[container_scrolling_$PARAM[region]]" />
+          <param name="window" value="$PARAM[window]" />
+        </include>
+      </include>
+    </definition>
+  </include>
+
+  <include name="blk_showcase_body"><!-- Clearlogo 4041 is a reposition target, so one instance per window: hubs mount it once via blk_showcase_body_hub -->
+    <definition>
+      <include content="grp_spotlight">
+        <include content="blk_identity_body">
+          <param name="align" value="left" />
+          <param name="body_label" value="$VAR[label_plot]" />
+          <param name="clearlogo" value="$EXP[art_clearlogo_visible_$PARAM[window]]" />
+          <param name="clearlogo_aligny" value="top" />
+          <param name="clearlogo_id" value="4041" />
+          <param name="height" value="495" />
+          <param name="identity_label" value="$VAR[label_identity]" />
+          <param name="left" value="1060" />
+          <param name="top" value="150" />
+          <param name="visible" value="$EXP[spotlight_body_ready]" />
+          <param name="width" value="520" />
+          <animation effect="slide" end="-720" time="0" condition="$PARAM[even]" reversible="false">Conditional</animation>
+          <include content="ani_conditional_fade0x"><!-- Pulse-frame guard: the hold's latch term can be stale before 5000 is processed (notes: vue_showcase_square) -->
+            <param name="condition" value="$PARAM[steady]" />
           </include>
         </include>
       </include>
     </definition>
+  </include>
+
+  <include name="blk_showcase_body_hub">
+    <include content="grp_wrapper">
+      <param name="visible" value="$EXP[vue_showcase_square_visible_$PARAM[window]]" />
+      <include content="efx_widget_visible" />
+      <include content="efx_trailer_playing_hide" />
+      <include content="blk_showcase_body">
+        <param name="even" value="$EXP[vue_showcase_square_iseven_$PARAM[window]]" />
+        <param name="steady" value="!$EXP[container_onnext_widgets] + !$EXP[container_onprev_widgets] + !$EXP[container_scrolling_hub]" />
+        <param name="window" value="$PARAM[window]" />
+      </include>
+    </include>
   </include>
 
 </includes>
