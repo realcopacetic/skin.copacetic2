@@ -6,6 +6,7 @@
 	<!-- Levels: 5005 covers the frame between a listing swap and btn_hidden_focus recording the new path;
 	     5003 covers plugin containers that report Container.IsUpdating. (notes: Levels) -->
 	<expression name="backstage_settled">Control.IsVisible(5302)</expression><!-- the backstage blur has finished its window-open fade -->
+	<expression name="view_settled">$EXP[backstage_settled] + !Control.IsVisible(5303)</expression><!-- ...and the views are not on their way back in (5303) -->
 	<expression name="level_switching">[Window.IsMedia + !String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + Integer.IsGreater(Container.NumItems,0)] | Control.IsVisible(5005) | Control.IsVisible(5003)</expression>
 
 	<include name="dly_reel_lit">
@@ -39,8 +40,13 @@
 			<visible>Container(9300).IsUpdating</visible>
 			<animation effect="slide" end="0,0" time="transition_4x" reversible="false">Hidden</animation>
 		</control>
-		<control type="group" id="5302"><!-- window arrival: hidden until the backstage blur's warm fade-in (2x delay + 3x) ends; the list mask and Ken Burns wait on it -->
+		<control type="group" id="5302"><!-- window arrival: hidden until the backstage blur's warm fade-in (2x delay + 3x) ends; the list masks and Ken Burns wait on it (view_settled) -->
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_5x">WindowOpen</animation>
+		</control>
+		<control type="group" id="5303"><!-- views returning: up while tpl_vues hides the views (level switch, listing update, context menu thumb),
+		     held 2x past, the length of their 1x-delayed 1x fade-in -->
+			<visible>$EXP[level_switching] | $EXP[container_updating_primary] | [$EXP[contextmenu_thumbnail] + !$EXP[layout_billboard_active] + !$EXP[vue_list_large_active]]</visible>
+			<animation effect="slide" end="0,0" time="transition_2x" reversible="false">Hidden</animation>
 		</control>
 	</include>
 
