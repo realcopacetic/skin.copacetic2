@@ -3,11 +3,11 @@
 
 	<!-- Notes: coding-notes/copacetic/skin/delays.md -->
 
-	<!-- Levels: 5005 covers the frame between a listing swap and btn_hidden_focus recording the new path;
-	     5003 covers plugin containers that report Container.IsUpdating. (notes: Levels) -->
+	<!-- Levels: the mismatch term is true from the listing swap until btn_hidden_focus records the new path;
+	     5005 holds it 1x past that. (notes: Levels) -->
 	<expression name="backstage_settled">Control.IsVisible(5302)</expression><!-- the backstage blur has finished its window-open fade -->
 	<expression name="view_settled">$EXP[backstage_settled] + !Control.IsVisible(5303)</expression><!-- ...and the views are not on their way back in (5303) -->
-	<expression name="level_switching">[Window.IsMedia + !String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + Integer.IsGreater(Container.NumItems,0)] | Control.IsVisible(5005) | Control.IsVisible(5003)</expression>
+	<expression name="level_switching">[Window.IsMedia + !String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + Integer.IsGreater(Container.NumItems,0)] | Control.IsVisible(5005)</expression>
 
 	<include name="dly_reel_lit">
 		<param name="tab_arm" default="false" />
@@ -43,9 +43,9 @@
 		<control type="group" id="5302"><!-- window arrival: hidden until the backstage blur's warm fade-in (2x delay + 3x) ends; the list masks and Ken Burns wait on it (view_settled) -->
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_5x">WindowOpen</animation>
 		</control>
-		<control type="group" id="5303"><!-- views returning: up while tpl_vues hides the views (level switch, listing update, context menu thumb),
+		<control type="group" id="5303"><!-- views returning: up while tpl_vues hides the views (level switch, context menu thumb),
 		     held 2x past, the length of their 1x-delayed 1x fade-in -->
-			<visible>$EXP[level_switching] | $EXP[container_updating_primary] | [$EXP[contextmenu_thumbnail] + !$EXP[layout_billboard_active] + !$EXP[vue_list_large_active]]</visible>
+			<visible>$EXP[level_switching] | [$EXP[contextmenu_thumbnail] + !$EXP[layout_billboard_active] + !$EXP[vue_list_large_active]]</visible>
 			<animation effect="slide" end="0,0" time="transition_2x" reversible="false">Hidden</animation>
 		</control>
 	</include>
@@ -68,10 +68,6 @@
 		</control>
 		<control type="group" id="5002">
 			<visible>!$EXP[container_hasfocus_primary]</visible>
-			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
-		</control>
-		<control type="group" id="5003">
-			<visible>Container.IsUpdating</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5004"><!-- jumpbar flight: any bar-driven move plus a 1x settle; keyed on the move pulse, not Container.Scrolling (notes: 5004) -->
