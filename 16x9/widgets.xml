@@ -37,16 +37,18 @@
 	</include>
 
 	<include name="atr_widget_click_open_album"><!-- albums open by id, so Back returns to the albums list, not the widget's node -->
+		<param name="condition" default="true" />
 		<param name="id" />
 		<definition>
-			<onclick>ActivateWindow(music,"musicdb://albums/$INFO[ListItem.DBID]/",return)</onclick>
+			<onclick condition="$PARAM[condition]">ActivateWindow(music,"musicdb://albums/$INFO[ListItem.DBID]/",return)</onclick>
 		</definition>
 	</include>
 
 	<include name="atr_widget_click_play_all"><!-- songs: play the whole list from the clicked song -->
+		<param name="condition" default="true" />
 		<param name="id" />
 		<definition>
-			<onclick>RunScript(script.copacetic.helper,action=play_items,id=$PARAM[id],type=music,method=from_here)</onclick>
+			<onclick condition="$PARAM[condition]">RunScript(script.copacetic.helper,action=play_items,id=$PARAM[id],type=music,method=from_here)</onclick>
 		</definition>
 	</include>
 
@@ -54,6 +56,20 @@
 		<param name="id" />
 		<definition>
 			<onclick condition="String.IsEqual(Container($PARAM[id]).ListItem.DBType,song)">RunScript(script.copacetic.helper,action=start_mix,type=song,id=$INFO[ListItem.DBID])</onclick>
+		</definition>
+	</include>
+
+	<include name="atr_widget_click_tabs"><!-- group bodies: the focused tab's own click (tab item property); no match keeps the list's own click -->
+		<param name="id" />
+		<definition>
+			<include content="atr_widget_click_open_album">
+				<param name="condition" value="String.IsEqual(Container($PARAM[id]0).ListItem.Property(click),open_album)" />
+				<param name="id" value="$PARAM[id]" />
+			</include>
+			<include content="atr_widget_click_play_all">
+				<param name="condition" value="String.IsEqual(Container($PARAM[id]0).ListItem.Property(click),play_all)" />
+				<param name="id" value="$PARAM[id]" />
+			</include>
 		</definition>
 	</include>
 
@@ -213,6 +229,7 @@
 				<param name="art" value="$PARAM[art]" />
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
+				<param name="click" value="$PARAM[click]" /><!-- unset (drilldown) is dropped, so the body keeps none -->
 				<param name="content" value="$PARAM[content]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="layout_height" value="$PARAM[layout_height]" />
@@ -392,6 +409,7 @@
 				<param name="art" value="$PARAM[art]" />
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
+				<param name="click" value="tabs" /><!-- atr_widget_click_tabs: each tab's own click -->
 				<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.Property(path)]" />
 				<param name="entry" value="$PARAM[id]0" />
 				<param name="grid_height" value="$PARAM[grid_height]" />
