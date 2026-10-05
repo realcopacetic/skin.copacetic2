@@ -25,10 +25,15 @@
 			<include content="efx_txt_entrance_conditional_delay0.5x">
 				<param name="condition" value="!$EXP[container_hasfocus_infoscreen]" />
 			</include>
-			<include content="blk_details">
-				<param name="art_height" value="$PARAM[art_height]" />
-				<param name="art_top" value="$PARAM[art_top]" />
-			</include>
+			<control type="group"><!-- out while the Artwork tab shows its bento -->
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="!Control.HasFocus(10)" />
+				</include>
+				<include content="blk_details">
+					<param name="art_height" value="$PARAM[art_height]" />
+					<param name="art_top" value="$PARAM[art_top]" />
+				</include>
+			</control>
 			<include content="blk_info_tabs" />
 		</control>
 	</include>
@@ -167,7 +172,7 @@
 		</control>
 	</include>
 
-	<!-- tab row: Kodi's own button ids, so the dialog's click handlers run (Play 8, Refresh 6); Plot and Art join later.
+	<!-- tab row: Kodi's own button ids, so the dialog's click handlers run (Play 8, Artwork 10 = Choose art, Refresh 6); Plot joins later.
 	     A library set, show or season gets Browse instead of Play: Kodi's Play re-opens Videos on it -->
 	<include name="blk_info_tabs">
 		<control type="group">
@@ -200,6 +205,12 @@
 					<param name="id" value="8" />
 					<param name="label" value="$LOCALIZE[208]" />
 					<param name="visible" value="!$EXP[info_browse]" />
+				</include>
+				<include content="btn_info_tab">
+					<param name="id" value="10" />
+					<param name="label" value="$LOCALIZE[39123]" />
+					<param name="visible" value="Window.Is(movieinformation) + $EXP[infoscreen_artwork_bento] + Integer.IsGreater(ListItem.DBID,0)" />
+					<include content="atr_multiart_tiles_stamp" />
 				</include>
 				<include content="btn_info_tab">
 					<param name="id" value="6" />
@@ -349,5 +360,225 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
+
+	<!-- Artwork tab. Notes: briefs/2026-10-05-infoscreen-artwork.md, copacetic/features/infoscreen-artwork-rotation.md -->
+	<expression name="infoscreen_artwork_bento">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow)] + !String.IsEmpty(ListItem.Art(poster)) + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
+	<expression name="infoscreen_artwork_keyart">!String.IsEmpty(ListItem.Art(keyart))</expression>
+	<expression name="infoscreen_artwork_square">!String.IsEmpty(ListItem.Art(square))</expression>
+
+	<include name="img_infoscreen_tile">
+		<param name="condition" default="true" />
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio>scale</aspectratio>
+				<fadetime>transition_3x</fadetime>
+				<texture background="true">$PARAM[texture]</texture>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_infoscreen_identity"><!-- clearlogo, else the title stepped down by txt_variable_size -->
+		<param name="condition" default="true" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>480</top>
+				<width>$PARAM[width]</width>
+				<height>300</height>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+				<control type="image"><!-- outline stand-in until the frame rings exist -->
+					<height>2</height>
+					<texture colordiffuse="ghosted20">common/white.png</texture>
+				</control>
+				<control type="image">
+					<bottom>0</bottom>
+					<height>2</height>
+					<texture colordiffuse="ghosted20">common/white.png</texture>
+				</control>
+				<control type="image">
+					<width>2</width>
+					<texture colordiffuse="ghosted20">common/white.png</texture>
+				</control>
+				<control type="image">
+					<right>0</right>
+					<width>2</width>
+					<texture colordiffuse="ghosted20">common/white.png</texture>
+				</control>
+				<control type="image">
+					<visible>!String.IsEmpty(ListItem.Art(clearlogo))</visible>
+					<left>60</left>
+					<centertop>50%</centertop>
+					<width>$PARAM[text_width]</width>
+					<height>230</height>
+					<aspectratio>keep</aspectratio>
+					<texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+				</control>
+				<control type="grouplist">
+					<visible>String.IsEmpty(ListItem.Art(clearlogo))</visible>
+					<left>60</left>
+					<centertop>50%</centertop>
+					<width>$PARAM[text_width]</width>
+					<height>230</height>
+					<orientation>vertical</orientation>
+					<align>center</align>
+					<include content="txt_variable_size">
+						<param name="align" value="center" />
+						<param name="height_max" value="230" />
+						<param name="height_min" value="0" />
+						<param name="label" value="$INFO[ListItem.Title]" />
+						<param name="large_id" value="$PARAM[large_id]" />
+						<param name="medium_id" value="$PARAM[medium_id]" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="prb_infoscreen_title_fit"><!-- does the title fit one line at this width: large, then medium -->
+		<include content="txt_textbox">
+			<param name="font" value="title_wide_l" />
+			<param name="height_max" value="75" />
+			<param name="height_min" value="0" />
+			<param name="id" value="$PARAM[large_id]" />
+			<param name="label" value="$INFO[ListItem.Title]" />
+			<width>$PARAM[text_width]</width>
+		</include>
+		<include content="txt_textbox">
+			<param name="font" value="title_wide_m" />
+			<param name="height_max" value="75" />
+			<param name="height_min" value="0" />
+			<param name="id" value="$PARAM[medium_id]" />
+			<param name="label" value="$INFO[ListItem.Title]" />
+			<width>$PARAM[text_width]</width>
+		</include>
+	</include>
+
+	<include name="tpl_infoscreen_bento"><!-- one keyart state; tiles sit relative to the block's left edge -->
+		<param name="condition" />
+		<param name="keyart" default="false" />
+		<param name="left" />
+		<param name="narrow_large_id" />
+		<param name="narrow_medium_id" />
+		<param name="narrow_text_width" />
+		<param name="narrow_width" />
+		<param name="wide_large_id" />
+		<param name="wide_medium_id" />
+		<param name="wide_text_width" />
+		<param name="wide_width" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>183</top><!-- Ash's Figma frame -->
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+				<include content="img_infoscreen_tile"><!-- poster -->
+					<param name="height" value="780" />
+					<param name="left" value="0" />
+					<param name="texture" value="$VAR[texture_multiart_3402]" />
+					<param name="top" value="0" />
+					<param name="width" value="520" />
+				</include>
+				<include content="img_infoscreen_tile"><!-- fanart, else landscape -->
+					<param name="height" value="450" />
+					<param name="left" value="550" />
+					<param name="texture" value="$VAR[texture_multiart_3403]" />
+					<param name="top" value="0" />
+					<param name="width" value="800" />
+				</include>
+				<include content="img_infoscreen_tile" condition="$PARAM[keyart]"><!-- keyart -->
+					<param name="height" value="450" />
+					<param name="left" value="1380" />
+					<param name="texture" value="$VAR[texture_multiart_3404]" />
+					<param name="top" value="0" />
+					<param name="width" value="300" />
+				</include>
+				<include content="img_infoscreen_tile"><!-- square -->
+					<param name="condition" value="$EXP[infoscreen_artwork_square]" />
+					<param name="height" value="300" />
+					<param name="left" value="550" />
+					<param name="texture" value="$VAR[texture_multiart_3405]" />
+					<param name="top" value="480" />
+					<param name="width" value="300" />
+				</include>
+				<include content="grp_infoscreen_identity"><!-- beside the square -->
+					<param name="condition" value="$EXP[infoscreen_artwork_square]" />
+					<param name="large_id" value="$PARAM[narrow_large_id]" />
+					<param name="left" value="880" />
+					<param name="medium_id" value="$PARAM[narrow_medium_id]" />
+					<param name="text_width" value="$PARAM[narrow_text_width]" />
+					<param name="width" value="$PARAM[narrow_width]" />
+				</include>
+				<include content="grp_infoscreen_identity"><!-- over the square's berth -->
+					<param name="condition" value="!$EXP[infoscreen_artwork_square]" />
+					<param name="large_id" value="$PARAM[wide_large_id]" />
+					<param name="left" value="550" />
+					<param name="medium_id" value="$PARAM[wide_medium_id]" />
+					<param name="text_width" value="$PARAM[wide_text_width]" />
+					<param name="width" value="$PARAM[wide_width]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_infoscreen_artwork"><!-- Artwork tab (10 focused): poster, fanart, keyart, square and the identity frame, in place of the details page -->
+		<control type="group">
+			<visible>Control.HasFocus(10) + $EXP[infoscreen_artwork_bento]</visible>
+			<include content="ani_visible_fade1x" />
+			<include content="tpl_infoscreen_bento"><!-- with keyart: block 120 -> 1800 -->
+				<param name="condition" value="$EXP[infoscreen_artwork_keyart]" />
+				<param name="keyart" value="true" />
+				<param name="left" value="120" />
+				<param name="narrow_large_id" value="6022" />
+				<param name="narrow_medium_id" value="6023" />
+				<param name="narrow_text_width" value="680" />
+				<param name="narrow_width" value="800" />
+				<param name="wide_large_id" value="6024" />
+				<param name="wide_medium_id" value="6025" />
+				<param name="wide_text_width" value="1010" />
+				<param name="wide_width" value="1130" />
+			</include>
+			<include content="tpl_infoscreen_bento"><!-- no keyart: the block recentres, 285 -> 1635 -->
+				<param name="condition" value="!$EXP[infoscreen_artwork_keyart]" />
+				<param name="left" value="285" />
+				<param name="narrow_large_id" value="6026" />
+				<param name="narrow_medium_id" value="6027" />
+				<param name="narrow_text_width" value="350" />
+				<param name="narrow_width" value="470" />
+				<param name="wide_large_id" value="6022" />
+				<param name="wide_medium_id" value="6023" />
+				<param name="wide_text_width" value="680" />
+				<param name="wide_width" value="800" />
+			</include>
+			<include content="grp_wrapper">
+				<param name="visible" value="String.IsEmpty(ListItem.Art(clearlogo))" />
+				<include content="atr_offscreen" />
+				<include content="prb_infoscreen_title_fit">
+					<param name="large_id" value="6022" />
+					<param name="medium_id" value="6023" />
+					<param name="text_width" value="680" />
+				</include>
+				<include content="prb_infoscreen_title_fit">
+					<param name="large_id" value="6024" />
+					<param name="medium_id" value="6025" />
+					<param name="text_width" value="1010" />
+				</include>
+				<include content="prb_infoscreen_title_fit">
+					<param name="large_id" value="6026" />
+					<param name="medium_id" value="6027" />
+					<param name="text_width" value="350" />
+				</include>
+			</include>
+		</control>
+	</include>
 
 </includes>

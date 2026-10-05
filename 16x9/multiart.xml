@@ -8,6 +8,7 @@
   <expression name="multiart_current_3400">$EXP[artwork_current_primary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
   <expression name="multiart_current_3401">$EXP[artwork_current_secondary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
   <expression name="multiart_served_secondary">String.StartsWith(Container(9300).ListItem.Property(current),3100/)</expression><!-- the region 9300 carries, not the focused one: the backstage follows the payload -->
+  <expression name="multiart_tiles_current">!String.IsEmpty(Window(home).Property(infoscreen_artwork_visit)) + String.IsEqual(Container(9401).ListItem.Property(visit),Window(home).Property(infoscreen_artwork_visit))</expression><!-- 9401 seeded the tiles for this showing of the Artwork tab -->
   <expression name="multiart_visible">[$EXP[multiart_served_secondary] + !String.IsEmpty(Control.GetLabel(3401))] | [!$EXP[multiart_served_secondary] + !String.IsEmpty(Control.GetLabel(3400))]</expression>
 
   <include name="atr_artwork_interrupt">
@@ -63,10 +64,11 @@
   </include>
 
   <include name="tpl_multiart_register">
+    <param name="pauseatend" default="transition_16x" />
     <definition>
       <control type="fadelabel" id="$PARAM[register]">
         <scroll>false</scroll>
-        <pauseatend>transition_16x</pauseatend>
+        <pauseatend>$PARAM[pauseatend]</pauseatend>
         <scrollout>false</scrollout>
         <font>Body</font>
         <include content="atr_offscreen" />
@@ -86,6 +88,44 @@
     </definition>
   </include>
 
+  <!-- infoscreen artwork tiles: four registers on one 2 s beat, seeded in step by 9401; mount outside
+       any tab group so they keep processing (notes: infoscreen-artwork-rotation) -->
+  <include name="txt_multiart_tiles">
+    <include content="tpl_multiart_register">
+      <param name="register" value="3402" />
+      <param name="pauseatend" value="transition_6x" />
+    </include>
+    <include content="tpl_multiart_register">
+      <param name="register" value="3403" />
+      <param name="pauseatend" value="transition_6x" />
+    </include>
+    <include content="tpl_multiart_register">
+      <param name="register" value="3404" />
+      <param name="pauseatend" value="transition_6x" />
+    </include>
+    <include content="tpl_multiart_register">
+      <param name="register" value="3405" />
+      <param name="pauseatend" value="transition_6x" />
+    </include>
+    <include content="ctn_multiart_tiles" />
+  </include>
+
+  <include name="atr_multiart_tiles_stamp">
+    <!-- on the Artwork tab button (10): a new stamp per showing and after Choose art (the skin onclick runs
+         once Kodi's art dialogs have closed); cleared when the tab is left -->
+    <onfocus>SetProperty(infoscreen_artwork_visit,$INFO[System.Time(hh:mm:ss)],home)</onfocus>
+    <onunfocus>ClearProperty(infoscreen_artwork_visit,home)</onunfocus>
+    <onclick>SetProperty(infoscreen_artwork_visit,$INFO[System.Time(hh:mm:ss)],home)</onclick>
+  </include>
+
+  <variable name="content_multiart_tiles">
+    <value condition="!String.IsEmpty(Window(home).Property(infoscreen_artwork_visit)) + $EXP[infoscreen_artwork_bento]">plugin://script.copacetic.helper/?info=multiart_tiles&amp;tiles=3402:poster,3403:$VAR[label_multiart_tiles_fanart],3404:keyart,3405:square&amp;multiart_max=15&amp;visit=$INFO[Window(home).Property(infoscreen_artwork_visit)]</value>
+  </variable>
+  <variable name="label_multiart_tiles_fanart">
+    <value condition="!String.IsEmpty(ListItem.Art(fanart))">fanart</value>
+    <value>landscape</value>
+  </variable>
+
   <!-- register params for the 9300 URL: only where the window mounts the registers -->
   <variable name="params_multiart_3400">
     <value condition="$EXP[multiart_window]">&amp;multiart=$VAR[label_multiart]&amp;multiart_fadelabel=3400&amp;multiart_max=15</value>
@@ -101,6 +141,23 @@
 	<variable name="texture_multiart_3401">
 		<value condition="!$EXP[jumpbar_hasfocus] + [!$EXP[multiart_current_3401] | String.IsEmpty(Control.GetLabel(3401))]">$INFO[Window(home).Property(multiart_frozen_3401)]</value>
 		<value>$INFO[Control.GetLabel(3401)]</value>
+	</variable>
+	<variable name="texture_multiart_3402">
+		<value condition="$EXP[multiart_tiles_current]">$INFO[Control.GetLabel(3402)]</value>
+		<value>$INFO[ListItem.Art(poster)]</value>
+	</variable>
+	<variable name="texture_multiart_3403">
+		<value condition="$EXP[multiart_tiles_current]">$INFO[Control.GetLabel(3403)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value>$INFO[ListItem.Art(landscape)]</value>
+	</variable>
+	<variable name="texture_multiart_3404">
+		<value condition="$EXP[multiart_tiles_current]">$INFO[Control.GetLabel(3404)]</value>
+		<value>$INFO[ListItem.Art(keyart)]</value>
+	</variable>
+	<variable name="texture_multiart_3405">
+		<value condition="$EXP[multiart_tiles_current]">$INFO[Control.GetLabel(3405)]</value>
+		<value>$INFO[ListItem.Art(square)]</value>
 	</variable>
 
 </includes>
