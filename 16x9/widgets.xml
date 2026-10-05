@@ -40,6 +40,14 @@
 		<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
 	</include>
 
+	<include name="atr_widget_content"><!-- a rail's list provider; even an empty <content> makes one, which ignores Kodi's own bind -->
+		<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
+	</include>
+
+	<include name="atr_widget_two_plus"><!-- a disabled rail can't take focus, so navigation passes it; it still loads its content -->
+		<enable>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</enable>
+	</include>
+
 	<include name="atr_widget_click_none"><!-- no override: the list provider's own click -->
 		<param name="id" />
 		<definition><!-- nothing --></definition>
@@ -150,9 +158,11 @@
 		<param name="layout_height" default="320" />
 		<param name="layout_width" default="640" />
 		<param name="limit" default="20" />
+		<param name="onleft_vertical" default="SetFocus(3000)" /><!-- Left with the vertical menu style: Home's menu; windows without it pass their own -->
 		<param name="parallax" default="false" />
 		<param name="sortby" default="none" />
 		<param name="sortorder" default="descending" />
+		<param name="two_plus" default="false" /><!-- true: the rail takes focus only with two or more items -->
 		<definition>
 			<control type="fixedlist" id="$PARAM[id]">
 				<visible>$PARAM[visible]</visible>
@@ -177,11 +187,14 @@
 					</include>
 				</focusedlayout>
 				<onleft condition="!String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft]</onleft>
-				<onleft condition="String.IsEqual(Skin.String(menu_style),vertical)">SetFocus(3000)</onleft>
+				<onleft condition="String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft_vertical]</onleft>
 				<onback>$PARAM[onback]</onback>
 				<include content="atr_offscreen">
 					<param name="height" value="1080" />
 					<param name="width" value="1920" />
+				</include>
+				<include content="atr_widget_two_plus" condition="$PARAM[two_plus]">
+					<param name="id" value="$PARAM[id]" />
 				</include>
 				<include content="atr_widget_focus_props">
 					<param name="autoplay" value="$PARAM[autoplay]" />
