@@ -15,6 +15,7 @@
 		<param name="autoplay" default="false" />
 		<param name="autoscroll" default="false" />
 		<param name="click" default="none" /><!-- atr_widget_click_{click}; none keeps the list's own click -->
+		<param name="hub_props" default="true" /><!-- false for rails in a dialog: Home's and Search's props belong to the window underneath -->
 		<definition>
 			<include content="atr_region_reset">
 				<param name="region" value="$PARAM[id]" />
@@ -22,13 +23,21 @@
 			<include content="atr_widget_click_$PARAM[click]">
 				<param name="id" value="$PARAM[id]" />
 			</include>
-			<onfocus condition="$PARAM[autoplay]">SetProperty(autoplay_id,$PARAM[id],home)</onfocus>
-			<onfocus condition="$PARAM[autoscroll]">SetProperty(autoscroll_id,$PARAM[id],home)</onfocus>
-			<onfocus>SetProperty(search_recall,$PARAM[id],home)</onfocus>
-			<onunfocus>ClearProperty(autoplay_id,home)</onunfocus>
-			<onunfocus>ClearProperty(autoscroll_id,home)</onunfocus>
-			<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
+			<include content="atr_widget_hub_props" condition="$PARAM[hub_props]">
+				<param name="autoplay" value="$PARAM[autoplay]" />
+				<param name="autoscroll" value="$PARAM[autoscroll]" />
+				<param name="id" value="$PARAM[id]" />
+			</include>
 		</definition>
+	</include>
+
+	<include name="atr_widget_hub_props"><!-- Home's autoplay/autoscroll ids and Search's rail recall, kept in Window(home) props -->
+		<onfocus condition="$PARAM[autoplay]">SetProperty(autoplay_id,$PARAM[id],home)</onfocus>
+		<onfocus condition="$PARAM[autoscroll]">SetProperty(autoscroll_id,$PARAM[id],home)</onfocus>
+		<onfocus>SetProperty(search_recall,$PARAM[id],home)</onfocus>
+		<onunfocus>ClearProperty(autoplay_id,home)</onunfocus>
+		<onunfocus>ClearProperty(autoscroll_id,home)</onunfocus>
+		<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
 	</include>
 
 	<include name="atr_widget_click_none"><!-- no override: the list provider's own click -->
@@ -132,7 +141,7 @@
 			<include content="btn_trailer" condition="$PARAM[autoplay]">
 				<param name="focus_ids" value="$PARAM[id],$PARAM[id]0" /><!-- the widget and its dual tab -->
 				<param name="source_prefix" value="$PARAM[id]" />
-				<param name="window" value="home" />
+				<param name="window" value="$PARAM[window]" />
 			</include>
 		</definition>
 	</include>
@@ -164,6 +173,7 @@
 						<param name="autoplay" value="$PARAM[autoplay]" />
 						<param name="id" value="$PARAM[id]" />
 						<param name="parallax" value="$PARAM[parallax]" />
+						<param name="window" value="$PARAM[window]" />
 					</include>
 				</focusedlayout>
 				<onleft condition="!String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft]</onleft>
@@ -177,6 +187,7 @@
 					<param name="autoplay" value="$PARAM[autoplay]" />
 					<param name="autoscroll" value="$PARAM[autoscroll]" />
 					<param name="click" value="$PARAM[click]" />
+					<param name="hub_props" value="$PARAM[hub_props]" />
 					<param name="id" value="$PARAM[id]" />
 				</include>
 			</control>
