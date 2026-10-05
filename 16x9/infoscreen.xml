@@ -167,7 +167,8 @@
 		</control>
 	</include>
 
-	<!-- tab row: Kodi's own button ids, so the dialog's click handlers run (Play 8, Refresh 6); Plot and Art join later -->
+	<!-- tab row: Kodi's own button ids, so the dialog's click handlers run (Play 8, Refresh 6); Plot and Art join later.
+	     A library set, show or season gets Browse instead of Play: Kodi's Play re-opens Videos on it -->
 	<include name="blk_info_tabs">
 		<control type="group">
 			<left>120</left>
@@ -186,8 +187,19 @@
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4611</onback><!-- a bare id consumes the press, so Kodi doesn't close too -->
 				<include content="btn_info_tab">
+					<param name="id" value="4612" />
+					<param name="label" value="$LOCALIZE[31224]" />
+					<param name="visible" value="$EXP[info_browse]" />
+					<onclick>SetProperty(info_browse,$VAR[path_info_browse],home)</onclick><!-- read while the dialog is up: after its close ListItem is the window's -->
+					<include content="atr_info_browse">
+						<param name="path" value="$INFO[Window(home).Property(info_browse)]" />
+					</include>
+					<onclick>ClearProperty(info_browse,home)</onclick>
+				</include>
+				<include content="btn_info_tab">
 					<param name="id" value="8" />
 					<param name="label" value="$LOCALIZE[208]" />
+					<param name="visible" value="!$EXP[info_browse]" />
 				</include>
 				<include content="btn_info_tab">
 					<param name="id" value="6" />
@@ -225,15 +237,26 @@
 	</include>
 
 	<include name="btn_info_tab">
+		<param name="visible" default="true" />
 		<definition>
 			<control type="button" id="$PARAM[id]">
+				<visible>$PARAM[visible]</visible>
 				<width>auto</width>
 				<label>$PARAM[label]</label>
 				<texturefocus border="2,2,2,5" colordiffuse="ghosted">controls/TabUnderline.png</texturefocus>
 				<texturenofocus />
+				<nested />
 			</control>
 		</definition>
 	</include>
+
+	<!-- Browse: a library set, show or season, as Kodi's Play would open it (GUIDialogVideoInfo.cpp:779-803); plugins keep Kodi's Play -->
+	<expression name="info_browse">[String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + Integer.IsGreater(ListItem.DBID,0) + !String.StartsWith(ListItem.FolderPath,plugin://)</expression>
+	<variable name="path_info_browse">
+		<value condition="String.IsEqual(ListItem.DBType,set)">videodb://movies/sets/$INFO[ListItem.DBID]/?setid=$INFO[ListItem.DBID]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/$INFO[ListItem.Season]/</value>
+	</variable>
 
 	<expression name="art_clearlogo_present_details">!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))</expression>
 	<variable name="art_clearlogo_details"><!-- the item's own logo, or its show's; an album shows its title, not its artist's logo -->
