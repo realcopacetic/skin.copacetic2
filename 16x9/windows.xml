@@ -45,6 +45,11 @@
 		</definition>
 	</include>
 
+	<include name="atr_info_rest"><!-- a window under an info dialog stops processing: its nested $VAR conditions would answer for the dialog's (engine law: nested variables share their conditions) -->
+		<visible>!$EXP[infoscreen_covering] + String.IsEmpty(Window(home).Property(info_hop))</visible>
+		<nested />
+	</include>
+
 	<include name="tpl_window">
 		<param name="breadcrumb" default="label" />
 		<param name="dual" default="false" /><!-- dual-container presets (drilldown/group) exist in this hub -->
@@ -65,6 +70,8 @@
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
 			<include content="dly_latch_infoscreen_hop" condition="$PARAM[item]" />
+			<control type="group"><!-- probes and plugins: rest under an info dialog (atr_info_rest) -->
+			<include content="atr_info_rest" condition="!$PARAM[item]" />
 			<include content="blk_probes">
 				<param name="breadcrumb" value="$PARAM[breadcrumb]" />
 				<param name="window" value="$PARAM[window]" />
@@ -99,6 +106,7 @@
 				<param name="id" value="6050" />
 				<param name="visible" value="!String.IsEmpty(ListItem.Set)" />
 			</include>
+			</control>
 			<include content="img_blur_slideshow" condition="!$PARAM[item]" /><!-- info dialogs have none: the window underneath shows until their own blur lands -->
 			<include content="img_blur_background" condition="!$PARAM[item]">
 				<param name="base" value="false" /><!-- floor shows through when live art is empty -->
@@ -121,9 +129,9 @@
 				<include content="efx_window_transition">
 					<param name="arrive_condition" value="String.IsEmpty(Window(home).Property(info_hop))" /><!-- a path hop's reopen: the hop latch brings the content in instead -->
 				</include>
-				<include content="ani_conditional_fade1x" condition="!$PARAM[item]"><!-- under an info dialog: the views leave, the window's blur stays as the dialog's floor -->
-					<param name="condition" value="!$EXP[infoscreen_covering] + String.IsEmpty(Window(home).Property(info_hop))" />
-					<param name="fadeout_time" value="0.5x" />
+				<include content="atr_info_rest" condition="!$PARAM[item]"><!-- under an info dialog: the views leave, the window's blur stays as the dialog's floor -->
+					<animation effect="fade" start="100" end="0" time="transition_0.5x" reversible="false">Hidden</animation>
+					<animation effect="fade" start="0" end="100" time="transition_1x" reversible="false">Visible</animation>
 				</include>
 				<include content="efx_widget_conditional" condition="$PARAM[item]"><!-- path hop: out from the click until the new item's details land, then in as the tab pages -->
 					<param name="condition" value="!$EXP[infoscreen_hopping]" />
@@ -161,12 +169,15 @@
 				</include>
 			</control>
 			<include content="img_blur_hop" condition="!$PARAM[item]" /><!-- over the window's content during a path hop, under the HUD the dialog draws too -->
-			<include content="blk_hud_berths">
-				<param name="dim" value="$EXP[hud_dim_$PARAM[window]]" />
-				<param name="glass" value="$EXP[hud_glass_$PARAM[window]]" />
-				<param name="glass_centre" value="$EXP[layout_reel_visible_$PARAM[window]]" /><!-- Reel's art crosses the centre berth -->
-				<param name="slideshow" value="$EXP[backstage_slideshow]" />
-			</include>
+			<control type="group"><!-- the dialog draws its own HUD -->
+				<include content="atr_info_rest" condition="!$PARAM[item]" />
+				<include content="blk_hud_berths">
+					<param name="dim" value="$EXP[hud_dim_$PARAM[window]]" />
+					<param name="glass" value="$EXP[hud_glass_$PARAM[window]]" />
+					<param name="glass_centre" value="$EXP[layout_reel_visible_$PARAM[window]]" /><!-- Reel's art crosses the centre berth -->
+					<param name="slideshow" value="$EXP[backstage_slideshow]" />
+				</include>
+			</control>
 		</definition>
 	</include>
 
