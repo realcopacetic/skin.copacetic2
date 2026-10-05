@@ -7,6 +7,8 @@
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation)</expression><!-- the controls are an info dialog's: Window.Is reads the dialog the condition runs in -->
 
 	<expression name="infoscreen_logo_ready">String.IsEmpty(Container(9300).ListItem.Art(clearlogo_height)) | [!Container(9601).IsUpdating + String.IsEqual(Container(9601).ListItem.Property(src_w),Container(9300).ListItem.Art(clearlogo_width)) + String.IsEqual(Container(9601).ListItem.Property(src_h),Container(9300).ListItem.Art(clearlogo_height))]</expression><!-- no cropped logo, or 9601 has sized this logo: the page never waits on a logo that fades in last or bumps the stack -->
+	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage]</expression><!-- the details page's blocks come in: floor down, logo sized, Play (or Browse) tab -->
+	<expression name="infoscreen_artwork_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento]</expression><!-- the Artwork tab's bento is up -->
 	<expression name="infoscreen_floor_ready">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)</expression><!-- a serve has landed since the open: closing leaves 9300 on the empty folder, so the floor is down before the page comes in -->
 
 	<!-- plugins (blk_plugins_item): 9000 is fixed on the dialog item; 9300 serves a focused rail's item, else the dialog item -->
@@ -27,18 +29,13 @@
 	     the entrance Home's menu bar uses; alpha only, so the tabs can still take focus from the rails -->
 	<include name="blk_info_page">
 		<control type="group">
-			<include content="efx_widget_conditional"><!-- the open: in with the widget entrance once the floor is down and the logo sized -->
+			<include content="ani_conditional_fade0x"><!-- the open: nothing until the floor is down and the logo sized; the blocks then stagger in (blk_details) -->
 				<param name="condition" value="$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready]" />
-				<param name="time" value="0.75x" />
 			</include>
 			<include content="efx_txt_entrance_conditional_delay0.5x">
 				<param name="condition" value="!$EXP[container_hasfocus_infoscreen]" />
 			</include>
-			<control type="group"><!-- out at once while the Artwork or Manage tab is selected, back with the widget entrance -->
-				<include content="efx_widget_conditional">
-					<param name="condition" value="!$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage]" />
-					<param name="time" value="0.75x" /><!-- efx_widget_visible's time, as the Artwork page -->
-				</include>
+			<control type="group"><!-- out at once while the Artwork or Manage tab is selected; back block by block (blk_details) -->
 				<include content="blk_details">
 					<param name="art" value="$PARAM[art]" />
 					<param name="art_height" value="$PARAM[art_height]" />
@@ -51,6 +48,63 @@
 	</include>
 
 	<!-- details page: art on the right, the identity, meta row and grid centred on it in a grouplist -->
+	<!-- the details page's stagger: the art leads with the widget entrance, then the logo, status row and the grid's two
+	     columns take the text entrance a 0.25x step apart -->
+	<include name="efx_info_step1">
+		<include content="efx_txt_entrance_conditional">
+			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="delay_fade" value="0.25x" />
+			<param name="delay_zoom_slide" value="0.5x" />
+		</include>
+	</include>
+	<include name="efx_info_step2">
+		<include content="efx_txt_entrance_conditional">
+			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="delay_fade" value="0.5x" />
+			<param name="delay_zoom_slide" value="0.75x" />
+		</include>
+	</include>
+	<include name="efx_info_step3">
+		<include content="efx_txt_entrance_conditional">
+			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="delay_fade" value="0.75x" />
+			<param name="delay_zoom_slide" value="1x" />
+		</include>
+	</include>
+	<include name="efx_info_step4">
+		<include content="efx_txt_entrance_conditional">
+			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="delay_fade" value="1x" />
+			<param name="delay_zoom_slide" value="1.25x" />
+		</include>
+	</include>
+
+	<!-- the Artwork tab's stagger: Visible versions, since each tile's own <visible> carries the gate -->
+	<include name="efx_info_tile_step1">
+		<include content="efx_txt_entrance">
+			<param name="delay_fade" value="0.25x" />
+			<param name="delay_zoom_slide" value="0.5x" />
+		</include>
+	</include>
+	<include name="efx_info_tile_step2">
+		<include content="efx_txt_entrance">
+			<param name="delay_fade" value="0.5x" />
+			<param name="delay_zoom_slide" value="0.75x" />
+		</include>
+	</include>
+	<include name="efx_info_tile_step3">
+		<include content="efx_txt_entrance">
+			<param name="delay_fade" value="0.75x" />
+			<param name="delay_zoom_slide" value="1x" />
+		</include>
+	</include>
+	<include name="efx_info_tile_step4">
+		<include content="efx_txt_entrance">
+			<param name="delay_fade" value="1x" />
+			<param name="delay_zoom_slide" value="1.25x" />
+		</include>
+	</include>
+
 	<include name="blk_details">
 		<param name="art" default="poster" />
 		<param name="art_height" default="900" />
@@ -64,6 +118,10 @@
 				<aspectratio scalediffuse="false">scale</aspectratio><!-- fills the frame; the diffuse maps to the frame, not the cropped art that overflows it -->
 				<texture background="true" diffuse="diffuses/infoscreen_$PARAM[art].png">$VAR[texture_details]</texture>
 				<fadetime>transition_0.5x</fadetime>
+				<include content="efx_widget_conditional"><!-- leads: slide and fade -->
+					<param name="condition" value="$EXP[infoscreen_page_in]" />
+					<param name="time" value="0.75x" />
+				</include>
 			</control>
 			<include content="grp_stack">
 				<param name="height" value="900" />
@@ -78,11 +136,13 @@
 					<param name="clearlogo_id" value="4045" />
 					<param name="clearlogo_present" value="$EXP[art_clearlogo_present_details]" />
 					<param name="clearlogo_texture" value="$VAR[texture_clearlogo_details]" />
+					<param name="entrance" value="efx_info_step1" />
 					<param name="height_max" value="120" /><!-- two lines of title_wide_l -->
 					<param name="identity_label" value="$VAR[label_identity_details]" />
 					<param name="width" value="640" /><!-- the logo's max width -->
 				</include>
 				<control type="grouplist"><!-- meta row: stars, then the label; with no rating the label closes up -->
+					<include content="efx_info_step2" />
 					<height>45</height>
 					<orientation>horizontal</orientation>
 					<itemgap>30</itemgap>
@@ -99,6 +159,7 @@
 				<control type="group"><!-- grid: two columns of slates; the left is wider for names, the right fits the stream rows at description_l -->
 					<height>435</height>
 					<control type="grouplist">
+						<include content="efx_info_step3" />
 						<width>590</width>
 						<orientation>vertical</orientation>
 						<itemgap>15</itemgap>
@@ -119,6 +180,7 @@
 						</include>
 					</control>
 					<control type="grouplist">
+						<include content="efx_info_step4" />
 						<left>620</left>
 						<width>430</width>
 						<orientation>vertical</orientation>
@@ -469,8 +531,12 @@
 
 	<include name="img_infoscreen_tile">
 		<param name="condition" default="true" />
+		<param name="entrance" default="efx_none" /><!-- a Visible animation: the tile's own <visible> flips, so each tile can take its own -->
+		<param name="visible" default="true" />
 		<definition>
 			<control type="image">
+				<visible>$PARAM[visible]</visible>
+				<include content="$PARAM[entrance]" />
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
@@ -487,9 +553,13 @@
 
 	<include name="grp_infoscreen_identity"><!-- clearlogo, else the title stepped down by txt_variable_size -->
 		<param name="condition" default="true" />
+		<param name="entrance" default="efx_none" />
 		<param name="logo_width" default="640" /><!-- the details page's logo cap, centred in the frame -->
+		<param name="visible" default="true" />
 		<definition>
 			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<include content="$PARAM[entrance]" />
 				<left>$PARAM[left]</left>
 				<top>480</top>
 				<width>$PARAM[width]</width>
@@ -565,6 +635,7 @@
 		<param name="wide_medium_id" />
 		<param name="wide_text_width" />
 		<param name="wide_width" />
+		<param name="visible" />
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -574,52 +645,64 @@
 				</include>
 				<include content="img_infoscreen_tile"><!-- poster -->
 					<param name="art" value="poster" />
+					<param name="entrance" value="efx_widget_visible" /><!-- leads: slide and fade; the rest step in after it -->
 					<param name="height" value="780" />
 					<param name="left" value="0" />
 					<param name="texture" value="$VAR[texture_multiart_3402]" />
 					<param name="top" value="0" />
+					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="520" />
 				</include>
 				<include content="img_infoscreen_tile"><!-- fanart, else landscape -->
 					<param name="art" value="fanart" />
+					<param name="entrance" value="efx_info_tile_step1" />
 					<param name="height" value="450" />
 					<param name="left" value="550" />
 					<param name="texture" value="$VAR[texture_multiart_3403]" />
 					<param name="top" value="0" />
+					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="800" />
 				</include>
 				<include content="img_infoscreen_tile" condition="$PARAM[keyart]"><!-- keyart -->
 					<param name="art" value="keyart" />
+					<param name="entrance" value="efx_info_tile_step2" />
 					<param name="height" value="450" />
 					<param name="left" value="1380" />
 					<param name="texture" value="$VAR[texture_multiart_3404]" />
 					<param name="top" value="0" />
+					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="300" />
 				</include>
 				<include content="img_infoscreen_tile"><!-- square -->
 					<param name="art" value="square" />
+					<param name="entrance" value="efx_info_tile_step3" />
 					<param name="condition" value="$EXP[infoscreen_artwork_square]" />
 					<param name="height" value="300" />
 					<param name="left" value="550" />
 					<param name="texture" value="$VAR[texture_multiart_3405]" />
 					<param name="top" value="480" />
+					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="300" />
 				</include>
 				<include content="grp_infoscreen_identity"><!-- beside the square -->
 					<param name="condition" value="$EXP[infoscreen_artwork_square]" />
+					<param name="entrance" value="efx_info_tile_step4" />
 					<param name="large_id" value="$PARAM[narrow_large_id]" />
 					<param name="left" value="880" />
 					<param name="logo_width" value="$PARAM[narrow_logo_width]" />
 					<param name="medium_id" value="$PARAM[narrow_medium_id]" />
 					<param name="text_width" value="$PARAM[narrow_text_width]" />
+					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="$PARAM[narrow_width]" />
 				</include>
 				<include content="grp_infoscreen_identity"><!-- over the square's berth -->
 					<param name="condition" value="!$EXP[infoscreen_artwork_square]" />
+					<param name="entrance" value="efx_info_tile_step3" />
 					<param name="large_id" value="$PARAM[wide_large_id]" />
 					<param name="left" value="550" />
 					<param name="medium_id" value="$PARAM[wide_medium_id]" />
 					<param name="text_width" value="$PARAM[wide_text_width]" />
+					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="$PARAM[wide_width]" />
 				</include>
 			</control>
@@ -627,13 +710,12 @@
 	</include>
 
 	<include name="blk_infoscreen_artwork"><!-- Artwork tab (selected, the tab list focused): poster, fanart, keyart, square and the identity frame, in place of the details page -->
-		<control type="group">
-			<visible>Control.HasFocus(4611) + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento]</visible>
-			<include content="efx_widget_visible" /><!-- Visible, not Conditional: the group is <visible>-gated, so a condition edge would be missed -->
+		<control type="group"><!-- each tile carries the gate and its own Visible entrance (poster first, then a 0.25x step each); a gated group would hide the edges from them -->
 			<include content="tpl_infoscreen_bento"><!-- with keyart: block 120 -> 1800 -->
 				<param name="condition" value="$EXP[infoscreen_artwork_keyart]" />
 				<param name="keyart" value="true" />
 				<param name="left" value="120" />
+				<param name="visible" value="$EXP[infoscreen_artwork_shown]" />
 				<param name="narrow_large_id" value="6022" />
 				<param name="narrow_medium_id" value="6023" />
 				<param name="narrow_text_width" value="680" />
@@ -646,6 +728,7 @@
 			<include content="tpl_infoscreen_bento"><!-- no keyart: the block recentres, 285 -> 1635 -->
 				<param name="condition" value="!$EXP[infoscreen_artwork_keyart]" />
 				<param name="left" value="285" />
+				<param name="visible" value="$EXP[infoscreen_artwork_shown]" />
 				<param name="narrow_large_id" value="6026" />
 				<param name="narrow_logo_width" value="350" /><!-- the frame's text width: narrower than the cap -->
 				<param name="narrow_medium_id" value="6027" />
