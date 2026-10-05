@@ -11,10 +11,11 @@
 	<include name="efx_window_arrive">
 		<!-- Window transition: content rises over the persistent blur after a beat.
 		     Follows efx_txt_entrance: fade leads, zoom settles 0.25x later. -->
+		<param name="condition" default="true" /><!-- read when the open is queued, before onload -->
 		<param name="delay_fade" default="0.5x" />
 		<param name="delay_zoom" default="0.75x" />
 		<definition>
-			<animation type="WindowOpen">
+			<animation type="WindowOpen" condition="$PARAM[condition]">
 				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
 				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[delay_zoom]" tween="quadratic" easing="out" />
 			</animation>
@@ -32,9 +33,11 @@
 	<include name="efx_window_transition">
 		<!-- One mount for the window open/close animations; either leg can be switched off per call site -->
 		<param name="arrive" default="true" />
+		<param name="arrive_condition" default="true" />
 		<param name="depart" default="true" />
 		<definition>
 			<include content="efx_window_arrive" condition="$PARAM[arrive]">
+				<param name="condition" value="$PARAM[arrive_condition]" />
 				<param name="delay_fade" value="$PARAM[delay_fade]" />
 				<param name="delay_zoom" value="$PARAM[delay_zoom]" />
 			</include>
@@ -61,6 +64,7 @@
 			<include content="dly_transitions_$PARAM[mode]">
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
+			<include content="dly_latch_infoscreen_hop" condition="$PARAM[item]" />
 			<include content="blk_probes">
 				<param name="breadcrumb" value="$PARAM[breadcrumb]" />
 				<param name="window" value="$PARAM[window]" />
@@ -114,7 +118,13 @@
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<control type="group">
-				<include content="efx_window_transition" />
+				<include content="efx_window_transition">
+					<param name="arrive_condition" value="String.IsEmpty(Window(home).Property(info_hop))" /><!-- a path hop's reopen: the hop latch brings the content in instead -->
+				</include>
+				<include content="efx_widget_conditional" condition="$PARAM[item]"><!-- path hop: out from the click until the new item's details land, then in as the tab pages -->
+					<param name="condition" value="!$EXP[infoscreen_hopping]" />
+					<param name="time" value="0.75x" />
+				</include>
 				<include content="blk_mode_$PARAM[mode]">
 					<param name="dual" value="$PARAM[dual]" />
 					<param name="item" value="$PARAM[item]" />
@@ -146,6 +156,7 @@
 					<param name="window" value="$PARAM[window]" />
 				</include>
 			</control>
+			<include content="img_blur_hop" condition="!$PARAM[item]" /><!-- over the window's content during a path hop, under the HUD the dialog draws too -->
 			<include content="blk_hud_berths">
 				<param name="dim" value="$EXP[hud_dim_$PARAM[window]]" />
 				<param name="glass" value="$EXP[hud_glass_$PARAM[window]]" />
