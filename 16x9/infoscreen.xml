@@ -181,7 +181,10 @@
 			<control type="grouplist" id="4611"><!-- the dialogs' defaultcontrol: its first focusable tab takes focus -->
 				<orientation>horizontal</orientation>
 				<itemgap>150</itemgap>
-				<ondown>3600</ondown><!-- the rails grouplist (rails lane); the tabs inherit it -->
+				<ondown>3600</ondown><!-- the rails grouplist; the tabs inherit it -->
+				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
+				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
+				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4611</onback><!-- a bare id consumes the press, so Kodi doesn't close too -->
 				<include content="btn_info_tab">
 					<param name="id" value="8" />
 					<param name="label" value="$LOCALIZE[208]" />
@@ -192,6 +195,19 @@
 				</include>
 			</control>
 		</control>
+	</include>
+
+	<!-- leave info for a library folder: in Videos the listing updates in place (no window close and re-open), elsewhere
+	     Videos opens on it once the dialog is gone (ActivateWindow is refused under a modal dialog) -->
+	<include name="atr_info_browse">
+		<param name="condition" default="true" />
+		<param name="path" />
+		<definition>
+			<onclick condition="[$PARAM[condition]] + Window.IsActive(videos)">Container.Update("$PARAM[path]")</onclick>
+			<onclick condition="$PARAM[condition]">Dialog.Close(movieinformation,true)</onclick>
+			<onclick condition="[$PARAM[condition]] + Window.IsActive(videos)">SetFocus(50)</onclick><!-- the list's hook records the new path -->
+			<onclick condition="[$PARAM[condition]] + !Window.IsActive(videos)">ActivateWindow(videos,"$PARAM[path]",return)</onclick>
+		</definition>
 	</include>
 
 	<!-- the rails, below the details page: Down from the tab row lands on the first rail that can take focus -->

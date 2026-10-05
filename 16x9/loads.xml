@@ -97,4 +97,17 @@
 		</definition>
 	</include>
 
+	<!-- Path tracing, window level in both info dialogs (Kodi reads <onload> only there). Each open records its item:
+	     the push row must run first, as every row reads the properties from before the list ran. -->
+	<include name="atr_infoscreen_loads">
+		<onload condition="!String.IsEmpty(Window(home).Property(info_current)) + !String.IsEqual(Window(home).Property(info_hop),back)">SetProperty(info_trail,$INFO[Window(home).Property(info_current)]$INFO[Window(home).Property(info_trail),|,],home)</onload>
+		<onload>SetProperty(info_current,$VAR[info_key],home)</onload>
+		<onload>ClearProperty(info_hop,home)</onload>
+		<onunload condition="String.IsEmpty(Window(home).Property(info_hop))">ClearProperty(info_current,home)</onunload><!-- leaving info, not a hop: the trail ends -->
+		<onunload condition="String.IsEmpty(Window(home).Property(info_hop))">ClearProperty(info_trail,home)</onunload>
+	</include>
+	<variable name="info_key"><!-- the dialog item's trail key, dbtype:dbid; an item outside the library has none -->
+		<value condition="Integer.IsGreater(ListItem.DBID,0)">$INFO[ListItem.DBType]:$INFO[ListItem.DBID]</value>
+	</variable>
+
 </includes>
