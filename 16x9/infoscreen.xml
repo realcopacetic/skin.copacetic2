@@ -25,9 +25,10 @@
 			<include content="efx_txt_entrance_conditional_delay0.5x">
 				<param name="condition" value="!$EXP[container_hasfocus_infoscreen]" />
 			</include>
-			<control type="group"><!-- out while the Artwork or Manage tab is selected -->
-				<include content="ani_conditional_fade0x">
+			<control type="group"><!-- out at once while the Artwork or Manage tab is selected, back with the widget entrance -->
+				<include content="efx_widget_conditional">
 					<param name="condition" value="!$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage]" />
+					<param name="time" value="0.75x" /><!-- efx_widget_visible's time, as the Artwork page -->
 				</include>
 				<include content="blk_details">
 					<param name="art" value="$PARAM[art]" />
@@ -261,42 +262,47 @@
 	<expression name="infoscreen_manage_refresh">Control.IsVisible(6) + Control.IsEnabled(6)</expression>
 	<expression name="infoscreen_manage_userrating">Control.IsVisible(7) + Control.IsEnabled(7)</expression>
 	<include name="blk_info_manage">
-		<include content="ctn_marquee_vertical">
-			<param name="fadein" value="$EXP[infoscreen_tab_manage]" />
-			<param name="icon_color_focused" value="lemon_meringue" />
-			<param name="icon_texture" value="$INFO[ListItem.Icon]" />
-			<param name="icon_unfocused" value="true" />
-			<param name="id" value="4613" />
-			<param name="label" value="$INFO[ListItem.Label]" />
-			<content>
-				<item id="1">
-					<visible>$EXP[infoscreen_manage_userrating]</visible>
-					<label>$LOCALIZE[38023]</label>
-					<icon>icons/Heart.png</icon>
-					<onclick>SendClick(7)</onclick>
-				</item>
-				<item id="2">
-					<visible>$EXP[infoscreen_manage_assets]</visible>
-					<label>$LOCALIZE[40000]</label>
-					<icon>icons/IntersectSquare.png</icon>
-					<onclick>SendClick(14)</onclick>
-				</item>
-				<item id="3">
-					<visible>$EXP[infoscreen_manage_assets]</visible>
-					<label>$LOCALIZE[40211]</label>
-					<icon>icons/Popcorn.png</icon>
-					<onclick>SendClick(15)</onclick>
-				</item>
-				<item id="4">
-					<visible>$EXP[infoscreen_manage_refresh]</visible>
-					<label>$LOCALIZE[184]</label>
-					<icon>icons/ArrowsClockwise.png</icon>
-					<onclick>SendClick(6)</onclick>
-				</item>
-			</content>
-			<onup>4611</onup><!-- from the first row -->
-			<onback>4611</onback>
-		</include>
+		<control type="group"><!-- the widget entrance, as the other pages; the marquee keeps its own entrance at rest -->
+			<include content="efx_widget_conditional">
+				<param name="condition" value="$EXP[infoscreen_tab_manage]" />
+				<param name="time" value="0.75x" />
+			</include>
+			<include content="ctn_marquee_vertical">
+				<param name="icon_color_focused" value="lemon_meringue" />
+				<param name="icon_texture" value="$INFO[ListItem.Icon]" />
+				<param name="icon_unfocused" value="true" />
+				<param name="id" value="4613" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+				<content>
+					<item id="1">
+						<visible>$EXP[infoscreen_manage_userrating]</visible>
+						<label>$LOCALIZE[38023]</label>
+						<icon>icons/Heart.png</icon>
+						<onclick>SendClick(7)</onclick>
+					</item>
+					<item id="2">
+						<visible>$EXP[infoscreen_manage_assets]</visible>
+						<label>$LOCALIZE[40000]</label>
+						<icon>icons/IntersectSquare.png</icon>
+						<onclick>SendClick(14)</onclick>
+					</item>
+					<item id="3">
+						<visible>$EXP[infoscreen_manage_assets]</visible>
+						<label>$LOCALIZE[40211]</label>
+						<icon>icons/Popcorn.png</icon>
+						<onclick>SendClick(15)</onclick>
+					</item>
+					<item id="4">
+						<visible>$EXP[infoscreen_manage_refresh]</visible>
+						<label>$LOCALIZE[184]</label>
+						<icon>icons/ArrowsClockwise.png</icon>
+						<onclick>SendClick(6)</onclick>
+					</item>
+				</content>
+				<onup>4611</onup><!-- from the first row -->
+				<onback>4611</onback>
+			</include>
+		</control>
 	</include>
 
 	<!-- leave info for a library folder: in its media window the listing updates in place (no window close and re-open),
@@ -623,7 +629,7 @@
 	<include name="blk_infoscreen_artwork"><!-- Artwork tab (selected, the tab list focused): poster, fanart, keyart, square and the identity frame, in place of the details page -->
 		<control type="group">
 			<visible>Control.HasFocus(4611) + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento]</visible>
-			<include content="ani_visible_fade1x" />
+			<include content="efx_widget_visible" /><!-- Visible, not Conditional: the group is <visible>-gated, so a condition edge would be missed -->
 			<include content="tpl_infoscreen_bento"><!-- with keyart: block 120 -> 1800 -->
 				<param name="condition" value="$EXP[infoscreen_artwork_keyart]" />
 				<param name="keyart" value="true" />
