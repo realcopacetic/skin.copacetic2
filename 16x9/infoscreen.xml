@@ -25,15 +25,16 @@
 			<include content="efx_txt_entrance_conditional_delay0.5x">
 				<param name="condition" value="!$EXP[container_hasfocus_infoscreen]" />
 			</include>
-			<control type="group"><!-- out while the Artwork tab is selected -->
+			<control type="group"><!-- out while the Artwork or Manage tab is selected -->
 				<include content="ani_conditional_fade0x">
-					<param name="condition" value="!$EXP[infoscreen_tab_artwork]" />
+					<param name="condition" value="!$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage]" />
 				</include>
 				<include content="blk_details">
 					<param name="art_height" value="$PARAM[art_height]" />
 					<param name="art_top" value="$PARAM[art_top]" />
 				</include>
 			</control>
+			<include content="blk_info_manage" />
 			<include content="blk_info_tabs" />
 		</control>
 	</include>
@@ -172,10 +173,10 @@
 		</control>
 	</include>
 
-	<!-- tab row: a hidden tab list (4611) drives blk_tab, as the dual widgets' tab lists do. Each tab clicks Kodi's own id
-	     (SendClick: the dialog acts on the clicked id alone); a library set, show or season gets Browse instead of Play,
-	     as Kodi's Play re-opens Videos on it. Container(4611).HasFocus(n) reads the selected tab's id, focused or not -->
+	<!-- tab row: a hidden tab list (4611) drives blk_tab, as the dual widgets' do; each tab SendClicks Kodi's own id.
+	     Container(4611).HasFocus(n) reads the selected tab's id, focused or not -->
 	<expression name="infoscreen_tab_artwork">Container(4611).HasFocus(3)</expression>
+	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
 	<include name="blk_info_tabs">
 		<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
 			<include content="ctn_navigator">
@@ -184,6 +185,11 @@
 				<param name="view" value="tab" />
 				<param name="viewtype" value="tab" />
 				<content>
+					<item id="5"><!-- an artist has no Play in Kodi: this tab shows the details page and clicks nothing -->
+						<visible>String.IsEqual(ListItem.DBType,artist)</visible>
+						<label>$LOCALIZE[19033]</label>
+						<icon>icons/SealInfo.png</icon>
+					</item>
 					<item id="1"><!-- Kodi hides its Play for an artist -->
 						<visible>!$EXP[info_browse] + !String.IsEqual(ListItem.DBType,artist)</visible>
 						<label>$LOCALIZE[208]</label>
@@ -207,11 +213,10 @@
 						<onclick>SendClick(10)</onclick><!-- returns once Kodi's art dialogs have closed -->
 						<onclick>SetProperty(infoscreen_artwork_visit,$INFO[System.Time(hh:mm:ss)],home)</onclick><!-- a new stamp: the tiles restart on the new art -->
 					</item>
-					<item id="4"><!-- Kodi disables Refresh for profiles that can't write and hides it in song info -->
-						<visible>Control.IsVisible(6) + Control.IsEnabled(6)</visible>
-						<label>$LOCALIZE[184]</label>
-						<icon>icons/ArrowClockwise.png</icon>
-						<onclick>SendClick(6)</onclick>
+					<item id="4">
+						<visible>$EXP[infoscreen_manage]</visible>
+						<label>$LOCALIZE[31165]</label>
+						<icon>icons/Gear.png</icon>
 					</item>
 				</content>
 				<focusedlayout>
@@ -220,6 +225,7 @@
 						<include content="atr_multiart_tiles_stamp" />
 					</control>
 				</focusedlayout>
+				<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
 				<ondown>3600</ondown><!-- the rails grouplist -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
@@ -229,12 +235,60 @@
 		</control>
 		<include content="grp_wrapper_hidden"><!-- Kodi's own buttons, never drawn: Kodi enables and hides them as its own, and the tabs read that -->
 			<control type="button" id="6" />
+			<control type="button" id="7" />
 			<control type="button" id="10" />
 		</include>
 		<include content="blk_tab">
 			<param name="ani_entrance" value="efx_tab_static" /><!-- blk_info_page carries the entrance -->
+			<param name="expanded" value="!Control.HasFocus(4613)" /><!-- at the breadcrumb position while the Manage list has focus -->
 			<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
+			<param name="label_compact" value="$INFO[Container(4611).ListItem.Label]" />
 			<param name="target_id" value="4611" />
+		</include>
+	</include>
+
+	<!-- Manage page: Kodi's item actions as a vertical marquee, a row only where Kodi offers its button. Kodi enables and
+	     hides 6 and 7 itself; it sets nothing on Versions (14) and Extras (15), whose manager takes a library movie -->
+	<expression name="infoscreen_manage">$EXP[infoscreen_manage_userrating] | $EXP[infoscreen_manage_assets] | $EXP[infoscreen_manage_refresh]</expression>
+	<expression name="infoscreen_manage_assets">String.IsEqual(ListItem.DBType,movie) + Integer.IsGreater(ListItem.DBID,0)</expression>
+	<expression name="infoscreen_manage_refresh">Control.IsVisible(6) + Control.IsEnabled(6)</expression>
+	<expression name="infoscreen_manage_userrating">Control.IsVisible(7) + Control.IsEnabled(7)</expression>
+	<include name="blk_info_manage">
+		<include content="ctn_marquee_vertical">
+			<param name="fadein" value="$EXP[infoscreen_tab_manage]" />
+			<param name="icon_color_focused" value="lemon_meringue" />
+			<param name="icon_texture" value="$INFO[ListItem.Icon]" />
+			<param name="icon_unfocused" value="true" />
+			<param name="id" value="4613" />
+			<param name="label" value="$INFO[ListItem.Label]" />
+			<content>
+				<item id="1">
+					<visible>$EXP[infoscreen_manage_userrating]</visible>
+					<label>$LOCALIZE[38023]</label>
+					<icon>icons/Heart.png</icon>
+					<onclick>SendClick(7)</onclick>
+				</item>
+				<item id="2">
+					<visible>$EXP[infoscreen_manage_assets]</visible>
+					<label>$LOCALIZE[40000]</label>
+					<icon>icons/Stack.png</icon>
+					<onclick>SendClick(14)</onclick>
+				</item>
+				<item id="3">
+					<visible>$EXP[infoscreen_manage_assets]</visible>
+					<label>$LOCALIZE[40211]</label>
+					<icon>icons/Popcorn.png</icon>
+					<onclick>SendClick(15)</onclick>
+				</item>
+				<item id="4">
+					<visible>$EXP[infoscreen_manage_refresh]</visible>
+					<label>$LOCALIZE[184]</label>
+					<icon>icons/ArrowClockwise.png</icon>
+					<onclick>SendClick(6)</onclick>
+				</item>
+			</content>
+			<onup>4611</onup><!-- from the first row -->
+			<onback>4611</onback>
 		</include>
 	</include>
 
