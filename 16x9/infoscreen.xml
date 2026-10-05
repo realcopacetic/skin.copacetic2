@@ -185,24 +185,28 @@
 				<param name="view" value="tab" />
 				<param name="viewtype" value="tab" />
 				<content>
-					<item id="5"><!-- an artist has no Play in Kodi: this tab shows the details page and clicks nothing -->
-						<visible>String.IsEqual(ListItem.DBType,artist)</visible>
-						<label>$LOCALIZE[19033]</label>
-						<icon>icons/SealInfo.png</icon>
-					</item>
-					<item id="1"><!-- Kodi hides its Play for an artist -->
-						<visible>!$EXP[info_browse] + !String.IsEqual(ListItem.DBType,artist)</visible>
+					<item id="1"><!-- Kodi has no Play for an artist: the helper plays its songs shuffled, as C1 did -->
+						<visible>!$EXP[info_browse] | $EXP[info_browse_artist]</visible>
 						<label>$LOCALIZE[208]</label>
 						<icon>icons/Play.png</icon>
-						<onclick>SendClick(8)</onclick>
+						<onclick condition="!$EXP[info_browse_artist]">SendClick(8)</onclick>
+						<onclick condition="$EXP[info_browse_artist]">RunScript(script.copacetic.helper,action=shuffle,type=artist,id=$INFO[ListItem.DBID])</onclick>
+						<onclick condition="$EXP[info_browse_artist]">Dialog.Close(musicinformation)</onclick>
 					</item>
 					<item id="2">
-						<visible>$EXP[info_browse]</visible>
+						<visible>$EXP[info_browse] | $EXP[info_browse_artist]</visible>
 						<label>$LOCALIZE[31224]</label>
 						<icon>icons/FolderOpen.png</icon>
 						<onclick>SetProperty(info_browse,$VAR[path_info_browse],home)</onclick><!-- read while the dialog is up: after its close ListItem is the window's -->
 						<include content="atr_info_browse">
+							<param name="condition" value="!$EXP[info_browse_artist]" />
 							<param name="path" value="$INFO[Window(home).Property(info_browse)]" />
+						</include>
+						<include content="atr_info_browse">
+							<param name="condition" value="$EXP[info_browse_artist]" />
+							<param name="dialog" value="musicinformation" />
+							<param name="path" value="$INFO[Window(home).Property(info_browse)]" />
+							<param name="window" value="music" />
 						</include>
 						<onclick>ClearProperty(info_browse,home)</onclick>
 					</item>
@@ -292,16 +296,18 @@
 		</include>
 	</include>
 
-	<!-- leave info for a library folder: in Videos the listing updates in place (no window close and re-open), elsewhere
-	     Videos opens on it once the dialog is gone (ActivateWindow is refused under a modal dialog) -->
+	<!-- leave info for a library folder: in its media window the listing updates in place (no window close and re-open),
+	     elsewhere the window opens on it once the dialog is gone (ActivateWindow is refused under a modal dialog) -->
 	<include name="atr_info_browse">
 		<param name="condition" default="true" />
+		<param name="dialog" default="movieinformation" />
 		<param name="path" />
+		<param name="window" default="videos" />
 		<definition>
-			<onclick condition="[$PARAM[condition]] + Window.IsActive(videos)">Container.Update("$PARAM[path]")</onclick>
-			<onclick condition="$PARAM[condition]">Dialog.Close(movieinformation,true)</onclick>
-			<onclick condition="[$PARAM[condition]] + Window.IsActive(videos)">SetFocus(50)</onclick><!-- the list's hook records the new path -->
-			<onclick condition="[$PARAM[condition]] + !Window.IsActive(videos)">ActivateWindow(videos,"$PARAM[path]",return)</onclick>
+			<onclick condition="[$PARAM[condition]] + Window.IsActive($PARAM[window])">Container.Update("$PARAM[path]")</onclick>
+			<onclick condition="$PARAM[condition]">Dialog.Close($PARAM[dialog],true)</onclick>
+			<onclick condition="[$PARAM[condition]] + Window.IsActive($PARAM[window])">SetFocus(50)</onclick><!-- the list's hook records the new path -->
+			<onclick condition="[$PARAM[condition]] + !Window.IsActive($PARAM[window])">ActivateWindow($PARAM[window],"$PARAM[path]",return)</onclick>
 		</definition>
 	</include>
 
@@ -321,7 +327,9 @@
 
 	<!-- Browse: a library set, show or season, as Kodi's Play would open it (GUIDialogVideoInfo.cpp:779-803); plugins keep Kodi's Play -->
 	<expression name="info_browse">[String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + Integer.IsGreater(ListItem.DBID,0) + !String.StartsWith(ListItem.FolderPath,plugin://)</expression>
+	<expression name="info_browse_artist">String.IsEqual(ListItem.DBType,artist) + Integer.IsGreater(ListItem.DBID,0)</expression><!-- Play and Browse, as a film's tabs -->
 	<variable name="path_info_browse">
+		<value condition="String.IsEqual(ListItem.DBType,artist)">musicdb://artists/$INFO[ListItem.DBID]/</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">videodb://movies/sets/$INFO[ListItem.DBID]/?setid=$INFO[ListItem.DBID]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/$INFO[ListItem.Season]/</value>
