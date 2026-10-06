@@ -655,7 +655,7 @@
 	<expression name="infoscreen_gallery_square">!String.IsEmpty(ListItem.Art(square))</expression>
 	<expression name="infoscreen_gallery">$EXP[infoscreen_gallery_bento] | $EXP[infoscreen_gallery_artist]</expression><!-- the Gallery tab: a video bento or the artist's -->
 
-	<include name="img_infoscreen_tile"><!-- a tile, focusable: lemon ring and the grid's bounce; Select shows its live art full screen (blk_infoscreen_zoom) -->
+	<include name="img_infoscreen_tile"><!-- a tile, focusable: lemon ring and the grid's bounce (efx_focus_bump, art and ring together); Select shows its live art full screen (blk_infoscreen_zoom) -->
 		<param name="back" /><!-- the bento group's id: Back's target while zoomed -->
 		<param name="condition" default="true" />
 		<param name="entrance" default="efx_none" /><!-- a Visible animation: the tile's own <visible> flips, so each tile can take its own -->
@@ -664,6 +664,7 @@
 		<param name="onright" default="noop" />
 		<param name="onup" default="4611" />
 		<param name="visible" default="true" />
+		<param name="zoom" /><!-- efx_focus_bump's zoom for this tile's long side -->
 		<definition>
 			<control type="group">
 				<visible>$PARAM[visible]</visible>
@@ -675,19 +676,23 @@
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$PARAM[condition]" />
 				</include>
-				<animation effect="zoom" center="auto" start="102" end="100" time="transition_0.75x" tween="back" easing="in" reversible="false" condition="Control.HasFocus($PARAM[id])">Conditional</animation><!-- the grid's focus bounce -->
-				<control type="image">
-					<aspectratio scalediffuse="false">scale</aspectratio><!-- the diffuse maps to the tile, not the cropped art that overflows it -->
-					<fadetime>transition_3x</fadetime>
-					<texture background="true" diffuse="diffuses/infoscreen_tile_$PARAM[art].png">$PARAM[texture]</texture>
-				</control>
-				<control type="image"><!-- focus ring: one per tile size, drawn whole -->
+				<include content="efx_focus_bump">
+					<param name="condition" value="Control.HasFocus($PARAM[id])" />
+					<param name="type" value="Conditional" />
+					<param name="zoom" value="$PARAM[zoom]" />
+				</include>
+				<control type="image"><!-- focus ring: one per tile size, drawn whole; 6px band outside the art with a 1px lip under it, drawn first so the art covers the lip -->
 					<visible>Control.HasFocus($PARAM[id])</visible>
 					<left>-6</left>
 					<right>-6</right>
 					<top>-6</top>
 					<bottom>-6</bottom>
 					<texture colordiffuse="lemon_meringue">borders/infoscreen_tile_$PARAM[art].png</texture>
+				</control>
+				<control type="image">
+					<aspectratio scalediffuse="false">scale</aspectratio><!-- the diffuse maps to the tile, not the cropped art that overflows it -->
+					<fadetime>transition_3x</fadetime>
+					<texture background="true" diffuse="diffuses/infoscreen_tile_$PARAM[art].png">$PARAM[texture]</texture>
 				</control>
 				<control type="button" id="$PARAM[id]">
 					<visible>$PARAM[condition]</visible><!-- the tile fades by alpha only: a tile with no art can't take focus, and a move to it follows its own navigation on -->
@@ -814,6 +819,7 @@
 					<param name="top" value="0" />
 					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="520" />
+					<param name="zoom" value="102.05" />
 				</include>
 				<include content="img_infoscreen_tile"><!-- fanart, else landscape -->
 					<param name="art" value="fanart" />
@@ -830,6 +836,7 @@
 					<param name="top" value="0" />
 					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="800" />
+					<param name="zoom" value="102" />
 				</include>
 				<include content="img_infoscreen_tile" condition="$PARAM[keyart]"><!-- keyart -->
 					<param name="art" value="keyart" />
@@ -845,6 +852,7 @@
 					<param name="top" value="0" />
 					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="300" />
+					<param name="zoom" value="103.55" />
 				</include>
 				<include content="img_infoscreen_tile"><!-- square -->
 					<param name="art" value="square" />
@@ -862,6 +870,7 @@
 					<param name="top" value="480" />
 					<param name="visible" value="$PARAM[visible]" />
 					<param name="width" value="300" />
+					<param name="zoom" value="105.33" />
 				</include>
 				<include content="grp_infoscreen_identity"><!-- beside the square -->
 					<param name="condition" value="$EXP[infoscreen_gallery_square]" />
@@ -1207,6 +1216,7 @@
 				<param name="top" value="0" />
 				<param name="visible" value="$EXP[infoscreen_gallery_shown]" />
 				<param name="width" value="450" />
+				<param name="zoom" value="103.55" />
 			</include>
 			<include content="img_infoscreen_tile"><!-- fanart -->
 				<param name="art" value="fanart" />
@@ -1222,6 +1232,7 @@
 				<param name="top" value="0" />
 				<param name="visible" value="$EXP[infoscreen_gallery_shown]" />
 				<param name="width" value="800" />
+				<param name="zoom" value="102" />
 			</include>
 		</control>
 	</include>
