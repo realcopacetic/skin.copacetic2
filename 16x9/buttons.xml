@@ -87,4 +87,161 @@
 		</definition>
 	</include>
 
+	<include name="grp_button_strip">
+		<!-- The modal button strip, either way round: 64 buttons at itemgap 36 (a 100 pitch), hidden ones
+		     reflow the rest; icons ride grp_button_icons. (notes: grp_button_strip) -->
+		<param name="align" default="center" />
+		<param name="height" />
+		<param name="left" default="0" />
+		<param name="ondown" default="noop" />
+		<param name="onleft" default="noop" />
+		<param name="onright" default="noop" />
+		<param name="onup" default="noop" />
+		<param name="orientation" />
+		<param name="top" default="0" />
+		<param name="width" />
+		<definition>
+			<control type="grouplist" id="4000">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<orientation>$PARAM[orientation]</orientation>
+				<align>$PARAM[align]</align>
+				<itemgap>36</itemgap>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
+				<onleft>$PARAM[onleft]</onleft>
+				<onright>$PARAM[onright]</onright>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_button_icons">
+		<!-- The icons for grp_button_strip: 32 children at itemgap 68 also pitch 100, so they reflow with the
+		     buttons; pass the strip's rect inset 16 on every side and each icon centres in its button -->
+		<param name="align" default="center" />
+		<param name="height" />
+		<param name="left" />
+		<param name="orientation" />
+		<param name="top" />
+		<param name="width" />
+		<definition>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<orientation>$PARAM[orientation]</orientation>
+				<align>$PARAM[align]</align>
+				<itemgap>68</itemgap>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_modal">
+		<!-- The 64x64 button: a 3px underline when focused, matching the icon stroke; its label is real
+		     but transparent, for System.CurrentControl. (notes: btn_modal) -->
+		<param name="id" />
+		<param name="label" default="" /><!-- Select's are set by the engine (222 for 7, the caller's for 5/8); FileBrowser's are not -->
+		<param name="left" default="0" /><!-- position only for pinned buttons; grouplists place their own -->
+		<param name="top" default="0" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<visible>$PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>64</width>
+				<height>64</height>
+				<label>$PARAM[label]</label>
+				<textcolor>transparent</textcolor>
+				<focusedcolor>transparent</focusedcolor>
+				<disabledcolor>transparent</disabledcolor>
+				<texturefocus border="1,0,1,4" infill="false" colordiffuse="ghosted">controls/Underline.png</texturefocus>
+				<texturenofocus />
+				<nested /><!-- navigation, for buttons outside the 4000 grouplist -->
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_modal_button">
+		<!-- the 32 icon for btn_modal $PARAM[id], in blk_modal_button_icons -->
+		<param name="icon" />
+		<param name="id" />
+		<definition>
+			<control type="image">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<width>32</width>
+				<height>32</height>
+				<texture colordiffuse="ghosted">$PARAM[icon]</texture>
+				<include content="ani_{type}_fade">
+					<param name="condition" value="!Control.HasFocus($PARAM[id]) + Control.IsEnabled($PARAM[id])" />
+					<param name="end" value="50" />
+					<param name="start" value="100" />
+					<param name="time" value="0x" />
+					<param name="type" value="Conditional" />
+				</include>
+				<include content="ani_{type}_fade"><!-- disabled (FileBrowser's OK on a folder): ghosted20 -->
+					<param name="condition" value="!Control.IsEnabled($PARAM[id])" />
+					<param name="end" value="20" />
+					<param name="start" value="100" />
+					<param name="time" value="0x" />
+					<param name="type" value="Conditional" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_pill">
+		<!-- The pill itself: squidink backing sized to the focused control's label -->
+		<param name="align" default="left" /><!-- center: the pill centres in its 358 box -->
+		<definition>
+			<control type="grouplist"><!-- backing: 2x caps scale cleanly as plain images; the middle is sized by an invisible copy of the label -->
+				<width>358</width>
+				<height>42</height>
+				<orientation>horizontal</orientation>
+				<align>$PARAM[align]</align>
+				<itemgap>0</itemgap><!-- the middle meets each cap at its 21 radius; any overlap shows as square shoulders -->
+				<control type="image">
+					<width>21</width>
+					<height>42</height>
+					<texture colordiffuse="squidink">controls/PillCap.png</texture>
+				</control>
+				<control type="button">
+					<enable>false</enable>
+					<width>auto</width>
+					<height>42</height>
+					<textoffsetx>-5</textoffsetx><!-- auto width is text + 2 x offset: 10 short, so the label keeps 16 padding inside 21 caps -->
+					<label>$INFO[System.CurrentControl]</label>
+					<font>button_s</font>
+					<disabledcolor>transparent</disabledcolor>
+					<texturenofocus colordiffuse="squidink">common/white.png</texturenofocus>
+				</control>
+				<control type="image">
+					<width>21</width>
+					<height>42</height>
+					<texture flipx="true" colordiffuse="squidink">controls/PillCap.png</texture>
+				</control>
+			</control>
+			<control type="grouplist"><!-- the label, drawn over the backing so the right cap's overlap can't cover it; 16 in from each side, so it centres with the backing -->
+				<left>16</left>
+				<width>326</width>
+				<height>42</height>
+				<orientation>horizontal</orientation>
+				<align>$PARAM[align]</align>
+				<control type="label">
+					<width>auto</width>
+					<height>42</height>
+					<aligny>center</aligny>
+					<label>$INFO[System.CurrentControl]</label>
+					<font>button_s</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 </includes>

@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Floating modals, drawn without the shell (DialogConfirm); they share the button pieces in buttons.xml.
+	     Notes: coding-notes/copacetic/skin/modal_float.md -->
+
+	<expression name="confirm_icons">[!Control.IsVisible(10) | String.IsEqual(Control.GetLabel(10),$LOCALIZE[106]) | String.IsEqual(Control.GetLabel(10),$LOCALIZE[222]) | String.IsEqual(Control.GetLabel(10),$LOCALIZE[15015]) | String.IsEqual(Control.GetLabel(10),$LOCALIZE[20428]) | String.IsEqual(Control.GetLabel(10),$LOCALIZE[13391])] + [!Control.IsVisible(11) | String.IsEqual(Control.GetLabel(11),$LOCALIZE[107]) | String.IsEqual(Control.GetLabel(11),$LOCALIZE[186]) | String.IsEqual(Control.GetLabel(11),$LOCALIZE[15014]) | String.IsEqual(Control.GetLabel(11),$LOCALIZE[20429]) | String.IsEqual(Control.GetLabel(11),$LOCALIZE[208])] + [!Control.IsVisible(12) | String.IsEqual(Control.GetLabel(12),$LOCALIZE[10004])]</expression><!-- DialogConfirm: every shown button has a known label, so the row shows icons; else text -->
+	<variable name="texture_confirm_no"><!-- button 10: No, Cancel and the known alternatives -->
+		<value condition="String.IsEqual(Control.GetLabel(10),$LOCALIZE[15015])">icons/Trash.png</value>
+		<value condition="String.IsEqual(Control.GetLabel(10),$LOCALIZE[20428])">icons/FileText.png</value>
+		<value condition="String.IsEqual(Control.GetLabel(10),$LOCALIZE[13391])">icons/Eject.png</value>
+		<value>icons/X.png</value>
+	</variable>
+	<variable name="texture_confirm_yes"><!-- button 11: Yes, OK and the known alternatives -->
+		<value condition="String.IsEqual(Control.GetLabel(11),$LOCALIZE[20429])">icons/Files.png</value>
+		<value condition="String.IsEqual(Control.GetLabel(11),$LOCALIZE[208])">icons/Play.png</value>
+		<value>icons/Check.png</value>
+	</variable>
+	<variable name="label_confirm_heading"><!-- progress adds its percentage; 20 is hidden by every other dialog on this file -->
+		<value condition="Control.IsVisible(20)">$INFO[Control.GetLabel(1)][COLOR ibis] – $INFO[System.Progressbar]%[/COLOR]</value>
+		<value>$INFO[Control.GetLabel(1)]</value>
+	</variable>
+
+	<include name="tpl_confirm">
+		<!-- DialogConfirm: heading, text, progress bar and button row stacked in a 1200 column centred on screen;
+		     the row is the modal icon strip laid flat, or text buttons for unknown labels. (notes: modal_float.md) -->
+		<param name="align" default="center" /><!-- center | left: the text, the rows and the pill offsets -->
+		<definition>
+			<control type="grouplist">
+				<left>360</left>
+				<width>1200</width>
+				<height>1080</height>
+				<orientation>vertical</orientation>
+				<align>center</align>
+				<itemgap>30</itemgap>
+				<control type="textbox">
+					<width>1200</width>
+					<height max="120">auto</height>
+					<align>$PARAM[align]</align>
+					<label>$VAR[label_confirm_heading]</label>
+					<font>title_wide_l</font>
+				</control>
+				<control type="textbox" id="9"><!-- set by Kodi; long text scrolls by itself (textbox default) -->
+					<width>1200</width>
+					<height max="360">auto</height>
+					<align>$PARAM[align]</align>
+					<font>description_l</font>
+				</control>
+				<control type="group"><!-- progress: 4px fill over a centred 2px track, as blk_progressbar -->
+					<visible>Control.IsVisible(20)</visible>
+					<width>1200</width>
+					<height>4</height>
+					<control type="image">
+						<top>1</top>
+						<width>1200</width>
+						<height>2</height>
+						<texture colordiffuse="ghosted10">common/white.png</texture>
+					</control>
+					<control type="progress" id="20">
+						<width>1200</width>
+						<height>4</height>
+						<texturebg colordiffuse="transparent">common/white.png</texturebg>
+					</control>
+				</control>
+				<control type="group"><!-- buttons: 30 more above, for 60 after the text -->
+					<visible>Control.IsVisible(10) | Control.IsVisible(11) | Control.IsVisible(12)</visible>
+					<width>1200</width>
+					<height>94</height>
+					<control type="group"><!-- icons: alpha, not <visible>, so the real buttons keep focus in both modes -->
+						<include content="ani_{type}_fade">
+							<param name="condition" value="!$EXP[confirm_icons]" />
+							<param name="end" value="0" />
+							<param name="start" value="100" />
+							<param name="type" value="Conditional" />
+						</include>
+						<include content="grp_button_strip">
+							<param name="align" value="$PARAM[align]" />
+							<param name="height" value="64" />
+							<param name="onleft" value="4000" /><!-- own id: wrap -->
+							<param name="onright" value="4000" />
+							<param name="orientation" value="horizontal" />
+							<param name="top" value="30" />
+							<param name="width" value="1200" />
+							<include content="btn_modal"><!-- no, or cancel (222) -->
+								<param name="id" value="10" />
+							</include>
+							<include content="btn_modal"><!-- custom: yes/no only when the caller names it -->
+								<param name="id" value="12" />
+							</include>
+							<include content="btn_modal"><!-- yes, or OK -->
+								<param name="id" value="11" />
+							</include>
+						</include>
+						<include content="grp_button_icons"><!-- the strip's rect inset 16 -->
+							<param name="align" value="$PARAM[align]" />
+							<param name="height" value="32" />
+							<param name="left" value="16" />
+							<param name="orientation" value="horizontal" />
+							<param name="top" value="46" />
+							<param name="width" value="1168" />
+							<include content="img_modal_button">
+								<param name="icon" value="$VAR[texture_confirm_no]" />
+								<param name="id" value="10" />
+							</include>
+							<include content="img_modal_button"><!-- only Settings reaches icon mode -->
+								<param name="icon" value="icons/GearFine.png" />
+								<param name="id" value="12" />
+							</include>
+							<include content="img_modal_button">
+								<param name="icon" value="$VAR[texture_confirm_yes]" />
+								<param name="id" value="11" />
+							</include>
+						</include>
+						<control type="group"><!-- the pill, 6 under the focused button -->
+							<visible>ControlGroup(4000).HasFocus()</visible>
+							<top>100</top>
+							<width>358</width>
+							<height>42</height>
+							<include content="atr_confirm_pill_$PARAM[align]" />
+							<include content="blk_modal_pill">
+								<param name="align" value="$PARAM[align]" />
+							</include>
+						</control>
+					</control>
+					<control type="group"><!-- text: mirrors of the real buttons, a line layer under a label layer -->
+						<include content="ani_{type}_fade">
+							<param name="condition" value="$EXP[confirm_icons]" />
+							<param name="end" value="0" />
+							<param name="start" value="100" />
+							<param name="type" value="Conditional" />
+						</include>
+						<include content="grp_confirm_text">
+							<param name="align" value="$PARAM[align]" />
+							<param name="layer" value="line" />
+						</include>
+						<include content="grp_confirm_text">
+							<param name="align" value="$PARAM[align]" />
+							<param name="layer" value="label" />
+						</include>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="atr_confirm_pill_center">
+		<!-- the pill box centred on the row's middle (600 - 179), then on button k of n -->
+		<definition>
+			<left>421</left>
+			<animation effect="slide" end="-100,0" time="0" condition="Integer.IsEqual(Container(4000).NumItems,3) + Integer.IsEqual(Container(4000).CurrentItem,1)">Conditional</animation>
+			<animation effect="slide" end="-50,0" time="0" condition="Integer.IsEqual(Container(4000).NumItems,2) + Integer.IsEqual(Container(4000).CurrentItem,1)">Conditional</animation>
+			<animation effect="slide" end="50,0" time="0" condition="Integer.IsEqual(Container(4000).NumItems,2) + Integer.IsEqual(Container(4000).CurrentItem,2)">Conditional</animation>
+			<animation effect="slide" end="100,0" time="0" condition="Integer.IsEqual(Container(4000).NumItems,3) + Integer.IsEqual(Container(4000).CurrentItem,3)">Conditional</animation>
+		</definition>
+	</include>
+
+	<include name="atr_confirm_pill_left">
+		<!-- the pill starts under the first button's left edge (centred, it would be clipped by the column), then 100 per button -->
+		<definition>
+			<left>0</left>
+			<animation effect="slide" end="100,0" time="0" condition="Integer.IsEqual(Container(4000).CurrentItem,2)">Conditional</animation>
+			<animation effect="slide" end="200,0" time="0" condition="Integer.IsEqual(Container(4000).CurrentItem,3)">Conditional</animation>
+		</definition>
+	</include>
+
+	<include name="grp_confirm_text">
+		<!-- One layer of DialogConfirm's text buttons: auto-width copies of 10/12/11, so both layers reflow
+		     identically; the label layer dims unfocused buttons, the line layer shows only the focused one -->
+		<param name="align" />
+		<param name="layer" /><!-- label | line -->
+		<definition>
+			<control type="grouplist">
+				<top>30</top>
+				<width>1200</width>
+				<height>64</height>
+				<orientation>horizontal</orientation>
+				<align>$PARAM[align]</align>
+				<itemgap>60</itemgap>
+				<include content="btn_confirm_text_$PARAM[layer]">
+					<param name="id" value="10" />
+				</include>
+				<include content="btn_confirm_text_$PARAM[layer]">
+					<param name="id" value="12" />
+				</include>
+				<include content="btn_confirm_text_$PARAM[layer]">
+					<param name="id" value="11" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_confirm_text_label">
+		<!-- the label of real button $PARAM[id]: ghosted50 unless it has focus -->
+		<param name="id" />
+		<definition>
+			<control type="button">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<enable>false</enable>
+				<width>auto</width>
+				<height>64</height>
+				<textoffsetx>0</textoffsetx>
+				<label>$INFO[Control.GetLabel($PARAM[id])]</label>
+				<font>description_l</font>
+				<disabledcolor>ghosted</disabledcolor>
+				<include content="ani_{type}_fade">
+					<param name="condition" value="!Control.HasFocus($PARAM[id])" />
+					<param name="end" value="50" />
+					<param name="start" value="100" />
+					<param name="type" value="Conditional" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_confirm_text_line">
+		<!-- the 3px underline under real button $PARAM[id]'s label, only while it has focus -->
+		<param name="id" />
+		<definition>
+			<control type="button">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<enable>false</enable>
+				<width>auto</width>
+				<height>64</height>
+				<textoffsetx>0</textoffsetx>
+				<label>$INFO[Control.GetLabel($PARAM[id])]</label>
+				<font>description_l</font>
+				<disabledcolor>transparent</disabledcolor>
+				<texturenofocus border="1,0,1,4" infill="false" colordiffuse="ghosted">controls/Underline.png</texturenofocus>
+				<include content="ani_{type}_fade">
+					<param name="condition" value="!Control.HasFocus($PARAM[id])" />
+					<param name="end" value="0" />
+					<param name="start" value="100" />
+					<param name="type" value="Conditional" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+</includes>
