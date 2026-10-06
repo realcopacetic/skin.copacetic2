@@ -1,23 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- Notes: coding-notes/copacetic/skin/DialogBusy.md -->
-	<!-- busydialog -->
-	<!-- Never opens itself, and closes when a trailer request is pending or cancelled, so input flows.
-	     busydialognocancel shares this file but always closes (notes: Window visible condition). -->
-	<visible>Window.IsActive(busydialog) + !String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEqual(Window(home).Property(trailer_state),cancelled)</visible>
+	<!-- busydialog, busydialognocancel: one file, a spinner pill in the right HUD berth -->
+	<!-- Each copy's condition names only itself (Window.Is is the window evaluating it), so the condition never
+	     opens either; closes while a trailer request is pending or cancelled, so input flows (notes: Window visible condition) -->
+	<visible>[[Window.Is(busydialog) + Window.IsActive(busydialog)] | [Window.Is(busydialognocancel) + Window.IsActive(busydialognocancel)]] + !String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEqual(Window(home).Property(trailer_state),cancelled)</visible>
+	<include content="ani_windowopen/close_hud"><!-- arrives after a 1x delay, so short busies are never seen; leaves at once, as a closing modal keeps eating input (notes: Spinner) -->
+		<param name="delay" value="transition_1x" />
+		<param name="out_time" value="0" />
+		<param name="slide" value="195,0" />
+		<param name="zoom_center" value="1815,75" />
+	</include>
 	<controls>
-		<control type="image">
-			<!-- spinner appears after a 1x delay, so short busies are never seen; no close fade,
-			     as a closing modal keeps eating input (notes: Spinner) -->
-			<include content="ani_windowopen/close_fade1x_delay1x">
-				<param name="fadeout" value="false" />
+		<control type="group"><!-- steps back while the volume pill shares the berth -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!Window.IsVisible(volumebar)" />
 			</include>
-			<left>1830</left>
-			<top>30</top>
-			<width>60</width>
-			<height>60</height>
-			<texture colordiffuse="ghosted">icons/CircleNotch.png</texture>
-			<animation effect="rotate" start="0" end="360" center="auto" time="1200" loop="true" condition="true">Conditional</animation>
+			<include content="blk_hud_shell">
+				<param name="left" value="1725" />
+				<param name="ring" value="borders/hud_right.png" />
+				<param name="width" value="180" />
+				<control type="image">
+					<left>58</left>
+					<top>28</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="ghosted">icons/CircleNotch.png</texture>
+					<animation effect="rotate" start="0" end="360" center="auto" time="1200" loop="true" condition="true">Conditional</animation>
+				</control>
+			</include>
 		</control>
 	</controls>
 </window>

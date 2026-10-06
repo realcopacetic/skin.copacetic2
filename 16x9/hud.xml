@@ -120,6 +120,17 @@
 				<param name="width" value="180" />
 				<param name="zoom_center" value="1815,75" />
 			</include>
+			<include content="blk_hud_blur"><!-- Right berth: busy spinner, while the volume pill isn't up -->
+				<param name="dim" value="$PARAM[dim]" />
+				<param name="glass" value="$PARAM[glass]" />
+				<param name="left" value="1725" />
+				<param name="motion" value="busy" />
+				<param name="slide" value="195,0" />
+				<param name="slideshow" value="$PARAM[slideshow]" />
+				<param name="visible" value="[Window.IsVisible(busydialog) | Window.IsVisible(busydialognocancel)] + !Window.IsActive(volumebar)" />
+				<param name="width" value="180" />
+				<param name="zoom_center" value="1815,75" />
+			</include>
 			<include content="blk_hud_blur"><!-- Modal berth: glass always on; the shell covers whatever is under it -->
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="glass" value="true" />
@@ -227,29 +238,35 @@
 	<include name="ani_{in}/{out}_hud">
 		<!-- Arrive/depart for a HUD pill: slides in from its edge with a fade and slight zoom.
 		     slide is the start offset x,y; zoom_center the berth centre. (notes: ani_{in}/{out}_hud) -->
+		<param name="delay" default="0" /><!-- arrival only: the busy pill waits 1x so short busies are never seen -->
 		<param name="in" />
 		<param name="out" />
+		<param name="out_time" default="transition_0.5x" />
 		<definition>
 			<animation type="$PARAM[in]">
-				<effect type="slide" start="$PARAM[slide]" end="0,0" time="transition_1x" tween="sine" easing="inout" />
-				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
-				<effect type="zoom" start="85" end="100" center="$PARAM[zoom_center]" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="slide" start="$PARAM[slide]" end="0,0" time="transition_1x" delay="$PARAM[delay]" tween="sine" easing="inout" />
+				<effect type="fade" start="0" end="100" time="transition_1x" delay="$PARAM[delay]" tween="sine" easing="inout" />
+				<effect type="zoom" start="85" end="100" center="$PARAM[zoom_center]" time="transition_1x" delay="$PARAM[delay]" tween="sine" easing="inout" />
 			</animation>
 			<animation type="$PARAM[out]">
-				<effect type="slide" start="0,0" end="$PARAM[slide]" time="transition_0.5x" tween="sine" easing="inout" />
-				<effect type="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" />
-				<effect type="zoom" start="100" end="85" center="$PARAM[zoom_center]" time="transition_0.5x" tween="sine" easing="inout" />
+				<effect type="slide" start="0,0" end="$PARAM[slide]" time="$PARAM[out_time]" tween="sine" easing="inout" />
+				<effect type="fade" start="100" end="0" time="$PARAM[out_time]" tween="sine" easing="inout" />
+				<effect type="zoom" start="100" end="85" center="$PARAM[zoom_center]" time="$PARAM[out_time]" tween="sine" easing="inout" />
 			</animation>
 		</definition>
 	</include>
 
 	<include name="ani_windowopen/close_hud">
+		<param name="delay" default="0" />
+		<param name="out_time" default="transition_0.5x" />
 		<param name="slide" default="0,-135" />
 		<param name="zoom_center" default="960,75" />
 		<definition>
 			<include content="ani_{in}/{out}_hud">
+				<param name="delay" value="$PARAM[delay]" />
 				<param name="in" value="WindowOpen" />
 				<param name="out" value="WindowClose" />
+				<param name="out_time" value="$PARAM[out_time]" />
 				<param name="slide" value="$PARAM[slide]" />
 				<param name="zoom_center" value="$PARAM[zoom_center]" />
 			</include>
@@ -263,6 +280,22 @@
 			<include content="ani_{in}/{out}_hud">
 				<param name="in" value="Visible" />
 				<param name="out" value="Hidden" />
+				<param name="slide" value="$PARAM[slide]" />
+				<param name="zoom_center" value="$PARAM[zoom_center]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="ani_visible/hidden_busy">
+		<!-- the busy pill's glass: arrives with the pill's 1x delay and leaves at once, as the pill does -->
+		<param name="slide" />
+		<param name="zoom_center" />
+		<definition>
+			<include content="ani_{in}/{out}_hud">
+				<param name="delay" value="transition_1x" />
+				<param name="in" value="Visible" />
+				<param name="out" value="Hidden" />
+				<param name="out_time" value="0" />
 				<param name="slide" value="$PARAM[slide]" />
 				<param name="zoom_center" value="$PARAM[zoom_center]" />
 			</include>
