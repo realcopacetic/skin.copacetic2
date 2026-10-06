@@ -293,12 +293,12 @@
 						<label>$LOCALIZE[207]</label>
 						<icon>icons/Textbox.png</icon>
 					</item>
-					<item id="3"><!-- Kodi's Choose art; Kodi disables it for video assets, plugin items and profiles that can't write -->
-						<visible>Window.Is(movieinformation) + $EXP[infoscreen_artwork_bento] + Integer.IsGreater(ListItem.DBID,0) + Control.IsEnabled(10)</visible>
-						<label>$LOCALIZE[39123]</label>
-						<icon>icons/ImageSquare.png</icon>
-						<onclick>SendClick(10)</onclick><!-- returns once Kodi's art dialogs have closed -->
-						<onclick>SetProperty(infoscreen_artwork_visit,$INFO[System.Time(hh:mm:ss)],home)</onclick><!-- a new stamp: the tiles restart on the new art -->
+					<item id="3"><!-- Gallery: the artwork tiles, for browsing; Choose art is in Manage. Select goes into the tiles -->
+						<visible>Window.Is(movieinformation) + $EXP[infoscreen_artwork_bento]</visible>
+						<label>$LOCALIZE[31037]</label>
+						<icon>icons/Images.png</icon>
+						<onclick condition="$EXP[infoscreen_artwork_keyart]">SetFocus(4621)</onclick>
+						<onclick condition="!$EXP[infoscreen_artwork_keyart]">SetFocus(4631)</onclick>
 					</item>
 					<item id="4">
 						<visible>$EXP[infoscreen_manage]</visible>
@@ -338,10 +338,11 @@
 	</include>
 
 	<!-- Manage page: Kodi's item actions as a vertical marquee, a row only where Kodi offers its button. Kodi enables and
-	     hides 6 and 7 itself; it sets nothing on Versions (14) and Extras (15), whose manager takes a library movie -->
-	<expression name="infoscreen_manage">$EXP[infoscreen_manage_trailer] | $EXP[infoscreen_manage_userrating] | $EXP[infoscreen_manage_assets] | $EXP[infoscreen_manage_refresh]</expression>
+	     hides 6, 7 and 10 itself; it sets nothing on Versions (14) and Extras (15), whose manager takes a library movie -->
+	<expression name="infoscreen_manage">$EXP[infoscreen_manage_trailer] | $EXP[infoscreen_manage_userrating] | $EXP[infoscreen_manage_assets] | $EXP[infoscreen_manage_art] | $EXP[infoscreen_manage_refresh]</expression>
 	<expression name="infoscreen_manage_trailer">Window.Is(movieinformation) + !String.IsEmpty(ListItem.Trailer)</expression>
 	<expression name="infoscreen_manage_assets">String.IsEqual(ListItem.DBType,movie) + Integer.IsGreater(ListItem.DBID,0)</expression>
+	<expression name="infoscreen_manage_art">Control.IsVisible(10) + Control.IsEnabled(10)</expression><!-- Kodi's Choose art, in all three dialogs; video info disables it for video assets, plugin items and profiles that can't write -->
 	<expression name="infoscreen_manage_refresh">Control.IsVisible(6) + Control.IsEnabled(6)</expression>
 	<expression name="infoscreen_manage_userrating">Control.IsVisible(7) + Control.IsEnabled(7)</expression>
 	<include name="blk_info_manage">
@@ -380,6 +381,12 @@
 						<label>$LOCALIZE[40211]</label>
 						<icon>icons/Popcorn.png</icon>
 						<onclick>SendClick(15)</onclick>
+					</item>
+					<item id="6"><!-- Kodi's Select and file browser; the Gallery tiles restart on the new art when the tab next shows -->
+						<visible>$EXP[infoscreen_manage_art]</visible>
+						<label>$LOCALIZE[13511]</label>
+						<icon>icons/Mountains.png</icon>
+						<onclick>SendClick(10)</onclick>
 					</item>
 					<item id="4">
 						<visible>$EXP[infoscreen_manage_refresh]</visible>
@@ -536,7 +543,7 @@
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
 
-	<!-- Artwork tab. Notes: briefs/2026-10-05-infoscreen-artwork.md, copacetic/features/infoscreen-artwork-rotation.md -->
+	<!-- Gallery tab (the Artwork tiles). Notes: briefs/2026-10-05-infoscreen-artwork.md, copacetic/features/infoscreen-artwork-rotation.md -->
 	<expression name="infoscreen_artwork_bento">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow)] + !String.IsEmpty(ListItem.Art(poster)) + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
 	<expression name="infoscreen_artwork_keyart">!String.IsEmpty(ListItem.Art(keyart))</expression>
 	<expression name="infoscreen_artwork_square">!String.IsEmpty(ListItem.Art(square))</expression>
