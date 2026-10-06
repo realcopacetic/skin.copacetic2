@@ -10,7 +10,8 @@
 	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_plot] + !$EXP[infoscreen_tab_trailer] + !$EXP[infoscreen_tab_tracks]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
 	<expression name="infoscreen_artwork_shown">[Control.HasFocus(4611) | $EXP[infoscreen_artwork_focus]] + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_gallery]</expression><!-- the Artwork tab's bento is up -->
 	<expression name="infoscreen_artwork_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634) | Control.HasFocus(4641) | Control.HasFocus(4642)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634, artist 4641-4642) -->
-	<expression name="infoscreen_floor_ready">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://) + !Container(9300).IsUpdating</expression><!-- this item's serve has landed: closing leaves 9300 on the empty folder, and a forced close or a rail keeps the last item while the new job runs -->
+	<expression name="infoscreen_floor_ready">$EXP[infoscreen_floor_served] + !Container(9300).IsUpdating</expression><!-- this item's serve has landed: a forced close or a rail keeps the last item while the new job runs -->
+	<expression name="infoscreen_floor_served">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)</expression><!-- a serve has landed since the open (closing leaves 9300 on the empty folder); steady across rail steps -->
 
 	<!-- plugins (blk_plugins_item): 9000 is fixed on the dialog item; 9300 serves a focused rail's item, else the dialog item -->
 	<variable name="content_artwork_item"><!-- the icon is the poster the page draws (URL identity); rect 2 is where the stars can sit (y 390-525 as the stack centres) -->
@@ -821,9 +822,10 @@
 
 	<!-- Plot tab: the title, then the plot as a rendered text image tinted in the item's colours, with an accent
 	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
-	<variable name="content_textrenderer_item"><!-- rendered once per item, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
+	<variable name="content_textrenderer_item"><!-- rendered once per item, once 9300 has served, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
 	     An item carries only one of the three texts (an artist's or album's are music database properties) -->
-		<value condition="$EXP[infoscreen_plot]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+		<value>special://skin/extras/empty/</value><!-- no text, or the floor not down yet (the page's own serves go first): never the last item's render -->
 	</variable>
 	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Plot -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
