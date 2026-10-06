@@ -14,7 +14,7 @@
       "index": { "start": 3200 },
       "items_from": "edges",
       "range": { "start": -10, "end": 10 },
-      "filter": "{slot_filter} + equals({edge}, nowrap) + In({range}, {slot_range}) | equals({region}, primary) + equals({edge}, nowrap)",
+      "filter": "{slot_filter} + equals({edge}, nowrap) + In({range}, {slot_range}) | equals({region}, primary) + equals({edge}, nowrap) | {slot_filter} + equals({edge}, wrap) + In({range}, [-1, 1])",
       "rules": [
         { "type": "assign", "value": "Player.HasMedia + [{listitem}{@edges:{edge}.nowrap}({range}).IsPlaying | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,set) + String.IsEqual(Window(home).Property(player_setid),{listitem}{@edges:{edge}.nowrap}({range}).DBID)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,tvshow) + String.IsEqual(Window(home).Property(player_tvshowid),{listitem}{@edges:{edge}.nowrap}({range}).DBID)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,tvshow) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_tvshowtitle),{listitem}{@edges:{edge}.nowrap}({range}).Title)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,season) + String.IsEqual(Window(home).Property(player_tvshowid),{listitem}{@edges:{edge}.nowrap}({range}).TVShowDBID) + String.IsEqual(Window(home).Property(player_season),{listitem}{@edges:{edge}.nowrap}({range}).Season)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,season) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).TVShowDBID) + String.IsEqual(Window(home).Property(player_tvshowtitle),{listitem}{@edges:{edge}.nowrap}({range}).TVShowTitle) + String.IsEqual(Window(home).Property(player_season),{listitem}{@edges:{edge}.nowrap}({range}).Season)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,artist) + [String.IsEqual(Window(home).Property(player_artist_1),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_2),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_3),{listitem}{@edges:{edge}.nowrap}({range}).Artist)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + String.IsEqual(Window(home).Property(player_albumid),{listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DiscNumber) | String.IsEqual(Window(home).Property(player_disc),{listitem}{@edges:{edge}.nowrap}({range}).DiscNumber)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_albumartist),{listitem}{@edges:{edge}.nowrap}({range}).Artist) + String.IsEqual(Window(home).Property(player_album),{listitem}{@edges:{edge}.nowrap}({range}).Album)]]" }
       ]
@@ -29,13 +29,29 @@
         { "type": "assign", "value": "$EXP[nowplaying_{texture_prefix}_{range}]" }
       ]
     },
+    "base_lag_{texture_prefix}_prev": {
+      "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
+      "index": { "start": 3200 },
+      "filter": "{slot_filter}",
+      "rules": [
+        { "type": "assign", "value": "![{onnext}] + [[{onprev}] | [[{scrolling_prev}] + String.IsEqual(Window(home).Property(LastScroll),Prev)]]" }
+      ]
+    },
+    "base_lag_{texture_prefix}_next": {
+      "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
+      "index": { "start": 3200 },
+      "filter": "{slot_filter}",
+      "rules": [
+        { "type": "assign", "value": "![{onprev}] + [[{onnext}] | [[{scrolling_next}] + String.IsEqual(Window(home).Property(LastScroll),Next)]]" }
+      ]
+    },
     "nowplaying_{texture_prefix}_{item}_base_0": {
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
       "filter": "{slot_filter} + In({art}, [all, {item}])",
       "rules": [
-        { "type": "assign", "value": "$EXP[nowplaying_{texture_prefix}_0]" }
+        { "type": "assign", "value": "[$EXP[base_lag_{texture_prefix}_prev] + $EXP[nowplaying_{texture_prefix}_wrap_1]] | [$EXP[base_lag_{texture_prefix}_next] + $EXP[nowplaying_{texture_prefix}_wrap_-1]] | [!$EXP[base_lag_{texture_prefix}_prev] + !$EXP[base_lag_{texture_prefix}_next] + $EXP[nowplaying_{texture_prefix}_0]]" }
       ]
     },
     "nowplaying_list_any": {
