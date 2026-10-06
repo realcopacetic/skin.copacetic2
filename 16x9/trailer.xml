@@ -34,6 +34,7 @@
   <include name="blk_videowindow"><!-- window + visible params; berths gate themselves, fullscreen takes the remainder via trailer_inset_{window} -->
     <definition>
       <control type="group">
+        <visible>String.IsEqual(Window(home).Property(trailer_window),$PARAM[window])</visible><!-- this window's trailer only: an info dialog over it plays its own -->
         <nested />
         <control type="group">
           <visible>[$PARAM[visible]] + !$EXP[trailer_inset_$PARAM[window]]</visible>
@@ -79,13 +80,15 @@
   <include name="btn_trailer">
     <param name="enabled" default="true" />
     <param name="focus_ids" default="" /><!-- controls that must keep focus while the trailer plays; empty = no focus check -->
+    <param name="item" default="ListItem.Label" /><!-- the item's label; inside a container that isn't the item's, name it -->
+    <param name="modal" default="!System.HasVisibleModalDialog" /><!-- a page in a dialog passes that dialog topmost -->
     <param name="source_prefix" default="ListItem" />
     <param name="window" default="videos" />
     <definition>
       <control type="button">
         <visible allowhiddenfocus="true">false</visible>
-        <onfocus condition="[$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + [!Player.HasMedia | $EXP[trailer_zombie]] + !System.HasVisibleModalDialog + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label)">RunScript(script.copacetic.helper,action=play_trailer,"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[ListItem.Label]","focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]])</onfocus>
-        <onfocus condition="[$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + [!Player.HasMedia | $EXP[trailer_zombie]] + !System.HasVisibleModalDialog + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label)">SetProperty(trailer_played_item,"$INFO[ListItem.Label]",home)</onfocus><!-- quote the whole k=v token: titles and paths carry commas (notes: btn_trailer quoting) -->
+        <onfocus condition="[$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_zombie]] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[$PARAM[item]]","focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]],window=$PARAM[window])</onfocus>
+        <onfocus condition="[$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_zombie]] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,"$INFO[$PARAM[item]]",home)</onfocus><!-- quote the whole k=v token: titles and paths carry commas (notes: btn_trailer quoting) -->
         <animation effect="slide" end="0,0" time="transition_8x" reversible="false">Focus</animation>
       </control>
     </definition>
