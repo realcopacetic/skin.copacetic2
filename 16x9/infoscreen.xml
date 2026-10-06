@@ -7,7 +7,7 @@
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation)</expression><!-- the controls are an info dialog's: Window.Is reads the dialog the condition runs in -->
 
 	<expression name="infoscreen_logo_ready">String.IsEmpty(Container(9300).ListItem.Art(clearlogo_height)) | [!Container(9601).IsUpdating + String.IsEqual(Container(9601).ListItem.Property(src_w),Container(9300).ListItem.Art(clearlogo_width)) + String.IsEqual(Container(9601).ListItem.Property(src_h),Container(9300).ListItem.Art(clearlogo_height))]</expression><!-- no cropped logo, or 9601 has sized this logo: the page never waits on a logo that fades in last or bumps the stack -->
-	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_plot] + !$EXP[infoscreen_tab_trailer]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
+	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_plot] + !$EXP[infoscreen_tab_trailer] + !$EXP[infoscreen_tab_tracks]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
 	<expression name="infoscreen_artwork_shown">[Control.HasFocus(4611) | $EXP[infoscreen_artwork_focus]] + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_gallery]</expression><!-- the Artwork tab's bento is up -->
 	<expression name="infoscreen_artwork_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634) | Control.HasFocus(4641) | Control.HasFocus(4642)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634, artist 4641-4642) -->
 	<expression name="infoscreen_floor_ready">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)</expression><!-- a serve has landed since the open: closing leaves 9300 on the empty folder, so the floor is down before the page comes in -->
@@ -263,6 +263,9 @@
 	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
 	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Property(artist_description)) | !String.IsEmpty(ListItem.Property(album_description))</expression><!-- a video's plot, an artist's biography or an album's review -->
 	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
+	<expression name="infoscreen_tab_tracks">Container(4611).HasFocus(7)</expression>
+	<expression name="infoscreen_tracks">String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(ListItem.DBID,0)</expression><!-- a library album: its songs are a musicdb node -->
+	<expression name="infoscreen_tracks_shown">[Control.HasFocus(4611) | Control.HasFocus(4614)] + $EXP[infoscreen_tab_tracks]</expression><!-- the Tracks tab's page is up -->
 	<expression name="infoscreen_trailer">Window.Is(movieinformation) + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression><!-- 9000 holds the dialog item's trailer: the library's, or TMDb's for a show -->
 	<expression name="infoscreen_trailer_inset">Window.IsActive(home) | Window.IsActive(videos)</expression><!-- the window underneath mounts blk_videowindow: a surface renderer (Shield) shows video only through the active window's videowindow (RenderEx), never a dialog's -->
 	<expression name="infoscreen_trailer_ours">String.IsEqual(Window(home).Property(trailer_window),infoscreen)</expression><!-- the trailer session is the Trailer tab's (btn_trailer window=infoscreen) -->
@@ -306,6 +309,12 @@
 						</include>
 						<onclick>ClearProperty(info_browse,home)</onclick>
 					</item>
+					<item id="7"><!-- the album's songs (blk_infoscreen_tracks); Select goes into the list -->
+						<visible>$EXP[infoscreen_tracks]</visible>
+						<label>$LOCALIZE[182]</label>
+						<icon>icons/MusicNote.png</icon>
+						<onclick>SetFocus(4614)</onclick>
+					</item>
 					<item id="6"><!-- focus plays the trailer in the panorama berth (blk_infoscreen_trailer); Select takes it full screen, carrying on -->
 						<visible>$EXP[infoscreen_trailer]</visible>
 						<label>$LOCALIZE[20410]</label>
@@ -347,6 +356,7 @@
 					</include>
 				</focusedlayout>
 				<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
+				<ondown condition="$EXP[infoscreen_tab_tracks]">4614</ondown><!-- the Tracks list -->
 				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento] + $EXP[infoscreen_artwork_keyart]">4621</ondown><!-- the Artwork tiles -->
 				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento] + !$EXP[infoscreen_artwork_keyart]">4631</ondown>
 				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_artist]">4641</ondown>
@@ -366,12 +376,17 @@
 		</include>
 		<include content="blk_tab">
 			<param name="ani_entrance" value="efx_tab_static" /><!-- blk_info_page carries the entrance -->
-			<param name="expanded" value="!Control.HasFocus(4613) + !$EXP[infoscreen_artwork_focus]" /><!-- at the breadcrumb position while the Manage list or a Gallery tile has focus -->
+			<param name="expanded" value="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !$EXP[infoscreen_artwork_focus]" /><!-- at the breadcrumb position while the Manage or Tracks list or a Gallery tile has focus -->
 			<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
-			<param name="label_compact" value="$INFO[Container(4611).ListItem.Label]" />
+			<param name="label_compact" value="$VAR[label_infoscreen_tab_compact]" />
 			<param name="target_id" value="4611" />
 		</include>
 	</include>
+
+	<variable name="label_infoscreen_tab_compact"><!-- the breadcrumb: the tab's name, and in the Tracks list the song's place, as a rail's -->
+		<value condition="Control.HasFocus(4614)">$INFO[Container(4611).ListItem.Label]$INFO[Container(4614).CurrentItem, • ]$INFO[Container(4614).NumItems,/, $LOCALIZE[31622]]</value>
+		<value>$INFO[Container(4611).ListItem.Label]</value>
+	</variable>
 
 	<!-- Manage page: Kodi's item actions as a vertical marquee, a row only where Kodi offers its button. Kodi enables and
 	     hides 6, 7 and 10 itself; it sets nothing on Versions (14) and Extras (15), whose manager takes a library movie -->
@@ -865,6 +880,103 @@
 				</control>
 			</control>
 		</include>
+	</include>
+
+	<!-- Tracks tab (album info): the album's art on the left and its songs on the right, as the list view's square
+	     layout, the rows scrolling inside the art's height. Select plays the album from that song -->
+	<variable name="content_tracks_item"><!-- else the empty folder: the dialog is kept in memory, so the next item never opens on these songs -->
+		<value condition="$EXP[infoscreen_tracks]">musicdb://albums/$INFO[ListItem.DBID]/</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+	<include name="blk_infoscreen_tracks">
+		<control type="group"><!-- steps back under a context menu or any other modal, as the views do; alpha only, so the list keeps its focus -->
+			<include content="ani_conditional_fade1x_delay1x">
+				<param name="condition" value="$EXP[content_visible_musicinformation]" />
+			</include>
+			<control type="image">
+				<visible>$EXP[infoscreen_tracks_shown]</visible>
+				<left>15</left>
+				<top>180</top>
+				<width>720</width>
+				<height>720</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/list_square.png">$VAR[texture_details]</texture>
+				<fadetime>transition_0.5x</fadetime>
+				<include content="efx_txt_entrance" />
+			</control>
+			<control type="list" id="4614">
+				<visible>$EXP[infoscreen_tracks_shown]</visible>
+				<left>735</left>
+				<top>180</top>
+				<width>1095</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<itemlayout width="1095" height="60">
+					<include content="blk_infoscreen_tracks_row" />
+				</itemlayout>
+				<focusedlayout width="1095" height="60">
+					<include content="blk_infoscreen_tracks_row">
+						<param name="textcolor" value="lemon_meringue" />
+					</include>
+				</focusedlayout>
+				<onup>4611</onup><!-- from the first row -->
+				<onback>4611</onback>
+				<include content="atr_scrolltime_default" />
+				<include content="atr_widget_content">
+					<param name="content" value="$VAR[content_tracks_item]" />
+					<param name="limit" value="0" />
+					<param name="sortby" value="track" />
+					<param name="sortorder" value="ascending" />
+					<param name="target" value="music" />
+				</include>
+				<include content="atr_widget_click_play_all"><!-- a skin click: the list provider's own would only open the song -->
+					<param name="id" value="4614" />
+				</include>
+				<include content="efx_info_tile_step1" />
+			</control>
+		</control>
+	</include>
+	<include name="blk_infoscreen_tracks_row"><!-- track (the now playing icon on the playing song), title, duration -->
+		<param name="textcolor" default="ghosted" />
+		<definition>
+			<control type="label">
+				<visible>!ListItem.IsPlaying</visible>
+				<width>80</width>
+				<height>60</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$INFO[ListItem.TrackNumber]</label>
+				<font>info</font>
+				<textcolor>ibis</textcolor>
+			</control>
+			<control type="image">
+				<visible>ListItem.IsPlaying</visible>
+				<width>80</width>
+				<height>60</height>
+				<aspectratio align="right" aligny="center">keep</aspectratio>
+				<texture colordiffuse="ghosted">$VAR[texture_nowplaying]</texture>
+			</control>
+			<control type="label">
+				<left>110</left>
+				<right>150</right>
+				<height>60</height>
+				<aligny>center</aligny>
+				<scroll>false</scroll>
+				<label>$INFO[ListItem.Title]</label>
+				<font>title_compact_s</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<right>0</right>
+				<width>120</width>
+				<height>60</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$INFO[ListItem.Duration]</label>
+				<font>info</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+		</definition>
 	</include>
 
 	<!-- Trailer tab: the views' panorama berth and inset trailer. Leaving the tab stops it; Select takes it full screen
