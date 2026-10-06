@@ -254,7 +254,7 @@
 	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
 	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
 	<expression name="infoscreen_plot">Window.Is(movieinformation) + !String.IsEmpty(ListItem.Plot)</expression>
-	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression><!-- the Plot tab's page is up -->
+	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text)) + !Container(9602).IsUpdating + String.IsEqual(Container(9602).ListItem.Property(src_h),Container(9360).ListItem.Property(text_height))</expression><!-- the Plot tab's page is up, its text group sized to this plot (9602 echoes the height) -->
 	<include name="blk_info_tabs">
 		<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
 			<include content="ctn_navigator">
@@ -767,10 +767,10 @@
 		</definition>
 	</include>
 
-	<!-- Plot tab: the identity, then the plot as a rendered text image tinted in the item's colours, with an accent
-	     spotlight pulsing over it. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
-	<variable name="content_textrenderer_item"><!-- rendered once per item, so the tab opens on a cached image -->
-		<value condition="$EXP[infoscreen_plot]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$ESCINFO[ListItem.Plot]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	<!-- Plot tab: the title, then the plot as a rendered text image tinted in the item's colours, with an accent
+	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
+	<variable name="content_textrenderer_item"><!-- rendered once per item, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes -->
+		<value condition="$EXP[infoscreen_plot]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$INFO[ListItem.Plot]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
 	</variable>
 	<variable name="color_plot"><!-- a light tint of the item's dominant colour: the floor is darkened, so a dark dominant takes its lightened contrast -->
 		<value condition="Integer.IsLess(Container(9300).ListItem.Art(background_luminosity),500)">$INFO[Container(9300).ListItem.Art(background_contrast)]</value>
@@ -786,46 +786,45 @@
 			<param name="content" value="$VAR[content_textrenderer_item]" />
 			<param name="id" value="9360" />
 		</include>
-		<control type="image"><!-- clearlogo -->
-			<visible>$EXP[infoscreen_plot_shown] + !String.IsEmpty(Container(9300).ListItem.Art(clearlogo))</visible>
-			<include content="efx_txt_entrance" />
-			<left>640</left>
-			<top>150</top>
-			<width>640</width>
-			<height>200</height>
-			<aspectratio align="center" aligny="bottom">keep</aspectratio>
-			<texture>$INFO[Container(9300).ListItem.Art(clearlogo)]</texture>
-		</control>
-		<control type="textbox"><!-- the title, where there's no logo -->
-			<visible>$EXP[infoscreen_plot_shown] + String.IsEmpty(Container(9300).ListItem.Art(clearlogo))</visible>
-			<include content="efx_txt_entrance" />
-			<left>320</left>
-			<top>150</top>
-			<width>1280</width>
-			<height>200</height>
-			<align>center</align>
-			<aligny>bottom</aligny>
-			<label>$VAR[label_identity_details]</label>
-			<font>title_wide_l</font>
-			<textcolor>ibis</textcolor>
-		</control>
-		<control type="group">
-			<visible>$EXP[infoscreen_plot_shown]</visible>
-			<include content="efx_info_tile_step1" />
-			<left>320</left>
-			<top>400</top>
-			<width>1280</width>
-			<height>580</height>
-			<control type="image">
-				<aspectratio align="center" aligny="top">keep</aspectratio>
-				<texture colordiffuse="$VAR[color_plot]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+		<include content="ctn_helper"><!-- sets 4360 to the rendered text's height -->
+			<param name="content" value="$VAR[content_reposition_textrenderer]" />
+			<param name="id" value="9602" />
+		</include>
+		<include content="grp_stack"><!-- the details page's band; the stack centres once 4360 has the text's height -->
+			<param name="entrance" value="efx_none" />
+			<param name="height" value="900" />
+			<param name="left" value="320" />
+			<param name="top" value="150" />
+			<param name="visible" value="true" />
+			<param name="width" value="1280" />
+			<itemgap>60</itemgap>
+			<control type="textbox"><!-- the title -->
+				<visible>$EXP[infoscreen_plot_shown]</visible>
+				<include content="efx_txt_entrance" />
+				<width>1280</width>
+				<height min="0" max="200">auto</height><!-- two lines -->
+				<align>center</align>
+				<autoscroll>false</autoscroll>
+				<label>$VAR[label_identity_details]</label>
+				<font>title_wide_xl</font>
+				<textcolor>ibis</textcolor>
 			</control>
-			<control type="image"><!-- the spotlight: the same mask through a soft diffuse, pulsing -->
-				<aspectratio align="center" aligny="top">keep</aspectratio>
-				<texture diffuse="diffuses/spotlight.png" colordiffuse="$VAR[color_plot_spotlight]">$INFO[Container(9360).ListItem.Art(text)]</texture>
-				<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
+			<control type="group" id="4360">
+				<visible>$EXP[infoscreen_plot_shown]</visible>
+				<include content="efx_info_tile_step1" />
+				<width>1280</width>
+				<height>580</height>
+				<control type="image">
+					<aspectratio align="center" aligny="top">keep</aspectratio>
+					<texture colordiffuse="$VAR[color_plot]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+				</control>
+				<control type="image"><!-- the spotlight: the same mask through a soft diffuse, pulsing -->
+					<aspectratio align="center" aligny="top">keep</aspectratio>
+					<texture diffuse="diffuses/spotlight.png" colordiffuse="$VAR[color_plot_spotlight]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+					<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
+				</control>
 			</control>
-		</control>
+		</include>
 	</include>
 
 	<variable name="texture_infoscreen_art_zoom"><!-- the zoomed tile's live register -->
