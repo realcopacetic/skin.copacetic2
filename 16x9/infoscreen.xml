@@ -7,7 +7,7 @@
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation)</expression><!-- the controls are an info dialog's: Window.Is reads the dialog the condition runs in -->
 
 	<expression name="infoscreen_logo_ready">String.IsEmpty(Container(9300).ListItem.Art(clearlogo_height)) | [!Container(9601).IsUpdating + String.IsEqual(Container(9601).ListItem.Property(src_w),Container(9300).ListItem.Art(clearlogo_width)) + String.IsEqual(Container(9601).ListItem.Property(src_h),Container(9300).ListItem.Art(clearlogo_height))]</expression><!-- no cropped logo, or 9601 has sized this logo: the page never waits on a logo that fades in last or bumps the stack -->
-	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_plot]</expression><!-- the details page's blocks come in: floor down, logo sized, Play (or Browse) tab -->
+	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_plot] + !$EXP[infoscreen_tab_trailer]</expression><!-- the details page's blocks come in: floor down, logo sized, Play (or Browse) tab -->
 	<expression name="infoscreen_artwork_shown">[Control.HasFocus(4611) | $EXP[infoscreen_artwork_focus]] + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento]</expression><!-- the Artwork tab's bento is up -->
 	<expression name="infoscreen_artwork_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634) -->
 	<expression name="infoscreen_floor_ready">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)</expression><!-- a serve has landed since the open: closing leaves 9300 on the empty folder, so the floor is down before the page comes in -->
@@ -254,6 +254,14 @@
 	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
 	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
 	<expression name="infoscreen_plot">Window.Is(movieinformation) + !String.IsEmpty(ListItem.Plot)</expression>
+	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
+	<expression name="infoscreen_trailer">Window.Is(movieinformation) + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression><!-- 9000 holds the dialog item's trailer: the library's, or TMDb's for a show -->
+	<expression name="infoscreen_trailer_ours">String.IsEqual(Window(home).Property(trailer_window),infoscreen)</expression><!-- the trailer session is the Trailer tab's (btn_trailer window=infoscreen) -->
+	<expression name="infoscreen_trailer_return">String.IsEqual(Window(home).Property(trailer_state),fullscreen) + $EXP[infoscreen_trailer_ours] + Player.HasVideo + $EXP[trailer_file_match]</expression><!-- the dialog reopens on its trailer, back from full screen (helper trailer_return) -->
+	<expression name="infoscreen_trailer_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_trailer]</expression><!-- the Trailer tab's berth is up -->
+	<variable name="trailer_viewport_infoscreen"><!-- the panorama berth is 16:9: the helper zooms past burned-in bars -->
+		<value>16x9</value>
+	</variable>
 	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text)) + !Container(9602).IsUpdating + String.IsEqual(Container(9602).ListItem.Property(src_h),Container(9360).ListItem.Property(text_height))</expression><!-- the Plot tab's page is up, its text group sized to this plot (9602 echoes the height) -->
 	<include name="blk_info_tabs">
 		<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
@@ -288,6 +296,13 @@
 						</include>
 						<onclick>ClearProperty(info_browse,home)</onclick>
 					</item>
+					<item id="6"><!-- focus plays the trailer in the panorama berth (blk_infoscreen_trailer); Select takes it full screen, carrying on -->
+						<visible>$EXP[infoscreen_trailer]</visible>
+						<label>$LOCALIZE[20410]</label>
+						<icon>icons/FilmStrip.png</icon>
+						<onclick>RunScript(script.copacetic.helper,action=trailer_fullscreen,"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[Container(9000).ListItem.Label]",focus_ids=4611,source_prefix=ListItem,viewport=$VAR[trailer_viewport_infoscreen],window=infoscreen)</onclick>
+						<onclick>SetProperty(trailer_played_item,"$INFO[Container(9000).ListItem.Label]",home)</onclick><!-- the tab's own timed request (btn_trailer) stays quiet -->
+					</item>
 					<item id="5"><!-- the plot as a rendered text image (blk_infoscreen_plot) -->
 						<visible>$EXP[infoscreen_plot]</visible>
 						<label>$LOCALIZE[207]</label>
@@ -310,7 +325,15 @@
 					<control type="button"><!-- runs on every tab change and each time the list takes focus -->
 						<visible allowhiddenfocus="true">false</visible>
 						<include content="atr_multiart_tiles_stamp" />
+						<include content="atr_infoscreen_trailer_leave" />
 					</control>
+					<include content="btn_trailer"><!-- the Trailer tab plays its trailer after the views' rest -->
+						<param name="enabled" value="$EXP[infoscreen_tab_trailer]" />
+						<param name="focus_ids" value="4611" />
+						<param name="item" value="Container(9000).ListItem.Label" />
+						<param name="modal" value="Window.IsModalDialogTopmost(movieinformation)" />
+						<param name="window" value="infoscreen" />
+					</include>
 				</focusedlayout>
 				<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
 				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento] + $EXP[infoscreen_artwork_keyart]">4621</ondown><!-- the Artwork tiles -->
@@ -319,6 +342,9 @@
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4612</onback><!-- a bare id consumes the press, so Kodi doesn't close too; not 4611, as Kodi ignores a move to the control it starts from -->
+				<onunfocus condition="$EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onunfocus><!-- off the tab row: as atr_infoscreen_trailer_leave -->
+				<onunfocus condition="$EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunfocus>
+				<onunfocus condition="!String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onunfocus>
 			</include>
 		</control>
 		<include content="grp_wrapper_hidden"><!-- Kodi's own buttons, never drawn: Kodi enables and hides them as its own, and the tabs read that -->
@@ -837,6 +863,49 @@
 				</control>
 			</control>
 		</include>
+	</include>
+
+	<!-- Trailer tab: the views' panorama berth and inset trailer. Leaving the tab stops it; Select takes it full screen
+	     (helper trailer_fullscreen) and the dialog reopens on it afterwards (Timers.xml trailer_return) -->
+	<include name="atr_infoscreen_trailer_leave"><!-- in 4611's focused layout: off the Trailer tab its trailer stops, a request is cancelled, and the tab may play again -->
+		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onfocus>
+		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
+		<onfocus condition="!$EXP[infoscreen_tab_trailer] + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
+	</include>
+	<include name="blk_infoscreen_trailer">
+		<control type="group"><!-- the fanart in the berth; the trailer fades up under it and the fanart leaves, as in the panorama view -->
+			<visible>$EXP[infoscreen_trailer_shown]</visible>
+			<include content="efx_txt_entrance" />
+			<include content="tpl_videowindow_inset">
+				<param name="height" value="panorama_fanart_focus_height" />
+				<param name="left" value="panorama_fanart_posx0" />
+				<param name="top" value="panorama_fanart_focus_top" />
+				<param name="visible" value="$EXP[infoscreen_trailer_ours]" />
+				<param name="width" value="panorama_fanart_focus_width" />
+			</include>
+			<control type="image">
+				<left>panorama_fanart_posx0</left>
+				<top>panorama_fanart_focus_top</top>
+				<width>panorama_fanart_focus_width</width>
+				<height>panorama_fanart_focus_height</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/panorama_fanart.png">$VAR[art_fanart_primary]</texture>
+				<fadetime>transition_0.5x</fadetime>
+				<include content="efx_trailer_playing_hide">
+					<param name="condition" value="$EXP[infoscreen_trailer_ours]" />
+				</include>
+			</control>
+			<include content="blk_view_mask"><!-- the trailer's rounded corners: a videowindow never draws outside its rect, so the band is the hole -->
+				<param name="ani_visible" value="ani_conditional_fade0x" />
+				<param name="diffuse" value="masks/panorama_fanart.png" />
+				<param name="hide_on_trailer_playing" value="false" />
+				<param name="mask_height" value="790" />
+				<param name="mask_left" value="258" />
+				<param name="mask_top" value="150" />
+				<param name="mask_width" value="1404" />
+				<param name="visible" value="$EXP[infoscreen_trailer_ours]" />
+			</include>
+		</control>
 	</include>
 
 	<variable name="texture_infoscreen_art_zoom"><!-- the zoomed tile's live register -->
