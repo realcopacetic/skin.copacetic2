@@ -63,18 +63,23 @@
   </include>
 
   <include name="tpl_videowindow_inset">
-    <control type="group">
-      <visible>$PARAM[visible]</visible>
-      <left>$PARAM[left]</left>
-      <top>$PARAM[top]</top>
-      <width>$PARAM[width]</width>
-      <height>$PARAM[height]</height>
-      <include content="efx_trailer_playing_show" />
-      <control type="image">
-        <texture colordiffuse="letterbox">common/white.png</texture>
+    <param name="playing" default="$EXP[trailer_playing]" /><!-- when the berth shows its video (efx_trailer_playing_show) -->
+    <definition>
+      <control type="group">
+        <visible>$PARAM[visible]</visible>
+        <left>$PARAM[left]</left>
+        <top>$PARAM[top]</top>
+        <width>$PARAM[width]</width>
+        <height>$PARAM[height]</height>
+        <include content="efx_trailer_playing_show">
+          <param name="playing" value="$PARAM[playing]" />
+        </include>
+        <control type="image">
+          <texture colordiffuse="letterbox">common/white.png</texture>
+        </control>
+        <control type="videowindow" />
       </control>
-      <control type="videowindow" />
-    </control>
+    </definition>
   </include>
 
   <include name="btn_trailer">
@@ -95,15 +100,19 @@
   </include>
 
   <include name="efx_trailer_playing_show">
-    <animation effect="fade" start="0" end="100" time="transition_1x" tween="circle" easing="inout" reversible="false" condition="$EXP[trailer_playing]">Conditional</animation>
-    <animation effect="fade" start="100" end="0" time="0" reversible="false" condition="!$EXP[trailer_playing]">Conditional</animation>
+    <param name="playing" default="$EXP[trailer_playing]" /><!-- true at init: shown at once, no fade (Conditional animations start applied) -->
+    <definition>
+      <animation effect="fade" start="0" end="100" time="transition_1x" tween="circle" easing="inout" reversible="false" condition="$PARAM[playing]">Conditional</animation>
+      <animation effect="fade" start="100" end="0" time="0" reversible="false" condition="![$PARAM[playing]]">Conditional</animation>
+    </definition>
   </include>
 
   <include name="efx_trailer_playing_hide">
     <param name="condition" default="true" /><!-- extra gate ANDed with trailer_playing; false = stay visible during this trailer -->
+    <param name="playing" default="$EXP[trailer_playing]" /><!-- as efx_trailer_playing_show -->
     <definition>
-      <animation effect="fade" start="100" end="0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" reversible="false" condition="$EXP[trailer_playing] + [$PARAM[condition]]">Conditional</animation>
-      <animation effect="fade" start="0" end="100" time="0" reversible="false" condition="!$EXP[trailer_playing] | ![$PARAM[condition]]">Conditional</animation>
+      <animation effect="fade" start="100" end="0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" reversible="false" condition="[$PARAM[playing]] + [$PARAM[condition]]">Conditional</animation>
+      <animation effect="fade" start="0" end="100" time="0" reversible="false" condition="![$PARAM[playing]] | ![$PARAM[condition]]">Conditional</animation>
      </definition>
   </include>
 
