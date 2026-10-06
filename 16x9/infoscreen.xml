@@ -319,7 +319,6 @@
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4612</onback><!-- a bare id consumes the press, so Kodi doesn't close too; not 4611, as Kodi ignores a move to the control it starts from -->
-				<onunfocus>ClearProperty(infoscreen_artwork_visit,home)</onunfocus>
 			</include>
 		</control>
 		<include content="grp_wrapper_hidden"><!-- Kodi's own buttons, never drawn: Kodi enables and hides them as its own, and the tabs read that -->
@@ -549,6 +548,7 @@
 	<expression name="infoscreen_artwork_square">!String.IsEmpty(ListItem.Art(square))</expression>
 
 	<include name="img_infoscreen_tile"><!-- a tile, focusable: lemon ring and the grid's bounce; Select shows its live art full screen (blk_infoscreen_zoom) -->
+		<param name="back" /><!-- the bento group's id: Back's target while zoomed -->
 		<param name="condition" default="true" />
 		<param name="entrance" default="efx_none" /><!-- a Visible animation: the tile's own <visible> flips, so each tile can take its own -->
 		<param name="ondown" default="noop" />
@@ -592,6 +592,7 @@
 					<ondown condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[ondown]</ondown>
 					<onback condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">4611</onback>
 					<onback>ClearProperty(infoscreen_art_zoom,home)</onback><!-- zoomed: Back only closes the zoom -->
+					<onback>$PARAM[back]</onback><!-- zoomed: a bare id consumes the press, else Kodi closes the dialog; the group hands focus back to this tile -->
 				</control>
 			</control>
 		</definition>
@@ -682,9 +683,9 @@
 		<param name="wide_text_width" />
 		<param name="wide_width" />
 		<param name="visible" />
-		<param name="id" /><!-- tile buttons: id1 poster, id2 fanart, id3 keyart, id4 square -->
+		<param name="id" /><!-- tile buttons: id1 poster, id2 fanart, id3 keyart, id4 square; the group is id0 -->
 		<definition>
-			<control type="group">
+			<control type="group" id="$PARAM[id]0">
 				<left>$PARAM[left]</left>
 				<top>183</top><!-- Ash's Figma frame -->
 				<include content="ani_conditional_fade0x">
@@ -692,6 +693,7 @@
 				</include>
 				<include content="img_infoscreen_tile"><!-- poster -->
 					<param name="art" value="poster" />
+					<param name="back" value="$PARAM[id]0" />
 					<param name="id" value="$PARAM[id]1" />
 					<param name="ondown" value="3600" />
 					<param name="onright" value="$PARAM[id]2" />
@@ -706,6 +708,7 @@
 				</include>
 				<include content="img_infoscreen_tile"><!-- fanart, else landscape -->
 					<param name="art" value="fanart" />
+					<param name="back" value="$PARAM[id]0" />
 					<param name="id" value="$PARAM[id]2" />
 					<param name="ondown" value="$PARAM[id]4" />
 					<param name="onleft" value="$PARAM[id]1" />
@@ -721,6 +724,7 @@
 				</include>
 				<include content="img_infoscreen_tile" condition="$PARAM[keyart]"><!-- keyart -->
 					<param name="art" value="keyart" />
+					<param name="back" value="$PARAM[id]0" />
 					<param name="id" value="$PARAM[id]3" />
 					<param name="ondown" value="$PARAM[id]4" />
 					<param name="onleft" value="$PARAM[id]2" />
@@ -735,6 +739,7 @@
 				</include>
 				<include content="img_infoscreen_tile"><!-- square -->
 					<param name="art" value="square" />
+					<param name="back" value="$PARAM[id]0" />
 					<param name="id" value="$PARAM[id]4" />
 					<param name="ondown" value="3600" />
 					<param name="onleft" value="$PARAM[id]1" />
