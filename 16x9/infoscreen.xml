@@ -261,7 +261,7 @@
 	<expression name="infoscreen_tab_artwork">Container(4611).HasFocus(3)</expression>
 	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
 	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
-	<expression name="infoscreen_plot">Window.Is(movieinformation) + !String.IsEmpty(ListItem.Plot)</expression>
+	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Property(artist_description)) | !String.IsEmpty(ListItem.Property(album_description))</expression><!-- a video's plot, an artist's biography or an album's review -->
 	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
 	<expression name="infoscreen_trailer">Window.Is(movieinformation) + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression><!-- 9000 holds the dialog item's trailer: the library's, or TMDb's for a show -->
 	<expression name="infoscreen_trailer_inset">Window.IsActive(home) | Window.IsActive(videos)</expression><!-- the window underneath mounts blk_videowindow: a surface renderer (Shield) shows video only through the active window's videowindow (RenderEx), never a dialog's -->
@@ -315,7 +315,7 @@
 					</item>
 					<item id="5"><!-- the plot as a rendered text image (blk_infoscreen_plot) -->
 						<visible>$EXP[infoscreen_plot]</visible>
-						<label>$LOCALIZE[207]</label>
+						<label>$VAR[label_infoscreen_plot_tab]</label>
 						<icon>icons/Textbox.png</icon>
 					</item>
 					<item id="3"><!-- Gallery: the artwork tiles, for browsing; Choose art is in Manage. Select goes into the tiles -->
@@ -804,8 +804,14 @@
 
 	<!-- Plot tab: the title, then the plot as a rendered text image tinted in the item's colours, with an accent
 	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
-	<variable name="content_textrenderer_item"><!-- rendered once per item, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes -->
-		<value condition="$EXP[infoscreen_plot]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$INFO[ListItem.Plot]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	<variable name="content_textrenderer_item"><!-- rendered once per item, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
+	     An item carries only one of the three texts (an artist's or album's are music database properties) -->
+		<value condition="$EXP[infoscreen_plot]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	</variable>
+	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Plot -->
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">$LOCALIZE[183]</value>
+		<value>$LOCALIZE[207]</value>
 	</variable>
 	<variable name="color_plot"><!-- a light tint of the item's dominant colour: the floor is darkened, so a dark dominant takes its lightened contrast -->
 		<value condition="Integer.IsLess(Container(9300).ListItem.Art(background_luminosity),500)">$INFO[Container(9300).ListItem.Art(background_contrast)]</value>
