@@ -151,7 +151,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<aspectratio align="center" aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
+				<include content="atr_modal_thumb_$PARAM[aspect]" />
 				<texture diffuse="$PARAM[diffuse]" background="true">$PARAM[texture]</texture>
 				<fadetime>$PARAM[fadetime]</fadetime>
 				<include content="ani_conditional_fade0x" condition="$PARAM[gated]">
@@ -161,10 +161,21 @@
 		</definition>
 	</include>
 
+	<include name="atr_modal_thumb_scale">
+		<!-- crop to the rect: the mask maps to the rect, so a cropped source keeps its corners -->
+		<aspectratio align="center" aligny="center" scalediffuse="false">scale</aspectratio>
+	</include>
+
+	<include name="atr_modal_thumb_keep">
+		<!-- fit inside the rect: the mask stretches over the fitted image, its corners scaled with it -->
+		<aspectratio align="center" aligny="center" scalediffuse="true">keep</aspectratio>
+	</include>
+
 	<include name="blk_modal_thumb">
 		<!-- Thumbnail berth: 16,16 498x748, art scaled by height and centred vertically. Same shape: 1x
 		     crossfade; new shape: the old hides at once and the new fades in from empty. Icon-only items
 		     draw nothing here, only in their row. (notes: blk_modal_thumb) -->
+		<param name="fit_1x1" default="false" /><!-- true: FileBrowser fits untyped images whole, inset 60 like flat art, instead of cropping them square -->
 		<param name="site" /><!-- mappings_modal.json item: select -->
 		<param name="visible" default="true" />
 		<definition>
@@ -183,7 +194,7 @@
 					<param name="top" value="16" />
 					<param name="width" value="498" />
 				</include>
-				<include content="img_modal_thumb"><!-- 1:1, and untyped -->
+				<include content="img_modal_thumb" condition="![$PARAM[fit_1x1]]"><!-- 1:1, and untyped -->
 					<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
 					<param name="fadetime" value="transition_1x" />
 					<param name="gated" value="true" />
@@ -193,6 +204,18 @@
 					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
 					<param name="top" value="141" />
 					<param name="width" value="498" />
+				</include>
+				<include content="img_modal_thumb" condition="$PARAM[fit_1x1]"><!-- 1:1 and untyped, fitted: any shape of image whole in a 378 square -->
+					<param name="aspect" value="keep" />
+					<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
+					<param name="fadetime" value="transition_1x" />
+					<param name="gated" value="true" />
+					<param name="height" value="378" />
+					<param name="left" value="76" />
+					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_1x1]" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
+					<param name="top" value="201" />
+					<param name="width" value="378" />
 				</include>
 				<include content="img_modal_thumb"><!-- 16:9 -->
 					<param name="diffuse" value="diffuses/modal_thumb_16x9.png" />
@@ -235,6 +258,7 @@
 	<include name="blk_modal_row_icon">
 		<!-- Row icon for a detailed row: a 100x100 berth the caller places 30 in from the track;
 		     icons sized for equal area (~4,600 px²). (notes: blk_modal_row_icon) -->
+		<param name="aspect_1x1" default="scale" /><!-- keep: FileBrowser rows fit untyped images whole in the same 68 box -->
 		<param name="site" default="row" /><!-- mappings_modal.json item: row, or browse_row for FileBrowser -->
 		<definition>
 			<include content="img_modal_thumb"><!-- 2:3 -->
@@ -246,6 +270,7 @@
 				<param name="width" value="56" />
 			</include>
 			<include content="img_modal_thumb"><!-- 1:1, and untyped -->
+				<param name="aspect" value="$PARAM[aspect_1x1]" />
 				<param name="diffuse" value="diffuses/modal_row_1x1.png" />
 				<param name="height" value="68" />
 				<param name="left" value="16" />
@@ -411,6 +436,17 @@
 				<param name="left" value="30" />
 				<param name="textcolor" value="$PARAM[textcolor]" />
 				<param name="thumbnail" value="$PARAM[thumbnail]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_modal_row_icon_fit">
+		<!-- FileBrowser rows: blk_modal_row_icon with untyped images fitted, as the berth -->
+		<param name="site" />
+		<definition>
+			<include content="blk_modal_row_icon">
+				<param name="aspect_1x1" value="keep" />
+				<param name="site" value="$PARAM[site]" />
 			</include>
 		</definition>
 	</include>
