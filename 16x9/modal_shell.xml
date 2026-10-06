@@ -11,7 +11,7 @@
 	     (notes: Context menu thumbnail) -->
 
 	<expression name="modal_open">System.HasVisibleModalDialog + !$EXP[dialog_passthrough]</expression><!-- a modal dialog is up, busy spinners aside: host content steps back -->
-	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(filebrowser) | Window.IsActive(mediasource) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter)</expression><!-- dialogs on the modal shell; DialogSettings.xml names follow mediasource -->
+	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter)</expression><!-- dialogs on the modal shell; DialogSettings.xml names follow mediasource -->
 
 	<expression name="contextmenu_live">String.IsEqual(Window(home).Property(contextmenu_region),primary)</expression>
 	<expression name="contextmenu_content_2x3">[$EXP[contextmenu_live] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)]] | [!$EXP[contextmenu_live] + [String.IsEqual(Window(home).Property(contextmenu_dbtype),movie) | String.IsEqual(Window(home).Property(contextmenu_dbtype),tvshow) | String.IsEqual(Window(home).Property(contextmenu_dbtype),season) | String.IsEqual(Window(home).Property(contextmenu_dbtype),set) | String.IsEqual(Window(home).Property(contextmenu_dbtype),musicvideo)]]</expression>
@@ -38,6 +38,15 @@
 	<variable name="texture_select_extra"><!-- Select's button 5: Kodi labels it OK (186) in multi-select -->
 		<value condition="String.IsEqual(Control.GetLabel(5),$LOCALIZE[186])">icons/Check.png</value>
 		<value>icons/Plus.png</value>
+	</variable>
+	<expression name="videomanager_poster">!String.IsEmpty(Container(50).ListItem.Art(poster)) | !String.IsEmpty(Container(50).ListItem.Art(keyart))</expression><!-- versions carry poster art; extras usually only a thumb -->
+	<variable name="texture_videomanager_2x3">
+		<value condition="!String.IsEmpty(Container(50).ListItem.Art(poster))">$INFO[Container(50).ListItem.Art(poster)]</value>
+		<value>$INFO[Container(50).ListItem.Art(keyart)]</value>
+	</variable>
+	<variable name="texture_videomanager_16x9">
+		<value condition="!String.IsEmpty(Container(50).ListItem.Art(thumb))">$INFO[Container(50).ListItem.Art(thumb)]</value>
+		<value>$INFO[Container(50).ListItem.Art(fanart)]</value>
 	</variable>
 
 	<include name="atr_contextmenu_stash">
@@ -281,6 +290,19 @@
 		</definition>
 	</include>
 
+	<include name="img_modal_row_swatch">
+		<!-- Colour picker row icon: the item's colour (Label2, ARGB hex from Kodi) in the 1:1 row mask -->
+		<definition>
+			<control type="image">
+				<left>16</left>
+				<top>16</top>
+				<width>68</width>
+				<height>68</height>
+				<texture diffuse="diffuses/modal_row_1x1.png" colordiffuse="$INFO[ListItem.Label2]">common/white.png</texture>
+			</control>
+		</definition>
+	</include>
+
 	<include name="blk_modal_column">
 		<!-- Content column for whatever fills it (title row, track, then <nested/>), in column-local
 		     coords; slides 500 right when there is a thumbnail. (notes: blk_modal_column) -->
@@ -397,6 +419,7 @@
 		<!-- Detailed row: 100x100 icon berth, then a two-line label; with no Label2 the detail hides
 		     and the label centres. (notes: blk_modal_row_detailed) -->
 		<param name="detailcolor" />
+		<param name="icon" default="blk_modal_row_icon" />
 		<param name="site" default="row" />
 		<param name="textcolor" />
 		<param name="thumbnail" />
@@ -405,7 +428,7 @@
 				<left>30</left>
 				<width>100</width>
 				<height>100</height>
-				<include content="blk_modal_row_icon">
+				<include content="$PARAM[icon]">
 					<param name="site" value="$PARAM[site]" />
 				</include>
 			</control>
@@ -441,6 +464,7 @@
 		<param name="onleft" default="noop" />
 		<param name="onright" default="noop" />
 		<param name="onup" default="noop" />
+		<param name="row_icon" default="blk_modal_row_icon" /><!-- what a detailed row draws in its 100x100 berth, e.g. img_modal_row_swatch -->
 		<param name="row_site" default="row" /><!-- icon shape source for detailed rows: row, or browse_row for FileBrowser -->
 		<param name="stash_arttype" default="false" /><!-- Select: publish the focused row's art type for the FileBrowser that follows -->
 		<param name="style" /><!-- simple | detailed -->
@@ -456,6 +480,7 @@
 				<itemlayout height="100" width="$PARAM[width]">
 					<include content="blk_modal_row_$PARAM[style]">
 						<param name="detailcolor" value="ghosted50" />
+						<param name="icon" value="$PARAM[row_icon]" />
 						<param name="site" value="$PARAM[row_site]" />
 						<param name="textcolor" value="ghosted50" />
 						<param name="thumbnail" value="$PARAM[thumbnail]" />
@@ -473,6 +498,7 @@
 					</include>
 					<include content="blk_modal_row_$PARAM[style]">
 						<param name="detailcolor" value="ibis" />
+						<param name="icon" value="$PARAM[row_icon]" />
 						<param name="site" value="$PARAM[row_site]" />
 						<param name="textcolor" value="ghosted" />
 						<param name="thumbnail" value="$PARAM[thumbnail]" />
