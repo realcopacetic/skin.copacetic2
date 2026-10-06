@@ -7,8 +7,9 @@
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation)</expression><!-- the controls are an info dialog's: Window.Is reads the dialog the condition runs in -->
 
 	<expression name="infoscreen_logo_ready">String.IsEmpty(Container(9300).ListItem.Art(clearlogo_height)) | [!Container(9601).IsUpdating + String.IsEqual(Container(9601).ListItem.Property(src_w),Container(9300).ListItem.Art(clearlogo_width)) + String.IsEqual(Container(9601).ListItem.Property(src_h),Container(9300).ListItem.Art(clearlogo_height))]</expression><!-- no cropped logo, or 9601 has sized this logo: the page never waits on a logo that fades in last or bumps the stack -->
-	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage]</expression><!-- the details page's blocks come in: floor down, logo sized, Play (or Browse) tab -->
-	<expression name="infoscreen_artwork_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento]</expression><!-- the Artwork tab's bento is up -->
+	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_plot]</expression><!-- the details page's blocks come in: floor down, logo sized, Play (or Browse) tab -->
+	<expression name="infoscreen_artwork_shown">[Control.HasFocus(4611) | $EXP[infoscreen_artwork_focus]] + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento]</expression><!-- the Artwork tab's bento is up -->
+	<expression name="infoscreen_artwork_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634) -->
 	<expression name="infoscreen_floor_ready">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)</expression><!-- a serve has landed since the open: closing leaves 9300 on the empty folder, so the floor is down before the page comes in -->
 
 	<!-- plugins (blk_plugins_item): 9000 is fixed on the dialog item; 9300 serves a focused rail's item, else the dialog item -->
@@ -251,6 +252,9 @@
 	     Container(4611).HasFocus(n) reads the selected tab's id, focused or not -->
 	<expression name="infoscreen_tab_artwork">Container(4611).HasFocus(3)</expression>
 	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
+	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
+	<expression name="infoscreen_plot">Window.Is(movieinformation) + !String.IsEmpty(ListItem.Plot)</expression>
+	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression><!-- the Plot tab's page is up -->
 	<include name="blk_info_tabs">
 		<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
 			<include content="ctn_navigator">
@@ -284,6 +288,11 @@
 						</include>
 						<onclick>ClearProperty(info_browse,home)</onclick>
 					</item>
+					<item id="5"><!-- the plot as a rendered text image (blk_infoscreen_plot) -->
+						<visible>$EXP[infoscreen_plot]</visible>
+						<label>$LOCALIZE[207]</label>
+						<icon>icons/Textbox.png</icon>
+					</item>
 					<item id="3"><!-- Kodi's Choose art; Kodi disables it for video assets, plugin items and profiles that can't write -->
 						<visible>Window.Is(movieinformation) + $EXP[infoscreen_artwork_bento] + Integer.IsGreater(ListItem.DBID,0) + Control.IsEnabled(10)</visible>
 						<label>$LOCALIZE[39123]</label>
@@ -304,6 +313,8 @@
 					</control>
 				</focusedlayout>
 				<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
+				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento] + $EXP[infoscreen_artwork_keyart]">4621</ondown><!-- the Artwork tiles -->
+				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento] + !$EXP[infoscreen_artwork_keyart]">4631</ondown>
 				<ondown>3600</ondown><!-- the rails grouplist -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
@@ -530,24 +541,51 @@
 	<expression name="infoscreen_artwork_keyart">!String.IsEmpty(ListItem.Art(keyart))</expression>
 	<expression name="infoscreen_artwork_square">!String.IsEmpty(ListItem.Art(square))</expression>
 
-	<include name="img_infoscreen_tile">
+	<include name="img_infoscreen_tile"><!-- a tile, focusable: lemon ring and the grid's bounce; Select shows its live art full screen (blk_infoscreen_zoom) -->
 		<param name="condition" default="true" />
 		<param name="entrance" default="efx_none" /><!-- a Visible animation: the tile's own <visible> flips, so each tile can take its own -->
+		<param name="ondown" default="noop" />
+		<param name="onleft" default="noop" />
+		<param name="onright" default="noop" />
+		<param name="onup" default="4611" />
 		<param name="visible" default="true" />
 		<definition>
-			<control type="image">
+			<control type="group">
 				<visible>$PARAM[visible]</visible>
 				<include content="$PARAM[entrance]" />
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<aspectratio scalediffuse="false">scale</aspectratio><!-- the diffuse maps to the tile, not the cropped art that overflows it -->
-				<fadetime>transition_3x</fadetime>
-				<texture background="true" diffuse="diffuses/infoscreen_tile_$PARAM[art].png">$PARAM[texture]</texture>
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$PARAM[condition]" />
 				</include>
+				<animation effect="zoom" center="auto" start="102" end="100" time="transition_0.75x" tween="back" easing="in" reversible="false" condition="Control.HasFocus($PARAM[id])">Conditional</animation><!-- the grid's focus bounce -->
+				<control type="image">
+					<aspectratio scalediffuse="false">scale</aspectratio><!-- the diffuse maps to the tile, not the cropped art that overflows it -->
+					<fadetime>transition_3x</fadetime>
+					<texture background="true" diffuse="diffuses/infoscreen_tile_$PARAM[art].png">$PARAM[texture]</texture>
+				</control>
+				<control type="image"><!-- focus ring: one per tile size, drawn whole -->
+					<visible>Control.HasFocus($PARAM[id])</visible>
+					<left>-6</left>
+					<right>-6</right>
+					<top>-6</top>
+					<bottom>-6</bottom>
+					<texture colordiffuse="lemon_meringue">borders/infoscreen_tile_$PARAM[art].png</texture>
+				</control>
+				<control type="button" id="$PARAM[id]">
+					<texturefocus />
+					<texturenofocus />
+					<onclick condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">SetProperty(infoscreen_art_zoom,$PARAM[register],home)</onclick>
+					<onclick condition="!String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">ClearProperty(infoscreen_art_zoom,home)</onclick><!-- conditions are read before either runs (CGUIAction::ExecuteActions) -->
+					<onleft condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[onleft]</onleft>
+					<onright condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[onright]</onright>
+					<onup condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[onup]</onup>
+					<ondown condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[ondown]</ondown>
+					<onback condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">4611</onback>
+					<onback>ClearProperty(infoscreen_art_zoom,home)</onback><!-- zoomed: Back only closes the zoom -->
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -637,6 +675,7 @@
 		<param name="wide_text_width" />
 		<param name="wide_width" />
 		<param name="visible" />
+		<param name="id" /><!-- tile buttons: id1 poster, id2 fanart, id3 keyart, id4 square -->
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -646,6 +685,10 @@
 				</include>
 				<include content="img_infoscreen_tile"><!-- poster -->
 					<param name="art" value="poster" />
+					<param name="id" value="$PARAM[id]1" />
+					<param name="ondown" value="3600" />
+					<param name="onright" value="$PARAM[id]2" />
+					<param name="register" value="3402" />
 					<param name="entrance" value="efx_txt_entrance" /><!-- leads; the rest step in after it -->
 					<param name="height" value="780" />
 					<param name="left" value="0" />
@@ -656,6 +699,11 @@
 				</include>
 				<include content="img_infoscreen_tile"><!-- fanart, else landscape -->
 					<param name="art" value="fanart" />
+					<param name="id" value="$PARAM[id]2" />
+					<param name="ondown" value="$PARAM[id]4" />
+					<param name="onleft" value="$PARAM[id]1" />
+					<param name="onright" value="$PARAM[id]3" />
+					<param name="register" value="3403" />
 					<param name="entrance" value="efx_info_tile_step1" />
 					<param name="height" value="450" />
 					<param name="left" value="550" />
@@ -666,6 +714,10 @@
 				</include>
 				<include content="img_infoscreen_tile" condition="$PARAM[keyart]"><!-- keyart -->
 					<param name="art" value="keyart" />
+					<param name="id" value="$PARAM[id]3" />
+					<param name="ondown" value="$PARAM[id]4" />
+					<param name="onleft" value="$PARAM[id]2" />
+					<param name="register" value="3404" />
 					<param name="entrance" value="efx_info_tile_step2" />
 					<param name="height" value="450" />
 					<param name="left" value="1380" />
@@ -676,6 +728,11 @@
 				</include>
 				<include content="img_infoscreen_tile"><!-- square -->
 					<param name="art" value="square" />
+					<param name="id" value="$PARAM[id]4" />
+					<param name="ondown" value="3600" />
+					<param name="onleft" value="$PARAM[id]1" />
+					<param name="onup" value="$PARAM[id]2" />
+					<param name="register" value="3405" />
 					<param name="entrance" value="efx_info_tile_step3" />
 					<param name="condition" value="$EXP[infoscreen_artwork_square]" />
 					<param name="height" value="300" />
@@ -710,10 +767,96 @@
 		</definition>
 	</include>
 
+	<!-- Plot tab: the identity, then the plot as a rendered text image tinted in the item's colours, with an accent
+	     spotlight pulsing over it. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
+	<variable name="content_textrenderer_item"><!-- rendered once per item, so the tab opens on a cached image -->
+		<value condition="$EXP[infoscreen_plot]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$ESCINFO[ListItem.Plot]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	</variable>
+	<variable name="color_plot"><!-- a light tint of the item's dominant colour: the floor is darkened, so a dark dominant takes its lightened contrast -->
+		<value condition="Integer.IsLess(Container(9300).ListItem.Art(background_luminosity),500)">$INFO[Container(9300).ListItem.Art(background_contrast)]</value>
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_color))">$INFO[Container(9300).ListItem.Art(background_color)]</value>
+		<value>ibis</value>
+	</variable>
+	<variable name="color_plot_spotlight"><!-- the accent, unless the art has none (the analyser then returns the dominant) -->
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_accent)) + !String.IsEqual(Container(9300).ListItem.Art(background_accent),Container(9300).ListItem.Art(background_color))">$INFO[Container(9300).ListItem.Art(background_accent)]</value>
+		<value>lemon_meringue</value>
+	</variable>
+	<include name="blk_infoscreen_plot">
+		<include content="ctn_helper">
+			<param name="content" value="$VAR[content_textrenderer_item]" />
+			<param name="id" value="9360" />
+		</include>
+		<control type="image"><!-- clearlogo -->
+			<visible>$EXP[infoscreen_plot_shown] + !String.IsEmpty(Container(9300).ListItem.Art(clearlogo))</visible>
+			<include content="efx_txt_entrance" />
+			<left>640</left>
+			<top>150</top>
+			<width>640</width>
+			<height>200</height>
+			<aspectratio align="center" aligny="bottom">keep</aspectratio>
+			<texture>$INFO[Container(9300).ListItem.Art(clearlogo)]</texture>
+		</control>
+		<control type="textbox"><!-- the title, where there's no logo -->
+			<visible>$EXP[infoscreen_plot_shown] + String.IsEmpty(Container(9300).ListItem.Art(clearlogo))</visible>
+			<include content="efx_txt_entrance" />
+			<left>320</left>
+			<top>150</top>
+			<width>1280</width>
+			<height>200</height>
+			<align>center</align>
+			<aligny>bottom</aligny>
+			<label>$VAR[label_identity_details]</label>
+			<font>title_wide_l</font>
+			<textcolor>ibis</textcolor>
+		</control>
+		<control type="group">
+			<visible>$EXP[infoscreen_plot_shown]</visible>
+			<include content="efx_info_tile_step1" />
+			<left>320</left>
+			<top>400</top>
+			<width>1280</width>
+			<height>580</height>
+			<control type="image">
+				<aspectratio align="center" aligny="top">keep</aspectratio>
+				<texture colordiffuse="$VAR[color_plot]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+			</control>
+			<control type="image"><!-- the spotlight: the same mask through a soft diffuse, pulsing -->
+				<aspectratio align="center" aligny="top">keep</aspectratio>
+				<texture diffuse="diffuses/spotlight.png" colordiffuse="$VAR[color_plot_spotlight]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+				<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
+			</control>
+		</control>
+	</include>
+
+	<variable name="texture_infoscreen_art_zoom"><!-- the zoomed tile's live register -->
+		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3402)">$VAR[texture_multiart_3402]</value>
+		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3403)">$VAR[texture_multiart_3403]</value>
+		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3404)">$VAR[texture_multiart_3404]</value>
+		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3405)">$VAR[texture_multiart_3405]</value>
+	</variable>
+	<include name="blk_infoscreen_zoom"><!-- over everything, the rails included -->
+		<control type="group"><!-- Select on a tile: its live art full screen over black; the registers keep rotating -->
+			<visible>!String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + $EXP[infoscreen_artwork_focus]</visible>
+			<animation effect="fade" start="0" end="100" time="transition_0.5x" reversible="false">Visible</animation>
+			<animation effect="fade" start="100" end="0" time="transition_0.5x" reversible="false">Hidden</animation>
+			<control type="image">
+				<texture colordiffuse="ff000000">common/white.png</texture>
+			</control>
+			<control type="image">
+				<visible>!String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + $EXP[infoscreen_artwork_focus]</visible><!-- its own gate, so the zoom-in sees the edge -->
+				<animation effect="zoom" center="auto" start="90" end="100" time="transition_0.75x" tween="cubic" easing="out" reversible="false">Visible</animation>
+				<aspectratio>keep</aspectratio>
+				<fadetime>transition_3x</fadetime>
+				<texture background="true">$VAR[texture_infoscreen_art_zoom]</texture>
+			</control>
+		</control>
+	</include>
+
 	<include name="blk_infoscreen_artwork"><!-- Artwork tab (selected, the tab list focused): poster, fanart, keyart, square and the identity frame, in place of the details page -->
 		<control type="group"><!-- each tile carries the gate and its own Visible entrance (poster first, then a 0.375x step each); a gated group would hide the edges from them -->
 			<include content="tpl_infoscreen_bento"><!-- with keyart: block 120 -> 1800 -->
 				<param name="condition" value="$EXP[infoscreen_artwork_keyart]" />
+				<param name="id" value="462" />
 				<param name="keyart" value="true" />
 				<param name="left" value="120" />
 				<param name="visible" value="$EXP[infoscreen_artwork_shown]" />
@@ -728,6 +871,7 @@
 			</include>
 			<include content="tpl_infoscreen_bento"><!-- no keyart: the block recentres, 285 -> 1635 -->
 				<param name="condition" value="!$EXP[infoscreen_artwork_keyart]" />
+				<param name="id" value="463" />
 				<param name="left" value="285" />
 				<param name="visible" value="$EXP[infoscreen_artwork_shown]" />
 				<param name="narrow_large_id" value="6026" />
