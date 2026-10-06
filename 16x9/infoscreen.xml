@@ -8,8 +8,8 @@
 
 	<expression name="infoscreen_logo_ready">String.IsEmpty(Container(9300).ListItem.Art(clearlogo_height)) | [!Container(9601).IsUpdating + String.IsEqual(Container(9601).ListItem.Property(src_w),Container(9300).ListItem.Art(clearlogo_width)) + String.IsEqual(Container(9601).ListItem.Property(src_h),Container(9300).ListItem.Art(clearlogo_height))]</expression><!-- no cropped logo, or 9601 has sized this logo: the page never waits on a logo that fades in last or bumps the stack -->
 	<expression name="infoscreen_page_in">$EXP[infoscreen_floor_ready] + $EXP[infoscreen_logo_ready] + !$EXP[infoscreen_tab_artwork] + !$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_plot] + !$EXP[infoscreen_tab_trailer]</expression><!-- the details page's blocks come in: floor down, logo sized, Play (or Browse) tab -->
-	<expression name="infoscreen_artwork_shown">[Control.HasFocus(4611) | $EXP[infoscreen_artwork_focus]] + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento]</expression><!-- the Artwork tab's bento is up -->
-	<expression name="infoscreen_artwork_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634) -->
+	<expression name="infoscreen_artwork_shown">[Control.HasFocus(4611) | $EXP[infoscreen_artwork_focus]] + $EXP[infoscreen_tab_artwork] + $EXP[infoscreen_gallery]</expression><!-- the Artwork tab's bento is up -->
+	<expression name="infoscreen_artwork_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634) | Control.HasFocus(4641) | Control.HasFocus(4642)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634, artist 4641-4642) -->
 	<expression name="infoscreen_floor_ready">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)</expression><!-- a serve has landed since the open: closing leaves 9300 on the empty folder, so the floor is down before the page comes in -->
 
 	<!-- plugins (blk_plugins_item): 9000 is fixed on the dialog item; 9300 serves a focused rail's item, else the dialog item -->
@@ -319,11 +319,12 @@
 						<icon>icons/Textbox.png</icon>
 					</item>
 					<item id="3"><!-- Gallery: the artwork tiles, for browsing; Choose art is in Manage. Select goes into the tiles -->
-						<visible>Window.Is(movieinformation) + $EXP[infoscreen_artwork_bento]</visible>
+						<visible>$EXP[infoscreen_gallery]</visible>
 						<label>$LOCALIZE[31037]</label>
 						<icon>icons/Images.png</icon>
-						<onclick condition="$EXP[infoscreen_artwork_keyart]">SetFocus(4621)</onclick>
-						<onclick condition="!$EXP[infoscreen_artwork_keyart]">SetFocus(4631)</onclick>
+						<onclick condition="$EXP[infoscreen_artwork_bento] + $EXP[infoscreen_artwork_keyart]">SetFocus(4621)</onclick>
+						<onclick condition="$EXP[infoscreen_artwork_bento] + !$EXP[infoscreen_artwork_keyart]">SetFocus(4631)</onclick>
+						<onclick condition="$EXP[infoscreen_artwork_artist]">SetFocus(4641)</onclick>
 					</item>
 					<item id="4">
 						<visible>$EXP[infoscreen_manage]</visible>
@@ -348,6 +349,7 @@
 				<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
 				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento] + $EXP[infoscreen_artwork_keyart]">4621</ondown><!-- the Artwork tiles -->
 				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_bento] + !$EXP[infoscreen_artwork_keyart]">4631</ondown>
+				<ondown condition="$EXP[infoscreen_tab_artwork] + $EXP[infoscreen_artwork_artist]">4641</ondown>
 				<ondown>3600</ondown><!-- the rails grouplist -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
@@ -563,8 +565,10 @@
 
 	<!-- Gallery tab (the Artwork tiles). Notes: briefs/2026-10-05-infoscreen-artwork.md, copacetic/features/infoscreen-artwork-rotation.md -->
 	<expression name="infoscreen_artwork_bento">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow)] + !String.IsEmpty(ListItem.Art(poster)) + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
+	<expression name="infoscreen_artwork_artist">String.IsEqual(ListItem.DBType,artist) + !String.IsEmpty(ListItem.Art(thumb)) + !String.IsEmpty(ListItem.Art(fanart))</expression><!-- artist info: thumb and fanart (blk_infoscreen_gallery_artist) -->
 	<expression name="infoscreen_artwork_keyart">!String.IsEmpty(ListItem.Art(keyart))</expression>
 	<expression name="infoscreen_artwork_square">!String.IsEmpty(ListItem.Art(square))</expression>
+	<expression name="infoscreen_gallery">$EXP[infoscreen_artwork_bento] | $EXP[infoscreen_artwork_artist]</expression><!-- the Gallery tab: a video bento or the artist's -->
 
 	<include name="img_infoscreen_tile"><!-- a tile, focusable: lemon ring and the grid's bounce; Select shows its live art full screen (blk_infoscreen_zoom) -->
 		<param name="back" /><!-- the bento group's id: Back's target while zoomed -->
@@ -975,6 +979,43 @@
 					<param name="medium_id" value="6027" />
 					<param name="text_width" value="350" />
 				</include>
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_infoscreen_gallery_artist"><!-- artist info's Gallery tab: thumb, then fanart, centred on the video bento's middle; registers 3402-3403 -->
+		<control type="group" id="4640">
+			<left>320</left>
+			<top>348</top>
+			<include content="img_infoscreen_tile"><!-- thumb -->
+				<param name="art" value="thumb" />
+				<param name="back" value="4640" />
+				<param name="id" value="4641" />
+				<param name="ondown" value="3600" />
+				<param name="onright" value="4642" />
+				<param name="register" value="3402" />
+				<param name="entrance" value="efx_txt_entrance" />
+				<param name="height" value="450" />
+				<param name="left" value="0" />
+				<param name="texture" value="$VAR[texture_multiart_3402]" />
+				<param name="top" value="0" />
+				<param name="visible" value="$EXP[infoscreen_artwork_shown]" />
+				<param name="width" value="450" />
+			</include>
+			<include content="img_infoscreen_tile"><!-- fanart -->
+				<param name="art" value="fanart" />
+				<param name="back" value="4640" />
+				<param name="id" value="4642" />
+				<param name="ondown" value="3600" />
+				<param name="onleft" value="4641" />
+				<param name="register" value="3403" />
+				<param name="entrance" value="efx_info_tile_step1" />
+				<param name="height" value="450" />
+				<param name="left" value="480" />
+				<param name="texture" value="$VAR[texture_multiart_3403]" />
+				<param name="top" value="0" />
+				<param name="visible" value="$EXP[infoscreen_artwork_shown]" />
+				<param name="width" value="800" />
 			</include>
 		</control>
 	</include>
