@@ -256,8 +256,10 @@
 	<expression name="infoscreen_plot">Window.Is(movieinformation) + !String.IsEmpty(ListItem.Plot)</expression>
 	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
 	<expression name="infoscreen_trailer">Window.Is(movieinformation) + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression><!-- 9000 holds the dialog item's trailer: the library's, or TMDb's for a show -->
+	<expression name="infoscreen_trailer_inset">Window.IsActive(home) | Window.IsActive(videos)</expression><!-- the window underneath mounts blk_videowindow: a surface renderer (Shield) shows video only through the active window's videowindow (RenderEx), never a dialog's -->
 	<expression name="infoscreen_trailer_ours">String.IsEqual(Window(home).Property(trailer_window),infoscreen)</expression><!-- the trailer session is the Trailer tab's (btn_trailer window=infoscreen) -->
 	<expression name="infoscreen_trailer_return">String.IsEqual(Window(home).Property(trailer_state),fullscreen) + $EXP[infoscreen_trailer_ours] + Player.HasVideo + $EXP[trailer_file_match]</expression><!-- the dialog reopens on its trailer, back from full screen (helper trailer_return) -->
+	<expression name="infoscreen_trailer_resume">$EXP[infoscreen_trailer_return] + $EXP[infoscreen_trailer_inset]</expression><!-- ... and the trailer carries on in the berth -->
 	<expression name="infoscreen_trailer_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_trailer]</expression><!-- the Trailer tab's berth is up -->
 	<variable name="trailer_viewport_infoscreen"><!-- the panorama berth is 16:9: the helper zooms past burned-in bars -->
 		<value>16x9</value>
@@ -328,7 +330,7 @@
 						<include content="atr_infoscreen_trailer_leave" />
 					</control>
 					<include content="btn_trailer"><!-- the Trailer tab plays its trailer after the views' rest -->
-						<param name="enabled" value="$EXP[infoscreen_tab_trailer]" />
+						<param name="enabled" value="$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_inset]" /><!-- elsewhere the tab shows the fanart, and Select still goes full screen -->
 						<param name="focus_ids" value="4611" />
 						<param name="item" value="Container(9000).ListItem.Label" />
 						<param name="modal" value="Window.IsModalDialogTopmost(movieinformation)" />
