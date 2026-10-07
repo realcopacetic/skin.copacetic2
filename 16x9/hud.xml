@@ -8,32 +8,25 @@
 		<param name="background_flat" default="Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow)" /><!-- Flat fill only over full-screen video, visualisation and slideshow; other windows mount blk_hud_blur. -->
 		<param name="height" default="120" />
 		<param name="left" default="600" />
-		<param name="ring" default="borders/hud" /><!-- img_ring stem: every 120-tall pill shares it -->
-		<param name="ring_cap" default="20" /><!-- the ring's corner radius -->
+		<param name="ring" default="borders/hud" /><!-- img_ring stem: every 120-tall pill shares it; the flat fill is <ring>_fill -->
+		<param name="ring_cap" default="20" /><!-- the ring's corner radius, and the fill's -->
 		<param name="shell" default="true" />
 		<param name="top" default="15" />
 		<param name="width" default="720" />
 		<definition>
-			<control type="grouplist"><!-- Clips the mask below to this berth (notes: blk_hud_shell) -->
-				<visible>[$PARAM[shell]] + [$PARAM[background_flat]]</visible>
+			<control type="group"><!-- Content goes here, in berth coordinates, over the fill and under the ring -->
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<usecontrolcoords>true</usecontrolcoords>
-				<control type="image"><!-- Full-screen mask at the screen origin; the clip keeps only this berth's hole -->
-					<left>-$PARAM[left]</left>
-					<top>-$PARAM[top]</top>
-					<width>1920</width>
-					<height>1080</height>
-					<texture colordiffuse="squidink">masks/modal.png</texture>
+				<control type="group"><!-- Flat fill: the berth's own shape in three slices (notes: blk_hud_shell) -->
+					<visible>[$PARAM[shell]] + [$PARAM[background_flat]]</visible>
+					<include content="img_ring">
+						<param name="cap" value="$PARAM[ring_cap]" />
+						<param name="color" value="squidink" />
+						<param name="ring" value="$PARAM[ring]_fill" />
+					</include>
 				</control>
-			</control>
-			<control type="group"><!-- Content goes here, in berth coordinates; the ring is drawn over it -->
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
 				<nested />
 				<control type="group">
 					<visible>$PARAM[shell]</visible>
@@ -91,7 +84,6 @@
 					<include content="img_blur_background"><!-- Live blur from the same sources as the backstage, so the glass never disagrees with it
 					     (notes: blk_hud_blur) -->
 						<param name="diffuse" value="masks/modal.png" />
-						<param name="hold" value="true" />
 						<param name="visible" value="![$PARAM[slideshow]]" />
 					</include>
 				</control>

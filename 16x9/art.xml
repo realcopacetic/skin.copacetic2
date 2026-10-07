@@ -87,6 +87,7 @@
 	</include>
 
 	<include name="img_nowplaying_dim"><!-- An overlay rather than fadediffuse, which can't switch instantly on scroll -->
+		<param name="diffuse" default="common/white" />
 		<definition>
 			<control type="image">
 				<visible>$EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]] + !$EXP[nowplaying_landing_suppressed]</visible>
@@ -434,6 +435,8 @@
 		</definition>
 	</include>
 
+	<expression name="mask_transit">[$EXP[container_switchingto_primary] + Control.IsVisible(3100)] | $EXP[container_switchingto_secondary] | $EXP[container_scrolling_secondary]</expression><!-- the moves a view mask covers, shared by its alpha and residency gates; the return to primary counts only with a secondary row up, as 5002 also pulses after every menu return -->
+
 	<include name="blk_view_mask">
 		<!-- A view's inverse mask: a full-screen copy of the backstage (floor and blur) clipped to the hole plus a band,
 		     so it matches the layer below at any alpha (notes: blk_view_mask) -->
@@ -445,15 +448,23 @@
 		<param name="mask_top" />
 		<param name="mask_width" />
 		<param name="raise" default="false" /><!-- What else raises the mask besides the transitions and an inset trailer; the list views pass true -->
+		<param name="resident" default="false" /><!-- Keeps the textures loaded while the view is away too; panorama passes its container's visibility (notes: resident) -->
+		<param name="select" default="true" /><!-- ANDed into the draw gate only, never residency: showcase passes the item parity, so both cuts stay loaded across a scroll -->
 		<param name="visible" />
 		<definition>
+			<control type="image"><!-- warm probe: draws the mask at alpha 0, so the GPU upload lands on the pre-warm frame, not the raise -->
+				<width>1</width>
+				<height>1</height>
+				<visible>[[$PARAM[visible]] + [$EXP[mask_transit] | Control.IsVisible(3100) | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_armed]] | [$PARAM[raise]]]] | [$PARAM[resident]]</visible><!-- residency: the raise below plus its pre-warm, or the view's own resident term, so a drawn mask is always loaded -->
+				<texture colordiffuse="00ffffff" diffuse="$PARAM[diffuse]">common/white.png</texture>
+			</control>
 			<control type="grouplist">
 				<left>$PARAM[mask_left]</left>
 				<top>$PARAM[mask_top]</top>
 				<width>$PARAM[mask_width]</width>
 				<height>$PARAM[mask_height]</height>
 				<include content="$PARAM[ani_visible]">
-					<param name="condition" value="[$PARAM[visible]] + [$EXP[container_switchingto_primary] | $EXP[container_switchingto_secondary] | $EXP[container_scrolling_secondary] | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_playing]] | [$PARAM[raise]]]" />
+					<param name="condition" value="[$PARAM[visible]] + [$PARAM[select]] + [$EXP[mask_transit] | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_playing]] | [$PARAM[raise]]]" />
 				</include>
 				<control type="group">
 					<control type="group">
@@ -462,13 +473,10 @@
 						<width>1920</width>
 						<height>1080</height>
 						<include content="efx_trailer_playing_hide" condition="$PARAM[hide_on_trailer_playing]" />
-						<include content="img_blur_slideshow"><!-- own floor, so the blur blends over the same base as the backstage -->
+						<include content="img_blur_background"><!-- floor twin, so a retire melts to the same base as the backstage -->
 							<param name="diffuse" value="$PARAM[diffuse]" />
-						</include>
-						<include content="img_blur_background">
-							<param name="base" value="false" />
-							<param name="diffuse" value="$PARAM[diffuse]" />
-							<param name="visible" value="[$PARAM[visible]] + [$EXP[container_switchingto_primary] | $EXP[container_switchingto_secondary] | $EXP[container_scrolling_secondary] | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_playing]] | [$PARAM[raise]]]" />
+							<param name="resident" value="[[$PARAM[visible]] + [$EXP[mask_transit] | Control.IsVisible(3100) | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_armed]] | [$PARAM[raise]]]] | [$PARAM[resident]]" />
+							<param name="visible" value="[$PARAM[visible]] + [$PARAM[select]] + [$EXP[mask_transit] | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_playing]] | [$PARAM[raise]]]" />
 						</include>
 					</control>
 				</control>

@@ -48,14 +48,15 @@
 		<!-- floor layer: base darkness + persistent slideshow blur; deliberately NO
 		     window animations — it rides every window melt in both directions -->
 		<param name="diffuse" default="common/white.png" />
+		<param name="resident" default="true" /><!-- when the textures are held; view masks pass their raise plus its pre-warm (notes: resident) -->
 		<definition>
 			<control type="group">
 				<control type="image"><!-- needed only until the first slide publishes; under an opaque 0x copy it draws for nothing (notes: Floor layer) -->
-					<visible>String.IsEmpty(Window(home).Property(slideshow_blur))</visible>
+					<visible>String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
 					<texture colordiffuse="squidink">$PARAM[diffuse]</texture>
 				</control>
 				<control type="image">
-					<visible>!String.IsEmpty(Window(home).Property(slideshow_blur))</visible>
+					<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<texture diffuse="$PARAM[diffuse]">$INFO[Window(home).Property(slideshow_blur)]</texture><!-- 0x copy: snap-populates at window open; the fading copy below handles slideshow crossfades -->
 					<include content="efx_art_darken">
@@ -64,7 +65,7 @@
 					</include>
 				</control>
 				<control type="image">
-					<visible>!String.IsEmpty(Window(home).Property(slideshow_blur))</visible>
+					<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<texture diffuse="$PARAM[diffuse]" background="true">$INFO[Window(home).Property(slideshow_blur)]</texture>
 					<fadetime>transition_3x</fadetime>
@@ -89,7 +90,7 @@
 		<param name="entry" default="WindowOpen" /><!-- the live layer's entrance with window_fades: Visible where the payload lands after the open (info dialogs) -->
 		<param name="entry_delay" default="2x" />
 		<param name="fadetime" default="transition_3x" />
-		<param name="hold" default="Control.IsVisible(5301)" /><!-- 0x copy visibility: covers the fadetime dip during a crossfade only; dialogs pass true (notes: hold) -->
+		<param name="resident" default="true" /><!-- when the textures are held: ANDed into every image, whose own visible frees them (notes: resident) -->
 		<param name="visible" default="true" />
 		<param name="window_fades" default="false" /><!-- close melt; backstage mount only -->
 		<definition>
@@ -101,14 +102,20 @@
 				<include content="$PARAM[ani_visible]">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
-				<control type="group"><!-- floor twin: outlives the live fade-in, then drops under the opaque live layer -->
-					<visible>$PARAM[base] + [String.IsEmpty(Container(9300).ListItem.Art(background)) + String.IsEmpty(Window(home).Property(background_blur_9300))]</visible>
-					<include content="ani_hidden_fade">
+				<control type="group"><!-- floor twin: outlives the live fade-in, then drops under the opaque live layer; alpha, not
+				     visible, so its images stay processed and free on resident (notes: base) -->
+					<visible>$PARAM[base]</visible>
+					<include content="ani_{type}_fade"><!-- non-reversible: back at full alpha on the frame the payload retires -->
+						<param name="condition" value="!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$PARAM[bridge]]" />
 						<param name="delay" value="3x" />
+						<param name="end" value="0" />
+						<param name="start" value="100" />
 						<param name="time" value="0.5x" />
+						<param name="type" value="Conditional" />
 					</include>
 					<include content="img_blur_slideshow">
 						<param name="diffuse" value="$PARAM[diffuse]" />
+						<param name="resident" value="$PARAM[resident]" />
 					</include>
 				</control>
 				<control type="group">
@@ -122,8 +129,8 @@
 					<include content="ani_hidden_fade"><!-- payload retired (focused item has no artwork): melt back to the floor instead of cutting -->
 						<param name="time" value="3x" />
 					</include>
-					<control type="image"><!-- 0x copy: fills the fadetime dip, present only for the crossfade window -->
-						<visible>$PARAM[hold]</visible>
+					<control type="image"><!-- 0x copy, always under the fading copy: fills the fadetime dip, so every stack crossfades alike (notes: 0x copy) -->
+						<visible>$PARAM[resident]</visible>
 						<aspectratio scalediffuse="false">scale</aspectratio>
 						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
 						<include content="efx_multiart_darken">
@@ -133,6 +140,7 @@
 						</include>
 					</control>
 					<control type="image">
+						<visible>$PARAM[resident]</visible>
 						<aspectratio scalediffuse="false">scale</aspectratio>
 						<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
 						<fadetime>$PARAM[fadetime]</fadetime>
