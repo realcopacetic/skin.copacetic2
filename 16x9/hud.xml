@@ -2,6 +2,8 @@
 <includes>
 	<!-- Notes: coding-notes/copacetic/skin/hud.md -->
 
+	<expression name="busy_visible">Window.IsVisible(busydialog) | Window.IsVisible(busydialognocancel)</expression>
+
 	<include name="blk_hud_shell">
 		<!-- HUD shell: a ring over the content, plus a flat fill where no host window draws the glass.
 		     (notes: blk_hud_shell) -->
@@ -123,7 +125,7 @@
 				<param name="motion" value="busy" />
 				<param name="slide" value="195,0" />
 				<param name="slideshow" value="$PARAM[slideshow]" />
-				<param name="visible" value="[Window.IsVisible(busydialog) | Window.IsVisible(busydialognocancel)] + !Window.IsActive(volumebar)" />
+				<param name="visible" value="$EXP[busy_visible] + !Window.IsActive(volumebar)" />
 				<param name="width" value="180" />
 				<param name="zoom_center" value="1815,75" />
 			</include>
@@ -182,7 +184,7 @@
 					<width>64</width>
 					<height>64</height>
 					<texture colordiffuse="ghosted">$PARAM[icon]</texture>
-					<animation effect="rotate" start="0" end="360" center="auto" time="1000" loop="true" condition="$PARAM[icon_spin]">Conditional</animation><!-- flip the sign if it spins anticlockwise -->
+					<animation effect="rotate" start="0" end="360" center="auto" time="1000" loop="true" reversible="false" condition="$PARAM[icon_spin]">Conditional</animation><!-- flip the sign if it spins anticlockwise; non-reversible, so a spin that stops snaps upright -->
 				</control>
 				<control type="group">
 					<width>$PARAM[label_width]</width>
@@ -316,6 +318,7 @@
 	</include>
 
 	<variable name="texture_volume_icon">
+		<value condition="$EXP[busy_visible]">icons/CircleNotch.png</value><!-- the busy pill steps back under this one, so its spinner shows here (notes: texture_volume_icon) -->
 		<value condition="Player.Muted">icons/SpeakerSlash.png</value><!-- Also true at 0% volume (notes: texture_volume_icon) -->
 		<value condition="Integer.IsLess(Player.Volume,34)">icons/SpeakerNone.png</value>
 		<value condition="Integer.IsLess(Player.Volume,67)">icons/SpeakerLow.png</value>
