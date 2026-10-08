@@ -69,13 +69,16 @@
 		<!-- Fade with a slight zoom about the shell centre; no slide, as a centred modal has no edge
 		     to arrive from. (notes: Modal animations) -->
 		<param name="in" />
+		<param name="in_condition" default="true" />
 		<param name="out" />
+		<param name="out_condition" default="true" />
+		<param name="reversible" default="true" /><!-- false for a Conditional pair: each leg resets as the other plays -->
 		<definition>
-			<animation type="$PARAM[in]">
+			<animation type="$PARAM[in]" condition="$PARAM[in_condition]" reversible="$PARAM[reversible]">
 				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
 				<effect type="zoom" start="96" end="100" center="960,540" time="transition_1x" tween="sine" easing="inout" />
 			</animation>
-			<animation type="$PARAM[out]">
+			<animation type="$PARAM[out]" condition="$PARAM[out_condition]" reversible="$PARAM[reversible]">
 				<effect type="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" />
 				<effect type="zoom" start="100" end="96" center="960,540" time="transition_0.5x" tween="sine" easing="inout" />
 			</animation>
@@ -89,11 +92,18 @@
 		</include>
 	</include>
 
-	<include name="ani_visible/hidden_modal">
-		<include content="ani_{in}/{out}_modal">
-			<param name="in" value="Visible" />
-			<param name="out" value="Hidden" />
-		</include>
+	<include name="ani_conditional_modal">
+		<!-- the modal glass twin of ani_windowopen/close_modal: in while condition holds, out to alpha 0 after -->
+		<param name="condition" />
+		<definition>
+			<include content="ani_{in}/{out}_modal">
+				<param name="in" value="Conditional" />
+				<param name="in_condition" value="$PARAM[condition]" />
+				<param name="out" value="Conditional" />
+				<param name="out_condition" value="![$PARAM[condition]]" />
+				<param name="reversible" value="false" />
+			</include>
+		</definition>
 	</include>
 
 	<include name="grp_modal_topmost">

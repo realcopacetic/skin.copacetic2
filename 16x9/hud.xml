@@ -48,20 +48,20 @@
 		<param name="glass" default="false" /><!-- tpl_window passes hud_glass_{window}; transparent unless the berth needs cover (notes: blk_hud_blur) -->
 		<param name="height" default="120" />
 		<param name="left" default="600" />
-		<param name="motion" default="hud" /><!-- Picks ani_visible/hidden_{motion}, the twin of the dialog's ani_windowopen/close_{motion} -->
+		<param name="motion" default="hud" /><!-- Picks ani_conditional_{motion}, the twin of the dialog's ani_windowopen/close_{motion} -->
 		<param name="slideshow" default="false" /><!-- True when the backstage is the slideshow blur; tpl_editor passes true -->
 		<param name="top" default="15" />
-		<param name="visible" />
+		<param name="visible" /><!-- the pill is up: drives the in and out legs, never <visible>, so the glass stays current (notes: blk_hud_blur) -->
 		<param name="width" default="720" />
 		<definition>
-			<control type="grouplist"><!-- Clips the shared mask to this berth -->
-				<visible>$PARAM[visible]</visible>
+			<control type="grouplist"><!-- Clips the shared mask to this berth; always processed, culled at alpha 0 while no pill is up -->
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include content="ani_visible/hidden_$PARAM[motion]">
+				<include content="ani_conditional_$PARAM[motion]">
+					<param name="condition" value="$PARAM[visible]" />
 					<param name="slide" value="$PARAM[slide]" />
 					<param name="zoom_center" value="$PARAM[zoom_center]" />
 				</include>
@@ -237,15 +237,18 @@
 		     slide is the start offset x,y; zoom_center the berth centre. (notes: ani_{in}/{out}_hud) -->
 		<param name="delay" default="0" /><!-- arrival only: the busy pill waits 1x so short busies are never seen -->
 		<param name="in" />
+		<param name="in_condition" default="true" />
 		<param name="out" />
+		<param name="out_condition" default="true" />
 		<param name="out_time" default="transition_0.5x" />
+		<param name="reversible" default="true" /><!-- false for a Conditional pair: each leg resets as the other plays -->
 		<definition>
-			<animation type="$PARAM[in]">
+			<animation type="$PARAM[in]" condition="$PARAM[in_condition]" reversible="$PARAM[reversible]">
 				<effect type="slide" start="$PARAM[slide]" end="0,0" time="transition_1x" delay="$PARAM[delay]" tween="sine" easing="inout" />
 				<effect type="fade" start="0" end="100" time="transition_1x" delay="$PARAM[delay]" tween="sine" easing="inout" />
 				<effect type="zoom" start="85" end="100" center="$PARAM[zoom_center]" time="transition_1x" delay="$PARAM[delay]" tween="sine" easing="inout" />
 			</animation>
-			<animation type="$PARAM[out]">
+			<animation type="$PARAM[out]" condition="$PARAM[out_condition]" reversible="$PARAM[reversible]">
 				<effect type="slide" start="0,0" end="$PARAM[slide]" time="$PARAM[out_time]" tween="sine" easing="inout" />
 				<effect type="fade" start="100" end="0" time="$PARAM[out_time]" tween="sine" easing="inout" />
 				<effect type="zoom" start="100" end="85" center="$PARAM[zoom_center]" time="$PARAM[out_time]" tween="sine" easing="inout" />
@@ -270,29 +273,39 @@
 		</definition>
 	</include>
 
-	<include name="ani_visible/hidden_hud">
+	<include name="ani_conditional_hud">
+		<!-- the glass twin of ani_windowopen/close_hud: in while condition holds, out to alpha 0 after
+		     (notes: blk_hud_blur) -->
+		<param name="condition" />
 		<param name="slide" default="0,-135" />
 		<param name="zoom_center" default="960,75" />
 		<definition>
 			<include content="ani_{in}/{out}_hud">
-				<param name="in" value="Visible" />
-				<param name="out" value="Hidden" />
+				<param name="in" value="Conditional" />
+				<param name="in_condition" value="$PARAM[condition]" />
+				<param name="out" value="Conditional" />
+				<param name="out_condition" value="![$PARAM[condition]]" />
+				<param name="reversible" value="false" />
 				<param name="slide" value="$PARAM[slide]" />
 				<param name="zoom_center" value="$PARAM[zoom_center]" />
 			</include>
 		</definition>
 	</include>
 
-	<include name="ani_visible/hidden_busy">
+	<include name="ani_conditional_busy">
 		<!-- the busy pill's glass: arrives with the pill's 1x delay and leaves at once, as the pill does -->
+		<param name="condition" />
 		<param name="slide" />
 		<param name="zoom_center" />
 		<definition>
 			<include content="ani_{in}/{out}_hud">
 				<param name="delay" value="transition_1x" />
-				<param name="in" value="Visible" />
-				<param name="out" value="Hidden" />
+				<param name="in" value="Conditional" />
+				<param name="in_condition" value="$PARAM[condition]" />
+				<param name="out" value="Conditional" />
+				<param name="out_condition" value="![$PARAM[condition]]" />
 				<param name="out_time" value="0" />
+				<param name="reversible" value="false" />
 				<param name="slide" value="$PARAM[slide]" />
 				<param name="zoom_center" value="$PARAM[zoom_center]" />
 			</include>
