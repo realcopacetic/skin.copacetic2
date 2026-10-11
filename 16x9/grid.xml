@@ -168,6 +168,7 @@
 					<param name="cell_height" value="303" />
 					<param name="cell_width" value="456" />
 					<param name="condition" value="true" />
+					<param name="icon_copy" value="false" />
 					<param name="ring" value="borders/focus_255" />
 					<param name="size" value="large" />
 					<param name="texture" value="$INFO[ListItem.Thumb]" />
@@ -177,8 +178,46 @@
 		</definition>
 	</include>
 
+	<include name="blk_grid_art"><!-- A cell's art. A URL that fails to load draws as an art-less cell does: the black fallback
+	     below, the icon copy's fallback icon over it, and nothing from the art on top (notes: dead art) -->
+		<param name="icon_copy" default="true" /><!-- false where the texture can be empty (bookmarks): an empty texture draws the fallback too, over the art-less glyph -->
+		<definition>
+			<control type="image">
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<texture background="true" fallback="common/black.png" diffuse="diffuses/grid_$PARAM[art]_$PARAM[size].png">$PARAM[texture]</texture>
+				<include content="ani_fadediffuse_darken33"><!-- the playing cell keeps its overlay's third under a modal, as the other cells do -->
+					<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_primary_0]" />
+				</include>
+			</control>
+			<include content="img_icon" condition="$PARAM[icon_copy]"><!-- the same URL at icon size: Kodi draws the fallback only when the load fails; loaded art covers it -->
+				<param name="background" value="true" />
+				<param name="colordiffuse" value="$PARAM[colordiffuse]" />
+				<param name="fadetime" value="transition_1x" />
+				<param name="fallback" value="$VAR[texture_primary_$PARAM[art]_icon0]" />
+				<param name="texture" value="$PARAM[texture]" />
+				<visible>!$EXP[nowplaying_primary_0]</visible>
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<include content="ani_fadediffuse_darken33">
+					<param name="condition" value="$PARAM[overlay_dim]" />
+				</include>
+				<include content="efx_icon_tint">
+					<param name="condition" value="!$EXP[nowplaying_primary_0]" />
+				</include>
+			</include>
+			<control type="image">
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/grid_$PARAM[art]_$PARAM[size].png">$PARAM[texture]</texture>
+				<include content="ani_fadediffuse_darken33">
+					<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_primary_0]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
 	<include name="tpl_grid_layouts">
 		<param name="border_visible" default="true" />
+		<param name="icon_copy" default="true" />
 		<param name="overlay_dim" default="false" />
 		<param name="ring" /><!-- img_ring stem: borders/focus_{art height + 12} -->
 		<param name="zoom_start" /><!-- efx_focus_bump's zoom for this art size -->
@@ -189,13 +228,14 @@
 					<top>5</top>
 					<width>$PARAM[art_width]</width>
 					<height>$PARAM[art_height]</height>
-					<control type="image">
-						<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
-						<texture background="true" fallback="common/black.png" diffuse="diffuses/grid_$PARAM[art]_$PARAM[size].png">$PARAM[texture]</texture>
-						<include content="ani_fadediffuse_darken33"><!-- the playing cell keeps its overlay's third under a modal, as the other cells do -->
-							<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_primary_0]" />
-						</include>
-					</control>
+					<include content="blk_grid_art">
+						<param name="art" value="$PARAM[art]" />
+						<param name="colordiffuse" value="ghosted" />
+						<param name="icon_copy" value="$PARAM[icon_copy]" />
+						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+						<param name="size" value="$PARAM[size]" />
+						<param name="texture" value="$PARAM[texture]" />
+					</include>
 					<control type="image"><!-- now playing: an overlay, as in the berth; a fadediffuse on the art replays from full brightness in every new layout (notes: Now playing) -->
 						<visible>$EXP[nowplaying_primary_0]</visible>
 						<aspectratio scalediffuse="false">scale</aspectratio>
@@ -248,13 +288,14 @@
 							<param name="ring" value="$PARAM[ring]" />
 						</include>
 					</control>
-					<control type="image">
-						<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
-						<texture background="true" fallback="common/black.png" diffuse="diffuses/grid_$PARAM[art]_$PARAM[size].png">$PARAM[texture]</texture>
-						<include content="ani_fadediffuse_darken33"><!-- the playing cell keeps its overlay's third under a modal, as the other cells do -->
-							<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_primary_0]" />
-						</include>
-					</control>
+					<include content="blk_grid_art">
+						<param name="art" value="$PARAM[art]" />
+						<param name="colordiffuse" value="lemon_meringue" />
+						<param name="icon_copy" value="$PARAM[icon_copy]" />
+						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+						<param name="size" value="$PARAM[size]" />
+						<param name="texture" value="$PARAM[texture]" />
+					</include>
 					<control type="image"><!-- now playing: an overlay, as in the berth; a fadediffuse on the art replays from full brightness in every new layout (notes: Now playing) -->
 						<visible>$EXP[nowplaying_primary_0]</visible>
 						<aspectratio scalediffuse="false">scale</aspectratio>
