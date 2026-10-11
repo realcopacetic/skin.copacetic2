@@ -180,8 +180,6 @@
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
 				<include content="blk_blur_bands" condition="$PARAM[blur_bands]">
-					<param name="band_full" value="$PARAM[blur_bands_full]" />
-					<param name="band_medium" value="$PARAM[blur_bands_medium]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="id" value="$PARAM[blur_bands_id]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
@@ -340,9 +338,6 @@
 	</include>
 
 	<include name="blk_blur_bands">
-		<param name="band_full" default="1920" />
-		<!-- band_medium and band_full are label widths in icon_darken_frame px; they must match the widths baked into the _blur_bands_ masks -->
-		<param name="band_medium" default="1920" />
 		<param name="id" /><!-- The gate's id: 8, container id, art (1 fanart, 2 poster, 3 square), then 0 focused, 1 previous, 2 next, 3 secondary.
 		     Unique per art and view: Control.IsVisible takes the first visible match, and a gate in a hidden view keeps its last state -->
 		<param name="overlay_dim" default="false" />
@@ -354,31 +349,6 @@
 			</control>
 			<include content="img_blur_band">
 				<param name="ani" value="$PARAM[ani]" />
-				<param name="band" value="narrow" />
-				<param name="band_max" value="$PARAM[band_medium]" />
-				<param name="band_min" value="0" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
-				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
-				<param name="id" value="$PARAM[id]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-			</include>
-			<include content="img_blur_band">
-				<param name="ani" value="$PARAM[ani]" />
-				<param name="band" value="medium" />
-				<param name="band_max" value="$PARAM[band_full]" />
-				<param name="band_min" value="$PARAM[band_medium]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
-				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
-				<param name="id" value="$PARAM[id]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-			</include>
-			<include content="img_blur_band">
-				<param name="ani" value="$PARAM[ani]" />
-				<param name="band" value="full" />
-				<param name="band_max" value="1920" />
-				<param name="band_min" value="$PARAM[band_full]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
 				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
@@ -515,9 +485,7 @@
 				<nested />
 				<include content="blk_secondary_art" condition="$PARAM[secondary]">
 					<param name="blur_bands" value="$PARAM[blur_bands_secondary]" />
-					<param name="blur_bands_full" value="$PARAM[blur_bands_full]" />
 					<param name="blur_bands_id" value="$PARAM[blur_bands_id]" />
-					<param name="blur_bands_medium" value="$PARAM[blur_bands_medium]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="height" value="$PARAM[height]" />
@@ -543,34 +511,25 @@
 		</control>
 	</include>
 
-	<include name="img_blur_band">
+	<include name="img_blur_band"><!-- The helper's band carries its own alpha: at the art's size, through the art's diffuse, it lines up with the art on any screen -->
 		<param name="ani" default="ani_visible/hidden_fade1x" />
-		<param name="band" default="full" />
-		<param name="band_max" default="1920" />
-		<param name="band_min" default="0" />
 		<param name="fadetime_base" default="transition_1x" />
 		<param name="fadetime_multiart" default="transition_4x" />
 		<definition>
 			<include content="img_art"><!-- Base band: pairs with the base art transition (1x tempo) -->
-				<param name="aspectratio_aligny" value="bottom" />
-				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="$PARAM[fadetime_base]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon_band)]" /><!-- the helper's band: the blur, or its tinted copy; empty when the label reads on the art -->
-				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + !String.IsEmpty(Container(9300).ListItem.Art(icon_darken_label_width)) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_min]) + Integer.IsLess(Container(9300).ListItem.Art(icon_darken_label_width),$PARAM[band_max]) + Control.IsVisible($PARAM[id])" />
-				<bottom>0</bottom>
-				<height>140</height>
+				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
 				<include content="$PARAM[ani]" />
 			</include>
 			<include content="img_art"><!-- Multiart band: pairs with img_multiart_focused (4x tempo) -->
-				<param name="aspectratio_aligny" value="bottom" />
-				<param name="diffuse" value="$PARAM[diffuse]_blur_bands_$PARAM[band]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="$PARAM[fadetime_multiart]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<param name="texture" value="$INFO[Container(9400).ListItem.Art(icon_band)]" /><!-- the slide's own band, gated by its own fields -->
-				<param name="visible" value="$EXP[blur_band_source_multiart] + !Container(9300).IsUpdating + !String.IsEmpty(Container(9400).ListItem.Art(icon_band)) + !String.IsEmpty(Container(9400).ListItem.Art(icon_darken_label_width)) + Integer.IsGreaterOrEqual(Container(9400).ListItem.Art(icon_darken_label_width),$PARAM[band_min]) + Integer.IsLess(Container(9400).ListItem.Art(icon_darken_label_width),$PARAM[band_max]) + Control.IsVisible($PARAM[id])" />
-				<bottom>0</bottom>
-				<height>140</height>
+				<param name="texture" value="$INFO[Container(9400).ListItem.Art(icon_band)]" /><!-- the slide's own band -->
+				<param name="visible" value="$EXP[blur_band_source_multiart] + !Container(9300).IsUpdating + !String.IsEmpty(Container(9400).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
 				<include content="$PARAM[ani]" />
 			</include>
 		</definition>
@@ -592,7 +551,6 @@
 	</include>
 
 	<include name="img_art">
-		<param name="aspectratio_aligny" default="center" />
 		<param name="diffuse" default="common/white" />
 		<param name="fadetime" default="0" />
 		<param name="flipx" default="false" />
@@ -602,7 +560,7 @@
 		<definition>
 			<control type="image">
 				<visible>$PARAM[visible]</visible>
-				<aspectratio scalediffuse="false" align="center" aligny="$PARAM[aspectratio_aligny]">scale</aspectratio>
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
 				<texture background="true" diffuse="$PARAM[diffuse].png" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
 				<fadetime>$PARAM[fadetime]</fadetime>
 				<include content="ani_fadediffuse_darken33">
