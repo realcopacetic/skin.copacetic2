@@ -168,26 +168,24 @@
 					<param name="condition" value="$PARAM[overlay_dim]" />
 				</include>
 				<!-- incoming floor settles in: alpha-gated, plays on slow and fast presses (notes: Transition assembly) -->
-				<control type="image">
-					<visible>true</visible>
-					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
-					<texture background="true">$PARAM[floor]</texture>
-					<fadetime>0</fadetime>
-					<animation effect="fade" start="100" end="0" time="0" condition="[[String.IsEmpty(Window(home).Property(parallax_na)) + String.IsEmpty(Window(home).Property(parallax_nb)) + String.IsEmpty(Window(home).Property(parallax_nc)) + String.IsEmpty(Window(home).Property(parallax_fb_n))] + !Container($PARAM[id]).OnNext] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
-					<animation effect="slide" start="$PARAM[settle]" end="0" time="transition_1.5x" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_na)) | !String.IsEmpty(Window(home).Property(parallax_nb)) | !String.IsEmpty(Window(home).Property(parallax_nc)) | !String.IsEmpty(Window(home).Property(parallax_fb_n))] + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
-				</control>
-				<control type="image">
-					<visible>true</visible>
-					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
-					<texture background="true">$PARAM[floor]</texture>
-					<fadetime>0</fadetime>
-					<animation effect="fade" start="100" end="0" time="0" condition="[[String.IsEmpty(Window(home).Property(parallax_pa)) + String.IsEmpty(Window(home).Property(parallax_pb)) + String.IsEmpty(Window(home).Property(parallax_pc)) + String.IsEmpty(Window(home).Property(parallax_fb_p))] + !Container($PARAM[id]).OnPrevious] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
-					<animation effect="slide" start="-$PARAM[settle]" end="0" time="transition_1.5x" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_pa)) | !String.IsEmpty(Window(home).Property(parallax_pb)) | !String.IsEmpty(Window(home).Property(parallax_pc)) | !String.IsEmpty(Window(home).Property(parallax_fb_p))] + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
-				</control>
+				<include content="tpl_parallax_floor">
+					<param name="dir" value="n" />
+					<param name="floor" value="$PARAM[floor]" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="pulse" value="OnNext" />
+					<param name="start" value="$PARAM[settle]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="tpl_parallax_floor">
+					<param name="dir" value="p" />
+					<param name="floor" value="$PARAM[floor]" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="pulse" value="OnPrevious" />
+					<param name="start" value="-$PARAM[settle]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
 				<!-- backward channels a-c -->
 				<include content="tpl_parallax_channel">
 					<param name="ch" value="parallax_pa" />
@@ -254,38 +252,78 @@
 					<param name="width" value="$PARAM[width]" />
 				</include>
 				<!-- fallback slides for fast presses: base art plus multiart overlay (notes: Multiart overlays) -->
-				<control type="group">
-					<visible>true</visible>
-					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<animation effect="fade" start="100" end="0" time="0" condition="[String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext] | [!String.IsEmpty(Window(home).Property(parallax_fb_n)) + [Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious]] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
-					<animation effect="slide" start="0" end="-$PARAM[width]" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
-					<include content="img_art">
-						<param name="texture" value="$PARAM[outgoing_next]" />
-						<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
-					</include>
-					<include content="img_multiart_unfocused" condition="$EXP[multiart_window]">
-						<param name="ani" value="ani_hidden_fade0x" />
-						<param name="visible" value="[[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + $EXP[multiart_current_3400]] | [![Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(multiart_frozen_3400))]" />
-						<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_n)) + !Container($PARAM[id]).OnNext" reversible="false">Conditional</animation>
-					</include>
-				</control>
-				<control type="group">
-					<visible>true</visible>
-					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<animation effect="fade" start="100" end="0" time="0" condition="[String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious] | [!String.IsEmpty(Window(home).Property(parallax_fb_p)) + [Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious]] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
-					<animation effect="slide" start="0" end="$PARAM[width]" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
-					<include content="img_art">
-						<param name="texture" value="$PARAM[outgoing_prev]" />
-						<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
-					</include>
-					<include content="img_multiart_unfocused" condition="$EXP[multiart_window]">
-						<param name="ani" value="ani_hidden_fade0x" />
-						<param name="visible" value="[[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + $EXP[multiart_current_3400]] | [![Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(multiart_frozen_3400))]" />
-						<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_p)) + !Container($PARAM[id]).OnPrevious" reversible="false">Conditional</animation>
-					</include>
-				</control>
+				<include content="tpl_parallax_fallback">
+					<param name="dir" value="n" />
+					<param name="end" value="-$PARAM[width]" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="pulse" value="OnNext" />
+					<param name="texture" value="$PARAM[outgoing_next]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="tpl_parallax_fallback">
+					<param name="dir" value="p" />
+					<param name="end" value="$PARAM[width]" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="pulse" value="OnPrevious" />
+					<param name="texture" value="$PARAM[outgoing_prev]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- An incoming floor for one direction: dir n or p names the channels it waits on (parallax_{dir}a-c,
+	     parallax_fb_{dir}), pulse the press that shows it, start the settle offset (notes: Transition assembly). -->
+	<include name="tpl_parallax_floor">
+		<param name="dir" />
+		<param name="floor" />
+		<param name="height" />
+		<param name="id" />
+		<param name="pulse" />
+		<param name="start" />
+		<param name="width" />
+		<definition>
+			<control type="image">
+				<visible>true</visible>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<texture background="true">$PARAM[floor]</texture>
+				<fadetime>0</fadetime>
+				<animation effect="fade" start="100" end="0" time="0" condition="[[String.IsEmpty(Window(home).Property(parallax_$PARAM[dir]a)) + String.IsEmpty(Window(home).Property(parallax_$PARAM[dir]b)) + String.IsEmpty(Window(home).Property(parallax_$PARAM[dir]c)) + String.IsEmpty(Window(home).Property(parallax_fb_$PARAM[dir]))] + !Container($PARAM[id]).$PARAM[pulse]] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
+				<animation effect="slide" start="$PARAM[start]" end="0" time="transition_1.5x" tween="sine" easing="out" condition="[!String.IsEmpty(Window(home).Property(parallax_$PARAM[dir]a)) | !String.IsEmpty(Window(home).Property(parallax_$PARAM[dir]b)) | !String.IsEmpty(Window(home).Property(parallax_$PARAM[dir]c)) | !String.IsEmpty(Window(home).Property(parallax_fb_$PARAM[dir]))] + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A fast-press fallback for one direction: dir n or p names its property (parallax_fb_{dir}), end the
+	     slide's end offset (notes: Multiart overlays). -->
+	<include name="tpl_parallax_fallback">
+		<param name="dir" />
+		<param name="end" />
+		<param name="height" />
+		<param name="id" />
+		<param name="pulse" />
+		<param name="texture" />
+		<param name="width" />
+		<definition>
+			<control type="group">
+				<visible>true</visible>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<animation effect="fade" start="100" end="0" time="0" condition="[String.IsEmpty(Window(home).Property(parallax_fb_$PARAM[dir])) + !Container($PARAM[id]).$PARAM[pulse]] | [!String.IsEmpty(Window(home).Property(parallax_fb_$PARAM[dir])) + [Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious]] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="$PARAM[end]" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_$PARAM[dir])) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
+				<include content="img_art">
+					<param name="texture" value="$PARAM[texture]" />
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_$PARAM[dir])) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
+				</include>
+				<include content="img_multiart_unfocused" condition="$EXP[multiart_window]">
+					<param name="ani" value="ani_hidden_fade0x" />
+					<param name="visible" value="[[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + $EXP[multiart_current_3400]] | [![Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Window(home).Property(multiart_frozen_3400))]" />
+					<animation effect="fadediffuse" end="ff323232" time="transition_1.5x" tween="quadratic" easing="in" condition="!String.IsEmpty(Window(home).Property(parallax_fb_$PARAM[dir])) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
+				</include>
 			</control>
 		</definition>
 	</include>
