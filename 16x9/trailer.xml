@@ -11,6 +11,8 @@
   <!-- paused+hidden, awaiting reap or replace -->
   <expression name="trailer_zombie">Player.HasVideo + $EXP[trailer_file_match] + [String.IsEqual(Window(home).Property(trailer_state),interrupted) | String.IsEqual(Window(home).Property(trailer_state),orphaned)]</expression>
   <expression name="trailer_resolving">[String.IsEqual(Window(home).Property(trailer_state),pending) | String.IsEqual(Window(home).Property(trailer_state),cancelled)] + !Player.HasMedia</expression><!-- a request whose plugin resolve may still run; cancelled: left in another window, dropped at this one's first arrival, after its listing loads. Not over a zombie: btn_trailer waits there, so nothing overlaps -->
+  <expression name="trailer_pending_zombie">String.IsEqual(Window(home).Property(trailer_state),pending) + Player.HasVideo + $EXP[trailer_file_match]</expression><!-- a request on its way to replace a paused trailer still in the player -->
+  <expression name="trailer_detour">Window.IsActive(home) + Window.Next(fullscreenvideo) + $EXP[trailer_playing]</expression><!-- Home's unload: Kodi took Back to full screen over a playing trailer (CGUIWindowHome::OnAction). Over a zombie or a pending one, Back lands on the menu, as with no trailer -->
 
   <include name="atr_trailer_region_interrupt">
     <!-- in atr_region_reset: interrupt on entering from another region -->
@@ -29,9 +31,21 @@
   </include>
 
   <include name="atr_trailer_window_stop">
-    <onunload condition="$EXP[trailer_playing] | $EXP[trailer_zombie]">PlayerControl(Stop)</onunload>
+    <onunload condition="Window.Next(fullscreenvideo) + $EXP[trailer_pending_zombie]">Action(Back,busydialog)</onunload><!-- Back on Home over a replacing request: drop its resolve (full screen loads no listing), then stop the old trailer, so full screen closes at once -->
+    <onunload condition="$EXP[trailer_playing] | $EXP[trailer_zombie] | [Window.Next(fullscreenvideo) + $EXP[trailer_pending_zombie]]">PlayerControl(Stop)</onunload>
     <onunload condition="String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunload><!-- still resolving: the helper stops it as soon as it starts -->
-    <onunload condition="!String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onunload><!-- the refresh exemption can't outlive the visit; the same item's trailer plays again on return -->
+    <onunload condition="!String.IsEmpty(Window(home).Property(trailer_played_item)) + !$EXP[trailer_detour]">ClearProperty(trailer_played_item,home)</onunload><!-- the refresh exemption can't outlive the visit; the same item's trailer plays again on return. Not after Back on Home: the visit goes on -->
+  </include>
+
+  <include name="atr_trailer_home_detour">
+    <!-- in atr_loads_home: Back on Home stops the trailer by way of full screen; Home comes back on the control Back was pressed on -->
+    <onload condition="!String.IsEmpty(Window(home).Property(trailer_detour_id))">SetProperty(focus_region,$INFO[Window(home).Property(trailer_detour_region)],home)</onload><!-- before the SetFocus: the rail sees no region change -->
+    <onload condition="!String.IsEmpty(Window(home).Property(trailer_detour_id))">SetFocus($INFO[Window(home).Property(trailer_detour_id)])</onload>
+    <onload condition="!String.IsEmpty(Window(home).Property(trailer_detour_id))">ClearProperty(trailer_detour_id,home)</onload>
+    <onload condition="!String.IsEmpty(Window(home).Property(trailer_detour_region))">ClearProperty(trailer_detour_region,home)</onload>
+    <onunload condition="$EXP[trailer_detour]">SetProperty(trailer_detour_id,$INFO[System.CurrentControlId],home)</onunload>
+    <onunload condition="$EXP[trailer_detour]">SetProperty(trailer_detour_region,$INFO[Window(home).Property(focus_region)],home)</onunload>
+    <onunload condition="$EXP[trailer_detour]">SetProperty(focus_region,3000,home)</onunload><!-- the menu takes focus first on return (defaultcontrol always): no region change, so no region reset there -->
   </include>
 
   <include name="atr_trailer_back">
