@@ -32,6 +32,21 @@
 		</include>
 	</include>
 
+	<include name="efx_window_arrive_conditional"><!-- the arrive played from an edge seen after the open: out while the condition is false,
+	     then in from its start pose (at window open a Conditional is only applied or reset, so the condition must be false there) -->
+		<param name="condition" />
+		<definition>
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="$PARAM[condition]" />
+			</include>
+			<include content="efx_window_arrive">
+				<param name="condition" value="$PARAM[condition]" />
+				<param name="reversible" value="false" />
+				<param name="type" value="Conditional" />
+			</include>
+		</definition>
+	</include>
+
 	<include name="efx_window_transition">
 		<!-- One mount for the window open/close animations; either leg can be switched off per call site -->
 		<param name="arrive" default="true" />
@@ -52,12 +67,26 @@
 		<nested />
 	</include>
 
+	<include name="atr_window_landing"><!-- in focused layouts: focused in the window's first Process, after the open's stall, so the write lands a frame
+	     later with a fresh clock and plays the arrive (tpl_window). Not from info dialogs' rails: nothing would clear it there -->
+		<onfocus condition="String.IsEmpty(Window(home).Property(window_landed)) + !$EXP[infoscreen_context]">SetProperty(window_landed,1,home)</onfocus>
+	</include>
+
+	<include name="btn_window_landing"><!-- the hook for a focused layout without btn_hidden_focus -->
+		<control type="button">
+			<visible allowhiddenfocus="true">false</visible>
+			<include content="atr_window_landing" />
+		</control>
+	</include>
+
 	<include name="tpl_window">
 		<param name="breadcrumb" default="label" />
 		<param name="dual" default="false" /><!-- dual-container presets (drilldown/group) exist in this hub -->
 		<param name="flags" default="false" />
 		<param name="item" default="false" /><!-- the window shows its own item (info dialogs): blk_plugins_item replaces 9000, 9300 and 9601 -->
 		<param name="jumpbar" default="true" /><!-- off where items are in play order (playlist) -->
+		<param name="landing" default="true" /><!-- the content arrives from the default focus's write (atr_window_landing); false where
+		     that focus can't run onfocus (an edit control) or the window arrives its own way (info dialogs: the hop) -->
 		<param name="mode" default="media" />
 		<param name="multiart" default="false" />
 		<param name="progressbar" default="false" />
@@ -69,6 +98,7 @@
 		<definition>
 			<!-- backstage -->
 			<include content="dly_transitions_$PARAM[mode]">
+				<param name="landing" value="$PARAM[landing]" />
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
 			<include content="dly_latch_infoscreen_hop" condition="$PARAM[item]" />
@@ -136,20 +166,21 @@
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<control type="group">
+				<include content="efx_window_arrive_conditional" condition="$PARAM[landing]"><!-- from the default focus's write, not the open: the open's clock is
+				     stamped before the window loads and lists, so a first open's WindowOpen arrive has run out by its first frame (notes: efx_window_arrive) -->
+					<param name="condition" value="!String.IsEmpty(Window(home).Property(window_landed))" />
+				</include>
 				<include content="efx_window_transition">
+					<param name="arrive" value="!$PARAM[landing]" />
 					<param name="arrive_condition" value="String.IsEmpty(Window(home).Property(info_hop))" /><!-- a path hop's reopen: the hop latch brings the content in instead -->
 				</include>
 				<include content="atr_infoscreen_rest" condition="!$PARAM[item]"><!-- under an info dialog: the views leave, the window's blur stays as the dialog's floor -->
 					<animation effect="fade" start="100" end="0" time="transition_0.5x" reversible="false">Hidden</animation>
 					<animation effect="fade" start="0" end="100" time="transition_1x" reversible="false">Visible</animation>
 				</include>
-				<include content="ani_conditional_fade0x" condition="$PARAM[item]"><!-- path hop: out from the click until the new item's details land -->
+				<include content="efx_window_arrive_conditional" condition="$PARAM[item]"><!-- path hop: out from the click until the new item's details land,
+				     then in as an open, so the page staggers the same way -->
 					<param name="condition" value="!$EXP[infoscreen_hopping]" />
-				</include>
-				<include content="efx_window_arrive" condition="$PARAM[item]"><!-- ... then in as an open, so the page staggers the same way -->
-					<param name="condition" value="!$EXP[infoscreen_hopping]" />
-					<param name="reversible" value="false" />
-					<param name="type" value="Conditional" />
 				</include>
 				<include content="ani_conditional_fade1x_delay1x" condition="$PARAM[item]"><!-- a modal over the dialog (context or shutdown menu, Select,
 				     Confirm, keyboard) takes over: the page steps back as views do; busy spinners and the modeless HUD dialogs don't count -->
