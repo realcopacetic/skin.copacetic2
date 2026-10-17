@@ -32,15 +32,17 @@
 		<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
 	</include>
 
-	<include name="atr_widget_two_plus"><!-- below two items the rail hides once loaded: a visible rail that can't take focus still fills a grouplist
-	     page, and the grouplist's first/last-control scroll then leaves the focused rail off screen -->
-		<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,1) | Container($PARAM[id]).IsUpdating</visible><!-- shown while it loads: a hidden list never loads -->
-		<enable>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</enable>
+	<include name="atr_widget_hide_empty"><!-- an empty rail hides once loaded, so it never strands the focused rail off a grouplist page;
+	     while its item qualifies (visible) allowhiddenfocus keeps it loading, so a new URL brings it back -->
+		<visible allowhiddenfocus="$PARAM[visible]">Integer.IsGreater(Container($PARAM[id]).NumItems,0) | Container($PARAM[id]).IsUpdating</visible>
 	</include>
 
-	<include name="atr_widget_hide_empty"><!-- an empty rail hides once loaded, for the same grouplist scroll; while its item qualifies
-	     (visible) allowhiddenfocus keeps it loading, so a new URL brings it back. With no items and no job it can't take focus -->
-		<visible allowhiddenfocus="$PARAM[visible]">Integer.IsGreater(Container($PARAM[id]).NumItems,0) | Container($PARAM[id]).IsUpdating</visible>
+	<include name="atr_widget_hide_none"><!-- no hide: the rail keeps only its own visible. Keep this comment: an include with no child node isn't registered --></include>
+
+	<include name="atr_widget_hide_two_plus"><!-- as hide_empty below two items, but disabled: a hidden disabled rail can't focus, so it refetches
+	     only on dialog open (allowhiddenfocus does nothing); a rail whose URL changes in the dialog takes empty -->
+		<visible allowhiddenfocus="$PARAM[visible]">Integer.IsGreater(Container($PARAM[id]).NumItems,1) | Container($PARAM[id]).IsUpdating</visible>
+		<enable>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</enable>
 	</include>
 
 	<include name="atr_widget_click_info"><!-- info dialog rails: a library item's info opens in place (path tracing), a season browses, the rest keep the list's click -->
@@ -163,7 +165,7 @@
 	</include>
 
 	<include name="ctn_widget">
-		<param name="hide_empty" default="false" /><!-- true: the rail hides while it has no items (atr_widget_hide_empty) -->
+		<param name="hide" default="none" /><!-- atr_widget_hide_{hide}: empty hides the rail below one item, two_plus below two -->
 		<param name="layout_height" default="320" />
 		<param name="layout_width" default="640" />
 		<param name="limit" default="20" />
@@ -172,7 +174,6 @@
 		<param name="provider" default="true" /><!-- false for an info dialog's list 50: no <content>, so Kodi binds its own items and runs its own click -->
 		<param name="sortby" default="none" />
 		<param name="sortorder" default="descending" />
-		<param name="two_plus" default="false" /><!-- true: the rail takes focus only with two or more items -->
 		<definition>
 			<control type="fixedlist" id="$PARAM[id]">
 				<visible>$PARAM[visible]</visible>
@@ -210,10 +211,7 @@
 					<param name="height" value="1080" />
 					<param name="width" value="1920" />
 				</include>
-				<include content="atr_widget_two_plus" condition="$PARAM[two_plus]">
-					<param name="id" value="$PARAM[id]" />
-				</include>
-				<include content="atr_widget_hide_empty" condition="$PARAM[hide_empty]">
+				<include content="atr_widget_hide_$PARAM[hide]">
 					<param name="id" value="$PARAM[id]" />
 					<param name="visible" value="$PARAM[visible]" />
 				</include>
