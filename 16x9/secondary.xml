@@ -4,6 +4,7 @@
 	<expression name="context_secondary">$EXP[container_hasfocus_secondary] | $EXP[container_switchingto_primary]</expression>
 	<expression name="secondary_present">Control.IsVisible(3100) + Integer.IsGreater(Container(3100).NumItems,0)</expression>
 	<expression name="secondary_route">$EXP[secondary_present] + !Container(3100).IsUpdating + !Container(9000).IsUpdating</expression>
+	<expression name="secondary_double_tap">Control.IsVisible(5102) + [$EXP[jumpbar_entry_button] | $EXP[jumpbar_entry_bar]]</expression><!-- a move within 1x of arriving on the rail (5102), with a jumpbar to go to -->
 
 	<variable name="sortby_secondary">
 		<value condition="String.IsEqual(ListItem.DBType,season)">episode</value>
@@ -36,9 +37,9 @@
 					<param name="multiart_register" value="3401" />
 					<param name="ready_artwork" value="$EXP[ready_artwork_secondary]" />
 				</include>
-				<control type="button"><!-- double-tap: a next move within 1x of arriving (5102) goes on to the jumpbar -->
+				<control type="button"><!-- double-tap: a next move within 1x of arriving goes on to the jumpbar -->
 					<visible allowhiddenfocus="true">false</visible>
-					<onfocus condition="Container(3100).OnNext + Control.IsVisible(5102) + [$EXP[jumpbar_entry_button] | $EXP[jumpbar_entry_bar]]">SetFocus(4605)</onfocus>
+					<onfocus condition="Container(3100).OnNext + $EXP[secondary_double_tap]">SetFocus(4605)</onfocus>
 				</control>
 			</focusedlayout>
 			<include content="atr_offscreen">
@@ -67,12 +68,16 @@
 		<ondown condition="!$EXP[trailer_playing]">SetFocus(4100)</ondown>
 		<ondown condition="$EXP[trailer_playing]">PlayerControl(Stop)</ondown>
 		<onleft>0</onleft>
-		<onright>4605</onright>
+		<onright condition="!$EXP[trailer_playing] + !$EXP[secondary_double_tap]">SetFocus(4100)</onright><!-- the far end leaves like the other directions -->
+		<onright condition="!$EXP[trailer_playing] + $EXP[secondary_double_tap]">SetFocus(4605)</onright><!-- a double tap that meets the end (a one-item rail, or one re-entered within 1x) -->
+		<onright condition="$EXP[trailer_playing]">PlayerControl(Stop)</onright>
 	</include>
 
 	<include name="atr_navigation_secondary_vertical">
 		<onup>0</onup>
-		<ondown>4605</ondown>
+		<ondown condition="!$EXP[trailer_playing] + !$EXP[secondary_double_tap]">SetFocus(4100)</ondown><!-- as horizontal -->
+		<ondown condition="!$EXP[trailer_playing] + $EXP[secondary_double_tap]">SetFocus(4605)</ondown>
+		<ondown condition="$EXP[trailer_playing]">PlayerControl(Stop)</ondown>
 		<onleft condition="!$EXP[trailer_playing]">SetFocus(4100)</onleft>
 		<onleft condition="$EXP[trailer_playing]">PlayerControl(Stop)</onleft>
 		<onright condition="!$EXP[trailer_playing]">SetFocus(4100)</onright>
