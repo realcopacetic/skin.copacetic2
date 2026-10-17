@@ -11,12 +11,19 @@
   </include>
 
   <include name="atr_typewriter_reset">
-    <!-- Used by btn_hidden_focus: resets only when scrolling within a container -->
+    <!-- btn_hidden_focus and the Home dual-widget tab: resets on a selection change in container id -->
     <onfocus condition="Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
     <onfocus condition="Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext">Control.SetHidden(4020)</onfocus>
   </include>
 
+  <include name="atr_typewriter_jump_reset">
+    <!-- On 62 and 63: a bar jump moves the view while its focused layout has no focus, so atr_typewriter_reset never runs -->
+    <onfocus condition="Container.OnPrevious | Container.OnNext">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
+    <onfocus condition="Container.OnPrevious | Container.OnNext">Control.SetHidden(4020)</onfocus>
+  </include>
+
   <include name="txt_typewriter">
+    <param name="hide" default="false" />
     <param name="visible" default="true" />
     <definition>
       <control type="textbox" id="4020">
@@ -26,6 +33,9 @@
         <nested />
         <include content="ani_conditional_fade1x_delay1x">
           <param name="condition" value="$PARAM[visible]" />
+        </include>
+        <include content="ani_conditional_fade1x"><!-- hide: out at once, back over 1x with no delay, so a run that starts as it lifts types in view -->
+          <param name="condition" value="![$PARAM[hide]]" />
         </include>
       </control>
     </definition>
