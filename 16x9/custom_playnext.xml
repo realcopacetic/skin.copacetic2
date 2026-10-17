@@ -2,14 +2,125 @@
 <!-- playnext -->
 <window type="dialog" id="1190">
 	<!-- Notes: coding-notes/copacetic/skin/custom_playnext.md -->
-	<!-- <defaultcontrol always="true">4700</defaultcontrol>  re-add with the buttons -->
+	<defaultcontrol always="true">4001</defaultcontrol>
 	<onload>Dialog.Close(videoosd,true)</onload>
+	<onunload>ClearProperty(playnext_hold,1190)</onunload>
 	<include content="playnext_hold" />
 	<include content="ani_windowopen/close_fade1x_delay1x" />
 	<controls>
 
 		<!-- Surface area: playnext settings and the generated playnext_hold include (notes: Surface area).
 		     No window-level visible here, or the dialog gets no input (notes: Modal, not modeless). -->
+
+		<control type="group"><!-- the card: the queued episode's fanart, 15 in from the bottom right corner -->
+			<visible>Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead))</visible><!-- the playnext timer's start terms: hides the card in the tick before onstop closes 1190 (Stop, the advance); the hold pauses inside the lead, so it stays -->
+			<right>15</right>
+			<bottom>15</bottom>
+			<width>498</width>
+			<height>280</height>
+			<control type="image"><!-- 498 is half modal_thumb_16x9's 996, so its 24-texel corners draw at 12 -->
+				<width>498</width>
+				<height>280</height>
+				<aspectratio>scale</aspectratio>
+				<texture diffuse="diffuses/modal_thumb_16x9.png">$VAR[texture_playnext]</texture>
+				<include content="ani_fadediffuse_darken33">
+					<param name="condition" value="true" />
+				</include>
+			</control>
+			<control type="group"><!-- countdown: the fill shrinks to the left over the lead; hidden while paused, and for good once the hold has (notes: Countdown) -->
+				<animation effect="fade" end="0" time="0">WindowClose</animation><!-- a close resets the first leg (lead 20) to full; hide the bar for the window's fade -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!Player.Paused + String.IsEmpty(Window(1190).Property(playnext_hold))" />
+				</include>
+				<control type="image"><!-- left cap: the left edge of a 12-texel diffuse, drawn 1:1 -->
+					<width>12</width>
+					<height>280</height>
+					<texture border="12,12,0,12" colordiffuse="ghosted5">diffuses/modal_row_16x9.png</texture>
+				</control>
+				<control type="image"><!-- middle: shrinks to the left cap -->
+					<left>12</left>
+					<width>474</width>
+					<height>280</height>
+					<texture colordiffuse="ghosted5">common/white.png</texture>
+					<include content="ani_windowopen_countdown">
+						<param name="center" value="12,140" /><!-- its left edge, in the card's coordinates -->
+						<param name="effect" value="zoom" />
+						<param name="end" value="0,100" />
+						<param name="start" value="100,100" />
+					</include>
+				</control>
+				<control type="image"><!-- right cap: rides the middle's end -->
+					<left>486</left>
+					<width>12</width>
+					<height>280</height>
+					<texture border="0,12,12,12" colordiffuse="ghosted5">diffuses/modal_row_16x9.png</texture>
+					<include content="ani_windowopen_countdown">
+						<param name="effect" value="slide" />
+						<param name="end" value="-474,0" />
+						<param name="start" value="0,0" />
+					</include>
+				</control>
+			</control>
+			<control type="label">
+				<top>52</top>
+				<width>498</width>
+				<height>34</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label>$VAR[label_playnext_heading]</label>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<include content="grp_button_strip">
+				<param name="height" value="64" />
+				<param name="onleft" value="4000" /><!-- own id: wrap -->
+				<param name="onright" value="4000" />
+				<param name="orientation" value="horizontal" />
+				<param name="top" value="116" />
+				<param name="width" value="498" />
+				<include content="btn_modal"><!-- play now, or continue in the hold; the player first: a closing modal drops PlayerControl(Next) (notes: Buttons) -->
+					<param name="id" value="4001" />
+					<param name="label" value="$VAR[label_playnext_play]" />
+					<onclick condition="!$EXP[playnext_held]">PlayerControl(Next)</onclick>
+					<onclick condition="$EXP[playnext_held]">PlayerControl(Play)</onclick>
+					<onclick>Dialog.Close(1190)</onclick>
+				</include>
+				<include content="btn_modal"><!-- cancel: the episode plays out and nothing follows; Playlist.Clear empties the music playlist too (notes: Buttons) -->
+					<param name="id" value="4002" />
+					<param name="label" value="$LOCALIZE[222]" />
+					<onclick condition="$EXP[playnext_held]">PlayerControl(Play)</onclick>
+					<onclick>Playlist.Clear</onclick>
+					<onclick>Dialog.Close(1190)</onclick>
+				</include>
+			</include>
+			<include content="grp_button_icons"><!-- the strip's rect inset 16 -->
+				<param name="height" value="32" />
+				<param name="left" value="16" />
+				<param name="orientation" value="horizontal" />
+				<param name="top" value="132" />
+				<param name="width" value="466" />
+				<include content="img_modal_button">
+					<param name="icon" value="$VAR[texture_playnext_play]" />
+					<param name="id" value="4001" />
+				</include>
+				<include content="img_modal_button">
+					<param name="icon" value="icons/X.png" />
+					<param name="id" value="4002" />
+				</include>
+			</include>
+			<control type="group"><!-- the pill, 6 under the focused button -->
+				<visible>ControlGroup(4000).HasFocus()</visible>
+				<top>186</top>
+				<width>358</width>
+				<height>42</height>
+				<include content="atr_confirm_pill_center">
+					<param name="left" value="70" />
+				</include>
+				<include content="blk_modal_pill">
+					<param name="align" value="center" />
+				</include>
+			</control>
+		</control>
 
 	</controls>
 </window>
