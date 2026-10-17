@@ -11,12 +11,7 @@
 	<expression name="jumpbutton_visible">$EXP[jumpbutton_ready] + !$EXP[sort_letter_noise]</expression>
 	<expression name="sort_letter_noise">String.IsEqual(Container.SortMethod,$LOCALIZE[590]) | String.IsEqual(Container.SortMethod,$LOCALIZE[570]) | String.IsEqual(Container.SortMethod,$LOCALIZE[568]) | String.IsEqual(Container.SortMethod,$LOCALIZE[562]) | String.IsEqual(Container.SortMethod,$LOCALIZE[180]) | String.IsEqual(Container.SortMethod,$LOCALIZE[20074]) | String.IsEqual(Container.SortMethod,$LOCALIZE[20359]) | String.IsEqual(Container.SortMethod,$LOCALIZE[554]) | String.IsEqual(Container.SortMethod,$LOCALIZE[559]) | String.IsEqual(Container.SortMethod,$LOCALIZE[552]) | String.IsEqual(Container.SortMethod,$LOCALIZE[553])</expression><!-- random, date added, last played, year, duration, mpaa, episode, track, playlist, date, size: first-char jump groups are meaningless for these -->
 
-	<variable name="action_jumpbutton"><!-- event-driven, not <content>: a content plugin is a low-priority job that can lose runs during a scroll (notes: action_jumpbutton) -->
-		<value>RunPlugin(plugin://script.copacetic.helper/?info=jumpbutton&amp;sortletter=$VAR[label_jumpbutton]&amp;anchor_id=61&amp;target_id=62)</value>
-	</variable>
-
-
-	<variable name="label_jumpbutton"><!-- true values for digit sorts; SortLetter is first char of GetSortLabel() uppercased, so 10 reads "1" without this; a 0 reads empty, so SortLetter's "0" (what the plugin falls back to) takes over -->
+	<variable name="label_jumpbutton"><!-- true values for digit sorts; SortLetter is first char of GetSortLabel() uppercased, so 10 reads "1" without this; a 0 reads empty, so SortLetter's "0" takes over -->
 		<value condition="String.IsEqual(Container.SortMethod,$LOCALIZE[567]) + !String.IsEmpty(ListItem.PlayCount)">$INFO[ListItem.PlayCount]</value>
 		<value condition="String.IsEqual(Container.SortMethod,$LOCALIZE[38077])">$INFO[ListItem.TotalDiscs]</value>
 		<value condition="String.IsEqual(Container.SortMethod,$LOCALIZE[563]) + !String.IsEmpty(ListItem.Rating)">$INFO[ListItem.Rating]</value>
@@ -40,11 +35,6 @@
 	</include>
 
 	<include name="blk_jumpbar"><!-- window param required; no default -->
-		<include content="grp_wrapper_hidden"><!-- letter probe for String.IsEqual change-detect (a $VAR is not an infolabel) -->
-			<control type="label" id="6401">
-				<label>$VAR[label_jumpbutton]</label>
-			</control>
-		</include>
 		<include content="tpl_jumpbar">
 			<param name="orientation" value="horizontal" />
 			<param name="window" value="$PARAM[window]" />
@@ -62,9 +52,6 @@
 			<top>180</top>
 			<width>4</width>
 			<height>720</height>
-		</include>
-		<include content="blk_jumpbutton"><!-- one button for both bars, sibling of the 61s (notes: Jump button) -->
-			<param name="window" value="$PARAM[window]" />
 		</include>
 	</include>
 
@@ -85,7 +72,7 @@
 					<include content="efx_jumpbar_fade" />
 				</control>
 				<control type="scrollbar" id="60"><!-- nib only: colour comes from two zero-time fadediffuses; visual only, 63 owns the keys (notes: Scrollbar nib) -->
-					<visible>$EXP[jumpbar_visible] + !Control.hasFocus(62)</visible>
+					<visible>$EXP[jumpbar_visible]</visible>
 					<enable>false</enable>
 					<include content="efx_jumpbar_fade" />
 					<animation effect="fade" start="100" end="20" time="0" condition="!Control.HasFocus(63)">Conditional</animation>
@@ -110,6 +97,9 @@
 					</include>
 					<include content="atr_navigation_jumpbar_$PARAM[orientation]" />
 				</control>
+				<include content="blk_jumpbutton"><!-- fixed in the middle of the track, one per orientation; the nib alone marks the position (notes: Jump button) -->
+					<param name="window" value="$PARAM[window]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -126,6 +116,7 @@
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
+				<label>$VAR[label_jumpbutton]</label><!-- a button redraws its label every frame, so the letter follows the item with no plugin run -->
 				<font>scroll_letter</font>
 				<textcolor>ghosted</textcolor>
 				<focusedcolor>gunmetal</focusedcolor>
@@ -152,23 +143,19 @@
 		<definition>
 			<onup condition="$EXP[layout_vertical_$PARAM[window]]">SetFocus(50)</onup>
 			<onup condition="$EXP[layout_vertical_$PARAM[window]]">Action(PrevLetter)</onup>
-			<onup condition="$EXP[layout_vertical_$PARAM[window]] + !String.IsEqual(Container.CurrentItem,1)">$VAR[action_jumpbutton]</onup><!-- no run when the jump can't move: a held key at either end would start an interpreter per repeat -->
 			<onup condition="$EXP[layout_vertical_$PARAM[window]]">SetFocus(62)</onup>
 			<onup condition="!$EXP[layout_vertical_$PARAM[window]]">50</onup>
 			<ondown condition="$EXP[layout_vertical_$PARAM[window]]">SetFocus(50)</ondown>
 			<ondown condition="$EXP[layout_vertical_$PARAM[window]]">Action(NextLetter)</ondown>
-			<ondown condition="$EXP[layout_vertical_$PARAM[window]] + !String.IsEqual(Container.CurrentItem,Container.NumItems)">$VAR[action_jumpbutton]</ondown>
 			<ondown condition="$EXP[layout_vertical_$PARAM[window]]">SetFocus(62)</ondown>
 			<ondown condition="!$EXP[layout_vertical_$PARAM[window]] + $EXP[jumpbar_ready]">63</ondown>
 			<ondown condition="!$EXP[layout_vertical_$PARAM[window]] + !$EXP[jumpbar_ready]">50</ondown>
 			<onleft condition="!$EXP[layout_vertical_$PARAM[window]]">SetFocus(50)</onleft>
 			<onleft condition="!$EXP[layout_vertical_$PARAM[window]]">Action(PrevLetter)</onleft>
-			<onleft condition="!$EXP[layout_vertical_$PARAM[window]] + !String.IsEqual(Container.CurrentItem,1)">$VAR[action_jumpbutton]</onleft>
 			<onleft condition="!$EXP[layout_vertical_$PARAM[window]]">SetFocus(62)</onleft>
 			<onleft condition="$EXP[layout_vertical_$PARAM[window]]">50</onleft>
 			<onright condition="!$EXP[layout_vertical_$PARAM[window]]">SetFocus(50)</onright>
 			<onright condition="!$EXP[layout_vertical_$PARAM[window]]">Action(NextLetter)</onright>
-			<onright condition="!$EXP[layout_vertical_$PARAM[window]] + !String.IsEqual(Container.CurrentItem,Container.NumItems)">$VAR[action_jumpbutton]</onright>
 			<onright condition="!$EXP[layout_vertical_$PARAM[window]]">SetFocus(62)</onright>
 			<onright condition="$EXP[layout_vertical_$PARAM[window]] + $EXP[jumpbar_ready]">63</onright>
 			<onright condition="$EXP[layout_vertical_$PARAM[window]] + !$EXP[jumpbar_ready]">50</onright>
@@ -181,22 +168,18 @@
 		<ondown>50</ondown><!-- wrap to primary -->
 		<onleft>SetFocus(50)</onleft>
 		<onleft>Action(PageUp)</onleft>
-		<onleft condition="!String.IsEqual(Container.CurrentItem,1)">$VAR[action_jumpbutton]</onleft><!-- as on 62: no run when the page can't move -->
 		<onleft>SetFocus(63)</onleft>
 		<onright>SetFocus(50)</onright>
 		<onright>Action(PageDown)</onright>
-		<onright condition="!String.IsEqual(Container.CurrentItem,Container.NumItems)">$VAR[action_jumpbutton]</onright>
 		<onright>SetFocus(63)</onright>
 	</include>
 
 	<include name="atr_navigation_jumpbar_vertical"><!-- track = floor: pages with up/down through the 50 bounce; left = back to 62, right = wrap to primary -->
 		<onup>SetFocus(50)</onup>
 		<onup>Action(PageUp)</onup>
-		<onup condition="!String.IsEqual(Container.CurrentItem,1)">$VAR[action_jumpbutton]</onup><!-- as on 62: no run when the page can't move -->
 		<onup>SetFocus(63)</onup>
 		<ondown>SetFocus(50)</ondown>
 		<ondown>Action(PageDown)</ondown>
-		<ondown condition="!String.IsEqual(Container.CurrentItem,Container.NumItems)">$VAR[action_jumpbutton]</ondown>
 		<ondown>SetFocus(63)</ondown>
 		<onleft condition="$EXP[jumpbutton_visible]">62</onleft>
 		<onleft condition="!$EXP[jumpbutton_visible]">50</onleft>
