@@ -252,7 +252,7 @@
 	<variable name="trailer_viewport_infoscreen"><!-- the panorama berth is 16:9: the helper zooms past burned-in bars -->
 		<value>16x9</value>
 	</variable>
-	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text)) + !Container(9602).IsUpdating + String.IsEqual(Container(9602).ListItem.Property(src_h),Container(9360).ListItem.Property(text_height))</expression><!-- the Plot tab's page is up, its text group sized to this plot (9602 echoes the height) -->
+	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression><!-- the Plot tab's page is up with this item's text; 9360 sized 4360 before its item landed -->
 	<include name="blk_infoscreen_tabs">
 		<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
 			<include content="ctn_navigator">
@@ -892,11 +892,8 @@
 	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
 	<variable name="content_textrenderer_item"><!-- rendered once per item, once 9300 has served, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
 	     An item carries only one of the three texts (an artist's or album's are music database properties) -->
-		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;focus_guard=$INFO[ListItem.DBType],$INFO[ListItem.DBID],$INFO[ListItem.Label]&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;init=$INFO[Window(home).Property(infoscreen_init)]&amp;target_id=4360&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
 		<value>special://skin/extras/empty/</value><!-- no text, or the floor not down yet (the page's own serves go first): never the last item's render -->
-	</variable>
-	<variable name="content_reposition_textrenderer"><!-- the text group (9602); src only echoes the size back, for the page's gate -->
-		<value condition="!String.IsEmpty(Container(9360).ListItem.Property(text_height))">plugin://script.copacetic.helper/?info=reposition&amp;target_id=4360&amp;w=1280&amp;h=$INFO[Container(9360).ListItem.Property(text_height)]&amp;src=1280,$INFO[Container(9360).ListItem.Property(text_height)]</value>
 	</variable>
 	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Plot -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
@@ -917,10 +914,6 @@
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_textrenderer_item]" />
 			<param name="id" value="9360" />
-		</include>
-		<include content="ctn_helper"><!-- sets 4360 to the rendered text's height -->
-			<param name="content" value="$VAR[content_reposition_textrenderer]" />
-			<param name="id" value="9602" />
 		</include>
 		<include content="grp_stack"><!-- 120-960, centred on the screen and tall enough for the largest stack (title 200, gap 60, text 580):
 		     a grouplist skips a control that overflows it. Conditional entrances: a delayed Visible animation holds its
