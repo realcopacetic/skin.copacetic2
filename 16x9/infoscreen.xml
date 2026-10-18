@@ -26,8 +26,9 @@
 	</variable>
 	<variable name="content_listeners_item"><!-- music info: the item's ListenBrainz listener count (9030) for the meta row, only with a ListenBrainz token in the helper's settings -->
 		<value condition="[Window.Is(musicinformation) + !Window.IsActive(musicinformation)] | [Window.Is(songinformation) + !Window.IsActive(songinformation)]">special://skin/extras/empty/</value><!-- closing, as 9000 -->
-		<value condition="!String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))">plugin://script.copacetic.helper/?info=listeners&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]</value>
+		<value condition="$EXP[infoscreen_listenbrainz]">plugin://script.copacetic.helper/?info=listeners&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]</value>
 	</variable>
+	<expression name="infoscreen_listenbrainz">!String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))</expression><!-- a ListenBrainz token in the helper's settings: the listener count, Top songs and the popularity order call ListenBrainz only then -->
 	<expression name="infoscreen_metadata_ready">String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + String.IsEqual(Container(9000).ListItem.Property(dbid),ListItem.DBID)</expression><!-- 9000 holds this item's metadata: rails built from it (path_ready) wait, so they never fetch for the last item's director or artist -->
 	<variable name="content_progressbar_item"><!-- video info: the dialog item's bar in the 30 under the art frame (4046), else the focused rail's -->
 		<value condition="Window.Is(movieinformation) + !Window.IsActive(movieinformation)">special://skin/extras/empty/</value><!-- closing: the next open never starts on this item's progress -->
@@ -580,7 +581,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,artist) + $EXP[infoscreen_discography_popular]">userpreference</value>
 		<value>year</value>
 	</variable>
-	<expression name="infoscreen_discography_popular">String.IsEqual(Skin.String(discography_order),popularity) + !String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))</expression><!-- Copacetic settings → Views; no ListenBrainz token keeps the date order without a plugin call -->
+	<expression name="infoscreen_discography_popular">String.IsEqual(Skin.String(discography_order),popularity) + $EXP[infoscreen_listenbrainz]</expression><!-- Copacetic settings → Views; no ListenBrainz token keeps the date order without a plugin call -->
 	<variable name="path_rail_musicvideos"><!-- an artist: its own; an album or song: its album artist's -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">plugin://script.copacetic.helper/?info=artist_credits&amp;label=$INFO[ListItem.Artist]&amp;limit=25</value>
 		<value>plugin://script.copacetic.helper/?info=artist_credits&amp;label=$INFO[Container(9000).ListItem.Property(albumartist)]&amp;limit=25</value>
