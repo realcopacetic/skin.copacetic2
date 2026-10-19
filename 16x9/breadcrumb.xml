@@ -136,7 +136,42 @@
 		</definition>
 	</include>
 
-	<include name="slot_breadcrumb_edit">
+	<include name="slot_breadcrumb_edit"><!-- search's field: remote mode draws the keys' query, which nothing focuses; keyboard mode types into edit 4200 -->
+		<param name="label" />
+		<param name="texture" />
+		<definition>
+			<include content="slot_breadcrumb_query" condition="$EXP[search_landing]">
+				<param name="label" value="$PARAM[label]" />
+				<param name="texture" value="$PARAM[texture]" />
+			</include>
+			<include content="slot_breadcrumb_typed" condition="!$EXP[search_landing]">
+				<param name="label" value="$PARAM[label]" />
+				<param name="texture" value="$PARAM[texture]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="slot_breadcrumb_query">
+		<param name="label" />
+		<param name="texture" />
+		<definition>
+			<include content="img_breadcrumb">
+				<param name="side" value="left" />
+				<param name="texture" value="$PARAM[texture]" />
+				<centerleft>60</centerleft>
+			</include>
+			<control type="label"><!-- the edit's text box (textoffsetx 120, default height), so the two modes draw alike -->
+				<left>120</left>
+				<right>120</right>
+				<height>120</height>
+				<label fallback="$PARAM[label]">$INFO[Window(home).Property(search_query)]</label>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="slot_breadcrumb_typed">
 		<param name="label" />
 		<param name="texture" />
 		<definition>
@@ -154,7 +189,7 @@
 				<texturefocus />
 				<hinttext>$PARAM[label]</hinttext>
 				<onback>ActivateWindow(home)</onback>
-				<ontextchange condition="String.IsEmpty(Window(home).Property(edit_scripted_write))">RunScript(script.copacetic.helper,action=set_search_query,id=4200,min_length=1)</ontextchange><!-- typing and Kodi's keyboard: the on-screen keys publish the query in their own set_edit -->
+				<ontextchange>RunScript(script.copacetic.helper,action=set_search_query,id=4200,min_length=1)</ontextchange><!-- typing and Kodi's keyboard: the helper encodes &, + and % for the rails' paths -->
 				<include content="atr_region_reset">
 					<param name="artwork_hold" value="$EXP[search_from_rail]" />
 					<param name="artwork_interrupt" value="true" />
@@ -165,7 +200,7 @@
 				<include content="atr_search_input_right" />
 			</include>
 			<control type="button"><!-- auto-width underline tracking typed text -->
-				<visible>Control.HasFocus(4200) + !String.IsEmpty(Control.GetLabel(4200).index(1)) + String.IsEmpty(Window(home).Property(edit_scripted_write))</visible>
+				<visible>Control.HasFocus(4200) + !String.IsEmpty(Control.GetLabel(4200).index(1))</visible>
 				<enable>false</enable>
 				<left>120</left>
 				<top>15</top>
