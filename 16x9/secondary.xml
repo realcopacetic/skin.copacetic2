@@ -5,6 +5,7 @@
 	<expression name="context_secondary">$EXP[container_hasfocus_secondary] | $EXP[container_switchingto_primary]</expression>
 	<expression name="secondary_present">Control.IsVisible(3100) + Integer.IsGreater(Container(3100).NumItems,0)</expression>
 	<expression name="secondary_route">$EXP[secondary_present] + !Container(3100).IsUpdating + !Container(9000).IsUpdating</expression>
+	<expression name="secondary_hold">$EXP[secondary_route] + [$EXP[jumpbar_entry_button] | $EXP[jumpbar_entry_bar]]</expression><!-- trial: the rail entry waits out the double-tap window only when a double tap has a jumpbar to go to -->
 	<expression name="secondary_double_tap">Control.IsVisible(5102) + [$EXP[jumpbar_entry_button] | $EXP[jumpbar_entry_bar]]</expression><!-- a move within 1x of arriving on the rail (5102), with a jumpbar to go to -->
 
 	<variable name="sortby_secondary">
@@ -42,6 +43,15 @@
 					<visible allowhiddenfocus="true">false</visible>
 					<onfocus condition="Container(3100).OnNext + $EXP[secondary_double_tap]">SetFocus(4605)</onfocus>
 				</control>
+				<control type="button"><!-- trial hold: 1x after arriving from primary, 4101 scrolls the region to the rail's art; a double tap leaves first and cancels it.
+				     Under a dialog (it would take the SetFocus) the hold is deferred to the secondary_hold_retry timer -->
+					<visible allowhiddenfocus="true">false</visible>
+					<onfocus condition="String.IsEqual(Window(home).Property(secondary_held),true) + !System.HasVisibleModalDialog">ClearProperty(secondary_held,home)</onfocus>
+					<onfocus condition="String.IsEqual(Window(home).Property(secondary_held),true) + !System.HasVisibleModalDialog">SetProperty(from_interlude,true,home)</onfocus><!-- the item's refocus after 4101 keeps its visit stamp, so 9300 doesn't serve it again -->
+					<onfocus condition="String.IsEqual(Window(home).Property(secondary_held),true) + !System.HasVisibleModalDialog">SetFocus(4101)</onfocus>
+					<onfocus condition="String.IsEqual(Window(home).Property(secondary_held),true) + System.HasVisibleModalDialog">SetProperty(secondary_held,deferred,home)</onfocus>
+					<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
+				</control>
 			</focusedlayout>
 			<include content="atr_offscreen">
 				<param name="height" value="1080" />
@@ -52,6 +62,7 @@
 			<onback>4100</onback><!-- bare id so Back is consumed: leave through the relay like the directions, never out of the window -->
 			<onclick condition="Container(3100).ListItem.IsFolder">Container.Update("$INFO[ListItem.FolderPath]")</onclick><!-- a folder opens in place, as a level switch, not through ActivateWindow's close and re-open -->
 			<onclick condition="Container(3100).ListItem.IsFolder">SetFocus(50)</onclick><!-- the list's hook records the new path -->
+			<onunfocus condition="!String.IsEmpty(Window(home).Property(secondary_held))">ClearProperty(secondary_held,home)</onunfocus><!-- left inside the entry hold: the next entry starts clean -->
 			<include content="atr_scrolltime_default" />
 			<include content="atr_region_reset">
 				<param name="multiart_register" value="3401" />
