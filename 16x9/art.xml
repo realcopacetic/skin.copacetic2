@@ -181,6 +181,7 @@
 				</include>
 				<include content="img_multiart_focused" condition="$EXP[multiart_window]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + ![$EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]] + !$EXP[nowplaying_landing_suppressed]]" />
 					<param name="register" value="$PARAM[multiart_register]" />
 					<param name="visible" value="$PARAM[multiart]" />
@@ -260,6 +261,7 @@
 	<include name="tpl_art_unfocused">
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
+		<param name="detour_twin" default="false" /><!-- true where the art has a fadetime: a no-fadetime twin under it on the detour's return -->
 		<param name="overlay_dim" default="false" />
 		<param name="position" default="0" />
 		<param name="visible" default="true" />
@@ -272,6 +274,12 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
+				<include content="img_art" condition="$PARAM[detour_twin]"><!-- under the art on the detour's return: Home freed its texture, so the art re-fades from nothing over its fadetime -->
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + ![$EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]] + !$EXP[nowplaying_landing_suppressed]]" />
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
+					<param name="visible" value="$EXP[trailer_detour_landing]" />
+				</include>
 				<include content="img_art"><!-- modal dim skips the playing slot, as in tpl_art_focused -->
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fadetime" value="$PARAM[fadetime]" />
@@ -545,8 +553,16 @@
 	</include>
 
 	<include name="img_multiart_focused">
+		<param name="efx_art_darken" default="false" />
 		<param name="register" default="3400" />
 		<definition>
+			<include content="img_art"><!-- no-fadetime twin under the slide on the detour's return: Home freed its texture, so the slide re-fades from nothing over 4x -->
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="texture" value="$VAR[texture_multiart_$PARAM[register]]" />
+				<param name="visible" value="[$PARAM[visible]] + $EXP[trailer_detour_landing]" />
+				<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
+			</include>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="transition_4x" />
