@@ -9,10 +9,10 @@
 	<include name="tpl_editor"><!-- dispatcher: base selects tpl_editor_default | _screenshots -->
 		<param name="base" default="default" />
 		<param name="control_base" default="default" />
-		<param name="dim2x_condition" default="false" />
 		<param name="editable" default="false" />
 		<param name="fadein" default="true" />
 		<param name="fadeout" default="true" />
+		<param name="hide_condition" default="false" />
 		<param name="left" default="240" />
 		<param name="onup_controls" default="101" />
 		<param name="onup_list" default="100" />
@@ -22,10 +22,10 @@
 		<definition>
 			<include content="tpl_editor_$PARAM[base]">
 				<param name="control_base" value="$PARAM[control_base]" />
-				<param name="dim2x_condition" value="$PARAM[dim2x_condition]" />
 				<param name="editable" value="$PARAM[editable]" />
 				<param name="fadein" value="$PARAM[fadein]" />
 				<param name="fadeout" value="$PARAM[fadeout]" />
+				<param name="hide_condition" value="$PARAM[hide_condition]" />
 				<param name="left" value="$PARAM[left]" />
 				<param name="onup_controls" value="$PARAM[onup_controls]" />
 				<param name="onup_list" value="$PARAM[onup_list]" />
@@ -39,10 +39,10 @@
 	</include>
 
 	<include name="tpl_editor_screenshots"><!-- 720x720 profile: controls column cedes 240 to the screenshot -->
-		<param name="dim2x_condition" default="false" />
 		<param name="editable" default="false" />
 		<param name="fadein" default="true" />
 		<param name="fadeout" default="true" />
+		<param name="hide_condition" default="false" />
 		<param name="left" default="240" />
 		<param name="onup_controls" default="101" />
 		<param name="onup_list" default="100" />
@@ -51,12 +51,12 @@
 		<definition>
 			<include content="tpl_editor_default">
 				<param name="control_base" value="screenshots" />
-				<param name="controls_left" value="900" />
-				<param name="controls_width" value="990" />
-				<param name="dim2x_condition" value="$PARAM[dim2x_condition]" />
+				<param name="controls_left" value="885" />
+				<param name="controls_width" value="975" />
 				<param name="editable" value="$PARAM[editable]" />
 				<param name="fadein" value="$PARAM[fadein]" />
 				<param name="fadeout" value="$PARAM[fadeout]" />
+				<param name="hide_condition" value="$PARAM[hide_condition]" />
 				<param name="left" value="$PARAM[left]" />
 				<param name="onup_controls" value="$PARAM[onup_controls]" />
 				<param name="onup_list" value="$PARAM[onup_list]" />
@@ -73,12 +73,12 @@
 
 	<include name="tpl_editor_default">
 		<param name="control_base" default="default" />
-		<param name="controls_left" default="660" />
-		<param name="controls_width" default="1230" />
-		<param name="dim2x_condition" default="false" />
+		<param name="controls_left" default="645" />
+		<param name="controls_width" default="1215" />
 		<param name="editable" default="false" />
 		<param name="fadein" default="true" />
 		<param name="fadeout" default="true" />
+		<param name="hide_condition" default="false" />
 		<param name="left" default="240" />
 		<param name="onup_controls" default="101" />
 		<param name="onup_list" default="100" />
@@ -104,6 +104,10 @@
 						<param name="condition" value="$PARAM[slide_condition]" />
 						<param name="left" value="$PARAM[left]" />
 					</include>
+					<include content="img_panel_backing">
+						<param name="condition" value="$EXP[editor_hasfocus_rail]" />
+						<param name="width" value="615" />
+					</include>
 					<include content="ctn_editor">
 						<param name="editable" value="$PARAM[editable]" />
 						<param name="screenshots" value="$PARAM[screenshots]" />
@@ -112,16 +116,28 @@
 						<onright condition="$PARAM[editable]">410</onright>
 						<onright condition="![$PARAM[editable]]">101</onright>
 					</include>
-					<include content="ctn_editor_controls">
-						<param name="control_base" value="$PARAM[control_base]" />
-						<param name="dim2x_condition" value="$PARAM[dim2x_condition]" />
-						<param name="items" value="$PARAM[window]_items" />
-						<param name="left" value="$PARAM[controls_left]" />
-						<param name="onup" value="$PARAM[onup_controls]" />
-						<param name="screenshots" value="$PARAM[screenshots]" />
-						<param name="width" value="$PARAM[controls_width]" />
-					</include>
-					<include content="ctn_editor_screenshots" condition="$PARAM[screenshots]"><!-- inside the sliding group: right edge tracks the column -->
+					<control type="group"><!-- the right column waits 90 further out and slides 90 more than the rail, so the two move as separate pieces -->
+						<left>90</left>
+						<include content="efx_panel_slide">
+							<param name="condition" value="$PARAM[slide_condition]" />
+							<param name="left" value="90" />
+						</include>
+						<include content="img_panel_backing">
+							<param name="condition" value="$EXP[editor_hasfocus_edit] | ControlGroup(4000).HasFocus" /><!-- stays on while a bar button has focus -->
+							<param name="left" value="$PARAM[controls_left]" />
+							<param name="width" value="$PARAM[controls_width]" />
+						</include>
+						<include content="ctn_editor_controls">
+							<param name="control_base" value="$PARAM[control_base]" />
+							<param name="hide_condition" value="$PARAM[hide_condition]" />
+							<param name="items" value="$PARAM[window]_items" />
+							<param name="left" value="$PARAM[controls_left]" />
+							<param name="onup" value="$PARAM[onup_controls]" />
+							<param name="screenshots" value="$PARAM[screenshots]" />
+							<param name="width" value="$PARAM[controls_width]" />
+						</include>
+					</control>
+					<include content="ctn_editor_screenshots" condition="$PARAM[screenshots]"><!-- inside the rail's sliding group: lands 30 short of the right column -->
 						<param name="diffuse" value="$PARAM[screenshot_diffuse]" />
 						<param name="texture" value="$PARAM[screenshot_texture]" />
 						<param name="width" value="$PARAM[screenshot_width]" />
@@ -129,10 +145,21 @@
 				</control>
 				<include content="blk_editor_colors" />
 				<include content="blk_mgmt_buttons" condition="$PARAM[editable]" />
-				<include content="blk_editor_buttons">
-					<param name="screenshots" value="$PARAM[screenshots]" />
+				<include content="blk_panel_bar"><!-- slide and zoom are for left 240 -->
+					<param name="left" value="$PARAM[left]" />
+					<param name="slid" value="$PARAM[slide_condition]" />
+					<param name="slide" value="105" />
+					<param name="visible" value="!Control.HasFocus(4610)" />
+					<param name="zoom" value="106.48" />
 				</include>
-				<include content="blk_panel_description" />
+				<include content="blk_panel_buttons">
+					<param name="buttons" value="blk_editor_buttons" />
+					<param name="icons" value="blk_editor_button_icons" />
+					<param name="onleft" value="101" />
+					<param name="onright" value="100" />
+					<param name="onup" value="101" />
+					<param name="visible" value="$PARAM[slide_condition]" />
+				</include>
 				<nested />
 				<include content="blk_hud_berths">
 					<param name="glass" value="Control.HasFocus(4610)" />
@@ -150,14 +177,14 @@
 			<control type="list" id="100"><!-- pinned: dynamiceditor.py getControl(100) -->
 				<left>0</left>
 				<centertop>50%</centertop>
-				<width>630</width>
+				<width>615</width>
 				<height>720</height>
-				<itemlayout height="120" width="630">
+				<itemlayout height="120" width="615">
 					<include content="ctn_editor_itemlayout">
 						<param name="screenshots" value="$PARAM[screenshots]" />
 					</include>
 				</itemlayout>
-				<focusedlayout height="120" width="630" infoupdate="40">
+				<focusedlayout height="120" width="615" infoupdate="40">
 					<include content="ctn_editor_focusedlayout">
 						<param name="editable" value="$PARAM[editable]" />
 						<param name="screenshots" value="$PARAM[screenshots]" />
@@ -272,17 +299,17 @@
 		</control>
 	</include>
 
-	<include name="ctn_editor_controls"><!-- thin wrapper over the shared column: id 101, rail dim, rail-park slide -->
+	<include name="ctn_editor_controls"><!-- thin wrapper over the shared column: id 101, rail dim -->
 		<param name="control_base" default="default" />
-		<param name="dim2x_condition" default="false" />
-		<param name="left" default="660" />
+		<param name="hide_condition" default="false" />
+		<param name="left" default="645" />
 		<param name="onup" default="101" />
 		<param name="screenshots" default="false" />
-		<param name="width" default="1230" />
+		<param name="width" default="1215" />
 		<definition>
 			<include content="ctn_panel_grouplist">
-				<param name="dim2x_condition" value="$PARAM[dim2x_condition]" />
 				<param name="dim_condition" value="$EXP[editor_hasfocus_rail]" />
+				<param name="hide_condition" value="$PARAM[hide_condition]" />
 				<param name="id" value="101" />
 				<param name="left" value="$PARAM[left]" />
 				<param name="width" value="$PARAM[width]" />
@@ -298,42 +325,23 @@
 	</include>
 
 	<include name="blk_editor_buttons"><!-- select handled by dynamiceditor.py onAction -->
-		<param name="screenshots" default="false" />
-		<definition>
-			<control type="group">
-				<right>60</right>
-				<bottom>45</bottom>
-				<width>240</width>
-				<height>90</height>
-				<control type="grouplist" id="4000">
-					<left>21</left>
-					<right>21</right>
-					<top>21</top>
-					<bottom>21</bottom>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<itemgap>42</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<onleft>101</onleft>
-					<onright>100</onright>
-					<include content="atr_editor_screenshots_show" condition="$PARAM[screenshots]" />
-					<control type="button" id="414">
-						<width>48</width>
-						<height>48</height>
-						<texturefocus colordiffuse="ghosted">icons/ClockCounterClockwise.png</texturefocus>
-						<texturenofocus colordiffuse="ghosted50">icons/ClockCounterClockwise.png</texturenofocus>
-						<include content="atr_icon" />
-					</control>
-					<control type="button" id="415">
-						<width>48</width>
-						<height>48</height>
-						<texturefocus colordiffuse="ghosted">icons/X.png</texturefocus>
-						<texturenofocus colordiffuse="ghosted50">icons/X.png</texturenofocus>
-						<include content="atr_icon" />
-					</control>
-				</control>
-			</control>
-		</definition>
+		<include content="btn_modal"><!-- reset -->
+			<param name="id" value="414" />
+		</include>
+		<include content="btn_modal"><!-- close -->
+			<param name="id" value="415" />
+		</include>
+	</include>
+
+	<include name="blk_editor_button_icons">
+		<include content="img_modal_button">
+			<param name="icon" value="icons/ClockCounterClockwise.png" />
+			<param name="id" value="414" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/X.png" />
+			<param name="id" value="415" />
+		</include>
 	</include>
 
 	<include name="ctn_editor_screenshots">
@@ -391,10 +399,10 @@
 
 	<!-- control leaves — names match control_type values in controls_*.json -->
 	<include name="tpl_editor_control_default"><!-- base: bare control, editor text geometry -->
-		<param name="radioposx" default="1120" />
-		<param name="textwidth" default="1050" />
+		<param name="radioposx" default="1105" />
+		<param name="textwidth" default="1035" />
 		<param name="type" default="button" />
-		<param name="width" default="1230" />
+		<param name="width" default="1215" />
 		<definition>
 			<control type="$PARAM[type]" id="$PARAM[id]">
 				<width>$PARAM[width]</width>
@@ -406,15 +414,15 @@
 		</definition>
 	</include>
 
-	<include name="tpl_editor_control_screenshots"><!-- base: default geometry at the 990 screenshots column -->
+	<include name="tpl_editor_control_screenshots"><!-- base: default geometry at the 975 screenshots column -->
 		<param name="type" default="button" />
 		<definition>
 			<include content="tpl_editor_control_default">
 				<param name="id" value="$PARAM[id]" />
-				<param name="radioposx" value="880" />
-				<param name="textwidth" value="810" />
+				<param name="radioposx" value="865" />
+				<param name="textwidth" value="795" />
 				<param name="type" value="$PARAM[type]" />
-				<param name="width" value="990" />
+				<param name="width" value="975" />
 				<nested />
 			</include>
 		</definition>
@@ -426,9 +434,10 @@
 			<include content="btn_icon">
 				<param name="id" value="$PARAM[id]" />
 				<param name="img" value="$PARAM[img]" />
-				<param name="radioposx" value="1120" />
+				<param name="radioposx" value="1105" />
 				<param name="type" value="$PARAM[type]" />
 				<param name="visible" value="true" />
+				<param name="width" value="1215" />
 				<include content="atr_panel_textures" />
 				<nested />
 			</include>
@@ -507,12 +516,12 @@
 	</include>
 
 	<include name="tpl_editor_sliderex_default"><!-- {id} slider, {id}0 button, {id}1 wrapper — control_factory.py suffix convention -->
-		<param name="btn_width" default="1110" />
+		<param name="btn_width" default="1095" />
 		<param name="id" />
 		<param name="ondown" default="" />
 		<param name="onup" default="" />
 		<param name="textoffsetx" default="30" />
-		<param name="width" default="1230" />
+		<param name="width" default="1215" />
 		<definition>
 			<control type="group" id="$PARAM[id]1"><!-- plain group: absolute layout, no flow, no scroll -->
 				<visible>Control.IsVisible($PARAM[id])</visible>
@@ -575,17 +584,17 @@
 		</definition>
 	</include>
 
-	<include name="tpl_editor_sliderex_screenshots"><!-- default composite at the 990 screenshots column -->
+	<include name="tpl_editor_sliderex_screenshots"><!-- default composite at the 975 screenshots column -->
 		<param name="id" />
 		<param name="ondown" default="" />
 		<param name="onup" default="" />
 		<definition>
 			<include content="tpl_editor_sliderex_default">
-				<param name="btn_width" value="870" />
+				<param name="btn_width" value="855" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="ondown" value="$PARAM[ondown]" />
 				<param name="onup" value="$PARAM[onup]" />
-				<param name="width" value="990" />
+				<param name="width" value="975" />
 				<nested />
 			</include>
 		</definition>

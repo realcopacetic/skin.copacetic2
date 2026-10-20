@@ -25,11 +25,30 @@
     <aspectratio>keep</aspectratio>
   </include>
 
+  <include name="img_panel_backing"><!-- the modal field's fill behind a focused column; the rows draw their own track -->
+    <param name="condition" />
+    <param name="left" default="0" />
+    <param name="width" />
+    <definition>
+      <control type="image">
+        <left>$PARAM[left]</left>
+        <centertop>50%</centertop>
+        <width>$PARAM[width]</width>
+        <height>720</height>
+        <texture colordiffuse="ghosted5">common/white.png</texture>
+        <include content="ani_conditional_fade1x">
+          <param name="condition" value="$PARAM[condition]" />
+          <param name="fadeout_time" value="0.5x" />
+        </include>
+      </control>
+    </definition>
+  </include>
+
   <include name="ctn_panel_grouplist">
-    <param name="dim2x_condition" default="false" />
     <param name="dim_condition" default="false" />
-    <param name="left" default="660" />
-    <param name="width" default="1230" />
+    <param name="hide_condition" default="false" />
+    <param name="left" default="645" />
+    <param name="width" default="1215" />
     <definition>
       <control type="grouplist" id="$PARAM[id]">
         <left>$PARAM[left]</left>
@@ -44,28 +63,104 @@
         <include content="efx_focus_dim">
           <param name="condition" value="$PARAM[dim_condition]" />
         </include>
-        <include content="efx_focus_dim">
-          <param name="condition" value="$PARAM[dim2x_condition]" />
-          <param name="end" value="20" />
+        <include content="efx_focus_dim"><!-- the tab row has focus: the right column steps out -->
+          <param name="condition" value="$PARAM[hide_condition]" />
+          <param name="end" value="0" />
         </include>
         <nested />
       </control>
     </definition>
   </include>
 
-  <include name="blk_panel_description"><!-- description slot shared byte-for-byte by editors and settings -->
-    <param name="visible" default="true" />
+  <include name="blk_panel_bar"><!-- the bottom bar, a mirror of the tab row: 120 reserved from 150 up the screen, a 2px line along its top
+       and the description; the buttons are blk_panel_buttons (notes: features/settings-harmonisation.md) -->
+    <param name="alt_label" default="" /><!-- text shown in the description's place while description_visible is false (Kodi's level name) -->
+    <param name="description_visible" default="true" />
+    <param name="left" /><!-- the content's left edge before it slides -->
+    <param name="slid" /><!-- the right column or the buttons have focus -->
+    <param name="slide" /><!-- left - 135: the description and line start 135 in once slid -->
+    <param name="visible" />
+    <param name="zoom" /><!-- (1860 - 135) / (1860 - left) as a percentage: the line grows left from its right end -->
     <definition>
-      <include content="txt_description">
-        <param name="id" value="6" />
-        <param name="type" value="textbox" />
-        <param name="visible" value="$PARAM[visible]" />
-        <left>135</left>
-        <right>300</right>
-        <bottom>15</bottom><!-- centred in the bottom 150, as the top bar is in the top 150 -->
+      <control type="group">
+        <top>930</top>
+        <width>1920</width>
         <height>120</height>
-        <textoffsetx>30</textoffsetx>
-      </include>
+        <include content="ani_conditional_fade1x">
+          <param name="condition" value="$PARAM[visible]" />
+        </include>
+        <control type="image">
+          <left>$PARAM[left]</left>
+          <right>60</right>
+          <height>2</height>
+          <texture colordiffuse="ghosted10">common/white.png</texture>
+          <animation effect="zoom" start="100,100" end="$PARAM[zoom],100" center="1860,1" time="transition_1x" tween="circle" easing="inout" condition="$PARAM[slid]">Conditional</animation>
+        </control>
+        <control type="group">
+          <left>$PARAM[left]</left>
+          <right>60</right>
+          <height>120</height>
+          <include content="efx_panel_slide">
+            <param name="condition" value="$PARAM[slid]" />
+            <param name="left" value="$PARAM[slide]" />
+          </include>
+          <include content="txt_description">
+            <param name="id" value="6" />
+            <param name="type" value="textbox" />
+            <param name="visible" value="$PARAM[description_visible]" />
+            <left>36</left>
+            <right>240</right>
+            <height>120</height>
+          </include>
+          <include content="txt_description">
+            <param name="label" value="$PARAM[alt_label]" />
+            <param name="type" value="textbox" />
+            <param name="visible" value="![$PARAM[description_visible]]" />
+            <left>36</left>
+            <right>240</right>
+            <height>120</height>
+          </include>
+        </control>
+      </control>
+    </definition>
+  </include>
+
+  <include name="blk_panel_buttons"><!-- the bar's buttons, right-aligned on the modal pitch (64 buttons, 32 icons, 100 apart) -->
+    <param name="buttons" /><!-- include holding the btn_modal buttons -->
+    <param name="icons" /><!-- include holding their img_modal_button icons, in the same order -->
+    <param name="onleft" default="noop" />
+    <param name="onright" default="noop" />
+    <param name="onup" default="noop" />
+    <param name="visible" />
+    <definition>
+      <control type="group">
+        <top>930</top>
+        <height>120</height>
+        <include content="ani_conditional_fade1x"><!-- alpha, not visible, so the buttons stay focusable -->
+          <param name="condition" value="$PARAM[visible]" />
+        </include>
+        <include content="grp_button_strip">
+          <param name="align" value="right" />
+          <param name="height" value="64" />
+          <param name="left" value="1532" />
+          <param name="onleft" value="$PARAM[onleft]" />
+          <param name="onright" value="$PARAM[onright]" />
+          <param name="onup" value="$PARAM[onup]" />
+          <param name="orientation" value="horizontal" />
+          <param name="top" value="28" />
+          <param name="width" value="300" />
+          <include content="$PARAM[buttons]" />
+        </include>
+        <include content="grp_button_icons">
+          <param name="align" value="right" />
+          <param name="height" value="32" />
+          <param name="left" value="1548" />
+          <param name="orientation" value="horizontal" />
+          <param name="top" value="44" />
+          <param name="width" value="268" />
+          <include content="$PARAM[icons]" />
+        </include>
+      </control>
     </definition>
   </include>
 

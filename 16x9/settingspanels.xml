@@ -23,50 +23,61 @@
             <param name="condition" value="$EXP[settings_hasfocus_edit]" />
             <param name="left" value="$PARAM[left]" />
           </include>
+          <include content="img_panel_backing">
+            <param name="condition" value="![Control.HasFocus(4610) | $EXP[settings_hasfocus_edit]]" /><!-- Kodi keeps the current category button focused (GUIDialogSettingsBase::DoProcess), so ControlGroup(3) always reads focused -->
+            <param name="width" value="615" />
+          </include>
           <!-- Categories column (editor list 100); the engine clones tpl_settings_category (10) per category -->
           <include content="ctn_panel_grouplist">
-            <param name="dim_condition" value="Control.HasFocus(4610) | ControlGroup(5).HasFocus" />
+            <param name="dim_condition" value="Control.HasFocus(4610) | $EXP[settings_hasfocus_edit]" />
             <param name="id" value="3" />
             <param name="left" value="0" />
-            <param name="width" value="630" />
+            <param name="width" value="615" />
             <onup>4610</onup>
             <onleft>20</onleft>
             <onright>5</onright>
             <onback>4610</onback>
           </include>
-          <!-- Settings column (editor grouplist 101); the engine clones templates 7-15 -->
-          <include content="ctn_panel_grouplist">
-            <param name="dim2x_condition" value="Control.HasFocus(4610)" />
-            <param name="dim_condition" value="!ControlGroup(5).HasFocus + !Control.HasFocus(4610)" />
-            <param name="id" value="5" />
-            <onup>4610</onup>
-            <onleft>3</onleft>
-            <onright>20</onright>
-            <onback>3</onback>
-          </include>
+          <control type="group"><!-- the settings column waits 90 further out and slides 90 more, as the editor's does -->
+            <left>90</left>
+            <include content="efx_panel_slide">
+              <param name="condition" value="$EXP[settings_hasfocus_edit]" />
+              <param name="left" value="90" />
+            </include>
+            <include content="img_panel_backing">
+              <param name="condition" value="$EXP[settings_hasfocus_edit]" /><!-- stays on while the level button has focus -->
+              <param name="left" value="645" />
+              <param name="width" value="1215" />
+            </include>
+            <!-- Settings column (editor grouplist 101); the engine clones templates 7-15 -->
+            <include content="ctn_panel_grouplist">
+              <param name="dim_condition" value="!$EXP[settings_hasfocus_edit] + !Control.HasFocus(4610)" />
+              <param name="hide_condition" value="Control.HasFocus(4610)" />
+              <param name="id" value="5" />
+              <onup>4610</onup>
+              <onleft>3</onleft>
+              <onright>20</onright>
+              <onback>3</onback>
+            </include>
+          </control>
         </control>
-        <!-- Description: identical to editor -->
-        <include content="blk_panel_description">
-          <param name="visible" value="!Control.HasFocus(20)" />
+        <include content="blk_panel_bar"><!-- slide and zoom are for left 330 -->
+          <param name="alt_label" value="$INFO[Control.GetLabel(20)]" /><!-- the level's name, set by Kodi -->
+          <param name="description_visible" value="!Control.HasFocus(20)" />
+          <param name="left" value="$PARAM[left]" />
+          <param name="slid" value="$EXP[settings_hasfocus_edit]" />
+          <param name="slide" value="195" />
+          <param name="visible" value="!Control.HasFocus(4610)" />
+          <param name="zoom" value="112.75" />
         </include>
-        <!-- Levels: hidden button, label surfaced bottom-right (C1 pattern) -->
-        <control type="button" id="20">
-          <visible allowhiddenfocus="true">false</visible>
-          <onleft>5</onleft>
-          <onright>3</onright>
-          <onback>5</onback>
-        </control>
-        <control type="textbox">
-          <visible>Control.HasFocus(20)</visible>
-          <left>120</left>
-          <right>150</right>
-          <bottom>30</bottom>
-          <height>120</height>
-          <align>right</align>
-          <aligny>center</aligny>
-          <label>$INFO[Control.GetLabel(20)]</label>
-          <textcolor>ghosted</textcolor>
-        </control>
+        <include content="blk_panel_buttons">
+          <param name="buttons" value="blk_settings_level_button" />
+          <param name="icons" value="blk_settings_level_icon" />
+          <param name="onleft" value="5" />
+          <param name="onright" value="3" />
+          <param name="onup" value="5" />
+          <param name="visible" value="$EXP[settings_hasfocus_edit]" />
+        </include>
       </control>
     </definition>
   </include>
@@ -74,7 +85,7 @@
   <!-- Hidden templates that the engine clones into their host grouplists (notes: Hidden templates) -->
   <include name="tpl_settings_category"><!-- category rows: left-bar focus, mirroring the editor list -->
     <control type="togglebutton" id="10">
-      <width>630</width>
+      <width>615</width>
       <textoffsetx>30</textoffsetx>
       <texturenofocus border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texturenofocus>
     </control>
@@ -106,6 +117,28 @@
       <textcolor>ghosted50</textcolor>
     </control>
   </include>
+
+  <include name="blk_settings_level_button"><!-- Kodi's level button: its label is the level's name; a click cycles the level -->
+    <include content="btn_modal">
+      <param name="id" value="20" />
+      <onclick>SettingsLevelChange</onclick><!-- Kodi cycles the level on this action, not on a click of 20 -->
+      <onback>5</onback>
+    </include>
+  </include>
+
+  <include name="blk_settings_level_icon">
+    <include content="img_modal_button">
+      <param name="icon" value="$VAR[texture_settings_level]" />
+      <param name="id" value="20" />
+    </include>
+  </include>
+
+  <variable name="texture_settings_level"><!-- placeholders until the icons are chosen; Expert is the skull -->
+    <value condition="String.IsEqual(Control.GetLabel(20),$LOCALIZE[10036])">icons/SealQuestion.png</value><!-- Basic -->
+    <value condition="String.IsEqual(Control.GetLabel(20),$LOCALIZE[10037])">icons/SealInfo.png</value><!-- Standard -->
+    <value condition="String.IsEqual(Control.GetLabel(20),$LOCALIZE[10038])">icons/SealWarning.png</value><!-- Advanced -->
+    <value>icons/Lightning.png</value><!-- Expert: icons/Skull.png once it is added -->
+  </variable>
 
   <include name="ctn_settings_switcher">
     <param name="dialog" default="false" />
