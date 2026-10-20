@@ -2,7 +2,7 @@
 <includes>
   <!-- Notes: coding-notes/copacetic/skin/settingspanels.md -->
 
-  <expression name="settings_hasfocus_edit">ControlGroup(5).HasFocus | Control.HasFocus(20)</expression>
+  <expression name="settings_hasfocus_edit">ControlGroup(5).HasFocus | ControlGroup(4000).HasFocus</expression>
 
   <include name="blk_settings_panels">
     <param name="left" default="330" />
@@ -23,10 +23,6 @@
             <param name="condition" value="$EXP[settings_hasfocus_edit]" />
             <param name="left" value="$PARAM[left]" />
           </include>
-          <include content="img_panel_backing">
-            <param name="condition" value="![Control.HasFocus(4610) | $EXP[settings_hasfocus_edit]]" /><!-- Kodi keeps the current category button focused (GUIDialogSettingsBase::DoProcess), so ControlGroup(3) always reads focused -->
-            <param name="width" value="615" />
-          </include>
           <!-- Categories column (editor list 100); the engine clones tpl_settings_category (10) per category -->
           <include content="ctn_panel_grouplist">
             <param name="dim_condition" value="Control.HasFocus(4610) | $EXP[settings_hasfocus_edit]" />
@@ -44,11 +40,6 @@
               <param name="condition" value="$EXP[settings_hasfocus_edit]" />
               <param name="left" value="90" />
             </include>
-            <include content="img_panel_backing">
-              <param name="condition" value="$EXP[settings_hasfocus_edit]" /><!-- stays on while the level button has focus -->
-              <param name="left" value="645" />
-              <param name="width" value="1215" />
-            </include>
             <!-- Settings column (editor grouplist 101); the engine clones templates 7-15 -->
             <include content="ctn_panel_grouplist">
               <param name="dim_condition" value="!$EXP[settings_hasfocus_edit] + !Control.HasFocus(4610)" />
@@ -62,8 +53,8 @@
           </control>
         </control>
         <include content="blk_panel_bar"><!-- slide and zoom are for left 330 -->
-          <param name="alt_label" value="$INFO[Control.GetLabel(20)]" /><!-- the level's name, set by Kodi -->
-          <param name="description_visible" value="!Control.HasFocus(20)" />
+          <param name="alt_label" value="$VAR[label_settings_buttons]" />
+          <param name="description_visible" value="!ControlGroup(4000).HasFocus" />
           <param name="left" value="$PARAM[left]" />
           <param name="slid" value="$EXP[settings_hasfocus_edit]" />
           <param name="slide" value="195" />
@@ -71,8 +62,8 @@
           <param name="zoom" value="112.75" />
         </include>
         <include content="blk_panel_buttons">
-          <param name="buttons" value="blk_settings_level_button" />
-          <param name="icons" value="blk_settings_level_icon" />
+          <param name="buttons" value="blk_settings_buttons" />
+          <param name="icons" value="blk_settings_button_icons" />
           <param name="onleft" value="5" />
           <param name="onright" value="3" />
           <param name="onup" value="5" />
@@ -87,7 +78,10 @@
     <control type="togglebutton" id="10">
       <width>615</width>
       <textoffsetx>30</textoffsetx>
-      <texturenofocus border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texturenofocus>
+      <texturefocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus><!-- the modal field's: a ghosted5 fill on every category row -->
+      <texturenofocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_field.png</texturenofocus>
+      <alttexturefocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</alttexturefocus>
+      <alttexturenofocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_field.png</alttexturenofocus>
     </control>
   </include>
 
@@ -118,20 +112,36 @@
     </control>
   </include>
 
-  <include name="blk_settings_level_button"><!-- Kodi's level button: its label is the level's name; a click cycles the level -->
+  <include name="blk_settings_buttons"><!-- Kodi's level button (its label is the level's name; a click cycles the level), then close -->
     <include content="btn_modal">
       <param name="id" value="20" />
       <onclick>SettingsLevelChange</onclick><!-- Kodi cycles the level on this action, not on a click of 20 -->
       <onback>5</onback>
     </include>
+    <include content="btn_modal">
+      <param name="id" value="4001" />
+      <onclick>Action(PreviousMenu)</onclick><!-- closes the window: Back here only follows this button's onback -->
+      <onback>5</onback>
+    </include>
   </include>
 
-  <include name="blk_settings_level_icon">
+  <include name="blk_settings_button_icons">
     <include content="img_modal_button">
       <param name="icon" value="$VAR[texture_settings_level]" />
       <param name="id" value="20" />
+      <param name="size" value="64" />
+    </include>
+    <include content="img_modal_button">
+      <param name="icon" value="icons/X.png" />
+      <param name="id" value="4001" />
+      <param name="size" value="64" />
     </include>
   </include>
+
+  <variable name="label_settings_buttons"><!-- the description slot while a bar button has focus -->
+    <value condition="Control.HasFocus(4001)">$LOCALIZE[15067]</value>
+    <value>$INFO[Control.GetLabel(20)]</value>
+  </variable>
 
   <variable name="texture_settings_level"><!-- placeholders until the icons are chosen; Expert is the skull -->
     <value condition="String.IsEqual(Control.GetLabel(20),$LOCALIZE[10036])">icons/SealQuestion.png</value><!-- Basic -->

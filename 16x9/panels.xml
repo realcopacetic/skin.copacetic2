@@ -9,9 +9,20 @@
     <animation effect="slide" start="0,0" end="-$PARAM[left],0" time="transition_1x" tween="circle" easing="inout" condition="$PARAM[condition]">Conditional</animation>
   </include>
 
-  <include name="atr_panel_textures"><!-- focus textures only: for leaves that own their text geometry (btn_icon) -->
-    <texturefocus border="0,0,5,0" infill="false" flipx="true" colordiffuse="ghosted">controls/Sideline_filled.png</texturefocus>
-    <texturenofocus border="0,0,5,0" infill="false" flipx="true" colordiffuse="ghosted10">controls/Sideline.png</texturenofocus>
+  <include name="atr_panel_textures"><!-- focus textures only: for leaves that own their text geometry (btn_icon). The modal field's,
+       mirrored: a ghosted5 fill under the track or bar, so only focusable rows get the backing -->
+    <texturefocus border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
+    <texturenofocus border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_field.png</texturenofocus>
+  </include>
+
+  <include name="efx_panel_enter"><!-- the right column steps out right while the tab row has focus, and slides back in as it fades in -->
+    <param name="condition" />
+    <definition>
+      <animation type="Conditional" condition="$PARAM[condition]">
+        <effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
+        <effect type="slide" start="0,0" end="120,0" time="transition_1x" tween="circle" easing="inout" />
+      </animation>
+    </definition>
   </include>
 
   <include name="atr_panel_focus"><!-- right-bar focus styling for control leaves (editor + settings clones) -->
@@ -23,25 +34,6 @@
     <width>48</width>
     <height>48</height>
     <aspectratio>keep</aspectratio>
-  </include>
-
-  <include name="img_panel_backing"><!-- the modal field's fill behind a focused column; the rows draw their own track -->
-    <param name="condition" />
-    <param name="left" default="0" />
-    <param name="width" />
-    <definition>
-      <control type="image">
-        <left>$PARAM[left]</left>
-        <centertop>50%</centertop>
-        <width>$PARAM[width]</width>
-        <height>720</height>
-        <texture colordiffuse="ghosted5">common/white.png</texture>
-        <include content="ani_conditional_fade1x">
-          <param name="condition" value="$PARAM[condition]" />
-          <param name="fadeout_time" value="0.5x" />
-        </include>
-      </control>
-    </definition>
   </include>
 
   <include name="ctn_panel_grouplist">
@@ -63,9 +55,8 @@
         <include content="efx_focus_dim">
           <param name="condition" value="$PARAM[dim_condition]" />
         </include>
-        <include content="efx_focus_dim"><!-- the tab row has focus: the right column steps out -->
+        <include content="efx_panel_enter">
           <param name="condition" value="$PARAM[hide_condition]" />
-          <param name="end" value="0" />
         </include>
         <nested />
       </control>
@@ -125,9 +116,10 @@
     </definition>
   </include>
 
-  <include name="blk_panel_buttons"><!-- the bar's buttons, right-aligned on the modal pitch (64 buttons, 32 icons, 100 apart) -->
+  <include name="blk_panel_buttons"><!-- the bar's buttons: 64 icons filling 64 buttons, 36 apart, right-aligned 28 in from the bar's right end (1860),
+       so the last one centres on the right column's 120 control square -->
     <param name="buttons" /><!-- include holding the btn_modal buttons -->
-    <param name="icons" /><!-- include holding their img_modal_button icons, in the same order -->
+    <param name="icons" /><!-- include holding their img_modal_button icons (size 64), in the same order -->
     <param name="onleft" default="noop" />
     <param name="onright" default="noop" />
     <param name="onup" default="noop" />
@@ -153,11 +145,12 @@
         </include>
         <include content="grp_button_icons">
           <param name="align" value="right" />
-          <param name="height" value="32" />
-          <param name="left" value="1548" />
+          <param name="height" value="64" />
+          <param name="itemgap" value="36" />
+          <param name="left" value="1532" />
           <param name="orientation" value="horizontal" />
-          <param name="top" value="44" />
-          <param name="width" value="268" />
+          <param name="top" value="28" />
+          <param name="width" value="300" />
           <include content="$PARAM[icons]" />
         </include>
       </control>
