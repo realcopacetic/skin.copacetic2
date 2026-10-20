@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<mapping>none</mapping>
+	<includes>
+		<!-- Play next countdown, one step per second of Player.TimeRemaining (notes: custom_playnext.md, Countdown).
+		     The dialog opens at L-1 s left: the open leg takes the fill from full to (L-1)/L over its first second.
+		     Not reversible: a close would reverse it while the closing modal drops every key. -->
+		<template>
+			<items>20,30,45,60</items>
+			<include name="efx_playnext_fill_open">
+				<animation type="WindowOpen" reversible="false" condition="String.IsEqual(Skin.String(playnext_lead),{item})">
+					<effect type="zoom" start="100,100" end="{(item-1)*100/item},100" center="12,140" time="1000" />
+				</animation>
+			</include>
+		</template>
+		<template><!-- the right cap undoes the fill's zoom about its own left edge, so it keeps 12 px at the fill's end -->
+			<items>20,30,45,60</items>
+			<include name="efx_playnext_cap_open">
+				<animation type="WindowOpen" reversible="false" condition="String.IsEqual(Skin.String(playnext_lead),{item})">
+					<effect type="zoom" start="100,100" end="{item*100/(item-1)},100" center="486,140" time="1000" />
+				</animation>
+			</include>
+		</template>
+		<!-- Step n holds from n s left: zoom n/(n+1), so the open leg and the applied steps multiply to n/L.
+		     A seek back reverses the steps; a seek forward runs them together over 1 s. -->
+		<template>
+			<items>20,30,45,60</items>
+			<range start="1" end="58" />
+			<filter>lessthan({range}, {item-1})</filter>
+			<include name="efx_playnext_fill_{item}">
+				<animation effect="zoom" end="{range*100/(range+1)},100" center="12,140" time="1000" condition="Integer.IsLess(Player.TimeRemaining(secs),{range+1})">Conditional</animation>
+			</include>
+		</template>
+		<template>
+			<items>20,30,45,60</items>
+			<range start="1" end="58" />
+			<filter>lessthan({range}, {item-1})</filter>
+			<include name="efx_playnext_cap_{item}">
+				<animation effect="zoom" end="{(range+1)*100/range},100" center="486,140" time="1000" condition="Integer.IsLess(Player.TimeRemaining(secs),{range+1})">Conditional</animation>
+			</include>
+		</template>
+	</includes>
+</xml>
