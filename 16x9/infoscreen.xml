@@ -295,12 +295,13 @@
 						<icon>icons/MusicNote.png</icon>
 						<onclick>SetFocus(4614)</onclick>
 					</item>
-					<item id="6"><!-- focus plays the trailer in the panorama berth (blk_infoscreen_trailer); Select takes it full screen, carrying on -->
+					<item id="6"><!-- focus plays the trailer in the panorama berth (blk_infoscreen_trailer); Select takes it full screen, carrying on.
+					     Only on a library visit: the dialog reopens by its trail key (helper trailer_return), so an add-on item's stays in the berth -->
 						<visible>$EXP[infoscreen_trailer]</visible>
 						<label>$LOCALIZE[20410]</label>
 						<icon>icons/FilmStrip.png</icon>
-						<onclick>RunScript(script.copacetic.helper,action=trailer_fullscreen,"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[Container(9000).ListItem.Label]",focus_ids=4611,source_prefix=ListItem,viewport=$VAR[trailer_viewport_infoscreen],window=infoscreen)</onclick>
-						<onclick>SetProperty(trailer_played_item,"$INFO[Container(9000).ListItem.Label]",home)</onclick><!-- the tab's own timed request (btn_trailer) stays quiet -->
+						<onclick condition="!String.IsEmpty(Window(home).Property(info_current))">RunScript(script.copacetic.helper,action=trailer_fullscreen,"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[Container(9000).ListItem.Label]",focus_ids=4611,source_prefix=ListItem,viewport=$VAR[trailer_viewport_infoscreen],window=infoscreen)</onclick>
+						<onclick condition="!String.IsEmpty(Window(home).Property(info_current))">SetProperty(trailer_played_item,"$INFO[Container(9000).ListItem.Label]",home)</onclick><!-- the tab's own timed request (btn_trailer) stays quiet -->
 					</item>
 					<item id="5"><!-- the plot as a rendered text image (blk_infoscreen_plot) -->
 						<visible>$EXP[infoscreen_plot]</visible>
@@ -328,7 +329,7 @@
 						<include content="atr_infoscreen_trailer_leave" />
 					</control>
 					<include content="btn_trailer"><!-- the Trailer tab plays its trailer after the views' rest -->
-						<param name="enabled" value="$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_inset]" /><!-- elsewhere the tab shows the fanart, and Select still goes full screen -->
+						<param name="enabled" value="$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_inset]" /><!-- elsewhere the tab shows the fanart, and Select still goes full screen on a library visit (info_current set) -->
 						<param name="focus_ids" value="4611" />
 						<param name="item" value="Container(9000).ListItem.Label" />
 						<param name="modal" value="Window.IsModalDialogTopmost(movieinformation)" />
@@ -1081,8 +1082,8 @@
 		</definition>
 	</include>
 
-	<!-- Trailer tab: the views' panorama berth and inset trailer. Leaving the tab stops it; Select takes it full screen
-	     (helper trailer_fullscreen) and the dialog reopens on it afterwards (Timers.xml trailer_return) -->
+	<!-- Trailer tab: the views' panorama berth and inset trailer. Leaving the tab stops it; on a library visit (info_current set)
+	     Select takes it full screen (helper trailer_fullscreen) and the dialog reopens on it afterwards (Timers.xml trailer_return) -->
 	<include name="atr_infoscreen_trailer_leave"><!-- in 4611's focused layout: off the Trailer tab its trailer stops, a request is cancelled, and the tab may play again -->
 		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onfocus>
 		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + $EXP[trailer_resolving]">Action(Back,busydialog)</onfocus>
