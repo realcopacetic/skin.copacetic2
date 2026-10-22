@@ -87,7 +87,6 @@
 
 	<include name="img_blur_background">
 		<param name="ani_visible" default="ani_conditional_fade0x" /><!-- view masks pass the anchor's intro so hole and art share a clock -->
-		<param name="base" default="true" /><!-- floor twin under the live blur, so a cold 9300 reads as the backstage; every backstage and the HUD glass pass false (notes: base) -->
 		<param name="bridge" default="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))" /><!-- when the bridge may stand in for an empty 9300: an info dialog's reopen on a hop, never a window; a fresh open's init reads it before onload clears it (notes: bridge) -->
 		<param name="cold_entry" default="true" /><!-- the live layer fades in 3x when its payload lands after init; a mount whose entry is Visible passes false, as the first Visible animation wins (notes: Cold entry) -->
 		<param name="darken_condition_multiart" default="$EXP[blur_band_source_multiart]" /><!-- when darken_target_multiart rules (efx_multiart_darken) -->
@@ -111,20 +110,7 @@
 				<include content="$PARAM[ani_visible]">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
-				<control type="group"><!-- floor twin: up while there is no payload and under the live layer's cold fade-in, gone on the frame
-				     5307 shows; alpha, not visible, so its images stay processed and free on resident (notes: base) -->
-					<visible>$PARAM[base]</visible>
-					<include content="ani_{type}_fade"><!-- instant both ways on 5307's clock, never its own: a hold timed here would replay under an opaque live layer after a freeze -->
-						<param name="condition" value="Control.IsVisible(5307)" />
-						<param name="end" value="0" />
-						<param name="start" value="100" />
-						<param name="type" value="Conditional" />
-					</include>
-					<include content="img_blur_slideshow">
-						<param name="diffuse" value="$PARAM[diffuse]" />
-						<param name="resident" value="$PARAM[resident]" />
-					</include>
-				</control>
+				<nested /><!-- under the live layer: img_blur_floored's floor twin -->
 				<control type="group">
 					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$PARAM[bridge]]</visible>
 					<include content="ani_{type}_fade" condition="$PARAM[window_fades]"><!-- warm entry: payload already true at init, so no Visible edge (notes: Warm entry) -->
@@ -170,8 +156,32 @@
 						</include>
 					</control>
 				</control>
-				<nested />
 			</control>
+		</definition>
+	</include>
+
+	<include name="img_blur_floored">
+		<!-- img_blur_background over its own floor twin, so a cold 9300 reads as the backstage and a retire melts to the
+		     same base: the view masks' copy; a backstage mounts its floor itself and the HUD glass has one (notes: base) -->
+		<definition>
+			<include content="img_blur_background">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="resident" value="$PARAM[resident]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<control type="group"><!-- floor twin: up while there is no payload and under the live layer's cold fade-in, gone on the frame
+				     5307 shows; alpha, not visible, so its images stay processed and free on resident (notes: base) -->
+					<include content="ani_{type}_fade"><!-- instant both ways on 5307's clock, never its own: a hold timed here would replay under an opaque live layer after a freeze -->
+						<param name="condition" value="Control.IsVisible(5307)" />
+						<param name="end" value="0" />
+						<param name="start" value="100" />
+						<param name="type" value="Conditional" />
+					</include>
+					<include content="img_blur_slideshow">
+						<param name="diffuse" value="$PARAM[diffuse]" />
+						<param name="resident" value="$PARAM[resident]" />
+					</include>
+				</control>
+			</include>
 		</definition>
 	</include>
 
