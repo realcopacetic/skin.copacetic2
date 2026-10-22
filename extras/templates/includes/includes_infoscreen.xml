@@ -3,8 +3,8 @@
 	<mapping>infoscreen</mapping>
 	<includes>
 		<!-- Info dialog rail containers, one include per dialog, mounted in its rails grouplist 3600 (blk_infoscreen_rails).
-		     Each loads for its item's type (load), shows when the item qualifies (visible) and has items (hide: empty,
-		     or two_plus for two); Back refocuses the tab row. -->
+		     Each loads behind its dialog's gate (load), shows for its item types when the item qualifies (visible) and has
+		     items (hide: empty, or two_plus for two); Back refocuses the tab row. -->
 		<template>
 			<index start="3200" />
 			<include name="infoscreen_containers_{window}">
@@ -36,28 +36,31 @@
 			</include>
 		</template>
 		<!-- Info dialog rail layouts (single layer only; marquee has no art layer), visible while the rail has focus.
-		     One include per dialog, mounted after its rails by blk_infoscreen_rails: each loads only its own rails' layouts, for the item's type. -->
+		     One include per dialog, mounted after its rails by blk_infoscreen_rails: each loads only its own rails' layouts, behind the same gate. -->
 		<template>
 			<index start="3200" />
 			<filter>not In({layout}, [marquee])</filter>
 			<include name="infoscreen_layouts_{window}">
-				<include content="widget_layout_wrapper" condition="{load}">
-					<param name="id" value="{id}" />
-					<param name="layout" value="{layout}" />
-					<param name="ready" value="infoscreen_{index}" />
-					<param name="texture_prefix" value="infoscreen_{index}" />
-					<param name="visible" value="Control.HasFocus({id}) + !Container({id}).IsUpdating + Integer.IsGreater(Container({id}).NumItems,0)" />
-					<param name="vue_art" value="{vue_art}" />
-					<param name="window" value="{window}" />
+				<include content="grp_wrapper"><!-- the rail's own visible: a layer for another item type is never processed -->
+					<param name="visible" value="{visible}" />
+					<include content="widget_layout_wrapper" condition="{load}">
+						<param name="id" value="{id}" />
+						<param name="layout" value="{layout}" />
+						<param name="ready" value="infoscreen_{index}" />
+						<param name="texture_prefix" value="infoscreen_{index}" />
+						<param name="visible" value="Control.HasFocus({id}) + !Container({id}).IsUpdating + Integer.IsGreater(Container({id}).NumItems,0)" />
+						<param name="vue_art" value="{vue_art}" />
+						<param name="window" value="{window}" />
+					</include>
 				</include>
 			</include>
 		</template>
 		<!-- Rails back at their first item on every open, both dialogs in one include (a rail the dialog lacks reads no
-		     CurrentItem). Kodi restores a kept-in-memory dialog's selections before <onload>; selectItem moves no focus -->
+		     CurrentItem, a rail it hides runs nothing). Kodi restores a kept-in-memory dialog's selections before <onload>; selectItem moves no focus -->
 		<template>
 			<index start="3200" />
 			<include name="atr_infoscreen_rail_reset">
-				<onload condition="Integer.IsGreater(Container({id}).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id={id})</onload>
+				<onload condition="{visible} + Integer.IsGreater(Container({id}).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id={id})</onload>
 			</include>
 		</template>
 	</includes>

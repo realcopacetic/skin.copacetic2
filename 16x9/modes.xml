@@ -171,42 +171,63 @@
 	</include>
 
 	<!-- hub: infoscreen (movieinformation, musicinformation); the details page goes here, above the rails -->
-	<!-- the Gallery, Trailer and Tracks pages load only for the item types that can show them: Kodi reloads the dialog when an
-	     include condition changes, and the rails' load conditions already split every type -->
+	<!-- the Gallery, Trailer and Tracks pages show only for the item types that can show them: a <visible> on a wrapper, not an
+	     include condition, as Kodi reloads a dialog whose include conditions change (one prepared dialog serves every type) -->
 	<include name="blk_hub_movieinformation">
-		<include content="txt_multiart_tiles" condition="$EXP[infoscreen_gallery_types]" />
-		<include content="blk_infoscreen_page" condition="!String.IsEqual(ListItem.DBType,episode)">
+		<include content="grp_wrapper">
+			<param name="visible" value="$EXP[infoscreen_gallery_types]" />
+			<include content="txt_multiart_tiles" />
+		</include>
+		<include content="blk_infoscreen_page">
 			<param name="art_height" value="900" />
 			<param name="art_top" value="150" />
 		</include>
-		<include content="blk_infoscreen_page" condition="String.IsEqual(ListItem.DBType,episode)"><!-- an episode: its thumb 16:9, centred where the 2:3 poster sits -->
-			<param name="art_height" value="338" />
-			<param name="art_top" value="431" />
-			<param name="diffuse" value="diffuses/grid_fanart_small" /><!-- nearest 16:9 corners to infoscreen_poster's at 600 wide -->
+		<include content="grp_wrapper">
+			<param name="visible" value="$EXP[infoscreen_gallery_types]" />
+			<include content="blk_infoscreen_gallery" />
 		</include>
-		<include content="blk_infoscreen_gallery" condition="$EXP[infoscreen_gallery_types]" />
 		<include content="blk_infoscreen_plot" />
-		<include content="blk_infoscreen_trailer" condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)" /><!-- the metadata serve has a trailer only for these (a show's from TMDb) -->
+		<include content="grp_wrapper"><!-- the metadata serve has a trailer only for these (a show's from TMDb) -->
+			<param name="visible" value="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)" />
+			<include content="blk_infoscreen_trailer" />
+		</include>
 		<include content="blk_infoscreen_rails">
 			<param name="window" value="movieinformation" />
 		</include>
-		<include content="blk_infoscreen_zoom" condition="$EXP[infoscreen_gallery_types]" />
+		<include content="grp_wrapper">
+			<param name="visible" value="$EXP[infoscreen_gallery_types]" />
+			<include content="blk_infoscreen_zoom" />
+		</include>
 	</include>
 
+	<!-- song info (songinformation) loads the same file: the artist and album pages load in music info only. Window.Is reads
+	     the loading dialog, as Kodi registers a dialog before its init (GUIDialog.cpp:165-170), so neither dialog reloads -->
 	<include name="blk_hub_musicinformation">
-		<include content="txt_multiart_tiles" condition="String.IsEqual(ListItem.DBType,artist)" />
+		<include content="grp_wrapper"><!-- the gate on the block, not the wrapper: Kodi still expands a skipped call's payload -->
+			<param name="visible" value="String.IsEqual(ListItem.DBType,artist)" />
+			<include content="txt_multiart_tiles" condition="Window.Is(musicinformation)" />
+		</include>
 		<include content="blk_infoscreen_page">
 			<param name="art_height" value="600" />
 			<param name="art_top" value="300" />
 			<param name="diffuse" value="diffuses/strip_square" /><!-- same shape at this size -->
 		</include>
-		<include content="blk_infoscreen_gallery_artist" condition="String.IsEqual(ListItem.DBType,artist)" />
+		<include content="grp_wrapper">
+			<param name="visible" value="String.IsEqual(ListItem.DBType,artist)" />
+			<include content="blk_infoscreen_gallery_artist" condition="Window.Is(musicinformation)" />
+		</include>
 		<include content="blk_infoscreen_plot" />
-		<include content="blk_infoscreen_tracks" condition="String.IsEqual(ListItem.DBType,album)" />
+		<include content="grp_wrapper">
+			<param name="visible" value="String.IsEqual(ListItem.DBType,album)" />
+			<include content="blk_infoscreen_tracks" condition="Window.Is(musicinformation)" />
+		</include>
 		<include content="blk_infoscreen_rails">
 			<param name="window" value="musicinformation" />
 		</include>
-		<include content="blk_infoscreen_zoom" condition="String.IsEqual(ListItem.DBType,artist)" />
+		<include content="grp_wrapper">
+			<param name="visible" value="String.IsEqual(ListItem.DBType,artist)" />
+			<include content="blk_infoscreen_zoom" condition="Window.Is(musicinformation)" />
+		</include>
 		<include content="ctn_infoscreen_list" />
 	</include>
 

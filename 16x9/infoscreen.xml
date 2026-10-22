@@ -30,10 +30,14 @@
 	</variable>
 	<expression name="infoscreen_listenbrainz">!String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))</expression><!-- a ListenBrainz token in the helper's settings: the listener count, Top songs and the popularity order call ListenBrainz only then -->
 	<expression name="infoscreen_metadata_ready">String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + String.IsEqual(Container(9000).ListItem.Property(dbid),ListItem.DBID)</expression><!-- 9000 holds this item's metadata: rails built from it (path_ready) wait, so they never fetch for the last item's director or artist -->
-	<variable name="content_progressbar_item"><!-- video info: the dialog item's bar in the 30 under the art frame (4046), else the focused rail's -->
+	<variable name="id_details_art"><!-- the details art frame that shows: an episode's 16:9 thumb, else the poster -->
+		<value condition="String.IsEqual(ListItem.DBType,episode)">4047</value>
+		<value>4046</value>
+	</variable>
+	<variable name="content_progressbar_item"><!-- video info: the dialog item's bar in the 30 under the art frame (id_details_art), else the focused rail's -->
 		<value condition="Window.Is(movieinformation) + !Window.IsActive(movieinformation)">special://skin/extras/empty/</value><!-- closing: the next open never starts on this item's progress -->
 		<value condition="$EXP[container_hasfocus_infoscreen]">$VAR[content_progressbar_infoscreen]</value>
-		<value condition="$EXP[infoscreen_page_ready] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">plugin://script.copacetic.helper/?info=progressbar&amp;target=item&amp;anchor_id=4046&amp;outside=below&amp;vpad=13&amp;track_w=360&amp;track_h=4&amp;target_id=4010&amp;img_h=2</value><!-- kept on the other tabs, so a return to Play needs no new serve: blk_progressbar fades it with the page -->
+		<value condition="$EXP[infoscreen_page_ready] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">plugin://script.copacetic.helper/?info=progressbar&amp;target=item&amp;anchor_id=$VAR[id_details_art]&amp;outside=below&amp;vpad=13&amp;track_w=360&amp;track_h=4&amp;target_id=4010&amp;img_h=2</value><!-- kept on the other tabs, so a return to Play needs no new serve: blk_progressbar fades it with the page -->
 		<value>special://skin/extras/empty/</value>
 	</variable>
 
@@ -89,24 +93,42 @@
 		</include>
 	</include>
 
+	<include name="img_details_art"><!-- the details art frame, the progress bar's anchor (id_details_art) -->
+		<control type="image" id="$PARAM[id]">
+			<visible>$PARAM[visible]</visible>
+			<left>1290</left>
+			<top>$PARAM[art_top]</top>
+			<width>600</width>
+			<height>$PARAM[art_height]</height>
+			<aspectratio scalediffuse="false">scale</aspectratio><!-- fills the frame; the diffuse maps to the frame, not the cropped art that overflows it -->
+			<texture background="true" diffuse="$PARAM[diffuse].png">$VAR[texture_details]</texture>
+			<fadetime>transition_0.5x</fadetime>
+			<include content="efx_widget_conditional"><!-- leads: slide and fade -->
+				<param name="condition" value="$EXP[infoscreen_page_in]" />
+				<param name="time" value="0.75x" />
+			</include>
+		</control>
+	</include>
+
 	<include name="blk_details">
 		<param name="art_height" default="900" />
 		<param name="art_top" default="150" />
 		<param name="diffuse" default="diffuses/infoscreen_poster" />
 		<definition>
-			<control type="image" id="4046"><!-- the progress bar's anchor (content_progressbar_item) -->
-				<left>1290</left>
-				<top>$PARAM[art_top]</top>
-				<width>600</width>
-				<height>$PARAM[art_height]</height>
-				<aspectratio scalediffuse="false">scale</aspectratio><!-- fills the frame; the diffuse maps to the frame, not the cropped art that overflows it -->
-				<texture background="true" diffuse="$PARAM[diffuse].png">$VAR[texture_details]</texture>
-				<fadetime>transition_0.5x</fadetime>
-				<include content="efx_widget_conditional"><!-- leads: slide and fade -->
-					<param name="condition" value="$EXP[infoscreen_page_in]" />
-					<param name="time" value="0.75x" />
-				</include>
-			</control>
+			<include content="img_details_art">
+				<param name="art_height" value="$PARAM[art_height]" />
+				<param name="art_top" value="$PARAM[art_top]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="id" value="4046" />
+				<param name="visible" value="!String.IsEqual(ListItem.DBType,episode)" />
+			</include>
+			<include content="img_details_art"><!-- an episode: its thumb 16:9, centred where the 2:3 poster sits -->
+				<param name="art_height" value="338" />
+				<param name="art_top" value="431" />
+				<param name="diffuse" value="diffuses/grid_fanart_small" /><!-- nearest 16:9 corners to infoscreen_poster's at 600 wide -->
+				<param name="id" value="4047" />
+				<param name="visible" value="String.IsEqual(ListItem.DBType,episode)" />
+			</include>
 			<include content="grp_stack">
 				<param name="height" value="900" />
 				<param name="left" value="120" />
@@ -622,7 +644,7 @@
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
-	<variable name="texture_details"><!-- poster (video) or square (music); an episode its own thumb, else its show's fanart, in the landscape frame (modes.xml) -->
+	<variable name="texture_details"><!-- poster (video) or square (music); an episode its own thumb, else its show's fanart, in the landscape frame (blk_details) -->
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
@@ -631,7 +653,7 @@
 	</variable>
 
 	<!-- Gallery tab (the Artwork tiles). Notes: briefs/2026-10-05-infoscreen-artwork.md, copacetic/features/infoscreen-artwork-rotation.md -->
-	<expression name="infoscreen_gallery_types">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow)</expression><!-- the video types with a bento (modes.xml loads its blocks only for these) -->
+	<expression name="infoscreen_gallery_types">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow)</expression><!-- the video types with a bento (modes.xml shows its blocks only for these) -->
 	<expression name="infoscreen_gallery_bento">[$EXP[infoscreen_gallery_types]] + !String.IsEmpty(ListItem.Art(poster)) + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
 	<expression name="infoscreen_gallery_artist">String.IsEqual(ListItem.DBType,artist) + [!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)] + !String.IsEmpty(ListItem.Art(fanart))</expression><!-- artist info: thumb and fanart (blk_infoscreen_gallery_artist) -->
 	<expression name="infoscreen_gallery_keyart">!String.IsEmpty(ListItem.Art(keyart))</expression>
