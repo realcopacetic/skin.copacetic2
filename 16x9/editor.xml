@@ -433,19 +433,36 @@
 		</definition>
 	</include>
 
-	<include name="tpl_editor_control_icon"><!-- base: btn_icon chrome, editor focus textures -->
+	<include name="tpl_editor_control_icon"><!-- base: the button starts at 90, so its label sits at 120 after the icon and label2 ends 30 in -->
 		<param name="type" default="button" />
 		<definition>
-			<include content="btn_icon">
-				<param name="id" value="$PARAM[id]" />
-				<param name="img" value="$PARAM[img]" />
-				<param name="radioposx" value="1095" />
-				<param name="type" value="$PARAM[type]" />
-				<param name="visible" value="true" />
-				<param name="width" value="1215" />
-				<include content="atr_panel_textures" />
+			<control type="$PARAM[type]" id="$PARAM[id]">
+				<left>90</left>
+				<width>1125</width>
+				<textoffsetx>30</textoffsetx>
+				<textwidth>960</textwidth>
+				<radioposx>1005</radioposx><!-- the 120 control square at the row's right end, as on default rows -->
+				<texturefocus />
 				<nested />
-			</include>
+			</control>
+			<control type="group" id="98$PARAM[id]"><!-- grouplists chain up/down through every child id; prefix 98 as btn_icon's icon -->
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<top>-120</top>
+				<width>1215</width>
+				<height>120</height>
+				<include content="blk_editor_field"><!-- drawn over the text: the same ghosted white, so the order doesn't show -->
+					<param name="focused" value="Control.HasFocus($PARAM[id])" />
+					<param name="width" value="1215" />
+				</include>
+				<control type="image">
+					<left>36</left>
+					<width>48</width>
+					<height>120</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="ghosted">$PARAM[img]</texture>
+					<animation effect="fade" start="100" end="50" condition="!Control.HasFocus($PARAM[id])">Conditional</animation>
+				</control>
+			</control>
 		</definition>
 	</include>
 
@@ -520,12 +537,31 @@
 		</definition>
 	</include>
 
+	<include name="blk_editor_field"><!-- atr_panel_textures as images, for rows whose button doesn't span the row -->
+		<param name="focused" />
+		<param name="width" />
+		<definition>
+			<control type="image"><!-- focus field: a sliderex keeps it across its button<->slider focus swaps -->
+				<visible>$PARAM[focused]</visible>
+				<width>$PARAM[width]</width>
+				<height>120</height>
+				<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
+			</control>
+			<control type="image"><!-- nofocus field -->
+				<visible>!$PARAM[focused]</visible>
+				<width>$PARAM[width]</width>
+				<height>120</height>
+				<texture border="0,0,5,0" flipx="true" colordiffuse="$VAR[color_panel_field_right]">controls/Sideline_field.png</texture>
+			</control>
+		</definition>
+	</include>
+
 	<include name="tpl_editor_sliderex_default"><!-- {id} slider, {id}0 button, {id}1 wrapper — control_factory.py suffix convention -->
+		<param name="btn_left" default="0" />
 		<param name="btn_width" default="1095" />
 		<param name="id" />
 		<param name="ondown" default="" />
 		<param name="onup" default="" />
-		<param name="textoffsetx" default="30" />
 		<param name="width" default="1215" />
 		<definition>
 			<control type="group" id="$PARAM[id]1"><!-- plain group: absolute layout, no flow, no scroll -->
@@ -533,22 +569,15 @@
 				<width>$PARAM[width]</width>
 				<height>120</height>
 				<defaultcontrol always="true">$PARAM[id]0</defaultcontrol>
-				<control type="image"><!-- focus sideline: persists across button<->slider focus swaps -->
-					<visible>Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[id]0)</visible>
-					<width>$PARAM[width]</width>
-					<height>120</height>
-					<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
-				</control>
-				<control type="image"><!-- nofocus sideline: matches atr_panel_focus -->
-					<visible>!Control.HasFocus($PARAM[id]) + !Control.HasFocus($PARAM[id]0)</visible>
-					<width>$PARAM[width]</width>
-					<height>120</height>
-					<texture border="0,0,5,0" flipx="true" colordiffuse="$VAR[color_panel_field_right]">controls/Sideline_field.png</texture>
-				</control>
+				<include content="blk_editor_field">
+					<param name="focused" value="[Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[id]0)]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
 				<nested />
 				<control type="button" id="$PARAM[id]0"><!-- draws the row's label and value itself (the helper sets both) -->
+					<left>$PARAM[btn_left]</left>
 					<width>$PARAM[btn_width]</width>
-					<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
+					<textoffsetx>30</textoffsetx>
 					<texturefocus />
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
@@ -565,17 +594,18 @@
 		</definition>
 	</include>
 
-	<include name="tpl_editor_sliderex_icon"><!-- default composite + icon; owns the 120 offset -->
+	<include name="tpl_editor_sliderex_icon"><!-- default composite + icon; the button starts at 90 so its label sits at 120 -->
 		<param name="id" />
 		<param name="img" default="" />
 		<param name="ondown" default="" />
 		<param name="onup" default="" />
 		<definition>
 			<include content="tpl_editor_sliderex_default">
+				<param name="btn_left" value="90" />
+				<param name="btn_width" value="1005" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="ondown" value="$PARAM[ondown]" />
 				<param name="onup" value="$PARAM[onup]" />
-				<param name="textoffsetx" value="120" />
 				<control type="image">
 					<left>36</left>
 					<width>48</width>
