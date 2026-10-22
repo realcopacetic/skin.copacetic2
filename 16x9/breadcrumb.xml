@@ -19,6 +19,7 @@
 				<param name="rotate_icon" value="$EXP[layout_vertical_$PARAM[window]] + !$EXP[jumpbar_hasfocus]" /><!-- the jumpbar's lightning has no direction to turn -->
 				<param name="texture_left" value="$VAR[texture_breadcrumb_left_$PARAM[window]]" />
 				<param name="texture_right" value="$VAR[texture_breadcrumb_right_$PARAM[window]]" />
+				<param name="visible_jumpbar" value="$EXP[breadcrumb_visible_jumpbar_$PARAM[window]]" />
 				<param name="visible_left" value="[$PARAM[visible]] + $EXP[breadcrumb_visible_left_$PARAM[window]]" />
 				<param name="visible_right" value="[$PARAM[visible]] + $EXP[breadcrumb_visible_right_$PARAM[window]]" />
 			</include>
@@ -35,6 +36,7 @@
 				<param name="texture_left" value="$VAR[texture_breadcrumb_left_$PARAM[window]]" />
 				<param name="texture_right" value="$VAR[texture_breadcrumb_right_$PARAM[window]]" />
 				<param name="type_left" value="edit" />
+				<param name="visible_jumpbar" value="$EXP[breadcrumb_visible_jumpbar_$PARAM[window]]" />
 				<param name="visible_left" value="$EXP[window_current_$PARAM[window]]" />
 				<param name="visible_right" value="$EXP[window_current_$PARAM[window]] + $EXP[breadcrumb_visible_right_$PARAM[window]]" />
 			</include>
@@ -45,6 +47,7 @@
 		<param name="rotate_icon" default="false" />
 		<param name="type_left" default="label" />
 		<param name="visible" default="true" />
+		<param name="visible_jumpbar" default="false" />
 		<param name="visible_left" default="true" />
 		<param name="visible_right" default="true" />
 		<definition>
@@ -68,24 +71,58 @@
 					<right>0</right>
 					<width>50%</width>
 					<include content="ani_visible_fade1x_delay1x" />
-					<include content="txt_breadcrumb_label">
-						<param name="label" value="$PARAM[label_right]" />
-						<left>120</left>
-						<right>120</right>
-						<align>right</align>
-					</include>
-					<include content="img_breadcrumb">
-						<param name="side" value="right" />
-						<param name="texture" value="$PARAM[texture_right]" />
-						<centerright>60</centerright>
-						<include content="ani_conditional_rotate90">
-							<param name="condition" value="$PARAM[rotate_icon] + !$EXP[secondary_onscreen]" />
+					<control type="grouplist"><!-- Kodi centres the visible rows, so a lone hint sits on the left breadcrumb's line -->
+						<top>15</top>
+						<height>120</height>
+						<orientation>vertical</orientation>
+						<align>center</align>
+						<itemgap>0</itemgap>
+						<include content="grp_breadcrumb_hint">
+							<param name="label" value="$PARAM[label_right]" />
+							<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+							<param name="texture" value="$PARAM[texture_right]" />
+							<param name="visible" value="$EXP[probe_breadcrumb_label_right]" /><!-- an empty row would hold its 60 and push the jumpbar hint off centre -->
 						</include>
-						<include content="ani_conditional_rotate270">
-							<param name="condition" value="$PARAM[rotate_icon] + $EXP[secondary_onscreen]" />
+						<include content="grp_breadcrumb_hint">
+							<param name="label" value="$LOCALIZE[31920]" />
+							<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+							<param name="texture" value="icons/CaretCircleDoubleDown.png" />
+							<param name="visible" value="$PARAM[visible_jumpbar]" />
 						</include>
-					</include>
+					</control>
 				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_breadcrumb_hint"><!-- one row of the right breadcrumb: a quieter label beside its icon -->
+		<param name="label" />
+		<param name="rotate_icon" />
+		<param name="texture" />
+		<param name="visible" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<height>60</height>
+				<include content="txt_breadcrumb_label">
+					<param name="font" value="chrome" />
+					<param name="label" value="$PARAM[label]" />
+					<param name="textcolor" value="ghosted50" />
+					<left>120</left>
+					<right>120</right>
+					<align>right</align>
+				</include>
+				<include content="img_breadcrumb">
+					<param name="side" value="right" />
+					<param name="texture" value="$PARAM[texture]" />
+					<centerright>60</centerright>
+					<include content="ani_conditional_rotate90">
+						<param name="condition" value="$PARAM[rotate_icon] + !$EXP[secondary_onscreen]" />
+					</include>
+					<include content="ani_conditional_rotate270">
+						<param name="condition" value="$PARAM[rotate_icon] + $EXP[secondary_onscreen]" />
+					</include>
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -107,13 +144,15 @@
 	</include>
 
 	<include name="txt_breadcrumb_label">
+		<param name="font" default="description_l" />
 		<param name="label" />
+		<param name="textcolor" default="ghosted" />
 		<definition>
 			<control type="label">
 				<height>100%</height>
 				<label>$PARAM[label]</label>
-				<font>description_l</font>
-				<textcolor>ghosted</textcolor>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
 				<nested />
 			</control>
 		</definition>
