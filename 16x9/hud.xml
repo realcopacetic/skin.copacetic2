@@ -2,6 +2,7 @@
 <includes>
 	<!-- Notes: coding-notes/copacetic/skin/hud.md -->
 
+	<expression name="busy_active">$EXP[busy_visible] + [Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)]</expression><!-- drawn and not closing: IsActive drops when a WindowClose starts, the topmost test holds through it -->
 	<expression name="busy_visible">$EXP[dialog_passthrough]</expression><!-- the busy pill is drawn: Kodi renders DialogBusy.xml only while it is the topmost modal dialog (CGUIDialogBusy::Render), so a dialog a plugin opens over it hides the pill, and the glass and the volume glyph follow (notes: blk_hud_berths) -->
 
 	<include name="blk_hud_shell">
@@ -50,7 +51,7 @@
 		<param name="glass" default="false" /><!-- tpl_window passes hud_glass_{window}; transparent unless the berth needs cover (notes: blk_hud_blur) -->
 		<param name="height" default="120" />
 		<param name="left" default="600" />
-		<param name="motion" default="hud" /><!-- Picks ani_conditional_{motion}, the twin of the dialog's ani_windowopen/close_{motion} -->
+		<param name="motion" default="hud" /><!-- Picks ani_conditional_{motion}, the twin of the dialog's ani_windowopen/close_{motion}; right keys its own legs -->
 		<param name="slideshow" default="false" /><!-- True when the backstage is the slideshow blur; tpl_editor passes true -->
 		<param name="top" default="15" />
 		<param name="visible" /><!-- the pill is up: drives the in and out legs, never <visible>, so the glass stays current (notes: blk_hud_blur) -->
@@ -112,30 +113,17 @@
 				<param name="slideshow" value="$PARAM[slideshow]" />
 				<param name="visible" value="Window.IsActive(1170) | Window.IsActive(notification) | Window.IsActive(extendedprogressdialog)" />
 			</include>
-			<include content="blk_hud_blur"><!-- Right berth: volumebar -->
+			<include content="dly_latch_hud_right" /><!-- before the right berth, which reads it -->
+			<include content="blk_hud_blur"><!-- Right berth, one glass for the volume and busy pills: it stays up through a handover (notes: Right berth) -->
 				<param name="darken_condition_multiart" value="$PARAM[darken_condition_multiart]" />
 				<param name="darken_target" value="$PARAM[darken_target]" />
 				<param name="darken_target_multiart" value="$PARAM[darken_target_multiart]" />
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="glass" value="$PARAM[glass]" />
 				<param name="left" value="1725" />
+				<param name="motion" value="right" />
 				<param name="slide" value="195,0" />
 				<param name="slideshow" value="$PARAM[slideshow]" />
-				<param name="visible" value="Window.IsActive(volumebar)" />
-				<param name="width" value="180" />
-				<param name="zoom_center" value="1815,75" />
-			</include>
-			<include content="blk_hud_blur"><!-- Right berth: busy spinner, while the volume pill isn't up -->
-				<param name="darken_condition_multiart" value="$PARAM[darken_condition_multiart]" />
-				<param name="darken_target" value="$PARAM[darken_target]" />
-				<param name="darken_target_multiart" value="$PARAM[darken_target_multiart]" />
-				<param name="dim" value="$PARAM[dim]" />
-				<param name="glass" value="$PARAM[glass]" />
-				<param name="left" value="1725" />
-				<param name="motion" value="busy" />
-				<param name="slide" value="195,0" />
-				<param name="slideshow" value="$PARAM[slideshow]" />
-				<param name="visible" value="$EXP[busy_visible] + !Window.IsActive(volumebar)" />
 				<param name="width" value="180" />
 				<param name="zoom_center" value="1815,75" />
 			</include>
@@ -312,8 +300,46 @@
 		</definition>
 	</include>
 
+	<include name="ani_conditional_right">
+		<!-- the right berth's glass: three in/out pairs on the latches in dly_latch_hud_right. A pair's applied in leg is
+		     identity, so only an out leg, or an in leg still delayed or running, hides the glass (notes: Right berth) -->
+		<param name="slide" />
+		<param name="zoom_center" />
+		<definition>
+			<include content="ani_{in}/{out}_hud"><!-- in with a volume pill on an empty berth; out over 0.5x when no pill stays, or a busy that opened in the fade waits -->
+				<param name="in" value="Conditional" />
+				<param name="in_condition" value="Window.IsActive(volumebar) + !Control.IsVisible(5310) + !Control.IsVisible(5312)" />
+				<param name="out" value="Conditional" />
+				<param name="out_condition" value="!Window.IsActive(volumebar) + [!$EXP[busy_active] | [Window.IsVisible(volumebar) + !Control.IsVisible(5310) + !Control.IsVisible(5311)] | [Control.IsVisible(5313) + !Control.IsVisible(5310)]]" />
+				<param name="reversible" value="false" />
+				<param name="slide" value="$PARAM[slide]" />
+				<param name="zoom_center" value="$PARAM[zoom_center]" />
+			</include>
+			<include content="ani_{in}/{out}_hud"><!-- in after 1x with a busy pill that arrives alone, on its own clock; out at once once neither pill is drawn -->
+				<param name="delay" value="transition_1x" />
+				<param name="in" value="Conditional" />
+				<param name="in_condition" value="$EXP[busy_visible] + !Control.IsVisible(5311) + !Control.IsVisible(5313) + ![Window.IsVisible(volumebar) + !Control.IsVisible(5310)]" />
+				<param name="out" value="Conditional" />
+				<param name="out_condition" value="!Window.IsVisible(volumebar) + !$EXP[busy_visible]" />
+				<param name="out_time" value="0" />
+				<param name="reversible" value="false" />
+				<param name="slide" value="$PARAM[slide]" />
+				<param name="zoom_center" value="$PARAM[zoom_center]" />
+			</include>
+			<include content="ani_{in}/{out}_hud"><!-- in with a busy that opened in the volume fade, as 5310 rises (its wait ends); in leg only -->
+				<param name="in" value="Conditional" />
+				<param name="in_condition" value="$EXP[busy_visible] + Control.IsVisible(5310) + Control.IsVisible(5313) + !Control.IsVisible(5311)" />
+				<param name="out" value="Conditional" />
+				<param name="out_condition" value="false" />
+				<param name="reversible" value="false" />
+				<param name="slide" value="$PARAM[slide]" />
+				<param name="zoom_center" value="$PARAM[zoom_center]" />
+			</include>
+		</definition>
+	</include>
+
 	<include name="ani_conditional_busy">
-		<!-- the busy pill and its glass, on one clock: in after the pill's 1x delay, out at once, as its WindowOpen/Close -->
+		<!-- the busy pill's return when a modal over it closes: in after its 1x delay, out at once, as Kodi stops drawing it -->
 		<param name="condition" />
 		<param name="slide" />
 		<param name="zoom_center" />

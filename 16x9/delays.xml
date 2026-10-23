@@ -68,6 +68,25 @@
 		</control>
 	</include>
 
+	<!-- right HUD berth, read by ani_conditional_right. Kodi short-circuits and reorders a condition's terms, so a latch's
+	     leaf is fixed for the frame by whichever reader gets there first; the legs give the same edges either way (notes: dly_latch_hud_right) -->
+	<include name="dly_latch_hud_right">
+		<control type="group" id="5310"><!-- busy arrived alone: up 1x after it opens with no volume pill (its wait), at once when the volume pill leaves a busy it hid;
+		     down when the busy starts to close, so a volume pill opening in that close arrives on an empty berth -->
+			<visible>$EXP[busy_active] + [!Window.IsActive(volumebar) | Control.IsVisible(5310)]</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_1x" condition="!Control.IsVisible(5311)">Visible</animation>
+		</control>
+		<control type="group" id="5311"><!-- busy under the volume pill: it opened, or was still in its wait, while the volume pill was up -->
+			<visible>$EXP[busy_visible] + [[Window.IsActive(volumebar) + !Control.IsVisible(5310)] | Control.IsVisible(5311)]</visible>
+		</control>
+		<control type="group" id="5312"><!-- berth held: 5310 was up, held while the volume pill stays, so a busy ending under it never replays the volume's arrival -->
+			<visible>Control.IsVisible(5310) | [Window.IsActive(volumebar) + Control.IsVisible(5312)]</visible>
+		</control>
+		<control type="group" id="5313"><!-- busy opened in the volume pill's close: the glass finishes that fade, then arrives with the busy on 5310 -->
+			<visible>$EXP[busy_visible] + [[!Window.IsActive(volumebar) + Window.IsVisible(volumebar) + !Control.IsVisible(5310) + !Control.IsVisible(5311)] | Control.IsVisible(5313)]</visible>
+		</control>
+	</include>
+
 	<!-- path hop, info dialogs only: up from the rail click or Back step until the new item's 9000 and 9300 land,
 	     held 1x. Init reads info_hop before onload clears it, so a reopen starts with it up. Not for the return from the
 	     Trailer tab's full screen (info_hop fullscreen): the same item, already served, comes straight back -->
