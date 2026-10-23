@@ -177,9 +177,9 @@
 	</include>
 	<variable name="params_progressbar"><!-- 30 px clear between the track and the edge it hangs off (notes: params_progressbar) -->
 		<value condition="$EXP[layout_grid_active]">$VAR[params_progressbar_grid]</value>
-		<value condition="Window.IsVisible(1180) + $EXP[layout_grid_visible_search]">$VAR[params_progressbar_grid_search]</value>
-		<value condition="Window.Is(home) + $EXP[layout_grid_visible_home]">$VAR[params_progressbar_grid_widgets]</value>
-		<value condition="$EXP[infoscreen_context] + [$EXP[layout_grid_visible_movieinformation] | $EXP[layout_grid_visible_musicinformation]]">$VAR[params_progressbar_grid_infoscreen]</value><!-- context first: Control.HasFocus(50) is a media window's list view too -->
+		<value condition="$EXP[progressbar_grid_search]">$VAR[params_progressbar_grid_search]</value>
+		<value condition="$EXP[progressbar_grid_home]">$VAR[params_progressbar_grid_widgets]</value>
+		<value condition="$EXP[progressbar_grid_infoscreen]">$VAR[params_progressbar_grid_infoscreen]</value><!-- context first: Control.HasFocus(50) is a media window's list view too -->
 		<value condition="$EXP[vue_showcase_square_iseven_active]">coords=1228,1051,360,4</value>
 		<value condition="$EXP[vue_showcase_square_active]">coords=332,1051,360,4</value>
 		<value condition="$EXP[layout_billboard_active] + !String.IsEmpty(Window(home).Property(autoscroll_id))">coords=780,992,360,4</value>
@@ -187,9 +187,15 @@
 		<value condition="$EXP[layout_strip_active] | $EXP[layout_panorama_active] | $EXP[vue_list_small_active] | $EXP[vue_list_square_active]">anchor_id=6300&amp;outside=below&amp;vpad=30&amp;track_w=360&amp;track_h=4</value>
 		<value>coords=780,1046,360,4</value>
 	</variable>
-	<expression name="progressbar_grid">$EXP[layout_grid_active] | [Window.IsVisible(1180) + $EXP[layout_grid_visible_search]] | [Window.Is(home) + $EXP[layout_grid_visible_home]] | [$EXP[infoscreen_context] + [$EXP[layout_grid_visible_movieinformation] | $EXP[layout_grid_visible_musicinformation]]]</expression><!-- params_progressbar's four grid rows: the bar is a cell wide there, so it shows alone -->
+	<expression name="progressbar_grid_search">Window.IsVisible(1180) + $EXP[layout_grid_visible_search]</expression>
+	<expression name="progressbar_grid_home">Window.Is(home) + $EXP[layout_grid_visible_home]</expression>
+	<expression name="progressbar_grid_infoscreen">$EXP[infoscreen_context] + [$EXP[layout_grid_visible_movieinformation] | $EXP[layout_grid_visible_musicinformation]]</expression>
+	<expression name="progressbar_grid">$EXP[layout_grid_active] | $EXP[progressbar_grid_search] | $EXP[progressbar_grid_home] | $EXP[progressbar_grid_infoscreen]</expression><!-- params_progressbar's four grid rows: the bar is a cell wide there -->
+	<expression name="progressbar_grid_pill_hidden">[$EXP[layout_grid_active] + $EXP[progressbar_pill_edge_media]] | [!$EXP[layout_grid_active] + $EXP[progressbar_grid_search] + $EXP[progressbar_pill_edge_search]] | [!$EXP[layout_grid_active] + !$EXP[progressbar_grid_search] + $EXP[progressbar_grid_home] + $EXP[progressbar_pill_edge_widgets]] | [!$EXP[layout_grid_active] + !$EXP[progressbar_grid_search] + !$EXP[progressbar_grid_home] + $EXP[progressbar_grid_infoscreen] + $EXP[progressbar_pill_edge_infoscreen]]</expression><!-- a grid's first column: no room left of the bar. Each term is a params_progressbar grid row, first match wins -->
+	<expression name="progressbar_grid_label_hidden">[$EXP[layout_grid_active] + $EXP[progressbar_label_edge_media]] | [!$EXP[layout_grid_active] + $EXP[progressbar_grid_search] + $EXP[progressbar_label_edge_search]] | [!$EXP[layout_grid_active] + !$EXP[progressbar_grid_search] + $EXP[progressbar_grid_home] + $EXP[progressbar_label_edge_widgets]] | [!$EXP[layout_grid_active] + !$EXP[progressbar_grid_search] + !$EXP[progressbar_grid_home] + $EXP[progressbar_grid_infoscreen] + $EXP[progressbar_label_edge_infoscreen]]</expression><!-- a grid cell whose label would end past 1860 (expressions_grid.json); terms as above -->
 	<expression name="progressbar_context_hidden">$EXP[infoscreen_context] + !$EXP[container_hasfocus_infoscreen]</expression><!-- the info dialog's own bar: the context label and arrow would run off the right edge -->
-	<expression name="progressbar_arrow_hidden">[$EXP[layout_reel_active] + $EXP[art_poster_visible]] | $EXP[vue_list_small_active] | $EXP[vue_showcase_square_active]</expression><!-- the label fits (to 11 characters at reel poster), the arrow doesn't: onto the next poster, into the list column, past the art (showcase) -->
+	<expression name="progressbar_arrow_hidden">[$EXP[layout_reel_active] + $EXP[art_poster_visible]] | $EXP[vue_list_small_active] | $EXP[vue_showcase_square_active] | $EXP[progressbar_grid]</expression><!-- the label fits (to 11 characters at reel poster), the arrow doesn't: onto the next poster, into the list column, past the art (showcase), over the next cells (grids) -->
+	<expression name="progressbar_context_visible">$EXP[progressbar_context_label] + !$EXP[trailer_playing] + !$EXP[progressbar_grid_label_hidden] + !$EXP[progressbar_context_hidden] + !$EXP[jumpbar_visible]</expression><!-- the context label's gate; the arrow adds !progressbar_arrow_hidden -->
 
 	<!-- typewriter plugin -->
 	<include name="ctn_typewriter">
