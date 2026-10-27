@@ -172,9 +172,11 @@
           { "filter": "{video_filter}", "condition": "{guard} + {listitem}.IsCollection + Integer.IsGreater(Container(3100).NumItems,0) + !String.IsEmpty(Container(3100).ListItem(0).Year)", "value": "$INFO[Container(3100).ListItem(0).Year]$INFO[Container(3100).ListItem(-1).Year,-]$INFO[Container(3100).NumItems, · , $LOCALIZE[342]]" },
           { "filter": "{video_filter}", "condition": "{guard} + {listitem}.IsCollection + Integer.IsGreater(Container(3100).NumItems,0)", "value": "$INFO[Container(3100).NumItems,, $LOCALIZE[342]]" },
           { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,artist)", "value": "$INFO[{listitem}.Property(Artist_YearsActive)]" },
-          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.AlbumArtist)", "value": "$INFO[{listitem}.AlbumArtist]$INFO[{listitem}.Year, · ]" },
-          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Year, · ]" },
-          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album)", "value": "$INFO[{listitem}.Year]" },
+          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + Integer.IsGreater({listitem}.Duration(h),0) + Integer.IsGreater({listitem}.Duration(m),0)", "value": "$INFO[{listitem}.Year,, · ]$VAR[label_songs_{region},, · ]$INFO[{listitem}.Duration(h)]h $INFO[{listitem}.Duration(m)]m" },
+          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + Integer.IsGreater({listitem}.Duration(h),0)", "value": "$INFO[{listitem}.Year,, · ]$VAR[label_songs_{region},, · ]$INFO[{listitem}.Duration(h)]h" },
+          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.Duration)", "value": "$INFO[{listitem}.Year,, · ]$VAR[label_songs_{region},, · ]$INFO[{listitem}.Duration(mins),,m]" },
+          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + !String.IsEmpty({listitem}.Year)", "value": "$INFO[{listitem}.Year]$VAR[label_songs_{region}, · ]" },
+          { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,album)", "value": "$VAR[label_songs_{region}]" },
           { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,song) + !String.IsEmpty({listitem}.Artist)", "value": "$INFO[{listitem}.Artist]$INFO[{listitem}.Album, · ]" },
           { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,song) + !String.IsEmpty({listitem}.Album)", "value": "$INFO[{listitem}.Album]$INFO[{listitem}.Year, · ]" },
           { "filter": "{music_filter}", "condition": "{guard} + String.IsEqual({listitem}.DBType,song)", "value": "$INFO[{listitem}.Album]" },
@@ -209,10 +211,12 @@
         ] ]
     },
     "label_plot_{region}": {
+      "note": "List square's secondary body. An album with no description shows none: its caption, and so the clamp, would be its label_meta (artist, year, genre).",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter} + {view_label_filter}",
       "values": [ [
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + String.IsEmpty({listitem}.Plot) + String.IsEmpty({listitem}.Property(Artist_Description)) + String.IsEmpty({listitem}.Property(Album_Description)) + String.IsEmpty({metadata}.ListItem.Plot)", "value": "" },
           { "condition": "{guard} + !String.IsEmpty({metadata}.ListItem.Property(truncated_label))", "value": "$INFO[{metadata}.ListItem.Property(truncated_label)]" },
           { "condition": "{guard} + String.IsEqual({listitem}.DBType,season) + String.IsEqual({metadata}.ListItem.Label,{listitem}.Label) + String.IsEqual({metadata}.ListItem.Property(dbid),{listitem}.DBID) + !String.IsEmpty({metadata}.ListItem.Plot)", "value": "$INFO[{metadata}.ListItem.Plot]" },
           { "condition": "{guard} + !String.IsEmpty({listitem}.Plot)", "value": "$INFO[{listitem}.Plot]" },
@@ -275,6 +279,16 @@
           { "condition": "{guard} + String.StartsWith({listitem}.VideoResolution,1080)", "value": "1080p" },
           { "condition": "{guard} + String.StartsWith({listitem}.VideoResolution,720)", "value": "720p" },
           { "condition": "{guard} + !String.IsEmpty({listitem}.VideoResolution)", "value": "$LOCALIZE[31112]" }
+        ] ]
+    },
+    "label_songs_{region}": {
+      "note": "The album eyebrow's song count from 6051 (content_songs_{region}): only while 6051 is shown (hidden, it keeps the last album's songs) and its songs are this album's (album and album artist), so it is empty until they load and never the last album's. No IsUpdating test: a play count's library update refetches 6051, which keeps its items meanwhile. Search has no eyebrow; the info dialogs have no 6051, so theirs stays empty.",
+      "templates_from": [ "regions", "widgets", "infoscreen" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter} + {view_label_filter}",
+      "values": [ [
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + Control.IsVisible(6051) + Integer.IsEqual(Container(6051).NumItems,1) + String.IsEqual(Container(6051).ListItem.Album,{listitem}.Title) + String.IsEqual(Container(6051).ListItem.AlbumArtist,{listitem}.Artist)", "value": "1 $LOCALIZE[36920]" },
+          { "condition": "{guard} + String.IsEqual({listitem}.DBType,album) + Control.IsVisible(6051) + Integer.IsGreater(Container(6051).NumItems,1) + String.IsEqual(Container(6051).ListItem.Album,{listitem}.Title) + String.IsEqual(Container(6051).ListItem.AlbumArtist,{listitem}.Artist)", "value": "$INFO[Container(6051).NumItems] $LOCALIZE[36921]" }
         ] ]
     },
     "label_tagline_{region}": {
