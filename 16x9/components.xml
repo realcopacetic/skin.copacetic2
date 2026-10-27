@@ -101,17 +101,28 @@
 						</include>
 					</control>
 				</control>
-				<control type="button" id="4012">
+				<control type="group" id="4012"><!-- the helper centres it in the bar's unwatched part, so with no progress on the bar's middle -->
 					<width>45</width>
 					<height>30</height>
-					<align>center</align>
-					<textoffsetx>0</textoffsetx>
-					<label>$INFO[Container(9010).ListItem.Property(UnwatchedEpisodes)]</label>
-					<font>scroll_letter</font>
-					<textcolor>gunmetal</textcolor>
-					<texturenofocus colordiffuse="ghosted">common/scroll_indicator.png</texturenofocus>
-					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[progressbar_count] + !$EXP[trailer_playing] + !$EXP[jumpbar_visible]" />
+					<control type="button">
+						<width>45</width>
+						<height>30</height>
+						<align>center</align>
+						<textoffsetx>0</textoffsetx>
+						<label>$INFO[Container(9010).ListItem.Property(UnwatchedEpisodes)]</label>
+						<font>scroll_letter</font>
+						<textcolor>gunmetal</textcolor>
+						<texturenofocus colordiffuse="ghosted">common/scroll_indicator.png</texturenofocus>
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="$EXP[progressbar_count] + !$EXP[trailer_playing] + !$EXP[jumpbar_visible]" />
+						</include>
+					</control>
+					<include content="grp_progressbar_pill"><!-- New with no bar (an unwatched film): alone, centred where the bar would be -->
+						<param name="align" value="center" />
+						<param name="condition" value="$EXP[progressbar_pill_alone_visible]" />
+						<param name="label_width" value="400" />
+						<param name="left" value="-177.5" /><!-- 400 centred on the 45 group -->
+						<param name="top" value="0" /><!-- the helper already sets the group 13 above the track -->
 					</include>
 				</control>
 				<control type="grouplist"><!-- chrome (strip, panorama): right aligned 20 before the New pill when it shows, else 20 before the bar -->
@@ -134,7 +145,7 @@
 						</include>
 					</control>
 					<control type="button"><!-- the pill's middle, sized as the pill's own, so the gap follows its label -->
-						<visible>$EXP[progressbar_pill_visible]</visible>
+						<visible>$EXP[progressbar_pill_beside_visible]</visible>
 						<enable>false</enable>
 						<width>auto</width>
 						<height>30</height>
@@ -144,59 +155,76 @@
 						<disabledcolor>transparent</disabledcolor>
 					</control>
 					<control type="group"><!-- the pill's two 15 caps and the 20 gap to the label -->
-						<visible>$EXP[progressbar_pill_visible]</visible>
+						<visible>$EXP[progressbar_pill_beside_visible]</visible>
 						<width>50</width>
 						<height>30</height>
 					</control>
 				</control>
-				<control type="group"><!-- New pill, ending 20 before the bar at any width; built as blk_modal_pill, at 30 -->
-					<left>-420</left>
-					<top>-13</top><!-- the 30 row centred on the 4 px track -->
+				<include content="grp_progressbar_pill"><!-- New beside the bar: ending 20 before it at any width -->
+					<param name="align" value="right" />
+					<param name="condition" value="$EXP[progressbar_pill_beside_visible]" />
+					<param name="label_width" value="390" />
+					<param name="left" value="-420" />
+					<param name="top" value="-13" /><!-- the 30 row centred on the 4 px track -->
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_progressbar_pill"><!-- the progress row's New pill, built as blk_modal_pill at 30 -->
+		<param name="align" />
+		<param name="condition" />
+		<param name="label_width" />
+		<param name="left" />
+		<param name="top" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>400</width>
+				<height>30</height>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+				<control type="grouplist"><!-- backing: 15 caps around a middle sized by an invisible copy of the label -->
 					<width>400</width>
 					<height>30</height>
-					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[progressbar_pill_visible]" />
-					</include>
-					<control type="grouplist"><!-- backing: 15 caps around a middle sized by an invisible copy of the label -->
-						<width>400</width>
+					<orientation>horizontal</orientation>
+					<align>$PARAM[align]</align>
+					<itemgap>0</itemgap>
+					<control type="image">
+						<width>15</width>
 						<height>30</height>
-						<orientation>horizontal</orientation>
-						<align>right</align>
-						<itemgap>0</itemgap>
-						<control type="image">
-							<width>15</width>
-							<height>30</height>
-							<texture colordiffuse="squidink">controls/PillCap.png</texture>
-						</control>
-						<control type="button">
-							<enable>false</enable>
-							<width>auto</width>
-							<height>30</height>
-							<textoffsetx>-5</textoffsetx><!-- auto width is text + 2 x offset, so the label keeps 10 inside the caps -->
-							<label>$LOCALIZE[31921]</label>
-							<font>button_s</font>
-							<disabledcolor>transparent</disabledcolor>
-							<texturenofocus colordiffuse="squidink">common/white.png</texturenofocus>
-						</control>
-						<control type="image">
-							<width>15</width>
-							<height>30</height>
-							<texture flipx="true" colordiffuse="squidink">controls/PillCap.png</texture>
-						</control>
+						<texture colordiffuse="squidink">controls/PillCap.png</texture>
 					</control>
-					<control type="grouplist"><!-- the label, over the backing so the right cap can't cover it; 10 in from its right end -->
-						<width>390</width>
+					<control type="button">
+						<enable>false</enable>
+						<width>auto</width>
 						<height>30</height>
-						<orientation>horizontal</orientation>
-						<align>right</align>
-						<control type="label">
-							<width>auto</width>
-							<height>30</height>
-							<aligny>center</aligny>
-							<label>$LOCALIZE[31921]</label>
-							<font>button_s</font>
-							<textcolor>ghosted</textcolor>
-						</control>
+						<textoffsetx>-5</textoffsetx><!-- auto width is text + 2 x offset, so the label keeps 10 inside the caps -->
+						<label>$LOCALIZE[31921]</label>
+						<font>button_s</font>
+						<disabledcolor>transparent</disabledcolor>
+						<texturenofocus colordiffuse="squidink">common/white.png</texturenofocus>
+					</control>
+					<control type="image">
+						<width>15</width>
+						<height>30</height>
+						<texture flipx="true" colordiffuse="squidink">controls/PillCap.png</texture>
+					</control>
+				</control>
+				<control type="grouplist"><!-- the label, over the backing so the right cap can't cover it; 10 in from its right end (390, right) or centred with it (400, center) -->
+					<width>$PARAM[label_width]</width>
+					<height>30</height>
+					<orientation>horizontal</orientation>
+					<align>$PARAM[align]</align>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<label>$LOCALIZE[31921]</label>
+						<font>button_s</font>
+						<textcolor>ghosted</textcolor>
 					</control>
 				</control>
 			</control>
