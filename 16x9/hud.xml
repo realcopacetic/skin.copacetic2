@@ -149,8 +149,8 @@
 		<!-- One row for every pill: thumb, icon, labels. Hidden slots take no space; widths are absolute.
 		     (notes: blk_hud_content) -->
 		<param name="icon" default="" />
+		<param name="icon_busy" default="false" /><!-- the busy dots stand in for the icon while this holds -->
 		<param name="icon_left" default="0" /><!-- 7 where no thumb comes first: the icon sits 15 in, centred between the pill's edge and the label -->
-		<param name="icon_spin" default="false" />
 		<param name="icon_visible" default="true" />
 		<param name="id_label_bottom" default="0" />
 		<param name="id_label_top" default="0" />
@@ -180,14 +180,24 @@
 					<aspectratio>scale</aspectratio>
 					<texture diffuse="diffuses/hud_thumb.png">$PARAM[thumb]</texture>
 				</control>
-				<control type="image">
+				<control type="group"><!-- icon and busy dots as alpha twins, so the volume pill can hand over to the dots in place -->
 					<visible>$PARAM[icon_visible]</visible>
 					<left>$PARAM[icon_left]</left>
 					<top>28</top>
 					<width>64</width>
 					<height>64</height>
-					<texture colordiffuse="ghosted">$PARAM[icon]</texture>
-					<animation effect="rotate" start="0" end="360" center="auto" time="1000" loop="true" reversible="false" condition="$PARAM[icon_spin]">Conditional</animation><!-- flip the sign if it spins anticlockwise; non-reversible, so a spin that stops snaps upright -->
+					<control type="image">
+						<texture colordiffuse="ghosted">$PARAM[icon]</texture>
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="![$PARAM[icon_busy]]" />
+						</include>
+					</control>
+					<include content="blk_busy_dots"><!-- hidden, not just alpha 0, while idle: a looping animation marks its area for redraw every frame, even at alpha 0 -->
+						<param name="visible" value="$PARAM[icon_busy]" />
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="$PARAM[icon_busy]" />
+						</include>
+					</include>
 				</control>
 				<control type="group">
 					<width>$PARAM[label_width]</width>
@@ -233,6 +243,62 @@
 				<info>$PARAM[info]</info>
 				<texturebg colordiffuse="transparent">common/white.png</texturebg>
 				<midtexture diffuse="$PARAM[diffuse]" colordiffuse="ghosted5">common/white.png</midtexture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_busy_dots">
+		<!-- The busy glyph: three dots on a hexagon, each swinging through the centre in turn while the hexagon turns
+		     once every 12 s. A zoom to -100 is a flip through the centre (notes: blk_busy_dots) -->
+		<param name="left" default="0" />
+		<param name="top" default="0" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>64</width>
+				<height>64</height>
+				<animation effect="rotate" end="-360" center="auto" time="12000" loop="true" condition="true">Conditional</animation>
+				<control type="image"><!-- bottom/top: the loop starts on its crossing, so its swing is split there -->
+					<left>28</left>
+					<top>44</top>
+					<width>8</width>
+					<height>8</height>
+					<texture colordiffuse="ghosted">common/dot_unfocused.png</texture>
+					<animation type="Conditional" condition="true" loop="true">
+						<effect type="fade" start="100" end="100" time="2000" /><!-- holds the loop at 2 s -->
+						<effect type="zoom" start="0" end="-100" center="32,32" time="333" tween="sine" easing="out" />
+						<effect type="zoom" start="100" end="-100" center="32,32" delay="667" time="667" tween="sine" easing="inout" />
+						<effect type="zoom" start="100" end="0" center="32,32" delay="1667" time="333" tween="sine" easing="in" />
+					</animation>
+				</control>
+				<control type="image"><!-- top right/bottom left -->
+					<left>42</left>
+					<top>20</top>
+					<width>8</width>
+					<height>8</height>
+					<texture colordiffuse="ghosted">common/dot_unfocused.png</texture>
+					<animation type="Conditional" condition="true" loop="true">
+						<effect type="fade" start="100" end="100" time="2000" />
+						<effect type="zoom" start="100" end="-100" center="32,32" time="667" tween="sine" easing="inout" />
+						<effect type="zoom" start="100" end="-100" center="32,32" delay="1000" time="667" tween="sine" easing="inout" />
+					</animation>
+				</control>
+				<control type="image"><!-- top left/bottom right -->
+					<left>14</left>
+					<top>20</top>
+					<width>8</width>
+					<height>8</height>
+					<texture colordiffuse="ghosted">common/dot_unfocused.png</texture>
+					<animation type="Conditional" condition="true" loop="true">
+						<effect type="fade" start="100" end="100" time="2000" />
+						<effect type="zoom" start="100" end="-100" center="32,32" delay="333" time="667" tween="sine" easing="inout" />
+						<effect type="zoom" start="100" end="-100" center="32,32" delay="1333" time="667" tween="sine" easing="inout" />
+					</animation>
+				</control>
+				<nested />
 			</control>
 		</definition>
 	</include>
@@ -359,7 +425,6 @@
 	</include>
 
 	<variable name="texture_volume_icon">
-		<value condition="$EXP[busy_visible]">icons/CircleNotch.png</value><!-- the busy pill steps back under this one, so its spinner shows here (notes: texture_volume_icon) -->
 		<value condition="Player.Muted">icons/SpeakerSlash.png</value><!-- Also true at 0% volume (notes: texture_volume_icon) -->
 		<value condition="Integer.IsLess(Player.Volume,34)">icons/SpeakerNone.png</value>
 		<value condition="Integer.IsLess(Player.Volume,67)">icons/SpeakerLow.png</value>
