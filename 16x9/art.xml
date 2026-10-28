@@ -349,6 +349,7 @@
 
 	<include name="tpl_art_transition">
 		<param name="efx_art_darken" default="false" />
+		<param name="orientation" default="vertical" /><!-- the scroll's direction: the add-on icon zooms from its hole's leading edge on it -->
 		<param name="overlay_dim" default="false" />
 		<param name="texture_probe_destination" default="6301" />
 		<param name="texture_probe_source" default="6302" />
@@ -372,6 +373,7 @@
 			<include content="blk_art_transition_icons">
 				<param name="id" value="$PARAM[id]" />
 				<param name="ladder" value="prev" />
+				<param name="orientation" value="$PARAM[orientation]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="region" value="$PARAM[region]" />
 				<param name="texture_stub" value="$PARAM[texture_stub]" />
@@ -397,6 +399,7 @@
 			<include content="blk_art_transition_icons">
 				<param name="id" value="$PARAM[id]" />
 				<param name="ladder" value="next" />
+				<param name="orientation" value="$PARAM[orientation]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="region" value="$PARAM[region]" />
 				<param name="texture_stub" value="$PARAM[texture_stub]" />
@@ -410,28 +413,31 @@
 	<include name="blk_art_transition_icons"><!-- The landing item's fallback icon on a transition layer: same visibility, ladder and zoom as its art,
 	     so it rides the transition over the base's (lagged) icon instead of popping in at landing -->
 		<definition>
-			<include content="img_icon"><!-- add-on listings: as the berth's add-on icon -->
-				<param name="background" value="true" />
-				<param name="colordiffuse" value="ffffffff" />
-				<param name="diffuse" value="diffuses/addon_icon.png" />
-				<param name="height" value="50%" />
-				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback0]" />
-				<param name="width" value="50%" />
-				<visible>Container.Content(addons) + [$PARAM[visible]]</visible>
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<include content="efx_ladder_$PARAM[ladder]">
-					<param name="id" value="$PARAM[id]" />
-					<param name="region" value="$PARAM[region]" />
+			<control type="group"><!-- add-on listings: the plate's hole. The icon zooms from the hole's own edge, as the art from the berth's -->
+				<left>25%</left>
+				<top>25%</top>
+				<width>50%</width>
+				<height>50%</height>
+				<include content="img_icon">
+					<param name="background" value="true" />
+					<param name="colordiffuse" value="ffffffff" />
+					<param name="diffuse" value="diffuses/addon_icon.png" />
+					<param name="height" value="100%" />
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback0]" />
+					<param name="width" value="100%" />
+					<visible>Container.Content(addons) + [$PARAM[visible]]</visible>
+					<include content="efx_ladder_$PARAM[ladder]">
+						<param name="id" value="$PARAM[id]" />
+						<param name="region" value="$PARAM[region]" />
+					</include>
+					<include content="ani_hole_zoom_$PARAM[orientation]_$PARAM[ladder]">
+						<param name="zoom_start" value="$PARAM[zoom_start]" />
+					</include>
+					<include content="ani_fadediffuse_darken33">
+						<param name="condition" value="$PARAM[overlay_dim]" />
+					</include>
 				</include>
-				<animation type="Visible" reversible="false">
-					<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
-					<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[zoom_center]" time="transition_1x" tween="sine" easing="inout" />
-				</animation>
-				<include content="ani_fadediffuse_darken33">
-					<param name="condition" value="$PARAM[overlay_dim]" />
-				</include>
-			</include>
+			</control>
 			<include content="img_icon"><!-- elsewhere: the glyph, as the berth's -->
 				<param name="colordiffuse" value="lemon_meringue" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback0]" />
@@ -451,6 +457,41 @@
 				</include>
 			</include>
 		</definition>
+	</include>
+
+	<include name="ani_hole_zoom"><!-- The add-on icon's transition: the art's fade, and its zoom from the hole's leading edge.
+	     A zoom centre's % is of the icon's own size, so the icon sits at its group's origin -->
+		<param name="center" />
+		<definition>
+			<animation type="Visible" reversible="false">
+				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[center]" time="transition_1x" tween="sine" easing="inout" />
+			</animation>
+		</definition>
+	</include>
+	<include name="ani_hole_zoom_horizontal_next">
+		<include content="ani_hole_zoom">
+			<param name="center" value="0,50%" />
+			<param name="zoom_start" value="$PARAM[zoom_start]" />
+		</include>
+	</include>
+	<include name="ani_hole_zoom_horizontal_prev">
+		<include content="ani_hole_zoom">
+			<param name="center" value="100%,50%" />
+			<param name="zoom_start" value="$PARAM[zoom_start]" />
+		</include>
+	</include>
+	<include name="ani_hole_zoom_vertical_next">
+		<include content="ani_hole_zoom">
+			<param name="center" value="50%,0" />
+			<param name="zoom_start" value="$PARAM[zoom_start]" />
+		</include>
+	</include>
+	<include name="ani_hole_zoom_vertical_prev">
+		<include content="ani_hole_zoom">
+			<param name="center" value="50%,100%" />
+			<param name="zoom_start" value="$PARAM[zoom_start]" />
+		</include>
 	</include>
 
 	<include name="blk_blur_bands">
@@ -610,6 +651,7 @@
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="height" value="$PARAM[height]" />
+					<param name="orientation" value="$PARAM[orientation]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture_stub" value="$PARAM[texture_stub_secondary]" />
 					<param name="width" value="$PARAM[width]" />
