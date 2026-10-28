@@ -3,6 +3,8 @@
 	<!-- View settings live preview: frames on the screenshot page, filled from the focused row's own library (Container(100)) -->
 
 	<expression name="preview_ready">!Container(3370).IsUpdating</expression><!-- the last row's items stay until the new fetch lands -->
+	<expression name="preview_live">$EXP[preview_strip_poster]</expression><!-- layout/art pairs drawn live; texture_screenshot_viewsettings loads no PNG for them -->
+	<expression name="preview_strip_poster">String.IsEqual(Container(100).ListItem.Property(layout),strip) + String.IsEqual(Container(100).ListItem.Property(art),poster)</expression>
 	<expression name="preview_stubbed">String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_files)</expression><!-- the rows content_preview gives no path -->
 
 	<variable name="content_preview"><!-- newest first, ten at most, bounded in the database for the library rows -->
@@ -16,6 +18,101 @@
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),program_addons)">addons://sources/executable/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),favourites)">favourites://</value>
 	</variable>
+
+	<variable name="texture_preview_poster0">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(poster))">$INFO[Container(3370).ListItemAbsolute(0).Art(poster)]</value>
+		<value>$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_poster1">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(poster))">$INFO[Container(3370).ListItemAbsolute(1).Art(poster)]</value>
+		<value>$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_poster2">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(poster))">$INFO[Container(3370).ListItemAbsolute(2).Art(poster)]</value>
+		<value>$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
+	</variable>
+	<include name="blk_preview"><!-- the live frames, over the page's PNG, which is empty for them -->
+		<control type="grouplist"><!-- one per frame, clipped to the page: groups don't clip, so a cut berth would run ahead of the sliding page -->
+			<include content="blk_preview_strip_poster">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_preview_strip_poster"><!-- strip_poster.png: the real strip at 0.775, focused poster centred, neighbours cut by the edges -->
+		<control type="group">
+			<visible>$EXP[preview_strip_poster] + $EXP[preview_ready]</visible>
+			<include content="ani_visible/hidden_fade1x" />
+			<control type="image">
+				<texture diffuse="$PARAM[diffuse]">common/squidink.png</texture>
+			</control>
+			<control type="group"><!-- the 720 frame, centred on the page as the PNG is -->
+				<centerleft>50%</centerleft>
+				<width>720</width>
+				<include content="tpl_preview_berth">
+					<param name="art_id" value="4371" />
+					<param name="diffuse" value="diffuses/strip_poster" />
+					<param name="height" value="465" />
+					<param name="left" value="-148" />
+					<param name="texture" value="$VAR[texture_preview_poster1]" />
+					<param name="top" value="126" />
+					<param name="width" value="310" />
+				</include>
+				<include content="tpl_preview_berth">
+					<param name="art_id" value="4372" />
+					<param name="diffuse" value="diffuses/strip_poster" />
+					<param name="height" value="465" />
+					<param name="left" value="558" />
+					<param name="texture" value="$VAR[texture_preview_poster2]" />
+					<param name="top" value="126" />
+					<param name="width" value="310" />
+				</include>
+				<include content="tpl_preview_berth">
+					<param name="art_id" value="4370" />
+					<param name="diffuse" value="diffuses/strip_poster" />
+					<param name="height" value="558" />
+					<param name="left" value="174" />
+					<param name="texture" value="$VAR[texture_preview_poster0]" />
+					<param name="top" value="80" />
+					<param name="width" value="372" />
+				</include>
+				<control type="label">
+					<left>186</left>
+					<top>592</top>
+					<width>348</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<label>$INFO[Container(3370).ListItemAbsolute(0).Label]$INFO[Container(3370).ListItemAbsolute(0).Year,. ]</label>
+					<font>description_s</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<include name="tpl_preview_berth"><!-- an art berth; art-less, it draws as the views' dead art: black, the row's icon over it -->
+		<control type="group">
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<control type="image">
+				<texture diffuse="$PARAM[diffuse].png">common/black.png</texture>
+			</control>
+			<include content="img_art">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="id" value="$PARAM[art_id]" />
+				<param name="texture" value="$PARAM[texture]" />
+			</include>
+			<include content="img_icon"><!-- after the art, so it reads the art's texture name from this frame -->
+				<param name="colordiffuse" value="lemon_meringue" />
+				<param name="texture" value="$INFO[Container(100).ListItem.Art(icon)]" />
+				<visible>String.IsEmpty(Control.GetLabel($PARAM[art_id]))</visible>
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+			</include>
+		</control>
+	</include>
 
 	<include name="ctn_preview_source"><!-- the frames read its items by position: the stubs for a stubbed row, else the library, then the stubs to fill -->
 		<control type="list" id="3370"><!-- visible, as a hidden list never fetches; disabled, so the mouse can't focus it -->
