@@ -204,11 +204,13 @@
 					<param name="visible" value="$PARAM[multiart]" />
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
-				<include content="blk_blur_bands" condition="$PARAM[blur_bands]">
+				<include content="blk_blur_bands" condition="$PARAM[blur_bands]"><!-- 9300's art must be this container's: on a switch the cursor is a frame late, and a hidden
+				     view's band keeps its last state, so the old band would show here and fade out (notes: blk_blur_bands) -->
 					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="fade" value="String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" />
 					<param name="id" value="$PARAM[blur_bands_id]" />
 					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + ![$EXP[nowplaying_$PARAM[texture_stub]_$PARAM[position]] + !$EXP[nowplaying_landing_suppressed]]" />
-					<param name="visible" value="$PARAM[blur_bands_visible]" />
+					<param name="visible" value="[$PARAM[blur_bands_visible]] + String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" />
 				</include>
 				<include content="blk_nowplaying_berth">
 					<param name="diffuse" value="$PARAM[diffuse]" />
@@ -402,6 +404,7 @@
 			<include content="img_blur_band">
 				<param name="ani" value="$PARAM[ani]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fade" value="$PARAM[fade]" />
 				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
 				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
 				<param name="id" value="$PARAM[id]" />
@@ -569,6 +572,7 @@
 
 	<include name="img_blur_band"><!-- The helper's band carries its own alpha: at the art's size, through the art's diffuse, it lines up with the art on any screen -->
 		<param name="ani" default="ani_visible/hidden_fade1x" />
+		<param name="fade" default="true" /><!-- false: the band shows and hides at once -->
 		<param name="fadetime_base" default="transition_1x" />
 		<param name="fadetime_multiart" default="transition_4x" />
 		<definition>
@@ -578,7 +582,9 @@
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon_band)]" /><!-- the helper's band: the blur, or its tinted copy; empty when the label reads on the art -->
 				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
-				<include content="$PARAM[ani]" />
+				<include content="$PARAM[ani]">
+					<param name="condition" value="$PARAM[fade]" />
+				</include>
 			</include>
 			<include content="img_art"><!-- Multiart band: pairs with img_multiart_focused (4x tempo) -->
 				<param name="diffuse" value="$PARAM[diffuse]" />
@@ -586,7 +592,9 @@
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_multiart_band]" /><!-- the slide's own band; the base's until 9400 has served slide 0, which shares its file (notes: texture_multiart_band) -->
 				<param name="visible" value="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + [[$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9400).ListItem.Art(icon_band))] | [!$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9300).ListItem.Art(icon_band))]] + Control.IsVisible($PARAM[id])" />
-				<include content="$PARAM[ani]" />
+				<include content="$PARAM[ani]">
+					<param name="condition" value="$PARAM[fade]" />
+				</include>
 			</include>
 		</definition>
 	</include>
