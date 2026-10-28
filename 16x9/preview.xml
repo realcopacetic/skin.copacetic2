@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- View settings live preview: frames on the screenshot page, filled from the focused row's own library (Container(100)) -->
+
+	<expression name="preview_ready">!Container(3370).IsUpdating</expression><!-- the last row's items stay until the new fetch lands -->
+	<expression name="preview_stubbed">String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_files)</expression><!-- the rows content_preview gives no path -->
+
+	<variable name="content_preview"><!-- newest first, ten at most, bounded in the database for the library rows -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://recentlyaddedmovies/</value><!-- ordered and limited in SQL; titles/?xsp would build every film -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),sets)">videodb://movies/sets/</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),tvshows) | String.IsEqual(Container(100).ListItem.Property(mapping_item),seasons)">videodb://tvshows/titles/?xsp=%7B%22type%22%3A%22tvshows%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A10%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),artists)">musicdb://artists/?xsp=%7B%22type%22%3A%22artists%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A10%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),albums)">musicdb://albums/?xsp=%7B%22type%22%3A%22albums%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A10%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),songs) | String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_songs)">special://skin/extras/playlists/preview_songs.xsp</value><!-- a playlist's limit reaches SQL; a songs/?xsp limit does not -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),addons)">addons://user/all/</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),program_addons)">addons://sources/executable/</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),favourites)">favourites://</value>
+	</variable>
+
+	<include name="ctn_preview_source"><!-- the frames read its items by position: the stubs for a stubbed row, else the library, then the stubs to fill -->
+		<control type="list" id="3370"><!-- visible, as a hidden list never fetches; disabled, so the mouse can't focus it -->
+			<enable>false</enable>
+			<content>
+				<include content="blk_preview_stubs">
+					<param name="visible" value="$EXP[preview_stubbed]" />
+				</include>
+			</content>
+			<content limit="10" sortby="dateadded" sortorder="descending">$VAR[content_preview]</content><!-- a sort keeps playback from refreshing it (Announce) -->
+			<content>
+				<include content="blk_preview_stubs" />
+			</content>
+			<itemlayout />
+			<focusedlayout />
+		</control>
+	</include>
+
+	<include name="blk_preview_stubs"><!-- stand-ins for rows with no library or too few items; a <thumb> on an item shows a picture, else the row's icon -->
+		<param name="visible" default="true" />
+		<definition>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31925]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31926]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31927]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31928]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31929]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31930]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31931]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31932]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31933]</label>
+			</item>
+			<item>
+				<visible>$PARAM[visible]</visible>
+				<label>$LOCALIZE[31934]</label>
+			</item>
+		</definition>
+	</include>
+
+</includes>
