@@ -3,7 +3,8 @@
 	<!-- View settings live preview: frames on the screenshot page, filled from the focused row's own library (Container(100)) -->
 
 	<expression name="preview_ready">!Container(3370).IsUpdating</expression><!-- the last row's items stay until the new fetch lands -->
-	<expression name="preview_live">$EXP[preview_strip_poster]</expression><!-- layout/art pairs drawn live; texture_screenshot_viewsettings loads no PNG for them -->
+	<expression name="preview_live">$EXP[preview_strip_poster] | $EXP[preview_list_square]</expression><!-- layout/art pairs drawn live; texture_screenshot_viewsettings loads no PNG for them -->
+	<expression name="preview_list_square">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),square)</expression>
 	<expression name="preview_strip_poster">String.IsEqual(Container(100).ListItem.Property(layout),strip) + String.IsEqual(Container(100).ListItem.Property(art),poster)</expression>
 	<expression name="preview_stubbed">String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_files)</expression><!-- the rows content_preview gives no path -->
 
@@ -31,9 +32,20 @@
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(poster))">$INFO[Container(3370).ListItemAbsolute(2).Art(poster)]</value>
 		<value>$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
 	</variable>
+	<variable name="texture_preview_square0"><!-- as list square's own art: square, a film's or show's fanart, else the thumb -->
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(square))">$INFO[Container(3370).ListItemAbsolute(0).Art(square)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(0).Art(fanart)]</value>
+		<value>$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value>
+	</variable>
+
 	<include name="blk_preview"><!-- the live frames, over the page's PNG, which is empty for them -->
 		<control type="grouplist"><!-- one per frame, clipped to the page: groups don't clip, so a cut berth would run ahead of the sliding page -->
 			<include content="blk_preview_strip_poster">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+			</include>
+		</control>
+		<control type="grouplist">
+			<include content="blk_preview_list_square">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 			</include>
 		</control>
@@ -88,6 +100,86 @@
 				</control>
 			</control>
 		</control>
+	</include>
+
+	<include name="blk_preview_list_square"><!-- list_square.png: square art cut at the left, ten condensed titles, the first lit, over a wash of the art -->
+		<control type="group">
+			<visible>$EXP[preview_list_square] + $EXP[preview_ready]</visible>
+			<include content="ani_visible/hidden_fade1x" />
+			<control type="image">
+				<texture diffuse="$PARAM[diffuse]">common/squidink.png</texture>
+			</control>
+			<control type="image"><!-- the wash: Kodi has no blur, so the art at a fifth of its light stands in for the views' blurred backdrop -->
+				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+				<texture background="true" colordiffuse="ff333333" diffuse="$PARAM[diffuse]">$VAR[texture_preview_square0]</texture>
+			</control>
+			<control type="group">
+				<centerleft>50%</centerleft>
+				<width>720</width>
+				<include content="tpl_preview_berth">
+					<param name="art_id" value="4373" />
+					<param name="diffuse" value="diffuses/square_720" />
+					<param name="height" value="420" />
+					<param name="left" value="-81" />
+					<param name="texture" value="$VAR[texture_preview_square0]" />
+					<param name="top" value="150" />
+					<param name="width" value="420" />
+				</include>
+				<control type="grouplist">
+					<left>400</left>
+					<top>140</top>
+					<width>320</width>
+					<height>440</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<include content="txt_preview_title">
+						<param name="n" value="0" />
+						<param name="textcolor" value="lemon_meringue" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="1" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="2" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="3" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="4" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="5" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="6" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="7" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="8" />
+					</include>
+					<include content="txt_preview_title">
+						<param name="n" value="9" />
+					</include>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<include name="txt_preview_title"><!-- a list row's title at the frame's scale: title_compact_xs on a 44 pitch -->
+		<param name="textcolor" default="ghosted" />
+		<definition>
+			<control type="label">
+				<width>320</width>
+				<height>44</height>
+				<aligny>center</aligny>
+				<label>$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Label]</label>
+				<font>title_compact_xs</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+		</definition>
 	</include>
 
 	<include name="tpl_preview_berth"><!-- an art berth; art-less, it draws as the views' dead art: black, the row's icon over it -->
