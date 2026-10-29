@@ -3,7 +3,6 @@
 	<!-- View settings live preview: one frame per layout, filled from the focused row's own items. Notes: coding-notes/copacetic/features/settings.md -->
 
 	<expression name="preview_ready">!Container(3370).IsUpdating</expression><!-- the last row's items stay until the new fetch lands -->
-	<expression name="preview_backdrop_ready">$EXP[preview_ready] + !Container(9370).IsUpdating + !String.IsEmpty(Container(9370).ListItem.Art(background))</expression><!-- the last row's blur goes with its frames -->
 	<expression name="preview_list_poster">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),poster)</expression>
 	<expression name="preview_list_square">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),square)</expression>
 	<expression name="preview_list_fanart_small">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),fanart) + String.IsEqual(Container(100).ListItem.Property(size),small)</expression>
@@ -32,22 +31,28 @@
 	<expression name="preview_clearlogo1">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(clearlogo))</expression>
 	<expression name="preview_clearlogo4">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(clearlogo))</expression>
 	<expression name="preview_clearlogo5">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(clearlogo))</expression>
+	<expression name="preview_landscape0">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(landscape))</expression><!-- the art carries the title: no logo or title over it -->
+	<expression name="preview_landscape2">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(landscape))</expression>
+	<expression name="preview_landscape3">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))</expression>
+	<expression name="preview_landscape5">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))</expression>
 
-	<variable name="content_preview_picks"><!-- your picks for a type that has a picks file; the empty folder for the rest, as an empty path keeps the last row's items -->
+	<variable name="content_preview_picks"><!-- your picks for a type that has a picks file; a playlist that matches nothing for the rest, as an empty path keeps the last row's items and the empty folder lists its .gitkeep with hidden files shown -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">special://skin/extras/playlists/preview_movies.xsp</value>
-		<value>special://skin/extras/empty/</value>
+		<value>special://skin/extras/playlists/preview_none.xsp</value>
 	</variable>
-	<variable name="content_preview"><!-- newest first, six at most, bounded in the database for the library rows -->
+	<variable name="content_preview"><!-- the newest (25 by default, bounded in the database for the library rows; sets, add-ons and favourites list all); ctn_preview_source draws six at random -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://recentlyaddedmovies/</value><!-- ordered and limited in SQL; titles/?xsp would build every film -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),sets)">videodb://movies/sets/</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),tvshows) | String.IsEqual(Container(100).ListItem.Property(mapping_item),seasons)">videodb://tvshows/titles/?xsp=%7B%22type%22%3A%22tvshows%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A6%7D</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),artists)">musicdb://artists/?xsp=%7B%22type%22%3A%22artists%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A6%7D</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),albums)">musicdb://albums/?xsp=%7B%22type%22%3A%22albums%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A6%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),episodes)">videodb://recentlyaddedepisodes/</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),musicvideos)">videodb://recentlyaddedmusicvideos/</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),tvshows) | String.IsEqual(Container(100).ListItem.Property(mapping_item),seasons)">videodb://tvshows/titles/?xsp=%7B%22type%22%3A%22tvshows%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A25%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),artists)">musicdb://artists/?xsp=%7B%22type%22%3A%22artists%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A25%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),albums)">musicdb://albums/?xsp=%7B%22type%22%3A%22albums%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A25%7D</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),songs) | String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_songs)">special://skin/extras/playlists/preview_songs.xsp</value><!-- a playlist's limit reaches SQL; a songs/?xsp limit does not -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),addons)">addons://user/all/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),program_addons)">addons://sources/executable/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),favourites)">favourites://</value>
-		<value>special://skin/extras/empty/</value>
+		<value>special://skin/extras/playlists/preview_none.xsp</value>
 	</variable>
 
 	<variable name="texture_preview_poster0"><!-- keyart when the row prefers it, else the poster, else the thumb -->
@@ -110,32 +115,38 @@
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(5).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
 	</variable>
-	<variable name="texture_preview_fanart0"><!-- landscape when the row prefers it, else the fanart, else the thumb -->
+	<variable name="texture_preview_fanart0"><!-- an episode's still, landscape when the row prefers it, else the fanart, else the thumb -->
+		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(0).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(0).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value><!-- never a Default icon -->
 	</variable>
 	<variable name="texture_preview_fanart1">
+		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(1).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(1).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(1).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart2">
+		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(2).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(2).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(2).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart3">
+		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(3).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(3).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(3).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart4">
+		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(4).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(4).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(4).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart5">
+		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(5).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(5).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
@@ -238,6 +249,7 @@
 					<param name="left" value="20" />
 					<param name="n" value="0" />
 					<param name="top" value="50" />
+					<param name="visible" value="!$EXP[preview_landscape0]" />
 					<param name="width" value="300" />
 				</include>
 				<include content="txt_preview_rows">
@@ -250,6 +262,7 @@
 			<include content="grp_preview_frame">
 				<param name="visible" value="$EXP[preview_list_fanart_large]" />
 				<include content="img_preview_art">
+					<param name="colordiffuse" value="ff808080" /><!-- dulled under the text, as the view's darken does -->
 					<param name="diffuse" value="square_720" />
 					<param name="height" value="720" />
 					<param name="left" value="0" />
@@ -488,6 +501,7 @@
 					<param name="left" value="200" />
 					<param name="n" value="2" />
 					<param name="top" value="540" />
+					<param name="visible" value="!$EXP[preview_landscape2]" />
 					<param name="width" value="500" />
 				</include>
 			</include>
@@ -525,6 +539,7 @@
 					<param name="left" value="80" />
 					<param name="n" value="3" />
 					<param name="top" value="584" />
+					<param name="visible" value="!$EXP[preview_landscape3]" />
 					<param name="width" value="400" />
 				</include>
 			</include>
@@ -533,6 +548,7 @@
 			<include content="grp_preview_frame">
 				<param name="visible" value="$EXP[preview_billboard]" />
 				<include content="img_preview_art">
+					<param name="colordiffuse" value="ff808080" /><!-- dulled under the text, as the view's darken does -->
 					<param name="diffuse" value="square_720" />
 					<param name="height" value="720" />
 					<param name="left" value="0" />
@@ -545,6 +561,7 @@
 					<param name="left" value="60" />
 					<param name="n" value="5" />
 					<param name="plot" value="true" />
+					<param name="title" value="!$EXP[preview_landscape5]" />
 					<param name="top" value="395" />
 				</include>
 			</include>
@@ -553,6 +570,7 @@
 			<include content="grp_preview_frame">
 				<param name="visible" value="$EXP[preview_billboard_bare]" />
 				<include content="img_preview_art">
+					<param name="colordiffuse" value="ff808080" /><!-- dulled under the text, as the view's darken does -->
 					<param name="diffuse" value="square_720" />
 					<param name="height" value="720" />
 					<param name="left" value="0" />
@@ -565,6 +583,7 @@
 					<param name="left" value="60" />
 					<param name="n" value="5" />
 					<param name="plot" value="false" />
+					<param name="title" value="!$EXP[preview_landscape5]" />
 					<param name="top" value="395" />
 				</include>
 			</include>
@@ -946,18 +965,20 @@
 		</control>
 	</include>
 
-	<include name="blk_preview_backdrop"><!-- the focus art blurred and darkened as the views do, faded in over black; black alone under full-page art -->
+	<include name="blk_preview_backdrop"><!-- the focus art blurred and darkened as the views do, over black; one layer that crossfades to each new blur as it lands; black alone under full-page art -->
 		<control type="group">
 			<control type="image">
 				<texture diffuse="$PARAM[diffuse]">common/black.png</texture>
 			</control>
 			<control type="image">
-				<visible>$EXP[preview_backdrop_ready] + !$EXP[preview_list_fanart_large] + !$EXP[preview_billboard] + !$EXP[preview_billboard_bare]</visible>
+				<visible>!$EXP[preview_list_fanart_large] + !$EXP[preview_billboard] + !$EXP[preview_billboard_bare]</visible>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="$PARAM[diffuse]">$INFO[Container(9370).ListItem.Art(background)]</texture>
+				<fadetime>transition_3x</fadetime>
 				<include content="ani_visible/hidden_fade1x" />
 				<include content="efx_art_darken">
 					<param name="target" value="Container(9370).ListItem.Art(background_darken)" />
+					<param name="time" value="3x" /><!-- rides the crossfade -->
 				</include>
 			</control>
 		</control>
@@ -998,14 +1019,17 @@
 	</include>
 
 	<include name="img_preview_art"><!-- an art slot: the art cropped to fill, black when the item has none -->
-		<control type="image">
-			<left>$PARAM[left]</left>
-			<top>$PARAM[top]</top>
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
-			<aspectratio scalediffuse="false">scale</aspectratio>
-			<texture background="true" diffuse="diffuses/$PARAM[diffuse].png" fallback="common/black.png">$PARAM[texture]</texture>
-		</control>
+		<param name="colordiffuse" default="ffffffff" />
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" colordiffuse="$PARAM[colordiffuse]" diffuse="diffuses/$PARAM[diffuse].png" fallback="common/black.png">$PARAM[texture]</texture>
+			</control>
+		</definition>
 	</include>
 
 	<include name="img_preview_ring"><!-- the focus ring, 6 outside the art and drawn before it -->
@@ -1025,9 +1049,10 @@
 	<include name="img_preview_logo"><!-- the item's clearlogo, when the row shows logos and the item has one -->
 		<param name="align" default="center" />
 		<param name="top" default="0" />
+		<param name="visible" default="true" />
 		<definition>
 			<control type="image">
-				<visible>$EXP[preview_clearlogo$PARAM[n]]</visible>
+				<visible>$EXP[preview_clearlogo$PARAM[n]] + [$PARAM[visible]]</visible>
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
@@ -1078,6 +1103,7 @@
 			<control type="textbox"><!-- auto height: the grouplist centres what is drawn, two lines or three -->
 				<width>360</width>
 				<height max="242">auto</height>
+				<autoscroll>false</autoscroll>
 				<label>$VAR[label_preview_quote]</label>
 				<font>title_compact_preview_m</font>
 				<textcolor>lemon_meringue</textcolor>
@@ -1100,40 +1126,46 @@
 	</include>
 
 	<include name="blk_preview_identity"><!-- billboard's identity: the logo or title, then the plot, anchored to the bottom so a long title pushes up -->
-		<control type="grouplist">
-			<left>$PARAM[left]</left>
-			<top>$PARAM[top]</top>
-			<width>600</width>
-			<height>280</height>
-			<orientation>vertical</orientation>
-			<align>bottom</align>
-			<itemgap>20</itemgap>
-			<include content="img_preview_logo">
-				<param name="align" value="$PARAM[align]" />
-				<param name="aligny" value="bottom" />
-				<param name="height" value="110" />
-				<param name="left" value="0" />
-				<param name="n" value="$PARAM[n]" />
-				<param name="width" value="600" />
-			</include>
-			<control type="textbox">
-				<visible>!$EXP[preview_clearlogo$PARAM[n]]</visible>
+		<param name="title" default="true" /><!-- false: the art carries the title (landscape) -->
+		<definition>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
 				<width>600</width>
-				<height max="124">auto</height>
-				<align>$PARAM[align]</align>
-				<label>$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Label]</label>
-				<font>title_wide_l</font>
-				<textcolor>ghosted</textcolor>
+				<height>280</height>
+				<orientation>vertical</orientation>
+				<align>bottom</align>
+				<itemgap>20</itemgap>
+				<include content="img_preview_logo">
+					<param name="align" value="$PARAM[align]" />
+					<param name="aligny" value="bottom" />
+					<param name="height" value="110" />
+					<param name="left" value="0" />
+					<param name="n" value="$PARAM[n]" />
+					<param name="visible" value="$PARAM[title]" />
+					<param name="width" value="600" />
+				</include>
+				<control type="textbox">
+					<visible>!$EXP[preview_clearlogo$PARAM[n]] + [$PARAM[title]]</visible>
+					<width>600</width>
+					<height max="124">auto</height>
+					<align>$PARAM[align]</align>
+					<autoscroll>false</autoscroll>
+					<label>$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Label]</label>
+					<font>title_wide_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+				<control type="textbox">
+					<visible>$PARAM[plot]</visible>
+					<width>600</width>
+					<height max="105">auto</height>
+					<autoscroll>false</autoscroll><!-- the skin's textbox default scrolls -->
+					<label>$VAR[label_preview_plot$PARAM[n]]</label>
+					<font>button_s</font>
+					<textcolor>ghosted</textcolor>
+				</control>
 			</control>
-			<control type="textbox">
-				<visible>$PARAM[plot]</visible>
-				<width>600</width>
-				<height max="105">auto</height>
-				<label>$VAR[label_preview_plot$PARAM[n]]</label>
-				<font>button_s</font>
-				<textcolor>ghosted</textcolor>
-			</control>
-		</control>
+		</definition>
 	</include>
 
 	<include name="grp_preview_overhang"><!-- art left of the page's x 0: at rest the page sits just past 5000's edge, the clips meet empty
@@ -1161,7 +1193,7 @@
 		<control type="list" id="3370"><!-- visible, as a hidden list never fetches; disabled, so the mouse can't focus it -->
 			<enable>false</enable>
 			<content sortby="random">$VAR[content_preview_picks]</content><!-- a sort keeps playback from refreshing it (Announce); random deals a new order each fetch -->
-			<content limit="6" sortby="dateadded" sortorder="descending">$VAR[content_preview]</content>
+			<content limit="6" sortby="random">$VAR[content_preview]</content>
 			<content>
 				<include content="blk_preview_stubs" />
 			</content>
