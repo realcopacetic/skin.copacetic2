@@ -1,192 +1,1133 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- View settings live preview: frames on the screenshot page, filled from the focused row's own library (Container(100)) -->
+	<!-- View settings live preview: one frame per layout, filled from the focused row's own items. Notes: coding-notes/copacetic/features/settings.md -->
 
 	<expression name="preview_ready">!Container(3370).IsUpdating</expression><!-- the last row's items stay until the new fetch lands -->
-	<expression name="preview_live">$EXP[preview_strip_poster] | $EXP[preview_list_square]</expression><!-- layout/art pairs drawn live; texture_screenshot_viewsettings loads no PNG for them -->
+	<expression name="preview_backdrop_ready">$EXP[preview_ready] + !Container(9370).IsUpdating + !String.IsEmpty(Container(9370).ListItem.Art(background))</expression><!-- the last row's blur goes with its frames -->
+	<expression name="preview_list_poster">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),poster)</expression>
 	<expression name="preview_list_square">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),square)</expression>
+	<expression name="preview_list_fanart_small">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),fanart) + String.IsEqual(Container(100).ListItem.Property(size),small)</expression>
+	<expression name="preview_list_fanart_large">String.IsEqual(Container(100).ListItem.Property(layout),list) + String.IsEqual(Container(100).ListItem.Property(art),fanart) + !String.IsEqual(Container(100).ListItem.Property(size),small)</expression>
+	<expression name="preview_reel_poster">String.IsEqual(Container(100).ListItem.Property(layout),reel) + String.IsEqual(Container(100).ListItem.Property(art),poster) + !String.IsEqual(Container(100).ListItem.Property(transition),zoom)</expression>
+	<expression name="preview_reel_square">String.IsEqual(Container(100).ListItem.Property(layout),reel) + String.IsEqual(Container(100).ListItem.Property(art),square) + !String.IsEqual(Container(100).ListItem.Property(transition),zoom)</expression>
+	<expression name="preview_reel_poster_zoom">String.IsEqual(Container(100).ListItem.Property(layout),reel) + String.IsEqual(Container(100).ListItem.Property(art),poster) + String.IsEqual(Container(100).ListItem.Property(transition),zoom)</expression>
+	<expression name="preview_reel_square_zoom">String.IsEqual(Container(100).ListItem.Property(layout),reel) + String.IsEqual(Container(100).ListItem.Property(art),square) + String.IsEqual(Container(100).ListItem.Property(transition),zoom)</expression>
 	<expression name="preview_strip_poster">String.IsEqual(Container(100).ListItem.Property(layout),strip) + String.IsEqual(Container(100).ListItem.Property(art),poster)</expression>
-	<expression name="preview_stubbed">String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_files)</expression><!-- the rows content_preview gives no path -->
+	<expression name="preview_strip_square">String.IsEqual(Container(100).ListItem.Property(layout),strip) + String.IsEqual(Container(100).ListItem.Property(art),square)</expression>
+	<expression name="preview_strip_fanart">String.IsEqual(Container(100).ListItem.Property(layout),strip) + String.IsEqual(Container(100).ListItem.Property(art),fanart)</expression>
+	<expression name="preview_panorama">String.IsEqual(Container(100).ListItem.Property(layout),panorama)</expression>
+	<expression name="preview_billboard">String.IsEqual(Container(100).ListItem.Property(layout),billboard) + String.IsEqual(Container(100).ListItem.Property(details),true)</expression>
+	<expression name="preview_billboard_bare">String.IsEqual(Container(100).ListItem.Property(layout),billboard) + !String.IsEqual(Container(100).ListItem.Property(details),true)</expression><!-- details off: the logo or title alone -->
+	<expression name="preview_showcase">String.IsEqual(Container(100).ListItem.Property(layout),showcase)</expression>
+	<expression name="preview_grid_poster_large">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),poster) + String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
+	<expression name="preview_grid_poster_small">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),poster) + !String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
+	<expression name="preview_grid_square_large">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),square) + String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
+	<expression name="preview_grid_square_small">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),square) + !String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
+	<expression name="preview_grid_fanart_large">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),fanart) + String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
+	<expression name="preview_grid_fanart_small">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),fanart) + !String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
+	<expression name="preview_marquee">String.IsEqual(Container(100).ListItem.Property(layout),marquee)</expression>
+	<expression name="preview_keyart1">String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(keyart))</expression><!-- the poster slot draws keyart -->
+	<expression name="preview_keyart2">String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(keyart))</expression>
+	<expression name="preview_clearlogo0">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(clearlogo))</expression><!-- the logo replaces the title -->
+	<expression name="preview_clearlogo1">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(clearlogo))</expression>
+	<expression name="preview_clearlogo4">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(clearlogo))</expression>
+	<expression name="preview_clearlogo5">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(clearlogo))</expression>
 
-	<variable name="content_preview"><!-- newest first, ten at most, bounded in the database for the library rows -->
+	<variable name="content_preview_picks"><!-- your picks for a type that has a picks file; the empty folder for the rest, as an empty path keeps the last row's items -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">special://skin/extras/playlists/preview_movies.xsp</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+	<variable name="content_preview"><!-- newest first, six at most, bounded in the database for the library rows -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://recentlyaddedmovies/</value><!-- ordered and limited in SQL; titles/?xsp would build every film -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),sets)">videodb://movies/sets/</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),tvshows) | String.IsEqual(Container(100).ListItem.Property(mapping_item),seasons)">videodb://tvshows/titles/?xsp=%7B%22type%22%3A%22tvshows%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A10%7D</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),artists)">musicdb://artists/?xsp=%7B%22type%22%3A%22artists%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A10%7D</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),albums)">musicdb://albums/?xsp=%7B%22type%22%3A%22albums%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A10%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),tvshows) | String.IsEqual(Container(100).ListItem.Property(mapping_item),seasons)">videodb://tvshows/titles/?xsp=%7B%22type%22%3A%22tvshows%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A6%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),artists)">musicdb://artists/?xsp=%7B%22type%22%3A%22artists%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A6%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),albums)">musicdb://albums/?xsp=%7B%22type%22%3A%22albums%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A6%7D</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),songs) | String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_songs)">special://skin/extras/playlists/preview_songs.xsp</value><!-- a playlist's limit reaches SQL; a songs/?xsp limit does not -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),addons)">addons://user/all/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),program_addons)">addons://sources/executable/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),favourites)">favourites://</value>
+		<value>special://skin/extras/empty/</value>
 	</variable>
 
-	<variable name="texture_preview_poster0">
+	<variable name="texture_preview_poster0"><!-- keyart when the row prefers it, else the poster, else the thumb -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(0).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(poster))">$INFO[Container(3370).ListItemAbsolute(0).Art(poster)]</value>
-		<value>$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value><!-- never a Default icon -->
 	</variable>
 	<variable name="texture_preview_poster1">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(1).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(poster))">$INFO[Container(3370).ListItemAbsolute(1).Art(poster)]</value>
-		<value>$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_poster2">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(2).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(poster))">$INFO[Container(3370).ListItemAbsolute(2).Art(poster)]</value>
-		<value>$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
 	</variable>
-	<variable name="texture_preview_square0"><!-- as list square's own art: square, a film's or show's fanart, else the thumb -->
+	<variable name="texture_preview_poster3">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(3).Art(keyart)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(poster))">$INFO[Container(3370).ListItemAbsolute(3).Art(poster)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_poster4">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(4).Art(keyart)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(poster))">$INFO[Container(3370).ListItemAbsolute(4).Art(poster)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_poster5">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(5).Art(keyart)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(poster))">$INFO[Container(3370).ListItemAbsolute(5).Art(poster)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_square0"><!-- as list square: square, a film's, show's or set's fanart, else the thumb -->
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(square))">$INFO[Container(3370).ListItemAbsolute(0).Art(square)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(0).Art(fanart)]</value>
-		<value>$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value><!-- never a Default icon -->
+	</variable>
+	<variable name="texture_preview_square1">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(square))">$INFO[Container(3370).ListItemAbsolute(1).Art(square)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(1).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(1).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(1).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(1).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_square2">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(square))">$INFO[Container(3370).ListItemAbsolute(2).Art(square)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(2).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(2).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(2).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(2).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_square3">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(square))">$INFO[Container(3370).ListItemAbsolute(3).Art(square)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(3).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(3).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(3).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(3).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_square4">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(square))">$INFO[Container(3370).ListItemAbsolute(4).Art(square)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(4).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(4).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(4).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(4).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_square5">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(square))">$INFO[Container(3370).ListItemAbsolute(5).Art(square)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(fanart)) + [String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,movie) | String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,tvshow) | String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,set)]">$INFO[Container(3370).ListItemAbsolute(5).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_fanart0"><!-- landscape when the row prefers it, else the fanart, else the thumb -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(0).Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(0).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value><!-- never a Default icon -->
+	</variable>
+	<variable name="texture_preview_fanart1">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(1).Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(1).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_fanart2">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(2).Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(2).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_fanart3">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(3).Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(3).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_fanart4">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(4).Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(4).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
+	</variable>
+	<variable name="texture_preview_fanart5">
+		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(5).Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(5).Art(fanart)]</value>
+		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
 	</variable>
 
-	<include name="blk_preview"><!-- the live frames, over the page's PNG, which is empty for them -->
-		<control type="grouplist"><!-- one per frame, clipped to the page: groups don't clip, so a cut berth would run ahead of the sliding page -->
-			<include content="blk_preview_strip_poster">
-				<param name="diffuse" value="$PARAM[diffuse]" />
-			</include>
-		</control>
-		<control type="grouplist">
-			<include content="blk_preview_list_square">
-				<param name="diffuse" value="$PARAM[diffuse]" />
-			</include>
-		</control>
-	</include>
+	<variable name="label_preview_quote"><!-- the tagline in quote marks; a title without for items that have none -->
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Tagline)">“$INFO[Container(3370).ListItemAbsolute(1).Tagline]”</value>
+		<value>$INFO[Container(3370).ListItemAbsolute(1).Label]</value>
+	</variable>
+	<variable name="label_preview_plot4"><!-- a film's or show's plot, an album's or artist's description, else the placeholder -->
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Plot)">$INFO[Container(3370).ListItemAbsolute(4).Plot]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Property(Album_Description))">$INFO[Container(3370).ListItemAbsolute(4).Property(Album_Description)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Property(Artist_Description))">$INFO[Container(3370).ListItemAbsolute(4).Property(Artist_Description)]</value>
+		<value>$LOCALIZE[207]</value>
+	</variable>
+	<variable name="label_preview_plot5">
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Plot)">$INFO[Container(3370).ListItemAbsolute(5).Plot]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Property(Album_Description))">$INFO[Container(3370).ListItemAbsolute(5).Property(Album_Description)]</value>
+		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Property(Artist_Description))">$INFO[Container(3370).ListItemAbsolute(5).Property(Artist_Description)]</value>
+		<value>$LOCALIZE[207]</value>
+	</variable>
 
-	<include name="blk_preview_strip_poster"><!-- strip_poster.png: the real strip at 0.775, focused poster centred, neighbours cut by the edges -->
-		<control type="group">
-			<visible>$EXP[preview_strip_poster] + $EXP[preview_ready]</visible>
-			<include content="ani_visible/hidden_fade1x" />
-			<control type="image">
-				<texture diffuse="$PARAM[diffuse]">common/squidink.png</texture>
-			</control>
-			<control type="group"><!-- the 720 frame, centred on the page as the PNG is -->
-				<centerleft>50%</centerleft>
-				<width>720</width>
+	<variable name="art_preview_background"><!-- the frame's focus art, so the blur is the one the view itself serves and caches; none for full-page art -->
+		<value condition="$EXP[preview_list_poster]">$VAR[texture_preview_poster0]</value>
+		<value condition="$EXP[preview_list_square]">$VAR[texture_preview_square0]</value>
+		<value condition="$EXP[preview_list_fanart_small]">$VAR[texture_preview_fanart0]</value>
+		<value condition="$EXP[preview_reel_poster] | $EXP[preview_reel_poster_zoom]">$VAR[texture_preview_poster1]</value>
+		<value condition="$EXP[preview_reel_square] | $EXP[preview_reel_square_zoom]">$VAR[texture_preview_square1]</value>
+		<value condition="$EXP[preview_strip_poster]">$VAR[texture_preview_poster2]</value>
+		<value condition="$EXP[preview_strip_square]">$VAR[texture_preview_square2]</value>
+		<value condition="$EXP[preview_strip_fanart]">$VAR[texture_preview_fanart2]</value>
+		<value condition="$EXP[preview_panorama]">$VAR[texture_preview_fanart3]</value>
+		<value condition="$EXP[preview_showcase]">$VAR[texture_preview_square4]</value>
+		<value condition="$EXP[preview_grid_poster_large] | $EXP[preview_grid_poster_small]">$VAR[texture_preview_poster0]</value>
+		<value condition="$EXP[preview_grid_square_large] | $EXP[preview_grid_square_small]">$VAR[texture_preview_square0]</value>
+		<value condition="$EXP[preview_grid_fanart_large] | $EXP[preview_grid_fanart_small] | $EXP[preview_marquee]">$VAR[texture_preview_fanart0]</value>
+	</variable>
+	<variable name="content_preview_backdrop"><!-- the views' own blur and default darken, so their cached blurs serve here too -->
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;background_url=$VAR[art_preview_background]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=9370</value>
+	</variable>
+
+	<include name="blk_preview"><!-- the backdrop, the frames, then the cover for art that crosses a page corner -->
+		<include content="blk_preview_backdrop">
+			<param name="diffuse" value="$PARAM[diffuse]" />
+		</include>
+		<control type="grouplist"><!-- list, poster: the full-height poster beside the title list -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_list_poster]" />
 				<include content="grp_preview_overhang">
-					<include content="tpl_preview_berth">
-						<param name="art_id" value="4371" />
-						<param name="diffuse" value="diffuses/strip_poster" />
-						<param name="height" value="465" />
-						<param name="left" value="-148" />
-						<param name="texture" value="$VAR[texture_preview_poster1]" />
-						<param name="top" value="126" />
-						<param name="width" value="310" />
+					<include content="img_preview_art">
+						<param name="diffuse" value="strip_poster" />
+						<param name="height" value="660" />
+						<param name="left" value="-100" />
+						<param name="texture" value="$VAR[texture_preview_poster0]" />
+						<param name="top" value="30" />
+						<param name="width" value="440" />
 					</include>
 				</include>
-				<include content="tpl_preview_berth">
-					<param name="art_id" value="4372" />
-					<param name="diffuse" value="diffuses/strip_poster" />
-					<param name="height" value="465" />
-					<param name="left" value="558" />
-					<param name="texture" value="$VAR[texture_preview_poster2]" />
-					<param name="top" value="126" />
-					<param name="width" value="310" />
+				<include content="txt_preview_rows">
+					<param name="left" value="400" />
+					<param name="width" value="320" />
 				</include>
-				<include content="tpl_preview_berth">
-					<param name="art_id" value="4370" />
-					<param name="diffuse" value="diffuses/strip_poster" />
-					<param name="height" value="558" />
-					<param name="left" value="174" />
-					<param name="texture" value="$VAR[texture_preview_poster0]" />
-					<param name="top" value="80" />
-					<param name="width" value="372" />
-				</include>
-				<control type="label">
-					<left>186</left>
-					<top>592</top>
-					<width>348</width>
-					<height>34</height>
-					<aligny>center</aligny>
-					<label>$INFO[Container(3370).ListItemAbsolute(0).Label]$INFO[Container(3370).ListItemAbsolute(0).Year,. ]</label>
-					<font>description_s</font>
-					<textcolor>ghosted</textcolor>
-				</control>
-			</control>
+			</include>
 		</control>
-	</include>
-
-	<include name="blk_preview_list_square"><!-- list_square.png: square art cut at the left, ten condensed titles, the first lit, over a wash of the art -->
-		<control type="group">
-			<visible>$EXP[preview_list_square] + $EXP[preview_ready]</visible>
-			<include content="ani_visible/hidden_fade1x" />
-			<control type="image">
-				<texture diffuse="$PARAM[diffuse]">common/squidink.png</texture>
-			</control>
-			<control type="image"><!-- the wash: Kodi has no blur, so the art at a fifth of its light stands in for the views' blurred backdrop -->
-				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
-				<texture background="true" colordiffuse="ff333333" diffuse="$PARAM[diffuse]">$VAR[texture_preview_square0]</texture>
-			</control>
-			<control type="group">
-				<centerleft>50%</centerleft>
-				<width>720</width>
+		<control type="grouplist"><!-- list, square -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_list_square]" />
 				<include content="grp_preview_overhang">
-					<include content="tpl_preview_berth">
-						<param name="art_id" value="4373" />
-						<param name="diffuse" value="diffuses/square_720" />
+					<include content="img_preview_art">
+						<param name="diffuse" value="infoscreen_tile_thumb" />
 						<param name="height" value="420" />
-						<param name="left" value="-81" />
+						<param name="left" value="-80" />
 						<param name="texture" value="$VAR[texture_preview_square0]" />
 						<param name="top" value="150" />
 						<param name="width" value="420" />
 					</include>
 				</include>
-				<control type="grouplist">
-					<left>400</left>
-					<top>140</top>
-					<width>320</width>
-					<height>440</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<include content="txt_preview_title">
-						<param name="n" value="0" />
-						<param name="textcolor" value="lemon_meringue" />
+				<include content="txt_preview_rows">
+					<param name="left" value="400" />
+					<param name="width" value="320" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- list, fanart, thumbnail: the logo above the art -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_list_fanart_small]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_fanart_large" />
+						<param name="height" value="360" />
+						<param name="left" value="-300" />
+						<param name="texture" value="$VAR[texture_preview_fanart0]" />
+						<param name="top" value="180" />
+						<param name="width" value="640" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="1" />
+				</include>
+				<include content="img_preview_logo">
+					<param name="aligny" value="center" />
+					<param name="height" value="100" />
+					<param name="left" value="20" />
+					<param name="n" value="0" />
+					<param name="top" value="50" />
+					<param name="width" value="300" />
+				</include>
+				<include content="txt_preview_rows">
+					<param name="left" value="400" />
+					<param name="width" value="320" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- list, fanart, fullscreen: the art fills the page -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_list_fanart_large]" />
+				<include content="img_preview_art">
+					<param name="diffuse" value="square_720" />
+					<param name="height" value="720" />
+					<param name="left" value="0" />
+					<param name="texture" value="$VAR[texture_preview_fanart0]" />
+					<param name="top" value="0" />
+					<param name="width" value="720" />
+				</include>
+				<include content="txt_preview_rows">
+					<param name="left" value="80" />
+					<param name="width" value="400" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- reel, poster, slide: the first tile ringed, its title over it when it has no text of its own -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_reel_poster]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_ring">
+						<param name="height" value="552" />
+						<param name="left" value="-146" />
+						<param name="ring" value="borders/focus_558" />
+						<param name="top" value="84" />
+						<param name="width" value="372" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="2" />
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_poster_large" />
+						<param name="height" value="540" />
+						<param name="left" value="-140" />
+						<param name="texture" value="$VAR[texture_preview_poster1]" />
+						<param name="top" value="90" />
+						<param name="width" value="360" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="3" />
+					<control type="label"><!-- the title centred on the tile, as the reel draws it -->
+						<visible>$EXP[preview_keyart1]</visible>
+						<left>-120</left>
+						<top>90</top>
+						<width>320</width>
+						<height>540</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<wrapmultiline>true</wrapmultiline>
+						<label>$INFO[Container(3370).ListItemAbsolute(1).Label]</label>
+						<font>title_compact_preview_s</font>
+						<textcolor>ghosted</textcolor>
+					</control>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="540" />
+					<param name="left" value="235" />
+					<param name="texture" value="$VAR[texture_preview_poster2]" />
+					<param name="top" value="90" />
+					<param name="width" value="360" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="540" />
+					<param name="left" value="610" />
+					<param name="texture" value="$VAR[texture_preview_poster3]" />
+					<param name="top" value="90" />
+					<param name="width" value="360" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- reel, square, slide -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_reel_square]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_ring">
+						<param name="height" value="552" />
+						<param name="left" value="-126" />
+						<param name="ring" value="borders/focus_558" />
+						<param name="top" value="84" />
+						<param name="width" value="552" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="4" />
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_square_large" />
+						<param name="height" value="540" />
+						<param name="left" value="-120" />
+						<param name="texture" value="$VAR[texture_preview_square1]" />
+						<param name="top" value="90" />
+						<param name="width" value="540" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="5" />
+					<control type="label"><!-- the title centred on the tile, as the reel draws it -->
+						<left>-100</left>
+						<top>90</top>
+						<width>500</width>
+						<height>540</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<wrapmultiline>true</wrapmultiline>
+						<label>$INFO[Container(3370).ListItemAbsolute(1).Label]</label>
+						<font>title_compact_preview_s</font>
+						<textcolor>ghosted</textcolor>
+					</control>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_square_large" />
+					<param name="height" value="540" />
+					<param name="left" value="435" />
+					<param name="texture" value="$VAR[texture_preview_square2]" />
+					<param name="top" value="90" />
+					<param name="width" value="540" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- reel, poster, zoom: list poster's art beside the quote -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_reel_poster_zoom]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="strip_poster" />
+						<param name="height" value="660" />
+						<param name="left" value="-100" />
+						<param name="texture" value="$VAR[texture_preview_poster1]" />
+						<param name="top" value="30" />
+						<param name="width" value="440" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="6" />
+				</include>
+				<include content="blk_preview_quote" />
+			</include>
+		</control>
+		<control type="grouplist"><!-- reel, square, zoom -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_reel_square_zoom]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="infoscreen_tile_thumb" />
+						<param name="height" value="420" />
+						<param name="left" value="-80" />
+						<param name="texture" value="$VAR[texture_preview_square1]" />
+						<param name="top" value="150" />
+						<param name="width" value="420" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="7" />
+				</include>
+				<include content="blk_preview_quote" />
+			</include>
+		</control>
+		<control type="grouplist"><!-- strip, poster: the title only when the focused poster is keyart -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_strip_poster]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_poster_large" />
+						<param name="height" value="450" />
+						<param name="left" value="-135" />
+						<param name="texture" value="$VAR[texture_preview_poster1]" />
+						<param name="top" value="135" />
+						<param name="width" value="300" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="8" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="540" />
+					<param name="left" value="180" />
+					<param name="texture" value="$VAR[texture_preview_poster2]" />
+					<param name="top" value="90" />
+					<param name="width" value="360" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="450" />
+					<param name="left" value="555" />
+					<param name="texture" value="$VAR[texture_preview_poster3]" />
+					<param name="top" value="135" />
+					<param name="width" value="300" />
+				</include>
+				<include content="txt_preview_title_year">
+					<param name="left" value="200" />
+					<param name="n" value="2" />
+					<param name="top" value="585" />
+					<param name="visible" value="$EXP[preview_keyart2]" />
+					<param name="width" value="320" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- strip, square -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_strip_square]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="infoscreen_tile_thumb" />
+						<param name="height" value="360" />
+						<param name="left" value="-240" />
+						<param name="texture" value="$VAR[texture_preview_square1]" />
+						<param name="top" value="180" />
+						<param name="width" value="360" />
 					</include>
-					<include content="txt_preview_title">
-						<param name="n" value="9" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="infoscreen_tile_thumb" />
+					<param name="height" value="450" />
+					<param name="left" value="135" />
+					<param name="texture" value="$VAR[texture_preview_square2]" />
+					<param name="top" value="135" />
+					<param name="width" value="450" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="infoscreen_tile_thumb" />
+					<param name="height" value="360" />
+					<param name="left" value="600" />
+					<param name="texture" value="$VAR[texture_preview_square3]" />
+					<param name="top" value="180" />
+					<param name="width" value="360" />
+				</include>
+				<include content="txt_preview_title_year">
+					<param name="left" value="155" />
+					<param name="n" value="2" />
+					<param name="top" value="540" />
+					<param name="width" value="410" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- strip, fanart: the focus runs off the right -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_strip_fanart]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_fanart_large" />
+						<param name="height" value="360" />
+						<param name="left" value="-475" />
+						<param name="texture" value="$VAR[texture_preview_fanart1]" />
+						<param name="top" value="180" />
+						<param name="width" value="640" />
 					</include>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="infoscreen_tile_fanart" />
+					<param name="height" value="450" />
+					<param name="left" value="180" />
+					<param name="texture" value="$VAR[texture_preview_fanart2]" />
+					<param name="top" value="135" />
+					<param name="width" value="800" />
+				</include>
+				<include content="txt_preview_title_year">
+					<param name="left" value="200" />
+					<param name="n" value="2" />
+					<param name="top" value="540" />
+					<param name="width" value="500" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- panorama: a transition caught midway, the incoming crop beside the darkened outgoing art -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_panorama]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="infoscreen_tile_fanart" />
+						<param name="height" value="450" />
+						<param name="left" value="-750" />
+						<param name="texture" value="$VAR[texture_preview_fanart2]" />
+						<param name="top" value="135" />
+						<param name="width" value="800" />
+					</include>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_square_large" />
+					<param name="height" value="540" />
+					<param name="left" value="65" />
+					<param name="texture" value="$VAR[texture_preview_fanart3]" />
+					<param name="top" value="90" />
+					<param name="width" value="460" />
+				</include>
+				<control type="image"><!-- outgoing: drawn after the incoming to hide its right corners; opaque, as 30% over black -->
+					<left>505</left>
+					<top>90</top>
+					<width>540</width>
+					<height>540</height>
+					<aspectratio>scale</aspectratio>
+					<texture background="true" colordiffuse="ff4d4d4d" fallback="common/black.png">$VAR[texture_preview_fanart4]</texture>
 				</control>
+				<include content="txt_preview_title_year">
+					<param name="left" value="80" />
+					<param name="n" value="3" />
+					<param name="top" value="584" />
+					<param name="width" value="400" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- billboard, details on: identity and plot at the foot of full-page art -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_billboard]" />
+				<include content="img_preview_art">
+					<param name="diffuse" value="square_720" />
+					<param name="height" value="720" />
+					<param name="left" value="0" />
+					<param name="texture" value="$VAR[texture_preview_fanart5]" />
+					<param name="top" value="0" />
+					<param name="width" value="720" />
+				</include>
+				<include content="blk_preview_identity">
+					<param name="align" value="left" />
+					<param name="left" value="60" />
+					<param name="n" value="5" />
+					<param name="plot" value="true" />
+					<param name="top" value="395" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- billboard, details off: the logo or title alone, centred -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_billboard_bare]" />
+				<include content="img_preview_art">
+					<param name="diffuse" value="square_720" />
+					<param name="height" value="720" />
+					<param name="left" value="0" />
+					<param name="texture" value="$VAR[texture_preview_fanart5]" />
+					<param name="top" value="0" />
+					<param name="width" value="720" />
+				</include>
+				<include content="blk_preview_identity">
+					<param name="align" value="center" />
+					<param name="left" value="60" />
+					<param name="n" value="5" />
+					<param name="plot" value="false" />
+					<param name="top" value="395" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- showcase: the billboard's identity block run off the left -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_showcase]" />
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_square_large" />
+					<param name="height" value="540" />
+					<param name="left" value="340" />
+					<param name="texture" value="$VAR[texture_preview_square4]" />
+					<param name="top" value="90" />
+					<param name="width" value="540" />
+				</include>
+				<include content="grp_preview_overhang">
+					<include content="img_preview_art">
+						<param name="diffuse" value="infoscreen_tile_thumb" />
+						<param name="height" value="420" />
+						<param name="left" value="-100" />
+						<param name="texture" value="$VAR[texture_preview_square5]" />
+						<param name="top" value="450" />
+						<param name="width" value="420" />
+					</include>
+					<include content="blk_preview_identity">
+						<param name="align" value="left" />
+						<param name="left" value="-300" />
+						<param name="n" value="4" />
+						<param name="plot" value="true" />
+						<param name="top" value="65" />
+					</include>
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- grid, poster, large: one row, the focus ringed, its title below -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_grid_poster_large]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_ring">
+						<param name="height" value="492" />
+						<param name="left" value="-86" />
+						<param name="ring" value="borders/focus_462" />
+						<param name="top" value="114" />
+						<param name="width" value="332" />
+					</include>
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_poster_large" />
+						<param name="height" value="480" />
+						<param name="left" value="-80" />
+						<param name="texture" value="$VAR[texture_preview_poster0]" />
+						<param name="top" value="120" />
+						<param name="width" value="320" />
+					</include>
+					<control type="label"><!-- the focused item's title under the row -->
+						<left>-80</left>
+						<top>620</top>
+						<width>800</width>
+						<height>69</height>
+						<label>$INFO[Container(3370).ListItemAbsolute(0).Label]</label>
+						<font>title_wide_l</font>
+						<textcolor>ibis</textcolor>
+					</control>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="480" />
+					<param name="left" value="265" />
+					<param name="texture" value="$VAR[texture_preview_poster1]" />
+					<param name="top" value="120" />
+					<param name="width" value="320" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="480" />
+					<param name="left" value="610" />
+					<param name="texture" value="$VAR[texture_preview_poster2]" />
+					<param name="top" value="120" />
+					<param name="width" value="320" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- grid, poster, small: two rows run off every edge -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_grid_poster_small]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_ring">
+						<param name="height" value="462" />
+						<param name="left" value="-61" />
+						<param name="ring" value="borders/focus_462" />
+						<param name="top" value="-61" />
+						<param name="width" value="312" />
+					</include>
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_poster_large" />
+						<param name="height" value="450" />
+						<param name="left" value="-55" />
+						<param name="texture" value="$VAR[texture_preview_poster0]" />
+						<param name="top" value="-55" />
+						<param name="width" value="300" />
+					</include>
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_poster_large" />
+						<param name="height" value="450" />
+						<param name="left" value="-55" />
+						<param name="texture" value="$VAR[texture_preview_poster3]" />
+						<param name="top" value="445" />
+						<param name="width" value="300" />
+					</include>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="450" />
+					<param name="left" value="270" />
+					<param name="texture" value="$VAR[texture_preview_poster1]" />
+					<param name="top" value="-55" />
+					<param name="width" value="300" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="450" />
+					<param name="left" value="595" />
+					<param name="texture" value="$VAR[texture_preview_poster2]" />
+					<param name="top" value="-55" />
+					<param name="width" value="300" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="450" />
+					<param name="left" value="270" />
+					<param name="texture" value="$VAR[texture_preview_poster4]" />
+					<param name="top" value="445" />
+					<param name="width" value="300" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_poster_large" />
+					<param name="height" value="450" />
+					<param name="left" value="595" />
+					<param name="texture" value="$VAR[texture_preview_poster5]" />
+					<param name="top" value="445" />
+					<param name="width" value="300" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- grid, square, large -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_grid_square_large]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_ring">
+						<param name="height" value="492" />
+						<param name="left" value="-86" />
+						<param name="ring" value="borders/focus_462" />
+						<param name="top" value="114" />
+						<param name="width" value="492" />
+					</include>
+					<include content="img_preview_art">
+						<param name="diffuse" value="grid_square_large" />
+						<param name="height" value="480" />
+						<param name="left" value="-80" />
+						<param name="texture" value="$VAR[texture_preview_square0]" />
+						<param name="top" value="120" />
+						<param name="width" value="480" />
+					</include>
+					<control type="label"><!-- the focused item's title under the row -->
+						<left>-80</left>
+						<top>620</top>
+						<width>800</width>
+						<height>69</height>
+						<label>$INFO[Container(3370).ListItemAbsolute(0).Label]</label>
+						<font>title_wide_l</font>
+						<textcolor>ibis</textcolor>
+					</control>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_square_large" />
+					<param name="height" value="480" />
+					<param name="left" value="425" />
+					<param name="texture" value="$VAR[texture_preview_square1]" />
+					<param name="top" value="120" />
+					<param name="width" value="480" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- grid, square, small -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_grid_square_small]" />
+				<include content="grp_preview_overhang">
+					<include content="img_preview_ring">
+						<param name="height" value="312" />
+						<param name="left" value="-61" />
+						<param name="ring" value="borders/focus_312" />
+						<param name="top" value="89" />
+						<param name="width" value="312" />
+					</include>
+					<include content="img_preview_art">
+						<param name="diffuse" value="infoscreen_tile_square" />
+						<param name="height" value="300" />
+						<param name="left" value="-55" />
+						<param name="texture" value="$VAR[texture_preview_square0]" />
+						<param name="top" value="95" />
+						<param name="width" value="300" />
+					</include>
+					<include content="img_preview_art">
+						<param name="diffuse" value="infoscreen_tile_square" />
+						<param name="height" value="300" />
+						<param name="left" value="-55" />
+						<param name="texture" value="$VAR[texture_preview_square3]" />
+						<param name="top" value="445" />
+						<param name="width" value="300" />
+					</include>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="infoscreen_tile_square" />
+					<param name="height" value="300" />
+					<param name="left" value="270" />
+					<param name="texture" value="$VAR[texture_preview_square1]" />
+					<param name="top" value="95" />
+					<param name="width" value="300" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="infoscreen_tile_square" />
+					<param name="height" value="300" />
+					<param name="left" value="595" />
+					<param name="texture" value="$VAR[texture_preview_square2]" />
+					<param name="top" value="95" />
+					<param name="width" value="300" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="infoscreen_tile_square" />
+					<param name="height" value="300" />
+					<param name="left" value="270" />
+					<param name="texture" value="$VAR[texture_preview_square4]" />
+					<param name="top" value="445" />
+					<param name="width" value="300" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="infoscreen_tile_square" />
+					<param name="height" value="300" />
+					<param name="left" value="595" />
+					<param name="texture" value="$VAR[texture_preview_square5]" />
+					<param name="top" value="445" />
+					<param name="width" value="300" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- grid, fanart, large: two rows, the focus top left -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_grid_fanart_large]" />
+				<include content="img_preview_ring">
+					<param name="height" value="327" />
+					<param name="left" value="54" />
+					<param name="ring" value="borders/focus_312" />
+					<param name="top" value="14" />
+					<param name="width" value="572" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_fanart_large" />
+					<param name="height" value="315" />
+					<param name="left" value="60" />
+					<param name="texture" value="$VAR[texture_preview_fanart0]" />
+					<param name="top" value="20" />
+					<param name="width" value="560" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_fanart_large" />
+					<param name="height" value="315" />
+					<param name="left" value="645" />
+					<param name="texture" value="$VAR[texture_preview_fanart1]" />
+					<param name="top" value="20" />
+					<param name="width" value="560" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_fanart_large" />
+					<param name="height" value="315" />
+					<param name="left" value="60" />
+					<param name="texture" value="$VAR[texture_preview_fanart2]" />
+					<param name="top" value="385" />
+					<param name="width" value="560" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_fanart_large" />
+					<param name="height" value="315" />
+					<param name="left" value="645" />
+					<param name="texture" value="$VAR[texture_preview_fanart3]" />
+					<param name="top" value="385" />
+					<param name="width" value="560" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- grid, fanart, small: three rows, the focus middle left -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_grid_fanart_small]" />
+				<include content="img_preview_ring">
+					<param name="height" value="282" />
+					<param name="left" value="54" />
+					<param name="ring" value="borders/focus_312" />
+					<param name="top" value="219" />
+					<param name="width" value="492" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="modal_thumb_16x9" />
+					<param name="height" value="270" />
+					<param name="left" value="60" />
+					<param name="texture" value="$VAR[texture_preview_fanart0]" />
+					<param name="top" value="225" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="modal_thumb_16x9" />
+					<param name="height" value="270" />
+					<param name="left" value="565" />
+					<param name="texture" value="$VAR[texture_preview_fanart1]" />
+					<param name="top" value="225" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="modal_thumb_16x9" />
+					<param name="height" value="270" />
+					<param name="left" value="60" />
+					<param name="texture" value="$VAR[texture_preview_fanart2]" />
+					<param name="top" value="-95" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="modal_thumb_16x9" />
+					<param name="height" value="270" />
+					<param name="left" value="565" />
+					<param name="texture" value="$VAR[texture_preview_fanart3]" />
+					<param name="top" value="-95" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="modal_thumb_16x9" />
+					<param name="height" value="270" />
+					<param name="left" value="60" />
+					<param name="texture" value="$VAR[texture_preview_fanart4]" />
+					<param name="top" value="545" />
+					<param name="width" value="480" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="modal_thumb_16x9" />
+					<param name="height" value="270" />
+					<param name="left" value="565" />
+					<param name="texture" value="$VAR[texture_preview_fanart5]" />
+					<param name="top" value="545" />
+					<param name="width" value="480" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- marquee: a close-up of the rows, the row's icon on the first -->
+			<include content="grp_preview_frame">
+				<param name="visible" value="$EXP[preview_marquee]" />
+				<control type="image">
+					<left>126</left>
+					<top>243</top>
+					<width>64</width>
+					<height>64</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="lemon_meringue">$INFO[Container(100).ListItem.Art(icon)]</texture>
+				</control>
+				<control type="label">
+					<left>205</left>
+					<top>208</top>
+					<width>600</width>
+					<height>600</height>
+					<label>$INFO[Container(3370).ListItemAbsolute(0).Label,[COLOR lemon_meringue],[/COLOR]][CR]$INFO[Container(3370).ListItemAbsolute(1).Label][CR]$INFO[Container(3370).ListItemAbsolute(2).Label][CR]$INFO[Container(3370).ListItemAbsolute(3).Label][CR]$INFO[Container(3370).ListItemAbsolute(4).Label][CR]$INFO[Container(3370).ListItemAbsolute(5).Label][CR]$LOCALIZE[21899]</label>
+					<font>title_compact_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+			</include>
+		</control>
+		<include content="blk_preview_cover" />
+	</include>
+
+	<include name="grp_preview_frame"><!-- a frame, inside its own grouplist so the page clips it; shown once the row's items have landed -->
+		<control type="group">
+			<visible>$PARAM[visible] + $EXP[preview_ready]</visible>
+			<include content="ani_visible/hidden_fade1x" />
+			<nested />
+		</control>
+	</include>
+
+	<include name="blk_preview_backdrop"><!-- the focus art blurred and darkened as the views do, faded in over black; black alone under full-page art -->
+		<control type="group">
+			<control type="image">
+				<texture diffuse="$PARAM[diffuse]">common/black.png</texture>
+			</control>
+			<control type="image">
+				<visible>$EXP[preview_backdrop_ready] + !$EXP[preview_list_fanart_large] + !$EXP[preview_billboard] + !$EXP[preview_billboard_bare]</visible>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="$PARAM[diffuse]">$INFO[Container(9370).ListItem.Art(background)]</texture>
+				<include content="ani_visible/hidden_fade1x" />
+				<include content="efx_art_darken">
+					<param name="target" value="Container(9370).ListItem.Art(background_darken)" />
+				</include>
 			</control>
 		</control>
 	</include>
 
-	<include name="txt_preview_title"><!-- a list row's title at the frame's scale: title_compact_xs on a 44 pitch -->
-		<param name="textcolor" default="ghosted" />
+	<include name="blk_preview_cover"><!-- rounds the page corners art runs past: the backdrop behind the page, cut by list square's mask (a 720 rounded
+	     hole at 15,180), shown once the page rests. The page rests at 135, so the copy sits 120 px off the real backdrop -->
+		<control type="group">
+			<left>-15</left>
+			<top>-180</top>
+			<width>1920</width>
+			<height>1080</height>
+			<include content="ani_{type}_fade"><!-- in: once the 400 ms slide has landed -->
+				<param name="condition" value="$EXP[editor_slid]" />
+				<param name="delay" value="1.333x" />
+				<param name="time" value="0.1x" /><!-- a zero-length Conditional skips its delay -->
+				<param name="type" value="Conditional" />
+			</include>
+			<include content="ani_{type}_fade"><!-- out: at once, as the page starts to move -->
+				<param name="condition" value="!$EXP[editor_slid]" />
+				<param name="end" value="0" />
+				<param name="start" value="100" />
+				<param name="type" value="Conditional" />
+			</include>
+			<include content="img_blur_slideshow">
+				<param name="diffuse" value="masks/list_square.png" />
+			</include>
+		</control>
+	</include>
+
+	<include name="img_preview_art"><!-- an art slot: the art cropped to fill, black when the item has none -->
+		<control type="image">
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<aspectratio scalediffuse="false">scale</aspectratio>
+			<texture background="true" diffuse="diffuses/$PARAM[diffuse].png" fallback="common/black.png">$PARAM[texture]</texture>
+		</control>
+	</include>
+
+	<include name="img_preview_ring"><!-- the focus ring, 6 outside the art and drawn before it -->
+		<control type="group">
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<include content="img_ring">
+				<param name="cap" value="18" />
+				<param name="color" value="lemon_meringue" />
+				<param name="ring" value="$PARAM[ring]" />
+			</include>
+		</control>
+	</include>
+
+	<include name="img_preview_logo"><!-- the item's clearlogo, when the row shows logos and the item has one -->
+		<param name="align" default="center" />
+		<param name="top" default="0" />
 		<definition>
-			<control type="label">
-				<width>320</width>
-				<height>44</height>
-				<aligny>center</aligny>
-				<label>$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Label]</label>
-				<font>title_compact_xs</font>
-				<textcolor>$PARAM[textcolor]</textcolor>
+			<control type="image">
+				<visible>$EXP[preview_clearlogo$PARAM[n]]</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
+				<texture background="true">$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Art(clearlogo)]</texture>
 			</control>
 		</definition>
 	</include>
 
-	<include name="grp_preview_overhang"><!-- a berth left of the page's x 0: at rest the page sits just past 5000's edge, the clips meet empty
+	<include name="txt_preview_rows"><!-- eleven rows on a 40 pitch: six live titles, the first lit, then the placeholder word -->
+		<control type="label">
+			<left>$PARAM[left]</left>
+			<top>129</top>
+			<width>$PARAM[width]</width>
+			<height>440</height>
+			<label>$INFO[Container(3370).ListItemAbsolute(0).Label,[COLOR lemon_meringue],[/COLOR]][CR]$INFO[Container(3370).ListItemAbsolute(1).Label][CR]$INFO[Container(3370).ListItemAbsolute(2).Label][CR]$INFO[Container(3370).ListItemAbsolute(3).Label][CR]$INFO[Container(3370).ListItemAbsolute(4).Label][CR]$INFO[Container(3370).ListItemAbsolute(5).Label][CR]$LOCALIZE[21899][CR]$LOCALIZE[21899][CR]$LOCALIZE[21899][CR]$LOCALIZE[21899][CR]$LOCALIZE[21899]</label>
+			<font>title_compact_preview</font>
+			<textcolor>ghosted</textcolor>
+		</control>
+	</include>
+
+	<include name="txt_preview_title_year"><!-- the identity line: "Title. Year" -->
+		<param name="top" default="0" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="label">
+				<visible>$PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>32</height>
+				<label>$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Label]$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Year,. ]</label>
+				<font>description_s</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_preview_quote"><!-- the reel's quote phase: the tagline over the identity, centred as a block and running off the right -->
+		<control type="grouplist">
+			<left>400</left>
+			<width>360</width>
+			<height>720</height>
+			<orientation>vertical</orientation>
+			<align>center</align>
+			<itemgap>50</itemgap>
+			<control type="textbox"><!-- auto height: the grouplist centres what is drawn, two lines or three -->
+				<width>360</width>
+				<height max="242">auto</height>
+				<label>$VAR[label_preview_quote]</label>
+				<font>title_compact_preview_m</font>
+				<textcolor>lemon_meringue</textcolor>
+			</control>
+			<include content="txt_preview_title_year">
+				<param name="left" value="0" />
+				<param name="n" value="1" />
+				<param name="visible" value="!$EXP[preview_clearlogo1]" />
+				<param name="width" value="360" />
+			</include>
+			<include content="img_preview_logo">
+				<param name="align" value="left" />
+				<param name="aligny" value="top" />
+				<param name="height" value="60" />
+				<param name="left" value="0" />
+				<param name="n" value="1" />
+				<param name="width" value="240" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_preview_identity"><!-- billboard's identity: the logo or title, then the plot, anchored to the bottom so a long title pushes up -->
+		<control type="grouplist">
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>600</width>
+			<height>280</height>
+			<orientation>vertical</orientation>
+			<align>bottom</align>
+			<itemgap>20</itemgap>
+			<include content="img_preview_logo">
+				<param name="align" value="$PARAM[align]" />
+				<param name="aligny" value="bottom" />
+				<param name="height" value="110" />
+				<param name="left" value="0" />
+				<param name="n" value="$PARAM[n]" />
+				<param name="width" value="600" />
+			</include>
+			<control type="textbox">
+				<visible>!$EXP[preview_clearlogo$PARAM[n]]</visible>
+				<width>600</width>
+				<height max="124">auto</height>
+				<align>$PARAM[align]</align>
+				<label>$INFO[Container(3370).ListItemAbsolute($PARAM[n]).Label]</label>
+				<font>title_wide_l</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<control type="textbox">
+				<visible>$PARAM[plot]</visible>
+				<width>600</width>
+				<height max="105">auto</height>
+				<label>$VAR[label_preview_plot$PARAM[n]]</label>
+				<font>button_s</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+		</control>
+	</include>
+
+	<include name="grp_preview_overhang"><!-- art left of the page's x 0: at rest the page sits just past 5000's edge, the clips meet empty
 	     and Kodi draws it clipped by 5000 only, beside the list. Shown only while the page is in or sliding; alpha, so it keeps processing -->
 		<control type="group">
 			<include content="ani_{type}_fade"><!-- in: the slide's first frames still have the page at rest; 75 ms covers a 24 Hz frame -->
@@ -207,91 +1148,43 @@
 		</control>
 	</include>
 
-	<include name="tpl_preview_berth"><!-- an art berth; art-less, it draws as the views' dead art: black, the row's icon over it -->
-		<control type="group">
-			<left>$PARAM[left]</left>
-			<top>$PARAM[top]</top>
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
-			<control type="image">
-				<texture diffuse="$PARAM[diffuse].png">common/black.png</texture>
-			</control>
-			<include content="img_art">
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="id" value="$PARAM[art_id]" />
-				<param name="texture" value="$PARAM[texture]" />
-			</include>
-			<include content="img_icon"><!-- after the art, so it reads the art's texture name from this frame -->
-				<param name="colordiffuse" value="lemon_meringue" />
-				<param name="texture" value="$INFO[Container(100).ListItem.Art(icon)]" />
-				<visible>String.IsEmpty(Control.GetLabel($PARAM[art_id]))</visible>
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-			</include>
-		</control>
-	</include>
-
-	<include name="ctn_preview_source"><!-- the frames read its items by position: the stubs for a stubbed row, else the library, then the stubs to fill -->
+	<include name="ctn_preview_source"><!-- the frames read its first six items: your picks, the newest, then placeholders; 9370 serves the backdrop's blur -->
 		<control type="list" id="3370"><!-- visible, as a hidden list never fetches; disabled, so the mouse can't focus it -->
 			<enable>false</enable>
-			<content>
-				<include content="blk_preview_stubs">
-					<param name="visible" value="$EXP[preview_stubbed]" />
-				</include>
-			</content>
-			<content limit="10" sortby="dateadded" sortorder="descending">$VAR[content_preview]</content><!-- a sort keeps playback from refreshing it (Announce) -->
+			<content sortby="random">$VAR[content_preview_picks]</content><!-- a sort keeps playback from refreshing it (Announce); random deals a new order each fetch -->
+			<content limit="6" sortby="dateadded" sortorder="descending">$VAR[content_preview]</content>
 			<content>
 				<include content="blk_preview_stubs" />
 			</content>
 			<itemlayout />
 			<focusedlayout />
 		</control>
+		<include content="ctn_helper">
+			<param name="content" value="$VAR[content_preview_backdrop]" />
+			<param name="id" value="9370" />
+			<param name="visible" value="$EXP[preview_ready]" /><!-- hidden, it never reads its URL, so it serves once 3370 has landed: keep it unanimated and after 3370 -->
+		</include>
 	</include>
 
-	<include name="blk_preview_stubs"><!-- stand-ins for rows with no library or too few items; a <thumb> on an item shows a picture, else the row's icon -->
-		<param name="visible" default="true" />
-		<definition>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31925]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31926]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31927]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31928]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31929]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31930]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31931]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31932]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31933]</label>
-			</item>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$LOCALIZE[31934]</label>
-			</item>
-		</definition>
+	<include name="blk_preview_stubs"><!-- stand-ins for rows with no library or a short one: black art, a placeholder title -->
+		<item>
+			<label>$LOCALIZE[369]</label>
+		</item>
+		<item>
+			<label>$LOCALIZE[369]</label>
+		</item>
+		<item>
+			<label>$LOCALIZE[369]</label>
+		</item>
+		<item>
+			<label>$LOCALIZE[369]</label>
+		</item>
+		<item>
+			<label>$LOCALIZE[369]</label>
+		</item>
+		<item>
+			<label>$LOCALIZE[369]</label>
+		</item>
 	</include>
 
 </includes>
