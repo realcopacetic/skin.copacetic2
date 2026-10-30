@@ -19,14 +19,15 @@
         { "type": "assign", "value": "Player.HasMedia + [{listitem}{@edges:{edge}.nowrap}({range}).IsPlaying | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,set) + String.IsEqual(Window(home).Property(player_setid),{listitem}{@edges:{edge}.nowrap}({range}).DBID)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,tvshow) + String.IsEqual(Window(home).Property(player_tvshowid),{listitem}{@edges:{edge}.nowrap}({range}).DBID)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,tvshow) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_tvshowtitle),{listitem}{@edges:{edge}.nowrap}({range}).Title)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,season) + String.IsEqual(Window(home).Property(player_tvshowid),{listitem}{@edges:{edge}.nowrap}({range}).TVShowDBID) + String.IsEqual(Window(home).Property(player_season),{listitem}{@edges:{edge}.nowrap}({range}).Season)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,season) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).TVShowDBID) + String.IsEqual(Window(home).Property(player_tvshowtitle),{listitem}{@edges:{edge}.nowrap}({range}).TVShowTitle) + String.IsEqual(Window(home).Property(player_season),{listitem}{@edges:{edge}.nowrap}({range}).Season)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,artist) + !String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEqual(Window(home).Property(player_artistid_1),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_2),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_3),{listitem}{@edges:{edge}.nowrap}({range}).DBID)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,artist) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEqual(Window(home).Property(player_artist_1),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_2),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_3),{listitem}{@edges:{edge}.nowrap}({range}).Artist)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + !String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_albumid),{listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DiscNumber) | String.IsEqual(Window(home).Property(player_disc),{listitem}{@edges:{edge}.nowrap}({range}).DiscNumber)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_albumartist),{listitem}{@edges:{edge}.nowrap}({range}).Artist) + String.IsEqual(Window(home).Property(player_album),{listitem}{@edges:{edge}.nowrap}({range}).Album)]]" }
       ]
     },
-    "nowplaying_{texture_prefix}_{item}_{range}": {
+    "nowplaying_shown_{texture_prefix}_{item}_{range}": {
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
       "range": { "start": -3, "end": 3 },
-      "filter": "{slot_filter} + In({art}, [all, {item}]) + In({range}, {slot_range})",
+      "filter": "{slot_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not_equals({texture_prefix}, secondary)",
       "rules": [
-        { "type": "assign", "value": "$EXP[nowplaying_{texture_prefix}_{range}]" }
+        { "condition": "In({range}, {probe_range}) + not_equals({layout}, reel) | In({range}, {probe_range}) + {probe_reel}", "type": "assign", "value": "Control.IsVisible(6{index}{range+3})" },
+        { "type": "assign", "value": "$EXP[nowplaying_{texture_prefix}_{range}] + !$EXP[nowplaying_landing_suppressed]" }
       ]
     },
     "base_lag_{texture_prefix}_prev": {
@@ -45,13 +46,13 @@
         { "type": "assign", "value": "![{onprev}] + [[{onnext}] | [[{scrolling_next}] + String.IsEqual(Window(home).Property(LastScroll),Next)]]" }
       ]
     },
-    "nowplaying_{texture_prefix}_{item}_base_0": {
+    "nowplaying_shown_{texture_prefix}_{item}_base_0": {
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
       "filter": "{slot_filter} + {base_slots} + In({art}, [all, {item}])",
       "rules": [
-        { "type": "assign", "value": "[$EXP[base_lag_{texture_prefix}_prev] + $EXP[nowplaying_{texture_prefix}_wrap_1]] | [$EXP[base_lag_{texture_prefix}_next] + $EXP[nowplaying_{texture_prefix}_wrap_-1]] | [!$EXP[base_lag_{texture_prefix}_prev] + !$EXP[base_lag_{texture_prefix}_next] + $EXP[nowplaying_{texture_prefix}_0]]" }
+        { "type": "assign", "value": "[[$EXP[base_lag_{texture_prefix}_prev] + $EXP[nowplaying_{texture_prefix}_wrap_1]] | [$EXP[base_lag_{texture_prefix}_next] + $EXP[nowplaying_{texture_prefix}_wrap_-1]] | [!$EXP[base_lag_{texture_prefix}_prev] + !$EXP[base_lag_{texture_prefix}_next] + $EXP[nowplaying_{texture_prefix}_0]]] + !$EXP[nowplaying_landing_suppressed]" }
       ]
     },
     "nowplaying_list_any": {
