@@ -62,17 +62,30 @@
 		<!-- floor layer: base darkness + persistent slideshow blur; deliberately NO
 		     window animations — it rides every window melt in both directions -->
 		<param name="diffuse" default="common/white.png" />
+		<param name="hold" default="true" /><!-- the first slide crossfades in over the authored blur; view masks pass the splash only, as their raise must snap -->
 		<param name="resident" default="true" /><!-- when the textures are held; view masks pass their raise plus its pre-warm (notes: resident) -->
 		<definition>
 			<control type="group">
-				<control type="image"><!-- needed only until the first slide publishes; under an opaque 0x copy it draws for nothing (notes: Floor layer) -->
+				<control type="image"><!-- the splash's authored blur until the first slide publishes, so the splash leaves over the same picture; under an opaque 0x copy it draws for nothing (notes: Floor layer) -->
 					<visible>String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
-					<texture colordiffuse="squidink">$PARAM[diffuse]</texture>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture diffuse="$PARAM[diffuse]">$VAR[texture_splash_blur]</texture>
+					<include content="ani_{type}_fade"><!-- the first slide: held while the 0x copy fades in over it -->
+						<param name="condition" value="$PARAM[hold]" />
+						<param name="start" value="100" />
+						<param name="time" value="3x" />
+						<param name="type" value="Hidden" />
+					</include>
 				</control>
 				<control type="image">
 					<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<texture diffuse="$PARAM[diffuse]">$INFO[Window(home).Property(slideshow_blur)]</texture><!-- 0x copy: snap-populates at window open; the fading copy below handles slideshow crossfades -->
+					<include content="ani_{type}_fade"><!-- the first slide: fades in over the authored blur on the animation clock (this copy loads at once), so a slow background load in the fading copy can't cut it -->
+						<param name="condition" value="$PARAM[hold]" />
+						<param name="time" value="3x" />
+						<param name="type" value="Visible" />
+					</include>
 					<include content="efx_art_darken">
 						<param name="target" value="Window(home).Property(slideshow_darken)" />
 						<param name="time" value="3x" />
@@ -186,6 +199,7 @@
 					</include>
 					<include content="img_blur_slideshow">
 						<param name="diffuse" value="$PARAM[diffuse]" />
+						<param name="hold" value="!String.IsEmpty(Window(home).Property(splash))" /><!-- under the splash only: a raise (resident) must snap -->
 						<param name="resident" value="$PARAM[resident]" />
 					</include>
 				</control>
