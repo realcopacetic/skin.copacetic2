@@ -25,16 +25,20 @@
 	<expression name="preview_grid_fanart_large">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),fanart) + String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
 	<expression name="preview_grid_fanart_small">String.IsEqual(Container(100).ListItem.Property(layout),grid) + String.IsEqual(Container(100).ListItem.Property(art),fanart) + !String.IsEqual(Container(100).ListItem.Property(size),large)</expression>
 	<expression name="preview_marquee">String.IsEqual(Container(100).ListItem.Property(layout),marquee)</expression>
-	<expression name="preview_keyart1">String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(keyart))</expression><!-- the poster slot draws keyart -->
-	<expression name="preview_keyart2">String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(keyart))</expression>
-	<expression name="preview_clearlogo0">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(clearlogo))</expression><!-- the logo replaces the title -->
-	<expression name="preview_clearlogo1">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(clearlogo))</expression>
-	<expression name="preview_clearlogo4">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(clearlogo))</expression>
-	<expression name="preview_clearlogo5">String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(clearlogo))</expression>
-	<expression name="preview_landscape0">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(landscape))</expression><!-- the art carries the title: no logo or title over it -->
-	<expression name="preview_landscape2">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(landscape))</expression>
-	<expression name="preview_landscape3">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))</expression>
-	<expression name="preview_landscape5">String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))</expression>
+	<expression name="preview_shows_clearlogo">Control.IsVisible(5370)</expression><!-- the row's art settings as the frames draw them: each trails the setting by 0.5x (dly_preview_art) -->
+	<expression name="preview_prefers_landscape">Control.IsVisible(5371)</expression>
+	<expression name="preview_prefers_keyart">Control.IsVisible(5372)</expression>
+	<expression name="preview_switching">[String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + !Control.IsVisible(5370)] | [!String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true) + Control.IsVisible(5370)] | [String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !Control.IsVisible(5371)] | [!String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + Control.IsVisible(5371)] | [String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !Control.IsVisible(5372)] | [!String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + Control.IsVisible(5372)]</expression><!-- a setting has changed and its latch hasn't caught up: the frame is out -->
+	<expression name="preview_keyart1">$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(keyart))</expression><!-- the poster slot draws keyart -->
+	<expression name="preview_keyart2">$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(keyart))</expression>
+	<expression name="preview_clearlogo0">$EXP[preview_shows_clearlogo] + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(clearlogo))</expression><!-- the logo replaces the title -->
+	<expression name="preview_clearlogo1">$EXP[preview_shows_clearlogo] + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(clearlogo))</expression>
+	<expression name="preview_clearlogo4">$EXP[preview_shows_clearlogo] + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(clearlogo))</expression>
+	<expression name="preview_clearlogo5">$EXP[preview_shows_clearlogo] + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(clearlogo))</expression>
+	<expression name="preview_landscape0">$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(landscape))</expression><!-- the art carries the title: no logo or title over it -->
+	<expression name="preview_landscape2">$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(landscape))</expression>
+	<expression name="preview_landscape3">$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))</expression>
+	<expression name="preview_landscape5">$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))</expression>
 
 	<variable name="content_preview_picks"><!-- your picks for a type that has a picks file; a playlist that matches nothing for the rest, as an empty path keeps the last row's items and the empty folder lists its .gitkeep with hidden files shown -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">special://skin/extras/playlists/preview_movies.xsp</value>
@@ -56,32 +60,32 @@
 	</variable>
 
 	<variable name="texture_preview_poster0"><!-- keyart when the row prefers it, else the poster, else the thumb -->
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(0).Art(keyart)]</value>
+		<value condition="$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(0).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(poster))">$INFO[Container(3370).ListItemAbsolute(0).Art(poster)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value><!-- never a Default icon -->
 	</variable>
 	<variable name="texture_preview_poster1">
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(1).Art(keyart)]</value>
+		<value condition="$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(1).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(poster))">$INFO[Container(3370).ListItemAbsolute(1).Art(poster)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_poster2">
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(2).Art(keyart)]</value>
+		<value condition="$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(2).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(poster))">$INFO[Container(3370).ListItemAbsolute(2).Art(poster)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_poster3">
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(3).Art(keyart)]</value>
+		<value condition="$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(3).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(poster))">$INFO[Container(3370).ListItemAbsolute(3).Art(poster)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_poster4">
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(4).Art(keyart)]</value>
+		<value condition="$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(4).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(poster))">$INFO[Container(3370).ListItemAbsolute(4).Art(poster)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_poster5">
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_keyart),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(5).Art(keyart)]</value>
+		<value condition="$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(keyart))">$INFO[Container(3370).ListItemAbsolute(5).Art(keyart)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(poster))">$INFO[Container(3370).ListItemAbsolute(5).Art(poster)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
 	</variable>
@@ -117,37 +121,37 @@
 	</variable>
 	<variable name="texture_preview_fanart0"><!-- an episode's still, landscape when the row prefers it, else the fanart, else the thumb -->
 		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(0).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(0).Art(landscape)]</value>
+		<value condition="$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(0).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(0).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(0).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(0).Art(thumb)]</value><!-- never a Default icon -->
 	</variable>
 	<variable name="texture_preview_fanart1">
 		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(1).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(1).Art(landscape)]</value>
+		<value condition="$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(1).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(1).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(1).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(1).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart2">
 		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(2).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(2).Art(landscape)]</value>
+		<value condition="$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(2).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(2).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(2).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(2).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart3">
 		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(3).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(3).Art(landscape)]</value>
+		<value condition="$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(3).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(3).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(3).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(3).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart4">
 		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(4).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(4).Art(landscape)]</value>
+		<value condition="$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(4).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(4).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(4).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(4).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(4).Art(thumb)]</value>
 	</variable>
 	<variable name="texture_preview_fanart5">
 		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(5).DBType,episode) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(thumb)) + !String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(art_landscape),true) + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(5).Art(landscape)]</value>
+		<value condition="$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))">$INFO[Container(3370).ListItemAbsolute(5).Art(landscape)]</value>
 		<value condition="!String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(fanart))">$INFO[Container(3370).ListItemAbsolute(5).Art(fanart)]</value>
 		<value condition="!String.StartsWith(Container(3370).ListItemAbsolute(5).Art(thumb),Default)">$INFO[Container(3370).ListItemAbsolute(5).Art(thumb)]</value>
 	</variable>
@@ -588,7 +592,7 @@
 				</include>
 			</include>
 		</control>
-		<control type="grouplist"><!-- showcase: the billboard's identity block run off the left -->
+		<control type="grouplist"><!-- showcase: the billboard's identity block run off the left, the logo or title ending at the page's x 300 -->
 			<include content="grp_preview_frame">
 				<param name="visible" value="$EXP[preview_showcase]" />
 				<include content="img_preview_art">
@@ -609,7 +613,7 @@
 						<param name="width" value="420" />
 					</include>
 					<include content="blk_preview_identity">
-						<param name="align" value="left" />
+						<param name="align" value="right" />
 						<param name="left" value="-300" />
 						<param name="n" value="4" />
 						<param name="plot" value="true" />
@@ -957,12 +961,38 @@
 		<include content="blk_preview_cover" />
 	</include>
 
+	<include name="dly_preview_art"><!-- the row's clearlogo, landscape and keyart settings, each 0.5x late both ways (a delayed Visible, a held Hidden; reversible, so a flip back within 0.5x never reaches them):
+	     a toggle takes the frame out (preview_switching) and the frames draw the latched value, so the swap lands while it is out -->
+		<control type="group" id="5370">
+			<visible>String.IsEqual(Container(100).ListItem.Property(art_clearlogo),true)</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
+		<control type="group" id="5371">
+			<visible>String.IsEqual(Container(100).ListItem.Property(art_landscape),true)</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
+		<control type="group" id="5372">
+			<visible>String.IsEqual(Container(100).ListItem.Property(art_keyart),true)</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
+	</include>
+
 	<include name="grp_preview_frame"><!-- a frame, inside its own grouplist so the page clips it; shown once the row's items have landed -->
 		<control type="group">
-			<visible>$PARAM[visible] + $EXP[preview_ready]</visible>
-			<include content="efx_txt_entrance"><!-- out at once, in after 1x as text enters; no slide or zoom, which would carry cut art's edges past the page's clip -->
+			<visible>$PARAM[visible] + $EXP[preview_ready] + !$EXP[preview_switching]</visible>
+			<include content="ani_{type}_fade"><!-- out over 0.5x: a layout change, a refetch, or an art setting toggled (swapped unseen once out) -->
+				<param name="end" value="0" />
+				<param name="start" value="100" />
+				<param name="time" value="0.5x" />
+				<param name="type" value="Hidden" />
+			</include>
+			<include content="efx_txt_entrance"><!-- in after 1x as text enters; no slide or zoom, which would carry cut art's edges past the page's clip -->
 				<param name="delay_fade" value="1x" />
 				<param name="delay_zoom_slide" value="1.25x" />
+				<param name="reversible" value="true" /><!-- a drop mid-entrance rewinds; the Hidden fade above would start from 100 -->
 				<param name="slide" value="0" />
 				<param name="zoom" value="100,100" />
 			</include>
@@ -1198,6 +1228,7 @@
 	</include>
 
 	<include name="ctn_preview_source"><!-- the frames read its first six items: your picks, the newest, then placeholders; 9370 serves the backdrop's blur -->
+		<include content="dly_preview_art" /><!-- first: 9370's backdrop URL reads them too -->
 		<control type="list" id="3370"><!-- visible, as a hidden list never fetches; disabled, so the mouse can't focus it -->
 			<enable>false</enable>
 			<content sortby="random">$VAR[content_preview_picks]</content><!-- a sort keeps playback from refreshing it (Announce); random deals a new order each fetch -->
