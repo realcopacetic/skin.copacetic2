@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-
 	<!-- Notes: coding-notes/copacetic/skin/modal_shell.md -->
 
 	<!-- Modal shell: 1280x780 at 320,150, radius 28, built like the HUD pills; rects are shell-local
@@ -50,8 +49,8 @@
 	</variable>
 
 	<include name="atr_contextmenu_stash">
-		<!-- Mounted in btn_hidden_focus (and the info Tracks rows): every focused item writes its region and, outside primary (whose
-		     item the menu reads live), what the thumb needs, empty values included, so the menu always matches the item it opens for -->
+		<!-- In btn_hidden_focus and the info Tracks rows: each focus writes its region and, outside primary (read
+		     live), what the thumb needs, empty values too, so the menu matches the item it opens for -->
 		<param name="id" />
 		<param name="region" />
 		<definition>
@@ -73,10 +72,9 @@
 		</definition>
 	</include>
 
-
 	<include name="ani_{in}/{out}_modal">
-		<!-- Fade with a slight zoom about the shell centre; no slide, as a centred modal has no edge
-		     to arrive from. (notes: Modal animations) -->
+		<!-- Fade with a slight zoom about the shell centre (no slide: a centred modal has no edge to arrive
+		     from); the in leg waits 0.5x, so one dialog handing over to another reads as a step. (notes: Modal animations) -->
 		<param name="in" />
 		<param name="in_condition" default="true" />
 		<param name="out" />
@@ -84,8 +82,8 @@
 		<param name="reversible" default="true" /><!-- false for a Conditional pair: each leg resets as the other plays -->
 		<definition>
 			<animation type="$PARAM[in]" condition="$PARAM[in_condition]" reversible="$PARAM[reversible]">
-				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
-				<effect type="zoom" start="96" end="100" center="960,540" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" tween="sine" easing="inout" />
+				<effect type="zoom" start="96" end="100" center="960,540" time="transition_1x" delay="transition_0.5x" tween="sine" easing="inout" />
 			</animation>
 			<animation type="$PARAM[out]" condition="$PARAM[out_condition]" reversible="$PARAM[reversible]">
 				<effect type="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" />
@@ -152,15 +150,55 @@
 	</include>
 
 	<include name="img_modal_thumb">
-		<!-- One masked image per shape; each gets its texture only while the shape matches.
-		     (notes: img_modal_thumb) -->
+		<!-- One masked image per shape; each gets its texture only while the shape matches. In the berth a
+		     still twin sits under the crossfade, so a new shape shows its art at once. (notes: img_modal_thumb) -->
 		<param name="aspect" default="scale" />
 		<param name="diffuse" />
 		<param name="fadetime" default="0" />
-		<param name="gated" default="false" /><!-- true: alpha-gate on shape, so a shape switch hides the old image at once -->
+		<param name="gated" default="false" /><!-- true (berth): alpha-gate on shape so a switch hides the old image at once; adds the still twin -->
 		<param name="height" />
 		<param name="left" />
 		<param name="shape" default="true" />
+		<param name="texture" />
+		<param name="top" />
+		<param name="width" />
+		<definition>
+			<include content="img_modal_thumb_layer" condition="$PARAM[gated]"><!-- still twin: no fade, so it holds the new art the moment it loads -->
+				<param name="aspect" value="$PARAM[aspect]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime" value="0" />
+				<param name="gated" value="true" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="shape" value="$PARAM[shape]" />
+				<param name="texture" value="$PARAM[texture]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="width" value="$PARAM[width]" />
+			</include>
+			<include content="img_modal_thumb_layer">
+				<param name="aspect" value="$PARAM[aspect]" />
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fadetime" value="$PARAM[fadetime]" />
+				<param name="gated" value="$PARAM[gated]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="shape" value="$PARAM[shape]" />
+				<param name="texture" value="$PARAM[texture]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="width" value="$PARAM[width]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_modal_thumb_layer">
+		<!-- The image itself, for img_modal_thumb -->
+		<param name="aspect" />
+		<param name="diffuse" />
+		<param name="fadetime" />
+		<param name="gated" />
+		<param name="height" />
+		<param name="left" />
+		<param name="shape" />
 		<param name="texture" />
 		<param name="top" />
 		<param name="width" />
@@ -170,9 +208,9 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<include content="atr_modal_thumb_$PARAM[aspect]" />
 				<texture diffuse="$PARAM[diffuse]" background="true">$PARAM[texture]</texture>
 				<fadetime>$PARAM[fadetime]</fadetime>
+				<include content="atr_modal_thumb_$PARAM[aspect]" />
 				<include content="ani_conditional_fade0x" condition="$PARAM[gated]">
 					<param name="condition" value="$PARAM[shape]" />
 				</include>
@@ -191,9 +229,9 @@
 	</include>
 
 	<include name="blk_modal_thumb">
-		<!-- Thumbnail berth: 16,16 498x748, art scaled by height and centred vertically. Every shape holds
-		     the current art and alpha picks one, so a new shape shows at once and crossfades 1x like a
-		     scroll. Icon-only items draw nothing here, only in their row. (notes: blk_modal_thumb) -->
+		<!-- Thumbnail berth: 16,16 498x748, art scaled by height and centred vertically. Same shape: 1x
+		     crossfade; new shape: the old hides at once and the new shows at once (still twin). Icon-only items
+		     draw nothing here, only in their row. (notes: blk_modal_thumb) -->
 		<param name="fit_1x1" default="false" /><!-- true: FileBrowser fits untyped images whole, inset 60 like flat art, instead of cropping them square -->
 		<param name="site" /><!-- mappings_modal.json item: select -->
 		<param name="visible" default="true" />
@@ -209,7 +247,7 @@
 					<param name="height" value="748" />
 					<param name="left" value="16" />
 					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_2x3]" />
-					<param name="texture" value="$VAR[texture_modal_$PARAM[site]]" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_2x3]" />
 					<param name="top" value="16" />
 					<param name="width" value="498" />
 				</include>
@@ -220,7 +258,7 @@
 					<param name="height" value="498" />
 					<param name="left" value="16" />
 					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_1x1]" />
-					<param name="texture" value="$VAR[texture_modal_$PARAM[site]]" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
 					<param name="top" value="141" />
 					<param name="width" value="498" />
 				</include>
@@ -232,7 +270,7 @@
 					<param name="height" value="378" />
 					<param name="left" value="76" />
 					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_1x1]" />
-					<param name="texture" value="$VAR[texture_modal_$PARAM[site]]" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
 					<param name="top" value="201" />
 					<param name="width" value="378" />
 				</include>
@@ -243,7 +281,7 @@
 					<param name="height" value="280" />
 					<param name="left" value="16" />
 					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_16x9]" />
-					<param name="texture" value="$VAR[texture_modal_$PARAM[site]]" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_16x9]" />
 					<param name="top" value="250" />
 					<param name="width" value="498" />
 				</include>
@@ -254,7 +292,7 @@
 					<param name="height" value="92" />
 					<param name="left" value="16" />
 					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_27x5]" />
-					<param name="texture" value="$VAR[texture_modal_$PARAM[site]]" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_27x5]" />
 					<param name="top" value="344" />
 					<param name="width" value="498" />
 				</include>
@@ -266,7 +304,7 @@
 					<param name="height" value="628" />
 					<param name="left" value="76" />
 					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_flat]" />
-					<param name="texture" value="$VAR[texture_modal_$PARAM[site]]" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_flat]" />
 					<param name="top" value="76" />
 					<param name="width" value="378" />
 				</include>
@@ -599,17 +637,17 @@
 				</include>
 			</control>
 			<control type="radiobutton" id="8">
-				<include content="atr_modal_setting">
-					<param name="width" value="$PARAM[width]" />
-				</include>
 				<textwidth>874</textwidth>
 				<radioposx>944</radioposx><!-- the panel defaults' right margin, in the narrower row -->
-			</control>
-			<control type="spincontrolex" id="9">
 				<include content="atr_modal_setting">
 					<param name="width" value="$PARAM[width]" />
 				</include>
+			</control>
+			<control type="spincontrolex" id="9">
 				<textwidth>874</textwidth>
+				<include content="atr_modal_setting">
+					<param name="width" value="$PARAM[width]" />
+				</include>
 			</control>
 			<control type="edit" id="12">
 				<include content="atr_modal_setting">
@@ -617,10 +655,10 @@
 				</include>
 			</control>
 			<control type="sliderex" id="13">
+				<textwidth>664</textwidth>
 				<include content="atr_modal_setting">
 					<param name="width" value="$PARAM[width]" />
 				</include>
-				<textwidth>664</textwidth>
 			</control>
 			<control type="label" id="14"><!-- group title -->
 				<width>$PARAM[width]</width>
