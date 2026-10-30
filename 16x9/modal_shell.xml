@@ -12,6 +12,38 @@
 	<expression name="modal_open">System.HasVisibleModalDialog + !$EXP[dialog_passthrough]</expression><!-- a modal dialog is up, busy spinners aside: host content steps back -->
 	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(selectvideoversion) | Window.IsActive(selectvideoextra) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(virtualkeyboard) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter)</expression><!-- dialogs on the modal shell: Select and its Choose version / Choose extra copies, then the keyboard and the DialogSettings.xml names after mediasource -->
 
+	<expression name="modal_versions">Window.IsVisible(selectvideoversion) | Window.IsVisible(selectvideoextra) | Window.IsVisible(managevideoversions) | Window.IsVisible(managevideoextras)</expression><!-- Choose version / extra and the managers: rows named by version, detail by stream; IsVisible holds through the close -->
+	<expression name="label2_versions_row_empty">String.IsEmpty(ListItem.Label2) + ![$EXP[modal_versions] + [!String.IsEmpty(ListItem.Duration) | !String.IsEmpty(ListItem.VideoResolution)]]</expression><!-- the managers set no Label2: the stream line stands in -->
+	<variable name="label_select_heading">
+		<value condition="Window.IsVisible(selectvideoversion)">$LOCALIZE[31927]</value>
+		<value condition="Window.IsVisible(selectvideoextra)">$LOCALIZE[31928]</value>
+		<value>$INFO[Control.GetLabel(1)]</value>
+	</variable>
+	<variable name="label_versions_row">
+		<value condition="$EXP[modal_versions] + !String.IsEmpty(ListItem.VideoVersionName)">$INFO[ListItem.VideoVersionName]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="label2_versions_row"><!-- runtime • resolution • HDR • audio, each lead row needing its field; Kodi's path otherwise -->
+		<value condition="$EXP[modal_versions] + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]$VAR[label_resolution, • ]$VAR[label_versions_hdr, • ]$VAR[label_versions_audio, • ]</value>
+		<value condition="$EXP[modal_versions] + !String.IsEmpty(ListItem.VideoResolution)">$VAR[label_resolution]$VAR[label_versions_hdr, • ]$VAR[label_versions_audio, • ]</value>
+		<value>$INFO[ListItem.Label2]</value>
+	</variable>
+	<variable name="label_versions_audio">
+		<value condition="!String.IsEmpty(ListItem.AudioCodec)">$VAR[label_versions_audiocodec]$VAR[label_audiochannels, ]</value>
+	</variable>
+	<variable name="label_versions_audiocodec"><!-- short codec names: the row beside the thumbnail has ~400 px -->
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">TrueHD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">$LOCALIZE[31159]</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra)">$LOCALIZE[31160]</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dca)">$LOCALIZE[31161]</value>
+		<value>[UPPERCASE]$INFO[ListItem.AudioCodec][/UPPERCASE]</value>
+	</variable>
+	<variable name="label_versions_hdr">
+		<value condition="String.IsEqual(ListItem.HDRType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(ListItem.HDRType,hdr10)">$LOCALIZE[31162]</value>
+		<value condition="String.IsEqual(ListItem.HDRType,hlg)">$LOCALIZE[31113]</value>
+	</variable>
+
 	<expression name="contextmenu_live">String.IsEqual(Window(home).Property(contextmenu_region),primary)</expression>
 	<expression name="contextmenu_content_2x3">[$EXP[contextmenu_live] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)]] | [!$EXP[contextmenu_live] + [String.IsEqual(Window(home).Property(contextmenu_dbtype),movie) | String.IsEqual(Window(home).Property(contextmenu_dbtype),tvshow) | String.IsEqual(Window(home).Property(contextmenu_dbtype),season) | String.IsEqual(Window(home).Property(contextmenu_dbtype),set) | String.IsEqual(Window(home).Property(contextmenu_dbtype),musicvideo)]]</expression>
 	<expression name="contextmenu_content_16x9">[$EXP[contextmenu_live] + [String.IsEqual(ListItem.DBType,episode)]] | [!$EXP[contextmenu_live] + [String.IsEqual(Window(home).Property(contextmenu_dbtype),episode)]]</expression>
@@ -435,15 +467,13 @@
 		<param name="height" />
 		<param name="label" />
 		<param name="left" />
-		<param name="right" default="0" /><!-- the wide twin's; a row that draws something at its end passes it, and right_narrow 500 more -->
-		<param name="right_narrow" default="500" />
 		<param name="textcolor" />
 		<param name="thumbnail" />
 		<param name="top" default="0" />
 		<definition>
 			<control type="label"><!-- wide -->
 				<left>$PARAM[left]</left>
-				<right>$PARAM[right]</right>
+				<right>0</right>
 				<top>$PARAM[top]</top>
 				<height>$PARAM[height]</height>
 				<label>$PARAM[label]</label>
@@ -456,7 +486,7 @@
 			</control>
 			<control type="label"><!-- narrow -->
 				<left>$PARAM[left]</left>
-				<right>$PARAM[right_narrow]</right>
+				<right>500</right>
 				<top>$PARAM[top]</top>
 				<height>$PARAM[height]</height>
 				<label>$PARAM[label]</label>
@@ -492,8 +522,7 @@
 	</include>
 
 	<include name="blk_modal_row_simple">
-		<!-- a simple row: one label, centred on the 100 row. right and right_narrow aren't declared, so
-		     when unset they forward undefined and the twins' defaults apply -->
+		<!-- a simple row: one label, centred on the 100 row -->
 		<param name="textcolor" />
 		<param name="thumbnail" />
 		<definition>
@@ -502,63 +531,31 @@
 				<param name="height" value="100" />
 				<param name="label" value="$INFO[ListItem.Label]" />
 				<param name="left" value="30" />
-				<param name="right" value="$PARAM[right]" />
-				<param name="right_narrow" value="$PARAM[right_narrow]" />
-				<param name="textcolor" value="$PARAM[textcolor]" />
-				<param name="thumbnail" value="$PARAM[thumbnail]" />
-				<nested />
-			</include>
-		</definition>
-	</include>
-
-	<include name="blk_modal_row_simple_star">
-		<!-- A simple row whose selected item (Kodi's default version) keeps its colour and shows a star at
-		     the row's end; the label stops 30 short of the star -->
-		<param name="textcolor" />
-		<param name="thumbnail" />
-		<definition>
-			<include content="blk_modal_row_simple">
-				<param name="right" value="100" />
-				<param name="right_narrow" value="600" />
-				<param name="textcolor" value="$PARAM[textcolor]" />
-				<param name="thumbnail" value="$PARAM[thumbnail]" />
-				<selectedcolor>$PARAM[textcolor]</selectedcolor>
-			</include>
-			<include content="img_modal_row_star">
 				<param name="textcolor" value="$PARAM[textcolor]" />
 				<param name="thumbnail" value="$PARAM[thumbnail]" />
 			</include>
 		</definition>
 	</include>
 
-	<include name="img_modal_row_star">
-		<!-- Star 40 at the row's end, 30 in, on a selected item (the default version); twins like the labels -->
+	<include name="atr_modal_selectedcolor">
+		<!-- the label keeps its own colour when selected -->
 		<param name="textcolor" />
-		<param name="thumbnail" />
 		<definition>
-			<control type="image"><!-- wide -->
+			<selectedcolor>$PARAM[textcolor]</selectedcolor>
+		</definition>
+	</include>
+
+	<include name="img_modal_row_badge">
+		<!-- Outlined star 30 on the row thumbnail's lower right, on a selected item (the default version); the Set default button's glyph -->
+		<definition>
+			<control type="image">
 				<visible>ListItem.IsSelected</visible>
-				<right>30</right>
-				<top>30</top>
-				<width>40</width>
-				<height>40</height>
+				<left>98</left>
+				<top>64</top>
+				<width>30</width>
+				<height>30</height>
 				<aspectratio>keep</aspectratio>
-				<texture colordiffuse="$PARAM[textcolor]">icons/Star.png</texture>
-				<include content="ani_conditional_fade0x">
-					<param name="condition" value="![$PARAM[thumbnail]]" />
-				</include>
-			</control>
-			<control type="image"><!-- narrow -->
-				<visible>ListItem.IsSelected</visible>
-				<right>530</right>
-				<top>30</top>
-				<width>40</width>
-				<height>40</height>
-				<aspectratio>keep</aspectratio>
-				<texture colordiffuse="$PARAM[textcolor]">icons/Star.png</texture>
-				<include content="ani_conditional_fade0x">
-					<param name="condition" value="$PARAM[thumbnail]" />
-				</include>
+				<texture colordiffuse="ghosted">icons/Star.png</texture>
 			</control>
 		</definition>
 	</include>
@@ -579,6 +576,10 @@
 		     and the label centres. (notes: blk_modal_row_detailed) -->
 		<param name="detailcolor" />
 		<param name="icon" default="blk_modal_row_icon" />
+		<param name="label" default="$INFO[ListItem.Label]" />
+		<param name="label2" default="$INFO[ListItem.Label2]" />
+		<param name="label2_empty" default="String.IsEmpty(ListItem.Label2)" /><!-- when label2 is blank: the detail hides and the label centres -->
+		<param name="selected_star" default="false" /><!-- true: a selected item shows a star badge on its thumbnail instead of the lemon labels -->
 		<param name="site" default="row" />
 		<param name="textcolor" />
 		<param name="thumbnail" />
@@ -594,23 +595,30 @@
 			<include content="blk_modal_label_twins">
 				<param name="font" value="description_l" />
 				<param name="height" value="38" />
-				<param name="label" value="$INFO[ListItem.Label]" />
+				<param name="label" value="$PARAM[label]" />
 				<param name="left" value="145" />
 				<param name="textcolor" value="$PARAM[textcolor]" />
 				<param name="thumbnail" value="$PARAM[thumbnail]" />
 				<param name="top" value="16" />
-				<animation effect="slide" end="0,15" time="0" condition="String.IsEmpty(ListItem.Label2)">Conditional</animation>
+				<animation effect="slide" end="0,15" time="0" condition="$PARAM[label2_empty]">Conditional</animation>
+				<include content="atr_modal_selectedcolor" condition="$PARAM[selected_star]">
+					<param name="textcolor" value="$PARAM[textcolor]" />
+				</include>
 			</include>
 			<include content="blk_modal_label_twins">
 				<param name="font" value="description_s" />
 				<param name="height" value="30" />
-				<param name="label" value="$INFO[ListItem.Label2]" />
+				<param name="label" value="$PARAM[label2]" />
 				<param name="left" value="145" />
 				<param name="textcolor" value="$PARAM[detailcolor]" />
 				<param name="thumbnail" value="$PARAM[thumbnail]" />
 				<param name="top" value="54" />
-				<visible>!String.IsEmpty(ListItem.Label2)</visible>
+				<visible>![$PARAM[label2_empty]]</visible>
+				<include content="atr_modal_selectedcolor" condition="$PARAM[selected_star]">
+					<param name="textcolor" value="$PARAM[detailcolor]" />
+				</include>
 			</include>
+			<include content="img_modal_row_badge" condition="$PARAM[selected_star]" />
 		</definition>
 	</include>
 
@@ -619,6 +627,9 @@
 		     4px bar. (notes: tpl_modal_list) -->
 		<param name="height" default="600" />
 		<param name="id" />
+		<param name="label" default="$INFO[ListItem.Label]" /><!-- detailed rows: the row's label and detail line -->
+		<param name="label2" default="$INFO[ListItem.Label2]" />
+		<param name="label2_empty" default="String.IsEmpty(ListItem.Label2)" />
 		<param name="ondown" default="noop" />
 		<param name="onleft" default="noop" />
 		<param name="onright" default="noop" />
@@ -627,8 +638,9 @@
 		<param name="picked_bar_visible" default="true" /><!-- runtime condition for the picked bar, e.g. the one window of a shared file -->
 		<param name="row_icon" default="blk_modal_row_icon" /><!-- what a detailed row draws in its 100x100 berth, e.g. img_modal_row_swatch -->
 		<param name="row_site" default="row" /><!-- icon shape source for detailed rows: row, or browse_row for FileBrowser -->
+		<param name="selected_star" default="false" /><!-- detailed rows: a selected item shows a star badge on its thumbnail instead of the lemon labels -->
 		<param name="stash_arttype" default="false" /><!-- Select: publish the focused row's art type for the FileBrowser that follows -->
-		<param name="style" /><!-- simple | simple_star | detailed -->
+		<param name="style" /><!-- simple | detailed -->
 		<param name="thumbnail" default="false" />
 		<param name="top" default="100" />
 		<param name="width" />
@@ -642,6 +654,10 @@
 					<include content="blk_modal_row_$PARAM[style]">
 						<param name="detailcolor" value="ghosted50" />
 						<param name="icon" value="$PARAM[row_icon]" />
+						<param name="label" value="$PARAM[label]" />
+						<param name="label2" value="$PARAM[label2]" />
+						<param name="label2_empty" value="$PARAM[label2_empty]" />
+						<param name="selected_star" value="$PARAM[selected_star]" />
 						<param name="site" value="$PARAM[row_site]" />
 						<param name="textcolor" value="ghosted50" />
 						<param name="thumbnail" value="$PARAM[thumbnail]" />
@@ -664,6 +680,10 @@
 					<include content="blk_modal_row_$PARAM[style]">
 						<param name="detailcolor" value="ibis" />
 						<param name="icon" value="$PARAM[row_icon]" />
+						<param name="label" value="$PARAM[label]" />
+						<param name="label2" value="$PARAM[label2]" />
+						<param name="label2_empty" value="$PARAM[label2_empty]" />
+						<param name="selected_star" value="$PARAM[selected_star]" />
 						<param name="site" value="$PARAM[row_site]" />
 						<param name="textcolor" value="ghosted" />
 						<param name="thumbnail" value="$PARAM[thumbnail]" />
