@@ -8,8 +8,8 @@
 	<variable name="texture_breadcrumb_fallback_right">
 		<value condition="$EXP[probe_breadcrumb_label_right]">icons/Copacetic.png</value>
 	</variable>
-	<variable name="texture_breadcrumb_jumpbar"><!-- two presses down when the secondary rail sits between the view and the jumpbar -->
-		<value condition="$EXP[secondary_present]">icons/CaretCircleDoubleDown.png</value>
+	<variable name="texture_breadcrumb_jumpbar"><!-- two presses down when the secondary rail sits between the view and the jumpbar; one on the jumpbar -->
+		<value condition="$EXP[secondary_present] + !$EXP[jumpbar_hasfocus]">icons/CaretCircleDoubleDown.png</value>
 		<value>icons/CaretCircleDown.png</value>
 	</variable>
 
@@ -20,14 +20,15 @@
 		<definition>
 			<include content="blk_breadcrumb">
 				<param name="fade" value="$PARAM[fade]" />
+				<param name="jumpbar" value="true" />
 				<param name="label_left" value="$VAR[label_breadcrumb_left_$PARAM[window]]" />
 				<param name="label_right" value="$VAR[label_breadcrumb_right_$PARAM[window]]" />
-				<param name="rotate_icon" value="$EXP[layout_vertical_$PARAM[window]] + !$EXP[jumpbar_hasfocus]" /><!-- the jumpbar's lightning has no direction to turn -->
+				<param name="rotate_icon" value="$EXP[layout_vertical_$PARAM[window]]" />
 				<param name="texture_left" value="$VAR[texture_breadcrumb_left_$PARAM[window]]" />
 				<param name="texture_right" value="$VAR[texture_breadcrumb_right_$PARAM[window]]" />
-				<param name="visible_jumpbar" value="$EXP[breadcrumb_visible_jumpbar_$PARAM[window]]" />
 				<param name="visible_left" value="[$PARAM[visible]] + $EXP[breadcrumb_visible_left_$PARAM[window]]" />
 				<param name="visible_right" value="[$PARAM[visible]] + $EXP[breadcrumb_visible_right_$PARAM[window]]" />
+				<param name="window" value="$PARAM[window]" />
 			</include>
 		</definition>
 	</include>
@@ -44,7 +45,6 @@
 				<param name="texture_left" value="$VAR[texture_breadcrumb_left_$PARAM[window]]" />
 				<param name="texture_right" value="$VAR[texture_breadcrumb_right_$PARAM[window]]" />
 				<param name="type_left" value="edit" />
-				<param name="visible_jumpbar" value="$EXP[breadcrumb_visible_jumpbar_$PARAM[window]]" />
 				<param name="visible_left" value="$EXP[window_current_$PARAM[window]]" />
 				<param name="visible_right" value="$EXP[window_current_$PARAM[window]] + $EXP[breadcrumb_visible_right_$PARAM[window]]" />
 			</include>
@@ -53,12 +53,13 @@
 
 	<include name="blk_breadcrumb">
 		<param name="fade" default="false" /><!-- true where a clock holds the right berth (Home): the right label pair fades in after it -->
+		<param name="jumpbar" default="false" /><!-- true adds the jumpbar's hints, from the window's breadcrumb_jumpbar_* -->
 		<param name="rotate_icon" default="false" />
 		<param name="type_left" default="label" />
 		<param name="visible" default="true" />
-		<param name="visible_jumpbar" default="false" />
 		<param name="visible_left" default="true" />
 		<param name="visible_right" default="true" />
+		<param name="window" /><!-- read with jumpbar only -->
 		<definition>
 			<control type="group">
 				<height>150</height>
@@ -93,15 +94,42 @@
 							<param name="texture" value="$PARAM[texture_right]" />
 							<param name="visible" value="$EXP[probe_breadcrumb_label_right]" /><!-- an empty label would still hold its icon's 120 -->
 						</include>
-						<include content="blk_breadcrumb_hint">
-							<param name="label" value="$LOCALIZE[31920]" />
+						<include content="blk_breadcrumb_jumpbar" condition="$PARAM[jumpbar]">
 							<param name="rotate_icon" value="$PARAM[rotate_icon]" />
-							<param name="texture" value="$VAR[texture_breadcrumb_jumpbar]" />
-							<param name="visible" value="$PARAM[visible_jumpbar]" />
+							<param name="window" value="$PARAM[window]" />
 						</include>
 					</control>
 				</control>
 			</control>
+		</definition>
+	</include>
+
+	<include name="blk_breadcrumb_jumpbar"><!-- the jumpbar loop's hints, where the next press goes: a pair per hint, so each fades in as the last one goes -->
+		<param name="hint" default="blk_breadcrumb_hint" /><!-- prb_breadcrumb_hint measures them -->
+		<param name="rotate_icon" default="false" />
+		<param name="window" />
+		<definition>
+			<include content="$PARAM[hint]"><!-- the view, to the letter button 62 -->
+				<param name="fade" value="true" />
+				<param name="label" value="$LOCALIZE[31925]" />
+				<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+				<param name="texture" value="$VAR[texture_breadcrumb_jumpbar]" />
+				<param name="visible" value="$EXP[breadcrumb_jumpbar_letter_$PARAM[window]]" />
+			</include>
+			<include content="$PARAM[hint]"><!-- the letter button to the page track 63, or the view straight there when it has no letter button -->
+				<param name="fade" value="true" />
+				<param name="label" value="$LOCALIZE[31926]" />
+				<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+				<param name="texture" value="$VAR[texture_breadcrumb_jumpbar]" />
+				<param name="visible" value="$EXP[breadcrumb_jumpbar_page_$PARAM[window]]" />
+			</include>
+			<include content="$PARAM[hint]"><!-- the page track, or the letter button with no track, back to the view -->
+				<param name="fade" value="true" />
+				<param name="label" value="$LOCALIZE[31639]" />
+				<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+				<param name="texture" value="icons/CaretCircleDown.png" />
+				<param name="visible" value="$EXP[breadcrumb_jumpbar_main_$PARAM[window]]" />
+			</include>
 		</definition>
 	</include>
 
@@ -117,7 +145,7 @@
 				<param name="label" value="$PARAM[label]" />
 				<param name="textcolor" value="ghosted50" />
 				<visible>$PARAM[visible]</visible>
-				<width max="600">auto</width><!-- with the jumpbar pair (Jumpbar 109 + 120) and its own 120, the row stays inside its 960 half and right aligned -->
+				<width max="530">auto</width><!-- with the widest jumpbar pair (Jump by letter 182 + 120) and its own 120, the row stays inside its 960 half and right aligned -->
 				<include content="ani_visible_fade1x_delay1x" condition="$PARAM[fade]" />
 			</include>
 			<control type="group">
