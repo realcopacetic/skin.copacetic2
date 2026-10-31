@@ -9,3 +9,11 @@ U+2008, U+200A (figure, punctuation, hair space) the space.
 8 Oct 2026: U+0191 and U+0192 (F with hook) borrow F and f, U+266F music sharp the number
 sign. Three glyphs drawn: U+2605 black star and U+2606 white star (regular five-point
 star, cap height tall) and U+221E infinity (monoline lemniscate, stroke as the hyphen).
+
+31 Oct 2026: six Latin-1 glyphs built from Onest's own outlines. U+00B9 superscript
+one is the 1 scaled, thickened and raised as Onest's own ² and ³ are from 2 and 3;
+U+00BC, U+00BD and U+00BE (¼ ½ ¾) set those small figures (and a small 4) either side
+of a fraction slash at the slash's slant, numerator at superscript height, denominator
+on the baseline. U+00B5 micro sign is the u with its left stem carried down to the p's
+descender. U+00A4 currency sign is drawn: a ring with four diagonal spokes, stroke as
+the l.
