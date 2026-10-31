@@ -474,7 +474,7 @@
 			<scrolltime>0</scrolltime>
 			<onup>4611</onup>
 			<ondown>noop</ondown>
-			<defaultcontrol always="true">3200</defaultcontrol><!-- always: skip the last focused rail; a missing or disabled 3200 falls through to the first rail that can take focus -->
+			<defaultcontrol always="true">3200</defaultcontrol><!-- always: skip the last focused rail; a hidden or disabled 3200 falls through to the first rail that can take focus -->
 			<include content="infoscreen_containers_$PARAM[window]" />
 		</control>
 		<include content="infoscreen_layouts_$PARAM[window]" />
@@ -559,25 +559,45 @@
 	</variable>
 
 	<!-- a rail shared by item types that never open together: its content (and label) by type (mappings_infoscreen.json) -->
-	<variable name="path_rail_episodes"><!-- an episode: itself and the unwatched episodes after it; a season: its episodes -->
+	<variable name="label_rail_episodes"><!-- a show: Next up; a season or episode: its season's episodes -->
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31201]</value>
+		<value>$INFO[ListItem.Season,$LOCALIZE[31217] ]</value>
+	</variable>
+	<variable name="texture_rail_episodes">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">icons/FastForward.png</value>
+		<value>icons/FilmStrip.png</value>
+	</variable>
+	<variable name="sortby_rail_episodes">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">userpreference</value>
+		<value>episode</value>
+	</variable>
+	<variable name="path_rail_episodes"><!-- a show: its next three unwatched episodes; an episode: itself and the unwatched episodes after it; a season: its episodes -->
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/-1/?xsp=%7B%22type%22%3A%20%22episodes%22%2C%20%22rules%22%3A%20%7B%22and%22%3A%20%5B%7B%22field%22%3A%20%22playcount%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%220%22%7D%2C%20%7B%22field%22%3A%20%22season%22%2C%20%22operator%22%3A%20%22greaterthan%22%2C%20%22value%22%3A%20%220%22%7D%5D%7D%2C%20%22order%22%3A%20%7B%22method%22%3A%20%22episode%22%2C%20%22direction%22%3A%20%22ascending%22%7D%2C%20%22limit%22%3A%203%7D</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/$INFO[ListItem.Season]/?xsp=%7B%22type%22%3A%20%22episodes%22%2C%20%22rules%22%3A%20%7B%22or%22%3A%20%5B%7B%22field%22%3A%20%22episode%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%22$INFO[ListItem.Episode]%22%7D%2C%20%7B%22and%22%3A%20%5B%7B%22field%22%3A%20%22episode%22%2C%20%22operator%22%3A%20%22greaterthan%22%2C%20%22value%22%3A%20%22$INFO[ListItem.Episode]%22%7D%2C%20%7B%22field%22%3A%20%22playcount%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%220%22%7D%5D%7D%5D%7D%2C%20%22order%22%3A%20%7B%22method%22%3A%20%22episode%22%2C%20%22direction%22%3A%20%22ascending%22%7D%7D</value>
 		<value>videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/$INFO[ListItem.Season]/</value>
 	</variable>
-	<variable name="label_rail_collection"><!-- a set: its own name; a film: its set's -->
+	<variable name="label_rail_collection_seasons"><!-- a set: its own name; a film: its set's; a show, season or episode: Seasons -->
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Label]</value>
-		<value>$INFO[ListItem.Set]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Set]</value>
+		<value>$LOCALIZE[33054]</value>
 	</variable>
-	<variable name="path_rail_collection">
+	<variable name="texture_rail_collection_seasons">
+		<value condition="String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,movie)">icons/CirclesThree.png</value>
+		<value>icons/TelevisionSimple.png</value>
+	</variable>
+	<variable name="sortby_rail_collection_seasons">
+		<value condition="String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,movie)">year</value>
+		<value>season</value>
+	</variable>
+	<variable name="path_rail_collection_seasons"><!-- a set: its films; a film: its set's; a show: its seasons; a season or episode: its show's -->
 		<value condition="String.IsEqual(ListItem.DBType,set)">videodb://movies/titles/?setid=$INFO[ListItem.DBID]</value>
-		<value>videodb://movies/titles/?setid=$INFO[ListItem.SetID]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie)">videodb://movies/titles/?setid=$INFO[ListItem.SetID]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/</value>
+		<value>videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/</value>
 	</variable>
 	<variable name="path_rail_actor_credits"><!-- the focused cast member's other titles, less this one (an episode: less its show) -->
 		<value condition="String.IsEqual(ListItem.DBType,episode)">plugin://script.copacetic.helper/?info=actor_credits&amp;label=$INFO[Container(50).ListItem.Label]&amp;exclude_value=$INFO[ListItem.TVShowTitle]&amp;limit=50</value>
 		<value>plugin://script.copacetic.helper/?info=actor_credits&amp;label=$INFO[Container(50).ListItem.Label]&amp;exclude_value=$INFO[ListItem.Title]&amp;limit=50</value>
-	</variable>
-	<variable name="path_rail_seasons"><!-- a show: its seasons; a season or episode: its show's -->
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/</value>
-		<value>videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/</value>
 	</variable>
 	<variable name="label_rail_soundtrack_source"><!-- album info: "Soundtrack for" the movie or TV show it's from, and the seasons it names -->
 		<value condition="!String.IsEmpty(Container(3205).ListItem.Property(soundtrack_seasons))">$LOCALIZE[31227] $INFO[Container(3205).ListItem.Title], $LOCALIZE[36904] $INFO[Container(3205).ListItem.Property(soundtrack_seasons)]</value>
