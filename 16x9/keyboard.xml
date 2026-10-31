@@ -8,6 +8,11 @@
 	<expression name="kb_col_10_empty">![Control.IsVisible(110) | Control.IsVisible(130) | Control.IsVisible(150) | Control.IsVisible(170)]</expression>
 	<expression name="kb_col_11_empty">![Control.IsVisible(111) | Control.IsVisible(131) | Control.IsVisible(151) | Control.IsVisible(171)]</expression>
 	<expression name="kb_col_12_empty">![Control.IsVisible(112) | Control.IsVisible(132) | Control.IsVisible(152) | Control.IsVisible(172)]</expression>
+	<expression name="kb_suggest">System.AddonIsEnabled(plugin.program.autocompletion) + !Control.IsVisible(310) + !Control.IsVisible(313)</expression><!-- not for a password (310 shows for one: System.HasHiddenInput goes false on reveal) nor while the Chinese candidates show -->
+	<expression name="kb_suggest_shown">$EXP[kb_suggest] + Integer.IsGreater(Container(3100).NumItems,0)</expression>
+	<variable name="content_kb_suggestions"><!-- the plugin sends the field's text to the provider it is set to -->
+		<value condition="$EXP[kb_suggest]">plugin://plugin.program.autocompletion?info=autocomplete&amp;&amp;id=$INFO[Control.GetLabel(312).index(1)]&amp;&amp;limit=9</value>
+	</variable>
 	<variable name="label_kb_heading"><!-- the engine only hides 311 when there is no heading, so its last label can linger -->
 		<value condition="Control.IsVisible(311)">$INFO[Control.GetLabel(311)]</value>
 	</variable>
@@ -136,6 +141,90 @@
 				</include>
 			</control>
 		</control>
+	</include>
+
+	<include name="blk_kb_suggestions">
+		<!-- DialogKeyboard's suggestion strip, in the 90 berth under the field (column-local): the plugin's list 3100
+		     loads offscreen (a hidden container loads nothing), and its labels show as auto-width buttons -->
+		<definition>
+			<control type="list" id="3100">
+				<include content="atr_offscreen" />
+				<content>$VAR[content_kb_suggestions]</content>
+				<itemlayout width="10" height="10" /><!-- a container with no layout serves no items to ListItemAbsolute -->
+				<focusedlayout width="10" height="10" />
+			</control>
+			<control type="image"><!-- 32, centred in an 80 block over column 0 -->
+				<visible>$EXP[kb_suggest_shown]</visible>
+				<left>31</left>
+				<top>229</top>
+				<width>32</width>
+				<height>32</height>
+				<texture colordiffuse="ghosted50">icons/MagnifyingGlass_bold.png</texture>
+			</control>
+			<control type="grouplist" id="3110"><!-- its own visible, not a parent's: hidden, a move into it follows its own move on (up to the field, down to the keys) -->
+				<visible>$EXP[kb_suggest_shown]</visible>
+				<left>87</left>
+				<top>220</top>
+				<width>960</width>
+				<height>50</height>
+				<orientation>horizontal</orientation>
+				<itemgap>30</itemgap>
+				<onup condition="ControlGroup(3110).HasFocus()">SetFocus(4110)</onup><!-- leaving, scroll back to the first: nothing else resets a grouplist's scroll, and the dialog stays in memory -->
+				<onup>312</onup>
+				<ondown condition="ControlGroup(3110).HasFocus()">SetFocus(4110)</ondown>
+				<ondown>3001</ondown>
+				<onleft>4000</onleft>
+				<onright condition="ControlGroup(3110).HasFocus()">SetFocus(4110)</onright>
+				<onright>4000</onright>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="0" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="1" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="2" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="3" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="4" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="5" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="6" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="7" />
+				</include>
+				<include content="btn_kb_suggestion">
+					<param name="n" value="8" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_kb_suggestion">
+		<!-- Suggestion $PARAM[n] of 3100 (0 first), as wide as its label. The plugin types it into the field and
+		     focuses done -->
+		<param name="n" />
+		<definition>
+			<control type="button" id="411$PARAM[n]">
+				<visible>!String.IsEmpty(Container(3100).ListItemAbsolute($PARAM[n]).Label)</visible>
+				<width max="600">auto</width>
+				<height>50</height>
+				<textoffsetx>0</textoffsetx>
+				<label>$INFO[Container(3100).ListItemAbsolute($PARAM[n]).Label]</label>
+				<font>description_s</font>
+				<texturefocus border="1,0,1,4" infill="false" colordiffuse="ghosted">controls/Underline.png</texturefocus><!-- the 3px line under the label, as DialogConfirm's text buttons -->
+				<texturenofocus />
+				<onclick>RunPlugin($ESCINFO[Container(3100).ListItemAbsolute($PARAM[n]).FileNameAndPath])</onclick>
+				<onclick>SetFocus(4110)</onclick><!-- back to the first, so the strip scrolls home before the plugin focuses done -->
+			</control>
+		</definition>
 	</include>
 
 	<include name="btn_kb_key">
