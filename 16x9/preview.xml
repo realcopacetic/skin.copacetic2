@@ -64,12 +64,15 @@
 	<expression name="preview_landscape3">$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(3).Art(landscape))</expression>
 	<expression name="preview_landscape5">$EXP[preview_prefers_landscape] + !String.IsEmpty(Container(3370).ListItemAbsolute(5).Art(landscape))</expression>
 
-	<variable name="content_preview_picks"><!-- your picks for a type that has a picks file; a playlist that matches nothing for the rest, as an empty path keeps the last row's items and the empty folder lists its .gitkeep with hidden files shown -->
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">special://skin/extras/playlists/preview_movies.xsp</value>
+	<variable name="preview_picks_movies"><!-- your movie picks, written once: the picks block lists them and the movies newest block drops them. Raw JSON, as a library path's options take it (no &, +, | or %xx in a title) -->
+		<value>["Dune: Part Three","Spider-Man: Brand New Day","You Can See Everything From Here","The Odyssey","Project Hail Mary","Resident Evil"]</value>
+	</variable>
+	<variable name="content_preview_picks"><!-- your picks for a type that has them; a playlist that matches nothing for the rest, as an empty path keeps the last row's items and the empty folder lists its .gitkeep with hidden files shown -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://movies/titles/?xsp={"type":"movies","rules":{"and":[{"field":"title","operator":"is","value":$VAR[preview_picks_movies]},{"field":"year","operator":"greaterthan","value":"2020"}]}}</value><!-- the six after 2020, so an older film of the same title isn't one -->
 		<value>special://skin/extras/playlists/empty.xsp</value>
 	</variable>
 	<variable name="content_preview"><!-- the newest (25 by default, bounded in the database for the library rows; sets, add-ons and favourites list all); ctn_preview_source draws six at random -->
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://recentlyaddedmovies/?xsp=%7B%22type%22%3A%22movies%22%2C%22rules%22%3A%7B%22or%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22isnot%22%2C%22value%22%3A%5B%22Dune%3A%20Part%20Three%22%2C%22Spider-Man%3A%20Brand%20New%20Day%22%2C%22You%20Can%20See%20Everything%20From%20Here%22%2C%22The%20Odyssey%22%2C%22Project%20Hail%20Mary%22%2C%22Resident%20Evil%22%5D%7D%2C%7B%22field%22%3A%22year%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%222021%22%7D%5D%7D%7D</value><!-- ordered and limited in SQL (titles/?xsp would build every film); the xsp drops what your picks match (their titles after 2020), so a film can't show twice: keep it in step with preview_movies.xsp -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://recentlyaddedmovies/?xsp={"type":"movies","rules":{"or":[{"field":"title","operator":"isnot","value":$VAR[preview_picks_movies]},{"field":"year","operator":"lessthan","value":"2021"}]}}</value><!-- ordered and limited in SQL (titles/?xsp would build every film); drops what the picks block matches (the year rule is its negation), so a film can't show twice -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),sets)">videodb://movies/sets/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),episodes)">videodb://recentlyaddedepisodes/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),musicvideos)">videodb://recentlyaddedmusicvideos/</value>
