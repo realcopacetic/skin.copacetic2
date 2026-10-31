@@ -5,6 +5,9 @@
   <expression name="settings_hasfocus_edit">ControlGroup(5).HasFocus | ControlGroup(4000).HasFocus</expression>
 
   <include name="blk_settings_panels">
+    <param name="buttons" default="blk_settings_buttons" />
+    <param name="hide_condition" default="$EXP[modal_open]" /><!-- a dialog passes its own: it is itself a modal -->
+    <param name="icons" default="blk_settings_button_icons" />
     <param name="left" default="330" />
     <definition>
       <include content="tpl_settings_category" />
@@ -14,7 +17,7 @@
           <param name="fadeout" value="false" />
         </include>
         <include content="ani_conditional_fade1x"><!-- steps back under a modal: the blurred backdrop stands in for glass -->
-          <param name="condition" value="!$EXP[modal_open]" />
+          <param name="condition" value="![$PARAM[hide_condition]]" />
           <param name="fadeout_time" value="0.5x" />
         </include>
         <control type="group">
@@ -69,8 +72,8 @@
           <param name="zoom" value="112.75" />
         </include>
         <include content="blk_panel_buttons">
-          <param name="buttons" value="blk_settings_buttons" />
-          <param name="icons" value="blk_settings_button_icons" />
+          <param name="buttons" value="$PARAM[buttons]" />
+          <param name="icons" value="$PARAM[icons]" />
           <param name="onleft" value="5" />
           <param name="onright" value="3" />
           <param name="onup" value="5" />
@@ -149,8 +152,50 @@
     </include>
   </include>
 
-  <variable name="label_settings_buttons"><!-- the description slot while a bar button has focus -->
+  <include name="blk_addonsettings_buttons"><!-- add-on settings: the level button, then DialogSettings' OK, Defaults and Cancel (only OK saves) -->
+    <include content="btn_modal">
+      <param name="id" value="20" />
+      <onclick>SettingsLevelChange</onclick><!-- Kodi cycles the level on this action, not on a click of 20 -->
+      <onback>5</onback>
+    </include>
+    <include content="btn_modal">
+      <param name="id" value="28" />
+      <onback>5</onback>
+    </include>
+    <include content="btn_modal">
+      <param name="id" value="30" />
+      <onback>5</onback>
+    </include>
+    <include content="btn_modal">
+      <param name="id" value="29" />
+      <onback>5</onback>
+    </include>
+  </include>
+
+  <include name="blk_addonsettings_button_icons">
+    <include content="img_modal_button">
+      <param name="icon" value="$VAR[texture_settings_level]" />
+      <param name="id" value="20" />
+    </include>
+    <include content="img_modal_button">
+      <param name="icon" value="icons/Check.png" />
+      <param name="id" value="28" />
+    </include>
+    <include content="img_modal_button">
+      <param name="icon" value="icons/ArrowClockwise.png" />
+      <param name="id" value="30" />
+    </include>
+    <include content="img_modal_button">
+      <param name="icon" value="icons/X.png" />
+      <param name="id" value="29" />
+    </include>
+  </include>
+
+  <variable name="label_settings_buttons"><!-- the description slot while a bar button has focus; Kodi labels 28-30 in add-on settings -->
     <value condition="Control.HasFocus(4001)">$LOCALIZE[15067]</value>
+    <value condition="Control.HasFocus(28)">$INFO[Control.GetLabel(28)]</value>
+    <value condition="Control.HasFocus(29)">$INFO[Control.GetLabel(29)]</value>
+    <value condition="Control.HasFocus(30)">$INFO[Control.GetLabel(30)]</value>
     <value>$INFO[Control.GetLabel(20)]</value>
   </variable>
 
