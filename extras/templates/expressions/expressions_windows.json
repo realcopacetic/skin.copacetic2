@@ -1,6 +1,13 @@
 {
   "mapping": "windows",
   "expressions": {
+    "art_clearlogo_present_probe_{window}": {
+      "note": "The focused item has a clearlogo, for the identity rows: probe 6362 where the window mounts prb_spotlight_reads (media windows, Home), the test itself elsewhere (search: its region family, art_clearlogo_present_search). billboard_slide_{window} keeps the test inline: 9300's darken params read it, ahead of the probe.",
+      "rules": [
+        { "condition": "equals({mode}, media) | equals({window}, home)", "type": "assign", "value": "Control.IsVisible(6362)" },
+        { "type": "assign", "value": "$EXP[art_clearlogo_present_{window}]" }
+      ]
+    },
     "art_clearlogo_present_{window}": {
       "filter": "not equals({window}, search)",
       "rules": [
@@ -118,9 +125,9 @@
       ]
     },
     "layout_{item}_active": {
-      "items": [ "billboard", "grid", "list", "panorama", "reel" ],
+      "items": [ "billboard", "list", "panorama", "reel" ],
       "rules": [
-        { "condition": "In({item}, [grid, list]) + equals({mode}, media) | not In({item}, [grid, list]) + not equals({window}, search)", "type": "append", "value": "[$EXP[layout_{item}_visible_{window}] + {window_is}]" }
+        { "condition": "equals({item}, list) + equals({mode}, media) | not equals({item}, list) + not equals({window}, search)", "type": "append", "value": "[$EXP[layout_{item}_visible_{window}] + {window_is}]" }
       ]
     },
     "layout_vertical_{window}": {
@@ -153,6 +160,29 @@
         }
       ]
     },
+    "progressbar_context_second_visible_{window}": {
+      "note": "The arrow and the second label, together (never an arrow to nothing), in the views with room for both. Keyed by window, as the rest of the bar's row gates: a window registers only its own grid edges.",
+      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "rules": [ { "type": "assign", "value": "$EXP[progressbar_context_visible_{window}] + $EXP[progressbar_context_second] + $EXP[progressbar_second_active_{window}]" } ]
+    },
+    "progressbar_context_visible_{window}": {
+      "note": "The context label's gate, only beside a bar; the info dialog's own bar also drops it while the page has focus (progressbar_context_hidden).",
+      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "rules": [
+        { "condition": "equals({dialog}, true)", "type": "assign", "value": "$EXP[progressbar_context_label] + $EXP[progressbar_track_visible] + !$EXP[trailer_playing] + !$EXP[progressbar_grid_label_hidden_{window}] + !$EXP[progressbar_context_hidden] + !Container.Scrolling" },
+        { "type": "assign", "value": "$EXP[progressbar_context_label] + $EXP[progressbar_track_visible] + !$EXP[trailer_playing] + !$EXP[progressbar_grid_label_hidden_{window}] + !Container.Scrolling" }
+      ]
+    },
+    "progressbar_grid_label_hidden_{window}": {
+      "note": "A grid's last reachable column, where 12 characters don't fit right of the bar (expressions_grid.json): the window's own grid row of params_progressbar_{scope}.",
+      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[progressbar_label_edge_{scope}]" } ]
+    },
+    "progressbar_grid_pill_hidden_{window}": {
+      "note": "A grid's first column, where the pill would start left of x 60 (expressions_grid.json): the window's own grid row, as progressbar_grid_label_hidden_{window}.",
+      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "rules": [ { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[progressbar_pill_edge_{scope}]" } ]
+    },
     "progressbar_jumpbar_hidden_{window}": {
       "note": "The jumpbar is drawn (61's gate and the track's) on the bar's line, params_progressbar_{scope}'s default row at y 1046: billboard and marquee in the media windows with a jumpbar; reel's row, 30 above 6300's bottom, reaches it too (y 1031 to 1047). The whole progress group makes way; elsewhere the bar sits higher or the jumpbar is vertical, so it all stays.",
       "rules": [
@@ -161,13 +191,18 @@
         { "type": "assign", "value": "false" }
       ]
     },
-    "progressbar_second_active": {
+    "progressbar_pill_beside_visible_{window}": {
+      "note": "The New pill left of the bar, unless it would start left of x 60.",
+      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "rules": [ { "type": "assign", "value": "$EXP[progressbar_pill_visible] + $EXP[progressbar_track_visible] + !$EXP[progressbar_grid_pill_hidden_{window}]" } ]
+    },
+    "progressbar_second_active_{window}": {
       "note": "The views with room right of the bar for the arrow and the second label (300 bar + 20 + 12 characters + 20 + 90 + 20 + 13 characters): list large, list square, strip, panorama, billboard and marquee. Elsewhere (list poster, reel, showcase, grids, list fanart small, the info dialog's own bar) the row stops at the first label.",
+      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
       "rules": [
-        { "condition": "equals({mode}, media)", "type": "append", "value": "[{window_is} + [$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[vue_list_large_visible_{window}] | $EXP[vue_list_square_visible_{window}]]]" },
-        { "condition": "equals({window}, search)", "type": "append", "value": "[{window_is} + [$EXP[layout_strip_visible_{window}] | $EXP[layout_marquee_visible_{window}]]]" },
-        { "condition": "equals({window}, home)", "type": "append", "value": "[{window_is} + [$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[vue_list_square_visible_{window}]]]" },
-        { "condition": "equals({mode}, hub) + not In({window}, [home, search])", "type": "append", "value": "[{window_is} + [$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[vue_list_square_visible_{window}]]]" }
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[vue_list_large_visible_{window}] | $EXP[vue_list_square_visible_{window}]" },
+        { "condition": "equals({window}, search)", "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[layout_marquee_visible_{window}]" },
+        { "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[vue_list_square_visible_{window}]" }
       ]
     },
     "ready_artwork_{window}": {
@@ -206,7 +241,7 @@
     },
     "spotlight_body_ready_{window}": {
       "filter": "equals({mode}, media) | equals({window}, home)",
-      "rules": [ { "type": "assign", "value": "$EXP[artwork_settled_{window}] + $EXP[spotlight_hold_{window}] + $EXP[window_active_{window}]" } ]
+      "rules": [ { "type": "assign", "value": "Control.IsVisible(6361) + $EXP[spotlight_hold_{window}] + $EXP[window_active_{window}]" } ]
     },
     "spotlight_gate_{window}": {
       "rules": [ { "type": "assign", "value": "$EXP[window_active_{window}] + $EXP[details_ready_{window}]" } ]
@@ -228,6 +263,13 @@
         { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_reel_visible_{window}] | [$EXP[vue_list_poster_visible_{window}] + $EXP[secondary_onscreen]]" },
         { "condition": "equals({window}, search)", "type": "assign", "value": "false" },
         { "type": "assign", "value": "$EXP[layout_reel_visible_{window}]" }
+      ]
+    },
+    "spotlight_settled_{window}": {
+      "note": "The art has settled, for 6360: probe 6361 where a spotlight body also reads it (media windows, Home), the test itself where 6360 is its only reader (search, the info dialogs).",
+      "rules": [
+        { "condition": "equals({mode}, media) | equals({window}, home)", "type": "assign", "value": "Control.IsVisible(6361)" },
+        { "type": "assign", "value": "$EXP[artwork_settled_{window}]" }
       ]
     },
     "trailer_inset_{window}": {

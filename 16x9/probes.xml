@@ -16,6 +16,7 @@
   <include name="blk_probes">
     <param name="breadcrumb" default="label" />
     <param name="jumpbar" default="true" />
+    <param name="mode" default="media" />
     <param name="window" default="videos" />
     <definition>
       <include content="prb_spotlight_dwell" condition="$EXP[spotlight_phased_include_$PARAM[window]]">
@@ -99,14 +100,7 @@
           <param name="visible" value="$EXP[probe_tagline]" />
           <width>480</width>
         </include>
-        <include content="prb_list_meta_fit">
-          <param name="id" value="6004" />
-          <param name="label" value="$VAR[label_list_meta]" />
-          <param name="window" value="$PARAM[window]" />
-        </include>
-        <include content="prb_list_meta_fit"><!-- the meta without a film's resolution, for when 6004 overflows -->
-          <param name="id" value="6010" />
-          <param name="label" value="$VAR[label_list_meta_compact]" />
+        <include content="prb_list_meta_fits_$PARAM[mode]">
           <param name="window" value="$PARAM[window]" />
         </include>
         <include content="prb_breadcrumb_fit">
@@ -202,15 +196,44 @@
     </definition>
   </include>
 
+  <include name="prb_spotlight_reads"><!-- the spotlight's readiness and its logo test, registered once each and read by the views as Control.IsVisible:
+       after the containers they read (9300, 3100, Home's rails) and before the views (6360 reads 6361 a frame late: a timer bridge); media windows and Home (art_clearlogo_present_probe_{window}, spotlight_settled_{window}) -->
+    <definition>
+      <control type="group" id="6361">
+        <visible>$EXP[artwork_settled_$PARAM[window]]</visible>
+      </control>
+      <control type="group" id="6362">
+        <visible>$EXP[art_clearlogo_present_$PARAM[window]]</visible>
+      </control>
+    </definition>
+  </include>
+
   <include name="prb_spotlight_dwell">
     <!-- Timers.xml can't resolve $EXP, so the clock reads this control's visibility instead -->
     <param name="window" default="videos" />
     <definition>
       <control type="group" id="6360">
-        <visible>$EXP[spotlight_gate_$PARAM[window]] + $EXP[spotlight_hold_$PARAM[window]] + $EXP[spotlight_phased_visible_$PARAM[window]] + $EXP[artwork_settled_$PARAM[window]]</visible>
+        <visible>$EXP[spotlight_gate_$PARAM[window]] + $EXP[spotlight_hold_$PARAM[window]] + $EXP[spotlight_phased_visible_$PARAM[window]] + $EXP[spotlight_settled_$PARAM[window]]</visible>
       </control>
     </definition>
   </include>
+
+  <include name="prb_list_meta_fits_media"><!-- the list view's meta fit (probe_meta_fit): only media windows offer a list layout -->
+    <definition>
+      <include content="prb_list_meta_fit">
+        <param name="id" value="6004" />
+        <param name="label" value="$VAR[label_list_meta]" />
+        <param name="window" value="$PARAM[window]" />
+      </include>
+      <include content="prb_list_meta_fit"><!-- the meta without a film's resolution, for when 6004 overflows -->
+        <param name="id" value="6010" />
+        <param name="label" value="$VAR[label_list_meta_compact]" />
+        <param name="window" value="$PARAM[window]" />
+      </include>
+    </definition>
+  </include>
+
+  <include name="prb_list_meta_fits_hub"><!-- nothing: hub rails and the info dialogs offer no list layout. Keep this comment: an include with no child node isn't registered --></include>
 
   <include name="prb_list_meta_fit">
     <control type="grouplist" id="$PARAM[id]">
