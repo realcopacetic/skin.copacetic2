@@ -63,6 +63,28 @@
           "value": "String.IsEqual(Container(3000).ListItem.Property(runtime_id),{parent})"
         }
       ]
+    },
+    "widget_shown_{window}": {
+      "note": "Any widget's wrapper gate is open (widget_shown_{window}_{index}): the hub bodies read it, so they leave with the widget's view.",
+      "index": { "start": 3200 },
+      "filter": "In({widget_preset}, [drilldown, group]) | not In({layout}, [marquee])",
+      "rules": [ { "type": "append", "value": "$EXP[widget_shown_{window}_{index}]" } ]
+    },
+    "widget_shown_{window}_{index}": {
+      "note": "The widget's view shows: focused, not mid-refresh (unless the refresh is the trailer's), with items. A dual also waits for its updating latch (dly_widgets_updating_latches), which holds the tab-rebind reveal 1x while the offscreen preload decodes the new art.",
+      "index": { "start": 3200 },
+      "filter": "In({widget_preset}, [drilldown, group]) | not In({layout}, [marquee])",
+      "rules": [
+        {
+          "condition": "In({widget_preset}, [drilldown, group])",
+          "type": "assign",
+          "value": "[Control.HasFocus({index}) | Control.HasFocus({index}0)] + [[!Container({index}).IsUpdating + !Control.IsVisible({index+2052})] | $EXP[trailer_refresh_widgets_{index}]] + Integer.IsGreater(Container({index}).NumItems,0)"
+        },
+        {
+          "type": "assign",
+          "value": "Control.HasFocus({index}) + [!Container({index}).IsUpdating | $EXP[trailer_refresh_widgets_{index}]] + Integer.IsGreater(Container({index}).NumItems,0)"
+        }
+      ]
     }
   }
 }
