@@ -10,13 +10,17 @@
       ]
     },
     "nowplaying_{texture_prefix}{@edges:{edge}.suffix}_{range}": {
+      "note": "Music only: Search's and the info dialogs' video rails and the video presets (nowplaying false) build none, and their berths read false (nowplaying_shown_*). A rail typed by nowplaying_match tests only its own row: songs IsPlaying, albums the album id, artists the artist ids (library rails, so every item has an id; a slot past either end has none and no label, and grp_icon's label test hides its berth). The rest (media windows, Home's shared rails, untyped presets) test every music row, a disc node's disc, and by name where an item has no id; music-video album nodes carry musicvideomediatype and a video id.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items_from": "edges",
       "range": { "start": -10, "end": 10 },
-      "filter": "{slot_filter} + equals({edge}, nowrap) + In({range}, {slot_range}) | equals({region}, primary) + equals({edge}, nowrap) | {slot_filter} + {base_slots} + equals({edge}, wrap) + In({range}, [-1, 1])",
+      "filter": "{slot_filter} + equals({nowplaying}, true) + equals({edge}, nowrap) + In({range}, {slot_range}) | equals({region}, primary) + equals({edge}, nowrap) | {slot_filter} + equals({nowplaying}, true) + {base_slots} + equals({edge}, wrap) + In({range}, [-1, 1])",
       "rules": [
-        { "type": "assign", "value": "Player.HasMedia + [{listitem}{@edges:{edge}.nowrap}({range}).IsPlaying | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,set) + String.IsEqual(Window(home).Property(player_setid),{listitem}{@edges:{edge}.nowrap}({range}).DBID)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,tvshow) + String.IsEqual(Window(home).Property(player_tvshowid),{listitem}{@edges:{edge}.nowrap}({range}).DBID)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,tvshow) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_tvshowtitle),{listitem}{@edges:{edge}.nowrap}({range}).Title)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,season) + String.IsEqual(Window(home).Property(player_tvshowid),{listitem}{@edges:{edge}.nowrap}({range}).TVShowDBID) + String.IsEqual(Window(home).Property(player_season),{listitem}{@edges:{edge}.nowrap}({range}).Season)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,season) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).TVShowDBID) + String.IsEqual(Window(home).Property(player_tvshowtitle),{listitem}{@edges:{edge}.nowrap}({range}).TVShowTitle) + String.IsEqual(Window(home).Property(player_season),{listitem}{@edges:{edge}.nowrap}({range}).Season)] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,artist) + !String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEqual(Window(home).Property(player_artistid_1),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_2),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_3),{listitem}{@edges:{edge}.nowrap}({range}).DBID)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,artist) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEqual(Window(home).Property(player_artist_1),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_2),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_3),{listitem}{@edges:{edge}.nowrap}({range}).Artist)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + !String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_albumid),{listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DiscNumber) | String.IsEqual(Window(home).Property(player_disc),{listitem}{@edges:{edge}.nowrap}({range}).DiscNumber)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_albumartist),{listitem}{@edges:{edge}.nowrap}({range}).Artist) + String.IsEqual(Window(home).Property(player_album),{listitem}{@edges:{edge}.nowrap}({range}).Album)]]" }
+        { "condition": "equals({nowplaying_match}, songs)", "type": "assign", "value": "Player.HasAudio + {listitem}{@edges:{edge}.nowrap}({range}).IsPlaying" },
+        { "condition": "equals({nowplaying_match}, albums)", "type": "assign", "value": "Player.HasAudio + String.IsEqual(Window(home).Property(player_albumid),{listitem}{@edges:{edge}.nowrap}({range}).DBID)" },
+        { "condition": "equals({nowplaying_match}, artists)", "type": "assign", "value": "Player.HasAudio + [String.IsEqual(Window(home).Property(player_artistid_1),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_2),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_3),{listitem}{@edges:{edge}.nowrap}({range}).DBID)]" },
+        { "type": "assign", "value": "Player.HasAudio + [{listitem}{@edges:{edge}.nowrap}({range}).IsPlaying | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,artist) + !String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEqual(Window(home).Property(player_artistid_1),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_2),{listitem}{@edges:{edge}.nowrap}({range}).DBID) | String.IsEqual(Window(home).Property(player_artistid_3),{listitem}{@edges:{edge}.nowrap}({range}).DBID)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,artist) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEqual(Window(home).Property(player_artist_1),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_2),{listitem}{@edges:{edge}.nowrap}({range}).Artist) | String.IsEqual(Window(home).Property(player_artist_3),{listitem}{@edges:{edge}.nowrap}({range}).Artist)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + !String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).Property(musicvideomediatype)) + String.IsEqual(Window(home).Property(player_albumid),{listitem}{@edges:{edge}.nowrap}({range}).DBID) + [String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DiscNumber) | String.IsEqual(Window(home).Property(player_disc),{listitem}{@edges:{edge}.nowrap}({range}).DiscNumber)]] | [String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBType,album) + String.IsEmpty({listitem}{@edges:{edge}.nowrap}({range}).DBID) + String.IsEqual(Window(home).Property(player_albumartist),{listitem}{@edges:{edge}.nowrap}({range}).Artist) + String.IsEqual(Window(home).Property(player_album),{listitem}{@edges:{edge}.nowrap}({range}).Album)]]" }
       ]
     },
     "nowplaying_probe_{texture_prefix}{@edges:{edge}.suffix}_{range}": {
@@ -28,16 +32,39 @@
         { "type": "assign", "value": "Control.IsVisible({probe_id{@edges:{edge}.suffix}+range})" }
       ]
     },
-    "nowplaying_shown_{texture_prefix}_{item}_{range}": {
+    "nowplaying_live_true_{texture_prefix}": {
+      "note": "The transition layers' landing test (tpl_art_transition, blk_art_transition_icons), keyed on the rail's or window's nowplaying flag: the media regions and Home's dual rails (Search's and the info rails' layouts have no transition layer).",
+      "templates_from": [ "regions", "widgets" ],
+      "index": { "start": 3200 },
+      "filter": "{slot_filter} + equals({nowplaying}, true)",
+      "rules": [ { "type": "assign", "value": "$EXP[nowplaying_{texture_prefix}_0]" } ]
+    },
+    "nowplaying_live_false_{texture_prefix}": {
+      "note": "As nowplaying_live_true_*, where the flag is false: the media regions build both, as their windows differ.",
+      "templates_from": [ "regions", "widgets" ],
+      "index": { "start": 3200 },
+      "filter": "{slot_filter} + equals({nowplaying}, false) | {slot_filter} + In({region}, [primary, secondary])",
+      "rules": [ { "type": "assign", "value": "false" } ]
+    },
+    "nowplaying_shown_true_{texture_prefix}_{item}_{range}": {
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
       "range": { "start": -3, "end": 3 },
-      "filter": "{slot_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not_equals({texture_prefix}, secondary)",
+      "filter": "{slot_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not_equals({texture_prefix}, secondary) + equals({nowplaying}, true)",
       "rules": [
         { "condition": "In({range}, {probe_range}) + not_equals({layout}, reel) | In({range}, {probe_range}) + {probe_reel}", "type": "assign", "value": "Control.IsVisible(6{index}{range+3})" },
         { "type": "assign", "value": "$EXP[{nowplaying_static}_{texture_prefix}_{range}] + !$EXP[nowplaying_landing_suppressed]" }
       ]
+    },
+    "nowplaying_shown_false_{texture_prefix}_{item}_{range}": {
+      "note": "A berth that builds no marks (nowplaying false: a video rail, or a media window that lists no music) reads false here, so it registers none of the tests.",
+      "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
+      "index": { "start": 3200 },
+      "items": [ "poster", "fanart", "square" ],
+      "range": { "start": -3, "end": 3 },
+      "filter": "{slot_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not_equals({texture_prefix}, secondary) + equals({nowplaying}, false) | {slot_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not_equals({texture_prefix}, secondary) + In({region}, [primary, secondary])",
+      "rules": [ { "type": "assign", "value": "false" } ]
     },
     "base_lag_{texture_prefix}_prev": {
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
@@ -55,14 +82,22 @@
         { "type": "assign", "value": "![{onprev}] + [[{onnext}] | [[{scrolling_next}] + String.IsEqual(Window(home).Property(LastScroll),Next)]]" }
       ]
     },
-    "nowplaying_shown_{texture_prefix}_{item}_base_0": {
+    "nowplaying_shown_true_{texture_prefix}_{item}_base_0": {
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
-      "filter": "{slot_filter} + {base_slots} + In({art}, [all, {item}])",
+      "filter": "{slot_filter} + {base_slots} + In({art}, [all, {item}]) + equals({nowplaying}, true)",
       "rules": [
         { "type": "assign", "value": "[[$EXP[base_lag_{texture_prefix}_prev] + $EXP[{nowplaying_static}_{texture_prefix}_wrap_1]] | [$EXP[base_lag_{texture_prefix}_next] + $EXP[{nowplaying_static}_{texture_prefix}_wrap_-1]] | [!$EXP[base_lag_{texture_prefix}_prev] + !$EXP[base_lag_{texture_prefix}_next] + $EXP[{nowplaying_static}_{texture_prefix}_0]]] + !$EXP[nowplaying_landing_suppressed]" }
       ]
+    },
+    "nowplaying_shown_false_{texture_prefix}_{item}_base_0": {
+      "note": "A berth that builds no marks (nowplaying false: a video rail, or a media window that lists no music) reads false here, so it registers none of the tests.",
+      "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
+      "index": { "start": 3200 },
+      "items": [ "poster", "fanart", "square" ],
+      "filter": "{slot_filter} + {base_slots} + In({art}, [all, {item}]) + equals({nowplaying}, false) | {slot_filter} + {base_slots} + In({art}, [all, {item}]) + In({region}, [primary, secondary])",
+      "rules": [ { "type": "assign", "value": "false" } ]
     },
     "nowplaying_list_any": {
       "range": { "start": -10, "end": 10 },
