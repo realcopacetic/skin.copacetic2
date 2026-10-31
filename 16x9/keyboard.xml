@@ -9,7 +9,7 @@
 	<expression name="kb_col_11_empty">![Control.IsVisible(111) | Control.IsVisible(131) | Control.IsVisible(151) | Control.IsVisible(171)]</expression>
 	<expression name="kb_col_12_empty">![Control.IsVisible(112) | Control.IsVisible(132) | Control.IsVisible(152) | Control.IsVisible(172)]</expression>
 	<expression name="kb_suggest">System.AddonIsEnabled(plugin.program.autocompletion) + !Control.IsVisible(310) + !Control.IsVisible(313)</expression><!-- not for a password (310 shows for one: System.HasHiddenInput goes false on reveal) nor while the Chinese candidates show -->
-	<expression name="kb_suggest_shown">$EXP[kb_suggest] + Integer.IsGreater(Container(3100).NumItems,0)</expression>
+	<expression name="kb_suggest_shown">$EXP[kb_suggest] + Integer.IsGreater(Container(3100).NumItems,0) + !String.IsEmpty(Window(virtualkeyboard).Property(kb_opened)) + Control.IsVisible(3101)</expression><!-- kb_opened too: at open, 3101's visibility can be read from the last open -->
 	<variable name="content_kb_suggestions"><!-- the plugin sends the field's text to the provider it is set to -->
 		<value condition="$EXP[kb_suggest]">plugin://plugin.program.autocompletion?info=autocomplete&amp;&amp;id=$INFO[Control.GetLabel(312).index(1)]&amp;&amp;limit=9</value>
 	</variable>
@@ -152,6 +152,10 @@
 				<content>$VAR[content_kb_suggestions]</content>
 				<itemlayout width="10" height="10" /><!-- a container with no layout serves no items to ListItemAbsolute -->
 				<focusedlayout width="10" height="10" />
+			</control>
+			<control type="group" id="3101"><!-- a latch, so 3100's items from the last open never show: it shows once a fetch has landed since this
+			     open (the dialog stays in memory), then holds itself through later fetches. After 3100, before its readers -->
+				<visible>!String.IsEmpty(Window(virtualkeyboard).Property(kb_opened)) + $EXP[kb_suggest] + [!Container(3100).IsUpdating | Control.IsVisible(3101)]</visible>
 			</control>
 			<control type="image"><!-- 32, centred in an 80 block over column 0 -->
 				<visible>$EXP[kb_suggest_shown]</visible>
