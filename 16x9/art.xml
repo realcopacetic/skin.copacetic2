@@ -574,7 +574,7 @@
 	</include>
 
 	<include name="blk_blur_bands">
-		<param name="id" /><!-- The gate's id: 8, container id, art (1 fanart, 2 poster, 3 square), then 0 focused, 1 previous, 2 next, 3 secondary.
+		<param name="id" /><!-- The gate's id: 8, container id, art (1 fanart, 2 poster, 3 square), then 0 focused, 3 secondary.
 		     Unique per art and view: Control.IsVisible takes the first visible match, and a gate in a hidden view keeps its last state -->
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
@@ -584,11 +584,8 @@
 				<visible>$PARAM[visible]</visible>
 			</control>
 			<include content="img_blur_band">
-				<param name="ani" value="$PARAM[ani]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fade" value="$PARAM[fade]" />
-				<param name="fadetime_base" value="$PARAM[fadetime_base]" />
-				<param name="fadetime_multiart" value="$PARAM[fadetime_multiart]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 			</include>
@@ -756,30 +753,38 @@
 	</include>
 
 	<include name="img_blur_band"><!-- The helper's band carries its own alpha: at the art's size, through the art's diffuse, it lines up with the art on any screen -->
-		<param name="ani" default="ani_visible/hidden_fade1x" />
 		<param name="fade" default="true" /><!-- false: the band shows and hides at once -->
-		<param name="fadetime_base" default="transition_1x" />
-		<param name="fadetime_multiart" default="transition_4x" />
 		<definition>
 			<include content="img_art"><!-- Base band: pairs with the base art transition (1x tempo) -->
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="fadetime" value="$PARAM[fadetime_base]" />
+				<param name="fadetime" value="transition_1x" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon_band)]" /><!-- the helper's band: the blur, or its tinted copy; empty when the label reads on the art -->
 				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
-				<include content="$PARAM[ani]">
+				<include content="ani_visible/hidden_fade1x">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
 			</include>
 			<include content="img_art"><!-- Multiart band: pairs with img_multiart_focused (4x tempo) -->
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="fadetime" value="$PARAM[fadetime_multiart]" />
+				<param name="fadetime" value="transition_4x" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_multiart_band]" /><!-- the slide's own band; the base's until 9400 has served slide 0, which shares its file (notes: texture_multiart_band) -->
 				<param name="visible" value="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + [[$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9400).ListItem.Art(icon_band))] | [!$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9300).ListItem.Art(icon_band))]] + Control.IsVisible($PARAM[id])" />
-				<include content="$PARAM[ani]">
+				<include content="ani_visible/hidden_fade1x">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_blur_band_transit"><!-- A transition rung's band: no fadetime, so one image serves both sources -->
+		<definition>
+			<include content="img_art">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="texture" value="$VAR[texture_band_transit]" />
+				<param name="visible" value="[$PARAM[visible]] + !Container(9300).IsUpdating + $EXP[blur_band_transit_ready]" />
+				<include content="ani_hidden_fade1x" />
 			</include>
 		</definition>
 	</include>
