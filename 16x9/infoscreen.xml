@@ -490,9 +490,10 @@
 		<value condition="String.IsEqual(ListItem.DBType,season)">videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/$INFO[ListItem.Season]/</value>
 	</variable>
 
-	<expression name="art_clearlogo_present_details">!String.IsEqual(ListItem.DBType,artist) + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]</expression>
-	<variable name="art_clearlogo_details"><!-- the item's own logo, or its show's; an album shows its title, not its artist's logo, and an artist its name (artist logos are poor) -->
-		<value condition="String.IsEqual(ListItem.DBType,artist)" />
+	<expression name="art_clearlogo_present_details">![String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))]</expression>
+	<expression name="art_clearlogo_own_details">![String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + !String.IsEmpty(ListItem.Art(clearlogo))</expression><!-- the gallery's identity frame: the item's own logo, never its show's or on music -->
+	<variable name="art_clearlogo_details"><!-- the item's own logo, or its show's; music shows its title or name, never a logo -->
+		<value condition="[String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)]" />
 		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 	</variable>
@@ -769,7 +770,7 @@
 					<param name="ring" value="borders/infoscreen_identity" />
 				</include>
 				<control type="image">
-					<visible>!String.IsEmpty(ListItem.Art(clearlogo))</visible>
+					<visible>$EXP[art_clearlogo_own_details]</visible>
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
 					<width>$PARAM[logo_width]</width>
@@ -778,7 +779,7 @@
 					<texture background="true">$VAR[texture_clearlogo_details]</texture><!-- 9300's cropped logo, as the details page: no transparent padding shrinking it in the frame -->
 				</control>
 				<control type="grouplist">
-					<visible>String.IsEmpty(ListItem.Art(clearlogo))</visible>
+					<visible>!$EXP[art_clearlogo_own_details]</visible>
 					<left>60</left>
 					<centertop>50%</centertop>
 					<width>$PARAM[text_width]</width>
@@ -1235,7 +1236,7 @@
 				<param name="wide_width" value="800" />
 			</include>
 			<include content="grp_wrapper">
-				<param name="visible" value="String.IsEmpty(ListItem.Art(clearlogo))" />
+				<param name="visible" value="!$EXP[art_clearlogo_own_details]" />
 				<include content="atr_offscreen" />
 				<include content="prb_infoscreen_title_fit">
 					<param name="large_id" value="6022" />
