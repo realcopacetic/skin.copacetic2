@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- The info dialogs' details page (movieinformation, musicinformation; song info is songinformation on the music
-	     dialog's XML, so it shares musicinformation's names). A bare ListItem is the dialog's own item. -->
+	<!-- The info dialogs' details page (movieinformation, musicinformation, addoninformation; song info is songinformation on
+	     the music dialog's XML, so it shares musicinformation's names). A bare ListItem is the dialog's own item. -->
 
-	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation)</expression><!-- the controls are an info dialog's: Window.Is reads the dialog the condition runs in -->
+	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation) | Window.Is(addoninformation)</expression><!-- the controls are an info dialog's: Window.Is reads the dialog the condition runs in -->
 
 	<expression name="infoscreen_page_ready">$EXP[infoscreen_floor_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen]</expression><!-- floor down and logo sized (9300 sizes 4045 before it lands), no hop, no rail focused -->
 	<expression name="infoscreen_page_in">$EXP[infoscreen_page_ready] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2)]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
@@ -15,12 +15,13 @@
 
 	<!-- plugins (blk_plugins_item): 9000 is fixed on the dialog item; 9300 serves a focused rail's item, else the dialog item -->
 	<variable name="content_artwork_item"><!-- background and icon are the art the page draws, so the blur follows it as in the views (an artist blurs its photo, not its fanart); the darken is measured on the blur it is drawn over, and the palette colours the page -->
-		<value condition="[Window.Is(movieinformation) + !Window.IsActive(movieinformation)] | [Window.Is(musicinformation) + !Window.IsActive(musicinformation)] | [Window.Is(songinformation) + !Window.IsActive(songinformation)]">special://skin/extras/empty/</value><!-- closing: the dialog keeps its items, so empty 9300 or the next open starts on this item's blur -->
-		<value condition="$EXP[container_hasfocus_infoscreen] + !Control.HasFocus(50)">$VAR[content_artwork_infoscreen]</value><!-- cast members have no art: the cast rail keeps the dialog item's floor -->
+		<value condition="[Window.Is(movieinformation) + !Window.IsActive(movieinformation)] | [Window.Is(musicinformation) + !Window.IsActive(musicinformation)] | [Window.Is(songinformation) + !Window.IsActive(songinformation)] | [Window.Is(addoninformation) + !Window.IsActive(addoninformation)]">special://skin/extras/empty/</value><!-- closing: the dialog keeps its items, so empty 9300 or the next open starts on this item's blur -->
+		<value condition="$EXP[container_hasfocus_infoscreen] + [!Control.HasFocus(50) | Window.Is(addoninformation)]">$VAR[content_artwork_infoscreen]</value><!-- cast members have no art: the cast rail keeps the dialog item's floor (add-on info's 50 is its screenshots) -->
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;clearlogo_url=$VAR[art_clearlogo_details]&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;background_url=$VAR[texture_details]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;icon_url=$VAR[texture_details]&amp;prop_key=9300</value>
 	</variable>
 	<variable name="content_metadata_item"><!-- no genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it -->
 		<value condition="[Window.Is(movieinformation) + !Window.IsActive(movieinformation)] | [Window.Is(musicinformation) + !Window.IsActive(musicinformation)] | [Window.Is(songinformation) + !Window.IsActive(songinformation)]">special://skin/extras/empty/</value><!-- closing, as 9300: the next open never starts on this item's metadata -->
+		<value condition="Window.Is(addoninformation)">special://skin/extras/empty/</value><!-- an add-on has no library entry: the page reads its own ListItem.Addon* labels -->
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">plugin://script.copacetic.helper/?info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=true</value>
 		<value>plugin://script.copacetic.helper/?info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=true</value>
 	</variable>
@@ -44,21 +45,35 @@
 	<!-- the details page and its tab row: out at once while a rail has focus (the rails then look like Home's), back with
 	     the entrance Home's menu bar uses; alpha only, so the tabs can still take focus from the rails -->
 	<include name="blk_infoscreen_page">
-		<control type="group">
-			<include content="ani_conditional_fade0x"><!-- the open: nothing until the floor is down and the logo sized; the blocks then stagger in (blk_details) -->
-				<param name="condition" value="$EXP[infoscreen_floor_ready]" />
-			</include>
-			<include content="efx_txt_entrance_conditional_delay0.5x">
-				<param name="condition" value="!$EXP[container_hasfocus_infoscreen]" />
-			</include>
-			<include content="blk_details"><!-- out at once on any other tab or a rail; back block by block (infoscreen_page_in) -->
-				<param name="art_height" value="$PARAM[art_height]" />
-				<param name="art_top" value="$PARAM[art_top]" />
-				<param name="diffuse" value="$PARAM[diffuse]" />
-			</include>
-			<include content="blk_infoscreen_manage" />
-			<include content="blk_infoscreen_tabs" />
-		</control>
+		<param name="addon" default="false" /><!-- add-on info: the add-on's icon on the plate, and its own tabs and Manage rows -->
+		<definition>
+			<control type="group">
+				<include content="ani_conditional_fade0x"><!-- the open: nothing until the floor is down and the logo sized; the blocks then stagger in (blk_details) -->
+					<param name="condition" value="$EXP[infoscreen_floor_ready]" />
+				</include>
+				<include content="efx_txt_entrance_conditional_delay0.5x">
+					<param name="condition" value="!$EXP[container_hasfocus_infoscreen]" />
+				</include>
+				<include content="blk_details"><!-- out at once on any other tab or a rail; back block by block (infoscreen_page_in) -->
+					<param name="addon" value="$PARAM[addon]" />
+					<param name="art_height" value="$PARAM[art_height]" />
+					<param name="art_top" value="$PARAM[art_top]" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+				</include>
+				<include content="blk_infoscreen_manage" condition="!$PARAM[addon]">
+					<param name="items" value="infoscreen_manage_items" />
+				</include>
+				<include content="blk_infoscreen_manage" condition="$PARAM[addon]">
+					<param name="items" value="addoninfo_manage_items" />
+				</include>
+				<include content="blk_infoscreen_tabs" condition="!$PARAM[addon]" />
+				<include content="blk_infoscreen_tabs" condition="$PARAM[addon]">
+					<param name="buttons" value="blk_addoninfo_kodi_buttons" />
+					<param name="expanded" value="!Control.HasFocus(4613) + !Control.HasFocus(13)" /><!-- 13: the Auto-update row's toggle passes through Kodi's radio button -->
+					<param name="items" value="addoninfo_tab_items" />
+				</include>
+			</control>
+		</definition>
 	</include>
 
 	<!-- details page: art on the right, the identity, meta row and grid centred on it in a grouplist -->
@@ -110,19 +125,46 @@
 		</control>
 	</include>
 
+	<include name="img_details_addon"><!-- add-on info: the icon untinted at half the 600 square on the black plate, as the add-on browser draws it -->
+		<control type="group">
+			<left>1290</left>
+			<top>300</top>
+			<width>600</width>
+			<height>600</height>
+			<include content="efx_widget_conditional"><!-- leads: slide and fade -->
+				<param name="condition" value="$EXP[infoscreen_page_in]" />
+				<param name="time" value="0.75x" />
+			</include>
+			<control type="image">
+				<texture colordiffuse="ff000000" diffuse="diffuses/strip_square.png">common/white.png</texture>
+			</control>
+			<control type="image">
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<width>50%</width>
+				<height>50%</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/addon_icon.png">$INFO[ListItem.Icon]</texture><!-- the add-on's icon, else Kodi's default for it, as the add-on browser -->
+				<fadetime>transition_0.5x</fadetime>
+			</control>
+		</control>
+	</include>
+
 	<include name="blk_details">
+		<param name="addon" default="false" /><!-- add-on info: the add-on's icon at half the berth on the black plate, as the add-on browser shows it -->
 		<param name="art_height" default="900" />
 		<param name="art_top" default="150" />
 		<param name="diffuse" default="diffuses/infoscreen_poster" />
 		<definition>
-			<include content="img_details_art">
+			<include content="img_details_addon" condition="$PARAM[addon]" />
+			<include content="img_details_art" condition="!$PARAM[addon]">
 				<param name="art_height" value="$PARAM[art_height]" />
 				<param name="art_top" value="$PARAM[art_top]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="id" value="4046" />
 				<param name="visible" value="!String.IsEqual(ListItem.DBType,episode)" />
 			</include>
-			<include content="img_details_art"><!-- an episode: its thumb 16:9, centred where the 2:3 poster sits -->
+			<include content="img_details_art" condition="!$PARAM[addon]"><!-- an episode: its thumb 16:9, centred where the 2:3 poster sits -->
 				<param name="art_height" value="338" />
 				<param name="art_top" value="431" />
 				<param name="diffuse" value="diffuses/grid_fanart_small" /><!-- nearest 16:9 corners to infoscreen_poster's at 600 wide -->
@@ -261,7 +303,7 @@
 	<expression name="infoscreen_tab_gallery">Container(4611).HasFocus(3)</expression>
 	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
 	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
-	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Property(artist_description)) | !String.IsEmpty(ListItem.Property(album_description))</expression><!-- a video's plot, an artist's biography or an album's review -->
+	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Property(artist_description)) | !String.IsEmpty(ListItem.Property(album_description)) | !String.IsEmpty(ListItem.AddonDescription)</expression><!-- a video's plot, an artist's biography, an album's review or an add-on's description -->
 	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
 	<expression name="infoscreen_tab_tracks">Container(4611).HasFocus(7)</expression>
 	<expression name="infoscreen_tracks">String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(ListItem.DBID,0)</expression><!-- a library album: its songs are a musicdb node -->
@@ -278,114 +320,127 @@
 	</variable>
 	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression><!-- the Plot tab's page is up with this item's text; 9360 sized 4360 before its item landed -->
 	<include name="blk_infoscreen_tabs">
-		<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
-			<include content="ctn_navigator">
-				<param name="id" value="4611" />
-				<param name="orientation" value="horizontal" />
-				<param name="view" value="tab" />
-				<param name="viewtype" value="tab" />
-				<content>
-					<item id="1"><!-- Kodi has no Play for an artist: the helper plays its songs shuffled, as C1 did -->
-						<visible>!$EXP[infoscreen_browse] | $EXP[infoscreen_browse_artist]</visible>
-						<label>$LOCALIZE[208]</label>
-						<icon>icons/SealPlay.png</icon>
-						<onclick condition="!$EXP[infoscreen_browse_artist]">SetProperty(infoscreen_play,1,home)</onclick><!-- Kodi closes the dialog before its resume menu: the window underneath rests until the call returns -->
-						<onclick condition="!$EXP[infoscreen_browse_artist]">SendClick(8)</onclick>
-						<onclick condition="!$EXP[infoscreen_browse_artist]">ClearProperty(infoscreen_play,home)</onclick><!-- SendClick returns after the menu, playback's start or a cancelled play's reopened dialog -->
-						<onclick condition="$EXP[infoscreen_browse_artist]">RunScript(script.copacetic.helper,action=shuffle,type=artist,id=$INFO[ListItem.DBID])</onclick>
-						<onclick condition="$EXP[infoscreen_browse_artist]">Dialog.Close(musicinformation)</onclick>
-					</item>
-					<item id="2">
-						<visible>$EXP[infoscreen_browse] | $EXP[infoscreen_browse_artist]</visible>
-						<label>$LOCALIZE[31224]</label>
-						<icon>icons/FolderOpen.png</icon>
-						<onclick>SetProperty(infoscreen_browse,$VAR[path_infoscreen_browse],home)</onclick><!-- read while the dialog is up: after its close ListItem is the window's -->
-						<include content="atr_infoscreen_browse">
-							<param name="condition" value="!$EXP[infoscreen_browse_artist]" />
-							<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
+		<param name="buttons" default="blk_infoscreen_kodi_buttons" /><!-- Kodi's own buttons the tabs and Manage rows read -->
+		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !$EXP[infoscreen_gallery_focus]" /><!-- at the breadcrumb position while the Manage or Tracks list or a Gallery tile has focus -->
+		<param name="items" default="infoscreen_tab_items" />
+		<definition>
+			<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
+				<include content="ctn_navigator">
+					<param name="id" value="4611" />
+					<param name="orientation" value="horizontal" />
+					<param name="view" value="tab" />
+					<param name="viewtype" value="tab" />
+					<content>
+						<include content="$PARAM[items]" />
+					</content>
+					<focusedlayout>
+						<control type="button"><!-- runs on every tab change and each time the list takes focus -->
+							<visible allowhiddenfocus="true">false</visible>
+							<include content="atr_multiart_tiles_stamp" />
+							<include content="atr_infoscreen_trailer_leave" />
+						</control>
+						<include content="btn_trailer"><!-- the Trailer tab plays its trailer after the views' rest -->
+							<param name="enabled" value="$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_inset]" /><!-- elsewhere the tab shows the fanart, and Select still goes full screen on a library visit (info_current set) -->
+							<param name="focus_ids" value="4611" />
+							<param name="item" value="Container(9000).ListItem.Label" />
+							<param name="modal" value="Window.IsModalDialogTopmost(movieinformation)" />
+							<param name="window" value="infoscreen" />
 						</include>
-						<include content="atr_infoscreen_browse">
-							<param name="condition" value="$EXP[infoscreen_browse_artist]" />
-							<param name="dialog" value="musicinformation" />
-							<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
-							<param name="window" value="music" />
-						</include>
-						<onclick>ClearProperty(infoscreen_browse,home)</onclick>
-					</item>
-					<item id="7"><!-- the album's songs (blk_infoscreen_tracks); Select goes into the list -->
-						<visible>$EXP[infoscreen_tracks]</visible>
-						<label>$LOCALIZE[182]</label>
-						<icon>icons/MusicNote.png</icon>
-						<onclick>SetFocus(4614)</onclick>
-					</item>
-					<item id="6"><!-- focus plays the trailer in the panorama berth (blk_infoscreen_trailer); Select takes it full screen, carrying on.
-					     Only on a library visit (the dialog reopens by its trail key, helper trailer_return): an add-on item's stays in the berth, so it has no tab without one -->
-						<visible>$EXP[infoscreen_trailer] + [$EXP[infoscreen_trailer_inset] | !String.IsEmpty(Window(home).Property(info_current))]</visible>
-						<label>$LOCALIZE[20410]</label>
-						<icon>icons/FilmStrip.png</icon>
-						<onclick condition="!String.IsEmpty(Window(home).Property(info_current))">RunScript(script.copacetic.helper,action=trailer_fullscreen,"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[Container(9000).ListItem.Label]",focus_ids=4611,source_prefix=ListItem,viewport=$VAR[trailer_viewport_infoscreen],window=infoscreen)</onclick>
-						<onclick condition="!String.IsEmpty(Window(home).Property(info_current))">SetProperty(trailer_played_item,"$INFO[Container(9000).ListItem.Label]",home)</onclick><!-- the tab's own timed request (btn_trailer) stays quiet -->
-					</item>
-					<item id="5"><!-- the plot as a rendered text image (blk_infoscreen_plot) -->
-						<visible>$EXP[infoscreen_plot]</visible>
-						<label>$VAR[label_infoscreen_plot_tab]</label>
-						<icon>icons/Textbox.png</icon>
-					</item>
-					<item id="3"><!-- Gallery: the artwork tiles, for browsing; Choose art is in Manage. Select goes into the tiles -->
-						<visible>$EXP[infoscreen_gallery]</visible>
-						<label>$LOCALIZE[31037]</label>
-						<icon>icons/Images.png</icon>
-						<onclick condition="$EXP[infoscreen_gallery_bento] + $EXP[infoscreen_gallery_keyart]">SetFocus(4621)</onclick>
-						<onclick condition="$EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">SetFocus(4631)</onclick>
-						<onclick condition="$EXP[infoscreen_gallery_artist]">SetFocus(4641)</onclick>
-					</item>
-					<item id="4">
-						<visible>$EXP[infoscreen_manage]</visible>
-						<label>$LOCALIZE[31165]</label>
-						<icon>icons/GearFine.png</icon>
-					</item>
-				</content>
-				<focusedlayout>
-					<control type="button"><!-- runs on every tab change and each time the list takes focus -->
-						<visible allowhiddenfocus="true">false</visible>
-						<include content="atr_multiart_tiles_stamp" />
-						<include content="atr_infoscreen_trailer_leave" />
-					</control>
-					<include content="btn_trailer"><!-- the Trailer tab plays its trailer after the views' rest -->
-						<param name="enabled" value="$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_inset]" /><!-- elsewhere the tab shows the fanart, and Select still goes full screen on a library visit (info_current set) -->
-						<param name="focus_ids" value="4611" />
-						<param name="item" value="Container(9000).ListItem.Label" />
-						<param name="modal" value="Window.IsModalDialogTopmost(movieinformation)" />
-						<param name="window" value="infoscreen" />
-					</include>
-				</focusedlayout>
-				<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
-				<ondown condition="$EXP[infoscreen_tab_tracks]">4614</ondown><!-- the Tracks list -->
-				<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + $EXP[infoscreen_gallery_keyart]">4621</ondown><!-- the Gallery tiles -->
-				<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">4631</ondown>
-				<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_artist]">4641</ondown>
-				<ondown>3600</ondown><!-- the rails grouplist -->
-				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
-				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
-				<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4612</onback><!-- a bare id consumes the press, so Kodi doesn't close too; not 4611, as Kodi ignores a move to the control it starts from -->
-				<onunfocus condition="$EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onunfocus><!-- off the tab row: as atr_infoscreen_trailer_leave -->
-				<onunfocus condition="$EXP[infoscreen_trailer_ours] + $EXP[trailer_resolving]">Action(Back,busydialog)</onunfocus>
-				<onunfocus condition="$EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunfocus>
-				<onunfocus condition="!String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onunfocus>
+					</focusedlayout>
+					<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
+					<ondown condition="$EXP[infoscreen_tab_tracks]">4614</ondown><!-- the Tracks list -->
+					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + $EXP[infoscreen_gallery_keyart]">4621</ondown><!-- the Gallery tiles -->
+					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">4631</ondown>
+					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_artist]">4641</ondown>
+					<ondown>3600</ondown><!-- the rails grouplist -->
+					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
+					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
+					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4612</onback><!-- a bare id consumes the press, so Kodi doesn't close too; not 4611, as Kodi ignores a move to the control it starts from -->
+					<onunfocus condition="$EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onunfocus><!-- off the tab row: as atr_infoscreen_trailer_leave -->
+					<onunfocus condition="$EXP[infoscreen_trailer_ours] + $EXP[trailer_resolving]">Action(Back,busydialog)</onunfocus>
+					<onunfocus condition="$EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunfocus>
+					<onunfocus condition="!String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onunfocus>
+				</include>
+			</control>
+			<include content="grp_wrapper_hidden"><!-- Kodi's own buttons, never drawn: Kodi enables and hides them as its own, and the tabs read that -->
+				<include content="$PARAM[buttons]" />
 			</include>
-		</control>
-		<include content="grp_wrapper_hidden"><!-- Kodi's own buttons, never drawn: Kodi enables and hides them as its own, and the tabs read that -->
-			<control type="button" id="6" />
-			<control type="button" id="7" />
-			<control type="button" id="10" />
-		</include>
-		<include content="blk_tab">
-			<param name="ani_entrance" value="efx_tab_static" /><!-- blk_infoscreen_page carries the entrance -->
-			<param name="expanded" value="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !$EXP[infoscreen_gallery_focus]" /><!-- at the breadcrumb position while the Manage or Tracks list or a Gallery tile has focus -->
-			<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
-			<param name="label_compact" value="$VAR[label_infoscreen_tab_compact]" />
-			<param name="target_id" value="4611" />
-		</include>
+			<include content="blk_tab">
+				<param name="ani_entrance" value="efx_tab_static" /><!-- blk_infoscreen_page carries the entrance -->
+				<param name="expanded" value="$PARAM[expanded]" />
+				<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
+				<param name="label_compact" value="$VAR[label_infoscreen_tab_compact]" />
+				<param name="target_id" value="4611" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="infoscreen_tab_items"><!-- video and music info -->
+		<item id="1"><!-- Kodi has no Play for an artist: the helper plays its songs shuffled, as C1 did -->
+			<visible>!$EXP[infoscreen_browse] | $EXP[infoscreen_browse_artist]</visible>
+			<label>$LOCALIZE[208]</label>
+			<icon>icons/SealPlay.png</icon>
+			<onclick condition="!$EXP[infoscreen_browse_artist]">SetProperty(infoscreen_play,1,home)</onclick><!-- Kodi closes the dialog before its resume menu: the window underneath rests until the call returns -->
+			<onclick condition="!$EXP[infoscreen_browse_artist]">SendClick(8)</onclick>
+			<onclick condition="!$EXP[infoscreen_browse_artist]">ClearProperty(infoscreen_play,home)</onclick><!-- SendClick returns after the menu, playback's start or a cancelled play's reopened dialog -->
+			<onclick condition="$EXP[infoscreen_browse_artist]">RunScript(script.copacetic.helper,action=shuffle,type=artist,id=$INFO[ListItem.DBID])</onclick>
+			<onclick condition="$EXP[infoscreen_browse_artist]">Dialog.Close(musicinformation)</onclick>
+		</item>
+		<item id="2">
+			<visible>$EXP[infoscreen_browse] | $EXP[infoscreen_browse_artist]</visible>
+			<label>$LOCALIZE[31224]</label>
+			<icon>icons/FolderOpen.png</icon>
+			<onclick>SetProperty(infoscreen_browse,$VAR[path_infoscreen_browse],home)</onclick><!-- read while the dialog is up: after its close ListItem is the window's -->
+			<include content="atr_infoscreen_browse">
+				<param name="condition" value="!$EXP[infoscreen_browse_artist]" />
+				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
+			</include>
+			<include content="atr_infoscreen_browse">
+				<param name="condition" value="$EXP[infoscreen_browse_artist]" />
+				<param name="dialog" value="musicinformation" />
+				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
+				<param name="window" value="music" />
+			</include>
+			<onclick>ClearProperty(infoscreen_browse,home)</onclick>
+		</item>
+		<item id="7"><!-- the album's songs (blk_infoscreen_tracks); Select goes into the list -->
+			<visible>$EXP[infoscreen_tracks]</visible>
+			<label>$LOCALIZE[182]</label>
+			<icon>icons/MusicNote.png</icon>
+			<onclick>SetFocus(4614)</onclick>
+		</item>
+		<item id="6"><!-- focus plays the trailer in the panorama berth (blk_infoscreen_trailer); Select takes it full screen, carrying on.
+		     Only on a library visit (the dialog reopens by its trail key, helper trailer_return): an add-on item's stays in the berth, so it has no tab without one -->
+			<visible>$EXP[infoscreen_trailer] + [$EXP[infoscreen_trailer_inset] | !String.IsEmpty(Window(home).Property(info_current))]</visible>
+			<label>$LOCALIZE[20410]</label>
+			<icon>icons/FilmStrip.png</icon>
+			<onclick condition="!String.IsEmpty(Window(home).Property(info_current))">RunScript(script.copacetic.helper,action=trailer_fullscreen,"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[Container(9000).ListItem.Label]",focus_ids=4611,source_prefix=ListItem,viewport=$VAR[trailer_viewport_infoscreen],window=infoscreen)</onclick>
+			<onclick condition="!String.IsEmpty(Window(home).Property(info_current))">SetProperty(trailer_played_item,"$INFO[Container(9000).ListItem.Label]",home)</onclick><!-- the tab's own timed request (btn_trailer) stays quiet -->
+		</item>
+		<item id="5"><!-- the plot as a rendered text image (blk_infoscreen_plot) -->
+			<visible>$EXP[infoscreen_plot]</visible>
+			<label>$VAR[label_infoscreen_plot_tab]</label>
+			<icon>icons/Textbox.png</icon>
+		</item>
+		<item id="3"><!-- Gallery: the artwork tiles, for browsing; Choose art is in Manage. Select goes into the tiles -->
+			<visible>$EXP[infoscreen_gallery]</visible>
+			<label>$LOCALIZE[31037]</label>
+			<icon>icons/Images.png</icon>
+			<onclick condition="$EXP[infoscreen_gallery_bento] + $EXP[infoscreen_gallery_keyart]">SetFocus(4621)</onclick>
+			<onclick condition="$EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">SetFocus(4631)</onclick>
+			<onclick condition="$EXP[infoscreen_gallery_artist]">SetFocus(4641)</onclick>
+		</item>
+		<item id="4">
+			<visible>$EXP[infoscreen_manage]</visible>
+			<label>$LOCALIZE[31165]</label>
+			<icon>icons/GearFine.png</icon>
+		</item>
+	</include>
+
+	<include name="blk_infoscreen_kodi_buttons">
+		<control type="button" id="6" />
+		<control type="button" id="7" />
+		<control type="button" id="10" />
 	</include>
 
 	<variable name="label_infoscreen_tab_compact"><!-- the breadcrumb: the tab's name, and in the Tracks list the song's place, as a rail's -->
@@ -401,53 +456,194 @@
 	<expression name="infoscreen_manage_refresh">Control.IsVisible(6) + Control.IsEnabled(6)</expression>
 	<expression name="infoscreen_manage_userrating">Control.IsVisible(7) + Control.IsEnabled(7)</expression>
 	<include name="blk_infoscreen_manage">
-		<control type="group"><!-- the widget entrance, as the other pages; the marquee keeps its own entrance at rest -->
-			<include content="efx_widget_conditional">
-				<param name="condition" value="$EXP[infoscreen_tab_manage]" />
-				<param name="time" value="0.75x" />
-			</include>
-			<include content="ctn_marquee_vertical">
-				<param name="icon_color_focused" value="lemon_meringue" />
-				<param name="icon_texture" value="$INFO[ListItem.Icon]" />
-				<param name="icon_unfocused" value="true" />
-				<param name="id" value="4613" />
-				<param name="label" value="$INFO[ListItem.Label]" />
-				<content>
-					<item id="6"><!-- Kodi's Select and file browser; the Gallery tiles restart on the new art when the tab next shows -->
-						<visible>$EXP[infoscreen_manage_art]</visible>
-						<label>$LOCALIZE[13511]</label>
-						<icon>icons/Mountains.png</icon>
-						<onclick>SendClick(10)</onclick>
-					</item>
-					<item id="1">
-						<visible>$EXP[infoscreen_manage_userrating]</visible>
-						<label>$LOCALIZE[38023]</label>
-						<icon>icons/Heart.png</icon>
-						<onclick>SendClick(7)</onclick>
-					</item>
-					<item id="2">
-						<visible>$EXP[infoscreen_manage_assets]</visible>
-						<label>$LOCALIZE[40000]</label>
-						<icon>icons/IntersectSquare.png</icon>
-						<onclick>SendClick(14)</onclick>
-					</item>
-					<item id="3">
-						<visible>$EXP[infoscreen_manage_assets]</visible>
-						<label>$LOCALIZE[40211]</label>
-						<icon>icons/Popcorn.png</icon>
-						<onclick>SendClick(15)</onclick>
-					</item>
-					<item id="4">
-						<visible>$EXP[infoscreen_manage_refresh]</visible>
-						<label>$LOCALIZE[184]</label>
-						<icon>icons/ArrowsClockwise.png</icon>
-						<onclick>SendClick(6)</onclick>
-					</item>
-				</content>
-				<onup>4611</onup><!-- from the first row -->
-				<onback>4611</onback>
-			</include>
+		<param name="items" default="infoscreen_manage_items" />
+		<definition>
+			<control type="group"><!-- the widget entrance, as the other pages; the marquee keeps its own entrance at rest -->
+				<include content="efx_widget_conditional">
+					<param name="condition" value="$EXP[infoscreen_tab_manage]" />
+					<param name="time" value="0.75x" />
+				</include>
+				<include content="ctn_marquee_vertical">
+					<param name="icon_color_focused" value="lemon_meringue" />
+					<param name="icon_texture" value="$INFO[ListItem.Icon]" />
+					<param name="icon_unfocused" value="true" />
+					<param name="id" value="4613" />
+					<param name="label" value="$INFO[ListItem.Label]" />
+					<content>
+						<include content="$PARAM[items]" />
+					</content>
+					<onup>4611</onup><!-- from the first row -->
+					<onback>4611</onback>
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="infoscreen_manage_items"><!-- video and music info -->
+		<item id="6"><!-- Kodi's Select and file browser; the Gallery tiles restart on the new art when the tab next shows -->
+			<visible>$EXP[infoscreen_manage_art]</visible>
+			<label>$LOCALIZE[13511]</label>
+			<icon>icons/Mountains.png</icon>
+			<onclick>SendClick(10)</onclick>
+		</item>
+		<item id="1">
+			<visible>$EXP[infoscreen_manage_userrating]</visible>
+			<label>$LOCALIZE[38023]</label>
+			<icon>icons/Heart.png</icon>
+			<onclick>SendClick(7)</onclick>
+		</item>
+		<item id="2">
+			<visible>$EXP[infoscreen_manage_assets]</visible>
+			<label>$LOCALIZE[40000]</label>
+			<icon>icons/IntersectSquare.png</icon>
+			<onclick>SendClick(14)</onclick>
+		</item>
+		<item id="3">
+			<visible>$EXP[infoscreen_manage_assets]</visible>
+			<label>$LOCALIZE[40211]</label>
+			<icon>icons/Popcorn.png</icon>
+			<onclick>SendClick(15)</onclick>
+		</item>
+		<item id="4">
+			<visible>$EXP[infoscreen_manage_refresh]</visible>
+			<label>$LOCALIZE[184]</label>
+			<icon>icons/ArrowsClockwise.png</icon>
+			<onclick>SendClick(6)</onclick>
+		</item>
+	</include>
+
+	<!-- add-on info's tabs and Manage rows: Kodi enables, labels and shows its own buttons (GUIDialogAddonInfo.cpp UpdateControls) and
+	     they read that; 8 (Update) shows only with an update, else 14 (Versions) -->
+	<expression name="addoninfo_manage">Control.IsEnabled(9) | Control.IsEnabled(7) | Control.IsVisible(8) | Control.IsEnabled(13) | Control.IsVisible(14) | Control.IsEnabled(10) | Control.IsEnabled(6)</expression>
+	<include name="addoninfo_tab_items">
+		<item id="1"><!-- Kodi's own Open, Run, Use or Show support (12), disabled for an add-on that is off or can't be opened. One item per
+		     label: a static item's label refreshes only once a second, its visibility every frame. Open leaves for the plugin's window -->
+			<visible>Control.IsEnabled(12) + String.IsEqual(Control.GetLabel(12),$LOCALIZE[21478])</visible>
+			<label>$LOCALIZE[21478]</label>
+			<icon>icons/SealPlay.png</icon>
+			<onclick>SetProperty(addoninfo_launch,1,home)</onclick><!-- Kodi closes the dialog and opens the add-on's window while it closes (loads.xml) -->
+			<onclick>SendClick(12)</onclick>
+		</item>
+		<item id="1">
+			<visible>Control.IsEnabled(12) + String.IsEqual(Control.GetLabel(12),$LOCALIZE[21479])</visible>
+			<label>$LOCALIZE[21479]</label>
+			<icon>icons/SealPlay.png</icon>
+			<onclick>SendClick(12)</onclick>
+		</item>
+		<item id="1">
+			<visible>Control.IsEnabled(12) + String.IsEqual(Control.GetLabel(12),$LOCALIZE[21480])</visible>
+			<label>$LOCALIZE[21480]</label>
+			<icon>icons/SealPlay.png</icon>
+			<onclick>SendClick(12)</onclick>
+		</item>
+		<item id="1">
+			<visible>Control.IsEnabled(12) + String.IsEqual(Control.GetLabel(12),$LOCALIZE[21484])</visible>
+			<label>$LOCALIZE[21484]</label>
+			<icon>icons/SealPlay.png</icon>
+			<onclick>SendClick(12)</onclick>
+		</item>
+		<item id="2"><!-- else the details page has no action -->
+			<visible>!Control.IsEnabled(12)</visible>
+			<label>$LOCALIZE[19033]</label>
+			<icon>icons/SealInfo.png</icon>
+		</item>
+		<item id="5"><!-- the description as a rendered text image (blk_infoscreen_plot) -->
+			<visible>$EXP[infoscreen_plot]</visible>
+			<label>$VAR[label_infoscreen_plot_tab]</label>
+			<icon>icons/Textbox.png</icon>
+		</item>
+		<item id="4">
+			<visible>$EXP[addoninfo_manage]</visible>
+			<label>$LOCALIZE[31165]</label>
+			<icon>icons/GearFine.png</icon>
+		</item>
+	</include>
+	<include name="addoninfo_manage_items">
+		<item id="1">
+			<visible>Control.IsEnabled(9)</visible>
+			<label>$LOCALIZE[24020]</label>
+			<icon>icons/Gear.png</icon>
+			<onclick>SendClick(9)</onclick>
+		</item>
+		<item id="2"><!-- Disable or Enable: one item per label of Kodi's, as the Open tab -->
+			<visible>Control.IsEnabled(7) + String.IsEqual(Control.GetLabel(7),$LOCALIZE[24021])</visible>
+			<label>$LOCALIZE[24021]</label>
+			<icon>icons/Power.png</icon>
+			<onclick>SendClick(7)</onclick>
+		</item>
+		<item id="2">
+			<visible>Control.IsEnabled(7) + String.IsEqual(Control.GetLabel(7),$LOCALIZE[24022])</visible>
+			<label>$LOCALIZE[24022]</label>
+			<icon>icons/Power.png</icon>
+			<onclick>SendClick(7)</onclick>
+		</item>
+		<item id="4"><!-- Auto-update on: Kodi reads the radio button's new state on its click, so the row selects it as a press would.
+		     A radio button's label ends (*) while selected (CGUIRadioButtonControl::GetDescription) -->
+			<visible>Control.IsEnabled(13) + String.EndsWith(Control.GetLabel(13),(*))</visible>
+			<label>$LOCALIZE[21340] • $LOCALIZE[34222]</label>
+			<icon>icons/ArrowsClockwise.png</icon>
+			<onclick>SetFocus(13)</onclick>
+			<onclick>Action(Select)</onclick>
+			<onclick>SetFocus(4613)</onclick>
+		</item>
+		<item id="4">
+			<visible>Control.IsEnabled(13) + !String.EndsWith(Control.GetLabel(13),(*))</visible>
+			<label>$LOCALIZE[21340] • $LOCALIZE[351]</label>
+			<icon>icons/ArrowsClockwise.png</icon>
+			<onclick>SetFocus(13)</onclick>
+			<onclick>Action(Select)</onclick>
+			<onclick>SetFocus(4613)</onclick>
+		</item>
+		<item id="3"><!-- below Auto-update: its toggle swaps this row and Versions, which keeps the toggled row in place -->
+			<visible>Control.IsVisible(8)</visible>
+			<label>$LOCALIZE[24138]</label>
+			<icon>icons/ArrowLineDown.png</icon>
+			<onclick>SendClick(8)</onclick>
+		</item>
+		<item id="5">
+			<visible>Control.IsVisible(14)</visible>
+			<label>$LOCALIZE[24069]</label>
+			<icon>icons/Stack.png</icon>
+			<onclick>SendClick(14)</onclick>
+		</item>
+		<item id="6">
+			<visible>Control.IsEnabled(10)</visible>
+			<label>$LOCALIZE[39024]</label>
+			<icon>icons/Plugs.png</icon>
+			<onclick>SendClick(10)</onclick>
+		</item>
+		<item id="7"><!-- Install or Update; Uninstall once installed -->
+			<visible>Control.IsEnabled(6) + String.IsEqual(Control.GetLabel(6),$LOCALIZE[24038])</visible>
+			<label>$LOCALIZE[24038]</label>
+			<icon>icons/ArrowLineDown.png</icon>
+			<onclick>SendClick(6)</onclick>
+		</item>
+		<item id="7">
+			<visible>Control.IsEnabled(6) + String.IsEqual(Control.GetLabel(6),$LOCALIZE[24138])</visible>
+			<label>$LOCALIZE[24138]</label>
+			<icon>icons/ArrowLineDown.png</icon>
+			<onclick>SendClick(6)</onclick>
+		</item>
+		<item id="7">
+			<visible>Control.IsEnabled(6) + String.IsEqual(Control.GetLabel(6),$LOCALIZE[24037])</visible>
+			<label>$LOCALIZE[24037]</label>
+			<icon>icons/Trash.png</icon>
+			<onclick>SendClick(6)</onclick>
+		</item>
+	</include>
+	<include name="blk_addoninfo_kodi_buttons"><!-- 6 and 9 hand focus back: Kodi focuses Install or Configure as it opens (UpdateControls) -->
+		<control type="button" id="6">
+			<onfocus>SetFocus(4611)</onfocus>
 		</control>
+		<control type="button" id="7" />
+		<control type="button" id="8" />
+		<control type="button" id="9">
+			<onfocus>SetFocus(4611)</onfocus>
+		</control>
+		<control type="button" id="10" />
+		<control type="button" id="12" />
+		<control type="radiobutton" id="13" />
+		<control type="button" id="14" />
 	</include>
 
 	<!-- leave info for a library folder: in its media window the listing updates in place (no window close and re-open),
@@ -667,6 +863,7 @@
 	</variable>
 
 	<variable name="label_identity_details">
+		<value condition="Window.Is(addoninformation)">$INFO[ListItem.AddonName]</value><!-- an add-on picked from Dependencies has no label, only its add-on info -->
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
@@ -943,13 +1140,14 @@
 	<!-- Plot tab: the title, then the plot as a rendered text image tinted in the item's colours, with an accent
 	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
 	<variable name="content_textrenderer_item"><!-- rendered once per item, once 9300 has served, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
-	     An item carries only one of the three texts (an artist's or album's are music database properties) -->
-		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;focus_guard=$INFO[ListItem.DBType],$INFO[ListItem.DBID],$INFO[ListItem.Label]&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;init=$INFO[Window(home).Property(infoscreen_init)]&amp;target_id=4360&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	     An item carries only one of the four texts (an artist's or album's are music database properties, an add-on's its own) -->
+		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;focus_guard=$INFO[ListItem.DBType],$INFO[ListItem.DBID],$INFO[ListItem.Label]&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;init=$INFO[Window(home).Property(infoscreen_init)]&amp;target_id=4360&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]$INFO[ListItem.AddonDescription]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
 		<value>special://skin/extras/empty/</value><!-- no text, or the floor not down yet (the page's own serves go first): never the last item's render -->
 	</variable>
-	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Plot -->
+	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Description, Plot -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
 		<value condition="String.IsEqual(ListItem.DBType,album)">$LOCALIZE[183]</value>
+		<value condition="Window.Is(addoninformation)">$LOCALIZE[21821]</value>
 		<value>$LOCALIZE[207]</value>
 	</variable>
 	<variable name="color_plot"><!-- the palette's primary: the art's hue at a fixed light level (ghosted for neutral art); the Plot floor darkens for it (palette_darken) -->
