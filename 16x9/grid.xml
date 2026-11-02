@@ -7,6 +7,7 @@
 
 	<include name="ctn_grid">
 		<param name="base" default="ctn_grid_primary" /><!-- mount target: default for tpl_vues; plain widgets resolve ctn_grid_widget via the widget config; duals pass ctn_widget_drilldown/_group -->
+		<param name="nowplaying_match" default="mixed" /><!-- the typed test: songs, albums or artists on a typed rail -->
 		<param name="preview" default="false" /><!-- search rails pass their edit preview; defaults here, an unpassed param arrives empty -->
 		<definition>
 			<include content="$PARAM[base]">
@@ -24,6 +25,7 @@
 				<param name="limit" value="$PARAM[limit]" />
 				<param name="next" value="$PARAM[next]" />
 				<param name="nowplaying" value="$PARAM[nowplaying]" />
+				<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 				<param name="onback" value="$PARAM[onback]" />
 				<param name="onleft" value="$PARAM[onleft]" />
 				<param name="onleft_vertical" value="$PARAM[onleft_vertical]" />
@@ -63,6 +65,7 @@
 				<param name="addon_icon" value="$PARAM[addon_icon]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="nowplaying" value="$PARAM[nowplaying]" />
+				<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 		</include>
@@ -122,6 +125,7 @@
 					<param name="border_visible" value="!$EXP[overlay_dim_$PARAM[window]]" />
 					<param name="condition" value="true" />
 					<param name="nowplaying" value="$PARAM[nowplaying]" />
+					<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 					<param name="overlay_dim" value="$EXP[overlay_dim_$PARAM[window]]" />
 					<param name="texture" value="$PARAM[texture_item]" />
 					<include content="blk_focus_hooks_widgets"><!-- nested into the focusedlayout -->
@@ -169,6 +173,7 @@
 					<param name="cell_width" value="456" />
 					<param name="condition" value="true" />
 					<param name="icon_copy" value="false" />
+					<param name="nowplaying" value="false" /><!-- a video's bookmarks -->
 					<param name="ring" value="borders/focus_251" />
 					<param name="size" value="large" />
 					<param name="texture" value="$INFO[ListItem.Thumb]" />
@@ -182,12 +187,13 @@
 	     below, the icon copy's fallback icon over it, and nothing from the art on top (notes: dead art) -->
 		<param name="icon_copy" default="true" /><!-- false where the texture can be empty (bookmarks): an empty texture draws the fallback too, over the art-less glyph -->
 		<param name="nowplaying" default="true" />
+		<param name="nowplaying_match" default="mixed" />
 		<definition>
 			<control type="image">
 				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
 				<texture background="true" fallback="common/black.png" diffuse="diffuses/grid_$PARAM[art]_$PARAM[size].png">$PARAM[texture]</texture>
 				<include content="ani_fadediffuse_darken33"><!-- the playing cell keeps its overlay's third under a modal, as the other cells do -->
-					<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_cell_$PARAM[nowplaying]]" />
+					<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_cell_$PARAM[nowplaying]_$PARAM[nowplaying_match]]" />
 				</include>
 			</control>
 			<include content="img_icon" condition="$PARAM[icon_copy]"><!-- the same URL at icon size: Kodi draws the fallback only when the load fails; loaded art covers it -->
@@ -195,7 +201,7 @@
 				<param name="colordiffuse" value="lemon_meringue" />
 				<param name="fallback" value="$VAR[texture_primary_$PARAM[art]_icon0]" />
 				<param name="texture" value="$PARAM[texture]" />
-				<visible>!$EXP[nowplaying_cell_$PARAM[nowplaying]]</visible>
+				<visible>!$EXP[nowplaying_cell_$PARAM[nowplaying]_$PARAM[nowplaying_match]]</visible>
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
 				<include content="ani_fadediffuse_darken33">
@@ -206,19 +212,23 @@
 				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
 				<texture background="true" fallback="$PARAM[texture]" diffuse="diffuses/grid_$PARAM[art]_$PARAM[size].png">$PARAM[texture]</texture><!-- its own URL as fallback: a failed load is kept, not swapped and dropped, so the focused layout's copies fail at once instead of fetching again (notes: dead art) -->
 				<include content="ani_fadediffuse_darken33">
-					<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_cell_$PARAM[nowplaying]]" />
+					<param name="condition" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_cell_$PARAM[nowplaying]_$PARAM[nowplaying_match]]" />
 				</include>
 			</control>
 		</definition>
 	</include>
 
-	<expression name="nowplaying_cell_true">$EXP[nowplaying_primary_0]</expression><!-- a cell's own test: bare ListItem in an item layout is the cell's item -->
-	<expression name="nowplaying_cell_false">false</expression><!-- a grid that never lists music builds no marks -->
+	<!-- A cell's own test: bare ListItem in an item layout is the cell's item, keyed on the rail's flag and match as nowplaying_{prefix}_{slot} is -->
+	<expression name="nowplaying_cell_true_mixed">$EXP[nowplaying_primary_0]</expression>
+	<expression name="nowplaying_cell_true_songs">Player.HasAudio + ListItemNoWrap(0).IsPlaying</expression>
+	<expression name="nowplaying_cell_true_albums">Player.HasAudio + String.IsEqual(Window(home).Property(player_albumid),ListItemNoWrap(0).DBID)</expression>
+	<expression name="nowplaying_cell_true_artists">Player.HasAudio + [String.IsEqual(Window(home).Property(player_artistid_1),ListItemNoWrap(0).DBID) | String.IsEqual(Window(home).Property(player_artistid_2),ListItemNoWrap(0).DBID) | String.IsEqual(Window(home).Property(player_artistid_3),ListItemNoWrap(0).DBID)]</expression>
+	<expression name="nowplaying_cell_false_mixed">false</expression><!-- a rail that never lists music builds no marks -->
 
 	<include name="img_grid_nowplaying_dim_true">
 		<definition>
 			<control type="image"><!-- now playing: an overlay, as in the berth; a fadediffuse on the art replays from full brightness in every new layout (notes: Now playing) -->
-				<visible>$EXP[nowplaying_cell_true]</visible>
+				<visible>$EXP[nowplaying_cell_true_$PARAM[nowplaying_match]]</visible>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture diffuse="diffuses/grid_$PARAM[art]_$PARAM[size].png" colordiffuse="aa000000">common/white.png</texture>
 				<include content="ani_nowplaying_entrance" />
@@ -233,7 +243,7 @@
 			<include content="img_icon"><!-- the playing cell swaps its fallback icon for the waveform, as the constructed views' berth does; it steps back under a modal, as the ring does -->
 				<param name="colordiffuse" value="ghosted" />
 				<param name="texture" value="$VAR[texture_nowplaying]" />
-				<visible>$EXP[nowplaying_cell_true] + ![$PARAM[overlay_dim]]</visible>
+				<visible>$EXP[nowplaying_cell_true_$PARAM[nowplaying_match]] + ![$PARAM[overlay_dim]]</visible>
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
 				<include content="ani_nowplaying_entrance" />
@@ -271,6 +281,7 @@
 		<param name="border_visible" default="true" />
 		<param name="icon_copy" default="true" />
 		<param name="nowplaying" default="true" /><!-- as tpl_art_focused -->
+		<param name="nowplaying_match" default="mixed" />
 		<param name="overlay_dim" default="false" />
 		<param name="band" /><!-- the ring's width outside the art: 4 on 8 px art, 6 on 12 px art (large poster and square) -->
 		<param name="cap" /><!-- the ring's outer corner radius: art radius + band -->
@@ -287,19 +298,21 @@
 						<param name="art" value="$PARAM[art]" />
 						<param name="icon_copy" value="$PARAM[icon_copy]" />
 						<param name="nowplaying" value="$PARAM[nowplaying]" />
+						<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 						<param name="size" value="$PARAM[size]" />
 						<param name="texture" value="$PARAM[texture]" />
 					</include>
 					<include content="img_grid_nowplaying_dim_$PARAM[nowplaying]">
 						<param name="art" value="$PARAM[art]" />
+						<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 						<param name="size" value="$PARAM[size]" />
 					</include>
 					<include content="img_icon">
 						<param name="colordiffuse" value="lemon_meringue" />
 						<param name="fadetime" value="transition_1x" />
 						<param name="texture" value="$VAR[texture_primary_$PARAM[art]_fallback0]" />
-						<visible>!Container.Content(addons) + !$EXP[nowplaying_cell_$PARAM[nowplaying]]</visible>
+						<visible>!Container.Content(addons) + !$EXP[nowplaying_cell_$PARAM[nowplaying]_$PARAM[nowplaying_match]]</visible>
 						<centerleft>50%</centerleft>
 						<centertop>50%</centertop>
 						<include content="ani_fadediffuse_darken33">
@@ -312,6 +325,7 @@
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					</include>
 					<include content="img_grid_nowplaying_icon_$PARAM[nowplaying]">
+						<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					</include>
 				</control>
@@ -342,18 +356,20 @@
 						<param name="art" value="$PARAM[art]" />
 						<param name="icon_copy" value="$PARAM[icon_copy]" />
 						<param name="nowplaying" value="$PARAM[nowplaying]" />
+						<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 						<param name="size" value="$PARAM[size]" />
 						<param name="texture" value="$PARAM[texture]" />
 					</include>
 					<include content="img_grid_nowplaying_dim_$PARAM[nowplaying]">
 						<param name="art" value="$PARAM[art]" />
+						<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 						<param name="size" value="$PARAM[size]" />
 					</include>
 					<include content="img_icon"><!-- no fadetime: a focused layout is new on first focus, and would fade the icon in from nothing over the unfocused one -->
 						<param name="colordiffuse" value="lemon_meringue" />
 						<param name="texture" value="$VAR[texture_primary_$PARAM[art]_fallback0]" />
-						<visible>!Container.Content(addons) + !$EXP[nowplaying_cell_$PARAM[nowplaying]]</visible>
+						<visible>!Container.Content(addons) + !$EXP[nowplaying_cell_$PARAM[nowplaying]_$PARAM[nowplaying_match]]</visible>
 						<centerleft>50%</centerleft>
 						<centertop>50%</centertop>
 						<include content="ani_fadediffuse_darken33">
@@ -365,6 +381,7 @@
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					</include>
 					<include content="img_grid_nowplaying_icon_$PARAM[nowplaying]">
+						<param name="nowplaying_match" value="$PARAM[nowplaying_match]" />
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					</include>
 				</control>
