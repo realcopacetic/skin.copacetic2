@@ -7,7 +7,7 @@
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation) | Window.Is(addoninformation)</expression><!-- the controls are an info dialog's: Window.Is reads the dialog the condition runs in -->
 
 	<expression name="infoscreen_page_ready">$EXP[infoscreen_floor_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen]</expression><!-- floor down and logo sized (9300 sizes 4045 before it lands), no hop, no rail focused -->
-	<expression name="infoscreen_page_in">$EXP[infoscreen_page_ready] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2) | Container(4611).HasFocus(8)]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab, or add-on info's What's new. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
+	<expression name="infoscreen_page_in">$EXP[infoscreen_page_ready] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2)]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
 	<expression name="infoscreen_gallery_shown">[Control.HasFocus(4611) | $EXP[infoscreen_gallery_focus]] + $EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery]</expression><!-- the Gallery tab's bento is up -->
 	<expression name="infoscreen_gallery_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634) | Control.HasFocus(4641) | Control.HasFocus(4642)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634, artist 4641-4642) -->
 	<expression name="infoscreen_floor_ready">$EXP[infoscreen_floor_served] + !Container(9300).IsUpdating</expression><!-- this item's serve has landed: a forced close or a rail keeps the last item while the new job runs -->
@@ -59,6 +59,7 @@
 					<param name="art_height" value="$PARAM[art_height]" />
 					<param name="art_top" value="$PARAM[art_top]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="grid_height" value="$PARAM[grid_height]" />
 				</include>
 				<include content="blk_infoscreen_manage" condition="!$PARAM[addon]">
 					<param name="items" value="infoscreen_manage_items" />
@@ -69,7 +70,7 @@
 				<include content="blk_infoscreen_tabs" condition="!$PARAM[addon]" />
 				<include content="blk_infoscreen_tabs" condition="$PARAM[addon]">
 					<param name="buttons" value="blk_addoninfo_kodi_buttons" />
-					<param name="expanded" value="!Control.HasFocus(4613) + !Control.HasFocus(13)" /><!-- 13: the Auto-update row's toggle passes through Kodi's radio button -->
+					<param name="expanded" value="!Control.HasFocus(4613) + !Control.HasFocus(4615) + !Control.HasFocus(13)" /><!-- 13: the Auto-update row's toggle passes through Kodi's radio button -->
 					<param name="items" value="addoninfo_tab_items" />
 				</include>
 			</control>
@@ -155,6 +156,7 @@
 		<param name="art_height" default="900" />
 		<param name="art_top" default="150" />
 		<param name="diffuse" default="diffuses/infoscreen_poster" />
+		<param name="grid_height" default="435" /><!-- five slate rows; add-on info has four -->
 		<definition>
 			<include content="img_details_addon" condition="$PARAM[addon]" />
 			<include content="img_details_art" condition="!$PARAM[addon]">
@@ -207,7 +209,7 @@
 					</control>
 				</control>
 				<control type="group"><!-- grid: two columns of slates; the left is wider for names, the right fits the stream rows at description_l -->
-					<height>435</height>
+					<height>$PARAM[grid_height]</height>
 					<control type="grouplist">
 						<width>590</width>
 						<orientation>vertical</orientation>
@@ -252,8 +254,21 @@
 						</include>
 					</control>
 				</control>
+				<include content="txt_details_description" condition="$PARAM[addon]" />
 			</include>
 		</definition>
+	</include>
+
+	<include name="txt_details_description"><!-- add-on info: the description under the grid; past seven lines it scrolls (the textbox default) -->
+		<control type="textbox">
+			<visible>!String.IsEmpty(ListItem.AddonDescription)</visible>
+			<width>1050</width>
+			<height min="0" max="243">auto</height><!-- seven lines of description_l: with a two-line title, the meta row and four slate rows the stack holds 900 -->
+			<label>$INFO[ListItem.AddonDescription]</label>
+			<font>description_l</font>
+			<textcolor>ghosted</textcolor>
+			<include content="efx_infoscreen_step4" />
+		</control>
 	</include>
 
 	<!-- a grid cell: caption over value, one line each; <visible>, not alpha, so the column closes up -->
@@ -303,7 +318,7 @@
 	<expression name="infoscreen_tab_gallery">Container(4611).HasFocus(3)</expression>
 	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
 	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
-	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Property(artist_description)) | !String.IsEmpty(ListItem.Property(album_description)) | !String.IsEmpty(ListItem.AddonDescription)</expression><!-- a video's plot, an artist's biography, an album's review or an add-on's description -->
+	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Property(artist_description)) | !String.IsEmpty(ListItem.Property(album_description))</expression><!-- a video's plot, an artist's biography or an album's review -->
 	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
 	<expression name="infoscreen_tab_tracks">Container(4611).HasFocus(7)</expression>
 	<expression name="infoscreen_tracks">String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(ListItem.DBID,0)</expression><!-- a library album: its songs are a musicdb node -->
@@ -352,6 +367,7 @@
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + $EXP[infoscreen_gallery_keyart]">4621</ondown><!-- the Gallery tiles -->
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">4631</ondown>
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_artist]">4641</ondown>
+					<ondown condition="Container(4611).HasFocus(8) + Control.IsVisible(4615)">4615</ondown><!-- add-on info's What's new, when it runs past a page -->
 					<ondown>3600</ondown><!-- the rails grouplist -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
@@ -547,16 +563,10 @@
 			<label>$LOCALIZE[19033]</label>
 			<icon>icons/SealInfo.png</icon>
 		</item>
-		<item id="5"><!-- the description as a rendered text image (blk_infoscreen_plot) -->
-			<visible>$EXP[infoscreen_plot]</visible>
-			<label>$VAR[label_infoscreen_plot_tab]</label>
-			<icon>icons/Textbox.png</icon>
-		</item>
-		<item id="8"><!-- the changelog: the details page stays, Select opens Kodi's text viewer -->
+		<item id="8"><!-- the changelog on its own page (blk_addoninfo_news); Down pages it -->
 			<visible>!String.IsEmpty(ListItem.AddonNews)</visible>
 			<label>$LOCALIZE[24054]</label>
 			<icon>icons/FileText.png</icon>
-			<onclick>RunScript(script.copacetic.helper,action=dialog_textviewer,"heading=$LOCALIZE[24054]",label=ListItem.AddonNews)</onclick>
 		</item>
 		<item id="4">
 			<visible>$EXP[addoninfo_manage]</visible>
@@ -637,6 +647,51 @@
 			<onclick>SendClick(6)</onclick>
 		</item>
 	</include>
+	<!-- add-on info's What's new: the changelog on the page under the tab row, as the text viewer draws it; Down pages it
+	     through 4615 when it runs past a page -->
+	<expression name="addoninfo_news_shown">Container(4611).HasFocus(8) + [Control.HasFocus(4611) | Control.HasFocus(4615)]</expression>
+	<include name="blk_addoninfo_news">
+		<control type="group">
+			<visible>$EXP[addoninfo_news_shown]</visible>
+			<left>290</left>
+			<top>300</top>
+			<width>1310</width>
+			<height>694</height><!-- twenty lines of description_l -->
+			<include content="efx_txt_entrance_conditional">
+				<param name="condition" value="$EXP[addoninfo_news_shown]" />
+			</include>
+			<control type="image"><!-- the track, as the modal column's; the bar is the page position -->
+				<left>1</left>
+				<width>2</width>
+				<texture colordiffuse="ghosted10">common/white.png</texture>
+			</control>
+			<control type="textbox">
+				<left>30</left>
+				<width>1280</width>
+				<height>694</height><!-- set: the textbox default (defaults.xml) would take over from the group's -->
+				<aligny>top</aligny>
+				<pagecontrol>4615</pagecontrol>
+				<autoscroll>false</autoscroll>
+				<label>$INFO[ListItem.AddonNews]</label>
+				<font>description_l</font>
+			</control>
+			<control type="scrollbar" id="4615"><!-- hidden on one page, so Down from the tab row passes to the rails -->
+				<width>4</width>
+				<orientation>vertical</orientation>
+				<showonepage>false</showonepage>
+				<texturesliderbackground />
+				<texturesliderbar colordiffuse="ghosted50">common/white.png</texturesliderbar>
+				<texturesliderbarfocus colordiffuse="ghosted">common/white.png</texturesliderbarfocus>
+				<textureslidernib />
+				<textureslidernibfocus />
+				<onup>4611</onup><!-- from the first page -->
+				<ondown>3600</ondown><!-- from the last page: the rails, as the tab row's Down -->
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onback>4611</onback>
+			</control>
+		</control>
+	</include>
 	<include name="blk_addoninfo_kodi_buttons"><!-- 6 and 9 hand focus back: Kodi focuses Install or Configure as it opens (UpdateControls) -->
 		<control type="button" id="6">
 			<onfocus>SetFocus(4611)</onfocus>
@@ -693,10 +748,10 @@
 	</variable>
 
 	<expression name="art_clearlogo_served_details">!$EXP[infoscreen_floor_ready] | $EXP[container_hasfocus_infoscreen] | !String.IsEmpty(Container(9300).ListItem.Art(clearlogo))</expression><!-- the dialog item's serve landed with no logo (dead source): false, so the title shows; a focused rail's serve says nothing about it -->
-	<expression name="art_clearlogo_present_details">![String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))] + $EXP[art_clearlogo_served_details]</expression>
+	<expression name="art_clearlogo_present_details">![String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song) | Window.Is(addoninformation)] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))] + $EXP[art_clearlogo_served_details]</expression>
 	<expression name="art_clearlogo_own_details">![String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + !String.IsEmpty(ListItem.Art(clearlogo)) + $EXP[art_clearlogo_served_details]</expression><!-- the gallery's identity frame: the item's own logo, never its show's or on music -->
-	<variable name="art_clearlogo_details"><!-- the item's own logo, or its show's; music shows its title or name, never a logo -->
-		<value condition="[String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)]" />
+	<variable name="art_clearlogo_details"><!-- the item's own logo, or its show's; music shows its title or name, never a logo, and add-on info its name, as the description needs the room -->
+		<value condition="[String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song) | Window.Is(addoninformation)]" />
 		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 	</variable>
@@ -1146,14 +1201,13 @@
 	<!-- Plot tab: the title, then the plot as a rendered text image tinted in the item's colours, with an accent
 	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
 	<variable name="content_textrenderer_item"><!-- rendered once per item, once 9300 has served, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
-	     An item carries only one of the four texts (an artist's or album's are music database properties, an add-on's its own) -->
-		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;focus_guard=$INFO[ListItem.DBType],$INFO[ListItem.DBID],$INFO[ListItem.Label]&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;init=$INFO[Window(home).Property(infoscreen_init)]&amp;target_id=4360&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]$INFO[ListItem.AddonDescription]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	     An item carries only one of the three texts (an artist's or album's are music database properties) -->
+		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;focus_guard=$INFO[ListItem.DBType],$INFO[ListItem.DBID],$INFO[ListItem.Label]&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;init=$INFO[Window(home).Property(infoscreen_init)]&amp;target_id=4360&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
 		<value>special://skin/extras/empty/</value><!-- no text, or the floor not down yet (the page's own serves go first): never the last item's render -->
 	</variable>
-	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Description, Plot -->
+	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Plot -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
 		<value condition="String.IsEqual(ListItem.DBType,album)">$LOCALIZE[183]</value>
-		<value condition="Window.Is(addoninformation)">$LOCALIZE[21821]</value>
 		<value>$LOCALIZE[207]</value>
 	</variable>
 	<variable name="color_plot"><!-- the palette's primary: the art's hue at a fixed light level (ghosted for neutral art); the Plot floor darkens for it (palette_darken) -->
