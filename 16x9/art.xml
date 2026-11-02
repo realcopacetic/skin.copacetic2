@@ -66,7 +66,7 @@
 		</definition>
 	</include>
 
-	<!-- Now playing in the constructed views: an overlay dim and an icon; instant on scroll, fading on play start/stop (notes: Now playing) -->
+	<!-- Now playing in the constructed views: an icon; instant on scroll, fading on play start/stop (notes: Now playing) -->
 	<expression name="nowplaying_landing_suppressed">$EXP[layout_list_active]</expression><!-- Off on the list views' landing art; the row carries the indicator -->
 
 	<variable name="texture_nowplaying">
@@ -85,34 +85,12 @@
 		<animation effect="fade" time="transition_1x" condition="Integer.IsLess(Player.Time,3) + !Player.Paused">Visible</animation>
 	</include>
 
-	<include name="img_nowplaying_dim_true"><!-- An overlay rather than fadediffuse, which can't switch instantly on scroll -->
-		<param name="diffuse" default="common/white" />
-		<definition>
-			<control type="image">
-				<visible>$EXP[nowplaying_shown_true_$PARAM[texture_stub]_$PARAM[position]]</visible>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture diffuse="$PARAM[diffuse].png" colordiffuse="aa000000">common/white.png</texture>
-				<include content="ani_nowplaying_fade">
-					<param name="id" value="$PARAM[id]" />
-				</include>
-			</control>
-		</definition>
-	</include>
-
-	<include name="img_nowplaying_dim_false"><!-- nothing: a rail or window that never lists music builds no now-playing marks (nowplaying false).
-	     Keep this comment: an include with no child node isn't registered --></include>
-
-	<include name="blk_nowplaying_berth"><!-- Now-playing dim over the art, then the fallback icon when not playing or the
-	     now-playing icon when playing; each fades at rest -->
+	<include name="blk_nowplaying_berth"><!-- The fallback icon when not playing or the now-playing icon when playing;
+	     each fades at rest -->
 		<param name="addon_icon" default="true" />
-		<param name="nowplaying" default="true" /><!-- false where nothing listed is music: no dim or icon is built, and the tests read false -->
+		<param name="nowplaying" default="true" /><!-- false where nothing listed is music: no icon is built, and the tests read false -->
+		<param name="nowplaying_hold" default="false" /><!-- true holds the waveform back: the reel's label is over the slot -->
 		<definition>
-			<include content="img_nowplaying_dim_$PARAM[nowplaying]">
-				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="id" value="$PARAM[id]" />
-				<param name="position" value="$PARAM[position]" />
-				<param name="texture_stub" value="$PARAM[texture_stub]" />
-			</include>
 			<include content="img_icon">
 				<param name="colordiffuse" value="lemon_meringue" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
@@ -132,6 +110,7 @@
 				<param name="texture_stub" value="$PARAM[texture_stub]" />
 			</include>
 			<include content="img_nowplaying_icon_$PARAM[nowplaying]">
+				<param name="hold" value="$PARAM[nowplaying_hold]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="position" value="$PARAM[position]" />
@@ -145,7 +124,7 @@
 			<include content="img_icon"><!-- steps back with the art under a modal (overlay_dim), so it never plays under the dialog's content -->
 				<param name="colordiffuse" value="ghosted" />
 				<param name="texture" value="$VAR[texture_nowplaying]" />
-				<visible>$EXP[nowplaying_shown_true_$PARAM[texture_stub]_$PARAM[position]] + ![$PARAM[overlay_dim]]</visible>
+				<visible>$EXP[nowplaying_shown_true_$PARAM[texture_stub]_$PARAM[position]] + ![$PARAM[overlay_dim]] + ![$PARAM[hold]]</visible>
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
 				<include content="ani_nowplaying_fade">
@@ -155,7 +134,7 @@
 		</definition>
 	</include>
 
-	<include name="img_nowplaying_icon_false"><!-- nothing, as img_nowplaying_dim_false. Keep this comment: an include with no child node isn't registered --></include>
+	<include name="img_nowplaying_icon_false"><!-- nothing: a rail or window that never lists music builds no now-playing marks (nowplaying false). Keep this comment: an include with no child node isn't registered --></include>
 
 	<include name="img_nowplaying_addon_true"><!-- add-on listings: the add-on's own icon, untinted at half the berth on the black plate; it stays up
 	     under a transition, which carries the next icon over it -->
@@ -191,6 +170,7 @@
 		<param name="multiart" default="false" />
 		<param name="multiart_register" default="3400" />
 		<param name="nowplaying" default="true" /><!-- false where nothing listed is music (blk_nowplaying_berth) -->
+		<param name="nowplaying_hold" default="false" />
 		<param name="overlay_dim" default="false" />
 		<param name="position" default="0" />
 		<param name="visible" default="true" />
@@ -203,20 +183,20 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
-				<include content="img_art_base"><!-- the art's modal dim skips the playing slot, whose overlay already holds it at a third, as grid's playing cell does -->
+				<include content="img_art_base">
 					<param name="ani_dim" value="$PARAM[ani_dim]" />
 					<param name="ani_dim_condition" value="$PARAM[ani_dim_condition]" />
 					<param name="darken_condition" value="$PARAM[darken_condition]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="multiart" value="$PARAM[multiart]" />
-					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_shown_$PARAM[nowplaying]_$PARAM[texture_stub]_$PARAM[position]]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="position" value="$PARAM[position]" />
 					<param name="texture_stub" value="$PARAM[texture_stub]" />
 				</include>
 				<include content="img_multiart_focused" condition="$EXP[multiart_window]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
-					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_shown_$PARAM[nowplaying]_$PARAM[texture_stub]_$PARAM[position]]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="register" value="$PARAM[multiart_register]" />
 					<param name="visible" value="[$PARAM[multiart]] + String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" /><!-- as the bands: a switch's first frame would draw the old container's slide -->
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
@@ -226,14 +206,14 @@
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fade" value="String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" />
 					<param name="id" value="$PARAM[blur_bands_id]" />
-					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_shown_$PARAM[nowplaying]_$PARAM[texture_stub]_$PARAM[position]]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="visible" value="[$PARAM[blur_bands_visible]] + String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" />
 				</include>
 				<include content="blk_nowplaying_berth">
 					<param name="addon_icon" value="$PARAM[addon_icon]" />
-					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="id" value="$PARAM[id]" />
 					<param name="nowplaying" value="$PARAM[nowplaying]" />
+					<param name="nowplaying_hold" value="$PARAM[nowplaying_hold]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="position" value="$PARAM[position]" />
 					<param name="texture_stub" value="$PARAM[texture_stub]" />
@@ -315,6 +295,7 @@
 		<param name="ani_dim_condition" default="false" />
 		<param name="detour" default="" /><!-- _detour where the art has a fadetime: img_art_detour, a no-fadetime twin under it on the detour's return -->
 		<param name="nowplaying" default="true" /><!-- as tpl_art_focused -->
+		<param name="nowplaying_hold" default="false" />
 		<param name="overlay_dim" default="false" />
 		<param name="position" default="0" />
 		<param name="visible" default="true" />
@@ -327,10 +308,10 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
-				<include content="img_art$PARAM[detour]"><!-- modal dim skips the playing slot, as in tpl_art_focused -->
+				<include content="img_art$PARAM[detour]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fadetime" value="$PARAM[fadetime]" />
-					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_shown_$PARAM[nowplaying]_$PARAM[texture_stub]_$PARAM[position]]" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<include content="$PARAM[ani_dim]"><!-- Dim hook on the image only: on grp_icon a fadediffuse would also tint the nested layers and berth -->
 						<param name="condition" value="$PARAM[ani_dim_condition]" />
@@ -339,9 +320,9 @@
 				<nested />
 				<include content="blk_nowplaying_berth">
 					<param name="addon_icon" value="$PARAM[addon_icon]" />
-					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="id" value="$PARAM[id]" />
 					<param name="nowplaying" value="$PARAM[nowplaying]" />
+					<param name="nowplaying_hold" value="$PARAM[nowplaying_hold]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="position" value="$PARAM[position]" />
 					<param name="texture_stub" value="$PARAM[texture_stub]" />
@@ -367,6 +348,7 @@
 		<param name="addon_icon" default="true" /><!-- as tpl_art_focused -->
 		<param name="darken_condition" default="true" /><!-- as tpl_art_focused -->
 		<param name="efx_art_darken" default="false" />
+		<param name="landing_suppressed" default="$EXP[nowplaying_landing_suppressed]" /><!-- false on a rail with no row to carry the mark -->
 		<param name="nowplaying" default="true" /><!-- as tpl_art_focused -->
 		<param name="orientation" default="vertical" /><!-- the scroll's direction: the add-on icon zooms from its hole's leading edge on it -->
 		<param name="overlay_dim" default="false" />
@@ -376,7 +358,7 @@
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_live_$PARAM[nowplaying]_$PARAM[texture_prefix]]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
@@ -395,6 +377,7 @@
 				<param name="addon_icon" value="$PARAM[addon_icon]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="ladder" value="prev" />
+				<param name="landing_suppressed" value="$PARAM[landing_suppressed]" />
 				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<param name="orientation" value="$PARAM[orientation]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
@@ -407,7 +390,7 @@
 			</include>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="overlay_dim" value="$PARAM[overlay_dim] | $EXP[nowplaying_live_$PARAM[nowplaying]_$PARAM[texture_prefix]]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
@@ -426,6 +409,7 @@
 				<param name="addon_icon" value="$PARAM[addon_icon]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="ladder" value="next" />
+				<param name="landing_suppressed" value="$PARAM[landing_suppressed]" />
 				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<param name="orientation" value="$PARAM[orientation]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
@@ -442,6 +426,7 @@
 	<include name="blk_art_transition_icons"><!-- The landing item's fallback icon on a transition layer: same visibility, ladder and zoom as its art,
 	     so it rides the transition over the base's (lagged) icon instead of popping in at landing -->
 		<param name="addon_icon" default="true" />
+		<param name="landing_suppressed" default="$EXP[nowplaying_landing_suppressed]" />
 		<param name="nowplaying" default="true" />
 		<definition>
 			<include content="grp_art_transition_addon_$PARAM[addon_icon]">
@@ -457,7 +442,7 @@
 			<include content="img_icon"><!-- elsewhere: the glyph, as the berth's -->
 				<param name="colordiffuse" value="lemon_meringue" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback0]" />
-				<visible>!Container.Content(addons) + ![$EXP[nowplaying_live_$PARAM[nowplaying]_$PARAM[texture_prefix]] + !$EXP[nowplaying_landing_suppressed]] + [$PARAM[visible]]</visible>
+				<visible>!Container.Content(addons) + ![$EXP[nowplaying_live_$PARAM[nowplaying]_$PARAM[texture_prefix]] + ![$PARAM[landing_suppressed]]] + [$PARAM[visible]]</visible>
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
 				<include content="efx_ladder_$PARAM[ladder]">
