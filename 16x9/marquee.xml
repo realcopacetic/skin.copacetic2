@@ -4,28 +4,7 @@
 
 	<expression name="addonbrowser_root">String.IsEqual(Container.FolderPath,addons://)</expression><!-- the add-on browser root: locked to marquee 57 in a full-width layout -->
 
-	<!-- A rail's or media window's marquee icon, keyed on its nowplaying flag and match: the waveform on the playing row (nowplaying_cell_*, grid.xml), else texture_marquee_icon -->
-	<variable name="texture_marquee_icon_true_mixed">
-		<value condition="$EXP[nowplaying_cell_true_mixed]">$VAR[texture_nowplaying]</value>
-		<value>$VAR[texture_marquee_icon]</value>
-	</variable>
-	<variable name="texture_marquee_icon_true_songs">
-		<value condition="$EXP[nowplaying_cell_true_songs]">$VAR[texture_nowplaying]</value>
-		<value>$VAR[texture_marquee_icon]</value>
-	</variable>
-	<variable name="texture_marquee_icon_true_albums">
-		<value condition="$EXP[nowplaying_cell_true_albums]">$VAR[texture_nowplaying]</value>
-		<value>$VAR[texture_marquee_icon]</value>
-	</variable>
-	<variable name="texture_marquee_icon_true_artists">
-		<value condition="$EXP[nowplaying_cell_true_artists]">$VAR[texture_nowplaying]</value>
-		<value>$VAR[texture_marquee_icon]</value>
-	</variable>
-	<variable name="texture_marquee_icon_false_mixed">
-		<value>$VAR[texture_marquee_icon]</value>
-	</variable>
-
-	<variable name="texture_marquee_icon"><!-- no test: menus, and the base of the keyed ones above -->
+	<variable name="texture_marquee_icon">
 		<value condition="ListItem.IsCollection">DefaultSets.png</value>
 		<value condition="!String.IsEmpty(ListItem.Genre) + [String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)]">$VAR[texture_music_genre]</value><!-- music items; a video genre node carries no Genre -->
 		<value condition="String.IsEqual(ListItem.DBType,genre)">$INFO[ListItem.Label,icons/genres/,.png]</value>
@@ -80,11 +59,11 @@
 	<include name="ctn_marquee_primary">
 		<include content="ctn_marquee_base">
 			<param name="icon_color_focused" value="lemon_meringue" />
-			<param name="icon_texture" value="$VAR[texture_marquee_icon_$PARAM[nowplaying]_$PARAM[nowplaying_match]]" />
 			<param name="icon_unfocused" value="true" />
 			<param name="id" value="$PARAM[id]" />
 			<param name="item_width" value="860" />
 			<param name="layout_condition" value="!$EXP[addonbrowser_root]" />
+			<param name="nowplaying_cell" value="nowplaying_cell_$PARAM[nowplaying]_$PARAM[nowplaying_match]" />
 			<param name="orientation" value="horizontal" />
 			<param name="region" value="primary" />
 			<param name="top" value="240" />
@@ -99,6 +78,7 @@
 				<param name="icon_unfocused" value="true" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="label" value="$VAR[label_title]" />
+				<param name="nowplaying_cell" value="nowplaying_cell_false_mixed" />
 				<param name="region" value="primary" />
 				<param name="width" value="1920" />
 				<param name="window" value="$PARAM[window]" />
@@ -142,11 +122,11 @@
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="height" value="$PARAM[marquee_height]" />
 				<param name="icon_color_focused" value="lemon_meringue" />
-				<param name="icon_texture" value="$VAR[texture_marquee_icon_$PARAM[nowplaying]_$PARAM[nowplaying_match]]" />
 				<param name="icon_unfocused" value="true" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="item_width" value="860" />
 				<param name="menu_left" value="true" />
+				<param name="nowplaying_cell" value="nowplaying_cell_$PARAM[nowplaying]_$PARAM[nowplaying_match]" />
 				<param name="onback" value="$PARAM[onback]" />
 				<param name="onleft" value="$PARAM[onleft]" />
 				<param name="onleft_vertical" value="$PARAM[onleft_vertical]" />
@@ -274,6 +254,7 @@
 		<param name="label" default="$VAR[label_title]" /><!-- the info dialogs' Manage list passes $INFO[ListItem.Label]: label_title is empty in the info dialogs -->
 		<param name="layout_condition" default="" /><!-- empty: always; a caller adding a conditional layout pair makes this one its complement -->
 		<param name="menu_left" default="false" /><!-- widget rails: Left with the vertical menu style runs onleft_vertical, as grid and plain widgets do -->
+		<param name="nowplaying_cell" default="nowplaying_cell_false_mixed" /><!-- the expression naming a row as playing; rails and media windows key theirs, menus never play -->
 		<param name="onleft_vertical" default="SetFocus(3000)" /><!-- Home's menu; windows without it pass their own -->
 		<param name="orientation" default="vertical" />
 		<param name="region" default="none" /><!-- owning region: picks blk_focus_hooks_{region} for the focusedlayout -->
@@ -301,6 +282,7 @@
 					<param name="icon_unfocused" value="$PARAM[icon_unfocused]" />
 					<param name="id" value="$PARAM[id]" />
 					<param name="label" value="$PARAM[label]" />
+					<param name="nowplaying_cell" value="$PARAM[nowplaying_cell]" />
 					<param name="region" value="$PARAM[region]" />
 					<param name="width" value="$PARAM[item_width]" />
 					<param name="window" value="$PARAM[window]" />
@@ -317,6 +299,7 @@
 				<param name="icon" value="$PARAM[icon_unfocused]" />
 				<param name="icon_color" value="ibis" />
 				<param name="label" value="$PARAM[label]" />
+				<param name="nowplaying_cell" value="$PARAM[nowplaying_cell]" />
 				<param name="textcolor" value="ghosted" />
 				<param name="texture" value="$PARAM[icon_texture]" />
 			</include>
@@ -334,6 +317,7 @@
 					<param name="icon" value="true" />
 					<param name="icon_color" value="$PARAM[icon_color_focused]" />
 					<param name="label" value="$PARAM[label]" />
+					<param name="nowplaying_cell" value="$PARAM[nowplaying_cell]" />
 					<param name="textcolor" value="lemon_meringue" />
 					<param name="texture" value="$PARAM[icon_texture]" />
 				</include>
@@ -344,6 +328,7 @@
 					<param name="icon" value="$PARAM[icon_unfocused]" />
 					<param name="icon_color" value="ibis" />
 					<param name="label" value="$PARAM[label]" />
+					<param name="nowplaying_cell" value="$PARAM[nowplaying_cell]" />
 					<param name="textcolor" value="ghosted" />
 					<param name="texture" value="$PARAM[icon_texture]" />
 				</include>
@@ -359,9 +344,21 @@
 			<param name="height" value="64" />
 			<param name="texture" value="$PARAM[texture]" />
 			<param name="width" value="64" />
+			<visible>!$EXP[$PARAM[nowplaying_cell]]</visible>
 			<left>158</left>
 			<top>18</top>
 			<animation effect="zoom" start="100" end="120" center="auto" time="transition_0.25x" tween="quadratic" easing="inout" reversible="false">Focus</animation>
+		</include>
+		<include content="img_icon" condition="$PARAM[icon]"><!-- the playing row's waveform: a layout reads a texture once but a visible every frame, so a row built before playback still swaps (notes: texture_marquee_icon) -->
+			<param name="colordiffuse" value="$PARAM[icon_color]" />
+			<param name="height" value="64" />
+			<param name="texture" value="$VAR[texture_nowplaying]" />
+			<param name="width" value="64" />
+			<visible>$EXP[$PARAM[nowplaying_cell]]</visible>
+			<left>158</left>
+			<top>18</top>
+			<animation effect="zoom" start="100" end="120" center="auto" time="transition_0.25x" tween="quadratic" easing="inout" reversible="false">Focus</animation>
+			<include content="ani_nowplaying_entrance" />
 		</include>
 		<control type="label">
 			<left>240</left>
