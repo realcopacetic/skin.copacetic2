@@ -88,7 +88,7 @@
 					<control type="image">
 						<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
 						<aspectratio scalediffuse="false">scale</aspectratio>
-						<texture diffuse="$PARAM[diffuse]" background="true">$INFO[Window(home).Property(slideshow_blur)]</texture>
+						<texture diffuse="$PARAM[diffuse]">$INFO[Window(home).Property(slideshow_blur)]</texture>
 						<fadetime>transition_3x</fadetime>
 					</control>
 				</control>
@@ -98,18 +98,14 @@
 	</include>
 
 	<include name="img_blur_background">
-		<param name="ani_visible" default="ani_conditional_fade0x" /><!-- view masks pass the anchor's intro so hole and art share a clock -->
-		<param name="bridge" default="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))" /><!-- when the bridge may stand in for an empty 9300: an info dialog's reopen on a hop, never a window; a fresh open's init reads it before onload clears it (notes: bridge) -->
 		<param name="cold_entry" default="true" /><!-- the live layer fades in 3x when its payload lands after init; a mount whose entry is Visible passes false, as the first Visible animation wins (notes: Cold entry) -->
 		<param name="darken_condition_multiart" default="$EXP[blur_band_source_backstage]" /><!-- when darken_target_multiart rules (efx_multiart_darken) -->
 		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" /><!-- a ladder, not a colour variable (notes: darken_target) -->
 		<param name="darken_target_multiart" default="Container(9400).ListItem.Art(background_darken)" />
-		<param name="darken_time" default="3x" /><!-- multiplier of fadetime; the tween must ride the whole crossfade (notes: darken_time) -->
 		<param name="diffuse" default="common/white.png" />
 		<param name="entry" default="WindowOpen" /><!-- the live layer's entrance with window_fades: Visible where the payload lands after the open (info dialogs) -->
 		<param name="entry_condition" default="true" /><!-- when the WindowOpen entry plays; read at init -->
 		<param name="entry_delay" default="2x" />
-		<param name="fadetime" default="transition_3x" />
 		<param name="resident" default="true" /><!-- when the textures are held: ANDed into every image, whose own visible frees them (notes: resident) -->
 		<param name="visible" default="true" />
 		<param name="window_fades" default="false" /><!-- close melt; backstage mount only -->
@@ -119,12 +115,12 @@
 					<param name="close_time" value="1x" />
 					<param name="fadein" value="false" />
 				</include>
-				<include content="$PARAM[ani_visible]">
+				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
 				<nested /><!-- under the live layer: img_blur_floored's floor twin -->
 				<control type="group">
-					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$PARAM[bridge]]</visible>
+					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))]</visible><!-- the bridge may stand in for an empty 9300: an info dialog's reopen on a hop, never a window; a fresh open's init reads it before onload clears it (notes: bridge) -->
 					<include content="ani_{type}_fade" condition="$PARAM[window_fades]"><!-- warm entry: payload already true at init, so no Visible edge (notes: Warm entry) -->
 						<param name="condition" value="$PARAM[entry_condition]" />
 						<param name="delay" value="$PARAM[entry_delay]" />
@@ -149,7 +145,7 @@
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
 							<param name="target" value="$PARAM[darken_target]" />
 							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
-							<param name="time" value="$PARAM[darken_time]" />
+							<param name="time" value="3x" /><!-- multiplier of fadetime; the tween must ride the whole crossfade (notes: darken_time) -->
 						</include>
 						<control type="image"><!-- 0x copy, always under the fading copy: fills the fadetime dip, so every stack crossfades alike (notes: 0x copy) -->
 							<visible>$PARAM[resident]</visible>
@@ -160,7 +156,7 @@
 							<visible>$PARAM[resident]</visible>
 							<aspectratio scalediffuse="false">scale</aspectratio>
 							<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
-							<fadetime>$PARAM[fadetime]</fadetime>
+							<fadetime>transition_3x</fadetime>
 						</control>
 					</control>
 				</control>
