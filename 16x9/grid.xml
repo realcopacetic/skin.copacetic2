@@ -206,12 +206,25 @@
 	<expression name="nowplaying_cell_true_artists">Player.HasAudio + [String.IsEqual(Window(home).Property(player_artistid_1),ListItemNoWrap(0).DBID) | String.IsEqual(Window(home).Property(player_artistid_2),ListItemNoWrap(0).DBID) | String.IsEqual(Window(home).Property(player_artistid_3),ListItemNoWrap(0).DBID)]</expression>
 	<expression name="nowplaying_cell_false_mixed">false</expression><!-- a rail that never lists music builds no marks -->
 
-	<include name="img_grid_nowplaying_icon_true">
+	<include name="img_grid_nowplaying_icon_true"><!-- A layout reads a texture once but a visible every frame, so pause reaches a built cell: two images, each on its own test, the moving one through a variable (notes: texture_marquee_icon) -->
+		<definition>
+			<include content="img_grid_nowplaying_icon">
+				<param name="texture" value="$VAR[texture_nowplaying_moving]" />
+				<visible>$EXP[nowplaying_cell_true_$PARAM[nowplaying_match]] + ![$PARAM[overlay_dim]] + !Player.Paused</visible>
+			</include>
+			<include content="img_grid_nowplaying_icon">
+				<param name="texture" value="icons/Waveform.png" />
+				<visible>$EXP[nowplaying_cell_true_$PARAM[nowplaying_match]] + ![$PARAM[overlay_dim]] + Player.Paused</visible>
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_grid_nowplaying_icon">
 		<definition>
 			<include content="img_icon"><!-- the playing cell swaps its fallback icon for the waveform, as the constructed views' berth does; it steps back under a modal, as the ring does -->
 				<param name="colordiffuse" value="ghosted" />
-				<param name="texture" value="$VAR[texture_nowplaying]" />
-				<visible>$EXP[nowplaying_cell_true_$PARAM[nowplaying_match]] + ![$PARAM[overlay_dim]]</visible>
+				<param name="texture" value="$PARAM[texture]" />
+				<nested />
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
 				<include content="ani_nowplaying_entrance" />
