@@ -156,7 +156,7 @@
 		<param name="art_height" default="900" />
 		<param name="art_top" default="150" />
 		<param name="diffuse" default="diffuses/infoscreen_poster" />
-		<param name="grid_height" default="435" /><!-- five slate rows; add-on info has four -->
+		<param name="grid_height" default="435" /><!-- five slate rows; add-on info has three -->
 		<definition>
 			<include content="img_details_addon" condition="$PARAM[addon]" />
 			<include content="img_details_art" condition="!$PARAM[addon]">
@@ -180,6 +180,7 @@
 				<param name="visible" value="true" />
 				<param name="width" value="1050" />
 				<itemgap>45</itemgap>
+				<usecontrolcoords>$PARAM[addon]</usecontrolcoords><!-- add-on info's summary and description close their gaps to the grid's 15 with a negative top -->
 				<include content="blk_identity">
 					<param name="clearlogo" value="true" />
 					<param name="clearlogo_height" value="240" /><!-- 9300's serve sets the logo's own height, up to this -->
@@ -254,22 +255,63 @@
 						</include>
 					</control>
 				</control>
-				<include content="txt_details_description" condition="$PARAM[addon]" />
+				<include content="blk_details_addon_text" condition="$PARAM[addon]" />
 			</include>
 		</definition>
 	</include>
 
-	<include name="txt_details_description"><!-- add-on info: the description under the grid; past seven lines it scrolls (the textbox default) -->
+	<!-- add-on info: the summary and the description across both columns under the grid, 15 apart as its rows (the stack's
+	     45 gap less a negative top). The description shows six lines, then scrolls (the textbox default) -->
+	<include name="blk_details_addon_text">
+		<control type="group">
+			<visible>!String.IsEmpty(ListItem.AddonSummary)</visible>
+			<top>-30</top>
+			<height>75</height>
+			<include content="efx_infoscreen_step4" />
+			<control type="label">
+				<height>37</height>
+				<label>$LOCALIZE[20037]</label>
+				<font>description_s</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="label">
+				<top>37</top>
+				<height>38</height>
+				<label>$INFO[ListItem.AddonSummary]</label>
+				<font>description_l</font>
+				<textcolor>ibis</textcolor>
+			</control>
+		</control>
+		<control type="label">
+			<visible>!String.IsEmpty(ListItem.AddonDescription)</visible>
+			<top>-30</top>
+			<height>37</height>
+			<label>$LOCALIZE[21821]</label>
+			<font>description_s</font>
+			<textcolor>ghosted50</textcolor>
+			<include content="efx_infoscreen_step4" />
+		</control>
 		<control type="textbox">
 			<visible>!String.IsEmpty(ListItem.AddonDescription)</visible>
+			<top>-45</top><!-- right under its caption, as a slate's value -->
 			<width>1050</width>
-			<height min="0" max="243">auto</height><!-- seven lines of description_l: with a two-line title, the meta row and four slate rows the stack holds 900 -->
+			<height min="0" max="208">auto</height><!-- six lines of description_l: with a two-line title the stack is 860 of 900 -->
 			<label>$INFO[ListItem.AddonDescription]</label>
 			<font>description_l</font>
-			<textcolor>ghosted</textcolor>
+			<textcolor>ibis</textcolor>
 			<include content="efx_infoscreen_step4" />
 		</control>
 	</include>
+
+	<!-- Kodi's lifecycle when broken or deprecated, else what its buttons say: Update (6) is a repo version of one installed,
+	     Install (6) not installed, Enable (7) disabled -->
+	<variable name="label_addoninfo_status">
+		<value condition="!String.IsEmpty(ListItem.AddonLifecycleType) + !String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24169])">$INFO[ListItem.AddonLifecycleType]$INFO[ListItem.AddonLifecycleDesc, • ]</value>
+		<value condition="String.IsEqual(Control.GetLabel(6),$LOCALIZE[24138])">$LOCALIZE[24068]</value>
+		<value condition="String.IsEqual(Control.GetLabel(6),$LOCALIZE[24038])">$LOCALIZE[31931]</value>
+		<value condition="String.IsEqual(Control.GetLabel(7),$LOCALIZE[24022])">$LOCALIZE[24023]</value>
+		<value>$LOCALIZE[305]</value>
+	</variable>
 
 	<!-- a grid cell: caption over value, one line each; <visible>, not alpha, so the column closes up -->
 	<include name="blk_infoscreen_slate">
