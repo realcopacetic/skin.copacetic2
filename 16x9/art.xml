@@ -184,11 +184,9 @@
 		<param name="addon_icon" default="true" /><!-- false for widgets, search, info rails, Favourites and the playlists, where Container.Content is never addons: no add-on icon or plate is built -->
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
-		<param name="art_id" /><!-- the base image's id, unique in the window: 7{container}{variant}{slot}, see _IDs -->
 		<param name="blur_bands" default="false" />
 		<param name="diffuse" default="common/white" /><!-- billboard passes none: its full-screen art has no corners -->
 		<param name="efx_art_darken" default="false" />
-		<param name="fallback_visible" default="true" /><!-- false hides the dead-art icon, which reads the landing item while the base lags -->
 		<param name="multiart" default="false" />
 		<param name="multiart_register" default="3400" />
 		<param name="nowplaying" default="true" /><!-- false where nothing listed is music (blk_nowplaying_berth) -->
@@ -209,18 +207,8 @@
 					<param name="ani_dim_condition" value="$PARAM[ani_dim_condition]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
-					<param name="id" value="$PARAM[art_id]" />
 					<param name="multiart" value="$PARAM[multiart]" />
 					<param name="overlay_dim" value="[$PARAM[overlay_dim]] + !$EXP[nowplaying_shown_$PARAM[nowplaying]_$PARAM[texture_stub]_$PARAM[position]]" />
-					<param name="position" value="$PARAM[position]" />
-					<param name="texture_stub" value="$PARAM[texture_stub]" />
-				</include>
-				<include content="blk_art_dead"><!-- after the base, so it reads the base's texture name from this frame -->
-					<param name="art_id" value="$PARAM[art_id]" />
-					<param name="diffuse" value="$PARAM[diffuse]" />
-					<param name="fallback_visible" value="$PARAM[fallback_visible]" />
-					<param name="nowplaying" value="$PARAM[nowplaying]" />
-					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="position" value="$PARAM[position]" />
 					<param name="texture_stub" value="$PARAM[texture_stub]" />
 				</include>
@@ -268,29 +256,6 @@
 
 	<include name="img_addon_plate_false"><!-- nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered --></include>
 
-	<include name="blk_art_dead"><!-- A focused art URL that fails to load draws as an art-less berth: black, the icon over it. Kodi
-	     empties a failed image's texture name when it has no fallback, so only then does the base's label read empty (notes: dead art) -->
-		<param name="diffuse" default="common/white" />
-		<param name="fallback_visible" default="true" />
-		<definition>
-			<control type="image">
-				<visible>String.IsEmpty(Control.GetLabel($PARAM[art_id]))</visible>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture diffuse="$PARAM[diffuse].png">common/black.png</texture>
-			</control>
-			<include content="img_icon">
-				<param name="colordiffuse" value="lemon_meringue" />
-				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_icon$PARAM[position]]" />
-				<visible>String.IsEmpty(Control.GetLabel($PARAM[art_id])) + !$EXP[nowplaying_shown_$PARAM[nowplaying]_$PARAM[texture_stub]_$PARAM[position]] + [$PARAM[fallback_visible]]</visible>
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<include content="ani_fadediffuse_darken33">
-					<param name="condition" value="$PARAM[overlay_dim]" />
-				</include>
-			</include>
-		</definition>
-	</include>
-
 	<include name="img_art_base"><!-- Default base image for tpl_art_focused -->
 		<param name="efx_art_darken" default="false" />
 		<param name="multiart" default="false" />
@@ -298,7 +263,6 @@
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
-				<param name="id" value="$PARAM[id]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 				<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_4x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation><!-- Delay matches img_multiart_focused's fadetime, so the base stays opaque until the overlay is (notes: img_art_base) -->
@@ -696,7 +660,6 @@
 	</include>
 
 	<include name="tpl_focus_region">
-		<param name="art_id" /><!-- 7{container}{variant}: the secondary art's id stem (its slot digit is 3) -->
 		<param name="blur_bands_secondary" default="false" />
 		<param name="height" default="720" />
 		<param name="left" default="0" />
@@ -718,7 +681,6 @@
 				<nested />
 				<include content="blk_secondary_art" condition="$PARAM[secondary]">
 					<param name="addon_icon" value="$PARAM[addon_icon]" />
-					<param name="art_id" value="$PARAM[art_id]3" />
 					<param name="blur_bands" value="$PARAM[blur_bands_secondary]" />
 					<param name="blur_bands_id" value="$PARAM[blur_bands_id]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
@@ -827,11 +789,10 @@
 		<param name="fadetime" default="0" />
 		<param name="flipx" default="false" />
 		<param name="flipy" default="false" />
-		<param name="id" default="0" />
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
 		<definition>
-			<control type="image" id="$PARAM[id]">
+			<control type="image">
 				<visible>$PARAM[visible]</visible>
 				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
 				<texture background="true" diffuse="$PARAM[diffuse].png" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
