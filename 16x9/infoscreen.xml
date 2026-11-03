@@ -18,7 +18,11 @@
 	<variable name="content_artwork_item"><!-- background and icon are the art the page draws, so the blur follows it as in the views (an artist blurs its photo, not its fanart); the darken is measured on the blur it is drawn over, and the palette colours the page -->
 		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing: the dialog keeps its items, so empty 9300 or the next open starts on this item's blur -->
 		<value condition="$EXP[container_hasfocus_infoscreen] + [!Control.HasFocus(50) | Window.Is(addoninformation)]">$VAR[content_artwork_infoscreen]</value><!-- cast members have no art: the cast rail keeps the dialog item's floor (add-on info's 50 is its screenshots) -->
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;clearlogo_url=$VAR[art_clearlogo_details]&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;background_url=$VAR[texture_details]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;icon_url=$VAR[texture_details]&amp;prop_key=9300</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;clearlogo_url=$VAR[art_clearlogo_details]&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;background_url=$VAR[texture_details]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;$VAR[params_icon_item]&amp;prop_key=9300</value>
+	</variable>
+	<variable name="params_icon_item">
+		<value condition="Window.Is(addoninformation)">icon_url=$INFO[ListItem.Art(thumb)]&amp;icon_shape=true</value><!-- the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon); no icon, no shape: the plate -->
+		<value>icon_url=$VAR[texture_details]</value>
 	</variable>
 	<variable name="content_metadata_item"><!-- no genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it -->
 		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing, as 9300: the next open never starts on this item's metadata -->
@@ -127,7 +131,8 @@
 		</control>
 	</include>
 
-	<include name="img_details_addon"><!-- add-on info: the icon untinted at half the 600 square on the black plate, as the add-on browser draws it -->
+	<expression name="infoscreen_addon_icon_full">Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_width),512) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_height),512) + Integer.IsEqual(Container(9300).ListItem.Art(icon_opaque),1)</expression><!-- the icon holds the 600 square: read only once infoscreen_floor_ready lets the page in, so the plate never flashes -->
+	<include name="img_details_addon"><!-- add-on info: a big opaque icon fills the 600 square as music art; else untinted at half of it on the black plate, as the add-on browser draws it -->
 		<control type="group">
 			<left>1290</left>
 			<top>300</top>
@@ -138,22 +143,31 @@
 				<param name="time" value="0.75x" />
 			</include>
 			<control type="image">
-				<texture colordiffuse="ff000000" diffuse="diffuses/strip_square.png">common/white.png</texture>
-			</control>
-			<control type="image">
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>50%</width>
-				<height>50%</height>
+				<visible>$EXP[infoscreen_addon_icon_full]</visible>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="diffuses/addon_icon.png">$INFO[ListItem.Icon]</texture><!-- the add-on's icon, else Kodi's default for it, as the add-on browser -->
+				<texture background="true" diffuse="diffuses/strip_square.png">$INFO[ListItem.Icon]</texture>
 				<fadetime>transition_0.5x</fadetime>
+			</control>
+			<control type="group">
+				<visible>!$EXP[infoscreen_addon_icon_full]</visible>
+				<control type="image">
+					<texture colordiffuse="ff000000" diffuse="diffuses/strip_square.png">common/white.png</texture>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>50%</width>
+					<height>50%</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="diffuses/addon_icon.png">$INFO[ListItem.Icon]</texture><!-- the add-on's icon, else Kodi's default for it, as the add-on browser -->
+					<fadetime>transition_0.5x</fadetime>
+				</control>
 			</control>
 		</control>
 	</include>
 
 	<include name="blk_details">
-		<param name="addon" default="false" /><!-- add-on info: the add-on's icon at half the berth on the black plate, as the add-on browser shows it -->
+		<param name="addon" default="false" /><!-- add-on info: the add-on's icon (img_details_addon) -->
 		<param name="art_height" default="900" />
 		<param name="art_top" default="150" />
 		<param name="diffuse" default="diffuses/infoscreen_poster" />
