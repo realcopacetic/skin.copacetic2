@@ -6,6 +6,7 @@
 	<expression name="artwork_current_primary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary)) + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression>
 	<expression name="artwork_current_secondary">String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_secondary))</expression>
 	<expression name="artwork_current_focused">[$EXP[secondary_onscreen] + $EXP[artwork_current_secondary]] | [!$EXP[secondary_onscreen] + $EXP[artwork_current_primary]]</expression>
+	<expression name="artwork_updating">Container(9300).IsUpdating + ![!String.IsEmpty(Container(9300).ListItem.Property(tmdb_pending)) + String.IsEqual(Container(9300).ListItem.Property(tmdb_pending),Window(home).Property(tmdb_art_ready)) + $EXP[artwork_current_focused]]</expression><!-- not the TMDb extras rerun of the item on screen, which keeps its art, so bands, glass and logo hold through it -->
 
 	<!-- A rail's own cell art (grid cells, preload layouts): item context, with keyart and landscape fixed per rail by the
 	     builder's texture_item field. The texture_{prefix}_{art} families ask the focused rail instead -->
@@ -716,7 +717,7 @@
 				<param name="fadetime" value="transition_1x" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon_band)]" /><!-- the helper's band: the blur, or its tinted copy; empty when the label reads on the art -->
-				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
+				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !$EXP[artwork_updating] + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
 				<include content="ani_visible/hidden_fade1x">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
@@ -726,7 +727,7 @@
 				<param name="fadetime" value="transition_4x" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_multiart_band]" /><!-- the slide's own band; the base's until 9400 has served slide 0, which shares its file (notes: texture_multiart_band) -->
-				<param name="visible" value="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Container(9300).IsUpdating + [[$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9400).ListItem.Art(icon_band))] | [!$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9300).ListItem.Art(icon_band))]] + Control.IsVisible($PARAM[id])" />
+				<param name="visible" value="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !$EXP[artwork_updating] + [[$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9400).ListItem.Art(icon_band))] | [!$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9300).ListItem.Art(icon_band))]] + Control.IsVisible($PARAM[id])" />
 				<include content="ani_visible/hidden_fade1x">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
@@ -739,7 +740,7 @@
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="texture" value="$VAR[texture_band_transit]" />
-				<param name="visible" value="[$PARAM[visible]] + !Container(9300).IsUpdating + $EXP[blur_band_transit_ready]" />
+				<param name="visible" value="[$PARAM[visible]] + !$EXP[artwork_updating] + $EXP[blur_band_transit_ready]" />
 				<include content="ani_hidden_fade1x" />
 			</include>
 		</definition>
