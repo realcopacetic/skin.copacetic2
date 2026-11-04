@@ -367,7 +367,7 @@
 	</include>
 
 	<include name="blk_modal_row_icon">
-		<!-- Row icon for a detailed row: a 100x100 berth the caller places 30 in from the track;
+		<!-- Row icon for a detailed row: a 100x100 berth at the row's left edge;
 		     icons sized for equal area (~3,400 px²). (notes: blk_modal_row_icon) -->
 		<param name="fit_1x1" default="false" /><!-- true: FileBrowser rows fit untyped images whole in a 52 box, between the 48 icons and 58 art -->
 		<param name="site" default="row" /><!-- mappings_modal.json item: row, or browse_row for FileBrowser -->
@@ -405,7 +405,7 @@
 				<param name="top" value="28" />
 				<param name="width" value="78" />
 			</include>
-			<include content="img_modal_thumb"><!-- 27:5 (banner), at the 16:9 width -->
+			<include content="img_modal_thumb"><!-- 27:5 (banner) -->
 				<param name="diffuse" value="diffuses/modal_row_27x5.png" />
 				<param name="height" value="14" />
 				<param name="left" value="12" />
@@ -438,10 +438,10 @@
 		<!-- Colour picker row icon: the item's colour (Label2, ARGB hex from Kodi) in the 1:1 row mask -->
 		<definition>
 			<control type="image">
-				<left>16</left>
-				<top>16</top>
-				<width>68</width>
-				<height>68</height>
+				<left>21</left>
+				<top>21</top>
+				<width>58</width>
+				<height>58</height>
 				<texture diffuse="diffuses/modal_row_1x1.png" colordiffuse="$INFO[ListItem.Label2]">common/white.png</texture>
 			</control>
 		</definition>
@@ -679,6 +679,7 @@
 	<include name="tpl_modal_list">
 		<!-- The modal list: one shell, rows from blk_modal_row_{style}, each with its own fill and track;
 		     the focused layout adds the 4px bar. Without focus the rows dim and the fill goes. (notes: tpl_modal_list) -->
+		<param name="field_width" default="1054" /><!-- 554 for a list slid 500 by a thumbnail, so the fill stops at the divider -->
 		<param name="height" default="600" />
 		<param name="id" />
 		<param name="label" default="$INFO[ListItem.Label]" /><!-- detailed rows: the row's label and detail line -->
@@ -706,6 +707,7 @@
 				<itemlayout height="100" width="$PARAM[width]">
 					<include content="img_modal_row_field" condition="$PARAM[row_field]">
 						<param name="id" value="$PARAM[id]" />
+						<param name="width" value="$PARAM[field_width]" />
 					</include>
 					<control type="image"><!-- track, centred on the 4px focus bar -->
 						<visible>$PARAM[row_field]</visible>
@@ -734,6 +736,7 @@
 				<focusedlayout height="100" width="$PARAM[width]">
 					<include content="img_modal_row_field" condition="$PARAM[row_field]">
 						<param name="id" value="$PARAM[id]" />
+						<param name="width" value="$PARAM[field_width]" />
 					</include>
 					<control type="image"><!-- dims rather than goes, so the row the cursor left on still shows -->
 						<width>4</width>
@@ -751,7 +754,7 @@
 							<param name="condition" value="!Control.HasFocus($PARAM[id])" />
 						</include>
 						<include content="blk_modal_row_$PARAM[style]">
-							<param name="detailcolor" value="ibis" />
+							<param name="detailcolor" value="$VAR[color_modal_row_detail]" />
 							<param name="icon" value="$PARAM[row_icon]" />
 							<param name="label" value="$PARAM[label]" />
 							<param name="label2" value="$PARAM[label2]" />
@@ -800,7 +803,7 @@
 			</control>
 			<control type="radiobutton" id="8">
 				<textwidth>874</textwidth>
-				<radioposx>944</radioposx><!-- the panel defaults' right margin, in the narrower row -->
+				<radioposx>944</radioposx><!-- 50 from the right, as the spin below -->
 				<include content="atr_modal_setting">
 					<param name="field_color" value="$VAR[color_modal_settings_field]" />
 					<param name="width" value="$PARAM[width]" />
@@ -865,12 +868,19 @@
 		<value>transparent</value>
 	</variable>
 
+	<variable name="color_modal_row_detail"><!-- The cursor row's sublabel: ibis only while the list has focus -->
+		<value condition="ControlGroup(4000).HasFocus">ghosted50</value>
+		<value>ibis</value>
+	</variable>
+
 	<include name="img_modal_row_field">
 		<!-- A modal list row's backing: only while the list has focus -->
 		<param name="id" />
+		<param name="width" />
 		<definition>
 			<control type="image">
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<width>$PARAM[width]</width>
 				<height>100</height>
 				<texture colordiffuse="ghosted5">common/white.png</texture>
 			</control>
