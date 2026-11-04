@@ -3,10 +3,10 @@
 	<!-- Two media lists side by side: FileManager and MyMusicPlaylistEditor. Rows follow the settings rows' standard
 	     (focused list 100/50, unfocused 50/25), and the context menu opens on the opposite side in the same rows. -->
 
-	<expression name="twolist_active_left">String.IsEqual(Window(home).Property(twolist_active),left)</expression>
 	<expression name="twolist_active_right">String.IsEqual(Window(home).Property(twolist_active),right)</expression>
-	<expression name="twolist_step_back">$EXP[modal_open] + !Window.IsVisible(contextmenu)</expression><!-- a modal over the window; the context menu is drawn beside the lists, so they stay -->
-	<expression name="contextmenu_twolist">Window.IsVisible(filemanager) | Window.IsVisible(musicplaylisteditor)</expression>
+	<expression name="twolist_menu_up">Window.IsVisible(contextmenu) + !Window.IsVisible(filebrowser) + !Window.IsVisible(mediasource)</expression><!-- the lists' own menu, not one from a browser opened over them -->
+	<expression name="twolist_step_back">$EXP[modal_open] + !$EXP[twolist_menu_up]</expression><!-- the lists' menu is drawn beside them, so they stay -->
+	<expression name="contextmenu_twolist">[Window.IsVisible(filemanager) | Window.IsVisible(musicplaylisteditor)] + !Window.IsVisible(filebrowser) + !Window.IsVisible(mediasource) + !Window.IsVisible(shutdownmenu) + !Window.IsVisible(textviewer)</expression>
 
 	<include name="tpl_twolist">
 		<!-- A media list of 120 rows, 720 tall. Inside a layout Control.HasFocus reads the topmost window, so a list dims
@@ -31,6 +31,7 @@
 				<width>$PARAM[width]</width>
 				<height>720</height>
 				<orientation>vertical</orientation>
+				<include content="ani_visible_fade1x_delay1x" /><!-- back in after the menu's fade -->
 				<itemlayout height="120" width="$PARAM[width]">
 					<include content="blk_twolist_row">
 						<param name="bar" value="false" />
@@ -40,7 +41,6 @@
 						<param name="meta" value="$PARAM[meta]" />
 						<param name="meta_empty" value="$PARAM[meta_empty]" />
 						<param name="narrow_right" value="$PARAM[narrow_right]" />
-						<param name="scroll" value="false" />
 						<param name="textcolor" value="ghosted50" />
 						<param name="track_left" value="$PARAM[track_left]" />
 						<param name="width" value="$PARAM[width]" />
@@ -55,15 +55,14 @@
 						<param name="meta" value="$PARAM[meta]" />
 						<param name="meta_empty" value="$PARAM[meta_empty]" />
 						<param name="narrow_right" value="$PARAM[narrow_right]" />
-						<param name="scroll" value="true" />
 						<param name="textcolor" value="ghosted" />
 						<param name="track_left" value="$PARAM[track_left]" />
 						<param name="width" value="$PARAM[width]" />
 					</include>
 				</focusedlayout>
-				<onfocus>SetProperty(twolist_active,$PARAM[side],home)</onfocus>
 				<onup>$PARAM[onup]</onup>
 				<ondown>$PARAM[id]</ondown>
+				<onfocus>SetProperty(twolist_active,$PARAM[side],home)</onfocus>
 				<include content="atr_scrolltime_default" />
 				<nested />
 			</control>
@@ -80,7 +79,6 @@
 		<param name="meta" />
 		<param name="meta_empty" />
 		<param name="narrow_right" />
-		<param name="scroll" />
 		<param name="textcolor" />
 		<param name="track_left" />
 		<param name="width" />
@@ -119,7 +117,6 @@
 					<left>30</left>
 					<right>30</right>
 					<height>120</height>
-					<scroll>$PARAM[scroll]</scroll>
 					<label>$PARAM[label]</label>
 					<font>default</font>
 					<textcolor>$PARAM[textcolor]</textcolor>
@@ -129,7 +126,6 @@
 					<left>30</left>
 					<right>$PARAM[narrow_right]</right>
 					<height>120</height>
-					<scroll>$PARAM[scroll]</scroll>
 					<label>$PARAM[label]</label>
 					<font>default</font>
 					<textcolor>$PARAM[textcolor]</textcolor>
@@ -392,7 +388,7 @@
 	<include name="blk_playlisteditor_hint">
 		<!-- The right breadcrumb's jump hint, as blk_breadcrumb_hint; one icon turned to point at the other list -->
 		<control type="group">
-			<visible>[$EXP[twolist_active_right] | $EXP[playlisteditor_has_songs]] + !Window.IsVisible(contextmenu)</visible>
+			<visible>[$EXP[twolist_active_right] | $EXP[playlisteditor_has_songs]] + !$EXP[twolist_menu_up]</visible>
 			<right>0</right>
 			<width>50%</width>
 			<include content="ani_visible_fade1x_delay1x" />
