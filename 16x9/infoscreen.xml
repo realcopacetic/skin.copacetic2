@@ -18,10 +18,16 @@
 	<variable name="content_artwork_item"><!-- background is the art the page draws, so the blur follows it as in the views (an artist blurs its photo, not its fanart); the darken is measured on the blur it is drawn over, and the palette colours the page -->
 		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing: the dialog keeps its items, so empty 9300 or the next open starts on this item's blur -->
 		<value condition="$EXP[container_hasfocus_infoscreen] + [!Control.HasFocus(50) | Window.Is(addoninformation)]">$VAR[content_artwork_infoscreen]</value><!-- cast members have no art: the cast rail keeps the dialog item's floor (add-on info's 50 is its screenshots) -->
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;clearlogo_url=$VAR[art_clearlogo_details]&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;background_url=$VAR[texture_details]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true$VAR[params_icon_item]&amp;prop_key=9300</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;clearlogo_url=$VAR[art_clearlogo_details]&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;background_url=$VAR[texture_details]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true$VAR[params_icon_item]$VAR[params_covered_item]&amp;prop_key=9300$VAR[params_name_item]</value>
 	</variable>
 	<variable name="params_icon_item"><!-- nested in 9300's URL: Window.IsVisible, as Window.Is here answers for the window underneath until its views have faded -->
-		<value condition="Window.IsVisible(addoninformation)">&amp;icon_url=$INFO[ListItem.Art(thumb)]&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;focus_guard=$INFO[ListItem.AddonName],$INFO[ListItem.AddonVersion]&amp;identity_labels=ListItem.AddonName,ListItem.AddonVersion</value><!-- the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon); no icon, no shape: the plate. What's new by label: a "|" in the text would end the URL's options; the guard keeps the path one per add-on, as two can share an icon -->
+		<value condition="Window.IsVisible(addoninformation)">&amp;icon_url=$INFO[ListItem.Art(thumb)]&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;focus_guard=$INFO[ListItem.AddonVersion]&amp;identity_labels=ListItem.AddonVersion</value><!-- the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon); no icon, no shape: the plate. What's new by label: a "|" in the text would end the URL's options -->
+	</variable>
+	<variable name="params_covered_item"><!-- a serve that ran under a modal read the modal's item, so no What's new: rerun as the modal closes. Only then, as each serve blanks the page while it lands -->
+		<value condition="Window.IsVisible(addoninformation) + !Window.IsModalDialogTopmost(addoninformation) + !String.IsEmpty(ListItem.AddonNews) + String.IsEmpty(Container(9300).ListItem.Property(clean_label))">&amp;covered=1</value>
+	</variable>
+	<variable name="params_name_item"><!-- read by nothing: last in the URL, so an odd name can't touch the params, and two add-ons sharing an icon and version still differ -->
+		<value condition="Window.IsVisible(addoninformation)">&amp;item=$INFO[ListItem.AddonName]</value>
 	</variable>
 	<variable name="content_metadata_item"><!-- no genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it. Movies ask for the trailer alone, with Also in info -->
 		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing, as 9300: the next open never starts on this item's metadata -->
@@ -708,7 +714,7 @@
 	</include>
 	<!-- add-on info's What's new: the changelog on the page under the tab row, as the text viewer draws it; Down pages it
 	     through 4615 when it runs past a page -->
-	<expression name="addoninfo_news_shown">Container(4611).HasFocus(8) + [Control.HasFocus(4611) | Control.HasFocus(4615)] + $EXP[infoscreen_floor_ready]</expression><!-- the text comes with 9300, so the page enters once it lands: never an empty page -->
+	<expression name="addoninfo_news_shown">Container(4611).HasFocus(8) + [Control.HasFocus(4611) | Control.HasFocus(4615)] + $EXP[infoscreen_floor_ready] + !String.IsEmpty(Container(9300).ListItem.Property(clean_label))</expression><!-- the text comes with 9300, so the page enters once it lands: never an empty page, even in the frames before a quick Up from a rail starts its serve -->
 	<include name="blk_addoninfo_news">
 		<control type="group">
 			<visible>$EXP[addoninfo_news_shown]</visible>
