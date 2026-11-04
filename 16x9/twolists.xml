@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Two media lists side by side: FileManager and MyMusicPlaylistEditor. Rows follow the settings rows' standard
+	     (focused list 100/50, unfocused 50/25), and the context menu opens on the opposite side in the same rows. -->
+
+	<expression name="twolist_active_left">String.IsEqual(Window(home).Property(twolist_active),left)</expression>
+	<expression name="twolist_active_right">String.IsEqual(Window(home).Property(twolist_active),right)</expression>
+	<expression name="twolist_step_back">$EXP[modal_open] + !Window.IsVisible(contextmenu)</expression><!-- a modal over the window; the context menu is drawn beside the lists, so they stay -->
+	<expression name="contextmenu_twolist">Window.IsVisible(filemanager) | Window.IsVisible(musicplaylisteditor)</expression>
+
+	<include name="tpl_twolist">
+		<!-- A media list of 120 rows, 720 tall. Inside a layout Control.HasFocus reads the topmost window, so a list dims
+		     under its own context menu too. Navigation goes in as nested content. -->
+		<param name="bar_left" /><!-- where the 4px bar sits: 0, or width - 4 for the right-hand list -->
+		<param name="hidden" default="false" /><!-- true while the context menu takes this list's place -->
+		<param name="id" />
+		<param name="label" default="$INFO[ListItem.Label]" />
+		<param name="left" />
+		<param name="meta" default="$INFO[ListItem.Label2]" />
+		<param name="meta_empty" default="String.IsEmpty(ListItem.Label2)" />
+		<param name="narrow_right" /><!-- the label's right edge beside a meta: 30 + the widest meta + 30, as a list layout can't hug it -->
+		<param name="onup" /><!-- its own id wraps -->
+		<param name="side" /><!-- left | right: written for the context menu, which opens on the other side -->
+		<param name="track_left" /><!-- the 2px track, centred on the bar -->
+		<param name="width" />
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<visible>![$PARAM[hidden]]</visible>
+				<left>$PARAM[left]</left>
+				<top>180</top>
+				<width>$PARAM[width]</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<itemlayout height="120" width="$PARAM[width]">
+					<include content="blk_twolist_row">
+						<param name="bar" value="false" />
+						<param name="bar_left" value="$PARAM[bar_left]" />
+						<param name="id" value="$PARAM[id]" />
+						<param name="label" value="$PARAM[label]" />
+						<param name="meta" value="$PARAM[meta]" />
+						<param name="meta_empty" value="$PARAM[meta_empty]" />
+						<param name="narrow_right" value="$PARAM[narrow_right]" />
+						<param name="scroll" value="false" />
+						<param name="textcolor" value="ghosted50" />
+						<param name="track_left" value="$PARAM[track_left]" />
+						<param name="width" value="$PARAM[width]" />
+					</include>
+				</itemlayout>
+				<focusedlayout height="120" width="$PARAM[width]">
+					<include content="blk_twolist_row">
+						<param name="bar" value="true" />
+						<param name="bar_left" value="$PARAM[bar_left]" />
+						<param name="id" value="$PARAM[id]" />
+						<param name="label" value="$PARAM[label]" />
+						<param name="meta" value="$PARAM[meta]" />
+						<param name="meta_empty" value="$PARAM[meta_empty]" />
+						<param name="narrow_right" value="$PARAM[narrow_right]" />
+						<param name="scroll" value="true" />
+						<param name="textcolor" value="ghosted" />
+						<param name="track_left" value="$PARAM[track_left]" />
+						<param name="width" value="$PARAM[width]" />
+					</include>
+				</focusedlayout>
+				<onfocus>SetProperty(twolist_active,$PARAM[side],home)</onfocus>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[id]</ondown>
+				<include content="atr_scrolltime_default" />
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_twolist_row">
+		<!-- One row: the fill and track hold their value, and everything else dims as one when the list loses focus.
+		     A marked row (Kodi's Highlight action) holds ghosted10, so it reads ghosted5 once dimmed. -->
+		<param name="bar" />
+		<param name="bar_left" />
+		<param name="id" />
+		<param name="label" />
+		<param name="meta" />
+		<param name="meta_empty" />
+		<param name="narrow_right" />
+		<param name="scroll" />
+		<param name="textcolor" />
+		<param name="track_left" />
+		<param name="width" />
+		<definition>
+			<control type="image">
+				<visible>Control.HasFocus($PARAM[id]) + !ListItem.IsSelected</visible>
+				<width>$PARAM[width]</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted5">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>$PARAM[track_left]</left>
+				<width>2</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted10">common/white.png</texture>
+			</control>
+			<control type="group">
+				<include content="efx_focus_dim">
+					<param name="condition" value="!Control.HasFocus($PARAM[id])" />
+				</include>
+				<control type="image">
+					<visible>ListItem.IsSelected</visible>
+					<width>$PARAM[width]</width>
+					<height>120</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<control type="image">
+					<visible>$PARAM[bar]</visible>
+					<left>$PARAM[bar_left]</left>
+					<width>4</width>
+					<height>120</height>
+					<texture colordiffuse="ghosted">common/white.png</texture>
+				</control>
+				<control type="label">
+					<visible>$PARAM[meta_empty]</visible>
+					<left>30</left>
+					<right>30</right>
+					<height>120</height>
+					<scroll>$PARAM[scroll]</scroll>
+					<label>$PARAM[label]</label>
+					<font>default</font>
+					<textcolor>$PARAM[textcolor]</textcolor>
+				</control>
+				<control type="label">
+					<visible>![$PARAM[meta_empty]]</visible>
+					<left>30</left>
+					<right>$PARAM[narrow_right]</right>
+					<height>120</height>
+					<scroll>$PARAM[scroll]</scroll>
+					<label>$PARAM[label]</label>
+					<font>default</font>
+					<textcolor>$PARAM[textcolor]</textcolor>
+				</control>
+				<control type="label">
+					<visible>![$PARAM[meta_empty]]</visible>
+					<right>30</right>
+					<height>120</height>
+					<align>right</align>
+					<label>$PARAM[meta]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_twolist_bar">
+		<!-- The bottom bar, as blk_panel_bar's band without its description: the caller's labels go in as nested content -->
+		<param name="left" default="60" />
+		<param name="slid" default="false" />
+		<param name="visible" default="true" />
+		<param name="zoom" default="100" />
+		<definition>
+			<control type="group">
+				<top>930</top>
+				<width>1920</width>
+				<height>150</height>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$PARAM[visible]" />
+					<param name="fadeout_time" value="0.5x" />
+				</include>
+				<control type="image">
+					<left>$PARAM[left]</left>
+					<right>60</right>
+					<height>2</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+					<animation type="Conditional" condition="$PARAM[slid]"><!-- on the columns' clock (efx_panel_slide) -->
+						<effect type="zoom" start="100,100" end="$PARAM[zoom],100" center="1860,1" time="transition_1.333x" tween="sine" easing="inout" />
+					</animation>
+				</control>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_twolist_bar">
+		<!-- One bar label, 840 wide: the left half's from its group's edge, the right half's ending at 1830 -->
+		<param name="align" default="left" />
+		<param name="font" default="description_s" />
+		<param name="haspath" default="false" />
+		<param name="height" default="30" />
+		<param name="label" />
+		<param name="left" />
+		<param name="textcolor" default="ghosted" />
+		<param name="top" />
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>840</width>
+				<height>$PARAM[height]</height>
+				<align>$PARAM[align]</align>
+				<aligny>center</aligny>
+				<haspath>$PARAM[haspath]</haspath>
+				<label>$PARAM[label]</label>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_twolist_menu">
+		<!-- DialogContextMenu in the two-list windows: its berths as rows, in the opposite list's place -->
+		<param name="bar_left" />
+		<param name="left" />
+		<param name="track_left" />
+		<param name="visible" />
+		<param name="width" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<top>180</top>
+				<width>$PARAM[width]</width>
+				<height>720</height>
+				<include content="blk_twolist_menu_row">
+					<param name="bar_left" value="$PARAM[bar_left]" />
+					<param name="berth" value="1" />
+					<param name="top" value="0" />
+					<param name="track_left" value="$PARAM[track_left]" />
+				</include>
+				<include content="blk_twolist_menu_row">
+					<param name="bar_left" value="$PARAM[bar_left]" />
+					<param name="berth" value="2" />
+					<param name="top" value="120" />
+					<param name="track_left" value="$PARAM[track_left]" />
+				</include>
+				<include content="blk_twolist_menu_row">
+					<param name="bar_left" value="$PARAM[bar_left]" />
+					<param name="berth" value="3" />
+					<param name="top" value="240" />
+					<param name="track_left" value="$PARAM[track_left]" />
+				</include>
+				<include content="blk_twolist_menu_row">
+					<param name="bar_left" value="$PARAM[bar_left]" />
+					<param name="berth" value="4" />
+					<param name="top" value="360" />
+					<param name="track_left" value="$PARAM[track_left]" />
+				</include>
+				<include content="blk_twolist_menu_row">
+					<param name="bar_left" value="$PARAM[bar_left]" />
+					<param name="berth" value="5" />
+					<param name="top" value="480" />
+					<param name="track_left" value="$PARAM[track_left]" />
+				</include>
+				<include content="blk_twolist_menu_row">
+					<param name="bar_left" value="$PARAM[bar_left]" />
+					<param name="berth" value="6" />
+					<param name="top" value="600" />
+					<param name="track_left" value="$PARAM[track_left]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_twolist_menu_row">
+		<param name="bar_left" />
+		<param name="berth" />
+		<param name="top" />
+		<param name="track_left" />
+		<definition>
+			<control type="group">
+				<visible>$EXP[contextmenu_berth_$PARAM[berth]]</visible>
+				<top>$PARAM[top]</top>
+				<height>120</height>
+				<control type="image">
+					<height>120</height>
+					<texture colordiffuse="ghosted5">common/white.png</texture>
+				</control>
+				<control type="image">
+					<visible>!$EXP[contextmenu_focused_berth_$PARAM[berth]]</visible>
+					<left>$PARAM[track_left]</left>
+					<width>2</width>
+					<height>120</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<control type="image">
+					<visible>$EXP[contextmenu_focused_berth_$PARAM[berth]]</visible>
+					<left>$PARAM[bar_left]</left>
+					<width>4</width>
+					<height>120</height>
+					<texture colordiffuse="ghosted">common/white.png</texture>
+				</control>
+				<control type="label">
+					<visible>!$EXP[contextmenu_focused_berth_$PARAM[berth]]</visible>
+					<left>30</left>
+					<right>30</right>
+					<height>120</height>
+					<label>$VAR[label_contextmenu_berth$PARAM[berth]]</label>
+					<font>default</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="label">
+					<visible>$EXP[contextmenu_focused_berth_$PARAM[berth]]</visible>
+					<left>30</left>
+					<right>30</right>
+					<height>120</height>
+					<label>$VAR[label_contextmenu_berth$PARAM[berth]]</label>
+					<font>default</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_twolist_menus">
+		<!-- All four places the menu can open: the two windows' widths, on the side away from the list that opened it -->
+		<control type="group">
+			<visible>$EXP[contextmenu_twolist]</visible>
+			<include content="ani_windowopen/close_fade1x" />
+			<include content="blk_twolist_menu">
+				<param name="bar_left" value="0" />
+				<param name="left" value="60" />
+				<param name="track_left" value="1" />
+				<param name="visible" value="Window.IsVisible(musicplaylisteditor) + $EXP[twolist_active_right]" />
+				<param name="width" value="630" />
+			</include>
+			<include content="blk_twolist_menu">
+				<param name="bar_left" value="626" />
+				<param name="left" value="1230" />
+				<param name="track_left" value="627" />
+				<param name="visible" value="Window.IsVisible(musicplaylisteditor) + !$EXP[twolist_active_right]" />
+				<param name="width" value="630" />
+			</include>
+			<include content="blk_twolist_menu">
+				<param name="bar_left" value="0" />
+				<param name="left" value="60" />
+				<param name="track_left" value="1" />
+				<param name="visible" value="Window.IsVisible(filemanager) + $EXP[twolist_active_right]" />
+				<param name="width" value="885" />
+			</include>
+			<include content="blk_twolist_menu">
+				<param name="bar_left" value="881" />
+				<param name="left" value="975" />
+				<param name="track_left" value="882" />
+				<param name="visible" value="Window.IsVisible(filemanager) + !$EXP[twolist_active_right]" />
+				<param name="width" value="885" />
+			</include>
+		</control>
+	</include>
+
+	<!-- Music playlist editor -->
+	<expression name="playlisteditor_jump">Skin.TimerIsRunning(twolist_jump)</expression><!-- a second press within a second of reaching the buttons crosses them -->
+	<expression name="playlisteditor_has_songs">Integer.IsGreater(Container(100).NumItems,0)</expression>
+	<expression name="playlisteditor_read_right">$EXP[twolist_active_right] + $EXP[playlisteditor_has_songs]</expression>
+
+	<variable name="label_playlisteditor_left">
+		<value condition="String.IsEqual(ListItem.DBType,song)">$VAR[TrackNumber_Label,,.]$INFO[ListItem.Title, ]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="label_playlisteditor_left_meta">
+		<value condition="String.IsEqual(ListItem.DBType,song)">$INFO[ListItem.Label2]</value>
+	</variable>
+	<variable name="label_playlisteditor_right">
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.CurrentItem,,.]$INFO[ListItem.Title, ]</value>
+		<value>$INFO[ListItem.CurrentItem,,.]$INFO[ListItem.Label, ]</value>
+	</variable>
+	<variable name="label_playlisteditor_hint">
+		<value condition="$EXP[twolist_active_right]">$LOCALIZE[31634]</value>
+		<value>$LOCALIZE[31630]</value>
+	</variable>
+	<variable name="label_playlisteditor_count">
+		<value condition="Integer.IsGreater(Container(50).NumItems,1)">$INFO[Container(50).CurrentItem]/$INFO[Container(50).NumItems,, $LOCALIZE[31622]]</value>
+		<value condition="Integer.IsGreater(Container(50).NumItems,0)">$INFO[Container(50).CurrentItem]/$INFO[Container(50).NumItems,, $LOCALIZE[31623]]</value>
+		<value>$LOCALIZE[31625]</value>
+	</variable>
+	<variable name="label_playlisteditor_songs">
+		<value condition="Integer.IsGreater(Container(100).NumItems,1)">$INFO[Container(100).NumItems,, $LOCALIZE[31626]]</value>
+		<value condition="$EXP[playlisteditor_has_songs]">$INFO[Container(100).NumItems,, $LOCALIZE[31627]]</value>
+		<value>$LOCALIZE[31628]</value>
+	</variable>
+	<variable name="label_playlisteditor_artist">
+		<value condition="$EXP[playlisteditor_read_right]">$INFO[Container(100).ListItem.Artist]</value>
+		<value condition="String.IsEqual(Container(50).ListItem.DBType,song) | String.IsEqual(Container(50).ListItem.DBType,album)">$INFO[Container(50).ListItem.Artist]</value>
+	</variable>
+	<variable name="label_playlisteditor_album">
+		<value condition="$EXP[playlisteditor_read_right]">$INFO[Container(100).ListItem.Album]</value>
+		<value condition="String.IsEqual(Container(50).ListItem.DBType,song) | String.IsEqual(Container(50).ListItem.DBType,album)">$INFO[Container(50).ListItem.Album]</value>
+	</variable>
+	<variable name="label_playlisteditor_year">
+		<value condition="$EXP[playlisteditor_read_right]">$INFO[Container(100).ListItem.Year]</value>
+		<value condition="String.IsEqual(Container(50).ListItem.DBType,song) | String.IsEqual(Container(50).ListItem.DBType,album)">$INFO[Container(50).ListItem.Year]</value>
+	</variable>
+	<variable name="texture_playlisteditor_art">
+		<value condition="$EXP[playlisteditor_read_right] + !String.IsEmpty(Container(100).ListItem.Art(thumb))">$INFO[Container(100).ListItem.Art(thumb)]</value>
+		<value condition="!$EXP[playlisteditor_read_right] + !String.IsEmpty(Container(50).ListItem.Art(thumb))">$INFO[Container(50).ListItem.Art(thumb)]</value>
+	</variable>
+
+	<include name="blk_playlisteditor_hint">
+		<!-- The right breadcrumb's jump hint, as blk_breadcrumb_hint; one icon turned to point at the other list -->
+		<control type="group">
+			<visible>[$EXP[twolist_active_right] | $EXP[playlisteditor_has_songs]] + !Window.IsVisible(contextmenu)</visible>
+			<right>0</right>
+			<width>50%</width>
+			<include content="ani_visible_fade1x_delay1x" />
+			<control type="grouplist">
+				<top>45</top>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<include content="txt_breadcrumb_label">
+					<param name="font" value="chrome" />
+					<param name="label" value="$VAR[label_playlisteditor_hint]" />
+					<param name="textcolor" value="ghosted50" />
+					<width max="530">auto</width>
+				</include>
+				<control type="group">
+					<width>120</width>
+					<include content="img_breadcrumb">
+						<param name="colordiffuse" value="ghosted50" />
+						<param name="side" value="right" />
+						<param name="texture" value="icons/CaretCircleDoubleDown.png" />
+						<centerright>60</centerright>
+						<include content="ani_conditional_rotate90">
+							<param name="condition" value="!$EXP[twolist_active_right]" />
+						</include>
+						<include content="ani_conditional_rotate270">
+							<param name="condition" value="$EXP[twolist_active_right]" />
+						</include>
+					</include>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<include name="blk_playlisteditor_button">
+		<!-- A card button at its screen place, with its icon and its pill below; navigation goes in as nested content -->
+		<param name="enable" default="true" />
+		<param name="icon" />
+		<param name="id" />
+		<param name="label" />
+		<param name="left" />
+		<definition>
+			<include content="btn_modal">
+				<param name="id" value="$PARAM[id]" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="808" />
+				<enable>$PARAM[enable]</enable>
+				<nested />
+			</include>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>816</top>
+				<control type="group">
+					<left>8</left>
+					<include content="img_modal_button">
+						<param name="icon" value="$PARAM[icon]" />
+						<param name="id" value="$PARAM[id]" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_playlisteditor_pill">
+		<param name="id" />
+		<param name="left" /><!-- the button's centre - 179, the pill's box being 358 wide -->
+		<definition>
+			<control type="group">
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<left>$PARAM[left]</left>
+				<top>882</top>
+				<height>42</height>
+				<include content="blk_modal_pill">
+					<param name="align" value="center" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+</includes>
