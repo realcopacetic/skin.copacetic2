@@ -2,6 +2,7 @@
 <window>
 	<!-- musicplaylisteditor -->
 	<onunload>ClearProperty(twolist_active,home)</onunload>
+	<onunload condition="!String.IsEmpty(Window(home).Property(twolist_held))">ClearProperty(twolist_held,home)</onunload>
 	<defaultcontrol always="true">4601</defaultcontrol>
 	<backgroundcolor>letterbox</backgroundcolor>
 	<views>50</views>
@@ -35,9 +36,10 @@
 				<param name="visible_right" value="false" />
 			</include>
 			<include content="blk_playlisteditor_hint" />
-			<include content="tpl_twolist"><!-- the sources: double tap Right crosses the buttons -->
+			<include content="tpl_twolist"><!-- the sources: Right waits out a double tap on 4606, then the buttons. With no playlist to jump to it goes at once -->
 				<param name="bar_left" value="0" />
 				<param name="hidden" value="$EXP[twolist_menu_up] + $EXP[twolist_active_right]" />
+				<param name="holding" value="Control.HasFocus(4606)" />
 				<param name="id" value="50" />
 				<param name="label" value="$VAR[label_playlisteditor_left]" />
 				<param name="left" value="60" />
@@ -48,8 +50,9 @@
 				<param name="side" value="left" />
 				<param name="track_left" value="1" />
 				<param name="width" value="630" />
-				<onright>Skin.TimerStart(twolist_jump)</onright>
-				<onright>6</onright>
+				<onright condition="$EXP[playlisteditor_has_songs]">SetProperty(twolist_held,true,home)</onright>
+				<onright condition="$EXP[playlisteditor_has_songs]">SetFocus(4606)</onright>
+				<onright condition="!$EXP[playlisteditor_has_songs]">6</onright>
 			</include>
 			<control type="group"><!-- the card: what the active list's row is, and the buttons -->
 				<left>720</left>
@@ -108,7 +111,6 @@
 					<param name="label" value="$LOCALIZE[1024]" />
 					<param name="left" value="828" />
 					<onleft>50</onleft>
-					<onright condition="$EXP[playlisteditor_jump] + $EXP[playlisteditor_has_songs]">100</onright>
 					<onright>7</onright>
 				</include>
 				<include content="blk_playlisteditor_button">
@@ -126,15 +128,15 @@
 					<param name="id" value="8" />
 					<param name="label" value="$LOCALIZE[31632]" />
 					<param name="left" value="1028" />
-					<onleft condition="$EXP[playlisteditor_jump]">50</onleft>
 					<onleft>7</onleft>
 					<onright>100</onright>
 					<onclick>SetFocus(6)</onclick><!-- clearing disables this button, and Kodi's fallback would reset the left list's cursor -->
 				</include>
 			</control>
-			<include content="tpl_twolist"><!-- the playlist: double tap Left crosses the buttons -->
+			<include content="tpl_twolist"><!-- the playlist: Left waits out a double tap on 4607, then the buttons -->
 				<param name="bar_left" value="626" />
 				<param name="hidden" value="$EXP[twolist_menu_up] + !$EXP[twolist_active_right]" />
+				<param name="holding" value="Control.HasFocus(4607)" />
 				<param name="id" value="100" />
 				<param name="label" value="$VAR[label_playlisteditor_right]" />
 				<param name="left" value="1230" />
@@ -143,8 +145,9 @@
 				<param name="side" value="right" />
 				<param name="track_left" value="627" />
 				<param name="width" value="630" />
-				<onleft>Skin.TimerStart(twolist_jump)</onleft>
-				<onleft>8</onleft>
+				<onleft condition="$EXP[playlisteditor_has_sources]">SetProperty(twolist_held,true,home)</onleft>
+				<onleft condition="$EXP[playlisteditor_has_sources]">SetFocus(4607)</onleft>
+				<onleft condition="!$EXP[playlisteditor_has_sources]">8</onleft>
 			</include>
 			<include content="blk_playlisteditor_pill">
 				<param name="id" value="6" />
