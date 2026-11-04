@@ -5,6 +5,16 @@
 	<expression name="busy_active">$EXP[busy_visible] + [Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)]</expression><!-- drawn and not closing: IsActive drops when a WindowClose starts, the topmost test holds through it -->
 	<expression name="busy_visible">$EXP[dialog_passthrough]</expression><!-- the busy pill is drawn: Kodi renders DialogBusy.xml only while it is the topmost modal dialog (CGUIDialogBusy::Render), so a dialog a plugin opens over it hides the pill, and the glass and the volume glyph follow (notes: blk_hud_berths) -->
 
+	<!-- Centre berth: content goes to the first visible of slider, notification, extended progress, 1170; the ring to the
+	     lowest zorder visible, 1170 (2), slider (3), extended progress (4), notification (5), so it never covers content that shows -->
+	<expression name="hud_centre_active">Window.IsActive(1170) | Window.IsActive(sliderdialog) | Window.IsActive(notification) | Window.IsActive(extendedprogressdialog)</expression>
+	<expression name="hud_centre_content_notification">!Window.IsVisible(sliderdialog)</expression>
+	<expression name="hud_centre_content_extprog">$EXP[hud_centre_content_notification] + !Window.IsVisible(notification)</expression>
+	<expression name="hud_centre_content_1170">$EXP[hud_centre_content_extprog] + !Window.IsVisible(extendedprogressdialog)</expression>
+	<expression name="hud_centre_ring_slider">!Window.IsVisible(1170)</expression>
+	<expression name="hud_centre_ring_extprog">$EXP[hud_centre_ring_slider] + !Window.IsVisible(sliderdialog)</expression>
+	<expression name="hud_centre_ring_notification">$EXP[hud_centre_ring_extprog] + !Window.IsVisible(extendedprogressdialog)</expression>
+
 	<include name="blk_hud_shell">
 		<!-- HUD shell: a ring over the content, plus a flat fill where no host window draws the glass.
 		     (notes: blk_hud_shell) -->
@@ -112,7 +122,7 @@
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="glass" value="[$PARAM[glass]] | [$PARAM[glass_centre]]" />
 				<param name="slideshow" value="$PARAM[slideshow]" />
-				<param name="visible" value="Window.IsActive(1170) | Window.IsActive(sliderdialog) | Window.IsActive(notification) | Window.IsActive(extendedprogressdialog)" />
+				<param name="visible" value="$EXP[hud_centre_active]" />
 			</include>
 			<include content="dly_latch_hud_right" /><!-- before the right berth, which reads it -->
 			<include content="blk_hud_blur"><!-- Right berth, one glass for the volume and busy pills: it stays up through a handover (notes: Right berth) -->
