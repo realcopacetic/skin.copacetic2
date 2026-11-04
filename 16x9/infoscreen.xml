@@ -21,7 +21,7 @@
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;clearlogo_url=$VAR[art_clearlogo_details]&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;background_url=$VAR[texture_details]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true$VAR[params_icon_item]&amp;prop_key=9300</value>
 	</variable>
 	<variable name="params_icon_item"><!-- nested in 9300's URL: Window.IsVisible, as Window.Is here answers for the window underneath until its views have faded -->
-		<value condition="Window.IsVisible(addoninformation)">&amp;icon_url=$INFO[ListItem.Art(thumb)]&amp;icon_shape=true</value><!-- the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon); no icon, no shape: the plate -->
+		<value condition="Window.IsVisible(addoninformation)">&amp;icon_url=$INFO[ListItem.Art(thumb)]&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;focus_guard=$INFO[ListItem.AddonName],$INFO[ListItem.AddonVersion]&amp;identity_labels=ListItem.AddonName,ListItem.AddonVersion</value><!-- the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon); no icon, no shape: the plate. What's new by label: a "|" in the text would end the URL's options; the guard keeps the path one per add-on, as two can share an icon -->
 	</variable>
 	<variable name="content_metadata_item"><!-- no genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it. Movies ask for the trailer alone, with Also in info -->
 		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing, as 9300: the next open never starts on this item's metadata -->
@@ -708,7 +708,7 @@
 	</include>
 	<!-- add-on info's What's new: the changelog on the page under the tab row, as the text viewer draws it; Down pages it
 	     through 4615 when it runs past a page -->
-	<expression name="addoninfo_news_shown">Container(4611).HasFocus(8) + [Control.HasFocus(4611) | Control.HasFocus(4615)]</expression>
+	<expression name="addoninfo_news_shown">Container(4611).HasFocus(8) + [Control.HasFocus(4611) | Control.HasFocus(4615)] + $EXP[infoscreen_floor_ready]</expression><!-- the text comes with 9300, so the page enters once it lands: never an empty page -->
 	<include name="blk_addoninfo_news">
 		<control type="group">
 			<visible>$EXP[addoninfo_news_shown]</visible>
@@ -731,7 +731,7 @@
 				<aligny>top</aligny>
 				<pagecontrol>4615</pagecontrol>
 				<autoscroll>false</autoscroll>
-				<label>$INFO[ListItem.AddonNews]</label>
+				<label>$INFO[Container(9300).ListItem.Property(clean_label)]</label>
 				<font>description_l</font>
 			</control>
 			<control type="scrollbar" id="4615"><!-- hidden on one page, so Down from the tab row passes to the rails -->
