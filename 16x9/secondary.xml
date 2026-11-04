@@ -16,6 +16,20 @@
 		<value>videos</value>
 	</variable>
 
+	<include name="atr_focus_hold">
+		<!-- The entry hold on a hidden button: 1x after taking focus it hands on to target, unless a second press has left it first.
+		     The caller sets property to true before focusing it, and retries from a timer when a dialog deferred it -->
+		<param name="property" />
+		<param name="target" />
+		<definition>
+			<visible allowhiddenfocus="true">false</visible>
+			<onfocus condition="String.IsEqual(Window(home).Property($PARAM[property]),true) + !System.HasVisibleModalDialog">ClearProperty($PARAM[property],home)</onfocus>
+			<onfocus condition="String.IsEqual(Window(home).Property($PARAM[property]),true) + !System.HasVisibleModalDialog">SetFocus($PARAM[target])</onfocus>
+			<onfocus condition="String.IsEqual(Window(home).Property($PARAM[property]),true) + System.HasVisibleModalDialog">SetProperty($PARAM[property],deferred,home)</onfocus>
+			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
+		</definition>
+	</include>
+
 	<include name="ctn_secondary">
 		<control type="fixedlist" id="3100">
 			<visible>$PARAM[visible]</visible>
@@ -41,11 +55,10 @@
 				</control>
 				<control type="button"><!-- trial hold: 1x after arriving from primary, 4101 scrolls the region to the rail's art; a double tap leaves first and cancels it.
 				     Under a dialog (it would take the SetFocus) the hold is deferred to the secondary_hold_retry timer -->
-					<visible allowhiddenfocus="true">false</visible>
-					<onfocus condition="String.IsEqual(Window(home).Property(secondary_held),true) + !System.HasVisibleModalDialog">ClearProperty(secondary_held,home)</onfocus>
-					<onfocus condition="String.IsEqual(Window(home).Property(secondary_held),true) + !System.HasVisibleModalDialog">SetFocus(4101)</onfocus>
-					<onfocus condition="String.IsEqual(Window(home).Property(secondary_held),true) + System.HasVisibleModalDialog">SetProperty(secondary_held,deferred,home)</onfocus>
-					<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
+					<include content="atr_focus_hold">
+						<param name="property" value="secondary_held" />
+						<param name="target" value="4101" />
+					</include>
 				</control>
 			</focusedlayout>
 			<onback>4100</onback><!-- bare id so Back is consumed: leave through the relay like the directions, never out of the window -->

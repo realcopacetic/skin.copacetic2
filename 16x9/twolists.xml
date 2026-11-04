@@ -14,6 +14,7 @@
 		     The track sits outside it, so it holds its value. -->
 		<param name="bar_left" /><!-- where the 4px bar sits: 0, or width - 4 for the right-hand list -->
 		<param name="hidden" default="false" /><!-- true while the context menu takes this list's place -->
+		<param name="holding" default="false" /><!-- true through an entry hold: focus has left but the list still reads as focused -->
 		<param name="id" />
 		<param name="label" default="$INFO[ListItem.Label]" />
 		<param name="left" />
@@ -80,6 +81,7 @@
 					<include content="blk_twolist_row">
 						<param name="bar" value="false" />
 						<param name="bar_left" value="$PARAM[bar_left]" />
+						<param name="holding" value="$PARAM[holding]" />
 						<param name="id" value="$PARAM[id]" />
 						<param name="label" value="$PARAM[label]" />
 						<param name="meta" value="$PARAM[meta]" />
@@ -93,6 +95,7 @@
 					<include content="blk_twolist_row">
 						<param name="bar" value="true" />
 						<param name="bar_left" value="$PARAM[bar_left]" />
+						<param name="holding" value="$PARAM[holding]" />
 						<param name="id" value="$PARAM[id]" />
 						<param name="label" value="$PARAM[label]" />
 						<param name="meta" value="$PARAM[meta]" />
@@ -108,7 +111,7 @@
 				<include content="atr_scrolltime_default" />
 				<include content="ani_visible_fade1x" /><!-- no delay: a list in a delay can't take focus, so a press would miss it -->
 				<include content="efx_focus_dim">
-					<param name="condition" value="!Control.HasFocus($PARAM[id]) | $EXP[modal_open]" /><!-- on the list this reads its own window, which keeps its focus under a modal -->
+					<param name="condition" value="[!Control.HasFocus($PARAM[id]) + ![$PARAM[holding]]] | $EXP[modal_open]" /><!-- on the list this reads its own window, which keeps its focus under a modal -->
 				</include>
 				<nested />
 			</control>
@@ -138,6 +141,7 @@
 		     A marked row (Kodi's Highlight action) holds ghosted10, so it reads ghosted5 once the list dims. -->
 		<param name="bar" />
 		<param name="bar_left" />
+		<param name="holding" />
 		<param name="id" />
 		<param name="label" />
 		<param name="meta" />
@@ -147,7 +151,7 @@
 		<param name="width" />
 		<definition>
 			<control type="image">
-				<visible>Control.HasFocus($PARAM[id]) + !ListItem.IsSelected</visible>
+				<visible>[Control.HasFocus($PARAM[id]) | $PARAM[holding]] + !ListItem.IsSelected</visible>
 				<width>$PARAM[width]</width>
 				<height>120</height>
 				<texture colordiffuse="ghosted5">common/white.png</texture>
@@ -394,9 +398,9 @@
 	</include>
 
 	<!-- Music playlist editor -->
-	<expression name="playlisteditor_jump">Skin.TimerIsRunning(twolist_jump)</expression><!-- a second press within a second of reaching the buttons crosses them -->
 	<expression name="playlisteditor_hint">[$EXP[twolist_active_right] | $EXP[playlisteditor_has_songs]] + !$EXP[twolist_menu_up]</expression>
 	<expression name="playlisteditor_has_songs">Integer.IsGreater(Container(100).NumItems,0)</expression>
+	<expression name="playlisteditor_has_sources">Integer.IsGreater(Container(50).NumAllItems,0)</expression>
 	<expression name="playlisteditor_read_right">$EXP[twolist_active_right] + $EXP[playlisteditor_has_songs]</expression>
 
 	<variable name="label_playlisteditor_left">
@@ -449,6 +453,28 @@
 		<value condition="[$EXP[playlisteditor_read_right] + String.IsEmpty(Container(100).ListItem.Art(thumb))] | [!$EXP[playlisteditor_read_right] + String.IsEmpty(Container(50).ListItem.Art(thumb))]">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_playlisteditor_focus]&amp;background_url=$VAR[texture_playlisteditor_art]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 	</variable>
+
+	<include name="btn_playlisteditor_hold">
+		<!-- A list's press toward the buttons lands here: the list stays lit for 1x, then the buttons take focus.
+		     A second press inside that crosses to the other list; any other press goes back to the list -->
+		<param name="id" />
+		<param name="list" />
+		<param name="target" />
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<onup>$PARAM[list]</onup>
+				<ondown>$PARAM[list]</ondown>
+				<onleft>50</onleft>
+				<onright>100</onright>
+				<onback>$PARAM[list]</onback><!-- bare id so Back is consumed: off the lists Kodi's Back closes the window -->
+				<onunfocus condition="!String.IsEmpty(Window(home).Property(twolist_held))">ClearProperty(twolist_held,home)</onunfocus>
+				<include content="atr_focus_hold">
+					<param name="property" value="twolist_held" />
+					<param name="target" value="$PARAM[target]" />
+				</include>
+			</control>
+		</definition>
+	</include>
 
 	<include name="blk_playlisteditor_hint">
 		<!-- The right breadcrumb's jump hint, as blk_breadcrumb_hint; one icon turned to point at the other list -->
