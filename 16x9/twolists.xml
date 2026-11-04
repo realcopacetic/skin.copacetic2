@@ -9,8 +9,9 @@
 	<expression name="contextmenu_twolist">[Window.IsVisible(filemanager) | Window.IsVisible(musicplaylisteditor)] + $EXP[twolist_menu_up]</expression>
 
 	<include name="tpl_twolist">
-		<!-- A media list of 120 rows, 720 tall. Inside a layout Control.HasFocus reads the topmost window, so a list dims
-		     under its own context menu too. Navigation goes in as nested content. -->
+		<!-- A media list of 120 rows, 720 tall, dimmed whole when it loses focus or a modal opens. The dim is on the list, not its
+		     layouts: Kodi can rebind a list at its root every 2 s (a Mac's disc poll), and a new layout replays a dim from 100.
+		     The track sits outside it, so it holds its value. Navigation goes in as nested content. -->
 		<param name="bar_left" /><!-- where the 4px bar sits: 0, or width - 4 for the right-hand list -->
 		<param name="hidden" default="false" /><!-- true while the context menu takes this list's place -->
 		<param name="id" />
@@ -24,6 +25,50 @@
 		<param name="track_left" /><!-- the 2px track, centred on the bar -->
 		<param name="width" />
 		<definition>
+			<control type="group">
+				<visible>![$PARAM[hidden]]</visible>
+				<left>$PARAM[left]</left>
+				<top>180</top>
+				<width>$PARAM[width]</width>
+				<height>720</height>
+				<include content="ani_visible_fade1x" />
+				<include content="img_twolist_track">
+					<param name="above" value="0" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="$PARAM[track_left]" />
+					<param name="top" value="0" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="1" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="$PARAM[track_left]" />
+					<param name="top" value="120" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="2" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="$PARAM[track_left]" />
+					<param name="top" value="240" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="3" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="$PARAM[track_left]" />
+					<param name="top" value="360" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="4" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="$PARAM[track_left]" />
+					<param name="top" value="480" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="5" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="$PARAM[track_left]" />
+					<param name="top" value="600" />
+				</include>
+			</control>
 			<control type="list" id="$PARAM[id]">
 				<visible>![$PARAM[hidden]]</visible>
 				<left>$PARAM[left]</left>
@@ -41,7 +86,6 @@
 						<param name="meta_empty" value="$PARAM[meta_empty]" />
 						<param name="narrow_right" value="$PARAM[narrow_right]" />
 						<param name="textcolor" value="ghosted50" />
-						<param name="track_left" value="$PARAM[track_left]" />
 						<param name="width" value="$PARAM[width]" />
 					</include>
 				</itemlayout>
@@ -55,7 +99,6 @@
 						<param name="meta_empty" value="$PARAM[meta_empty]" />
 						<param name="narrow_right" value="$PARAM[narrow_right]" />
 						<param name="textcolor" value="ghosted" />
-						<param name="track_left" value="$PARAM[track_left]" />
 						<param name="width" value="$PARAM[width]" />
 					</include>
 				</focusedlayout>
@@ -64,14 +107,35 @@
 				<onfocus>SetProperty(twolist_active,$PARAM[side],home)</onfocus>
 				<include content="atr_scrolltime_default" />
 				<include content="ani_visible_fade1x" /><!-- no delay: a list in a delay can't take focus, so a press would miss it -->
+				<include content="efx_focus_dim">
+					<param name="condition" value="!Control.HasFocus($PARAM[id]) | $EXP[modal_open]" /><!-- on the list this reads its own window, which keeps its focus under a modal -->
+				</include>
 				<nested />
 			</control>
 		</definition>
 	</include>
 
+	<include name="img_twolist_track">
+		<!-- One row's 2px track, drawn while the list has a row there -->
+		<param name="above" /><!-- the row number from 0: shown when the list has more items than this -->
+		<param name="id" />
+		<param name="left" />
+		<param name="top" />
+		<definition>
+			<control type="image">
+				<visible>Integer.IsGreater(Container($PARAM[id]).NumAllItems,$PARAM[above])</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>2</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted10">common/white.png</texture>
+			</control>
+		</definition>
+	</include>
+
 	<include name="blk_twolist_row">
-		<!-- One row: the fill and track hold their value, and everything else dims as one when the list loses focus.
-		     A marked row (Kodi's Highlight action) holds ghosted10, so it reads ghosted5 once dimmed. -->
+		<!-- One row. In a layout Control.HasFocus reads the topmost window, so the focus fill goes under a menu too.
+		     A marked row (Kodi's Highlight action) holds ghosted10, so it reads ghosted5 once the list dims. -->
 		<param name="bar" />
 		<param name="bar_left" />
 		<param name="id" />
@@ -80,7 +144,6 @@
 		<param name="meta_empty" />
 		<param name="narrow_right" />
 		<param name="textcolor" />
-		<param name="track_left" />
 		<param name="width" />
 		<definition>
 			<control type="image">
@@ -90,55 +153,44 @@
 				<texture colordiffuse="ghosted5">common/white.png</texture>
 			</control>
 			<control type="image">
-				<left>$PARAM[track_left]</left>
-				<width>2</width>
+				<visible>ListItem.IsSelected</visible>
+				<width>$PARAM[width]</width>
 				<height>120</height>
 				<texture colordiffuse="ghosted10">common/white.png</texture>
 			</control>
-			<control type="group">
-				<include content="efx_focus_dim">
-					<param name="condition" value="!Control.HasFocus($PARAM[id])" />
-				</include>
-				<control type="image">
-					<visible>ListItem.IsSelected</visible>
-					<width>$PARAM[width]</width>
-					<height>120</height>
-					<texture colordiffuse="ghosted10">common/white.png</texture>
-				</control>
-				<control type="image">
-					<visible>$PARAM[bar]</visible>
-					<left>$PARAM[bar_left]</left>
-					<width>4</width>
-					<height>120</height>
-					<texture colordiffuse="ghosted">common/white.png</texture>
-				</control>
-				<control type="label">
-					<visible>$PARAM[meta_empty]</visible>
-					<left>30</left>
-					<right>30</right>
-					<height>120</height>
-					<label>$PARAM[label]</label>
-					<font>default</font>
-					<textcolor>$PARAM[textcolor]</textcolor>
-				</control>
-				<control type="label">
-					<visible>![$PARAM[meta_empty]]</visible>
-					<left>30</left>
-					<right>$PARAM[narrow_right]</right>
-					<height>120</height>
-					<label>$PARAM[label]</label>
-					<font>default</font>
-					<textcolor>$PARAM[textcolor]</textcolor>
-				</control>
-				<control type="label">
-					<visible>![$PARAM[meta_empty]]</visible>
-					<right>30</right>
-					<height>120</height>
-					<align>right</align>
-					<label>$PARAM[meta]</label>
-					<font>meta</font>
-					<textcolor>ghosted50</textcolor>
-				</control>
+			<control type="image">
+				<visible>$PARAM[bar]</visible>
+				<left>$PARAM[bar_left]</left>
+				<width>4</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted">common/white.png</texture>
+			</control>
+			<control type="label">
+				<visible>$PARAM[meta_empty]</visible>
+				<left>30</left>
+				<right>30</right>
+				<height>120</height>
+				<label>$PARAM[label]</label>
+				<font>default</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<visible>![$PARAM[meta_empty]]</visible>
+				<left>30</left>
+				<right>$PARAM[narrow_right]</right>
+				<height>120</height>
+				<label>$PARAM[label]</label>
+				<font>default</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<visible>![$PARAM[meta_empty]]</visible>
+				<right>30</right>
+				<height>120</height>
+				<align>right</align>
+				<label>$PARAM[meta]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
 			</control>
 		</definition>
 	</include>
