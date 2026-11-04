@@ -87,6 +87,7 @@
 						<param name="meta" value="$PARAM[meta]" />
 						<param name="meta_empty" value="$PARAM[meta_empty]" />
 						<param name="narrow_right" value="$PARAM[narrow_right]" />
+						<param name="side" value="$PARAM[side]" />
 						<param name="textcolor" value="ghosted50" />
 						<param name="width" value="$PARAM[width]" />
 					</include>
@@ -101,6 +102,7 @@
 						<param name="meta" value="$PARAM[meta]" />
 						<param name="meta_empty" value="$PARAM[meta_empty]" />
 						<param name="narrow_right" value="$PARAM[narrow_right]" />
+						<param name="side" value="$PARAM[side]" />
 						<param name="textcolor" value="ghosted" />
 						<param name="width" value="$PARAM[width]" />
 					</include>
@@ -137,8 +139,8 @@
 	</include>
 
 	<include name="blk_twolist_row">
-		<!-- One row. In a layout Control.HasFocus reads the topmost window, so the focus fill goes under a menu too.
-		     A marked row (Kodi's Highlight action) holds ghosted10, so it reads ghosted5 once the list dims. -->
+		<!-- One row. In a layout Control.HasFocus reads the topmost window, so the focus fill goes under a menu too; a busy
+		     spinner has no focus, so the active side holds it there. A marked row (Kodi's Highlight action) holds ghosted10, so it reads ghosted5 once the list dims. -->
 		<param name="bar" />
 		<param name="bar_left" />
 		<param name="holding" />
@@ -147,11 +149,12 @@
 		<param name="meta" />
 		<param name="meta_empty" />
 		<param name="narrow_right" />
+		<param name="side" />
 		<param name="textcolor" />
 		<param name="width" />
 		<definition>
 			<control type="image">
-				<visible>[Control.HasFocus($PARAM[id]) | $PARAM[holding]] + !ListItem.IsSelected</visible>
+				<visible>[Control.HasFocus($PARAM[id]) | $PARAM[holding] | [$EXP[dialog_passthrough] + String.IsEqual(Window(home).Property(twolist_active),$PARAM[side])]] + !ListItem.IsSelected</visible>
 				<width>$PARAM[width]</width>
 				<height>120</height>
 				<texture colordiffuse="ghosted5">common/white.png</texture>
@@ -449,8 +452,9 @@
 		<value condition="$EXP[playlisteditor_read_right]">target=100&amp;focus_guard=$INFO[Container(100).CurrentItem]</value>
 		<value>target=50&amp;focus_guard=$INFO[Container(50).CurrentItem]</value>
 	</variable>
+	<expression name="playlisteditor_no_art">[$EXP[playlisteditor_read_right] + String.IsEmpty(Container(100).ListItem.Art(thumb))] | [!$EXP[playlisteditor_read_right] + String.IsEmpty(Container(50).ListItem.Art(thumb))]</expression>
 	<variable name="content_artwork_playlisteditor"><!-- the card's art blurred; none: the empty folder retires the blur to the slideshow under it -->
-		<value condition="[$EXP[playlisteditor_read_right] + String.IsEmpty(Container(100).ListItem.Art(thumb))] | [!$EXP[playlisteditor_read_right] + String.IsEmpty(Container(50).ListItem.Art(thumb))]">special://skin/extras/empty/</value>
+		<value condition="$EXP[playlisteditor_no_art]">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_playlisteditor_focus]&amp;background_url=$VAR[texture_playlisteditor_art]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 	</variable>
 
