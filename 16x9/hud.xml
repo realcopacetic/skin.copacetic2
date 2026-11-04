@@ -389,40 +389,17 @@
 	</include>
 
 	<include name="ani_conditional_right">
-		<!-- the right berth's glass: three in/out pairs on the latches in dly_latch_hud_right. A pair's applied in leg is
-		     identity, so only an out leg, or an in leg still delayed or running, hides the glass (notes: Right berth) -->
+		<!-- the right berth's glass: in with a pill, out over 0.5x when none stays (5310 is the busy's arrival; 5311 bridges the
+		     volume pill leaving a busy it hid); cut once Kodi draws neither, as a forced busy close does (notes: Right berth) -->
 		<param name="slide" />
 		<param name="zoom_center" />
 		<definition>
-			<include content="ani_{in}/{out}_hud"><!-- in with a volume pill on an empty berth; out over 0.5x when no pill stays, or a busy that opened in the fade waits -->
-				<param name="in" value="Conditional" />
-				<param name="in_condition" value="Window.IsActive(volumebar) + !Control.IsVisible(5310) + !Control.IsVisible(5312)" />
-				<param name="out" value="Conditional" />
-				<param name="out_condition" value="!Window.IsActive(volumebar) + [!$EXP[busy_active] | [Window.IsVisible(volumebar) + !Control.IsVisible(5310) + !Control.IsVisible(5311)] | [Control.IsVisible(5313) + !Control.IsVisible(5310)]]" />
-				<param name="reversible" value="false" />
+			<include content="ani_conditional_hud">
+				<param name="condition" value="Window.IsActive(volumebar) | Control.IsVisible(5310) | [Control.IsVisible(5311) + $EXP[busy_active]]" />
 				<param name="slide" value="$PARAM[slide]" />
 				<param name="zoom_center" value="$PARAM[zoom_center]" />
 			</include>
-			<include content="ani_{in}/{out}_hud"><!-- in after 1x with a busy pill that arrives alone, on its own clock; out at once once neither pill is drawn -->
-				<param name="delay" value="transition_1x" />
-				<param name="in" value="Conditional" />
-				<param name="in_condition" value="$EXP[busy_visible] + !Control.IsVisible(5311) + !Control.IsVisible(5313) + ![Window.IsVisible(volumebar) + !Control.IsVisible(5310)]" />
-				<param name="out" value="Conditional" />
-				<param name="out_condition" value="!Window.IsVisible(volumebar) + !$EXP[busy_visible]" />
-				<param name="out_time" value="0" />
-				<param name="reversible" value="false" />
-				<param name="slide" value="$PARAM[slide]" />
-				<param name="zoom_center" value="$PARAM[zoom_center]" />
-			</include>
-			<include content="ani_{in}/{out}_hud"><!-- in with a busy that opened in the volume fade, as 5310 rises (its wait ends); in leg only -->
-				<param name="in" value="Conditional" />
-				<param name="in_condition" value="$EXP[busy_visible] + Control.IsVisible(5310) + Control.IsVisible(5313) + !Control.IsVisible(5311)" />
-				<param name="out" value="Conditional" />
-				<param name="out_condition" value="false" />
-				<param name="reversible" value="false" />
-				<param name="slide" value="$PARAM[slide]" />
-				<param name="zoom_center" value="$PARAM[zoom_center]" />
-			</include>
+			<animation effect="fade" start="100" end="0" time="0" condition="!Window.IsVisible(volumebar) + !$EXP[busy_visible]" reversible="false">Conditional</animation>
 		</definition>
 	</include>
 
