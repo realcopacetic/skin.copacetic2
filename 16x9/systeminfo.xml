@@ -4,14 +4,16 @@
 	     infolabels, or Kodi's own one-line strings where it has none (notes: coding-notes/copacetic/skin/systeminfo.md) -->
 
 	<expression name="systeminfo_hasfocus_right">ControlGroup(3002).HasFocus | Control.HasFocus(61)</expression>
-	<expression name="systeminfo_summary">String.IsEqual(Control.GetLabel(40),$LOCALIZE[20154])</expression><!-- Kodi names the section it fills in label 40 -->
-	<expression name="systeminfo_storage">String.IsEqual(Control.GetLabel(40),$LOCALIZE[20155])</expression>
-	<expression name="systeminfo_network">String.IsEqual(Control.GetLabel(40),$LOCALIZE[20158])</expression>
-	<expression name="systeminfo_video">String.IsEqual(Control.GetLabel(40),$LOCALIZE[20159])</expression>
-	<expression name="systeminfo_hardware">String.IsEqual(Control.GetLabel(40),$LOCALIZE[20160])</expression>
-	<expression name="systeminfo_policy">String.IsEqual(Control.GetLabel(40),$LOCALIZE[12389])</expression>
+	<!-- The section: the focused category, as focus picks it; otherwise the one Kodi names in label 40. Kodi's strings are
+	     compared through labels 41-51: pasted into a condition, a comma or a trailing space in a translation breaks it -->
+	<expression name="systeminfo_summary">Control.HasFocus(95) | [!ControlGroup(3001).HasFocus + String.IsEqual(Control.GetLabel(40),Control.GetLabel(41))]</expression>
+	<expression name="systeminfo_storage">Control.HasFocus(94) | [!ControlGroup(3001).HasFocus + String.IsEqual(Control.GetLabel(40),Control.GetLabel(42))]</expression>
+	<expression name="systeminfo_network">Control.HasFocus(96) | [!ControlGroup(3001).HasFocus + String.IsEqual(Control.GetLabel(40),Control.GetLabel(43))]</expression>
+	<expression name="systeminfo_video">Control.HasFocus(97) | [!ControlGroup(3001).HasFocus + String.IsEqual(Control.GetLabel(40),Control.GetLabel(44))]</expression>
+	<expression name="systeminfo_hardware">Control.HasFocus(98) | [!ControlGroup(3001).HasFocus + String.IsEqual(Control.GetLabel(40),Control.GetLabel(45))]</expression>
+	<expression name="systeminfo_policy">Control.HasFocus(100) | [!ControlGroup(3001).HasFocus + String.IsEqual(Control.GetLabel(40),Control.GetLabel(46))]</expression>
 	<!-- Kodi writes CPU speed last, and only when the CPU reports one: after the temperature and up to six lines before it -->
-	<expression name="systeminfo_cpu_speed">String.StartsWith(Control.GetLabel(3),$LOCALIZE[13284]) | String.StartsWith(Control.GetLabel(4),$LOCALIZE[13284]) | String.StartsWith(Control.GetLabel(5),$LOCALIZE[13284]) | String.StartsWith(Control.GetLabel(6),$LOCALIZE[13284]) | String.StartsWith(Control.GetLabel(7),$LOCALIZE[13284]) | String.StartsWith(Control.GetLabel(8),$LOCALIZE[13284]) | String.StartsWith(Control.GetLabel(9),$LOCALIZE[13284])</expression>
+	<expression name="systeminfo_cpu_speed">String.StartsWith(Control.GetLabel(3),Control.GetLabel(50)) | String.StartsWith(Control.GetLabel(4),Control.GetLabel(50)) | String.StartsWith(Control.GetLabel(5),Control.GetLabel(50)) | String.StartsWith(Control.GetLabel(6),Control.GetLabel(50)) | String.StartsWith(Control.GetLabel(7),Control.GetLabel(50)) | String.StartsWith(Control.GetLabel(8),Control.GetLabel(50)) | String.StartsWith(Control.GetLabel(9),Control.GetLabel(50))</expression>
 
 	<variable name="color_systeminfo_field_left"><!-- the category rows' backing, only while they have focus -->
 		<value condition="ControlGroup(3001).HasFocus">ghosted</value>
@@ -19,6 +21,7 @@
 	</variable>
 
 	<variable name="label_systeminfo_link"><!-- Network.LinkState carries its own "Link:"; Kodi reads the same interface for the address -->
+		<value condition="String.IsEqual(Network.IPAddress,Control.GetLabel(51))">$LOCALIZE[503]</value><!-- Busy: a refresh running past a second -->
 		<value condition="String.IsEmpty(Network.IPAddress)">$LOCALIZE[15208]</value>
 		<value>$LOCALIZE[15207]</value>
 	</variable>
@@ -62,13 +65,9 @@
 					<param name="condition" value="$EXP[systeminfo_hasfocus_right]" />
 					<param name="left" value="330" />
 				</include>
-				<include content="ctn_panel_grouplist">
-					<param name="dim_condition" value="!$EXP[systeminfo_hasfocus_right] + !Control.HasFocus(4610)" />
-					<param name="hide_condition" value="Control.HasFocus(4610)" />
-					<param name="id" value="3002" />
-					<param name="width" value="960" />
+				<control type="group" id="3002">
 					<include content="blk_systeminfo_rows" />
-				</include>
+				</control>
 				<include content="blk_systeminfo_policy" />
 			</control>
 			<include content="blk_twolist_bar">
@@ -136,299 +135,311 @@
 		</definition>
 	</include>
 
-	<include name="blk_systeminfo_rows"><!-- in Kodi's order; a row from Kodi's lines shows while that line isn't one drawn from an infolabel -->
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4101" />
-			<param name="label" value="$LOCALIZE[158]" />
-			<param name="ondown" value="4102" />
-			<param name="onup" value="4610" />
-			<param name="value" value="$INFO[System.FreeMemory]" />
-			<param name="visible" value="$EXP[systeminfo_summary]" />
+	<include name="blk_systeminfo_rows"><!-- one grouplist per section, so each keeps its own scroll; rows in Kodi's order -->
+		<include content="ctn_systeminfo_rows">
+			<param name="id" value="3021" />
+			<param name="section" value="systeminfo_summary" />
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4101" />
+				<param name="label" value="$LOCALIZE[158]" />
+				<param name="ondown" value="4102" />
+				<param name="onup" value="4610" />
+				<param name="value" value="$INFO[System.FreeMemory]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4102" />
+				<param name="label" value="$LOCALIZE[150]" />
+				<param name="ondown" value="4103" />
+				<param name="onup" value="4101" />
+				<param name="value" value="$INFO[Network.IPAddress]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4103" />
+				<param name="label" value="$LOCALIZE[31615]" />
+				<param name="ondown" value="4104" />
+				<param name="onup" value="4102" />
+				<param name="value" value="$INFO[System.ScreenResolution]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4104" />
+				<param name="label" value="$LOCALIZE[31641]" />
+				<param name="ondown" value="4105" />
+				<param name="onup" value="4103" />
+				<param name="value" value="$INFO[System.OSVersionInfo]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4105" />
+				<param name="label" value="$LOCALIZE[12390]" />
+				<param name="ondown" value="4106" />
+				<param name="onup" value="4104" />
+				<param name="value" value="$INFO[System.Uptime]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4106" />
+				<param name="label" value="$LOCALIZE[12394]" />
+				<param name="ondown" value="4107" />
+				<param name="onup" value="4105" />
+				<param name="value" value="$INFO[System.TotalUptime]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4107" />
+				<param name="label" value="$LOCALIZE[12395]" />
+				<param name="onup" value="4106" />
+				<param name="value" value="$INFO[System.BatteryLevel]" />
+				<param name="visible" value="Integer.IsGreater(System.BatteryLevel,0)" /><!-- Kodi shows 0% on a device with no battery -->
+			</include>
 		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4102" />
-			<param name="label" value="$LOCALIZE[150]" />
-			<param name="ondown" value="4103" />
-			<param name="onup" value="4101" />
-			<param name="value" value="$INFO[Network.IPAddress]" />
-			<param name="visible" value="$EXP[systeminfo_summary]" />
+		<include content="ctn_systeminfo_rows">
+			<param name="id" value="3022" />
+			<param name="section" value="systeminfo_storage" />
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4111" />
+				<param name="line" value="2" />
+				<param name="ondown" value="4112" />
+				<param name="onup" value="4610" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4112" />
+				<param name="line" value="3" />
+				<param name="ondown" value="4113" />
+				<param name="onup" value="4111" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4113" />
+				<param name="line" value="4" />
+				<param name="ondown" value="4114" />
+				<param name="onup" value="4112" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4114" />
+				<param name="line" value="5" />
+				<param name="ondown" value="4115" />
+				<param name="onup" value="4113" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4115" />
+				<param name="line" value="6" />
+				<param name="ondown" value="4116" />
+				<param name="onup" value="4114" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4116" />
+				<param name="line" value="7" />
+				<param name="ondown" value="4117" />
+				<param name="onup" value="4115" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4117" />
+				<param name="line" value="8" />
+				<param name="ondown" value="4118" />
+				<param name="onup" value="4116" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4118" />
+				<param name="line" value="9" />
+				<param name="ondown" value="4119" />
+				<param name="onup" value="4117" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4119" />
+				<param name="line" value="10" />
+				<param name="ondown" value="4120" />
+				<param name="onup" value="4118" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4120" />
+				<param name="line" value="11" />
+				<param name="ondown" value="4121" />
+				<param name="onup" value="4119" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4121" />
+				<param name="line" value="12" />
+				<param name="ondown" value="4122" />
+				<param name="onup" value="4120" />
+			</include>
+			<include content="blk_systeminfo_storage_line">
+				<param name="id" value="4122" />
+				<param name="line" value="13" />
+				<param name="onup" value="4121" />
+			</include>
 		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4103" />
-			<param name="label" value="$LOCALIZE[31615]" />
-			<param name="ondown" value="4104" />
-			<param name="onup" value="4102" />
-			<param name="value" value="$INFO[System.ScreenResolution]" />
-			<param name="visible" value="$EXP[systeminfo_summary]" />
+		<include content="ctn_systeminfo_rows">
+			<param name="id" value="3023" />
+			<param name="section" value="systeminfo_network" />
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4131" />
+				<param name="label" value="$LOCALIZE[31642]" />
+				<param name="ondown" value="4132" />
+				<param name="onup" value="4610" />
+				<param name="value" value="$VAR[label_systeminfo_link]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4132" />
+				<param name="label" value="$LOCALIZE[149]" />
+				<param name="ondown" value="4133" />
+				<param name="onup" value="4131" />
+				<param name="value" value="$INFO[Network.MacAddress]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4133" />
+				<param name="label" value="$LOCALIZE[150]" />
+				<param name="ondown" value="4134" />
+				<param name="onup" value="4132" />
+				<param name="value" value="$INFO[Network.IPAddress]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4134" />
+				<param name="label" value="$LOCALIZE[13159]" />
+				<param name="ondown" value="4135" />
+				<param name="onup" value="4133" />
+				<param name="value" value="$INFO[Network.SubnetMask]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4135" />
+				<param name="label" value="$LOCALIZE[13160]" />
+				<param name="ondown" value="4136" />
+				<param name="onup" value="4134" />
+				<param name="value" value="$INFO[Network.GatewayAddress]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4136" />
+				<param name="label" value="$LOCALIZE[13161]" />
+				<param name="ondown" value="4137" />
+				<param name="onup" value="4135" />
+				<param name="value" value="$INFO[Network.DNS1Address]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4137" />
+				<param name="label" value="$LOCALIZE[20307]" />
+				<param name="ondown" value="4138" />
+				<param name="onup" value="4136" />
+				<param name="value" value="$INFO[Network.DNS2Address]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4138" />
+				<param name="label" value="$LOCALIZE[443]" />
+				<param name="onup" value="4137" />
+				<param name="value" value="$INFO[System.InternetState]" />
+			</include>
 		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4104" />
-			<param name="label" value="$LOCALIZE[31641]" />
-			<param name="ondown" value="4105" />
-			<param name="onup" value="4103" />
-			<param name="value" value="$INFO[System.OSVersionInfo]" />
-			<param name="visible" value="$EXP[systeminfo_summary]" />
+		<include content="ctn_systeminfo_rows">
+			<param name="id" value="3024" />
+			<param name="section" value="systeminfo_video" />
+			<include content="blk_systeminfo_line"><!-- one line: the value carries its own "GPU:" -->
+				<param name="id" value="4141" />
+				<param name="label" value="$INFO[System.VideoEncoderInfo]" />
+				<param name="ondown" value="4142" />
+				<param name="onup" value="4610" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4142" />
+				<param name="label" value="$LOCALIZE[31615]" />
+				<param name="ondown" value="4143" />
+				<param name="onup" value="4141" />
+				<param name="value" value="$INFO[System.ScreenResolution]" />
+			</include>
+			<include content="blk_systeminfo_video_line"><!-- renderer vendor, version and windowing system: Kodi skips any it can't read -->
+				<param name="id" value="4143" />
+				<param name="line" value="4" />
+				<param name="ondown" value="4144" />
+				<param name="onup" value="4142" />
+			</include>
+			<include content="blk_systeminfo_video_line">
+				<param name="id" value="4144" />
+				<param name="line" value="5" />
+				<param name="ondown" value="4145" />
+				<param name="onup" value="4143" />
+			</include>
+			<include content="blk_systeminfo_video_line">
+				<param name="id" value="4145" />
+				<param name="line" value="6" />
+				<param name="ondown" value="4146" />
+				<param name="onup" value="4144" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4146" />
+				<param name="label" value="$LOCALIZE[31643]" />
+				<param name="ondown" value="4147" />
+				<param name="onup" value="4145" />
+				<param name="value" value="$INFO[System.GPUTemperature]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4147" />
+				<param name="label" value="$LOCALIZE[39174]" />
+				<param name="onup" value="4146" />
+				<param name="value" value="$VAR[label_systeminfo_hdr]" />
+			</include>
 		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4105" />
-			<param name="label" value="$LOCALIZE[12390]" />
-			<param name="ondown" value="4106" />
-			<param name="onup" value="4104" />
-			<param name="value" value="$INFO[System.Uptime]" />
-			<param name="visible" value="$EXP[systeminfo_summary]" />
+		<include content="ctn_systeminfo_rows">
+			<param name="id" value="3025" />
+			<param name="section" value="systeminfo_hardware" />
+			<include content="blk_systeminfo_hardware_line"><!-- CPU model, BogoMips, SoC, hardware, revision and serial: Kodi skips any it can't read -->
+				<param name="id" value="4151" />
+				<param name="line" value="2" />
+				<param name="ondown" value="4152" />
+				<param name="onup" value="4610" />
+			</include>
+			<include content="blk_systeminfo_hardware_line">
+				<param name="id" value="4152" />
+				<param name="line" value="3" />
+				<param name="ondown" value="4153" />
+				<param name="onup" value="4151" />
+			</include>
+			<include content="blk_systeminfo_hardware_line">
+				<param name="id" value="4153" />
+				<param name="line" value="4" />
+				<param name="ondown" value="4154" />
+				<param name="onup" value="4152" />
+			</include>
+			<include content="blk_systeminfo_hardware_line">
+				<param name="id" value="4154" />
+				<param name="line" value="5" />
+				<param name="ondown" value="4155" />
+				<param name="onup" value="4153" />
+			</include>
+			<include content="blk_systeminfo_hardware_line">
+				<param name="id" value="4155" />
+				<param name="line" value="6" />
+				<param name="ondown" value="4156" />
+				<param name="onup" value="4154" />
+			</include>
+			<include content="blk_systeminfo_hardware_line">
+				<param name="id" value="4156" />
+				<param name="line" value="7" />
+				<param name="ondown" value="4157" />
+				<param name="onup" value="4155" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4157" />
+				<param name="label" value="$LOCALIZE[31644]" />
+				<param name="ondown" value="4158" />
+				<param name="onup" value="4156" />
+				<param name="value" value="$INFO[System.CPUTemperature]" />
+			</include>
+			<include content="blk_systeminfo_row">
+				<param name="id" value="4158" />
+				<param name="label" value="$LOCALIZE[31645]" />
+				<param name="onup" value="4157" />
+				<param name="value" value="$INFO[System.CPUFrequency]" />
+				<param name="visible" value="$EXP[systeminfo_cpu_speed]" />
+			</include>
 		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4106" />
-			<param name="label" value="$LOCALIZE[12394]" />
-			<param name="ondown" value="4107" />
-			<param name="onup" value="4105" />
-			<param name="value" value="$INFO[System.TotalUptime]" />
-			<param name="visible" value="$EXP[systeminfo_summary]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4107" />
-			<param name="label" value="$LOCALIZE[12395]" />
-			<param name="ondown" value="4111" />
-			<param name="onup" value="4106" />
-			<param name="value" value="$INFO[System.BatteryLevel]" />
-			<param name="visible" value="$EXP[systeminfo_summary] + Integer.IsGreater(System.BatteryLevel,0)" /><!-- Kodi shows 0% on a device with no battery -->
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4111" />
-			<param name="line" value="2" />
-			<param name="ondown" value="4112" />
-			<param name="onup" value="4107" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4112" />
-			<param name="line" value="3" />
-			<param name="ondown" value="4113" />
-			<param name="onup" value="4111" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4113" />
-			<param name="line" value="4" />
-			<param name="ondown" value="4114" />
-			<param name="onup" value="4112" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4114" />
-			<param name="line" value="5" />
-			<param name="ondown" value="4115" />
-			<param name="onup" value="4113" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4115" />
-			<param name="line" value="6" />
-			<param name="ondown" value="4116" />
-			<param name="onup" value="4114" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4116" />
-			<param name="line" value="7" />
-			<param name="ondown" value="4117" />
-			<param name="onup" value="4115" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4117" />
-			<param name="line" value="8" />
-			<param name="ondown" value="4118" />
-			<param name="onup" value="4116" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4118" />
-			<param name="line" value="9" />
-			<param name="ondown" value="4119" />
-			<param name="onup" value="4117" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4119" />
-			<param name="line" value="10" />
-			<param name="ondown" value="4120" />
-			<param name="onup" value="4118" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4120" />
-			<param name="line" value="11" />
-			<param name="ondown" value="4121" />
-			<param name="onup" value="4119" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4121" />
-			<param name="line" value="12" />
-			<param name="ondown" value="4122" />
-			<param name="onup" value="4120" />
-		</include>
-		<include content="blk_systeminfo_storage_line">
-			<param name="id" value="4122" />
-			<param name="line" value="13" />
-			<param name="ondown" value="4131" />
-			<param name="onup" value="4121" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4131" />
-			<param name="label" value="$LOCALIZE[31642]" />
-			<param name="ondown" value="4132" />
-			<param name="onup" value="4122" />
-			<param name="value" value="$VAR[label_systeminfo_link]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4132" />
-			<param name="label" value="$LOCALIZE[149]" />
-			<param name="ondown" value="4133" />
-			<param name="onup" value="4131" />
-			<param name="value" value="$INFO[Network.MacAddress]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4133" />
-			<param name="label" value="$LOCALIZE[150]" />
-			<param name="ondown" value="4134" />
-			<param name="onup" value="4132" />
-			<param name="value" value="$INFO[Network.IPAddress]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4134" />
-			<param name="label" value="$LOCALIZE[13159]" />
-			<param name="ondown" value="4135" />
-			<param name="onup" value="4133" />
-			<param name="value" value="$INFO[Network.SubnetMask]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4135" />
-			<param name="label" value="$LOCALIZE[13160]" />
-			<param name="ondown" value="4136" />
-			<param name="onup" value="4134" />
-			<param name="value" value="$INFO[Network.GatewayAddress]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4136" />
-			<param name="label" value="$LOCALIZE[13161]" />
-			<param name="ondown" value="4137" />
-			<param name="onup" value="4135" />
-			<param name="value" value="$INFO[Network.DNS1Address]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4137" />
-			<param name="label" value="$LOCALIZE[20307]" />
-			<param name="ondown" value="4138" />
-			<param name="onup" value="4136" />
-			<param name="value" value="$INFO[Network.DNS2Address]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4138" />
-			<param name="label" value="$LOCALIZE[31643]" />
-			<param name="ondown" value="4141" />
-			<param name="onup" value="4137" />
-			<param name="value" value="$INFO[System.InternetState]" />
-			<param name="visible" value="$EXP[systeminfo_network]" />
-		</include>
-		<include content="blk_systeminfo_line"><!-- one line: the value carries its own "GPU:" -->
-			<param name="id" value="4141" />
-			<param name="label" value="$INFO[System.VideoEncoderInfo]" />
-			<param name="ondown" value="4142" />
-			<param name="onup" value="4138" />
-			<param name="visible" value="$EXP[systeminfo_video]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4142" />
-			<param name="label" value="$LOCALIZE[31615]" />
-			<param name="ondown" value="4143" />
-			<param name="onup" value="4141" />
-			<param name="value" value="$INFO[System.ScreenResolution]" />
-			<param name="visible" value="$EXP[systeminfo_video]" />
-		</include>
-		<include content="blk_systeminfo_video_line"><!-- renderer vendor, version and windowing system: Kodi skips any it can't read -->
-			<param name="id" value="4143" />
-			<param name="line" value="4" />
-			<param name="ondown" value="4144" />
-			<param name="onup" value="4142" />
-		</include>
-		<include content="blk_systeminfo_video_line">
-			<param name="id" value="4144" />
-			<param name="line" value="5" />
-			<param name="ondown" value="4145" />
-			<param name="onup" value="4143" />
-		</include>
-		<include content="blk_systeminfo_video_line">
-			<param name="id" value="4145" />
-			<param name="line" value="6" />
-			<param name="ondown" value="4146" />
-			<param name="onup" value="4144" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4146" />
-			<param name="label" value="$LOCALIZE[31644]" />
-			<param name="ondown" value="4147" />
-			<param name="onup" value="4145" />
-			<param name="value" value="$INFO[System.GPUTemperature]" />
-			<param name="visible" value="$EXP[systeminfo_video]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4147" />
-			<param name="label" value="$LOCALIZE[39174]" />
-			<param name="ondown" value="4151" />
-			<param name="onup" value="4146" />
-			<param name="value" value="$VAR[label_systeminfo_hdr]" />
-			<param name="visible" value="$EXP[systeminfo_video]" />
-		</include>
-		<include content="blk_systeminfo_hardware_line"><!-- CPU model, BogoMips, SoC, hardware, revision and serial: Kodi skips any it can't read -->
-			<param name="id" value="4151" />
-			<param name="line" value="2" />
-			<param name="ondown" value="4152" />
-			<param name="onup" value="4147" />
-		</include>
-		<include content="blk_systeminfo_hardware_line">
-			<param name="id" value="4152" />
-			<param name="line" value="3" />
-			<param name="ondown" value="4153" />
-			<param name="onup" value="4151" />
-		</include>
-		<include content="blk_systeminfo_hardware_line">
-			<param name="id" value="4153" />
-			<param name="line" value="4" />
-			<param name="ondown" value="4154" />
-			<param name="onup" value="4152" />
-		</include>
-		<include content="blk_systeminfo_hardware_line">
-			<param name="id" value="4154" />
-			<param name="line" value="5" />
-			<param name="ondown" value="4155" />
-			<param name="onup" value="4153" />
-		</include>
-		<include content="blk_systeminfo_hardware_line">
-			<param name="id" value="4155" />
-			<param name="line" value="6" />
-			<param name="ondown" value="4156" />
-			<param name="onup" value="4154" />
-		</include>
-		<include content="blk_systeminfo_hardware_line">
-			<param name="id" value="4156" />
-			<param name="line" value="7" />
-			<param name="ondown" value="4157" />
-			<param name="onup" value="4155" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4157" />
-			<param name="label" value="$LOCALIZE[31645]" />
-			<param name="ondown" value="4158" />
-			<param name="onup" value="4156" />
-			<param name="value" value="$INFO[System.CPUTemperature]" />
-			<param name="visible" value="$EXP[systeminfo_hardware]" />
-		</include>
-		<include content="blk_systeminfo_row">
-			<param name="id" value="4158" />
-			<param name="label" value="$LOCALIZE[31646]" />
-			<param name="onup" value="4157" />
-			<param name="value" value="$INFO[System.CPUFrequency]" />
-			<param name="visible" value="$EXP[systeminfo_hardware] + $EXP[systeminfo_cpu_speed]" />
-		</include>
+	</include>
+
+	<include name="ctn_systeminfo_rows">
+		<param name="id" />
+		<param name="section" /><!-- the expression naming the section -->
+		<definition>
+			<include content="ctn_panel_grouplist"><!-- the call is the definition's top node: Kodi only fills a nested at that level -->
+				<param name="dim_condition" value="!$EXP[systeminfo_hasfocus_right] + !Control.HasFocus(4610)" />
+				<param name="hide_condition" value="Control.HasFocus(4610)" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="width" value="960" />
+				<visible>$EXP[$PARAM[section]]</visible>
+				<nested />
+			</include>
+		</definition>
 	</include>
 
 	<include name="blk_systeminfo_storage_line"><!-- Kodi's table, one line per drive: its columns are padded with spaces, so a monospace font -->
@@ -443,7 +454,7 @@
 				<param name="label" value="$INFO[Control.GetLabel($PARAM[line])]" />
 				<param name="ondown" value="$PARAM[ondown]" />
 				<param name="onup" value="$PARAM[onup]" />
-				<param name="visible" value="$EXP[systeminfo_storage] + !String.IsEmpty(Control.GetLabel($PARAM[line]))" />
+				<param name="visible" value="!String.IsEmpty(Control.GetLabel($PARAM[line]))" />
 			</include>
 		</definition>
 	</include>
@@ -459,7 +470,7 @@
 				<param name="label" value="$INFO[Control.GetLabel($PARAM[line])]" />
 				<param name="ondown" value="$PARAM[ondown]" />
 				<param name="onup" value="$PARAM[onup]" />
-				<param name="visible" value="$EXP[systeminfo_video] + !String.IsEmpty(Control.GetLabel($PARAM[line])) + !String.StartsWith(Control.GetLabel($PARAM[line]),$LOCALIZE[22010]) + !String.StartsWith(Control.GetLabel($PARAM[line]),$LOCALIZE[39174])" />
+				<param name="visible" value="!String.IsEmpty(Control.GetLabel($PARAM[line])) + !String.StartsWith(Control.GetLabel($PARAM[line]),Control.GetLabel(47)) + !String.StartsWith(Control.GetLabel($PARAM[line]),Control.GetLabel(48))" />
 			</include>
 		</definition>
 	</include>
@@ -475,15 +486,14 @@
 				<param name="label" value="$INFO[Control.GetLabel($PARAM[line])]" />
 				<param name="ondown" value="$PARAM[ondown]" />
 				<param name="onup" value="$PARAM[onup]" />
-				<param name="visible" value="$EXP[systeminfo_hardware] + !String.IsEmpty(Control.GetLabel($PARAM[line])) + !String.StartsWith(Control.GetLabel($PARAM[line]),$LOCALIZE[22011]) + !String.StartsWith(Control.GetLabel($PARAM[line]),$LOCALIZE[13284])" />
+				<param name="visible" value="!String.IsEmpty(Control.GetLabel($PARAM[line])) + !String.StartsWith(Control.GetLabel($PARAM[line]),Control.GetLabel(49)) + !String.StartsWith(Control.GetLabel($PARAM[line]),Control.GetLabel(50))" />
 			</include>
 		</definition>
 	</include>
 
 	<include name="tpl_systeminfo_row">
-		<!-- A 960x120 row in the settings column's look: the button only takes focus and draws the first label. Kodi gives a
-		     grouplist's navigation to its own children, the rows' groups, so each button names its neighbours; a move onto a
-		     hidden row carries on in the same direction, past the other sections -->
+		<!-- A 960x120 row in the settings column's look, its button drawing the first label. The grouplist's navigation goes
+		     to the rows' groups, so each button names its neighbours (notes: Navigation) -->
 		<param name="aligny" />
 		<param name="font" />
 		<param name="id" />
@@ -502,7 +512,6 @@
 					<param name="width" value="960" />
 				</include>
 				<control type="button" id="$PARAM[id]">
-					<visible>$PARAM[visible]</visible><!-- the group's too: a button counts as focusable on its own visibility -->
 					<width>960</width>
 					<aligny>$PARAM[aligny]</aligny>
 					<textoffsetx>30</textoffsetx>
@@ -526,7 +535,7 @@
 		<param name="ondown" default="" />
 		<param name="onup" />
 		<param name="value" />
-		<param name="visible" />
+		<param name="visible" default="true" />
 		<definition>
 			<include content="tpl_systeminfo_row">
 				<param name="aligny" value="top" />
@@ -568,7 +577,7 @@
 		<param name="label" />
 		<param name="ondown" default="" />
 		<param name="onup" />
-		<param name="visible" />
+		<param name="visible" default="true" />
 		<definition>
 			<include content="tpl_systeminfo_row">
 				<param name="aligny" value="center" />
@@ -648,7 +657,7 @@
 			</include>
 		</control>
 		<include content="txt_systeminfo_build">
-			<param name="label" value="$LOCALIZE[31647]: $INFO[System.BuildVersionShort] ($INFO[System.BuildVersionCode])" />
+			<param name="label" value="$LOCALIZE[144] $INFO[System.BuildVersionShort] ($INFO[System.BuildVersionCode])" />
 			<param name="top" value="40" />
 		</include>
 		<include content="txt_systeminfo_build">
@@ -656,7 +665,7 @@
 			<param name="top" value="62" />
 		</include>
 		<include content="txt_systeminfo_build">
-			<param name="label" value="$LOCALIZE[31648]: $INFO[System.BuildDate]" />
+			<param name="label" value="$LOCALIZE[31646]: $INFO[System.BuildDate]" />
 			<param name="top" value="84" />
 		</include>
 	</include>
@@ -678,14 +687,14 @@
 					<param name="left" value="0" />
 					<param name="top" value="22" />
 				</include>
-				<include content="txt_twolist_bar">
-					<param name="font" value="meta" />
-					<param name="height" value="22" />
-					<param name="label" value="$PARAM[value]" />
-					<param name="left" value="0" />
-					<param name="textcolor" value="ghosted50" />
-					<param name="top" value="62" />
-				</include>
+				<control type="label"><!-- no wider than the block: a per-core CPU line would reach the build -->
+					<top>62</top>
+					<width>540</width>
+					<height>22</height>
+					<label>$PARAM[value]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
 				<control type="image">
 					<top>108</top>
 					<width>300</width>
