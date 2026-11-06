@@ -389,10 +389,8 @@
 	<include name="efx_txt_entrance">
 		<param name="delay_fade" default="0x" />
 		<param name="delay_zoom_slide" default="0.25x" />
-		<param name="held" default="false" /><!-- true: processed through the delay, as ani_visible_fade1x_delay1x_held -->
 		<definition>
 			<animation type="Visible" reversible="false">
-				<include content="efx_held" condition="$PARAM[held]" />
 				<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
 				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
 				<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
@@ -442,16 +440,28 @@
 		</include>
 	</include>
 
-	<include name="efx_held"><!-- a zero-time effect: the animation starts at once, so its delay runs with the control visible and processed at alpha 0, not DELAYED -->
-		<effect type="fade" start="100" end="100" time="0" />
+	<include name="efx_next_in"><!-- the grid label's "next": from 30 right at 102 % it settles left. Held: the zero-time effect keeps the control
+	     processed at alpha 0 through the delay (as ani_visible_fade1x_delay1x_held), so a texture swap there is unseen -->
+		<param name="center" default="auto" />
+		<definition>
+			<animation type="Visible" reversible="false">
+				<effect type="fade" start="100" end="100" time="0" />
+				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" tween="cubic" easing="out" />
+				<effect type="slide" start="30,0" end="0,0" time="transition_1x" delay="transition_0.5x" tween="cubic" easing="out" />
+				<effect type="zoom" start="102" end="100" center="$PARAM[center]" time="transition_1x" delay="transition_0.5x" tween="cubic" easing="out" />
+			</animation>
+		</definition>
 	</include>
 
-	<include name="efx_txt_exit"><!-- efx_txt_entrance in reverse: it carries on 10 down as it fades and eases back to 98 -->
-		<animation type="Hidden" reversible="false">
-			<effect type="fade" start="100" end="0" time="transition_1x" tween="quadratic" easing="in" />
-			<effect type="zoom" start="100,100" end="98,98" center="auto" time="transition_1x" tween="quadratic" easing="in" />
-			<effect type="slide" start="0,0" end="0,10" time="transition_1x" tween="quadratic" easing="in" />
-		</animation>
+	<include name="efx_next_out"><!-- its exit, the way the next one goes: 30 left to 98 %, mostly faded by the time efx_next_in starts -->
+		<param name="center" default="auto" />
+		<definition>
+			<animation type="Hidden" reversible="false">
+				<effect type="fade" start="100" end="0" time="transition_0.75x" tween="quadratic" easing="out" />
+				<effect type="slide" start="0,0" end="-30,0" time="transition_0.75x" tween="cubic" easing="in" />
+				<effect type="zoom" start="100" end="98" center="$PARAM[center]" time="transition_0.75x" tween="cubic" easing="in" />
+			</animation>
+		</definition>
 	</include>
 
 	<include name="efx_txt_entrance_conditional">
