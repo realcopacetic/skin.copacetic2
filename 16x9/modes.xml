@@ -85,6 +85,62 @@
 		</include>
 		<include content="prb_nowplaying_home" condition="$EXP[nowplaying_probes_home]" /><!-- after the rails swap in their items and before their berths, so these read this frame's tests -->
 		<include content="prb_nowplaying_wrap_primary" condition="$EXP[nowplaying_probes_wrap_home]" />
+		<include content="blk_screensaver" />
+	</include>
+
+	<include name="blk_screensaver"><!-- Home's idle mode: the home_screensaver timer moves focus from the menu to 4300, which hides it, and the
+	     slideshow's logo or title shows in the corner; any direction, OK or Back brings the menu back -->
+		<control type="button" id="4300">
+			<visible allowhiddenfocus="true">false</visible>
+			<onclick>SetFocus(3000)</onclick>
+			<onup>SetFocus(3000)</onup>
+			<ondown>SetFocus(3000)</ondown>
+			<onleft>SetFocus(3000)</onleft>
+			<onright>SetFocus(3000)</onright>
+			<onback>SetFocus(3000)</onback>
+		</control>
+		<control type="group"><!-- by alpha, so the slots keep up with the slideshow while the menu shows -->
+			<include content="ani_conditional_fade1x_delay1x">
+				<param name="condition" value="$EXP[screensaver_hasfocus] + $EXP[content_visible_home]" />
+			</include>
+			<include content="blk_screensaver_slot">
+				<param name="slot" value="a" />
+			</include>
+			<include content="blk_screensaver_slot">
+				<param name="slot" value="b" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_screensaver_slot"><!-- the helper writes each slide into the idle slot and then names it in slideshow_slot,
+	     so the slot leaving still holds the old logo: it plays its exit as the other plays its entrance -->
+		<definition>
+			<control type="grouplist">
+				<visible>String.IsEqual(Window(home).Property(slideshow_slot),$PARAM[slot])</visible>
+				<include content="efx_txt_exit" />
+				<include content="efx_txt_entrance_delay1x" /><!-- the delay also covers the logo's 0.5x fadetime from the slot's last logo -->
+				<left>120</left>
+				<bottom>90</bottom>
+				<width>840</width>
+				<height>600</height>
+				<orientation>vertical</orientation>
+				<align>right</align><!-- in a vertical grouplist, the bottom -->
+				<usecontrolcoords>true</usecontrolcoords><!-- keeps the title's top -11 (atr_title_identity_line) -->
+				<include content="blk_identity"><!-- placed as billboard's slid identity -->
+					<param name="clearlogo" value="true" />
+					<param name="clearlogo_height" value="200" />
+					<param name="clearlogo_present" value="!String.IsEmpty(Window(home).Property(slideshow_clearlogo_$PARAM[slot]))" />
+					<param name="clearlogo_texture" value="$INFO[Window(home).Property(slideshow_clearlogo_$PARAM[slot])]" />
+					<param name="height_max" value="181" />
+					<param name="identity_label" value="$INFO[Window(home).Property(slideshow_title_$PARAM[slot])]" />
+					<param name="text_width" value="720" />
+					<param name="textcolor" value="ghosted" />
+					<param name="title_font" value="title_identity" />
+					<param name="title_line" value="atr_title_identity_line" />
+					<param name="width" value="840" />
+				</include>
+			</control>
+		</definition>
 	</include>
 
 	<include name="home_layout_horizontal">
