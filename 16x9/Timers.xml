@@ -29,12 +29,12 @@
 
   <timer>
     <name>home_screensaver</name>
-    <description>Home's idle mode (blk_screensaver): 15 s on the main menu with no input moves focus to the hidden button 4300; any direction, OK or Back on it returns to 3000, which starts this again.
+    <description>Home's idle mode (blk_screensaver): runs from 10 s idle on the main menu, noting the slideshow's slot; the next slide moves focus to the hidden button 4300, and any input first stops it.
       Control.HasFocus reads the topmost modal first, and the shutdown menu's list is 3000 too, hence no modal; Window.IsActive(home) for the settings window's 3000</description>
-    <start reset="true">Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000)</start>
-    <reset>!Control.HasFocus(3000)</reset>
-    <stop>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(home_screensaver),15) + System.IdleTime(15) + !String.IsEmpty(Window(home).Property(slideshow_fanart))</stop>
-    <onstop>SetFocus(4300)</onstop>
+    <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + System.IdleTime(10) + !String.IsEmpty(Window(home).Property(slideshow_slot))</start>
+    <stop>!Window.IsActive(home) | System.HasActiveModalDialog | !Control.HasFocus(3000) | !System.IdleTime(10) | !String.IsEqual(Window(home).Property(slideshow_slot),Window(home).Property(screensaver_slot))</stop>
+    <onstart>SetProperty(screensaver_slot,$INFO[Window(home).Property(slideshow_slot)],home)</onstart><!-- stop is first read on the next pass, 500 ms on: the write is in by then -->
+    <onstop condition="Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + System.IdleTime(10)">SetFocus(4300)</onstop><!-- only the new slide stopped it -->
   </timer>
 
   <timer>
