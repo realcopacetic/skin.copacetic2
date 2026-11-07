@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- The video OSD and the player states under it: black bars, top bar, button row and seek bar on a fixed grid.
+	     Notes: coding-notes/copacetic/skin/osd.md -->
+
+	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog)</expression><!-- a zorder 2 dialog the OSD opens or leads to: Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
+	<expression name="osd_hint">Control.HasFocus(4710) | Control.HasFocus(4711) | Control.HasFocus(4712)</expression><!-- the focused control leads somewhere: the top bar's second hint pair -->
+	<expression name="osd_logo">[VideoPlayer.Content(episodes) + !String.IsEmpty(Player.Art(tvshow.clearlogo))] | [!VideoPlayer.Content(episodes) + !String.IsEmpty(Player.Art(clearlogo))]</expression>
+	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so Kodi draws it under VideoOSD: the OSD's content steps back -->
+	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression><!-- Player settings: a preferred language, so Subtitles toggles it -->
+	<expression name="osd_subtitles_on">VideoPlayer.SubtitlesEnabled + VideoPlayer.HasSubtitles</expression>
+
+	<variable name="label_osd_audio"><!-- the Audio button's pill: language • channels -->
+		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage,, • ][/UPPERCASE]$VAR[AudioChannels_Label]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.AudioLanguage)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage][/UPPERCASE]</value>
+		<value>$LOCALIZE[292]</value>
+	</variable>
+	<variable name="label_osd_forward"><!-- Fast forward, or the speed while it runs -->
+		<value condition="Player.Forwarding2x">2x</value>
+		<value condition="Player.Forwarding4x">4x</value>
+		<value condition="Player.Forwarding8x">8x</value>
+		<value condition="Player.Forwarding16x">16x</value>
+		<value condition="Player.Forwarding32x">32x</value>
+		<value>$LOCALIZE[31310]</value>
+	</variable>
+	<variable name="label_osd_hint"><!-- where Up goes from the stream buttons -->
+		<value condition="Control.HasFocus(4710)">$LOCALIZE[24133]</value>
+		<value condition="Control.HasFocus(4711)">$LOCALIZE[13395]</value>
+		<value condition="Control.HasFocus(4712)">$LOCALIZE[13396]</value>
+	</variable>
+	<variable name="label_osd_playpause"><!-- Player.Playing is speed 1 only, so FF and rewind show Play, as PlayerControl(Play) returns them to 1 -->
+		<value condition="Player.Playing">$LOCALIZE[31311]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<variable name="label_osd_rewind"><!-- Rewind, or the speed while it runs -->
+		<value condition="Player.Rewinding2x">2x</value>
+		<value condition="Player.Rewinding4x">4x</value>
+		<value condition="Player.Rewinding8x">8x</value>
+		<value condition="Player.Rewinding16x">16x</value>
+		<value condition="Player.Rewinding32x">32x</value>
+		<value>$LOCALIZE[31302]</value>
+	</variable>
+	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind (full shows the language alone), or Off -->
+		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),forced)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31312]</value>
+		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),impaired)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31315]</value>
+		<value condition="$EXP[osd_subtitles_on] + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage][/UPPERCASE]</value>
+		<value condition="$EXP[osd_subtitles_on]">$LOCALIZE[287]</value>
+		<value>$LOCALIZE[351]</value>
+	</variable>
+	<variable name="label_osd_title"><!-- the top bar's fallback when there is no clearlogo -->
+		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
+		<value>$INFO[VideoPlayer.Title]</value>
+	</variable>
+	<variable name="label_osd_video"><!-- the Video button's pill: the resolution, as the views name it -->
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,8K)">$LOCALIZE[31105]</value>
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,4K)">$LOCALIZE[31106]</value>
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,1080)">1080p</value>
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,720)">720p</value>
+		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$LOCALIZE[31112]</value>
+		<value>$LOCALIZE[291]</value>
+	</variable>
+	<variable name="texture_osd_hint">
+		<value condition="$EXP[osd_hint]">icons/CaretCircleUp.png</value>
+	</variable>
+	<variable name="texture_osd_logo">
+		<value condition="VideoPlayer.Content(episodes)">$INFO[Player.Art(tvshow.clearlogo)]</value>
+		<value>$INFO[Player.Art(clearlogo)]</value>
+	</variable>
+	<variable name="texture_osd_playpause">
+		<value condition="Player.Playing">icons/Pause.png</value>
+		<value>icons/Play.png</value>
+	</variable>
+
+	<include name="blk_osd_bars">
+		<!-- The 150 px black bars, top and bottom, over whatever bars the file has. raised lifts the bottom one to y815 (a rail
+		     has focus); it runs 115 below the screen so the rise leaves no gap -->
+		<param name="raised" default="false" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<include content="ani_windowopen/close_fade1x" />
+				<include content="ani_visible/hidden_fade1x" />
+				<control type="image">
+					<width>1920</width>
+					<height>150</height>
+					<texture colordiffuse="letterbox">common/white.png</texture>
+				</control>
+				<control type="image">
+					<top>930</top>
+					<width>1920</width>
+					<height>265</height>
+					<texture colordiffuse="letterbox">common/white.png</texture>
+					<animation effect="slide" end="0,-115" time="transition_1x" tween="circle" easing="inout" reversible="true" condition="$PARAM[raised]">Conditional</animation>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_osd_topbar">
+		<!-- On the top bar: the playing item's clearlogo (its title without one) at the left; at the right Ends and, when the
+		     focused control leads somewhere, where it goes, as breadcrumb hint pairs from the right edge -->
+		<definition>
+			<control type="group">
+				<height>150</height>
+				<control type="group">
+					<width>50%</width>
+					<height>150</height>
+					<control type="image">
+						<visible>$EXP[osd_logo]</visible>
+						<left>30</left>
+						<top>30</top>
+						<width>840</width>
+						<height>90</height>
+						<aspectratio align="left">keep</aspectratio>
+						<texture>$VAR[texture_osd_logo]</texture>
+					</control>
+					<include content="txt_breadcrumb_label">
+						<param name="label" value="$VAR[label_osd_title]" />
+						<visible>!$EXP[osd_logo]</visible>
+						<left>30</left>
+						<width>900</width>
+					</include>
+				</control>
+				<control type="group">
+					<visible>!Window.IsVisible(volumebar)</visible><!-- the volume pill's berth, as blk_breadcrumb -->
+					<right>0</right>
+					<width>50%</width>
+					<include content="ani_visible_fade1x_delay1x" />
+					<control type="grouplist">
+						<top>45</top>
+						<height>60</height>
+						<orientation>horizontal</orientation>
+						<align>right</align>
+						<itemgap>0</itemgap>
+						<include content="blk_breadcrumb_hint">
+							<param name="color" value="ghosted50_flat" />
+							<param name="label" value="$LOCALIZE[31100] $INFO[Player.FinishTime]" />
+							<param name="rotate_icon" value="false" />
+							<param name="texture" value="icons/ClockClockwise.png" />
+							<param name="visible" value="true" />
+						</include>
+						<include content="blk_breadcrumb_hint">
+							<param name="color" value="ghosted50_flat" />
+							<param name="label" value="$VAR[label_osd_hint]" />
+							<param name="rotate_icon" value="false" />
+							<param name="texture" value="$VAR[texture_osd_hint]" />
+							<param name="visible" value="$EXP[osd_hint]" />
+						</include>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_osd_seekbar">
+		<!-- On the bottom bar: elapsed and duration in the monospaced meta font either side of the 1500 track, which draws
+		     the 2 px back, the streaming cache, the chapter ticks and the 4 px progress. scrub adds Kodi's seek slider 60 -->
+		<param name="ondown" default="noop" /><!-- scrub: the slider's Down -->
+		<param name="scrub" default="false" />
+		<definition>
+			<control type="group">
+				<left>60</left>
+				<top>1019</top>
+				<width>1800</width>
+				<height>30</height>
+				<control type="label">
+					<width>106</width>
+					<height>30</height>
+					<label>$INFO[Player.Time(hh:mm:ss)]</label>
+					<font>meta</font>
+					<textcolor>ghosted50_flat</textcolor>
+				</control>
+				<control type="label">
+					<right>0</right>
+					<width>106</width>
+					<height>30</height>
+					<align>right</align>
+					<label>$INFO[Player.Duration(hh:mm:ss)]</label>
+					<font>meta</font>
+					<textcolor>ghosted50_flat</textcolor>
+				</control>
+				<control type="group">
+					<left>150</left>
+					<width>1500</width>
+					<height>30</height>
+					<control type="image">
+						<top>14</top>
+						<width>1500</width>
+						<height>2</height>
+						<texture colordiffuse="gunmetal">common/white.png</texture>
+					</control>
+					<control type="progress"><!-- what a stream has cached ahead, under the progress -->
+						<top>13</top>
+						<width>1500</width>
+						<height>4</height>
+						<info>Player.ProgressCache</info>
+						<texturebg colordiffuse="transparent">common/white.png</texturebg>
+						<midtexture colordiffuse="ghosted20_flat">common/white.png</midtexture>
+					</control>
+					<control type="ranges"><!-- a pair per chapter after the first, so the right texture marks each start. Range textures draw at their
+					     file width; their height scales by the control's over texturebg's, hence the same file, transparent -->
+						<top>7.5</top>
+						<width>1500</width>
+						<height>15</height>
+						<info>Player.Chapters</info>
+						<texturebg colordiffuse="transparent">controls/ChapterTick.png</texturebg>
+						<righttexture colordiffuse="ghosted40_flat">controls/ChapterTick.png</righttexture>
+					</control>
+					<control type="progress">
+						<top>13</top>
+						<width>1500</width>
+						<height>4</height>
+						<info>Player.Progress</info>
+						<texturebg colordiffuse="transparent">common/white.png</texturebg>
+					</control>
+					<include content="sld_osd_scrub" condition="$PARAM[scrub]">
+						<param name="ondown" value="$PARAM[ondown]" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="sld_osd_scrub">
+		<!-- Kodi's seek slider over the track: Left and Right step 1% and seek there (PlayerControl(SeekPercentage)); the 4 x 30 nib
+		     shows only while it has focus. The HUD bar and nib share a height, so the nib draws at half its 8 x 60 -->
+		<param name="ondown" />
+		<definition>
+			<control type="slider" id="60">
+				<width>1500</width>
+				<height>30</height>
+				<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
+				<textureslidernib colordiffuse="transparent">controls/SliderNibHud.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernibfocus>
+				<action>seek</action>
+				<onup>4000</onup>
+				<ondown>$PARAM[ondown]</ondown>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_osd_buttons">
+		<!-- The button row at y956, centred: transport, a 48 gap, then the streams. The buttons in 4000 draw nothing; their icons
+		     ride a twin grouplist, so both reflow when Playlist hides. The pill names the focused one (its label) 9 below it -->
+		<definition>
+			<control type="grouplist" id="4000">
+				<top>956</top>
+				<width>1920</width>
+				<height>48</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>0</itemgap>
+				<include content="btn_osd">
+					<param name="id" value="4700" />
+					<param name="label" value="$LOCALIZE[210]" />
+					<onclick>PlayerControl(Previous)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4701" />
+					<param name="label" value="$VAR[label_osd_rewind]" />
+					<onclick>PlayerControl(Rewind)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4702" />
+					<param name="label" value="$VAR[label_osd_playpause]" />
+					<onclick>PlayerControl(Play)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4703" />
+					<param name="label" value="$LOCALIZE[31301]" />
+					<onclick>PlayerControl(Stop)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4704" />
+					<param name="label" value="$VAR[label_osd_forward]" />
+					<onclick>PlayerControl(Forward)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4705" />
+					<param name="label" value="$LOCALIZE[209]" />
+					<onclick condition="Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1)">PlayerControl(Next)</onclick>
+					<onclick condition="!Player.ChapterCount + !Integer.IsGreater(Playlist.Length(video),1)">PlayerControl(BigSkipForward)</onclick>
+				</include>
+				<control type="image" id="4709"><!-- the gap: an id, so Left and Right pass through it (a move to id 0 dead-ends) -->
+					<width>48</width>
+					<height>48</height>
+				</control>
+				<include content="btn_osd">
+					<param name="id" value="4710" />
+					<param name="label" value="$VAR[label_osd_subtitles]" />
+					<param name="onup" value="ActivateWindow(osdsubtitlesettings)" />
+					<onclick condition="$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream,type=subtitle,lang=$INFO[Skin.String(subtitle_language)],kind=$INFO[Skin.String(subtitle_kind)])</onclick>
+					<onclick condition="!$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream,type=subtitle)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4711" />
+					<param name="label" value="$VAR[label_osd_video]" />
+					<param name="onup" value="ActivateWindow(osdvideosettings)" />
+					<onclick>RunScript(script.copacetic.helper,action=player_stream,type=video)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4712" />
+					<param name="label" value="$VAR[label_osd_audio]" />
+					<param name="onup" value="ActivateWindow(osdaudiosettings)" />
+					<onclick>RunScript(script.copacetic.helper,action=player_stream,type=audio)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4713" />
+					<param name="label" value="$LOCALIZE[19033]" />
+					<onclick>Dialog.Close(videoosd)</onclick>
+					<onclick>ActivateWindow(fullscreeninfo)</onclick>
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4714" />
+					<param name="label" value="$LOCALIZE[559]" />
+					<param name="visible" value="Integer.IsGreater(Playlist.Length(video),1)" />
+					<onclick>Dialog.Close(videoosd)</onclick>
+					<onclick>ActivateWindow(videoplaylist)</onclick>
+				</include>
+			</control>
+			<control type="grouplist">
+				<top>956</top>
+				<width>1920</width>
+				<height>48</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>0</itemgap>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/CaretDoubleLeft.png" />
+					<param name="id" value="4700" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/CaretLeft.png" />
+					<param name="id" value="4701" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="$VAR[texture_osd_playpause]" />
+					<param name="id" value="4702" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/X.png" />
+					<param name="id" value="4703" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/CaretRight.png" />
+					<param name="id" value="4704" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/CaretDoubleRight.png" />
+					<param name="id" value="4705" />
+				</include>
+				<control type="image"><!-- the gap -->
+					<width>48</width>
+					<height>48</height>
+				</control>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/Subtitles.png" />
+					<param name="id" value="4710" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/Monitor.png" />
+					<param name="id" value="4711" />
+				</include>
+				<include content="img_osd_button"><!-- Kodi's audio actions return early on one stream -->
+					<param name="dim" value="!Integer.IsGreater(VideoPlayer.AudioStreamCount,1)" />
+					<param name="icon" value="icons/SpeakerHifi.png" />
+					<param name="id" value="4712" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/Info.png" />
+					<param name="id" value="4713" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/Queue.png" />
+					<param name="id" value="4714" />
+				</include>
+			</control>
+			<control type="group"><!-- the pill box centred on the row's middle (960 - 179), then on the focused button: 48 a slot from the
+			     eleventh-slot centre, and 24 left more while Playlist makes the row twelve -->
+				<visible>ControlGroup(4000).HasFocus()</visible>
+				<left>781</left>
+				<top>1013</top>
+				<width>358</width>
+				<height>42</height>
+				<animation effect="slide" end="-24,0" time="0" condition="Control.IsVisible(4714)">Conditional</animation>
+				<animation effect="slide" end="-240,0" time="0" condition="Control.HasFocus(4700)">Conditional</animation>
+				<animation effect="slide" end="-192,0" time="0" condition="Control.HasFocus(4701)">Conditional</animation>
+				<animation effect="slide" end="-144,0" time="0" condition="Control.HasFocus(4702)">Conditional</animation>
+				<animation effect="slide" end="-96,0" time="0" condition="Control.HasFocus(4703)">Conditional</animation>
+				<animation effect="slide" end="-48,0" time="0" condition="Control.HasFocus(4704)">Conditional</animation>
+				<animation effect="slide" end="96,0" time="0" condition="Control.HasFocus(4710)">Conditional</animation>
+				<animation effect="slide" end="144,0" time="0" condition="Control.HasFocus(4711)">Conditional</animation>
+				<animation effect="slide" end="192,0" time="0" condition="Control.HasFocus(4712)">Conditional</animation>
+				<animation effect="slide" end="240,0" time="0" condition="Control.HasFocus(4713)">Conditional</animation>
+				<animation effect="slide" end="288,0" time="0" condition="Control.HasFocus(4714)">Conditional</animation>
+				<include content="blk_modal_pill">
+					<param name="align" value="center" />
+					<param name="colordiffuse" value="gunmetal" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_osd">
+		<!-- A 48 slot of the OSD row: draws nothing, its label transparent but real for the pill (System.CurrentControl). Down
+		     goes to the seek slider 60 -->
+		<param name="id" />
+		<param name="label" />
+		<param name="onup" default="noop" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<visible>$PARAM[visible]</visible>
+				<width>48</width>
+				<height>48</height>
+				<label>$PARAM[label]</label>
+				<textcolor>transparent</textcolor>
+				<focusedcolor>transparent</focusedcolor>
+				<disabledcolor>transparent</disabledcolor>
+				<texturefocus />
+				<texturenofocus />
+				<onup>$PARAM[onup]</onup>
+				<ondown>60</ondown>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_osd_button">
+		<!-- The 32 icon for btn_osd $PARAM[id], centred in its 48 slot, and the 32 x 3 line at the slot's foot while it has focus -->
+		<param name="dim" default="false" /><!-- true: ghosted20, the button would do nothing -->
+		<param name="icon" />
+		<param name="id" />
+		<definition>
+			<control type="group">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<width>48</width>
+				<height>48</height>
+				<control type="image">
+					<left>8</left>
+					<top>8</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="ghosted">$PARAM[icon]</texture>
+					<include content="ani_{type}_fade">
+						<param name="condition" value="$PARAM[dim]" />
+						<param name="end" value="20" />
+						<param name="start" value="100" />
+						<param name="type" value="Conditional" />
+					</include>
+				</control>
+				<control type="image">
+					<visible>Control.HasFocus($PARAM[id])</visible>
+					<left>8</left>
+					<top>45</top>
+					<width>32</width>
+					<height>3</height>
+					<texture colordiffuse="ghosted">common/white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+</includes>
