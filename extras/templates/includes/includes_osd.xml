@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<mapping>osd_rails</mapping>
+	<includes>
+		<!-- The video OSD's rails below the bookmarks dialog, mounted in its rails group 3650 (osd.xml). Each shows only while it has
+		     focus and the bookmarks dialog is not over the OSD; Back goes to the seek bar -->
+		<template>
+			<filter>not equals({rail}, bookmarks)</filter>
+			<include name="osd_rails">
+				<include content="ctn_storyboard">
+					<param name="art" value="{art}" />
+					<param name="content" value="$VAR[path_osd_rail_{rail}]" />
+					<param name="id" value="{id}" />
+					<param name="label" value="{item_label}" />
+					<param name="limit" value="{limit}" />
+					<param name="onback" value="60" />
+					<param name="ondown" value="{ondown}" />
+					<param name="onup" value="{onup}" />
+					<param name="sortby" value="{sortby}" />
+					<param name="sortorder" value="{sortorder}" />
+					<param name="texture" value="{texture}" />
+					<param name="visible" value="{hasfocus} + !Window.IsActive(videobookmarks)" />
+					<onclick>{click}</onclick>
+				</include>
+			</include>
+		</template>
+		<!-- The bookmarks rail, Kodi's list 11 in its bookmarks dialog (VideoOSDBookmarks.xml): Kodi fills and clicks it. Up closes the
+		     dialog to the OSD's seek bar, Down goes to its buttons -->
+		<template>
+			<filter>equals({rail}, bookmarks)</filter>
+			<include name="osd_rail_bookmarks">
+				<include content="ctn_storyboard">
+					<param name="art" value="{art}" />
+					<param name="id" value="{id}" />
+					<param name="label" value="{item_label}" />
+					<param name="ondown" value="4000" />
+					<param name="onup" value="Dialog.Close(videobookmarks,true)" />
+					<param name="provider" value="false" />
+					<param name="texture" value="{texture}" />
+					<param name="visible" value="true" />
+					<onup>SetFocus(60)</onup><!-- the OSD's, now on top; it may have kept a rail's focus under the dialog -->
+				</include>
+			</include>
+		</template>
+		<!-- The focused chapter's tick on the seek bar, brighter over the OSD's own: one ranges control per chapter, as a ranges
+		     control reads one fixed infolabel (player_chapter_<n>, the helper's); 20 at most -->
+		<template>
+			<filter>equals({rail}, bookmarks)</filter>
+			<range start="1" end="20" />
+			<include name="osd_chapter_ticks">
+				<control type="ranges">
+					<visible>String.IsEqual(Container({id}).ListItem.Property(chapter),{range})</visible>
+					<width>1500</width>
+					<height>16</height>
+					<info>Window(home).Property(player_chapter_{range})</info>
+					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+					<righttexture colordiffuse="ghosted">common/white.png</righttexture>
+				</control>
+			</include>
+		</template>
+	</includes>
+</xml>
