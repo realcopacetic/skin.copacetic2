@@ -40,11 +40,13 @@
 		<value condition="Player.Rewinding32x">32x</value>
 		<value>$LOCALIZE[31302]</value>
 	</variable>
-	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind (full shows the language alone), or Off -->
+	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind (full shows the language alone); while off,
+	     missing (the preferred language has no stream of its type) or Off -->
 		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),forced)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31312]</value>
 		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),impaired)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31315]</value>
 		<value condition="$EXP[osd_subtitles_on] + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage][/UPPERCASE]</value>
 		<value condition="$EXP[osd_subtitles_on]">$LOCALIZE[287]</value>
+		<value condition="String.IsEqual(Window(home).Property(player_subtitle_kind),missing)">$LOCALIZE[31316]</value>
 		<value>$LOCALIZE[351]</value>
 	</variable>
 	<variable name="label_osd_title"><!-- an episode's show, else the item's title -->
@@ -300,7 +302,8 @@
 					<param name="id" value="4712" />
 					<param name="label" value="$VAR[label_osd_audio]" />
 					<param name="onup" value="ActivateWindow(osdaudiosettings)" />
-					<onclick>RunScript(script.copacetic.helper,action=player_stream,type=audio)</onclick>
+					<onclick condition="$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream,type=audio,lang=$INFO[Skin.String(subtitle_language)],kind=$INFO[Skin.String(subtitle_kind)])</onclick><!-- an audio switch can swap the forced subtitle: the helper re-reads it against the preference -->
+					<onclick condition="!$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream,type=audio)</onclick>
 				</include>
 				<include content="btn_osd">
 					<param name="id" value="4713" />
