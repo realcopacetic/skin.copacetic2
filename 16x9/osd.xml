@@ -5,8 +5,9 @@
 
 	<expression name="osd_clearlogo_present">!String.IsEmpty(VideoPlayer.Art(clearlogo)) | !String.IsEmpty(VideoPlayer.Art(tvshow.clearlogo))</expression>
 	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression><!-- a zorder 2 dialog the OSD opens or leads to, or a rail item's info (1): Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
-	<expression name="osd_hint">!String.IsEmpty($VAR[label_osd_hint])</expression><!-- the focused control leads somewhere: the top bar's second hint pair -->
+	<expression name="osd_hint">Control.HasFocus(4710) | Control.HasFocus(4711) | Control.HasFocus(4712) | $EXP[osd_hint_rail]</expression><!-- the focused control leads somewhere: the top bar's second hint pair (label_osd_hint's rows) -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
+	<expression name="osd_next_chapter">Integer.IsGreater(Player.ChapterCount,1) + Integer.IsLess(Player.Chapter,Player.ChapterCount)</expression><!-- a chapter after this one: Kodi's Next skips to it only then, else plays the playlist's next -->
 	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression><!-- a rail has focus, or the bookmarks rail is over the OSD: the bar rises, the button row makes way -->
 	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
 	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + String.StartsWith(Player.SeekOffset,-)]</expression>
@@ -21,7 +22,7 @@
 		<value>$LOCALIZE[292]</value>
 	</variable>
 	<variable name="label_osd_buffering">
-		<value>$LOCALIZE[10213]$INFO[Player.CacheLevel, ,%]</value>
+		<value>[UPPERCASE]$LOCALIZE[10213][/UPPERCASE]$INFO[Player.CacheLevel, ,%]</value>
 	</variable>
 	<variable name="label_osd_dbtype"><!-- the playing item's library type, for the helper's cast -->
 		<value condition="VideoPlayer.Content(episodes)">episode</value>
@@ -327,8 +328,8 @@
 				<include content="btn_osd">
 					<param name="id" value="4705" />
 					<param name="label" value="$LOCALIZE[209]" />
-					<onclick condition="Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1)">PlayerControl(Next)</onclick>
-					<onclick condition="!Player.ChapterCount + !Integer.IsGreater(Playlist.Length(video),1)">PlayerControl(BigSkipForward)</onclick>
+					<onclick condition="$EXP[osd_next_chapter] | Integer.IsGreater(Playlist.Length(video),1)">PlayerControl(Next)</onclick>
+					<onclick condition="!$EXP[osd_next_chapter] + !Integer.IsGreater(Playlist.Length(video),1)">PlayerControl(BigSkipForward)</onclick>
 				</include>
 				<control type="image" id="4709"><!-- the gap: an id, so Left and Right pass through it (a move to id 0 dead-ends) -->
 					<width>48</width>
