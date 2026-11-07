@@ -86,6 +86,24 @@
     <onstop>ClearProperty(helper_reloading,home)</onstop>
   </timer>
 
+  <timer>
+    <name>video_paused</name>
+    <description>how long the video has been paused: the seek bar's pause glyph shows for the first 2 s, the info screen opens after 5 (video_paused_info).
+      Resuming closes the info screen, as a pause screen</description>
+    <start reset="true">Player.Paused + Player.HasVideo</start>
+    <stop>!Player.Paused</stop>
+    <onstop>Dialog.Close(fullscreeninfo)</onstop>
+  </timer>
+
+  <timer>
+    <name>video_paused_info</name>
+    <description>5 s paused over full-screen video with no input and no dialog open: opens the info screen, again after the next 5 s idle if it is closed.
+      One-shot, as secondary_hold_retry. Timers run in name order, so video_paused has restarted from zero before this reads it; 5 is written out, as timers read no constants</description>
+    <start reset="true">Player.Paused + Window.IsActive(fullscreenvideo) + !System.HasActiveModalDialog + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_paused),5) + System.IdleTime(5)</start>
+    <stop>true</stop>
+    <onstart>ActivateWindow(fullscreeninfo)</onstart>
+  </timer>
+
   <!-- old -->
   <timer>
     <name>osd_idle</name>
@@ -93,17 +111,6 @@
     <reset>[VideoPlayer.IsFullscreen + !String.IsEqual(System.CurrentWindow,Fullscreen OSD)] | [Window.IsVisible(visualisation) + !String.IsEqual(System.CurrentWindow,Music OSD)] | [!System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(osd_idle),1)]</reset>
     <stop>[Window.IsActive(videoosd) | Window.IsVisible(musicosd)] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(osd_idle),3)</stop>
     <onstop>Dialog.Close(all)</onstop>
-  </timer>
-  <timer>
-    <name>video_playback</name>
-    <description>timer that starts whenever video has fullscreen playback</description>
-    <start reset="true">VideoPlayer.IsFullscreen</start>
-    <stop>!VideoPlayer.IsFullscreen</stop>
-  </timer>
-  <timer>
-    <name>video_playback_label_interruptor</name>
-    <description>timer started when videoosd or fullscreeninfo are loaded for the first time</description>
-    <stop>!Player.HasVideo</stop>
   </timer>
   <timer>
     <name>music_visualisation</name>
