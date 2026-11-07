@@ -1,46 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- videobookmarks -->
+	<!-- videobookmarks: Kodi's bookmarks and chapters (list 11) as the video OSD's first rail. The OSD stays open under it and draws
+	     the bars, top bar and seek bar; this dialog draws the rail, the focused chapter's tick and its buttons in the OSD's row.
+	     Notes: coding-notes/copacetic/skin/osd.md -->
 	<defaultcontrol always="true">4601</defaultcontrol>
+	<zorder>3</zorder><!-- as VideoOSD: opened after it, so drawn over it, and over the seek bar dialog (2) -->
 	<controls>
-		<include content="videobookmarks_Hidden" />
-		<include content="Default_Dialog_Panel_Layout">
-			<param name="panel_edge_bottom" value="0" />
-			<param name="panel_edge_left" value="0" />
-			<param name="panel_edge_right" value="0" />
-			<param name="panel_edge_top" value="540" />
-			<param name="visible" value="![$EXP[[Control.HasFocus(4601)]] | Window.IsVisible(shutdownmenu) | Window.IsVisible(sliderdialog) | Window.IsVisible(selectdialog) | Window.IsVisible(filebrowser) | Window.IsVisible(subtitlesearch) | Window.IsVisible(virtualkeyboard)]" />
-			<include content="Breadcrumb_Label">
-				<param name="bar" value="false" />
-				<param name="info_label" value="$VAR[11_ListItem_Label2_Divider_Bold,, ]$INFO[Container(11).ListItem.Label2]" />
-				<param name="info_label_visible" value="true" />
-				<param name="title_label" value="$INFO[Container(11).ListItem.Label]" />
-				<animation effect="slide" start="0" end="12,911" time="0" condition="true">Conditional</animation>
+		<control type="button" id="4601"><!-- Kodi fills 11 after focusing the default control: the Focus animation runs this relay on the first frame, with the list in -->
+			<visible allowhiddenfocus="true">false</visible>
+			<onfocus condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11)</onfocus>
+			<onfocus condition="Integer.IsEqual(Container(11).NumItems,0)">SetFocus(2)</onfocus>
+			<animation effect="slide" end="0,0" time="0" reversible="false">Focus</animation>
+		</control>
+		<control type="group"><!-- alpha, as the OSD: steps back under its menus and dialogs (Kodi's own "Remove bookmark" context menu) -->
+			<include content="ani_windowopen/close_fade1x" />
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[osd_menu_over] + !$EXP[osd_dialog_over]" />
 			</include>
-			<include content="Button_Group_Template">
-				<param name="button1" value="true" />
-				<param name="button1_id" value="2" />
-				<param name="button1_label" value="$LOCALIZE[31631]" />
-				<param name="button2" value="true" />
-				<param name="button2_id" value="3" />
-				<param name="button2_label" value="$LOCALIZE[31632]" />
-				<param name="button3" value="true" />
-				<param name="button3_id" value="4" />
-				<param name="button3_label" value="$LOCALIZE[31633]" />
-				<param name="include_labels" value="true" />
-				<param name="include_textures" value="false" />
-				<param name="onleft" value="11" />
-				<param name="onup" value="11" />
-				<param name="right" value="72" />
-				<param name="show_labels" value="true" />
-			</include>
-		</include>
-
-		<include content="ctn_grid_bookmarks">
-			<param name="focusposition" value="1" />
-			<param name="type" value="fixedlist" />
-			<param name="visible" value="![$EXP[[Control.HasFocus(4601)]] | Window.IsVisible(shutdownmenu) | Window.IsVisible(sliderdialog) | Window.IsVisible(selectdialog) | Window.IsVisible(filebrowser) | Window.IsVisible(subtitlesearch) | Window.IsVisible(virtualkeyboard)]" />
-		</include>
-
+			<control type="group"><!-- over the seek bar's ticks (blk_osd_seekbar's track) -->
+				<left>210</left>
+				<top>1026</top>
+				<include content="osd_chapter_ticks" />
+			</control>
+			<include content="osd_rail_bookmarks" />
+			<control type="grouplist" id="4000"><!-- the OSD row's berth: Add, and Remove for a bookmark -->
+				<top>956</top>
+				<width>1920</width>
+				<height>48</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>0</itemgap>
+				<include content="btn_osd">
+					<param name="id" value="2" />
+					<param name="label" value="$LOCALIZE[294]" />
+					<param name="ondown" value="Dialog.Close(videobookmarks,true)" />
+					<param name="onup" value="11" />
+					<ondown>SetFocus(3650)</ondown><!-- the OSD's rails, now on top -->
+				</include>
+				<include content="btn_osd">
+					<param name="id" value="4720" />
+					<param name="label" value="$LOCALIZE[20404]" />
+					<param name="ondown" value="Dialog.Close(videobookmarks,true)" />
+					<param name="onup" value="11" />
+					<param name="visible" value="String.IsEqual(Container(11).ListItem.Property(isbookmark),true)" />
+					<ondown>SetFocus(3650)</ondown>
+					<onclick>SetFocus(11)</onclick>
+					<onclick>Action(Delete)</onclick><!-- Kodi deletes the list's selected bookmark (ACTION_DELETE_ITEM) -->
+				</include>
+			</control>
+			<control type="grouplist">
+				<top>956</top>
+				<width>1920</width>
+				<height>48</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>0</itemgap>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/Plus.png" />
+					<param name="id" value="2" />
+				</include>
+				<include content="img_osd_button">
+					<param name="icon" value="icons/Trash.png" />
+					<param name="id" value="4720" />
+				</include>
+			</control>
+			<control type="group"><!-- the pill box centred on the row's middle (960 - 179), then on the focused button -->
+				<visible>ControlGroup(4000).HasFocus()</visible>
+				<left>781</left>
+				<top>1013</top>
+				<width>358</width>
+				<height>42</height>
+				<animation effect="slide" end="-24,0" time="0" condition="Control.HasFocus(2) + Control.IsVisible(4720)">Conditional</animation>
+				<animation effect="slide" end="24,0" time="0" condition="Control.HasFocus(4720)">Conditional</animation>
+				<include content="blk_modal_pill">
+					<param name="align" value="center" />
+					<param name="colordiffuse" value="gunmetal" />
+				</include>
+			</control>
+		</control>
 	</controls>
 </window>

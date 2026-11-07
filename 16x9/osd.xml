@@ -4,9 +4,10 @@
 	     Notes: coding-notes/copacetic/skin/osd.md -->
 
 	<expression name="osd_clearlogo_present">!String.IsEmpty(VideoPlayer.Art(clearlogo)) | !String.IsEmpty(VideoPlayer.Art(tvshow.clearlogo))</expression>
-	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog)</expression><!-- a zorder 2 dialog the OSD opens or leads to: Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
-	<expression name="osd_hint">Control.HasFocus(4710) | Control.HasFocus(4711) | Control.HasFocus(4712)</expression><!-- the focused control leads somewhere: the top bar's second hint pair -->
+	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression><!-- a zorder 2 dialog the OSD opens or leads to, or a rail item's info (1): Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
+	<expression name="osd_hint">!String.IsEmpty($VAR[label_osd_hint])</expression><!-- the focused control leads somewhere: the top bar's second hint pair -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
+	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression><!-- a rail has focus, or the bookmarks rail is over the OSD: the bar rises, the button row makes way -->
 	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression><!-- Player settings: a preferred language, so Subtitles toggles it -->
 	<expression name="osd_subtitles_on">VideoPlayer.SubtitlesEnabled + VideoPlayer.HasSubtitles</expression>
 
@@ -14,6 +15,14 @@
 		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage,, • ][/UPPERCASE]$VAR[AudioChannels_Label]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.AudioLanguage)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage][/UPPERCASE]</value>
 		<value>$LOCALIZE[292]</value>
+	</variable>
+	<variable name="label_osd_dbtype"><!-- the playing item's library type, for the helper's cast -->
+		<value condition="VideoPlayer.Content(episodes)">episode</value>
+		<value>movie</value>
+	</variable>
+	<variable name="label_osd_exclude"><!-- the title the rails leave out: an episode's show -->
+		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TVShowTitle]</value>
+		<value>$INFO[VideoPlayer.Title]</value>
 	</variable>
 	<variable name="label_osd_forward"><!-- Fast forward, or the speed while it runs -->
 		<value condition="Player.Forwarding2x">2x</value>
@@ -23,14 +32,23 @@
 		<value condition="Player.Forwarding32x">32x</value>
 		<value>$LOCALIZE[31310]</value>
 	</variable>
-	<variable name="label_osd_hint"><!-- where Up goes from the stream buttons -->
+	<variable name="label_osd_genre_type"><!-- an episode's similar rail lists shows -->
+		<value condition="VideoPlayer.Content(episodes)">tvshow</value>
+		<value>movie</value>
+	</variable>
+	<variable name="label_osd_hint"><!-- where Up goes from the stream buttons, else Down to the next rail -->
 		<value condition="Control.HasFocus(4710)">$LOCALIZE[24133]</value>
 		<value condition="Control.HasFocus(4711)">$LOCALIZE[13395]</value>
 		<value condition="Control.HasFocus(4712)">$LOCALIZE[13396]</value>
+		<value>$VAR[label_osd_hint_rail]</value>
 	</variable>
 	<variable name="label_osd_playpause"><!-- Player.Playing is speed 1 only, so FF and rewind show Play, as PlayerControl(Play) returns them to 1 -->
 		<value condition="Player.Playing">$LOCALIZE[31311]</value>
 		<value>$LOCALIZE[208]</value>
+	</variable>
+	<variable name="label_osd_rail_bookmarks"><!-- Kodi's bookmarks dialog lists the chapters too -->
+		<value condition="Integer.IsGreater(Player.ChapterCount,0)">$LOCALIZE[31317]</value>
+		<value>$LOCALIZE[298]</value>
 	</variable>
 	<variable name="label_osd_rewind"><!-- Rewind, or the speed while it runs -->
 		<value condition="Player.Rewinding2x">2x</value>
@@ -61,12 +79,17 @@
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$LOCALIZE[31112]</value>
 		<value>$LOCALIZE[291]</value>
 	</variable>
+	<variable name="texture_bookmark"><!-- a bookmark's or chapter's thumb; black until it has one -->
+		<value condition="!String.IsEmpty(ListItem.Thumb)">$INFO[ListItem.Thumb]</value>
+		<value>common/black.png</value>
+	</variable>
 	<variable name="texture_osd_clearlogo"><!-- an episode carries its show's logo as tvshow.clearlogo -->
 		<value condition="!String.IsEmpty(VideoPlayer.Art(clearlogo))">$INFO[VideoPlayer.Art(clearlogo)]</value>
 		<value>$INFO[VideoPlayer.Art(tvshow.clearlogo)]</value>
 	</variable>
 	<variable name="texture_osd_hint">
-		<value condition="$EXP[osd_hint]">icons/CaretCircleUp.png</value>
+		<value condition="Control.HasFocus(4710) | Control.HasFocus(4711) | Control.HasFocus(4712)">icons/CaretCircleUp.png</value>
+		<value>icons/CaretCircleDown.png</value>
 	</variable>
 	<variable name="texture_osd_playpause">
 		<value condition="Player.Playing">icons/Pause.png</value>
@@ -113,12 +136,27 @@
 	</include>
 
 	<include name="blk_osd_topbar">
-		<!-- On the top bar: the playing item's clearlogo (its title without one) at the left; at the right Ends and, when the
-		     focused control leads somewhere, where it goes, as breadcrumb hint pairs from the right edge -->
+		<!-- On the top bar: the playing item's clearlogo (its title without one) at the left, or a rail's icon and title while it is
+		     up; at the right Ends and, when the focused control leads somewhere, where it goes, as breadcrumb hint pairs -->
 		<definition>
 			<control type="group">
 				<height>150</height>
-				<include content="blk_osd_identity" />
+				<control type="group">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="!$EXP[osd_rail_up]" />
+					</include>
+					<include content="blk_osd_identity" />
+				</control>
+				<control type="group">
+					<width>50%</width>
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[osd_rail_up]" />
+					</include>
+					<include content="slot_breadcrumb_label">
+						<param name="label" value="$VAR[label_osd_rail]" />
+						<param name="texture" value="$VAR[texture_osd_rail]" />
+					</include>
+				</control>
 				<control type="group">
 					<visible>!Window.IsVisible(volumebar)</visible><!-- the volume pill's berth, as blk_breadcrumb -->
 					<right>0</right>
@@ -402,11 +440,27 @@
 		</definition>
 	</include>
 
+	<include name="blk_osd_rails">
+		<!-- The rails after the bookmarks one (osd_rails: mappings_osd.json), each shown while it has focus. Focusing the group lands
+		     on the first rail with items; with none, the relay hands focus back to the seek bar -->
+		<definition>
+			<control type="group" id="3650">
+				<defaultcontrol always="true">3250</defaultcontrol>
+				<include content="osd_rails" />
+				<control type="button" id="4729">
+					<visible allowhiddenfocus="true">false</visible>
+					<onfocus>SetFocus(60)</onfocus>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 	<include name="btn_osd">
 		<!-- A 48 slot of the OSD row: draws nothing, its label transparent but real for the pill (System.CurrentControl). Down
 		     goes to the seek slider 60 -->
 		<param name="id" />
 		<param name="label" />
+		<param name="ondown" default="60" /><!-- the bookmarks rail's buttons lead on to the next rail -->
 		<param name="onup" default="noop" />
 		<param name="visible" default="true" />
 		<definition>
@@ -421,7 +475,7 @@
 				<texturefocus />
 				<texturenofocus />
 				<onup>$PARAM[onup]</onup>
-				<ondown>60</ondown>
+				<ondown>$PARAM[ondown]</ondown>
 				<nested />
 			</control>
 		</definition>

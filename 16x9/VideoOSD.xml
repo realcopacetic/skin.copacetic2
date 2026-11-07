@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- videoosd: black bars, top bar, button row and seek bar (osd.xml); Down from the seek slider 60 is free for the rails -->
+	<!-- videoosd: black bars, top bar, button row and seek bar (osd.xml); Down from the seek slider 60 opens the bookmarks rail
+	     (VideoOSDBookmarks.xml), which leads on to the rails in 3650 -->
 	<onload condition="$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream_refresh,lang=$INFO[Skin.String(subtitle_language)],kind=$INFO[Skin.String(subtitle_kind)])</onload><!-- the Subtitles pill's type, after a change made elsewhere; with a preferred language, missing before the first press -->
 	<onload condition="!$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream_refresh)</onload><!-- none: no lang, or the helper would look for a "none" stream -->
 	<defaultcontrol always="true">4702</defaultcontrol>
@@ -10,7 +11,9 @@
 			<visible>!$EXP[osd_dialog_over]</visible>
 			<include content="ani_windowopen/close_fade1x" />
 			<include content="ani_visible/hidden_fade1x" />
-			<include content="blk_osd_bars" />
+			<include content="blk_osd_bars">
+				<param name="raised" value="$EXP[osd_rail_up]" />
+			</include>
 		</control>
 		<control type="group"><!-- alpha, not visible, so focus stays where it was under the menus -->
 			<include content="ani_windowopen/close_fade1x" />
@@ -19,9 +22,16 @@
 			</include>
 			<include content="blk_osd_topbar" />
 			<include content="blk_osd_seekbar">
+				<param name="ondown" value="ActivateWindow(videobookmarks)" />
 				<param name="scrub" value="true" />
 			</include>
-			<include content="blk_osd_buttons" />
+			<control type="group"><!-- the rails take the row's place -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[osd_rail_up]" />
+				</include>
+				<include content="blk_osd_buttons" />
+			</control>
+			<include content="blk_osd_rails" />
 		</control>
 	</controls>
 </window>
