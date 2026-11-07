@@ -8,6 +8,10 @@
 	<expression name="osd_hint">!String.IsEmpty($VAR[label_osd_hint])</expression><!-- the focused control leads somewhere: the top bar's second hint pair -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
 	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression><!-- a rail has focus, or the bookmarks rail is over the OSD: the bar rises, the button row makes way -->
+	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
+	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + String.StartsWith(Player.SeekOffset,-)]</expression>
+	<expression name="osd_skip_forward">[$EXP[osd_skip_pending] + !String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + !String.IsEmpty(Player.SeekOffset) + !String.StartsWith(Player.SeekOffset,-)]</expression>
+	<expression name="osd_skip_pending">!String.IsEmpty(Player.SeekStepSize)</expression><!-- presses still being summed (Kodi's seek delay): the jump to come; after it, the jump made (SeekOffset) -->
 	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression><!-- Player settings: a preferred language, so Subtitles toggles it -->
 	<expression name="osd_subtitles_on">VideoPlayer.SubtitlesEnabled + VideoPlayer.HasSubtitles</expression>
 
@@ -15,6 +19,9 @@
 		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage,, • ][/UPPERCASE]$VAR[AudioChannels_Label]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.AudioLanguage)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage][/UPPERCASE]</value>
 		<value>$LOCALIZE[292]</value>
+	</variable>
+	<variable name="label_osd_buffering">
+		<value>$LOCALIZE[10213]$INFO[Player.CacheLevel, ,%]</value>
 	</variable>
 	<variable name="label_osd_dbtype"><!-- the playing item's library type, for the helper's cast -->
 		<value condition="VideoPlayer.Content(episodes)">episode</value>
@@ -57,6 +64,10 @@
 		<value condition="Player.Rewinding16x">16x</value>
 		<value condition="Player.Rewinding32x">32x</value>
 		<value>$LOCALIZE[31302]</value>
+	</variable>
+	<variable name="label_osd_skip">
+		<value condition="$EXP[osd_skip_pending]">$INFO[Player.SeekStepSize]</value>
+		<value>$INFO[Player.SeekOffset]</value>
 	</variable>
 	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind (full shows the language alone); while off,
 	     missing (the preferred language has no stream of its type) or Off -->
