@@ -1,16 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- seekbar -->
-	<visible>VideoPlayer.IsFullscreen | [Window.IsActive(visualisation) + !Window.IsVisible(1103) + [Player.ShowInfo | Window.IsActive(musicosd)]]</visible>
+	<!-- seekbar: open through full-screen video; its states (seeking, paused, fast forward or rewind, buffering) show the
+	     OSD's bars and seek bar (osd.xml), so the OSD opens over the same picture and closes back to it -->
+	<visible>VideoPlayer.IsFullscreen</visible>
 	<zorder>2</zorder>
+	<include content="ani_windowopen/close_fade1x" />
 	<controls>
-		<include content="seekbar_Hidden" />
-		<!-- <include content="Default_NoPanel_Layout">
-			<include content="ani_windowopen/close_fade1x_delay1x" />
-			<param name="visible" value="!Window.IsVisible(shutdownmenu)" />
-			<param name="visible_animation" value="ani_visible_fade1x_delay1x" />
-			<include content="seekbar_Video" condition="Player.HasVideo" />
-			<include content="seekbar_Music" condition="Player.HasAudio" />
-		</include> -->
+		<control type="group">
+			<visible>$EXP[osd_seekbar_state] + !$EXP[osd_menu_over] + !Window.IsVisible(1190)</visible><!-- the play next card sits in the bottom bar's corner -->
+			<include content="ani_visible/hidden_fade1x" />
+			<include content="blk_osd_bars" />
+			<include content="blk_osd_identity" />
+			<control type="label"><!-- a jump back, over the elapsed time -->
+				<visible>$EXP[osd_skip_back] + !Player.Caching</visible>
+				<left>60</left>
+				<top>983</top>
+				<width>300</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<label>$VAR[label_osd_skip]</label>
+				<font>meta</font>
+				<textcolor>ghosted50_flat</textcolor>
+				<include content="ani_visible/hidden_fade1x" />
+			</control>
+			<control type="label"><!-- a jump forward, over the duration -->
+				<visible>$EXP[osd_skip_forward]</visible>
+				<left>1560</left>
+				<top>983</top>
+				<width>300</width>
+				<height>30</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$VAR[label_osd_skip]</label>
+				<font>meta</font>
+				<textcolor>ghosted50_flat</textcolor>
+				<include content="ani_visible/hidden_fade1x" />
+			</control>
+			<control type="label">
+				<visible>Player.Caching</visible>
+				<left>60</left>
+				<top>983</top>
+				<width>600</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<label>$VAR[label_osd_buffering]</label>
+				<font>meta</font>
+				<textcolor>ghosted50_flat</textcolor>
+				<include content="ani_visible/hidden_fade1x" />
+			</control>
+			<include content="blk_osd_seekbar" />
+		</control>
+		<control type="image"><!-- the pause glyph, for a pause's first 2 s (video_paused, Timers.xml); a pause made in the OSD has gone by when it closes -->
+			<visible>Player.Paused + ![Skin.TimerIsRunning(video_paused) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_paused),2)] + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo) + !$EXP[osd_menu_over] + !Window.IsVisible(1190)</visible>
+			<centerleft>50%</centerleft>
+			<centertop>50%</centertop>
+			<width>170</width>
+			<height>170</height>
+			<texture colordiffuse="ghosted80">icons/Pause_filled.png</texture>
+			<include content="ani_visible/hidden_fade1x" />
+		</control>
 	</controls>
 </window>
