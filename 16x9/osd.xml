@@ -7,8 +7,9 @@
 	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression><!-- a zorder 2 dialog the OSD opens or leads to, or a rail item's info (1): Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
 	<expression name="osd_hint">Control.HasFocus(4710) | Control.HasFocus(4711) | Control.HasFocus(4712) | $EXP[osd_hint_rail]</expression><!-- the focused control leads somewhere: the top bar's second hint pair (label_osd_hint's rows) -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
-	<expression name="osd_next_chapter">Integer.IsGreater(Player.ChapterCount,1) + Integer.IsLess(Player.Chapter,Player.ChapterCount)</expression><!-- a chapter after this one: Next skips to it first, as Previous goes back a chapter first -->
-	<expression name="osd_next_item">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsLess(Playlist.Position(video),Playlist.Length(video))</expression><!-- the video playlist has an item after this one -->
+	<expression name="osd_next_chapter">Integer.IsGreater(Player.ChapterCount,1) + Integer.IsGreater(Player.Chapter,0) + Integer.IsLess(Player.Chapter,Player.ChapterCount)</expression><!-- a chapter after this one: Next skips to it first, as Previous goes back a chapter first -->
+	<expression name="osd_next_item">$EXP[osd_playlist_playing] + [Integer.IsLess(Playlist.Position(video),Playlist.Length(video)) | Playlist.IsRepeat(video)]</expression><!-- the video playlist has an item after this one, or wraps -->
+	<expression name="osd_playlist_playing">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsGreater(Playlist.Position(video),0)</expression><!-- this file plays from a video playlist of two or more: a file started elsewhere reads no position -->
 	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression><!-- a rail has focus, or the bookmarks rail is over the OSD: the bar rises, the button row makes way -->
 	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
 	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + String.StartsWith(Player.SeekOffset,-)]</expression>
@@ -366,7 +367,7 @@
 				<include content="btn_osd">
 					<param name="id" value="4714" />
 					<param name="label" value="$LOCALIZE[559]" />
-					<param name="visible" value="Integer.IsGreater(Playlist.Length(video),1)" />
+					<param name="visible" value="$EXP[osd_playlist_playing]" />
 					<onclick>Dialog.Close(videoosd)</onclick>
 					<onclick>ActivateWindow(videoplaylist)</onclick>
 				</include>
