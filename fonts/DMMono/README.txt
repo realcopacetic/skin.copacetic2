@@ -8,3 +8,8 @@ hyphen-minus, U+2012 figure dash the en dash, U+2015 horizontal bar the em dash,
 U+2008, U+200A (figure, punctuation, hair space) the space. Two glyphs drawn: U+2605
 black star and U+2606 white star (regular five-point star, scaled to the font's single
 600-unit advance). Every spacing glyph keeps that advance.
+
+9 Nov 2026: 38 letters with a dot below (Ḅ Ḍ Ḥ Ḳ Ḷ Ṃ Ṇ Ṛ Ṣ Ṭ Ṿ Ẉ Ẓ Ạ Ẹ Ị Ọ Ụ Ỵ and their
+lower case, as in Hṛṣṭa), built as composites of the base letter and the font's own
+combining dot above, hung where the font places a comma below. Each kerns as its base
+letter.

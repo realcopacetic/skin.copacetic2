@@ -17,3 +17,8 @@ of a fraction slash at the slash's slant, numerator at superscript height, denom
 on the baseline. U+00B5 micro sign is the u with its left stem carried down to the p's
 descender. U+00A4 currency sign is drawn: a ring with four diagonal spokes, stroke as
 the l.
+
+9 Nov 2026: 38 letters with a dot below (Ḅ Ḍ Ḥ Ḳ Ḷ Ṃ Ṇ Ṛ Ṣ Ṭ Ṿ Ẉ Ẓ Ạ Ẹ Ị Ọ Ụ Ỵ and their
+lower case, as in Hṛṣṭa), built as composites of the base letter and the font's own
+combining dot above, hung where the font places a comma below. Each kerns as its base
+letter.
