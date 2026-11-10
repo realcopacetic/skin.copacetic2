@@ -18,10 +18,21 @@
 	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression><!-- Player settings: a preferred language, so Subtitles toggles it -->
 	<expression name="osd_subtitles_on">VideoPlayer.SubtitlesEnabled + VideoPlayer.HasSubtitles</expression>
 
-	<variable name="label_osd_audio"><!-- the Audio button's pill: language • channels -->
-		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage,, • ][/UPPERCASE]$VAR[AudioChannels_Label]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.AudioLanguage)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage][/UPPERCASE]</value>
+	<variable name="label_osd_audio"><!-- the Audio button's pill: language • channels • codec, each row needing its lead field -->
+		<value condition="!String.IsEmpty(VideoPlayer.AudioLanguage)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage][/UPPERCASE]$VAR[AudioChannels_Label, • ]$VAR[label_osd_audiocodec, • ]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">$VAR[AudioChannels_Label]$VAR[label_osd_audiocodec, • ]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec)">$VAR[label_osd_audiocodec]</value>
 		<value>$LOCALIZE[292]</value>
+	</variable>
+	<variable name="label_osd_audiocodec"><!-- short names, as the versions picker's: Atmos shows only in the file name -->
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd) + String.Contains(Player.FilenameAndPath,atmos)">$LOCALIZE[31166] $LOCALIZE[31158]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,eac3) + String.Contains(Player.FilenameAndPath,atmos)">$LOCALIZE[31167] $LOCALIZE[31158]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd)">$LOCALIZE[31166]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,eac3)">$LOCALIZE[31167]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd_ma)">$LOCALIZE[31159]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd_hra)">$LOCALIZE[31160]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dca)">$LOCALIZE[31161]</value>
+		<value>[UPPERCASE]$INFO[VideoPlayer.AudioCodec][/UPPERCASE]</value>
 	</variable>
 	<variable name="label_osd_buffering">
 		<value>[UPPERCASE]$LOCALIZE[10213][/UPPERCASE]$INFO[Player.CacheLevel, ,%]</value>
@@ -46,6 +57,11 @@
 		<value condition="VideoPlayer.Content(episodes)">tvshow</value>
 		<value>movie</value>
 	</variable>
+	<variable name="label_osd_hdr"><!-- short, as the versions picker's -->
+		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10)">$LOCALIZE[31162]</value>
+		<value condition="String.IsEqual(VideoPlayer.HdrType,hlg)">$LOCALIZE[31113]</value>
+	</variable>
 	<variable name="label_osd_hint"><!-- where Up goes from the stream buttons, else Down to the next rail -->
 		<value condition="Control.HasFocus(4710)">$LOCALIZE[24133]</value>
 		<value condition="Control.HasFocus(4711)">$LOCALIZE[13395]</value>
@@ -60,6 +76,13 @@
 		<value condition="Integer.IsGreater(Player.ChapterCount,0)">$LOCALIZE[31317]</value>
 		<value>$LOCALIZE[298]</value>
 	</variable>
+	<variable name="label_osd_resolution"><!-- as the views name it -->
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,8K)">$LOCALIZE[31105]</value>
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,4K)">$LOCALIZE[31106]</value>
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,1080)">1080p</value>
+		<value condition="String.StartsWith(VideoPlayer.VideoResolution,720)">720p</value>
+		<value>$LOCALIZE[31112]</value>
+	</variable>
 	<variable name="label_osd_rewind"><!-- Rewind, or the speed while it runs -->
 		<value condition="Player.Rewinding2x">2x</value>
 		<value condition="Player.Rewinding4x">4x</value>
@@ -72,8 +95,9 @@
 		<value condition="$EXP[osd_skip_pending]">$INFO[Player.SeekStepSize]</value>
 		<value>$INFO[Player.SeekOffset]</value>
 	</variable>
-	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind (full shows the language alone); while off,
-	     missing (the preferred language has no stream of its type) or Off -->
+	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind; while off, missing (the preferred language has no
+	     stream of its type) or Off -->
+		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),full)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31313]</value>
 		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),forced)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31312]</value>
 		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),impaired)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31315]</value>
 		<value condition="$EXP[osd_subtitles_on] + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage][/UPPERCASE]</value>
@@ -85,13 +109,16 @@
 		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
 	</variable>
-	<variable name="label_osd_video"><!-- the Video button's pill: the resolution, as the views name it -->
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,8K)">$LOCALIZE[31105]</value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,4K)">$LOCALIZE[31106]</value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,1080)">1080p</value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,720)">720p</value>
-		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$LOCALIZE[31112]</value>
+	<variable name="label_osd_video"><!-- the Video button's pill: resolution • HDR • codec, each row needing its lead field -->
+		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$VAR[label_osd_resolution]$VAR[label_osd_hdr, • ]$VAR[label_osd_videocodec, • ]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">$VAR[label_osd_hdr,, • ]$VAR[label_osd_videocodec]</value>
 		<value>$LOCALIZE[291]</value>
+	</variable>
+	<variable name="label_osd_videocodec">
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,hevc)">$LOCALIZE[31163]</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,h264)">H.264</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,av1)">$LOCALIZE[31164]</value>
+		<value>[UPPERCASE]$INFO[VideoPlayer.VideoCodec][/UPPERCASE]</value>
 	</variable>
 	<variable name="texture_bookmark"><!-- a bookmark's or chapter's thumb; black until it has one -->
 		<value condition="!String.IsEmpty(ListItem.Thumb)">$INFO[ListItem.Thumb]</value>
