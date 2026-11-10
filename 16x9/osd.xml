@@ -11,9 +11,10 @@
 	<expression name="osd_playlist_playing">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsGreater(Playlist.Position(video),0)</expression><!-- this file plays from a video playlist of two or more: a file started elsewhere reads no position -->
 	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression><!-- a rail has focus, or the bookmarks rail is over the OSD: the bar rises, the button row makes way -->
 	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
-	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + String.StartsWith(Player.SeekOffset,-)]</expression>
-	<expression name="osd_skip_forward">[$EXP[osd_skip_pending] + !String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + !String.IsEmpty(Player.SeekOffset) + !String.StartsWith(Player.SeekOffset,-)]</expression>
-	<expression name="osd_skip_pending">!String.IsEmpty(Player.SeekStepSize)</expression><!-- presses still being summed (Kodi's seek delay): the jump to come; after it, the jump made (SeekOffset) -->
+	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + [String.StartsWith(Player.SeekOffset,-) | [String.IsEmpty(Player.SeekOffset) + String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression>
+	<expression name="osd_skip_forward">[$EXP[osd_skip_pending] + !String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(3) + [String.StartsWith(Player.SeekOffset,+) | [String.IsEmpty(Player.SeekOffset) + String.StartsWith(Window(home).Property(player_seek_offset),+)]]]</expression>
+	<expression name="osd_skip_pending">!String.IsEmpty(Player.SeekStepSize)</expression><!-- presses still being summed (Kodi's seek delay): the jump to come; after it, the jump made (SeekOffset,
+	     else the helper's player_seek_offset: the player zeroes SeekOffset once it handles a seek, so a big step never shows it) -->
 	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression><!-- Player settings: a preferred language, so Subtitles toggles it -->
 	<expression name="osd_subtitles_on">VideoPlayer.SubtitlesEnabled + VideoPlayer.HasSubtitles</expression>
 
@@ -100,7 +101,8 @@
 	</variable>
 	<variable name="label_osd_skip">
 		<value condition="$EXP[osd_skip_pending]">$INFO[Player.SeekStepSize]</value>
-		<value>$INFO[Player.SeekOffset]</value>
+		<value condition="!String.IsEmpty(Player.SeekOffset)">$INFO[Player.SeekOffset]</value>
+		<value>$INFO[Window(home).Property(player_seek_offset)]</value>
 	</variable>
 	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind; while off, missing (the preferred language has no
 	     stream of its type) or Off -->
