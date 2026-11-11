@@ -221,7 +221,7 @@
 	<!-- The music OSD (MusicOSD.xml) on the art square: the art dims, a 2 x 6 grid of 48 slots centred on it, the focused one named
 	     under the grid, and the seek bar at its foot. Every slot stays; a button that would do nothing dims and does nothing -->
 	<expression name="musicosd_liked">Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(MusicPlayer.UserRating,Skin.String(like_threshold))</expression><!-- as the player pill's heart -->
-	<expression name="musicosd_album">Integer.IsGreater(Window(home).Property(player_albumid),0) + String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's album is the last song's until the new one starts -->
+	<expression name="musicosd_album">Integer.IsGreater(Window(home).Property(player_albumid),0) + $EXP[musicosd_song_ready]</expression>
 	<expression name="musicosd_lyrics">System.AddonIsEnabled(script.cu.lrclyrics)</expression>
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression><!-- past the queue's end Kodi stops and resets it (CPlayListPlayer::PlayNext); repeat one restarts the song -->
 
@@ -472,7 +472,8 @@
 				<textcolor>ghosted50_flat</textcolor>
 			</control>
 			<include content="grp_osd_track">
-				<param name="enable" value="Player.HasDuration" /><!-- a stream has nothing to seek -->
+				<param name="enable" value="Player.HasDuration" /><!-- a stream has nothing to seek: Down from the grid passes on to the rails -->
+				<param name="ondown" value="3600" /><!-- the rails -->
 				<param name="scrub" value="true" />
 				<param name="top" value="32" />
 				<param name="width" value="720" />
@@ -511,6 +512,110 @@
 				</include>
 			</control>
 		</definition>
+	</include>
+
+	<!-- Rails mode (MusicOSD.xml): Down from the seek bar enters grouplist 3600, the music OSD's rails in Home's views (window musicosd in
+	     mappings_infoscreen.json). The grid steps out; a floor covers the visualisation window with the focused item's blur, under a bar
+	     with the rail's name, the music player pill and the next rail. Up from the first rail goes back to the seek bar, Back closes -->
+	<expression name="musicosd_hint">[Control.HasFocus(3220) + [$EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3221) + [$EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3222) + [$EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3223) + $EXP[musicosd_rail_3224]]</expression><!-- a rail below with items: Down skips an empty one too -->
+	<expression name="musicosd_rail_3221">Integer.IsGreater(Container(3221).NumItems,0)</expression>
+	<expression name="musicosd_rail_3222">Integer.IsGreater(Container(3222).NumItems,0)</expression>
+	<expression name="musicosd_rail_3223">Integer.IsGreater(Container(3223).NumItems,0)</expression>
+	<expression name="musicosd_rail_3224">Integer.IsGreater(Container(3224).NumItems,0)</expression>
+	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
+	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
+
+	<variable name="content_artwork_musicosd"><!-- 9300 in the music OSD: the focused rail item, as the info dialogs' rails; nothing while the grid is up -->
+		<value condition="$EXP[musicosd_rails]">$VAR[content_artwork_infoscreen]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+	<variable name="label_musicosd_hint"><!-- the next rail with items, as the rails' labels (mappings_infoscreen.json) -->
+		<value condition="Control.HasFocus(3220) + $EXP[musicosd_rail_3221]">$INFO[MusicPlayer.Album]</value>
+		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221)] + $EXP[musicosd_rail_3222]">$INFO[MusicPlayer.Artist,$LOCALIZE[31219] ]</value>
+		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221) | Control.HasFocus(3222)] + $EXP[musicosd_rail_3223]">$LOCALIZE[31172]</value>
+		<value condition="!Control.HasFocus(3224) + $EXP[musicosd_rail_3224]">$LOCALIZE[31214]</value>
+	</variable>
+	<variable name="path_musicosd_albums"><!-- the playing song's first artist's albums, as the album info's discography by its folder -->
+		<value condition="!System.GetBool(musiclibrary.showcompilationartists)">musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]&amp;albumartistsonly=true</value>
+		<value>musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]</value>
+	</variable>
+
+	<include name="blk_musicosd_backstage">
+		<!-- First in MusicOSD.xml: the latches and plugins the rails' views read (as tpl_window's, without an item of its own) and
+		     the floor, opaque over the visualisation window while a rail has focus -->
+		<include content="dly_transitions_hub">
+			<param name="landing" value="false" />
+			<param name="scope" value="infoscreen" />
+			<param name="window" value="musicosd" />
+		</include>
+		<include content="blk_probes">
+			<param name="jumpbar" value="false" />
+			<param name="mode" value="hub" />
+			<param name="window" value="musicosd" />
+		</include>
+		<include content="ctn_metadata_secondary">
+			<param name="region" value="infoscreen" />
+		</include>
+		<include content="ctn_artwork">
+			<param name="scope" value="musicosd" />
+		</include>
+		<include content="dly_latch_payload" />
+		<control type="group">
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[musicosd_rails]" />
+			</include>
+			<control type="image"><!-- under the blur until the first serve lands -->
+				<texture colordiffuse="squidink">common/white.png</texture>
+			</control>
+			<include content="img_blur_background">
+				<param name="cold_entry" value="false" />
+				<param name="entry" value="Visible" />
+				<param name="entry_delay" value="0x" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_musicosd_rails">
+		<control type="group">
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[musicosd_rails]" />
+			</include>
+			<control type="group"><!-- the bar: each label stops 30 short of the pill's berth (600-1320) -->
+				<height>150</height>
+				<include content="img_breadcrumb">
+					<param name="side" value="left" />
+					<param name="texture" value="$VAR[texture_breadcrumb_left_musicosd]" />
+					<centerleft>60</centerleft>
+				</include>
+				<include content="txt_breadcrumb_label">
+					<param name="label" value="$VAR[label_breadcrumb_left_musicosd]" />
+					<left>120</left>
+					<width>450</width>
+				</include>
+				<control type="grouplist">
+					<right>0</right>
+					<top>45</top>
+					<width>570</width>
+					<height>60</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>0</itemgap>
+					<include content="blk_breadcrumb_hint"><!-- Down to the next rail; fades in, as it waits out a rail's fetch -->
+						<param name="fade" value="true" />
+						<param name="label" value="$VAR[label_musicosd_hint]" />
+						<param name="rotate_icon" value="false" />
+						<param name="texture" value="icons/CaretCircleDown.png" />
+						<param name="visible" value="$EXP[musicosd_hint]" />
+					</include>
+				</control>
+			</control>
+			<include content="blk_nowplaying_pill" />
+		</control>
+		<include content="blk_infoscreen_rails">
+			<param name="default" value="3220" />
+			<param name="onup" value="60" />
+			<param name="window" value="musicosd" />
+		</include>
 	</include>
 
 </includes>
