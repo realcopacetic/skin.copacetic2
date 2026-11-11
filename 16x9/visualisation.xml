@@ -5,7 +5,7 @@
 	     Waveform on background, Waveform over the blur. Notes: coding-notes/copacetic/skin/visualisation.md -->
 
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression><!-- the floor mode: picking another visualiser in Kodi's settings falls back to the default layers -->
-	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD, whose grid sits on the art -->
+	<expression name="visualisation_info">[Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)] + !Skin.TimerIsRunning(musicosd_rails)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD's grid, not its rails' floor -->
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info]</expression>
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !Window.IsVisible(musicosd) + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Window.IsVisible(musicosd) + !Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide: the cover under the OSD, and while 9300 serves a new song, as 3400 still holds the last one's -->
@@ -473,6 +473,7 @@
 			</control>
 			<include content="grp_osd_track">
 				<param name="enable" value="Player.HasDuration" /><!-- a stream has nothing to seek: Down from the grid passes on to the rails -->
+				<param name="id" value="64" />
 				<param name="ondown" value="3600" /><!-- the rails -->
 				<param name="scrub" value="true" />
 				<param name="top" value="32" />
@@ -484,7 +485,7 @@
 	<include name="grp_musicosd_slot">
 		<!-- One 48 slot of the grid: btn_osd and its icon (img_osd_button). Left and Right stop at the row's ends -->
 		<param name="dim" default="false" /><!-- true: ghosted20, the button would do nothing -->
-		<param name="ondown" default="60" />
+		<param name="ondown" default="64" /><!-- the seek slider -->
 		<param name="onleft" default="noop" />
 		<param name="onright" default="noop" />
 		<param name="onup" default="noop" />
@@ -514,9 +515,8 @@
 		</definition>
 	</include>
 
-	<!-- Rails mode (MusicOSD.xml): Down from the seek bar enters grouplist 3600, the music OSD's rails in Home's views (window musicosd in
-	     mappings_infoscreen.json). The grid steps out; a floor covers the visualisation window with the focused item's blur, under a bar
-	     with the rail's name, the music player pill and the next rail. Up from the first rail goes back to the seek bar, Back closes -->
+	<!-- Rails mode: Down from the seek bar enters 3600, the rails in Home's views (window musicosd, mappings_infoscreen.json); the grid steps
+	     out for a floor of the focused item's blur, the rail's name, the pill and the next rail. Up from the first rail: the seek bar -->
 	<expression name="musicosd_hint">[Control.HasFocus(3220) + [$EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3221) + [$EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3222) + [$EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3223) + $EXP[musicosd_rail_3224]]</expression><!-- a rail below with items: Down skips an empty one too -->
 	<expression name="musicosd_rail_3221">Integer.IsGreater(Container(3221).NumItems,0)</expression>
 	<expression name="musicosd_rail_3222">Integer.IsGreater(Container(3222).NumItems,0)</expression>
@@ -531,11 +531,11 @@
 	</variable>
 	<variable name="label_musicosd_hint"><!-- the next rail with items, as the rails' labels (mappings_infoscreen.json) -->
 		<value condition="Control.HasFocus(3220) + $EXP[musicosd_rail_3221]">$INFO[MusicPlayer.Album]</value>
-		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221)] + $EXP[musicosd_rail_3222]">$INFO[MusicPlayer.Artist,$LOCALIZE[31219] ]</value>
+		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221)] + $EXP[musicosd_rail_3222]">$INFO[Window(home).Property(player_artist_1),$LOCALIZE[31219] ]</value>
 		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221) | Control.HasFocus(3222)] + $EXP[musicosd_rail_3223]">$LOCALIZE[31172]</value>
 		<value condition="!Control.HasFocus(3224) + $EXP[musicosd_rail_3224]">$LOCALIZE[31214]</value>
 	</variable>
-	<variable name="path_musicosd_albums"><!-- the playing song's first artist's albums, as the album info's discography by its folder -->
+	<variable name="path_musicosd_albums"><!-- the playing song's first artist's albums (the rail names that artist), as the album info's discography by its folder -->
 		<value condition="!System.GetBool(musiclibrary.showcompilationartists)">musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]&amp;albumartistsonly=true</value>
 		<value>musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]</value>
 	</variable>
@@ -559,8 +559,12 @@
 		<include content="ctn_artwork">
 			<param name="scope" value="musicosd" />
 		</include>
+		<include content="ctn_typewriter"><!-- the focused item's name, as on Home: the strips draw none -->
+			<param name="scope" value="infoscreen" />
+		</include>
 		<include content="dly_latch_payload" />
 		<control type="group">
+			<include content="ani_windowopen/close_fade1x" /><!-- Back from a rail closes with the rail still focused -->
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[musicosd_rails]" />
 			</include>
@@ -610,10 +614,14 @@
 				</control>
 			</control>
 			<include content="blk_nowplaying_pill" />
+			<include content="txt_typewriter">
+				<param name="hide" value="$EXP[typewriter_hide_musicosd]" />
+				<param name="visible" value="$EXP[spotlight_gate_musicosd] + $EXP[window_current_musicosd] + !$EXP[spotlight_phase_body] + !$EXP[spotlight_phase_meta]" />
+			</include>
 		</control>
 		<include content="blk_infoscreen_rails">
 			<param name="default" value="3220" />
-			<param name="onup" value="60" />
+			<param name="onup" value="64" />
 			<param name="window" value="musicosd" />
 		</include>
 	</include>
