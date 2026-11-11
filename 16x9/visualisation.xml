@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<!-- The music visualisation (MusicVisualisation.xml): the user's visualiser under an opaque info layer, or with
+	     Waveform on background, Waveform over the blur. Notes: coding-notes/copacetic/skin/visualisation.md -->
+
+	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression><!-- the floor mode: picking another visualiser in Kodi's settings falls back to the default layers -->
+	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black -->
+	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info]</expression>
+	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !Window.IsVisible(musicosd) + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
+	<expression name="visualisation_slide_shown">!Window.IsVisible(musicosd) + !Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide: the cover under the OSD, and while 9300 serves a new song, as 3400 still holds the last one's -->
+	<expression name="visualisation_cover_plate">[!$EXP[visualisation_slide_shown] | String.IsEqual(Control.GetLabel(3400),Player.Art(thumb))] + [String.IsEmpty(Player.Art(thumb)) | [!String.IsEmpty(Container(9300).ListItem.Art(icon_width)) + [Integer.IsLess(Container(9300).ListItem.Art(icon_width),500) | Integer.IsLess(Container(9300).ListItem.Art(icon_height),500)]]]</expression><!-- the cover shows and is under 500 on its short side, measured by 9300 (icon_shape) on Kodi's cached copy, or there is none (Kodi's default cover): half size on the black plate, as add-on info's icon -->
+	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression><!-- MusicPlayer.Codec is the decoder's ffmpeg name -->
+
+	<!-- plugins: 9300 serves the playing song (cover blur, palette, the cover's shape, the multiart family into 3400), 9400 the
+	     slide 3400 shows, once 9300 has reseeded it (else the last song's slide, stamped with this song). The art URLs come
+	     last: a "|" in one ends a plugin URL's options; song= reruns each song -->
+	<variable name="content_artwork_visualisation">
+		<value condition="Player.HasAudio">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;icon_shape=true&amp;multiart=thumb,artist.thumb,artist.fanart&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;prop_key=visualisation&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
+	</variable>
+	<variable name="content_multiart_visualisation">
+		<value condition="$EXP[visualisation_blur] + !Container(9300).IsUpdating + Player.HasAudio + !String.IsEmpty(Control.GetLabel(3400))">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;prop_key=visualisation_slide&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_url=$INFO[Control.GetLabel(3400)]</value>
+	</variable>
+	<variable name="params_visualisation_darken"><!-- measured on the blur where the text column and the up-next pill sit; the palette comes from that part of it -->
+		<value>background_darken=true&amp;background_darken_rects=(1110,420,660,240),(1185,945,720,120)&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true</value>
+	</variable>
+
+	<variable name="texture_visualisation_art"><!-- the multiart slide; the cover while the OSD is up, or with no family -->
+		<value condition="$EXP[visualisation_slide_shown]">$INFO[Control.GetLabel(3400)]</value>
+		<value>$INFO[MusicPlayer.Cover]</value><!-- the cover, else Kodi's default one -->
+	</variable>
+	<variable name="color_visualisation_title"><!-- the palette of the blur under it: the slide's, under a modal the cover's, as texture_blur -->
+		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background_palette_primary))">$INFO[Container(9400).ListItem.Art(background_palette_primary)]</value>
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value>
+		<value>ibis</value>
+	</variable>
+
+	<variable name="label_visualisation_eyebrow"><!-- year · duration · format: fixed-length pieces only; each row needs its lead field -->
+		<value condition="!String.IsEmpty(MusicPlayer.Year)">$INFO[MusicPlayer.Year]$INFO[MusicPlayer.Duration, · ]$VAR[label_visualisation_format, · ]</value>
+		<value condition="!String.IsEmpty(MusicPlayer.Duration)">$INFO[MusicPlayer.Duration]$VAR[label_visualisation_format, · ]</value>
+		<value>$VAR[label_visualisation_format]</value>
+	</variable>
+	<variable name="label_visualisation_artist"><!-- artist • album; the album alone with no artist -->
+		<value condition="!String.IsEmpty(MusicPlayer.Artist)">$INFO[MusicPlayer.Artist]$INFO[MusicPlayer.Album, • ]</value>
+		<value>$INFO[MusicPlayer.Album]</value>
+	</variable>
+	<variable name="label_visualisation_format"><!-- FLAC 24/96 when hi-res, FLAC when lossless, MP3 320 when lossy (meta uppercases) -->
+		<value condition="$EXP[visualisation_lossless] + [Integer.IsGreater(MusicPlayer.BitsPerSample,16) | Integer.IsGreater(MusicPlayer.SampleRate,48)]">$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitsPerSample, ]$INFO[MusicPlayer.SampleRate,/]</value>
+		<value condition="$EXP[visualisation_lossless]">$INFO[MusicPlayer.Codec]</value>
+		<value>$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitRate, ]</value>
+	</variable>
+
+	<include name="blk_visualisation">
+		<include content="ctn_helper">
+			<param name="content" value="$VAR[content_artwork_visualisation]" />
+			<param name="id" value="9300" />
+			<param name="visible" value="!Window.IsVisible(busydialog)" />
+		</include>
+		<include content="ctn_helper">
+			<param name="content" value="$VAR[content_multiart_visualisation]" />
+			<param name="id" value="9400" />
+			<param name="visible" value="!Window.IsVisible(busydialog)" />
+		</include>
+		<include content="tpl_multiart_register">
+			<param name="register" value="3400" />
+		</include>
+		<control type="visualisation" id="2"><!-- the user's visualiser, full screen, kept running under the opaque info layer (hidden, Kodi frees it), but not with the info pinned on -->
+			<visible>!$EXP[visualisation_waveform] + ![Player.ShowInfo + System.GetBool(mymusic.songthumbinvis)]</visible>
+			<width>1920</width>
+			<height>1080</height>
+		</control>
+		<control type="group"><!-- the blur and the progress: the info layer's background over the visualiser, or the Waveform floor under it -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[visualisation_blur]" />
+			</include>
+			<include content="img_blur_slideshow" /><!-- under the live blur: a song with no art (a stream) -->
+			<include content="img_blur_background">
+				<param name="window_fades" value="true" />
+			</include>
+			<include content="blk_visualisation_progress" />
+		</control>
+		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band -->
+			<visible>$EXP[visualisation_waveform]</visible>
+			<top>270</top>
+			<width>1920</width>
+			<height>540</height>
+		</control>
+		<control type="group"><!-- the info layer: art and text, fading with the blur under them -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[visualisation_info]" />
+			</include>
+			<include content="img_visualisation_art" />
+			<include content="blk_visualisation_text" />
+		</control>
+		<include content="blk_visualisation_upnext" />
+	</include>
+
+	<include name="blk_visualisation_progress"><!-- the whole screen is the progress bar: the played part lighter, a line on its edge -->
+		<control type="progress"><!-- reveal: the fill keeps its size and is clipped, as the pills' blk_hud_fill -->
+			<visible>Player.HasDuration</visible><!-- a stream has none -->
+			<width>1920</width>
+			<height>1080</height>
+			<reveal>true</reveal>
+			<info>Player.Progress</info>
+			<texturebg colordiffuse="transparent">common/white.png</texturebg>
+			<midtexture colordiffuse="ghosted5">common/white.png</midtexture>
+		</control>
+		<control type="progress"><!-- the edge: the fill stretched to the progress, drawing only its 2 right border px -->
+			<visible>Player.HasDuration + Integer.IsGreater(Player.Progress,0)</visible><!-- at 0 Kodi still draws the 2 border px, at the left edge -->
+			<width>1920</width>
+			<height>1080</height>
+			<info>Player.Progress</info>
+			<texturebg colordiffuse="transparent">common/white.png</texturebg>
+			<midtexture border="0,0,2,0" infill="false" colordiffuse="ghosted10">common/white.png</midtexture>
+		</control>
+	</include>
+
+	<include name="img_visualisation_art"><!-- the 780 square: the multiart slide, or a small cover half size on the black plate -->
+		<control type="group">
+			<left>150</left>
+			<top>148</top>
+			<width>780</width>
+			<height>780</height>
+			<control type="image"><!-- the twins swap by alpha, so the one coming in has already loaded its art -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[visualisation_cover_plate]" />
+					<param name="fadeout_time" value="1x" /><!-- a crossfade with its twin -->
+				</include>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/square_720.png">$VAR[texture_visualisation_art]</texture>
+				<fadetime>transition_1x</fadetime>
+			</control>
+			<control type="group">
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[visualisation_cover_plate]" />
+					<param name="fadeout_time" value="1x" />
+				</include>
+				<control type="image">
+					<texture colordiffuse="ff000000" diffuse="diffuses/square_720.png">common/white.png</texture>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>50%</width>
+					<height>50%</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="diffuses/square_720.png">$INFO[MusicPlayer.Cover]</texture>
+					<fadetime>transition_1x</fadetime>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<include name="blk_visualisation_text"><!-- the text column right of the art, centred on it: eyebrow, title in the palette colour, artist • album -->
+		<include content="grp_stack">
+			<param name="height" value="780" />
+			<param name="left" value="1110" />
+			<param name="top" value="148" />
+			<param name="visible" value="true" />
+			<param name="width" value="660" />
+			<itemgap>30</itemgap>
+			<usecontrolcoords>true</usecontrolcoords><!-- keeps the title's top -11 (atr_title_identity_line) -->
+			<control type="group"><!-- 22 + 10 to the title - itemgap 30: the label overhangs its group, as grp_identity_meta -->
+				<height>2</height>
+				<control type="label">
+					<width>660</width>
+					<height>22</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_visualisation_eyebrow]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+			</control>
+			<include content="txt_textbox">
+				<param name="font" value="title_identity" />
+				<param name="height_max" value="181" /><!-- three title_identity lines (blk_identity_body) -->
+				<param name="height_min" value="60" />
+				<param name="label" value="$INFO[MusicPlayer.Title]" />
+				<param name="textcolor" value="$VAR[color_visualisation_title]" />
+				<width>660</width>
+				<include content="atr_title_identity_line" />
+			</include>
+			<include content="txt_textbox">
+				<param name="height_max" value="74" /><!-- two description_l lines -->
+				<param name="height_min" value="37" />
+				<param name="label" value="$VAR[label_visualisation_artist]" />
+				<width>660</width>
+			</include>
+		</include>
+	</include>
+
+	<include name="blk_visualisation_upnext"><!-- the next song, in the bottom-right berth as the busy/volume pill: flat, its ring only (no glass, no fill) -->
+		<control type="group">
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[visualisation_upnext]" />
+			</include>
+			<include content="blk_hud_shell">
+				<param name="background_flat" value="false" />
+				<param name="left" value="1185" />
+				<param name="top" value="945" />
+				<include content="blk_hud_content">
+					<param name="icon_visible" value="false" />
+					<param name="label_bottom" value="$INFO[MusicPlayer.offset(1).Title]" />
+					<param name="label_top" value="$INFO[MusicPlayer.offset(1).Artist]" />
+					<param name="label_width" value="450" /><!-- to 20 before UP NEXT -->
+					<param name="thumb" value="$INFO[MusicPlayer.offset(1).Cover]" />
+				</include>
+				<control type="label"><!-- right aligned 30 in from the pill's right edge -->
+					<width>690</width>
+					<height>120</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$LOCALIZE[31948]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+			</include>
+		</control>
+	</include>
+
+</includes>
