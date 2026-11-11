@@ -50,6 +50,10 @@
 		<value condition="VideoPlayer.Content(episodes)">episode</value>
 		<value>movie</value>
 	</variable>
+	<variable name="label_osd_episode"><!-- the episodes rail's focused item: 2x05 • its title, as the info screen's label_season_episode -->
+		<value condition="Integer.IsLess(Container(3254).ListItem.Episode,10)">$INFO[Container(3254).ListItem.Season]$INFO[Container(3254).ListItem.Episode,x0]$INFO[Container(3254).ListItem.Title, • ]</value>
+		<value>$INFO[Container(3254).ListItem.Season]$INFO[Container(3254).ListItem.Episode,x]$INFO[Container(3254).ListItem.Title, • ]</value>
+	</variable>
 	<variable name="label_osd_exclude"><!-- the title the rails leave out: an episode's show -->
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
@@ -83,6 +87,10 @@
 	<variable name="label_osd_rail_bookmarks"><!-- Kodi's bookmarks dialog lists the chapters too -->
 		<value condition="Integer.IsGreater(Player.ChapterCount,0)">$LOCALIZE[31317]</value>
 		<value>$LOCALIZE[298]</value>
+	</variable>
+	<variable name="label_osd_rail_episodes"><!-- Next up, or this season's unplayed (Copacetic settings › Player) -->
+		<value condition="Skin.HasSetting(osd_episodes_season)">$INFO[VideoPlayer.Season,$LOCALIZE[31217] ]</value>
+		<value>$LOCALIZE[31201]</value>
 	</variable>
 	<variable name="label_osd_resolution"><!-- as the views name it -->
 		<value condition="String.StartsWith(VideoPlayer.VideoResolution,8K)">$LOCALIZE[31105]</value>
@@ -129,6 +137,11 @@
 		<value condition="String.IsEqual(VideoPlayer.VideoCodec,av1)">$LOCALIZE[31164]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">[UPPERCASE]$INFO[VideoPlayer.VideoCodec][/UPPERCASE]</value>
 	</variable>
+	<variable name="path_osd_episodes"><!-- the playing episode's next 20 in season and episode order, into the next season, specials
+	     left out; or its season's unplayed, less itself (osd_episodes_season) -->
+		<value condition="Skin.HasSetting(osd_episodes_season)">videodb://tvshows/titles/$INFO[VideoPlayer.TvShowDBID]/$INFO[VideoPlayer.Season]/?xsp=%7B%22type%22%3A%20%22episodes%22%2C%20%22rules%22%3A%20%7B%22and%22%3A%20%5B%7B%22field%22%3A%20%22playcount%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%220%22%7D%2C%20%7B%22field%22%3A%20%22episode%22%2C%20%22operator%22%3A%20%22isnot%22%2C%20%22value%22%3A%20%22$INFO[VideoPlayer.Episode]%22%7D%5D%7D%2C%20%22order%22%3A%20%7B%22method%22%3A%20%22episode%22%2C%20%22direction%22%3A%20%22ascending%22%7D%7D</value>
+		<value>videodb://tvshows/titles/$INFO[VideoPlayer.TvShowDBID]/-1/?xsp=%7B%22type%22%3A%20%22episodes%22%2C%20%22rules%22%3A%20%7B%22and%22%3A%20%5B%7B%22field%22%3A%20%22season%22%2C%20%22operator%22%3A%20%22greaterthan%22%2C%20%22value%22%3A%20%220%22%7D%2C%20%7B%22or%22%3A%20%5B%7B%22field%22%3A%20%22season%22%2C%20%22operator%22%3A%20%22greaterthan%22%2C%20%22value%22%3A%20%22$INFO[VideoPlayer.Season]%22%7D%2C%20%7B%22and%22%3A%20%5B%7B%22field%22%3A%20%22season%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%22$INFO[VideoPlayer.Season]%22%7D%2C%20%7B%22field%22%3A%20%22episode%22%2C%20%22operator%22%3A%20%22greaterthan%22%2C%20%22value%22%3A%20%22$INFO[VideoPlayer.Episode]%22%7D%5D%7D%5D%7D%5D%7D%2C%20%22order%22%3A%20%7B%22method%22%3A%20%22episode%22%2C%20%22direction%22%3A%20%22ascending%22%7D%2C%20%22limit%22%3A%2020%7D</value>
+	</variable>
 	<variable name="texture_bookmark"><!-- a bookmark's or chapter's thumb; black until it has one -->
 		<value condition="!String.IsEmpty(ListItem.Thumb)">$INFO[ListItem.Thumb]</value>
 		<value>common/black.png</value>
@@ -140,6 +153,10 @@
 	<variable name="texture_osd_playpause">
 		<value condition="Player.Playing">icons/Pause.png</value>
 		<value>icons/Play.png</value>
+	</variable>
+	<variable name="texture_osd_rail_episodes">
+		<value condition="Skin.HasSetting(osd_episodes_season)">icons/FilmStrip.png</value>
+		<value>icons/FastForward.png</value>
 	</variable>
 
 	<include name="blk_osd_bars"><!-- pure black, so the grid holds whatever the file's own bars; no gradients. Not faded: each grows in from
@@ -532,7 +549,7 @@
 		     on the first rail with items; with none, the relay hands focus back to the seek bar -->
 		<definition>
 			<control type="group" id="3650">
-				<defaultcontrol always="true">3250</defaultcontrol>
+				<defaultcontrol always="true">3254</defaultcontrol>
 				<include content="osd_rails" />
 				<control type="button" id="4729">
 					<visible allowhiddenfocus="true">false</visible>
