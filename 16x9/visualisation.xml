@@ -5,7 +5,7 @@
 	     Waveform on background, Waveform over the blur. Notes: coding-notes/copacetic/skin/visualisation.md -->
 
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression><!-- the floor mode: picking another visualiser in Kodi's settings falls back to the default layers -->
-	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black -->
+	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD, whose grid sits on the art -->
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info]</expression>
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !Window.IsVisible(musicosd) + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Window.IsVisible(musicosd) + !Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide: the cover under the OSD, and while 9300 serves a new song, as 3400 still holds the last one's -->
@@ -216,6 +216,293 @@
 				</control>
 			</include>
 		</control>
+	</include>
+
+	<!-- The music OSD (MusicOSD.xml) on the art square: the art dims, a 2 x 6 grid of 48 slots centred on it, the focused one named
+	     under the grid, and the seek bar at its foot. Every slot stays; a button that would do nothing dims and does nothing -->
+	<expression name="musicosd_grid_focus">ControlGroup(4000).HasFocus()</expression>
+	<expression name="musicosd_liked">Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(MusicPlayer.UserRating,Skin.String(like_threshold))</expression><!-- as the player pill's heart -->
+	<expression name="musicosd_lyrics">System.HasAddon(script.cu.lrclyrics)</expression>
+
+	<variable name="label_musicosd_duration"><!-- a jump forward stands in for the duration, a jump back or buffering for the time, as on video -->
+		<value condition="$EXP[osd_skip_forward]">$VAR[label_osd_skip]</value>
+		<value>$INFO[Player.Duration]</value>
+	</variable>
+	<variable name="label_musicosd_elapsed"><!-- the seek's target while one is pending, else the time -->
+		<value condition="$EXP[osd_skip_back]">$VAR[label_osd_skip]</value>
+		<value condition="Player.Caching">$VAR[label_osd_buffering]</value>
+		<value>$INFO[Player.SeekTime]</value>
+	</variable>
+	<variable name="label_musicosd_info"><!-- the info layer over the visualiser, or not: Info toggles it (Kodi's Player.ShowInfo) -->
+		<value condition="Player.ShowInfo">$LOCALIZE[31951]</value>
+		<value>$LOCALIZE[31952]</value>
+	</variable>
+	<variable name="label_musicosd_lyrics"><!-- without the add-on the slot installs it -->
+		<value condition="$EXP[musicosd_lyrics]">$LOCALIZE[24013]</value>
+		<value>$LOCALIZE[31950]</value>
+	</variable>
+	<variable name="label_musicosd_rate">
+		<value condition="$EXP[musicosd_liked]">$LOCALIZE[31948]</value>
+		<value condition="Integer.IsGreater(Skin.String(like_threshold),0)">$LOCALIZE[31947]</value>
+		<value>$LOCALIZE[31949]$INFO[MusicPlayer.UserRating, (,)]</value>
+	</variable>
+	<variable name="label_musicosd_repeat">
+		<value condition="MusicPartyMode.Enabled">$LOCALIZE[589]</value>
+		<value condition="Playlist.IsRepeatOne">$LOCALIZE[487]</value>
+		<value condition="Playlist.IsRepeat">$LOCALIZE[31945]</value>
+		<value>$LOCALIZE[31944]</value>
+	</variable>
+	<variable name="label_musicosd_shuffle">
+		<value condition="MusicPartyMode.Enabled">$LOCALIZE[589]</value>
+		<value condition="Playlist.IsRandom">$LOCALIZE[31942]</value>
+		<value>$LOCALIZE[31943]</value>
+	</variable>
+	<variable name="texture_musicosd_repeat">
+		<value condition="Playlist.IsRepeatOne">icons/RepeatOnce.png</value>
+		<value>icons/Repeat.png</value>
+	</variable>
+
+	<include name="blk_musicosd">
+		<control type="group">
+			<left>150</left>
+			<top>148</top>
+			<width>780</width>
+			<height>780</height>
+			<control type="image"><!-- a uniform dim, no gradient: the art at 40 % over black -->
+				<texture colordiffuse="letterbox60" diffuse="diffuses/square_720.png">common/white.png</texture>
+			</control>
+			<control type="group" id="4000"><!-- the grid, 288 x 96 centred on the art: Up and Down keep the column, Down from the second row to the seek bar -->
+				<left>246</left>
+				<top>342</top>
+				<width>288</width>
+				<height>96</height>
+				<include content="grp_musicosd_slot">
+					<param name="dim" value="MusicPartyMode.Enabled" /><!-- party mode keeps its own order: disabled, not hidden -->
+					<param name="icon" value="icons/Shuffle.png" />
+					<param name="id" value="4730" />
+					<param name="label" value="$VAR[label_musicosd_shuffle]" />
+					<param name="left" value="0" />
+					<param name="ondown" value="4740" />
+					<param name="onright" value="4731" />
+					<param name="top" value="0" />
+					<onclick condition="!MusicPartyMode.Enabled">PlayerControl(Random)</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="icon" value="icons/SkipBack.png" />
+					<param name="id" value="4731" />
+					<param name="label" value="$LOCALIZE[210]" />
+					<param name="left" value="48" />
+					<param name="ondown" value="4741" />
+					<param name="onleft" value="4730" />
+					<param name="onright" value="4732" />
+					<param name="top" value="0" />
+					<onclick>PlayerControl(Previous)</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="icon" value="$VAR[texture_osd_playpause]" />
+					<param name="id" value="4732" />
+					<param name="label" value="$VAR[label_osd_playpause]" />
+					<param name="left" value="96" />
+					<param name="ondown" value="4742" />
+					<param name="onleft" value="4731" />
+					<param name="onright" value="4733" />
+					<param name="top" value="0" />
+					<onclick>PlayerControl(Play)</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="icon" value="icons/Stop.png" />
+					<param name="id" value="4733" />
+					<param name="label" value="$LOCALIZE[31301]" />
+					<param name="left" value="144" />
+					<param name="ondown" value="4743" />
+					<param name="onleft" value="4732" />
+					<param name="onright" value="4734" />
+					<param name="top" value="0" />
+					<onclick>PlayerControl(Stop)</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="icon" value="icons/SkipForward.png" />
+					<param name="id" value="4734" />
+					<param name="label" value="$LOCALIZE[209]" />
+					<param name="left" value="192" />
+					<param name="ondown" value="4744" />
+					<param name="onleft" value="4733" />
+					<param name="onright" value="4735" />
+					<param name="top" value="0" />
+					<onclick>PlayerControl(Next)</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="dim" value="MusicPartyMode.Enabled" />
+					<param name="icon" value="$VAR[texture_musicosd_repeat]" />
+					<param name="id" value="4735" />
+					<param name="label" value="$VAR[label_musicosd_repeat]" />
+					<param name="left" value="240" />
+					<param name="ondown" value="4745" />
+					<param name="onleft" value="4734" />
+					<param name="top" value="0" />
+					<onclick condition="!MusicPartyMode.Enabled">PlayerControl(Repeat)</onclick><!-- off, all, one -->
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" /><!-- a mix seeds from a library song -->
+					<param name="icon" value="icons/MagicWand.png" />
+					<param name="id" value="4740" />
+					<param name="label" value="$LOCALIZE[31946]" />
+					<param name="left" value="0" />
+					<param name="onright" value="4741" />
+					<param name="onup" value="4730" />
+					<param name="top" value="48" />
+					<onclick condition="!String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=start_mix,type=song,id=$INFO[MusicPlayer.DBID])</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" /><!-- a rating is the library's -->
+					<param name="icon" value="icons/Star.png" />
+					<param name="id" value="4741" />
+					<param name="label" value="$VAR[label_musicosd_rate]" />
+					<param name="left" value="48" />
+					<param name="onleft" value="4740" />
+					<param name="onright" value="4742" />
+					<param name="onup" value="4731" />
+					<param name="top" value="48" />
+					<onclick condition="$EXP[musicosd_liked] + !String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=rate_song,id=$INFO[MusicPlayer.DBID],rating=0)</onclick><!-- with a like threshold, a quick like and unlike -->
+					<onclick condition="!$EXP[musicosd_liked] + Integer.IsGreater(Skin.String(like_threshold),0) + !String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=rate_song,id=$INFO[MusicPlayer.DBID])</onclick>
+					<onclick condition="!Integer.IsGreater(Skin.String(like_threshold),0) + !String.IsEmpty(MusicPlayer.DBID)">Action(SetRating)</onclick><!-- Kodi's rating dialog for the playing song (CApplication::OnAction) -->
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="icon" value="icons/Queue.png" />
+					<param name="id" value="4742" />
+					<param name="label" value="$LOCALIZE[559]" />
+					<param name="left" value="96" />
+					<param name="onleft" value="4741" />
+					<param name="onright" value="4743" />
+					<param name="onup" value="4732" />
+					<param name="top" value="48" />
+					<onclick>Dialog.Close(musicosd)</onclick>
+					<onclick>ActivateWindow(musicplaylist)</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="dim" value="!Integer.IsGreater(Window(home).Property(player_albumid),0)" /><!-- a song outside the library has no album -->
+					<param name="icon" value="icons/CassetteTape.png" />
+					<param name="id" value="4743" />
+					<param name="label" value="$LOCALIZE[20397]" />
+					<param name="left" value="144" />
+					<param name="onleft" value="4742" />
+					<param name="onright" value="4744" />
+					<param name="onup" value="4733" />
+					<param name="top" value="48" />
+					<onclick condition="Integer.IsGreater(Window(home).Property(player_albumid),0)">Dialog.Close(musicosd)</onclick>
+					<onclick condition="Integer.IsGreater(Window(home).Property(player_albumid),0)">ActivateWindow(music,"musicdb://albums/$INFO[Window(home).Property(player_albumid)]/",return)</onclick>
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="dim" value="!Visualisation.Enabled" /><!-- no visualiser: the info is always up -->
+					<param name="icon" value="icons/Info.png" />
+					<param name="id" value="4744" />
+					<param name="label" value="$VAR[label_musicosd_info]" />
+					<param name="left" value="192" />
+					<param name="onleft" value="4743" />
+					<param name="onright" value="4745" />
+					<param name="onup" value="4734" />
+					<param name="top" value="48" />
+					<onclick condition="Visualisation.Enabled">Dialog.Close(musicosd)</onclick>
+					<onclick condition="Visualisation.Enabled">Action(Info,visualisation)</onclick><!-- the window's own toggle: the OSD, a modal dialog, would swallow it -->
+				</include>
+				<include content="grp_musicosd_slot">
+					<param name="icon" value="icons/Quotes.png" />
+					<param name="id" value="4745" />
+					<param name="label" value="$VAR[label_musicosd_lyrics]" />
+					<param name="left" value="240" />
+					<param name="onleft" value="4744" />
+					<param name="onup" value="4735" />
+					<param name="top" value="48" />
+					<onclick condition="$EXP[musicosd_lyrics]">Dialog.Close(musicosd)</onclick>
+					<onclick condition="$EXP[musicosd_lyrics]">RunScript(script.cu.lrclyrics)</onclick>
+					<onclick condition="!$EXP[musicosd_lyrics]">InstallAddon(script.cu.lrclyrics)</onclick><!-- the same slot reads Get lyrics -->
+				</include>
+			</control>
+			<control type="group"><!-- the label line: the focused slot's name, 1 under the grid and centred on its column, so it never covers a row -->
+				<visible>$EXP[musicosd_grid_focus]</visible>
+				<left>91</left>
+				<top>439</top>
+				<width>358</width>
+				<height>42</height>
+				<animation effect="slide" end="48,0" time="0" condition="Control.HasFocus(4731) | Control.HasFocus(4741)">Conditional</animation>
+				<animation effect="slide" end="96,0" time="0" condition="Control.HasFocus(4732) | Control.HasFocus(4742)">Conditional</animation>
+				<animation effect="slide" end="144,0" time="0" condition="Control.HasFocus(4733) | Control.HasFocus(4743)">Conditional</animation>
+				<animation effect="slide" end="192,0" time="0" condition="Control.HasFocus(4734) | Control.HasFocus(4744)">Conditional</animation>
+				<animation effect="slide" end="240,0" time="0" condition="Control.HasFocus(4735) | Control.HasFocus(4745)">Conditional</animation>
+				<include content="blk_modal_pill">
+					<param name="align" value="center" />
+				</include>
+			</control>
+			<include content="blk_musicosd_seekbar" />
+		</control>
+	</include>
+
+	<include name="blk_musicosd_seekbar">
+		<!-- At the art's foot, its width less 30 each side: the times in the slots above the track (elapsed left, duration right), where
+		     a skip's jump and buffering swap in as on video (DialogSeekBar.xml); Up goes back to the grid's middle column -->
+		<control type="group">
+			<left>30</left>
+			<top>688</top>
+			<width>720</width>
+			<height>62</height>
+			<control type="label">
+				<width>360</width>
+				<height>22</height>
+				<aligny>center</aligny>
+				<label>$VAR[label_musicosd_elapsed]</label>
+				<font>meta</font>
+				<textcolor>ghosted50_flat</textcolor>
+			</control>
+			<control type="label">
+				<left>360</left>
+				<width>360</width>
+				<height>22</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$VAR[label_musicosd_duration]</label>
+				<font>meta</font>
+				<textcolor>ghosted50_flat</textcolor>
+			</control>
+			<include content="grp_osd_track">
+				<param name="onup" value="4742" />
+				<param name="scrub" value="true" />
+				<param name="top" value="32" />
+				<param name="width" value="720" />
+			</include>
+		</control>
+	</include>
+
+	<include name="grp_musicosd_slot">
+		<!-- One 48 slot of the grid: btn_osd and its icon (img_osd_button). Left and Right stop at the row's ends -->
+		<param name="dim" default="false" /><!-- true: ghosted20, the button would do nothing -->
+		<param name="ondown" default="60" />
+		<param name="onleft" default="noop" />
+		<param name="onright" default="noop" />
+		<param name="onup" default="noop" />
+		<definition><!-- two top-level controls, as Kodi only fills a <nested /> one level into the definition -->
+			<include content="btn_osd">
+				<param name="id" value="$PARAM[id]" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="ondown" value="$PARAM[ondown]" />
+				<param name="onup" value="$PARAM[onup]" />
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<onleft>$PARAM[onleft]</onleft>
+				<onright>$PARAM[onright]</onright>
+				<nested />
+			</include>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>48</width>
+				<height>48</height>
+				<include content="img_osd_button">
+					<param name="dim" value="$PARAM[dim]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="id" value="$PARAM[id]" />
+				</include>
+			</control>
+		</definition>
 	</include>
 
 </includes>

@@ -292,8 +292,7 @@
 	</include>
 
 	<include name="blk_osd_seekbar">
-		<!-- On the bottom bar: elapsed and duration in the monospaced meta font either side of the 1500 track, which draws
-		     the 2 px back, the streaming cache, the chapter ticks and the 4 px progress. scrub adds Kodi's seek slider 60 -->
+		<!-- On the bottom bar: elapsed and duration in the monospaced meta font either side of the 1500 track (grp_osd_track) -->
 		<param name="ondown" default="noop" /><!-- scrub: the slider's Down -->
 		<param name="scrub" default="false" />
 		<definition>
@@ -320,44 +319,65 @@
 					<font>meta</font>
 					<textcolor>ghosted50_flat</textcolor>
 				</control>
-				<control type="group">
-					<left>150</left>
-					<width>1500</width>
-					<height>30</height>
-					<control type="image">
-						<top>14</top>
-						<width>1500</width>
-						<height>2</height>
-						<texture colordiffuse="gunmetal">common/white.png</texture>
-					</control>
-					<control type="progress"><!-- what a stream has cached ahead, under the progress -->
-						<top>13</top>
-						<width>1500</width>
-						<height>4</height>
-						<info>Player.ProgressCache</info>
-						<texturebg colordiffuse="transparent">common/white.png</texturebg>
-						<midtexture colordiffuse="ghosted20_flat">common/white.png</midtexture>
-					</control>
-					<control type="ranges"><!-- a tick where each chapter after the first starts (Kodi's pairs end there), under the progress. Range
-					     textures keep their file width (2 px); their height scales by the control's over texturebg's, so the tick file is 1 px tall, as white.png -->
-						<top>7</top>
-						<width>1500</width>
-						<height>16</height>
-						<info>Player.Chapters</info>
-						<texturebg colordiffuse="transparent">common/white.png</texturebg>
-						<righttexture colordiffuse="ghosted40_flat">controls/ChapterTick.png</righttexture>
-					</control>
-					<control type="progress"><!-- with a pending seek, its target -->
-						<top>13</top>
-						<width>1500</width>
-						<height>4</height>
-						<info>Player.SeekBar</info>
-						<texturebg colordiffuse="transparent">common/white.png</texturebg>
-					</control>
-					<include content="btn_osd_scrub" condition="$PARAM[scrub]">
-						<param name="ondown" value="$PARAM[ondown]" />
-					</include>
+				<include content="grp_osd_track">
+					<param name="left" value="150" />
+					<param name="ondown" value="$PARAM[ondown]" />
+					<param name="scrub" value="$PARAM[scrub]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_osd_track">
+		<!-- The seek bar's 30-tall track: the 2 px back, the streaming cache, the chapter ticks and the 4 px progress. scrub adds Kodi's
+		     seek slider 60 (the video OSD's and the music OSD's) -->
+		<param name="left" default="0" />
+		<param name="ondown" default="noop" /><!-- scrub: the slider's Down -->
+		<param name="onup" default="4000" />
+		<param name="scrub" default="false" />
+		<param name="top" default="0" />
+		<param name="width" default="1500" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>30</height>
+				<control type="image">
+					<top>14</top>
+					<width>$PARAM[width]</width>
+					<height>2</height>
+					<texture colordiffuse="gunmetal">common/white.png</texture>
 				</control>
+				<control type="progress"><!-- what a stream has cached ahead, under the progress -->
+					<top>13</top>
+					<width>$PARAM[width]</width>
+					<height>4</height>
+					<info>Player.ProgressCache</info>
+					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+					<midtexture colordiffuse="ghosted20_flat">common/white.png</midtexture>
+				</control>
+				<control type="ranges"><!-- a tick where each chapter after the first starts (Kodi's pairs end there), under the progress. Range
+				     textures keep their file width (2 px); their height scales by the control's over texturebg's, so the tick file is 1 px tall, as white.png -->
+					<top>7</top>
+					<width>$PARAM[width]</width>
+					<height>16</height>
+					<info>Player.Chapters</info>
+					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+					<righttexture colordiffuse="ghosted40_flat">controls/ChapterTick.png</righttexture>
+				</control>
+				<control type="progress"><!-- with a pending seek, its target -->
+					<top>13</top>
+					<width>$PARAM[width]</width>
+					<height>4</height>
+					<info>Player.SeekBar</info>
+					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+				</control>
+				<include content="btn_osd_scrub" condition="$PARAM[scrub]">
+					<param name="ondown" value="$PARAM[ondown]" />
+					<param name="onup" value="$PARAM[onup]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -366,15 +386,17 @@
 		<!-- Kodi's seek slider over the track: Left and Right step 1% and seek there (PlayerControl(SeekPercentage)); the 4 x 30 nib
 		     shows only while it has focus. The HUD bar and nib share a height, so the nib draws at half its 8 x 60 -->
 		<param name="ondown" />
+		<param name="onup" default="4000" />
+		<param name="width" default="1500" />
 		<definition>
 			<control type="slider" id="60">
-				<width>1500</width>
+				<width>$PARAM[width]</width>
 				<height>30</height>
 				<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
 				<textureslidernib colordiffuse="transparent">controls/SliderNibHud.png</textureslidernib>
 				<textureslidernibfocus colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernibfocus>
 				<action>seek</action>
-				<onup>4000</onup>
+				<onup>$PARAM[onup]</onup>
 				<ondown>$PARAM[ondown]</ondown>
 			</control>
 		</definition>
