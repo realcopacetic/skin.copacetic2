@@ -5,35 +5,30 @@
 	     Waveform on background, Waveform over the blur. Notes: coding-notes/copacetic/skin/visualisation.md -->
 
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression><!-- the floor mode: picking another visualiser in Kodi's settings falls back to the default layers -->
-	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression><!-- the music OSD's rails floor has covered the window: no slides are made under it -->
+	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression><!-- the music OSD's rails floor has covered the window: no slides are made under it, and the art and text re-enter as it lifts -->
 	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD, whose grid sits on the art -->
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info]</expression>
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !Window.IsVisible(musicosd) + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
-	<expression name="visualisation_slide_shown">!Window.IsVisible(musicosd) + !Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide: the cover under the OSD, and while 9300 serves a new song, as 3400 still holds the last one's -->
+	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
 	<expression name="visualisation_cover_plate">[!$EXP[visualisation_slide_shown] | String.IsEqual(Control.GetLabel(3400),Player.Art(thumb))] + [String.IsEmpty(Player.Art(thumb)) | [!String.IsEmpty(Container(9300).ListItem.Art(icon_width)) + [Integer.IsLess(Container(9300).ListItem.Art(icon_width),500) | Integer.IsLess(Container(9300).ListItem.Art(icon_height),500)]]]</expression><!-- the cover shows and is under 500 on its short side, measured by 9300 (icon_shape) on Kodi's cached copy, or there is none (Kodi's default cover): half size on the black plate, as add-on info's icon -->
 	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression><!-- MusicPlayer.Codec is the decoder's ffmpeg name -->
 
-	<!-- plugins: 9300 serves the playing song (cover blur, palette, the cover's shape, the multiart family into 3400), 9400 the
+	<!-- plugins: 9300 serves the playing song (cover blur, the cover's shape, the multiart family into 3400), 9400 the
 	     slide 3400 shows, once 9300 has reseeded it (else the last song's slide, stamped with this song). The art URLs come
 	     last: a "|" in one ends a plugin URL's options; song= reruns each song -->
 	<variable name="content_artwork_visualisation">
-		<value condition="Player.HasAudio">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;icon_shape=true&amp;multiart=thumb,artist.thumb,artist.fanart&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;prop_key=visualisation&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
+		<value condition="Player.HasAudio">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;icon_shape=true&amp;multiart=thumb,artist.thumb&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;prop_key=visualisation&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<variable name="content_multiart_visualisation">
 		<value condition="$EXP[visualisation_blur] + !Container(9300).IsUpdating + Player.HasAudio + !String.IsEmpty(Control.GetLabel(3400)) + !$EXP[visualisation_covered]">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;prop_key=visualisation_slide&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_url=$INFO[Control.GetLabel(3400)]</value>
 	</variable>
-	<variable name="params_visualisation_darken"><!-- measured on the blur where the text column and the up-next pill sit; the palette comes from that part of it -->
-		<value>background_darken=true&amp;background_darken_rects=(1110,420,660,240),(1185,945,720,120)&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true</value>
+	<variable name="params_visualisation_darken"><!-- measured on the blur where the text column and the up-next pill sit -->
+		<value>background_darken=true&amp;background_darken_rects=(1110,420,660,240),(1185,945,720,120)&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 	</variable>
 
-	<variable name="texture_visualisation_art"><!-- the multiart slide; the cover while the OSD is up, or with no family -->
+	<variable name="texture_visualisation_art"><!-- the multiart slide (the album and artist thumbs); the cover with no family -->
 		<value condition="$EXP[visualisation_slide_shown]">$INFO[Control.GetLabel(3400)]</value>
 		<value>$INFO[MusicPlayer.Cover]</value><!-- the cover, else Kodi's default one -->
-	</variable>
-	<variable name="color_visualisation_title"><!-- the palette of the blur under it: the slide's, under a modal the cover's, as texture_blur -->
-		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background_palette_primary))">$INFO[Container(9400).ListItem.Art(background_palette_primary)]</value>
-		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value>
-		<value>ibis</value>
 	</variable>
 
 	<variable name="label_visualisation_eyebrow"><!-- year · duration · format: fixed-length pieces only; each row needs its lead field -->
@@ -45,9 +40,8 @@
 		<value condition="!String.IsEmpty(MusicPlayer.Artist)">$INFO[MusicPlayer.Artist]$INFO[MusicPlayer.Album, • ]</value>
 		<value>$INFO[MusicPlayer.Album]</value>
 	</variable>
-	<variable name="label_visualisation_format"><!-- FLAC 24/96 when hi-res, FLAC when lossless, MP3 320 when lossy (meta uppercases) -->
-		<value condition="$EXP[visualisation_lossless] + [Integer.IsGreater(MusicPlayer.BitsPerSample,16) | Integer.IsGreater(MusicPlayer.SampleRate,48)]">$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitsPerSample, ]$INFO[MusicPlayer.SampleRate,/]</value>
-		<value condition="$EXP[visualisation_lossless]">$INFO[MusicPlayer.Codec]</value>
+	<variable name="label_visualisation_format"><!-- FLAC 16/44.1 when lossless, MP3 320 when lossy (meta uppercases) -->
+		<value condition="$EXP[visualisation_lossless]">$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitsPerSample, ]$INFO[MusicPlayer.SampleRate,/]</value>
 		<value>$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitRate, ]</value>
 	</variable>
 
@@ -90,8 +84,22 @@
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_info]" />
 			</include>
-			<include content="img_visualisation_art" />
-			<include content="blk_visualisation_text" />
+			<control type="group"><!-- back from the music OSD's rails: the art enters, then the text -->
+				<include content="efx_txt_entrance_conditional">
+					<param name="center" value="540,538" />
+					<param name="condition" value="!$EXP[visualisation_covered]" />
+				</include>
+				<include content="img_visualisation_art" />
+			</control>
+			<control type="group">
+				<include content="efx_txt_entrance_conditional">
+					<param name="center" value="1440,538" />
+					<param name="condition" value="!$EXP[visualisation_covered]" />
+					<param name="delay_fade" value="0.5x" />
+					<param name="delay_zoom_slide" value="0.75x" />
+				</include>
+				<include content="blk_visualisation_text" />
+			</control>
 		</control>
 		<include content="blk_visualisation_upnext" />
 	</include>
@@ -152,7 +160,7 @@
 		</control>
 	</include>
 
-	<include name="blk_visualisation_text"><!-- the text column right of the art, centred on it: eyebrow, title in the palette colour, artist • album -->
+	<include name="blk_visualisation_text"><!-- the text column right of the art, centred on it: eyebrow, title in ibis, artist • album -->
 		<include content="grp_stack">
 			<param name="height" value="780" />
 			<param name="left" value="1110" />
@@ -177,7 +185,7 @@
 				<param name="height_max" value="181" /><!-- three title_identity lines (blk_identity_body) -->
 				<param name="height_min" value="60" />
 				<param name="label" value="$INFO[MusicPlayer.Title]" />
-				<param name="textcolor" value="$VAR[color_visualisation_title]" />
+				<param name="textcolor" value="ibis" />
 				<width>660</width>
 				<include content="atr_title_identity_line" />
 			</include>
@@ -236,28 +244,28 @@
 		<value>$INFO[Player.SeekTime]</value>
 	</variable>
 	<variable name="label_musicosd_info"><!-- the info layer over the visualiser, or not: Info toggles it (Kodi's Player.ShowInfo) -->
-		<value condition="Player.ShowInfo">$LOCALIZE[31949]</value>
-		<value>$LOCALIZE[31950]</value>
+		<value condition="Player.ShowInfo">$LOCALIZE[31959]</value>
+		<value>$LOCALIZE[31960]</value>
 	</variable>
 	<variable name="label_musicosd_lyrics"><!-- without the add-on, or with it disabled, the slot installs or enables it -->
 		<value condition="$EXP[musicosd_lyrics]">$LOCALIZE[24013]</value>
-		<value>$LOCALIZE[31948]</value>
+		<value>$LOCALIZE[31958]</value>
 	</variable>
 	<variable name="label_musicosd_rate">
-		<value condition="$EXP[musicosd_liked]">$LOCALIZE[31946]</value>
+		<value condition="$EXP[musicosd_liked]">$LOCALIZE[31956]</value>
 		<value condition="Integer.IsGreater(Skin.String(like_threshold),0)">$ADDON[script.copacetic.helper 32822]</value>
-		<value>$LOCALIZE[31947]$INFO[MusicPlayer.UserRating, (,)]</value>
+		<value>$LOCALIZE[31957]$INFO[MusicPlayer.UserRating, (,)]</value>
 	</variable>
 	<variable name="label_musicosd_repeat">
 		<value condition="MusicPartyMode.Enabled">$LOCALIZE[589]</value>
 		<value condition="Playlist.IsRepeatOne">$LOCALIZE[487]</value>
-		<value condition="Playlist.IsRepeat">$LOCALIZE[31945]</value>
-		<value>$LOCALIZE[31944]</value>
+		<value condition="Playlist.IsRepeat">$LOCALIZE[31955]</value>
+		<value>$LOCALIZE[31954]</value>
 	</variable>
 	<variable name="label_musicosd_shuffle">
 		<value condition="MusicPartyMode.Enabled">$LOCALIZE[589]</value>
-		<value condition="Playlist.IsRandom">$LOCALIZE[31942]</value>
-		<value>$LOCALIZE[31943]</value>
+		<value condition="Playlist.IsRandom">$LOCALIZE[31952]</value>
+		<value>$LOCALIZE[31953]</value>
 	</variable>
 	<variable name="texture_musicosd_rate"><!-- a like threshold makes Rate a like toggle -->
 		<value condition="Integer.IsGreater(Skin.String(like_threshold),0)">icons/Heart.png</value>
@@ -526,9 +534,10 @@
 	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
 
-	<variable name="content_artwork_musicosd"><!-- 9300 in the music OSD: the focused rail item, as the info dialogs' rails; nothing while the grid is up -->
+	<variable name="content_artwork_musicosd"><!-- 9300 in the music OSD: the focused rail item, as the info dialogs' rails; else the playing song, so the floor
+	     enters on its blur, darkened as the rails' -->
 		<value condition="$EXP[musicosd_rails]">$VAR[content_artwork_infoscreen]</value>
-		<value>special://skin/extras/empty/</value>
+		<value condition="Player.HasAudio">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_background_darken_infoscreen]&amp;prop_key=musicosd&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<variable name="label_musicosd_hint"><!-- the next rail with items, as the rails' labels (mappings_infoscreen.json) -->
 		<value condition="Control.HasFocus(3220) + $EXP[musicosd_rail_3221]">$INFO[MusicPlayer.Album]</value>
@@ -560,6 +569,10 @@
 		<include content="ctn_artwork">
 			<param name="scope" value="musicosd" />
 		</include>
+		<include content="ctn_multiart"><!-- the focused item's slides (an artist's fanart), into register 3400, as on Home -->
+			<param name="scope" value="infoscreen" />
+		</include>
+		<include content="txt_multiart" />
 		<include content="ctn_typewriter"><!-- the focused item's name, as on Home: the strips draw none -->
 			<param name="scope" value="infoscreen" />
 		</include>
