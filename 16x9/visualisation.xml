@@ -7,6 +7,7 @@
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression><!-- the floor mode: picking another visualiser in Kodi's settings falls back to the default layers -->
 	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression><!-- the music OSD's rails floor has covered the window: no slides are made under it, and the art and text re-enter as it lifts -->
 	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD, whose grid sits on the art -->
+	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321) + Window.IsActive(visualisation)</expression><!-- the veil over Waveform is up: not while the blur enters, lands or leaves (the lines can't fade), nor with no blur. Hidden, Kodi stops Waveform -->
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info]</expression>
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
@@ -74,14 +75,21 @@
 				<param name="window_fades" value="true" />
 			</include>
 		</control>
-		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band -->
-			<visible>$EXP[visualisation_waveform]</visible>
+		<control type="group" id="5320"><!-- window arrival: hidden until the live blur's warm fade-in (2x delay + 3x) ends, as 5302 -->
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_5x">WindowOpen</animation>
+		</control>
+		<control type="group" id="5321"><!-- payload arrival: hidden while 9300 has no blur, and for 3x after one lands, its cold fade-in, as 5307 -->
+			<visible>!String.IsEmpty(Container(9300).ListItem.Art(background))</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_3x">Visible</animation>
+		</control>
+		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band; only under its veil -->
+			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_veiled]</visible>
 			<top>270</top>
 			<width>1920</width>
 			<height>540</height>
 		</control>
 		<control type="group"><!-- the veil: one copy of the blur at 95 % over Waveform's opaque lines (helper WAVEFORM_LOOK, ghosted), so they read as ghosted5
-		     and take the art's colour; over the blur itself it changes nothing. A stream with no art has no blur, so its lines show whole -->
+		     and take the art's colour; over the blur itself it changes nothing. Waveform only draws while it is up (visualisation_veiled) -->
 			<visible>$EXP[visualisation_waveform]</visible>
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_blur]" />
