@@ -5,13 +5,29 @@
 	     subtitle stays readable -->
 	<visible>VideoPlayer.IsFullscreen</visible>
 	<zorder>2</zorder>
+	<onload>ClearProperty(player_identity_videoosd,home)</onload><!-- video gone full screen, or the skin reloaded (every control rebuilt at 600): both logos sized again -->
+	<onload>RunScript(script.copacetic.helper,action=size_identity,window=seekbar)</onload>
 	<include content="ani_windowopen/close_fade1x" />
 	<controls>
+		<include content="prb_flags"><!-- the play-start flag: 6345 feeds texture_mpaa, checked by 6341 -->
+			<param name="scope" value="player" />
+		</include>
+		<include content="img_texture_check">
+			<param name="id" value="6341" />
+			<param name="texture" value="$VAR[texture_mpaa]" />
+		</include>
+		<control type="group"><!-- the identity lockup: with the seek bar, and on its own for a video's first seconds (osd_playstart), with its rating flag -->
+			<visible>[$EXP[osd_seekbar_state] | $EXP[osd_playstart]] + $EXP[osd_unobstructed] + !Window.IsVisible(1190) + !Window.IsVisible(1191)</visible>
+			<include content="ani_visible/hidden_fade1x" />
+			<include content="blk_osd_identity">
+				<param name="flag" value="$EXP[osd_playstart]" />
+				<param name="window" value="seekbar" />
+			</include>
+		</control>
 		<control type="group">
-			<visible>$EXP[osd_seekbar_state] + $EXP[osd_unobstructed] + !Window.IsVisible(1190)</visible><!-- the play next card sits in the seek bar's corner; the OSD's dialogs
+			<visible>$EXP[osd_seekbar_state] + $EXP[osd_unobstructed] + !Window.IsVisible(1190) + !Window.IsVisible(1191)</visible><!-- Play next's card and the skip button sit in the seek bar's corner; the OSD's dialogs
 			     (a rail item's info, zorder 1, among them) would sit under it, and a settings dialog's help text over it -->
 			<include content="ani_visible/hidden_fade1x" />
-			<include content="blk_osd_identity" />
 			<control type="label"><!-- a jump back, over the elapsed time -->
 				<visible>$EXP[osd_skip_back]</visible>
 				<left>60</left>
@@ -22,7 +38,16 @@
 				<label>$VAR[label_osd_skip]</label>
 				<font>meta</font>
 				<textcolor>ghosted50_flat</textcolor>
-				<include content="ani_visible/hidden_fade1x" />
+				<include content="ani_{type}_fade"><!-- reversible, so a hide mid fade-in (a chapter jump's stray offset) fades back from there -->
+					<param name="reversible" value="true" />
+					<param name="time" value="1x" />
+					<param name="type" value="Visible" />
+				</include>
+				<include content="ani_hidden_fade"><!-- the hide waits 0.5x and reverses unseen if the jump returns: after a chapter jump the
+				     helper clears player_seek_chapter just after the next step's pending label goes -->
+					<param name="delay" value="0.5x" />
+					<param name="reversible" value="true" />
+				</include>
 			</control>
 			<control type="label"><!-- a jump forward, over the duration -->
 				<visible>$EXP[osd_skip_forward]</visible>
@@ -35,10 +60,18 @@
 				<label>$VAR[label_osd_skip]</label>
 				<font>meta</font>
 				<textcolor>ghosted50_flat</textcolor>
-				<include content="ani_visible/hidden_fade1x" />
+				<include content="ani_{type}_fade"><!-- as the jump back's -->
+					<param name="reversible" value="true" />
+					<param name="time" value="1x" />
+					<param name="type" value="Visible" />
+				</include>
+				<include content="ani_hidden_fade"><!-- as the jump back's -->
+					<param name="delay" value="0.5x" />
+					<param name="reversible" value="true" />
+				</include>
 			</control>
 			<control type="label">
-				<visible>Player.Caching + !$EXP[osd_skip_back]</visible><!-- shares the jump label's spot; waits 3x, so a seek's short cache shows the jump -->
+				<visible>Player.Caching + !$EXP[osd_skip_back] + !$EXP[osd_chapter_eyebrow]</visible><!-- shares the jump label's spot; waits 3x, so a seek's short cache shows the jump -->
 				<left>60</left>
 				<top>983</top>
 				<width>600</width>
@@ -51,6 +84,7 @@
 					<param name="delay" value="3x" />
 				</include>
 			</control>
+			<include content="txt_osd_chapter" /><!-- after a chapter jump, in the jump label's spot -->
 			<include content="blk_osd_seekbar" />
 		</control>
 		<control type="image"><!-- the pause glyph, for a pause's first 2 s (video_paused, Timers.xml); a pause made in the OSD has gone by when it closes -->

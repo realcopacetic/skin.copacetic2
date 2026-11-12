@@ -16,10 +16,10 @@
 		<!-- Surface area: playnext settings and the generated playnext_hold include (notes: Surface area).
 		     No window-level visible here, or the dialog gets no input (notes: Modal, not modeless). -->
 
-		<control type="group"><!-- the card: the queued episode's fanart, 15 in from the bottom right corner -->
-			<visible>Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead))</visible><!-- the playnext timer's start terms: hides the card in the tick before onstop closes 1190 (Stop, the advance); the hold pauses inside the lead, so it stays -->
-			<right>15</right>
-			<bottom>15</bottom>
+		<control type="group"><!-- the card: the queued episode's fanart, 12 in from the bottom right corner, so its pill ends 60 up, as the skip button's -->
+			<visible>Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]</visible><!-- the playnext timer's start terms: hides the card in the tick before onstop closes 1190 (Stop, the advance); the hold pauses inside the lead, so it stays -->
+			<right>12</right>
+			<bottom>12</bottom>
 			<width>498</width>
 			<height>280</height>
 			<control type="image"><!-- 498 is half modal_thumb_16x9's 996, so its 24-texel corners draw at 12 -->
@@ -31,10 +31,10 @@
 					<param name="condition" value="true" />
 				</include>
 			</control>
-			<control type="group"><!-- countdown: the fill shrinks to the left with the time left of the lead; hidden while paused, and for good once the hold has (notes: Countdown) -->
+			<control type="group"><!-- countdown: the fill shrinks to the left with the time left of the lead; hidden while paused, before the lead (a card opened at the credits), and for good once the hold has (notes: Countdown) -->
 				<animation effect="fade" end="0" time="0">WindowClose</animation><!-- a close resets the lead-20 open leg; hide the bar for the window's fade -->
 				<include content="ani_conditional_fade1x">
-					<param name="condition" value="!Player.Paused + String.IsEmpty(Window(1190).Property(playnext_hold))" />
+					<param name="condition" value="!Player.Paused + String.IsEmpty(Window(1190).Property(playnext_hold)) + Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead))" />
 				</include>
 				<control type="image"><!-- left cap: the left edge of a 12-texel diffuse, drawn 1:1 -->
 					<width>12</width>
