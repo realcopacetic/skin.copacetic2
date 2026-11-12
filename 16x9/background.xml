@@ -7,7 +7,9 @@
 		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value><!-- slide blur: same radius as the base, so slide 0 resolves to the base's cache path -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background))">$INFO[Container(9300).ListItem.Art(background)]</value>
 		<value condition="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value><!-- bridge, info dialogs only: the last blur while a hop's reopen serves. In a window an aborted serve holds its own blur (helper), and an item with no art melts to the floor -->
+		<value condition="$EXP[visualisation_bridge]">$INFO[Window(home).Property(background_blur_visualisation)]</value><!-- the visualisation's blur, into the window its Queue slot opens, until that window's own serve lands -->
 	</variable>
+	<expression name="visualisation_bridge">Window.Is(musicplaylist) + !String.IsEmpty(Window(home).Property(visualisation_bridge)) + !String.IsEmpty(Window(home).Property(background_blur_visualisation))</expression><!-- set by the music OSD's Queue slot, cleared by the playlist's exit (atr_window_loads): the visualisation's blur holds across the change. Window.Is reads the window the condition runs in, so the playlist's own mounts only, not a dialog's glass over it (notes: Visualisation bridge) -->
 
 	<variable name="texture_splash_blur"><!-- the splash's blur (custom_splash.xml), by the last digit of the start-up second: five, two digits each -->
 		<value condition="String.EndsWith(Window(home).Property(splash_variant),1) | String.EndsWith(Window(home).Property(splash_variant),6)">backgrounds/splash_blur_2.jpg</value>
@@ -32,16 +34,18 @@
 		<param name="condition_alt" default="false" />
 		<param name="target" default="Container(9300).ListItem.Art(background_darken)" />
 		<param name="target_alt" default="Container(9300).ListItem.Art(background_darken)" /><!-- second source on the same band table, so a source flip never cross-fades two ladders (notes: target_alt) -->
+		<param name="condition_bridge" default="false" /><!-- third source: the visualisation bridge's darken, while it stands in for an empty 9300 -->
+		<param name="target_bridge" default="Window(home).Property(background_darken_visualisation)" />
 		<param name="time" default="0.5x" />
 		<definition><!-- targets hold the helper's exact % black, in 10 % bands; each row takes its darker end's grey, 255 x (1 - %), so the ratio holds -->
-			<animation effect="fadediffuse" end="ffe6e6e6" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],0) + Integer.IsLessOrEqual($PARAM[target],10)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],0) + Integer.IsLessOrEqual($PARAM[target_alt],10)]">Conditional</animation>
-			<animation effect="fadediffuse" end="ffcccccc" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],10) + Integer.IsLessOrEqual($PARAM[target],20)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],10) + Integer.IsLessOrEqual($PARAM[target_alt],20)]">Conditional</animation>
-			<animation effect="fadediffuse" end="ffb3b3b3" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],20) + Integer.IsLessOrEqual($PARAM[target],30)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],20) + Integer.IsLessOrEqual($PARAM[target_alt],30)]">Conditional</animation>
-			<animation effect="fadediffuse" end="ff999999" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],30) + Integer.IsLessOrEqual($PARAM[target],40)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],30) + Integer.IsLessOrEqual($PARAM[target_alt],40)]">Conditional</animation>
-			<animation effect="fadediffuse" end="ff808080" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],40) + Integer.IsLessOrEqual($PARAM[target],50)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],40) + Integer.IsLessOrEqual($PARAM[target_alt],50)]">Conditional</animation>
-			<animation effect="fadediffuse" end="ff666666" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],50) + Integer.IsLessOrEqual($PARAM[target],60)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],50) + Integer.IsLessOrEqual($PARAM[target_alt],60)]">Conditional</animation>
-			<animation effect="fadediffuse" end="ff4d4d4d" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],60) + Integer.IsLessOrEqual($PARAM[target],70)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],60) + Integer.IsLessOrEqual($PARAM[target_alt],70)]">Conditional</animation>
-			<animation effect="fadediffuse" end="ff404040" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],70)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],70)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ffe6e6e6" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],0) + Integer.IsLessOrEqual($PARAM[target],10)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],0) + Integer.IsLessOrEqual($PARAM[target_alt],10)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],0) + Integer.IsLessOrEqual($PARAM[target_bridge],10)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ffcccccc" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],10) + Integer.IsLessOrEqual($PARAM[target],20)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],10) + Integer.IsLessOrEqual($PARAM[target_alt],20)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],10) + Integer.IsLessOrEqual($PARAM[target_bridge],20)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ffb3b3b3" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],20) + Integer.IsLessOrEqual($PARAM[target],30)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],20) + Integer.IsLessOrEqual($PARAM[target_alt],30)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],20) + Integer.IsLessOrEqual($PARAM[target_bridge],30)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ff999999" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],30) + Integer.IsLessOrEqual($PARAM[target],40)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],30) + Integer.IsLessOrEqual($PARAM[target_alt],40)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],30) + Integer.IsLessOrEqual($PARAM[target_bridge],40)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ff808080" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],40) + Integer.IsLessOrEqual($PARAM[target],50)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],40) + Integer.IsLessOrEqual($PARAM[target_alt],50)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],40) + Integer.IsLessOrEqual($PARAM[target_bridge],50)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ff666666" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],50) + Integer.IsLessOrEqual($PARAM[target],60)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],50) + Integer.IsLessOrEqual($PARAM[target_alt],60)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],50) + Integer.IsLessOrEqual($PARAM[target_bridge],60)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ff4d4d4d" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],60) + Integer.IsLessOrEqual($PARAM[target],70)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],60) + Integer.IsLessOrEqual($PARAM[target_alt],70)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],60) + Integer.IsLessOrEqual($PARAM[target_bridge],70)]">Conditional</animation>
+			<animation effect="fadediffuse" end="ff404040" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],70)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],70)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],70)]">Conditional</animation>
 		</definition>
 	</include>
 
@@ -50,10 +54,14 @@
 		<param name="target" default="Window(home).Property(background_darken_9300)" />
 		<param name="target_multiart" default="Window(home).Property(icon_darken_9400)" />
 		<param name="time" default="0.5x" />
+		<param name="condition_bridge" default="false" />
+		<param name="target_bridge" default="Window(home).Property(background_darken_visualisation)" />
 		<definition>
 			<include content="efx_art_darken">
 				<param name="condition" value="![$PARAM[condition_multiart]]" />
 				<param name="condition_alt" value="$PARAM[condition_multiart]" />
+				<param name="condition_bridge" value="$PARAM[condition_bridge]" />
+				<param name="target_bridge" value="$PARAM[target_bridge]" />
 				<param name="target" value="$PARAM[target]" />
 				<param name="target_alt" value="$PARAM[target_multiart]" />
 				<param name="time" value="$PARAM[time]" />
@@ -110,6 +118,7 @@
 	<include name="img_blur_background">
 		<param name="colordiffuse" default="ffffffff" /><!-- the music floor's veil passes veil95 -->
 		<param name="copy_0x" default="true" /><!-- false for a veil: Kodi fades each image in a group on its own, so a second copy at 95 % would let 0.25 % through -->
+		<param name="close_condition" default="true" /><!-- when the close melt plays (window_fades); read as the close starts -->
 		<param name="cold_entry" default="true" /><!-- the live layer fades in 3x when its payload lands after init; a mount whose entry is Visible passes false, as the first Visible animation wins (notes: Cold entry) -->
 		<param name="darken_condition_multiart" default="$EXP[blur_band_source_backstage]" /><!-- when darken_target_multiart rules (efx_multiart_darken) -->
 		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" /><!-- a ladder, not a colour variable (notes: darken_target) -->
@@ -126,13 +135,14 @@
 				<include content="ani_windowopen/close_fade1x" condition="$PARAM[window_fades]">
 					<param name="close_time" value="1x" />
 					<param name="fadein" value="false" />
+					<param name="fadeout" value="$PARAM[close_condition]" />
 				</include>
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
 				<nested /><!-- under the live layer: img_blur_floored's floor twin -->
 				<control type="group">
-					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))]</visible><!-- the bridge may stand in for an empty 9300: an info dialog's reopen on a hop, never a window; a fresh open's init reads it before onload clears it (notes: bridge) -->
+					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))] | $EXP[visualisation_bridge]</visible><!-- the bridge may stand in for an empty 9300: an info dialog's reopen on a hop, never a window; a fresh open's init reads it before onload clears it (notes: bridge) -->
 					<include content="ani_{type}_fade" condition="$PARAM[window_fades]"><!-- warm entry: payload already true at init, so no Visible edge (notes: Warm entry) -->
 						<param name="condition" value="$PARAM[entry_condition]" />
 						<param name="delay" value="$PARAM[entry_delay]" />
@@ -154,6 +164,7 @@
 					</include>
 					<control type="group"><!-- one ladder for both copies: a group's fadediffuse tints its children; inside the gated group, so it runs only when they do -->
 						<include content="efx_multiart_darken">
+							<param name="condition_bridge" value="String.IsEmpty(Container(9300).ListItem.Art(background)) + $EXP[visualisation_bridge]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
 							<param name="target" value="$PARAM[darken_target]" />
 							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
