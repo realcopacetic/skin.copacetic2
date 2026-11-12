@@ -3,15 +3,16 @@
 	<!-- musicosd: the grid and seek bar on the visualisation window's art (blk_musicosd); Down from the seek bar, the rails (blk_musicosd_rails).
 	     Closes after 3 s idle unless a rail has focus (osd_idle, Timers.xml) -->
 	<onload condition="!String.IsEqual(Container(3220).CurrentItem,MusicPlayer.PlaylistPosition)">RunScript(script.copacetic.helper,action=container_reset,id=3220,item=$INFO[MusicPlayer.PlaylistPosition])</onload><!-- the Playlist rail opens on the playing song: Kodi keeps this dialog's last selection -->
-	<onunload>SetProperty(musicosd_loaded,true,home)</onunload>
+	<onload>SetProperty(ready,true,musicosd)</onload><!-- read through the cache Kodi filled at init, so musicosd_ready turns true a frame later (notes: First open) -->
+	<onunload>ClearProperty(ready,musicosd)</onunload>
 	<defaultcontrol always="true">4732</defaultcontrol>
 	<!-- no zorder: as Kodi's dialogs' default, so a menu, an info dialog or Select opened over it draws over it, with no step aside -->
 	<controls>
 		<include content="blk_musicosd_backstage" />
 		<control type="group">
 			<include content="ani_windowopen/close_fade1x" />
-			<include content="ani_conditional_fade1x"><!-- Kodi loads this dialog on its first open, after the frame's time is taken, so the open fade is spent
-			     before it draws: the first open holds it until the next timer tick, then fades it in (musicosd_open, Timers.xml) -->
+			<include content="ani_conditional_fade1x"><!-- Kodi loads this dialog on its first open, after the frame's time is taken, so the open fade
+			     is spent before it draws: this one starts on the next frame, on a fresh clock -->
 				<param name="condition" value="$EXP[musicosd_ready]" />
 			</include>
 			<control type="group"><!-- back from the rails it enters with the art under it -->
