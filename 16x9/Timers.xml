@@ -12,10 +12,20 @@
 
   <timer>
     <name>playnext</name>
-    <start reset="true">Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead))</start>
-    <stop>![Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead))]</stop>
+    <description>Play next's card: inside the lead, or from where the helper says credits run to the end (player_credits, with the skip setting on)</description>
+    <start reset="true">Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]</start>
+    <stop>![Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]]</stop>
     <onstart>ActivateWindow(1190)</onstart>
     <onstop>Dialog.Close(1190)</onstop>
+  </timer>
+
+  <timer>
+    <name>skip</name>
+    <description>The skip button (custom_skip.xml, skip.xml): open while the playhead is in the helper's skip segment, full screen and playing (a pause shows the pause screen, the button back on resume) with no OSD, info screen or Play next card over it, unless dismissed for that segment (player_skip_dismissed holds its start); it stops when the button isn't up (a close it didn't make) or the helper publishes another segment while open (a seek forward, a named chapter of another kind), so the next pass opens it afresh on that one</description>
+    <start reset="true">Skin.HasSetting(skip_segments) + Window.IsVisible(fullscreenvideo) + !Player.Paused + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo) + !Window.IsVisible(1190) + !String.IsEmpty(Window(home).Property(player_skip_start)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_skip_start)) + Integer.IsLess(Player.Time(secs),Window(home).Property(player_skip_end)) + !String.IsEqual(Window(home).Property(player_skip_dismissed),Window(home).Property(player_skip_start))</start>
+    <stop>![Skin.HasSetting(skip_segments) + Window.IsVisible(fullscreenvideo) + !Player.Paused + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo) + !Window.IsVisible(1190) + !String.IsEmpty(Window(home).Property(player_skip_start)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_skip_start)) + Integer.IsLess(Player.Time(secs),Window(home).Property(player_skip_end)) + !String.IsEqual(Window(home).Property(player_skip_dismissed),Window(home).Property(player_skip_start))] | !Window.IsVisible(1191) | !String.IsEqual(Window(1191).Property(skip_start),Window(home).Property(player_skip_start))</stop>
+    <onstart>ActivateWindow(1191)</onstart>
+    <onstop>Dialog.Close(1191)</onstop>
   </timer>
 
   <timer>
@@ -24,6 +34,15 @@
     <start reset="true">Player.Playing + !String.IsEmpty(Window(1190).Property(playnext_hold))</start>
     <stop>!Player.Playing | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(playnext_resumed),1)</stop>
     <onstop condition="Player.Playing">ClearProperty(playnext_hold,1190)</onstop>
+  </timer>
+
+  <timer>
+    <name>video_start</name>
+    <description>a video's first seconds full screen: the seek bar's identity lockup with its rating flag from 1 s to 5 s (osd_playstart).
+      The helper sets player_start at AV start (not when it joins mid-playback); the OSD or the info screen ends it early</description>
+    <start reset="true">!String.IsEmpty(Window(home).Property(player_start)) + VideoPlayer.IsFullscreen</start>
+    <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_start),5) | Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo) | !VideoPlayer.IsFullscreen</stop>
+    <onstart>ClearProperty(player_start,home)</onstart>
   </timer>
 
   <timer>
