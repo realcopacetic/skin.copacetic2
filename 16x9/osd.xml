@@ -3,7 +3,7 @@
 	<!-- The video OSD and the player states under it: black bars, top bar, button row and seek bar on a fixed grid.
 	     Notes: coding-notes/copacetic/skin/osd.md -->
 
-	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.Chapter,0) + !$EXP[osd_skip_pending] + [[Control.HasFocus(60) + !Window.IsActive(videobookmarks)] | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression><!-- the chapter over the elapsed time:
+	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.ChapterCount,0) + !$EXP[osd_skip_pending] + [[Control.HasFocus(60) + !Window.IsActive(videobookmarks)] | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression><!-- the chapter over the elapsed time:
 	     scrubbing the OSD's slider, or a chapter jump just made (the helper's player_seek_chapter), whose offset Kodi doesn't report reliably -->
 	<expression name="osd_clearlogo_present">!String.IsEmpty(VideoPlayer.Art(clearlogo)) | !String.IsEmpty(VideoPlayer.Art(tvshow.clearlogo))</expression>
 	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression><!-- a zorder 2 dialog the OSD opens or leads to, or a rail item's info (1): Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
@@ -49,9 +49,10 @@
 	<variable name="label_osd_buffering">
 		<value>[UPPERCASE]$LOCALIZE[10213][/UPPERCASE]$INFO[Player.CacheLevel, ,%]</value>
 	</variable>
-	<variable name="label_osd_chapter"><!-- the playing chapter's name, else Chapter n -->
+	<variable name="label_osd_chapter"><!-- the playing chapter's name, else Chapter n; none before the first chapter, or while a seek
+	     leaves Kodi's chapter 0 (up to 200 ms: FFmpeg files have no time until the next packet) -->
 		<value condition="!String.IsEmpty(Player.ChapterName)">$INFO[Player.ChapterName]</value>
-		<value>$LOCALIZE[21396] $INFO[Player.Chapter]</value>
+		<value condition="Integer.IsGreater(Player.Chapter,0)">$LOCALIZE[21396] $INFO[Player.Chapter]</value>
 	</variable>
 	<variable name="label_osd_dbtype"><!-- the playing item's library type, for the helper's cast -->
 		<value condition="VideoPlayer.Content(episodes)">episode</value>
