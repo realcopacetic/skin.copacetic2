@@ -248,8 +248,12 @@
 		<value>$VAR[label_osd_buffering]</value>
 	</variable>
 	<variable name="label_musicosd_info"><!-- the info layer over the visualiser, or not: Info toggles it (Kodi's Player.ShowInfo) -->
-		<value condition="Player.ShowInfo">$LOCALIZE[31959]</value>
+		<value condition="Player.ShowInfo | !Visualisation.Enabled">$LOCALIZE[31959]</value>
 		<value>$LOCALIZE[31960]</value>
+	</variable>
+	<variable name="texture_musicosd_info"><!-- the layer's state, as Shuffle and Repeat show theirs (up for good with no visualiser); the label says what OK does -->
+		<value condition="Player.ShowInfo | !Visualisation.Enabled">icons/Eye.png</value>
+		<value>icons/EyeSlash.png</value>
 	</variable>
 	<variable name="label_musicosd_lyrics"><!-- without the add-on, or with it disabled, the slot installs or enables it -->
 		<value condition="$EXP[musicosd_lyrics]">$LOCALIZE[24013]</value>
@@ -417,7 +421,7 @@
 				</include>
 				<include content="grp_musicosd_slot">
 					<param name="dim" value="!Visualisation.Enabled" /><!-- no visualiser: the info is always up -->
-					<param name="icon" value="icons/Info.png" />
+					<param name="icon" value="$VAR[texture_musicosd_info]" />
 					<param name="id" value="4744" />
 					<param name="label" value="$VAR[label_musicosd_info]" />
 					<param name="left" value="192" />
@@ -525,21 +529,15 @@
 				<onup>4000</onup>
 				<ondown>3600</ondown>
 			</control>
-			<control type="image"><!-- at 0 the progress draws nothing: the nib at the start -->
-				<visible>Control.HasFocus(64) + Integer.IsEqual(Player.SeekBar,0)</visible>
-				<top>68</top>
-				<width>4</width>
-				<height>30</height>
-				<texture colordiffuse="ghosted">common/white.png</texture>
-			</control>
-			<control type="progress"><!-- the 4 x 30 nib at the seek's target while it has focus, as the video slider's -->
+			<control type="slider"><!-- the nib at the seek's target while 64 has focus, the video slider's (btn_osd_scrub): unfocusable, it draws
+			     its plain nib; the bar is 60 tall, so the 8 x 60 nib draws at 4 x 30 -->
 				<visible>Control.HasFocus(64)</visible>
 				<top>68</top>
 				<width>720</width>
 				<height>30</height>
 				<info>Player.SeekBar</info>
-				<texturebg colordiffuse="transparent">common/white.png</texturebg>
-				<midtexture border="0,0,4,0" infill="false" colordiffuse="ghosted">common/white.png</midtexture>
+				<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
+				<textureslidernib colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernib>
 			</control>
 		</control>
 	</include>
@@ -587,6 +585,7 @@
 	<expression name="musicosd_rail_3223">Integer.IsGreater(Container(3223).NumItems,0)</expression>
 	<expression name="musicosd_rail_3224">Integer.IsGreater(Container(3224).NumItems,0)</expression>
 	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
+	<expression name="musicosd_ready">Skin.TimerIsRunning(musicosd_open) | !String.IsEmpty(Window(home).Property(musicosd_loaded))</expression><!-- the first open waits for the timer; later ones are loaded -->
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
 
 	<variable name="content_artwork_musicosd"><!-- 9300 in the music OSD: the focused rail item, as the info dialogs' rails; else the playing song, so the floor
