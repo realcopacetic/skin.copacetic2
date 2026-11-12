@@ -12,10 +12,20 @@
 
   <timer>
     <name>playnext</name>
-    <start reset="true">Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead))</start>
-    <stop>![Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead))]</stop>
+    <description>Play next's card: inside the lead, or from where the helper says credits run to the end (player_credits, with the skip setting on)</description>
+    <start reset="true">Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]</start>
+    <stop>![Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]]</stop>
     <onstart>ActivateWindow(1190)</onstart>
     <onstop>Dialog.Close(1190)</onstop>
+  </timer>
+
+  <timer>
+    <name>skip</name>
+    <description>The skip button (custom_skip.xml, skip.xml): open while the playhead is in the helper's skip segment, full screen with no OSD or Play next card over it, unless dismissed for that segment (player_skip_dismissed holds its start)</description>
+    <start reset="true">Skin.HasSetting(skip_segments) + Window.IsVisible(fullscreenvideo) + !Window.IsVisible(videoosd) + !Window.IsVisible(1190) + !String.IsEmpty(Window(home).Property(player_skip_start)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_skip_start)) + Integer.IsLess(Player.Time(secs),Window(home).Property(player_skip_end)) + !String.IsEqual(Window(home).Property(player_skip_dismissed),Window(home).Property(player_skip_start))</start>
+    <stop>![Skin.HasSetting(skip_segments) + Window.IsVisible(fullscreenvideo) + !Window.IsVisible(videoosd) + !Window.IsVisible(1190) + !String.IsEmpty(Window(home).Property(player_skip_start)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_skip_start)) + Integer.IsLess(Player.Time(secs),Window(home).Property(player_skip_end)) + !String.IsEqual(Window(home).Property(player_skip_dismissed),Window(home).Property(player_skip_start))]</stop>
+    <onstart>ActivateWindow(1191)</onstart>
+    <onstop>Dialog.Close(1191)</onstop>
   </timer>
 
   <timer>
