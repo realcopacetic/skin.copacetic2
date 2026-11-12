@@ -10,7 +10,7 @@
 	     (notes: Context menu thumbnail) -->
 
 	<expression name="modal_open">System.HasVisibleModalDialog + !$EXP[dialog_passthrough]</expression><!-- a modal dialog is up, busy spinners aside: host content steps back -->
-	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(selectvideoversion) | Window.IsActive(selectvideoextra) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(virtualkeyboard) | Window.IsActive(numericinput) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter) | Window.IsActive(textviewer) | Window.IsActive(pictureinfo) | Window.IsActive(smartplaylistrule)</expression><!-- dialogs on the modal shell: Select and its Choose version / Choose extra copies, then the keyboards, the DialogSettings.xml names after mediasource, then the rest -->
+	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(selectvideoversion) | Window.IsActive(selectvideoextra) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(virtualkeyboard) | Window.IsActive(numericinput) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter) | Window.IsActive(textviewer) | Window.IsActive(pictureinfo) | Window.IsActive(smartplaylistrule) | Window.IsActive(playerprocessinfo)</expression><!-- dialogs on the modal shell: Select and its Choose version / Choose extra copies, then the keyboards, the DialogSettings.xml names after mediasource, then the rest -->
 
 	<expression name="modal_versions">Window.IsVisible(selectvideoversion) | Window.IsVisible(selectvideoextra) | Window.IsVisible(managevideoversions) | Window.IsVisible(managevideoextras)</expression><!-- Choose version / extra and the managers: rows named by version, detail by stream; IsVisible holds through the close -->
 	<expression name="label2_versions_row_empty">String.IsEmpty(ListItem.Label2) + ![$EXP[modal_versions] + [!String.IsEmpty(ListItem.Duration) | !String.IsEmpty(ListItem.VideoResolution)]]</expression><!-- the managers set no Label2: the stream line stands in -->
@@ -62,6 +62,15 @@
 	<variable name="label_pictureinfo_size">
 		<value condition="!String.IsEmpty(Slideshow.Resolution)">$INFO[Slideshow.Resolution]$INFO[Slideshow.FileSize, • ]</value>
 		<value>$INFO[Slideshow.FileSize]</value>
+	</variable>
+	<variable name="label_processinfo_videodecoder"><!-- PlayerProcessInfo's rows -->
+		<value condition="Player.Process(videohwdecoder)">$INFO[Player.Process(videodecoder)] • HW</value>
+		<value>$INFO[Player.Process(videodecoder)]</value>
+	</variable>
+	<variable name="label_processinfo_deinterlace"><!-- Kodi sets "unknown" until the decoder reports and "none" for no filter: then the scan type -->
+		<value condition="!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none) + !String.IsEqual(Player.Process(deintmethod),unknown)">$INFO[Player.Process(deintmethod)]</value>
+		<value condition="String.IsEqual(Player.Process(videoscantype),i)">$LOCALIZE[31970]</value>
+		<value>$LOCALIZE[31969]</value>
 	</variable>
 
 	<expression name="contextmenu_live">String.IsEqual(Window(home).Property(contextmenu_region),primary)</expression>
@@ -609,6 +618,38 @@
 					<label>$PARAM[label2]</label>
 					<font>description_s</font>
 					<textcolor>ghosted50</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_row_inline">
+		<!-- blk_modal_row_info on one line, for a column without a thumbnail: the name on the left, the value
+		     right-aligned from 330, so a long one (a screen mode) runs past the half; hidden while empty -->
+		<param name="label" />
+		<param name="label2" />
+		<param name="visible" default="true" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<width>1054</width>
+				<height>100</height>
+				<control type="label">
+					<left>30</left>
+					<width>300</width>
+					<height>100</height>
+					<label>$PARAM[label2]</label>
+					<font>description_l</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="label">
+					<left>330</left>
+					<width>694</width>
+					<height>100</height>
+					<align>right</align>
+					<label>$PARAM[label]</label>
+					<font>description_l</font>
+					<textcolor>ghosted</textcolor>
 				</control>
 			</control>
 		</definition>

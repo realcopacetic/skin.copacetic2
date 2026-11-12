@@ -1,8 +1,170 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- playerprocessinfo -->
-	<!-- Stub until designed (notes: blk_window_stub) -->
+	<!-- playerprocessinfo: Kodi's labels for the playing stream, one tab of rows at a time; the key that
+	     opens it (o, or the remote's title) also closes it -->
+	<defaultcontrol always="true">4501</defaultcontrol>
+	<zorder>2</zorder>
+	<onload condition="Player.HasVideo">SetFocus(4502)</onload><!-- after the initial visibility, so Video's enable has been read -->
+	<include content="ani_windowopen/close_modal" />
 	<controls>
-		<include content="blk_window_stub" />
+		<include content="grp_modal_topmost">
+			<param name="xml" value="DialogPlayerProcessInfo.xml" />
+			<include content="blk_modal_shell">
+				<include content="blk_modal_column">
+					<param name="heading" value="$LOCALIZE[10116]" />
+					<param name="width" value="1054" />
+					<control type="grouplist"><!-- Audio; empty rows drop out -->
+						<visible>String.IsEqual(Window(playerprocessinfo).Property(processinfo_tab),audio)</visible>
+						<top>100</top>
+						<width>1054</width>
+						<height>600</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[Player.Process(audiodecoder)]" />
+							<param name="label2" value="$LOCALIZE[31962]" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder))" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[Player.Process(audiochannels)]" />
+							<param name="label2" value="$LOCALIZE[31963]" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiochannels))" />
+						</include>
+						<include content="blk_modal_row_inline"><!-- Kodi gives Hz, grouped by the locale: no kHz without arithmetic -->
+							<param name="label" value="$INFO[Player.Process(audiosamplerate),, Hz]" />
+							<param name="label2" value="$LOCALIZE[613]" />
+							<param name="visible" value="!String.IsEqual(Player.Process(audiosamplerate),0)" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[Player.Process(audiobitspersample)]" />
+							<param name="label2" value="$LOCALIZE[31964]" />
+							<param name="visible" value="!String.IsEqual(Player.Process(audiobitspersample),0)" />
+						</include>
+					</control>
+					<control type="grouplist"><!-- Video: Kodi formats unset numbers as zeros -->
+						<visible>String.IsEqual(Window(playerprocessinfo).Property(processinfo_tab),video)</visible>
+						<top>100</top>
+						<width>1054</width>
+						<height>600</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$VAR[label_processinfo_videodecoder]" />
+							<param name="label2" value="$LOCALIZE[31962]" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder))" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[Player.Process(videowidth)]×$INFO[Player.Process(videoheight)]" />
+							<param name="label2" value="$LOCALIZE[169]" />
+							<param name="visible" value="!String.IsEqual(Player.Process(videowidth),0)" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[Player.Process(videofps)]" />
+							<param name="label2" value="$LOCALIZE[31965]" />
+							<param name="visible" value="!String.IsEqual(Player.Process(videofps),0.000)" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[Player.Process(videodar)]" />
+							<param name="label2" value="$LOCALIZE[31966]" />
+							<param name="visible" value="!String.IsEqual(Player.Process(videodar),0.00)" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[Player.Process(pixformat)]" />
+							<param name="label2" value="$LOCALIZE[31967]" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(pixformat))" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$VAR[label_processinfo_deinterlace]" />
+							<param name="label2" value="$LOCALIZE[31968]" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder))" />
+						</include>
+					</control>
+					<control type="grouplist"><!-- System -->
+						<visible>String.IsEqual(Window(playerprocessinfo).Property(processinfo_tab),system)</visible>
+						<top>100</top>
+						<width>1054</width>
+						<height>600</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[System.ScreenResolution]" />
+							<param name="label2" value="$LOCALIZE[31615]" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[System.FPS]" />
+							<param name="label2" value="$LOCALIZE[31971]" />
+						</include>
+						<include content="blk_modal_row_inline"><!-- Android reports none -->
+							<param name="label" value="$INFO[System.CPUUsage]" />
+							<param name="label2" value="$LOCALIZE[31972]" />
+							<param name="visible" value="System.SupportsCPUUsage" />
+						</include>
+						<include content="blk_modal_row_inline">
+							<param name="label" value="$INFO[System.Memory(used.percent)]" />
+							<param name="label2" value="$LOCALIZE[31973]" />
+						</include>
+						<include content="blk_modal_row_inline"><!-- empty for local files, which aren't cached -->
+							<param name="label" value="$INFO[Player.CacheLevel,,%]" />
+							<param name="label2" value="$LOCALIZE[439]" />
+							<param name="visible" value="!String.IsEmpty(Player.CacheLevel)" />
+						</include>
+					</control>
+				</include>
+				<include content="blk_modal_buttons"><!-- tabs: each shows its rows on focus and keeps them while focus is on the X -->
+					<param name="ondown" value="4001" />
+					<param name="onleft" value="noop" />
+					<param name="onup" value="4001" />
+					<include content="btn_modal">
+						<param name="id" value="4501" />
+						<param name="label" value="$LOCALIZE[292]" />
+						<onfocus>SetProperty(processinfo_tab,audio,playerprocessinfo)</onfocus>
+					</include>
+					<include content="btn_modal"><!-- disabled, not hidden, during music, so the strip keeps its balance -->
+						<param name="id" value="4502" />
+						<param name="label" value="$LOCALIZE[291]" />
+						<enable>Player.HasVideo</enable>
+						<onfocus>SetProperty(processinfo_tab,video,playerprocessinfo)</onfocus>
+					</include>
+					<include content="btn_modal">
+						<param name="id" value="4503" />
+						<param name="label" value="$LOCALIZE[13000]" />
+						<onfocus>SetProperty(processinfo_tab,system,playerprocessinfo)</onfocus>
+					</include>
+				</include>
+				<include content="blk_modal_button_icons">
+					<include content="img_modal_button">
+						<param name="icon" value="icons/Waveform.png" />
+						<param name="id" value="4501" />
+					</include>
+					<include content="img_modal_button">
+						<param name="icon" value="icons/Play.png" />
+						<param name="id" value="4502" />
+					</include>
+					<include content="img_modal_button">
+						<param name="icon" value="icons/AppWindow.png" />
+						<param name="id" value="4503" />
+					</include>
+				</include>
+				<include content="blk_modal_button_pinned"><!-- close, in the heading row -->
+					<param name="icon" value="icons/X.png" />
+					<param name="id" value="4001" />
+					<param name="label" value="$LOCALIZE[15067]" />
+					<param name="top" value="58" />
+					<onup>4503</onup><!-- the strip's last, not where it was left -->
+					<ondown>4501</ondown><!-- the strip's first -->
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick>Action(Back)</onclick>
+				</include>
+			</include>
+			<include content="blk_modal_button_label">
+				<animation effect="slide" end="0,-50" time="0" condition="!Control.IsEnabled(4502) + Control.HasFocus(4501)">Conditional</animation><!-- a disabled Video stays in the strip, but the counts skip it -->
+				<animation effect="slide" end="0,50" time="0" condition="!Control.IsEnabled(4502) + Control.HasFocus(4503)">Conditional</animation>
+			</include>
+			<include content="blk_modal_button_label_pinned">
+				<param name="id" value="4001" />
+				<param name="top" value="219" />
+			</include>
+		</include>
 	</controls>
 </window>
