@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- playerprocessinfo: Kodi gives it no controls; every value is an infolabel, so the rows are plain labels
-	     on three tabs. The key that opens it (title, or o on a keyboard) also closes it -->
+	     on three tabs. Kodi opens it only from video playback (title, or o on a keyboard); the same key closes it -->
 	<defaultcontrol always="true">4001</defaultcontrol>
 	<zorder>2</zorder>
 	<onload condition="Player.HasVideo">SetFocus(4002)</onload>
@@ -13,7 +13,7 @@
 				<include content="blk_modal_column"><!-- a tab's rows show while it has focus, and stay while focus is on cancel -->
 					<param name="heading" value="$LOCALIZE[10116]" />
 					<param name="width" value="1054" />
-					<control type="grouplist"><!-- Audio tab -->
+					<control type="grouplist"><!-- Audio tab: video playback fills Player.Process; music (PAPlayer) leaves it empty and fills MusicPlayer -->
 						<top>100</top>
 						<width>1054</width>
 						<height>600</height>
@@ -25,22 +25,42 @@
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[31962]" />
 							<param name="label2" value="$INFO[Player.Process(audiodecoder)]" />
-							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder))" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEqual(Player.Process(audiodecoder),unknown)" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[14301]" />
 							<param name="label2" value="$INFO[Player.Process(audiochannels)]" />
-							<param name="visible" value="!String.IsEmpty(Player.Process(audiochannels))" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEqual(Player.Process(audiochannels),unknown)" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[613]" />
 							<param name="label2" value="$INFO[Player.Process(audiosamplerate),, Hz]" />
-							<param name="visible" value="!String.IsEqual(Player.Process(audiosamplerate),0)" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEqual(Player.Process(audiosamplerate),0)" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[31963]" />
 							<param name="label2" value="$INFO[Player.Process(audiobitspersample),, bit]" />
-							<param name="visible" value="!String.IsEqual(Player.Process(audiobitspersample),0)" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEqual(Player.Process(audiobitspersample),0)" />
+						</include>
+						<include content="blk_modal_row_value">
+							<param name="label" value="$LOCALIZE[31962]" />
+							<param name="label2" value="$INFO[MusicPlayer.Codec]" />
+							<param name="visible" value="String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEmpty(MusicPlayer.Codec)" />
+						</include>
+						<include content="blk_modal_row_value">
+							<param name="label" value="$LOCALIZE[14301]" />
+							<param name="label2" value="$INFO[MusicPlayer.Channels]" />
+							<param name="visible" value="String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEmpty(MusicPlayer.Channels)" />
+						</include>
+						<include content="blk_modal_row_value">
+							<param name="label" value="$LOCALIZE[613]" />
+							<param name="label2" value="$INFO[MusicPlayer.SampleRate,, kHz]" />
+							<param name="visible" value="String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEmpty(MusicPlayer.SampleRate)" />
+						</include>
+						<include content="blk_modal_row_value">
+							<param name="label" value="$LOCALIZE[31963]" />
+							<param name="label2" value="$INFO[MusicPlayer.BitsPerSample,, bit]" />
+							<param name="visible" value="String.IsEmpty(Player.Process(audiodecoder)) + !String.IsEmpty(MusicPlayer.BitsPerSample)" />
 						</include>
 					</control>
 					<control type="grouplist"><!-- Video tab -->
@@ -55,7 +75,7 @@
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[31962]" />
 							<param name="label2" value="$VAR[label_processinfo_videodecoder]" />
-							<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder))" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder)) + !String.IsEqual(Player.Process(videodecoder),unknown)" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[169]" />
@@ -75,15 +95,15 @@
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[31966]" />
 							<param name="label2" value="$INFO[Player.Process(pixformat)]" />
-							<param name="visible" value="!String.IsEmpty(Player.Process(pixformat))" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(pixformat)) + !String.IsEqual(Player.Process(pixformat),unknown)" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[16038]" />
 							<param name="label2" value="$INFO[Player.Process(deintmethod)]" />
-							<param name="visible" value="!String.IsEmpty(Player.Process(deintmethod))" />
+							<param name="visible" value="!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),unknown)" />
 						</include>
 					</control>
-					<control type="grouplist"><!-- System tab: CPU hides on Android, which reports none; cache only while streaming -->
+					<control type="grouplist"><!-- System tab: CPU only where Kodi measures it (not Android), cache only while streaming -->
 						<top>100</top>
 						<width>1054</width>
 						<height>600</height>
@@ -95,27 +115,27 @@
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[131]" />
 							<param name="label2" value="$INFO[System.ScreenResolution]" />
-							<param name="visible" value="!String.IsEmpty(System.ScreenResolution)" />
+							<param name="visible" value="true" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[31964]" />
 							<param name="label2" value="$INFO[System.FPS,, fps]" />
-							<param name="visible" value="!String.IsEmpty(System.FPS)" />
+							<param name="visible" value="true" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[31967]" />
 							<param name="label2" value="$INFO[System.CpuUsage]" />
-							<param name="visible" value="!System.Platform.Android + !String.IsEmpty(System.CpuUsage)" />
+							<param name="visible" value="System.SupportsCPUUsage" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[31968]" />
 							<param name="label2" value="$INFO[System.Memory(used.percent)]" />
-							<param name="visible" value="!String.IsEmpty(System.Memory(used.percent))" />
+							<param name="visible" value="true" />
 						</include>
 						<include content="blk_modal_row_value">
 							<param name="label" value="$LOCALIZE[439]" />
 							<param name="label2" value="$INFO[Player.CacheLevel,,%]" />
-							<param name="visible" value="!String.IsEmpty(Player.CacheLevel)" />
+							<param name="visible" value="Player.IsInternetStream" />
 						</include>
 					</control>
 				</include>
