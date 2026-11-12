@@ -5,10 +5,11 @@
 
 	<variable name="texture_blur">
 		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value><!-- slide blur: same radius as the base, so slide 0 resolves to the base's cache path -->
-		<value condition="$EXP[visualisation_bridge] + !$EXP[artwork_current_primary]">$INFO[Window(home).Property(visualisation_bridge)]</value><!-- the visualisation's blur, into the playlist its Queue slot opens, ahead of a 9300 still holding the last visit's item until this visit's serve lands (notes: Visualisation bridge) -->
+		<value condition="$EXP[visualisation_bridged]">$INFO[Window(home).Property(visualisation_bridge)]</value><!-- the visualisation's blur, into the playlist its Queue slot opens, ahead of a 9300 still holding the last visit's item until this visit's first serve lands (notes: Visualisation bridge) -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background))">$INFO[Container(9300).ListItem.Art(background)]</value>
 		<value condition="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value><!-- bridge, info dialogs only: the last blur while a hop's reopen serves. In a window an aborted serve holds its own blur (helper), and an item with no art melts to the floor -->
 	</variable>
+	<expression name="visualisation_bridged">$EXP[visualisation_bridge] + ![!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(current),Window(home).Property(artwork_visit))]</expression><!-- the bridge stands in: 9300 holds no serve of this visit (an identity ends with its visit), so not the last visit's kept item -->
 	<expression name="visualisation_bridge">Window.Is(musicplaylist) + !String.IsEmpty(Window(home).Property(visualisation_bridge))</expression><!-- the blur the visualisation showed (its slide's or its cover's), copied by the music OSD's Queue slot and cleared by the playlist's exit (atr_window_loads). Window.Is reads the window the condition runs in, so the playlist's own mounts only, not a dialog's glass over it (notes: Visualisation bridge) -->
 
 	<variable name="texture_splash_blur"><!-- the splash's blur (custom_splash.xml), by the last digit of the start-up second: five, two digits each -->
@@ -164,7 +165,7 @@
 					</include>
 					<control type="group"><!-- one ladder for both copies: a group's fadediffuse tints its children; inside the gated group, so it runs only when they do -->
 						<include content="efx_multiart_darken">
-							<param name="condition_bridge" value="$EXP[visualisation_bridge] + !$EXP[artwork_current_primary]" />
+							<param name="condition_bridge" value="$EXP[visualisation_bridged]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
 							<param name="target" value="$PARAM[darken_target]" />
 							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />

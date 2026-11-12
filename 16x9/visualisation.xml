@@ -268,6 +268,7 @@
 	<expression name="musicosd_liked">Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(MusicPlayer.UserRating,Skin.String(like_threshold))</expression><!-- as the player pill's heart -->
 	<expression name="musicosd_album">Integer.IsGreater(Window(home).Property(player_albumid),0) + $EXP[musicosd_song_ready]</expression>
 	<expression name="musicosd_lyrics">System.AddonIsEnabled(script.cu.lrclyrics)</expression>
+	<expression name="musicosd_bridgeable">!String.IsEmpty(Window(home).Property(background_blur_visualisation)) + [String.IsEmpty(Window(home).Property(background_blur_visualisation_slide)) | String.IsEqual(Window(home).Property(background_blur_visualisation_slide),Window(home).Property(background_blur_visualisation))]</expression><!-- the visualisation shows its cover's blur: no slide, or slide 0 (the cover's cache path). A stale slide only drops the bridge -->
 	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression><!-- Shuffle and Repeat act on the playing queue: none for a song played on its own (PlayerControl's current playlist), and party mode keeps its own order -->
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression><!-- past the queue's end Kodi stops and resets it (CPlayListPlayer::PlayNext); repeat one restarts the song -->
 
@@ -427,11 +428,9 @@
 					<param name="onright" value="4743" />
 					<param name="onup" value="4732" />
 					<param name="top" value="48" />
-					<onclick condition="!String.IsEmpty(Window(home).Property(background_blur_visualisation_slide))">SetProperty(visualisation_bridge,$INFO[Window(home).Property(background_blur_visualisation_slide)],home)</onclick><!-- the blur the visualisation shows holds into the playlist
-					     (visualisation_bridge): under the OSD, its slide's (blur_band_source_backstage), else its cover's -->
-					<onclick condition="!String.IsEmpty(Window(home).Property(background_blur_visualisation_slide))">SetProperty(visualisation_bridge_darken,$INFO[Window(home).Property(background_darken_visualisation_slide)],home)</onclick>
-					<onclick condition="String.IsEmpty(Window(home).Property(background_blur_visualisation_slide)) + !String.IsEmpty(Window(home).Property(background_blur_visualisation))">SetProperty(visualisation_bridge,$INFO[Window(home).Property(background_blur_visualisation)],home)</onclick>
-					<onclick condition="String.IsEmpty(Window(home).Property(background_blur_visualisation_slide)) + !String.IsEmpty(Window(home).Property(background_blur_visualisation))">SetProperty(visualisation_bridge_darken,$INFO[Window(home).Property(background_darken_visualisation)],home)</onclick>
+					<onclick condition="$EXP[musicosd_bridgeable]">SetProperty(visualisation_bridge,$INFO[Window(home).Property(background_blur_visualisation)],home)</onclick><!-- the cover's blur holds into the playlist
+					     (visualisation_bridge), when the visualisation shows it: not over another slide, which melts as before -->
+					<onclick condition="$EXP[musicosd_bridgeable]">SetProperty(visualisation_bridge_darken,$INFO[Window(home).Property(background_darken_visualisation)],home)</onclick>
 					<onclick>Dialog.Close(musicosd,true)</onclick><!-- at once: its unload clears the artwork visit, which the playlist's landing then stamps -->
 					<onclick>ActivateWindow(musicplaylist)</onclick>
 				</include>
