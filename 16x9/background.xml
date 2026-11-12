@@ -5,11 +5,11 @@
 
 	<variable name="texture_blur">
 		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value><!-- slide blur: same radius as the base, so slide 0 resolves to the base's cache path -->
+		<value condition="$EXP[visualisation_bridge] + !$EXP[artwork_current_primary]">$INFO[Window(home).Property(visualisation_bridge)]</value><!-- the visualisation's blur, into the playlist its Queue slot opens, ahead of a 9300 still holding the last visit's item until this visit's serve lands (notes: Visualisation bridge) -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background))">$INFO[Container(9300).ListItem.Art(background)]</value>
 		<value condition="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value><!-- bridge, info dialogs only: the last blur while a hop's reopen serves. In a window an aborted serve holds its own blur (helper), and an item with no art melts to the floor -->
-		<value condition="$EXP[visualisation_bridge]">$INFO[Window(home).Property(background_blur_visualisation)]</value><!-- the visualisation's blur, into the window its Queue slot opens, until that window's own serve lands -->
 	</variable>
-	<expression name="visualisation_bridge">Window.Is(musicplaylist) + !String.IsEmpty(Window(home).Property(visualisation_bridge)) + !String.IsEmpty(Window(home).Property(background_blur_visualisation))</expression><!-- set by the music OSD's Queue slot, cleared by the playlist's exit (atr_window_loads): the visualisation's blur holds across the change. Window.Is reads the window the condition runs in, so the playlist's own mounts only, not a dialog's glass over it (notes: Visualisation bridge) -->
+	<expression name="visualisation_bridge">Window.Is(musicplaylist) + !String.IsEmpty(Window(home).Property(visualisation_bridge))</expression><!-- the blur the visualisation showed (its slide's or its cover's), copied by the music OSD's Queue slot and cleared by the playlist's exit (atr_window_loads). Window.Is reads the window the condition runs in, so the playlist's own mounts only, not a dialog's glass over it (notes: Visualisation bridge) -->
 
 	<variable name="texture_splash_blur"><!-- the splash's blur (custom_splash.xml), by the last digit of the start-up second: five, two digits each -->
 		<value condition="String.EndsWith(Window(home).Property(splash_variant),1) | String.EndsWith(Window(home).Property(splash_variant),6)">backgrounds/splash_blur_2.jpg</value>
@@ -34,8 +34,8 @@
 		<param name="condition_alt" default="false" />
 		<param name="target" default="Container(9300).ListItem.Art(background_darken)" />
 		<param name="target_alt" default="Container(9300).ListItem.Art(background_darken)" /><!-- second source on the same band table, so a source flip never cross-fades two ladders (notes: target_alt) -->
-		<param name="condition_bridge" default="false" /><!-- third source: the visualisation bridge's darken, while it stands in for an empty 9300 -->
-		<param name="target_bridge" default="Window(home).Property(background_darken_visualisation)" />
+		<param name="condition_bridge" default="false" /><!-- third source: the visualisation bridge's darken, while it stands in for 9300 -->
+		<param name="target_bridge" default="Window(home).Property(visualisation_bridge_darken)" />
 		<param name="time" default="0.5x" />
 		<definition><!-- targets hold the helper's exact % black, in 10 % bands; each row takes its darker end's grey, 255 x (1 - %), so the ratio holds -->
 			<animation effect="fadediffuse" end="ffe6e6e6" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],0) + Integer.IsLessOrEqual($PARAM[target],10)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],0) + Integer.IsLessOrEqual($PARAM[target_alt],10)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],0) + Integer.IsLessOrEqual($PARAM[target_bridge],10)]">Conditional</animation>
@@ -55,10 +55,10 @@
 		<param name="target_multiart" default="Window(home).Property(icon_darken_9400)" />
 		<param name="time" default="0.5x" />
 		<param name="condition_bridge" default="false" />
-		<param name="target_bridge" default="Window(home).Property(background_darken_visualisation)" />
+		<param name="target_bridge" default="Window(home).Property(visualisation_bridge_darken)" />
 		<definition>
 			<include content="efx_art_darken">
-				<param name="condition" value="![$PARAM[condition_multiart]]" />
+				<param name="condition" value="![$PARAM[condition_multiart]] + ![$PARAM[condition_bridge]]" />
 				<param name="condition_alt" value="$PARAM[condition_multiart]" />
 				<param name="condition_bridge" value="$PARAM[condition_bridge]" />
 				<param name="target_bridge" value="$PARAM[target_bridge]" />
@@ -164,7 +164,7 @@
 					</include>
 					<control type="group"><!-- one ladder for both copies: a group's fadediffuse tints its children; inside the gated group, so it runs only when they do -->
 						<include content="efx_multiart_darken">
-							<param name="condition_bridge" value="String.IsEmpty(Container(9300).ListItem.Art(background)) + $EXP[visualisation_bridge]" />
+							<param name="condition_bridge" value="$EXP[visualisation_bridge] + !$EXP[artwork_current_primary]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
 							<param name="target" value="$PARAM[darken_target]" />
 							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
