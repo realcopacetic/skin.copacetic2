@@ -3,8 +3,8 @@
 	<!-- The video OSD and the player states under it: black bars, top bar, button row and seek bar on a fixed grid.
 	     Notes: coding-notes/copacetic/skin/osd.md -->
 
-	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.ChapterCount,0) + !$EXP[osd_skip_pending] + [Control.HasFocus(60) | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression><!-- the chapter over the elapsed time: scrubbing the OSD's slider, or
-	     a chapter jump just made (the helper's player_seek_chapter), which Kodi reports with no jump -->
+	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.Chapter,0) + !$EXP[osd_skip_pending] + [[Control.HasFocus(60) + !Window.IsActive(videobookmarks)] | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression><!-- the chapter over the elapsed time:
+	     scrubbing the OSD's slider, or a chapter jump just made (the helper's player_seek_chapter), whose offset Kodi doesn't report reliably -->
 	<expression name="osd_clearlogo_present">!String.IsEmpty(VideoPlayer.Art(clearlogo)) | !String.IsEmpty(VideoPlayer.Art(tvshow.clearlogo))</expression>
 	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression><!-- a zorder 2 dialog the OSD opens or leads to, or a rail item's info (1): Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
@@ -13,8 +13,8 @@
 	<expression name="osd_playlist_playing">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsGreater(Playlist.Position(video),0)</expression><!-- this file plays from a video playlist of two or more: a file started elsewhere reads no position -->
 	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression><!-- a rail has focus, or the bookmarks rail is over the OSD: the bar rises, the button row makes way -->
 	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
-	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + [String.StartsWith(Player.SeekOffset,-) | [String.IsEmpty(Player.SeekOffset) + String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression><!-- the jump label holds 2 s (Ash, 12 Nov); the seek bar 3 (osd_seekbar_state) -->
-	<expression name="osd_skip_forward">[$EXP[osd_skip_pending] + !String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + [[!String.IsEmpty(Player.SeekOffset) + !String.StartsWith(Player.SeekOffset,-)] | [String.IsEmpty(Player.SeekOffset) + !String.IsEmpty(Window(home).Property(player_seek_offset)) + !String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression>
+	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + String.IsEmpty(Window(home).Property(player_seek_chapter)) + [String.StartsWith(Player.SeekOffset,-) | [String.IsEmpty(Player.SeekOffset) + String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression><!-- the jump label holds 2 s (Ash, 12 Nov), the seek bar 3 (osd_seekbar_state); a chapter jump's label is the chapter -->
+	<expression name="osd_skip_forward">[$EXP[osd_skip_pending] + !String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + String.IsEmpty(Window(home).Property(player_seek_chapter)) + [[!String.IsEmpty(Player.SeekOffset) + !String.StartsWith(Player.SeekOffset,-)] | [String.IsEmpty(Player.SeekOffset) + !String.IsEmpty(Window(home).Property(player_seek_offset)) + !String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression>
 	<expression name="osd_skip_pending">!String.IsEmpty(Player.SeekStepSize)</expression><!-- presses still being summed (Kodi's seek delay): the jump to come; after it, the jump made (SeekOffset,
 	     else the helper's player_seek_offset: handling a seek message usually zeroes SeekOffset first, so a step rarely shows it) -->
 	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression><!-- Player settings: a preferred language, so Subtitles toggles it -->
@@ -347,7 +347,9 @@
 			<label>$VAR[label_osd_chapter]</label>
 			<font>meta</font>
 			<textcolor>ghosted50_flat</textcolor>
-			<include content="ani_visible/hidden_fade1x" />
+			<include content="ani_visible/hidden_fade"><!-- the delay rides out the helper clearing player_seek_chapter after a step -->
+				<param name="visible_delay" value="0.5x" />
+			</include>
 		</control>
 	</include>
 
