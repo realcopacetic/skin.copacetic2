@@ -1,59 +1,171 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- screencalibration -->
+	<!-- Notes: coding-notes/copacetic/skin/screencalibration.md -->
 	<defaultcontrol always="true">8</defaultcontrol>
+	<backgroundcolor>letterbox</backgroundcolor>
 	<include content="ani_windowopen/close_fade1x" />
 	<controls>
-		<control type="videowindow" id="20" />
-		<control type="mover" id="8"><!-- Top left mover -->
-			<width>90</width>
-			<height>90</height>
-			<texturefocus colordiffuse="ghosted">controls/mover_tl_focused.png</texturefocus>
-			<texturenofocus colordiffuse="ibis">controls/mover_tl_unfocused.png</texturenofocus>
+		<control type="group"><!-- the slideshow blur, or the video while one plays -->
+			<visible>!Player.HasVideo</visible>
+			<include content="img_blur_slideshow" />
 		</control>
-		<control type="mover" id="9"><!-- Bottom right mover -->
-			<width>90</width>
-			<height>90</height>
-			<texturefocus colordiffuse="ghosted">controls/mover_br_focused.png</texturefocus>
-			<texturenofocus colordiffuse="ibis">controls/mover_br_unfocused.png</texturenofocus>
+		<control type="videowindow" id="20">
+			<width>1920</width>
+			<height>1080</height>
 		</control>
-		<control type="mover" id="10"><!-- Subtitle position mover -->
-			<centerleft>50%</centerleft>
-			<bottom>90</bottom>
-			<width>360</width>
-			<height>30</height>
-			<texturefocus colordiffuse="ghosted">controls/mover_sub_focused.png</texturefocus>
-			<texturenofocus colordiffuse="ibis">controls/mover_sub_unfocused.png</texturenofocus>
+		<control type="label" id="4"><!-- the value, set by Kodi every frame; read with Control.GetLabel -->
+			<include content="atr_offscreen" />
 		</control>
-		<control type="resize" id="11"><!-- Pixel aspect ratio box -->
-			<centerleft>50%</centerleft>
-			<centertop>50%</centertop>
-			<width>120</width>
-			<height>120</height>
-			<pulseonselect>no</pulseonselect>
-			<texturefocus colordiffuse="ibis">common/white.png</texturefocus>
+		<!-- Kodi places and sizes 8-12 in screen pixels, scaling the sizes below from 1080 (notes: Engine) -->
+		<control type="mover" id="8"><!-- the arrow's tip is the top-left corner -->
+			<left>0</left>
+			<top>0</top>
+			<width>72</width>
+			<height>72</height>
+			<texturefocus colordiffuse="ghosted">controls/CalibrationCorner.png</texturefocus>
+			<texturenofocus colordiffuse="ghosted20">controls/CalibrationCorner.png</texturenofocus>
+			<movingspeed acceleration="180" maxvelocity="300" resettimeout="200" delta="1">
+				<eventconfig type="up" />
+				<eventconfig type="down" />
+				<eventconfig type="left" />
+				<eventconfig type="right" />
+			</movingspeed>
+		</control>
+		<control type="mover" id="9"><!-- the same arrow flipped: its tip is the bottom-right corner -->
+			<left>1848</left>
+			<top>1008</top>
+			<width>72</width>
+			<height>72</height>
+			<texturefocus flipx="true" flipy="true" colordiffuse="ghosted">controls/CalibrationCorner.png</texturefocus>
+			<texturenofocus flipx="true" flipy="true" colordiffuse="ghosted20">controls/CalibrationCorner.png</texturenofocus>
+			<movingspeed acceleration="180" maxvelocity="300" resettimeout="200" delta="1">
+				<eventconfig type="up" />
+				<eventconfig type="down" />
+				<eventconfig type="left" />
+				<eventconfig type="right" />
+			</movingspeed>
+		</control>
+		<control type="resize" id="11"><!-- Kodi centres it, half the screen tall, width from the pixel ratio -->
+			<left>690</left>
+			<top>270</top>
+			<width>540</width>
+			<height>540</height>
+			<texturefocus colordiffuse="ghosted">controls/CalibrationRatio.png</texturefocus>
+			<texturenofocus colordiffuse="ghosted10">controls/CalibrationRatio.png</texturenofocus>
+			<movingspeed acceleration="140" maxvelocity="300" resettimeout="180" delta="1">
+				<eventconfig type="left" />
+				<eventconfig type="right" />
+			</movingspeed>
+		</control>
+		<control type="mover" id="10"><!-- the subtitle baseline is 40 above its bottom: the texture keeps 40 clear above and below the lines -->
+			<left>600</left>
+			<top>918</top>
+			<width>720</width>
+			<height>122</height>
+			<texturefocus colordiffuse="ghosted">controls/CalibrationSubtitles.png</texturefocus>
+			<texturenofocus colordiffuse="ghosted20">controls/CalibrationSubtitles.png</texturenofocus>
+			<movingspeed acceleration="180" maxvelocity="300" resettimeout="200" delta="1">
+				<eventconfig type="up" />
+				<eventconfig type="down" />
+			</movingspeed>
+		</control>
+		<control type="mover" id="12"><!-- reset: drawn by the strip, so no texture here; it must exist and take focus, or the cycle stalls with nothing focused -->
+			<left>0</left>
+			<top>1070</top>
+			<width>10</width>
+			<height>10</height>
+			<texturefocus />
 			<texturenofocus />
 		</control>
-		<control type="grouplist">
-			<centerleft>50%</centerleft>
-			<width>1800</width>
-			<orientation>vertical</orientation>
+		<control type="group"><!-- left breadcrumb: the window's name over the resolution being calibrated, which follows Kodi's resolution switch -->
+			<left>120</left>
+			<width>450</width>
+			<control type="label">
+				<top>42</top>
+				<width>450</width>
+				<height>37</height>
+				<aligny>center</aligny>
+				<label>$LOCALIZE[214]</label>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<control type="label">
+				<top>79</top>
+				<width>450</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<scroll>true</scroll>
+				<label>$INFO[System.ScreenResolution]</label>
+				<font>description_s</font>
+				<textcolor>ibis</textcolor>
+			</control>
+		</control>
+		<include content="blk_hud_shell">
+			<param name="background_flat" value="Player.HasVideo" /><!-- glass over the blur is the blur itself; over video, the flat fill -->
+			<include content="blk_hud_content">
+				<param name="icon" value="icons/Monitor.png" />
+				<param name="icon_left" value="7" />
+				<param name="label_bottom_visible" value="false" />
+				<param name="label_top" value="$VAR[label_calibration_heading]" />
+				<param name="label_width" value="596" />
+				<param name="thumb_visible" value="false" />
+			</include>
+			<control type="fadelabel"><!-- second row: the value, as the slider's; the subtitle one is too long and scrolls -->
+				<left>94</left>
+				<top>61</top>
+				<width>596</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<scroll>true</scroll>
+				<pauseatend>1500</pauseatend>
+				<scrollout>false</scrollout>
+				<label>$INFO[Control.GetLabel(4)]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+		</include>
+		<control type="label">
+			<left>360</left>
+			<top>165</top>
+			<width>1200</width>
+			<height>30</height>
 			<align>center</align>
-			<itemgap>90</itemgap>
-			<control type="label" id="2"><!-- Coordinates label -->
-				<width>1800</width>
-				<height>60</height>
-				<align>center</align>
-				<font>MusicPlayer_Title</font>
-				<textcolor>ghosted</textcolor>
-			</control>
-			<control type="label" id="3"><!-- Help information -->
-				<width>1800</width>
-				<height>60</height>
-				<align>center</align>
-				<font>MusicPlayer_Info</font>
-				<textcolor>ghosted</textcolor>
-			</control>
+			<aligny>center</aligny>
+			<label>$VAR[label_calibration_hint]</label>
+			<font>description_s</font>
+			<textcolor>ghosted50</textcolor>
+		</control>
+		<control type="grouplist"><!-- the steps in Kodi's order; Select moves to the next -->
+			<right>120</right>
+			<width>360</width>
+			<height>150</height>
+			<orientation>horizontal</orientation>
+			<align>right</align>
+			<itemgap>30</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<include content="blk_calibration_step">
+				<param name="id" value="8" />
+				<param name="texture" value="icons/ArrowUpLeft.png" />
+			</include>
+			<include content="blk_calibration_step">
+				<param name="flip" value="true" />
+				<param name="id" value="9" />
+				<param name="texture" value="icons/ArrowUpLeft.png" />
+			</include>
+			<include content="blk_calibration_step">
+				<param name="dim" value="!Control.IsEnabled(10)" />
+				<param name="id" value="10" />
+				<param name="texture" value="icons/Subtitles.png" />
+			</include>
+			<include content="blk_calibration_step">
+				<param name="id" value="11" />
+				<param name="texture" value="icons/FrameCorners.png" />
+			</include>
+			<include content="blk_calibration_step">
+				<param name="id" value="12" />
+				<param name="texture" value="icons/ArrowCounterClockwise.png" />
+			</include>
 		</control>
 	</controls>
 </window>
