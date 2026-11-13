@@ -4,9 +4,8 @@
 	<!-- Notes: coding-notes/copacetic/skin/screencalibration.md -->
 	<defaultcontrol always="true">8</defaultcontrol>
 	<backgroundcolor>letterbox</backgroundcolor>
-	<include content="ani_windowopen/close_fade1x" />
 	<controls>
-		<control type="group"><!-- the slideshow blur, or the video while one plays -->
+		<control type="group"><!-- the slideshow blur, or the video while one plays; outside the window's fade, so the floor never dips to black -->
 			<visible>!Player.HasVideo</visible>
 			<include content="img_blur_slideshow" />
 		</control>
@@ -17,7 +16,7 @@
 		<control type="label" id="4"><!-- the value, set by Kodi every frame; read with Control.GetLabel -->
 			<include content="atr_offscreen" />
 		</control>
-		<!-- Kodi places and sizes 8-12 in screen pixels, scaling the sizes below from 1080 (notes: Engine) -->
+		<!-- Kodi places and sizes 8-12 in screen pixels, scaling the sizes below from 1080, so they stay at the root (notes: Engine) -->
 		<control type="mover" id="8"><!-- the arrow's tip is the top-left corner -->
 			<left>0</left>
 			<top>0</top>
@@ -31,6 +30,9 @@
 				<eventconfig type="left" />
 				<eventconfig type="right" />
 			</movingspeed>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[modal_open]" />
+			</include>
 		</control>
 		<control type="mover" id="9"><!-- the same arrow flipped: its tip is the bottom-right corner -->
 			<left>1848</left>
@@ -45,6 +47,9 @@
 				<eventconfig type="left" />
 				<eventconfig type="right" />
 			</movingspeed>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[modal_open]" />
+			</include>
 		</control>
 		<control type="resize" id="11"><!-- Kodi centres it, half the screen tall, width from the pixel ratio -->
 			<left>690</left>
@@ -57,8 +62,12 @@
 				<eventconfig type="left" />
 				<eventconfig type="right" />
 			</movingspeed>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[modal_open]" />
+			</include>
 		</control>
 		<control type="mover" id="10"><!-- the subtitle baseline is 40 above its bottom: the texture keeps 40 clear above and below the lines -->
+			<enable>Window.IsActive(screencalibration)</enable><!-- always true, as a live condition (a literal true is applied once and Kodi's disable wins): Kodi disables 10 during playback unless subtitles are placed manually, and can't focus it then, so the cycle would stall on 9 (notes: Engine) -->
 			<left>600</left>
 			<top>918</top>
 			<width>720</width>
@@ -69,6 +78,9 @@
 				<eventconfig type="up" />
 				<eventconfig type="down" />
 			</movingspeed>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[modal_open]" />
+			</include>
 		</control>
 		<control type="mover" id="12"><!-- reset: drawn by the strip, so no texture here; it must exist and take focus, or the cycle stalls with nothing focused -->
 			<left>0</left>
@@ -78,94 +90,108 @@
 			<texturefocus />
 			<texturenofocus />
 		</control>
-		<control type="group"><!-- left breadcrumb: the window's name over the resolution being calibrated, which follows Kodi's resolution switch -->
-			<left>120</left>
-			<width>450</width>
-			<control type="label">
-				<top>42</top>
-				<width>450</width>
-				<height>37</height>
-				<aligny>center</aligny>
-				<label>$LOCALIZE[214]</label>
-				<font>description_l</font>
-				<textcolor>ghosted</textcolor>
-			</control>
-			<control type="label">
-				<top>79</top>
-				<width>450</width>
-				<height>30</height>
-				<aligny>center</aligny>
-				<scroll>true</scroll>
-				<label>$INFO[System.ScreenResolution]</label>
-				<font>description_s</font>
-				<textcolor>ibis</textcolor>
-			</control>
-		</control>
-		<include content="blk_hud_shell">
-			<param name="background_flat" value="Player.HasVideo" /><!-- glass over the blur is the blur itself; over video, the flat fill -->
-			<include content="blk_hud_content">
-				<param name="icon" value="icons/Monitor.png" />
-				<param name="icon_left" value="7" />
-				<param name="label_bottom_visible" value="false" />
-				<param name="label_top" value="$VAR[label_calibration_heading]" />
-				<param name="label_width" value="596" />
-				<param name="thumb_visible" value="false" />
+		<control type="group"><!-- everything Kodi doesn't place: fades with the window, and steps back under a dialog (the reset's yes/no) -->
+			<include content="ani_windowopen/close_fade1x" />
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[modal_open]" />
 			</include>
-			<control type="fadelabel"><!-- second row: the value, as the slider's; the subtitle one is too long and scrolls -->
-				<left>94</left>
-				<top>61</top>
-				<width>596</width>
+			<control type="group"><!-- left breadcrumb: the window's name over the resolution being calibrated, which follows Kodi's resolution switch -->
+				<left>120</left>
+				<width>450</width>
+				<control type="label">
+					<top>42</top>
+					<width>450</width>
+					<height>37</height>
+					<aligny>center</aligny>
+					<label>$LOCALIZE[214]</label>
+					<font>description_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+				<control type="label">
+					<top>79</top>
+					<width>450</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[System.ScreenResolution]</label>
+					<font>description_s</font>
+					<textcolor>ibis</textcolor>
+				</control>
+			</control>
+			<control type="group"><!-- the pill steps back for a notification or progress pill in the same berth; the music pill stays closed here -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[hud_centre_active]" />
+				</include>
+				<include content="blk_hud_shell">
+					<param name="background_flat" value="Player.HasVideo" /><!-- glass over the blur is the blur itself; over video, the flat fill -->
+					<include content="blk_hud_content">
+						<param name="icon" value="icons/Monitor.png" />
+						<param name="icon_left" value="7" />
+						<param name="label_bottom_visible" value="false" />
+						<param name="label_top" value="$VAR[label_calibration_heading]" />
+						<param name="label_width" value="596" />
+						<param name="thumb_visible" value="false" />
+					</include>
+					<control type="fadelabel"><!-- second row: the value, as the slider's; the subtitle one is too long and scrolls -->
+						<left>94</left>
+						<top>61</top>
+						<width>596</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<scroll>true</scroll>
+						<pauseatend>1500</pauseatend>
+						<scrollout>false</scrollout>
+						<label>$INFO[Control.GetLabel(4)]</label>
+						<font>meta</font>
+						<textcolor>ghosted50</textcolor>
+					</control>
+				</include>
+			</control>
+			<control type="label">
+				<left>360</left>
+				<top>165</top>
+				<width>1200</width>
 				<height>30</height>
+				<align>center</align>
 				<aligny>center</aligny>
-				<scroll>true</scroll>
-				<pauseatend>1500</pauseatend>
-				<scrollout>false</scrollout>
-				<label>$INFO[Control.GetLabel(4)]</label>
-				<font>meta</font>
+				<label>$VAR[label_calibration_hint]</label>
+				<font>description_s</font>
 				<textcolor>ghosted50</textcolor>
 			</control>
-		</include>
-		<control type="label">
-			<left>360</left>
-			<top>165</top>
-			<width>1200</width>
-			<height>30</height>
-			<align>center</align>
-			<aligny>center</aligny>
-			<label>$VAR[label_calibration_hint]</label>
-			<font>description_s</font>
-			<textcolor>ghosted50</textcolor>
-		</control>
-		<control type="grouplist"><!-- the steps in Kodi's order; Select moves to the next -->
-			<right>120</right>
-			<width>360</width>
-			<height>150</height>
-			<orientation>horizontal</orientation>
-			<align>right</align>
-			<itemgap>30</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<include content="blk_calibration_step">
-				<param name="id" value="8" />
-				<param name="texture" value="icons/ArrowUpLeft.png" />
-			</include>
-			<include content="blk_calibration_step">
-				<param name="flip" value="true" />
-				<param name="id" value="9" />
-				<param name="texture" value="icons/ArrowUpLeft.png" />
-			</include>
-			<include content="blk_calibration_step">
-				<param name="dim" value="!Control.IsEnabled(10)" />
-				<param name="id" value="10" />
-				<param name="texture" value="icons/Subtitles.png" />
-			</include>
-			<include content="blk_calibration_step">
-				<param name="id" value="11" />
-				<param name="texture" value="icons/FrameCorners.png" />
-			</include>
-			<include content="blk_calibration_step">
-				<param name="id" value="12" />
-				<param name="texture" value="icons/ArrowCounterClockwise.png" />
-			</include>
+			<control type="grouplist"><!-- the steps in Kodi's order; Select moves to the next. Makes way for the volume pill, as the right breadcrumb does -->
+				<right>120</right>
+				<width>360</width>
+				<height>150</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>30</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!Window.IsVisible(volumebar)" />
+				</include>
+				<include content="blk_calibration_step">
+					<param name="id" value="8" />
+					<param name="texture" value="icons/ArrowUpLeft.png" />
+				</include>
+				<include content="blk_calibration_step">
+					<param name="flip" value="true" />
+					<param name="id" value="9" />
+					<param name="texture" value="icons/ArrowUpLeft.png" />
+				</include>
+				<include content="blk_calibration_step">
+					<param name="dim" value="$EXP[calibration_subtitles_off]" />
+					<param name="id" value="10" />
+					<param name="texture" value="icons/Subtitles.png" />
+				</include>
+				<include content="blk_calibration_step">
+					<param name="id" value="11" />
+					<param name="texture" value="icons/FrameCorners.png" />
+				</include>
+				<include content="blk_calibration_step">
+					<param name="id" value="12" />
+					<param name="texture" value="icons/ArrowCounterClockwise.png" />
+				</include>
+			</control>
 		</control>
 	</controls>
 </window>
