@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Notes: coding-notes/copacetic/skin/smartplaylisteditor.md -->
+
+	<expression name="smartplaylist_rules_focus">Control.HasFocus(10) | Control.HasFocus(14)</expression><!-- the rule list, or Kodi's Remove (14) on its row -->
+	<expression name="smartplaylist_rule_row">Integer.IsLess(Container(10).CurrentItem,Container(10).NumItems)</expression><!-- a rule, not Kodi's closing "New rule..." row -->
+
+	<variable name="color_smartplaylist_rule"><!-- the cursor row: full while the list has focus, else with the rest -->
+		<value condition="$EXP[smartplaylist_rules_focus]">ghosted</value>
+		<value>ghosted50</value>
+	</variable>
+
+	<variable name="texture_smartplaylist_remove">
+		<value condition="Control.HasFocus(14)">icons/XCircle_filled.png</value>
+		<value>icons/XCircle.png</value>
+	</variable>
+
+	<include name="ctn_smartplaylist_rules">
+		<!-- Kodi's rule list (10): the right column's rows, bar on the right edge as the playlist editor's right list.
+		     The fill and track span the column; the dim is on the list, as tpl_twolist's -->
+		<control type="image">
+			<visible>$EXP[smartplaylist_rules_focus]</visible>
+			<left>975</left>
+			<top>180</top>
+			<width>885</width>
+			<height>720</height>
+			<texture colordiffuse="ghosted5">common/white.png</texture>
+		</control>
+		<control type="image">
+			<left>1857</left>
+			<top>180</top>
+			<width>2</width>
+			<height>720</height>
+			<texture colordiffuse="ghosted10">common/white.png</texture>
+		</control>
+		<control type="list" id="10">
+			<left>975</left>
+			<top>180</top>
+			<width>885</width>
+			<height>720</height>
+			<orientation>vertical</orientation>
+			<itemlayout height="120" width="885">
+				<control type="label">
+					<left>30</left>
+					<right>30</right>
+					<height>120</height>
+					<label>$INFO[ListItem.Label]</label>
+					<font>default</font>
+					<textcolor>ghosted50</textcolor>
+					<selectedcolor>ghosted50</selectedcolor>
+				</control>
+			</itemlayout>
+			<focusedlayout height="120" width="885">
+				<control type="image">
+					<visible>$EXP[smartplaylist_rules_focus]</visible>
+					<left>881</left>
+					<width>4</width>
+					<height>120</height>
+					<texture colordiffuse="ghosted">common/white.png</texture>
+				</control>
+				<control type="label">
+					<left>30</left>
+					<right>104</right>
+					<height>120</height>
+					<label>$INFO[ListItem.Label]</label>
+					<font>default</font>
+					<textcolor>$VAR[color_smartplaylist_rule]</textcolor>
+					<selectedcolor>$VAR[color_smartplaylist_rule]</selectedcolor><!-- Kodi selects the row while Remove has focus -->
+				</control>
+				<control type="image"><!-- Remove (14), drawn on its row: centred 50 in, over the bar's last button -->
+					<visible>$EXP[smartplaylist_rules_focus] + $EXP[smartplaylist_rule_row]</visible>
+					<right>26</right>
+					<width>48</width>
+					<height>120</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="ghosted">$VAR[texture_smartplaylist_remove]</texture>
+					<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(14)">Conditional</animation>
+				</control>
+			</focusedlayout>
+			<ondown>SetProperty(bar_return,10,smartplaylisteditor)</ondown>
+			<ondown>SetFocus(4000)</ondown>
+			<onleft>SetFocus($INFO[Window(smartplaylisteditor).Property(rules_return)])</onleft>
+			<onright condition="$EXP[smartplaylist_rule_row]">SetFocus(10)</onright><!-- Kodi refreshes Remove's enable state only when the list takes focus, not as the cursor moves -->
+			<onright condition="$EXP[smartplaylist_rule_row]">SetFocus(14)</onright>
+			<include content="atr_scrolltime_default" />
+			<include content="efx_focus_dim">
+				<param name="condition" value="!$EXP[smartplaylist_rules_focus]" />
+			</include>
+		</control>
+		<control type="button" id="14"><!-- Kodi's Remove: drawn by the list's cursor row -->
+			<visible allowhiddenfocus="true">false</visible>
+			<onup>10</onup>
+			<ondown>SetProperty(bar_return,10,smartplaylisteditor)</ondown>
+			<ondown>SetFocus(4000)</ondown>
+			<onleft>10</onleft>
+			<onclick>SetFocus(10)</onclick><!-- after Kodi removes the rule: the cursor may now be on "New rule...", where Remove is disabled -->
+		</control>
+	</include>
+
+	<include name="blk_smartplaylist_buttons"><!-- Cancel, then OK -->
+		<include content="btn_modal">
+			<param name="id" value="21" />
+		</include>
+		<include content="btn_modal">
+			<param name="id" value="20" />
+		</include>
+	</include>
+
+	<include name="blk_smartplaylist_button_icons">
+		<include content="img_modal_button">
+			<param name="icon" value="icons/X.png" />
+			<param name="id" value="21" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/Check.png" />
+			<param name="id" value="20" />
+		</include>
+	</include>
+
+</includes>
