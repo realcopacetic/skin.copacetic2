@@ -8,6 +8,7 @@
 	<expression name="osd_clearlogo_present">!String.IsEmpty(VideoPlayer.Art(clearlogo)) | !String.IsEmpty(VideoPlayer.Art(tvshow.clearlogo))</expression>
 	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression><!-- a zorder 2 dialog the OSD opens or leads to, or a rail item's info (1): Kodi draws it under VideoOSD (3), so the whole OSD steps back -->
 	<expression name="osd_identity_episode">[!String.IsEmpty(VideoPlayer.TVShowTitle) + !String.IsEmpty(VideoPlayer.Episode)] | !String.IsEmpty(Window(home).Property(player_clean_episode))</expression><!-- an episode, the library's or a file named like one: the lockup's label takes two lines -->
+	<expression name="osd_info_screen">Window.IsVisible(fullscreeninfo) + !Player.Seeking + !Player.HasPerformedSeek(3) + !Player.Forwarding + !Player.Rewinding</expression><!-- the info screen is up and no seek is running: the seek bar's lockup and bar make way for its own identity and chrome line -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
 	<expression name="osd_next_chapter">Integer.IsGreater(Player.ChapterCount,1) + Integer.IsLess(Player.Chapter,Player.ChapterCount)</expression><!-- a chapter after this one: Next skips to it first, as Previous goes back a chapter first. No Chapter > 0 test:
 	     Kodi reads chapter 0 for up to 200 ms after a seek, and a quick second Next then went to the next file; now it's a big step -->
@@ -104,6 +105,15 @@
 		<value condition="Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]$INFO[VideoPlayer.Title, • ]</value>
 		<value>$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x]$INFO[VideoPlayer.Title, • ]</value>
 	</variable>
+	<variable name="label_osd_meta"><!-- the info screen's eyebrow, as the views': an episode's 2x05 · title · runtime, else year · runtime · resolution -->
+		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode)) + !String.IsEmpty(Window(home).Property(player_clean_tvshowtitle))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Window(home).Property(player_clean_title), · ]$INFO[Player.Duration(mins), · ,m]</value>
+		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Player.Duration(mins), · ,m]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.Episode) + Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]$INFO[VideoPlayer.Title, · ]$INFO[Player.Duration(mins), · ,m]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.Episode)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x]$INFO[VideoPlayer.Title, · ]$INFO[Player.Duration(mins), · ,m]</value>
+		<value condition="Integer.IsGreater(Player.Duration(h),0) + Integer.IsGreater(Player.Duration(m),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]h $INFO[Player.Duration(m)]m · $VAR[label_osd_resolution]</value>
+		<value condition="Integer.IsGreater(Player.Duration(h),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]h · $VAR[label_osd_resolution]</value>
+		<value>$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(mins),,m · ]$VAR[label_osd_resolution]</value>
+	</variable>
 	<variable name="label_osd_playpause"><!-- Player.Playing is speed 1 only, so FF and rewind show Play, as PlayerControl(Play) returns them to 1 -->
 		<value condition="Player.Playing">$LOCALIZE[31311]</value>
 		<value>$LOCALIZE[208]</value>
@@ -145,6 +155,11 @@
 		<value condition="$EXP[osd_subtitles_on]">$LOCALIZE[287]</value>
 		<value condition="String.IsEqual(Window(home).Property(player_subtitle_kind),missing)">$LOCALIZE[31316]</value>
 		<value>$LOCALIZE[351]</value>
+	</variable>
+	<variable name="label_osd_time_left"><!-- the info screen's chrome line, as the views' progress row: 1h 17m, 1h or 48m left -->
+		<value condition="Integer.IsGreater(Player.TimeRemaining(h),0) + Integer.IsGreater(Player.TimeRemaining(m),0)">$INFO[Player.TimeRemaining(h)]h $INFO[Player.TimeRemaining(m)]m $LOCALIZE[31922]</value>
+		<value condition="Integer.IsGreater(Player.TimeRemaining(h),0)">$INFO[Player.TimeRemaining(h)]h $LOCALIZE[31922]</value>
+		<value>$INFO[Player.TimeRemaining(mins)]m $LOCALIZE[31922]</value>
 	</variable>
 	<variable name="label_osd_title"><!-- an episode's show, else the item's title; a file titled by its file name has the helper's clean name -->
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_tvshowtitle))">$INFO[Window(home).Property(player_clean_tvshowtitle)]</value>
@@ -191,7 +206,6 @@
 	<include name="blk_osd_bars"><!-- pure black, so the grid holds whatever the file's own bars; no gradients. Not faded: each grows in from
 	     its edge (Ash, 10 Nov), sliding past a file's own bars, so they seem to grow -->
 		<param name="raised" default="false" /><!-- lifts the bottom bar to y795, half way up the fanart rail's art (a rail has focus): it runs 135 below the screen, so the rise leaves no gap -->
-		<param name="slide_in" default="true" /><!-- whether the bars slide in as the window opens: not when they take over from the OSD's own, already up -->
 		<param name="visible" default="true" /><!-- the bars' own show and hide: they slide to their edges rather than fade with a holder -->
 		<definition>
 			<control type="image">
@@ -200,7 +214,6 @@
 				<texture colordiffuse="letterbox">common/white.png</texture>
 				<include content="ani_osd_bar_edge">
 					<param name="edge" value="0,-285" />
-					<param name="open" value="$PARAM[slide_in]" />
 				</include>
 			</control>
 			<control type="image">
@@ -210,7 +223,6 @@
 				<texture colordiffuse="letterbox">common/white.png</texture>
 				<include content="ani_osd_bar_edge">
 					<param name="edge" value="0,285" />
-					<param name="open" value="$PARAM[slide_in]" />
 				</include>
 				<animation effect="slide" end="0,-135" time="transition_1x" tween="circle" easing="inout" reversible="true" condition="$PARAM[raised]">Conditional</animation>
 			</control>
@@ -220,9 +232,8 @@
 	<include name="ani_osd_bar_edge"><!-- a bar slides in from its screen edge as its window opens or it shows, and back out -->
 		<param name="edge" /><!-- 285 either way, the raised bottom bar's full height, so it clears the screen too; the top bar runs the same
 		     distance so both grow in step -->
-		<param name="open" default="true" /><!-- gates the WindowOpen slide -->
 		<definition>
-			<animation effect="slide" start="$PARAM[edge]" end="0,0" time="transition_1x" tween="cubic" easing="out" condition="$PARAM[open]">WindowOpen</animation>
+			<animation effect="slide" start="$PARAM[edge]" end="0,0" time="transition_1x" tween="cubic" easing="out">WindowOpen</animation>
 			<animation effect="slide" start="0,0" end="$PARAM[edge]" time="transition_0.5x" tween="cubic" easing="in">WindowClose</animation>
 			<animation effect="slide" start="$PARAM[edge]" end="0,0" time="transition_1x" tween="cubic" easing="out">Visible</animation>
 			<animation effect="slide" start="0,0" end="$PARAM[edge]" time="transition_1x" tween="cubic" easing="in">Hidden</animation>

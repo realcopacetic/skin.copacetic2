@@ -1,30 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- fullscreeninfo: the remote's Info key, the OSD's Info button, or 5 s paused with no input (video_paused_info, Timers.xml).
-	     A placeholder on the OSD's bars until the info screen is designed: the playing item's clearlogo or title, and the seek bar -->
+	     Billboard-like, centred over the picture, which VideoFullScreen dims by half: eyebrow, logo or title, plot, then time left and the end -->
 	<zorder>2</zorder>
 	<controls>
-		<include content="blk_osd_bars">
-			<param name="slide_in" value="!Window.IsVisible(videoosd)" /><!-- the OSD's Info button: its bars, still closing, are already up -->
-			<param name="visible" value="$EXP[osd_unobstructed]" />
-		</include>
-		<control type="group">
+		<control type="grouplist">
 			<visible>$EXP[osd_unobstructed]</visible><!-- steps back with the OSD under its dialogs (osd_unobstructed): a modal over video lets the picture through -->
+			<width>1920</width>
+			<height>1080</height>
+			<orientation>vertical</orientation>
+			<align>center</align><!-- a vertical grouplist's align centres the stack top to bottom -->
+			<itemgap>0</itemgap>
+			<usecontrolcoords>true</usecontrolcoords><!-- each item's top is the gap above it -->
 			<include content="ani_windowopen/close_fade1x" />
 			<include content="ani_visible/hidden_fade1x" />
+			<control type="label">
+				<width>1920</width>
+				<height>22</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label>$VAR[label_osd_meta]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
 			<include content="img_clearlogo">
 				<param name="aligny" value="center" />
-				<param name="height" value="310" />
+				<param name="height" value="200" />
 				<param name="texture" value="$VAR[texture_osd_clearlogo]" />
 				<param name="visible" value="$EXP[osd_clearlogo_present]" />
-				<param name="width" value="800" />
-				<left>560</left>
-				<top>385</top>
+				<param name="width" value="840" />
+				<left>540</left>
+				<top>30</top>
 			</include>
 			<control type="label">
 				<visible>!$EXP[osd_clearlogo_present]</visible>
 				<left>180</left>
-				<top>480</top>
+				<top>30</top>
 				<width>1560</width>
 				<height>120</height>
 				<align>center</align>
@@ -33,7 +44,64 @@
 				<font>title_wide_xl</font>
 				<textcolor>ghosted</textcolor>
 			</control>
-			<include content="blk_osd_seekbar" />
+			<include content="txt_textbox">
+				<param name="align" value="center" />
+				<param name="height_max" value="109" /><!-- three description_l lines (34.2 x 2 + 40): a longer plot is cut, as the player's has no helper clamp -->
+				<param name="height_min" value="40" />
+				<param name="label" value="$INFO[VideoPlayer.Plot]" />
+				<param name="visible" value="!String.IsEmpty(VideoPlayer.Plot)" />
+				<left>360</left>
+				<top>60</top>
+				<width>1200</width>
+			</include>
+			<control type="grouplist"><!-- the chrome line, as the views' progress row: the 300 track, time left, arrow, end time -->
+				<visible>Integer.IsGreater(Player.TimeRemaining(secs),0)</visible><!-- a live stream has no end -->
+				<top>60</top>
+				<width>1920</width>
+				<height>30</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>20</itemgap>
+				<control type="group">
+					<width>300</width>
+					<height>30</height>
+					<control type="image">
+						<top>14</top>
+						<width>300</width>
+						<height>2</height>
+						<texture colordiffuse="ghosted10">common/white.png</texture>
+					</control>
+					<control type="progress">
+						<top>13</top>
+						<width>300</width>
+						<height>4</height>
+						<info>Player.Progress</info>
+						<texturebg colordiffuse="transparent">common/white.png</texturebg>
+					</control>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_osd_time_left]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="image"><!-- drawn 90x12 (keep), centred in the row -->
+					<width>90</width>
+					<height>30</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="ghosted10">controls/ArrowLine.png</texture>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<label>$LOCALIZE[31100] $INFO[Player.FinishTime]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+			</control>
 		</control>
 	</controls>
 </window>
