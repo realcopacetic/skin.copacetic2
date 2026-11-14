@@ -2,6 +2,8 @@
 <includes>
 	<!-- Notes: coding-notes/copacetic/skin/list.md -->
 
+	<expression name="list_album_tracklist">Container.Content(songs) + [String.Contains(Container.FolderPath,/-2/) + !String.Contains(Container.FolderPath,/-1/-2/) | String.StartsWith(Container.FolderPath,musicdb://top100/albums/)]</expression><!-- one album's songs: Kodi flattens its discs to -2 (-1 is every album); a top 100 album has no disc level -->
+
 	<include name="ctn_list">
 		<include content="ctn_primary">
 			<param name="id" value="$PARAM[id]" />
@@ -14,6 +16,7 @@
 		<include content="tpl_list" condition="$EXP[art_fanart_small_include_list_$PARAM[window]]">
 			<param name="left" value="847" /><!-- fanart small: 15 + 832 -->
 			<param name="nowplaying" value="$PARAM[nowplaying]" />
+			<param name="rows_id" value="66" /><!-- rows 6640-6660: each layout its own, as a hidden layout's rows stay IsVisible -->
 			<param name="visible" value="[$PARAM[visible]] + $EXP[art_fanart_visible_$PARAM[window]] + $EXP[size_small_visible_$PARAM[window]] + $EXP[content_visible_$PARAM[window]] + [$EXP[container_hasfocus_primary] | $EXP[secondary_holding]] + !$EXP[level_switching]" /><!-- !level_switching, not the vue fade: hiding the rows replays their Visible entrance. secondary_holding: the rows stay through the rail's entry hold -->
 			<param name="width" value="983" />
 			<param name="width_max" value="872" /><!-- column 893 - dot reserve 21 -->
@@ -22,6 +25,7 @@
 		<include content="tpl_list" condition="$EXP[art_fanart_large_include_list_$PARAM[window]]">
 			<param name="left" value="30" /><!-- fanart large: labels land at 120 after the track column -->
 			<param name="nowplaying" value="$PARAM[nowplaying]" />
+			<param name="rows_id" value="67" />
 			<param name="visible" value="[$PARAM[visible]] + $EXP[art_fanart_visible_$PARAM[window]] + $EXP[size_large_visible_$PARAM[window]] + $EXP[content_visible_$PARAM[window]] + [$EXP[container_hasfocus_primary] | $EXP[secondary_holding]] + !$EXP[level_switching]" /><!-- !level_switching, not the vue fade: hiding the rows replays their Visible entrance. secondary_holding: the rows stay through the rail's entry hold -->
 			<param name="width" value="1200" />
 			<param name="width_max" value="1089" /><!-- column 1110 - 21 -->
@@ -30,6 +34,7 @@
 		<include content="tpl_list" condition="$EXP[art_poster_include_list_$PARAM[window]]">
 			<param name="left" value="715" /><!-- poster: 15 + 700 -->
 			<param name="nowplaying" value="$PARAM[nowplaying]" />
+			<param name="rows_id" value="68" />
 			<param name="visible" value="[$PARAM[visible]] + $EXP[art_poster_visible_$PARAM[window]] + $EXP[content_visible_$PARAM[window]] + [$EXP[container_hasfocus_primary] | $EXP[secondary_holding]] + !$EXP[level_switching]" /><!-- !level_switching, not the vue fade: hiding the rows replays their Visible entrance. secondary_holding: the rows stay through the rail's entry hold -->
 			<param name="width" value="1115" />
 			<param name="width_max" value="1004" /><!-- column 1025 - 21 -->
@@ -38,6 +43,7 @@
 		<include content="tpl_list" condition="$EXP[art_square_include_list_$PARAM[window]]">
 			<param name="left" value="735" /><!-- square: 15 + 720 -->
 			<param name="nowplaying" value="$PARAM[nowplaying]" />
+			<param name="rows_id" value="69" />
 			<param name="visible" value="[$PARAM[visible]] + $EXP[art_square_visible_$PARAM[window]] + $EXP[content_visible_$PARAM[window]] + [$EXP[container_hasfocus_primary] | $EXP[secondary_holding]] + !$EXP[level_switching]" /><!-- !level_switching, not the vue fade: hiding the rows replays their Visible entrance. secondary_holding: the rows stay through the rail's entry hold -->
 			<param name="width" value="1095" />
 			<param name="width_max" value="984" /><!-- column 1005 - 21 -->
@@ -104,6 +110,7 @@
 			<include content="efx_txt_entrance_delay1.5x" />
 			<nested />
 			<include content="blk_list_rows_above">
+				<param name="rows_id" value="$PARAM[rows_id]" />
 				<param name="width_max" value="$PARAM[width_max]" />
 			</include>
 			<include content="tpl_list_row"><!-- focused -->
@@ -111,10 +118,16 @@
 				<param name="width_max" value="$PARAM[width_max]" />
 				<include content="tpl_list_row_meta">
 					<param name="label" value="$VAR[label_list_meta_fit]" />
-					<param name="visible" value="$EXP[probe_meta_fit]" />
+					<param name="visible" value="$EXP[probe_meta_fit] + !String.IsEqual(ListItem.DBType,song)" />
+				</include>
+				<include content="tpl_list_row_meta"><!-- a song's Artist • 2:50 ♥, as wide as the column; at the last level ♥ alone -->
+					<param name="label" value="$VAR[label_list_meta_fit]" />
+					<param name="visible" value="String.IsEqual(ListItem.DBType,song) + [$EXP[probe_meta_fit] | $EXP[list_liked_0]]" />
+					<param name="width_max" value="$PARAM[width_max]" />
 				</include>
 			</include>
 			<include content="blk_list_rows_below">
+				<param name="rows_id" value="$PARAM[rows_id]" />
 				<param name="width_max" value="$PARAM[width_max]" />
 			</include>
 		</control>
@@ -150,16 +163,18 @@
 	<include name="img_list_nowplaying_false"><!-- nothing: a window that never lists music (nowplaying false, tpl_window). Keep this comment: an include with no child node isn't registered --></include>
 
 	<include name="tpl_list_row">
+		<param name="id" default="" />
 		<param name="indicator_font" default="info" />
 		<param name="offset" default="0" />
 		<param name="textcolor" default="ghosted" />
 		<definition>
-			<control type="grouplist">
+			<control type="grouplist" id="$PARAM[id]">
 				<visible>$EXP[list_row_drawn_$PARAM[offset]]</visible>
 				<width>100%</width>
 				<height>76</height><!-- 60 pitch + 8 above and 8 below the centred label for marks; tpl_list's itemgap takes the 16 back -->
 				<orientation>horizontal</orientation>
 				<itemgap>10</itemgap>
+				<usecontrolcoords>true</usecontrolcoords><!-- tpl_list_row_info's negative left; every other child sits at 0 -->
 				<control type="group"><!-- track -->
 					<width>80</width>
 					<height>100%</height>
@@ -213,13 +228,45 @@
 		</definition>
 	</include>
 
+	<include name="tpl_list_row_info"><!-- a song row's Artist ♥ after its title, or ♥ alone while the row overflows (notes: tpl_list_row_info) -->
+		<definition>
+			<control type="label"><!-- ♥ alone, faded in while the row overflows: 26 wide, the heart at 30 -->
+				<visible>String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)</visible>
+				<width>26</width>
+				<height>100%</height>
+				<aligny>center</aligny>
+				<label>$VAR[label_list_liked$PARAM[offset]]</label>
+				<font>info</font>
+				<textcolor>ibis</textcolor>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="Container($PARAM[id]).HasNext" />
+				</include>
+			</control>
+			<control type="label"><!-- Artist ♥ over the ♥'s slot: left takes back its 26 and the gap, so the row measures title + this, faded or not -->
+				<visible>String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)</visible>
+				<left>-36</left>
+				<width max="$PARAM[width_max]">auto</width>
+				<height>100%</height>
+				<aligny>center</aligny>
+				<scroll>false</scroll>
+				<label>$VAR[label_list_info$PARAM[offset]]</label>
+				<font>info</font>
+				<textcolor>ibis</textcolor>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="!Container($PARAM[id]).HasNext" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
 	<include name="tpl_list_row_meta">
 		<param name="font" default="info" />
 		<param name="visible" default="true" />
+		<param name="width_max" default="330" /><!-- the longest film meta, • 2026 • 999m • 1080p, is 317; a longer artist genre truncates here -->
 		<definition>
 			<control type="label">
 				<visible>$PARAM[visible]</visible>
-				<width max="330">auto</width><!-- the longest film meta, • 2026 • 999m • 1080p, is 317; a longer artist genre truncates here -->
+				<width max="$PARAM[width_max]">auto</width>
 				<height>100%</height>
 				<aligny>center</aligny>
 				<scroll>false</scroll>

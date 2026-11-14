@@ -35,15 +35,43 @@
         }
       ]
     },
+    "label_list_liked{range}": {
+      "note": "The liked heart, ♥ (U+2665, drawn into Onest and DM Mono): it takes the colour of the text it ends.",
+      "range": { "start": -10, "end": 10 },
+      "values": [
+        {
+          "condition": "$EXP[list_liked_{range}]",
+          "value": "♥"
+        }
+      ]
+    },
+    "label_list_info{range}": {
+      "note": "An unfocused song row's info line, Artist ♥ (tpl_list_row_info); ♥ alone where the artist is hidden.",
+      "range": { "start": -10, "end": 10 },
+      "filter": "not_equals({range}, 0)",
+      "values": [
+        {
+          "condition": "$EXP[list_artist_shown_{range}]",
+          "value": "$INFO[ListItemNoWrap({range}).Artist]$VAR[label_list_liked{range}, ]"
+        },
+        {
+          "value": "$VAR[label_list_liked{range}]"
+        }
+      ]
+    },
     "label_list_meta": {
       "values": [
         {
-          "condition": "String.IsEqual(ListItem.DBType,song) + Integer.IsGreater(ListItem.Duration(secs),3599)",
-          "value": "$INFO[ListItem.Duration(h:mm:ss),• ]"
+          "condition": "$EXP[list_artist_shown_0]",
+          "value": "$INFO[ListItem.Artist]$VAR[label_duration_song, • ]$VAR[label_list_liked0, ]"
         },
         {
           "condition": "String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Duration)",
-          "value": "$INFO[ListItem.Duration(m),• ]$INFO[ListItem.Duration(ss),:]"
+          "value": "$VAR[label_duration_song]$VAR[label_list_liked0, ]"
+        },
+        {
+          "condition": "$EXP[list_liked_0]",
+          "value": "$VAR[label_list_liked0]"
         },
         {
           "condition": "String.IsEqual(ListItem.DBType,episode)",
@@ -72,8 +100,12 @@
       ]
     },
     "label_list_meta_compact": {
-      "note": "label_list_meta without a film's resolution: probe 6010 measures it, for when the full meta doesn't fit beside the title (6004).",
+      "note": "label_list_meta without a film's resolution or a song's artist: probe 6010 measures it, for when the full meta doesn't fit beside the title (6004).",
       "values": [
+        {
+          "condition": "$EXP[list_artist_shown_0] + !String.IsEmpty(ListItem.Duration)",
+          "value": "$VAR[label_duration_song]$VAR[label_list_liked0, ]"
+        },
         {
           "condition": "String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Year)",
           "value": "$INFO[ListItem.Year,• ]$INFO[ListItem.Duration(mins), • ,m]"
@@ -84,14 +116,18 @@
       ]
     },
     "label_list_meta_fit": {
-      "note": "The focused row's meta: the full one where it fits beside the title, else the compact one (probe_meta_fit hides the label when neither fits).",
+      "note": "The focused row's meta: the full one where it fits beside the title, else the compact one, else a liked song's ♥ alone (probe_meta_fit hides any other label when neither fits).",
       "values": [
         {
           "condition": "!Container(6004).HasNext",
           "value": "$VAR[label_list_meta]"
         },
         {
+          "condition": "!Container(6010).HasNext",
           "value": "$VAR[label_list_meta_compact]"
+        },
+        {
+          "value": "$VAR[label_list_liked0]"
         }
       ]
     },
