@@ -18,6 +18,10 @@ as its Ạ has it, each kerning as its base letter).
 Drawn: ★ ☆ (regular five-point stars, cap height tall), ∞ (monoline lemniscate, stroke
 as the hyphen), ¤ (a ring with four diagonal spokes, stroke as the l).
 
+14 Nov 2026: ♥ U+2665, the skin's Heart icon (Phosphor "heart", Fill weight, MIT,
+https://github.com/phosphor-icons/core), its 256 box scaled to 0.8 em (24 px on a 30 px
+line), tip on the baseline, side bearings as the H's.
+
 From Noto Sans (OFL 1.1, Copyright 2022 The Noto Project Authors,
 https://github.com/notofonts/latin-greek-cyrillic): ʊ ʃ θ ː ˈ ˌ, scaled to Onest's
 x-height and taken at the Noto weight whose l matches each Onest weight's stem.
