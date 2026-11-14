@@ -2,7 +2,9 @@
 <includes>
 	<!-- Notes: coding-notes/copacetic/skin/list.md -->
 
-	<expression name="list_album_tracklist">Container.Content(songs) + [String.Contains(Container.FolderPath,/-2/) + !String.Contains(Container.FolderPath,/-1/-2/) | String.StartsWith(Container.FolderPath,musicdb://top100/albums/)]</expression><!-- one album's songs: Kodi flattens its discs to -2 (-1 is every album); a top 100 album has no disc level -->
+	<!-- One album's songs: Kodi flattens its discs to -2 (-1 is every album), lists one disc with discid= or disctitle=, and a top 100
+	     album has no disc level (-1 is Top 100's All Albums). An album's All Discs (<id>/-1/) isn't told from All Albums: it keeps the artist -->
+	<expression name="list_album_tracklist">Container.Content(songs) + [String.Contains(Container.FolderPath,/-2/) + !String.Contains(Container.FolderPath,/-1/-2/) | String.Contains(Container.FolderPath,discid=) | String.Contains(Container.FolderPath,disctitle=) | String.StartsWith(Container.FolderPath,musicdb://top100/albums/) + !String.Contains(Container.FolderPath,/-1/)]</expression>
 
 	<include name="ctn_list">
 		<include content="ctn_primary">
@@ -203,7 +205,14 @@
 				<include content="tpl_list_row_title">
 					<param name="label" value="$VAR[label_list_title$PARAM[offset]]" />
 					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="visible" value="!String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
 					<param name="width_max" value="$PARAM[width_max]" />
+				</include>
+				<include content="tpl_list_row_title"><!-- a song's: the row less the track (90) and 36 for its ♥ (10 + 26), so a long title never clips it -->
+					<param name="label" value="$VAR[label_list_title$PARAM[offset]]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="visible" value="String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
+					<param name="width_max" value="126r" />
 				</include>
 				<nested />
 			</control>
