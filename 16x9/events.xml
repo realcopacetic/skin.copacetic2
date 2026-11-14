@@ -134,9 +134,10 @@
 						</include>
 					</itemlayout>
 					<focusedlayout height="120" width="1215">
-						<control type="button"><!-- runs on each arrival and each rebind: a ".." row (an empty log, or the last event deleted) hands focus to the buttons -->
+						<control type="button"><!-- runs on each focus gain and rebind: off a ".." row, to the buttons when the log is empty, else to the first event -->
 							<visible allowhiddenfocus="true">false</visible>
-							<onfocus condition="ListItem.IsParentFolder">SetFocus(3001)</onfocus>
+							<onfocus condition="ListItem.IsParentFolder + !$EXP[eventlog_has_events]">SetFocus(3001)</onfocus>
+							<onfocus condition="ListItem.IsParentFolder + $EXP[eventlog_has_events]">Control.Move(50,1)</onfocus>
 						</control>
 						<control type="image">
 							<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
@@ -158,6 +159,7 @@
 					<onup>50</onup>
 					<ondown>50</ondown>
 					<onleft>3001</onleft>
+					<onfocus condition="!$EXP[eventlog_has_events]">SetFocus(3001)</onfocus><!-- before the next frame, where the layout's hook would be a frame late (after Clear) -->
 					<include content="atr_scrolltime_default" />
 					<include content="efx_focus_dim">
 						<param name="condition" value="!$EXP[eventlog_hasfocus_events]" />
