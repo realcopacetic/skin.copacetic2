@@ -16,8 +16,7 @@
 			<onunload condition="!String.IsEmpty(Window(home).Property(window_landed)) + !$EXP[trailer_detour]">ClearProperty(window_landed,home)</onunload><!-- the next window's first focus brings its content in (atr_window_landing). Back on Home over a trailer keeps it: the content stays put -->
 			<onload condition="!String.IsEmpty(Window(home).Property(info_hop))">SetProperty(window_landed,1,home)</onload><!-- reopened under a path hop (the Trailer tab's full screen): the content is hidden and can't take focus; it returns with the rest fade -->
 			<onunload condition="!String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onunload>
-			<onunload condition="!String.IsEmpty(Window(home).Property(visualisation_bridge))">ClearProperty(visualisation_bridge,home)</onunload><!-- the bridge ends with the window it opened into -->
-			<onunload condition="!String.IsEmpty(Window(home).Property(visualisation_bridge_darken))">ClearProperty(visualisation_bridge_darken,home)</onunload>
+			<include content="atr_blur_hold_exit" /><!-- before the visit and the registers go: they decide what texture_blur reads -->
 			<onunload condition="!String.IsEmpty(Window(home).Property(background_darken_9300))">ClearProperty(background_darken_9300,home)</onunload>
 			<onunload condition="!String.IsEmpty(Window(home).Property(artwork_visit)) + !$EXP[trailer_detour]">ClearProperty(artwork_visit,home)</onunload><!-- the next window's 9300 waits for its landing focus to stamp, so it serves once per entry. Back on Home over a trailer keeps it: the visit goes on (notes: Window exit) -->
 			<onunload condition="!$EXP[trailer_detour]">SetProperty(typewriter_current_4020,scroll,home)</onunload><!-- the next window's 9020 rests on its empty row until its item is ready: no reset run on entry, and a kept window comes back with its old line hidden. Back on Home over a trailer keeps the line -->
@@ -62,6 +61,8 @@
 			<onload condition="!$EXP[trailer_detour_return]">RunScript(script.copacetic.helper,action=roll_seed,prop=random_seed)</onload><!-- not on the detour's return: a new seed reshuffles the random rails -->
 			<onload condition="Control.HasFocus(4300)">SetFocus(3000)</onload><!-- Home reopens on its last control: left in screensaver mode, it comes back to the menu -->
 			<onunload>ClearProperty(autoscroll_id,home)</onunload><!-- the widget's onunfocus only runs on the next Home entry: a window exit sends no lost focus -->
+			<onunload condition="$EXP[backstage_slideshow]">SetProperty(home_slideshow,1,home)</onunload><!-- Home reopens on its last control: left on the menu, its blur is the slideshow's, so the window coming back melts its own (blur_hold_next) -->
+			<onunload condition="!$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(home_slideshow))">ClearProperty(home_slideshow,home)</onunload>
 			<onunload>SetProperty(slideshow_artwork_params,"background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_ratio=5",home)</onunload><!-- whole frame for the other windows' floors (no menu or logo there); onload writes the menu's set on return -->
 			<include content="atr_trailer_home_detour" />
 		</definition>
@@ -146,6 +147,7 @@
 		<onunload condition="$EXP[infoscreen_returning]">ClearProperty(artwork_cursor_primary,home)</onunload><!-- back in the window: a new arrival on its item, as from the secondary rail, so multiart restarts on the main image -->
 		<onunload condition="$EXP[infoscreen_returning]">ClearProperty(artwork_cursor_secondary,home)</onunload>
 		<onunload condition="$EXP[infoscreen_returning]">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
+		<onunload condition="$EXP[infoscreen_returning] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload><!-- a blur hold the window had not let go of: the new visit above would bring the last window's blur back -->
 		<onunload>ClearProperty(addoninfo_launch,home)</onunload>
 	</include>
 	<expression name="infoscreen_leaving">String.IsEmpty(Window(home).Property(info_hop)) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation) + !Window.IsVisible(movieinformation) + !Window.IsVisible(addoninformation)</expression><!-- this close ends the visit: no hop in flight, and no info dialog left under it (they stack on each other; an actor search's album pick opens music info before video info's close ends). A closing dialog leaves the visible list before its unload runs -->
