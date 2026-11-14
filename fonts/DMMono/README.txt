@@ -13,3 +13,8 @@ black star and U+2606 white star (regular five-point star, scaled to the font's 
 lower case, as in Hṛṣṭa), built as composites of the base letter and the font's own
 combining dot above, hung where the font places a comma below. Each kerns as its base
 letter.
+
+14 Nov 2026: ♥ U+2665, the skin's Heart icon (Phosphor "heart", Fill weight, MIT,
+https://github.com/phosphor-icons/core), its 256 box scaled to 20/22 em (20 px on the
+22 px meta line), about the cap height, tip on the baseline, side bearings as the H's.
+It is the one spacing glyph wider than the 600 advance (877).
