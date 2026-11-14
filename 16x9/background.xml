@@ -5,12 +5,27 @@
 
 	<variable name="texture_blur">
 		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value><!-- slide blur: same radius as the base, so slide 0 resolves to the base's cache path -->
-		<value condition="$EXP[visualisation_bridged]">$INFO[Window(home).Property(visualisation_bridge)]</value><!-- the visualisation's blur, into the playlist its Queue slot opens, ahead of a 9300 still holding the last visit's item until this visit's first serve lands (notes: Visualisation bridge) -->
+		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold)]</value><!-- the last window's blur, ahead of a 9300 still holding the last visit's item until this visit's first serve lands (notes: Blur hold) -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background))">$INFO[Container(9300).ListItem.Art(background)]</value>
 		<value condition="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value><!-- bridge, info dialogs only: the last blur while a hop's reopen serves. In a window an aborted serve holds its own blur (helper), and an item with no art melts to the floor -->
 	</variable>
-	<expression name="visualisation_bridged">$EXP[visualisation_bridge] + ![!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(current),Window(home).Property(artwork_visit))]</expression><!-- the bridge stands in: 9300 holds no serve of this visit (an identity ends with its visit), so not the last visit's kept item -->
-	<expression name="visualisation_bridge">Window.Is(musicplaylist) + !String.IsEmpty(Window(home).Property(visualisation_bridge))</expression><!-- the blur the visualisation showed (its slide's or its cover's), copied by the music OSD's Queue slot and cleared by the playlist's exit (atr_window_loads). Window.Is reads the window the condition runs in, so the playlist's own mounts only, not a dialog's glass over it (notes: Visualisation bridge) -->
+	<variable name="darken_blur"><!-- the darken the backstage's ladder is on, row for row as texture_blur: what a window hands on with its blur -->
+		<value condition="$EXP[blur_band_source_backstage]">$INFO[Container(9400).ListItem.Art(background_darken)]</value>
+		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold_darken)]</value>
+		<value>$INFO[Container(9300).ListItem.Art(background_darken)]</value>
+	</variable>
+	<expression name="blur_held">$EXP[blur_hold] + ![!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(current),Window(home).Property(artwork_visit))]</expression><!-- the hold stands in: 9300 holds no serve of this visit (an identity ends with its visit), so not the last visit's kept item -->
+	<expression name="blur_hold">!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[infoscreen_context] + !Window.Is(musicosd)</expression><!-- the blur the last window showed, written by its exit (atr_blur_hold_exit) for a window that takes it on. Window.Is reads the window the condition runs in, so a window's own mounts only, not a dialog's backstage or glass over it (notes: Blur hold) -->
+	<expression name="blur_hold_next">[Window.Next(home) + String.IsEmpty(Window(home).Property(home_slideshow))] | Window.Next(videos) | Window.Next(music) | Window.Next(pictures) | Window.Next(programs) | Window.Next(addonbrowser) | Window.Next(favouritesbrowser) | Window.Next(musicplaylist) | Window.Next(videoplaylist) | Window.Next(visualisation)</expression><!-- the window being opened takes the hold on: one that lands on an item of its own (not search, whose landing serves nothing; not Home left on its menu). Read only as a window closes and in its unload: Kodi names the next window before both -->
+	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression><!-- this window shows a blur as it closes (not Home's menu; the visualisation's by its latch), and the next one takes it on -->
+
+	<include name="atr_blur_hold_exit"><!-- window level, before any unload row that changes what texture_blur reads (the visit, the registers): the blur on
+	     screen goes to the next window, or the hold ends here. Quoted whole: a path may carry a comma -->
+		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold_darken,"$VAR[darken_blur]",home)</onunload><!-- the darken first: darken_blur reads blur_hold, which the row below rewrites -->
+		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold,"$VAR[texture_blur]",home)</onunload>
+		<onunload condition="!$EXP[blur_handover] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
+		<onunload condition="!$EXP[blur_handover] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onunload>
+	</include>
 
 	<variable name="texture_splash_blur"><!-- the splash's blur (custom_splash.xml), by the last digit of the start-up second: five, two digits each -->
 		<value condition="String.EndsWith(Window(home).Property(splash_variant),1) | String.EndsWith(Window(home).Property(splash_variant),6)">backgrounds/splash_blur_2.jpg</value>
@@ -35,8 +50,8 @@
 		<param name="condition_alt" default="false" />
 		<param name="target" default="Container(9300).ListItem.Art(background_darken)" />
 		<param name="target_alt" default="Container(9300).ListItem.Art(background_darken)" /><!-- second source on the same band table, so a source flip never cross-fades two ladders (notes: target_alt) -->
-		<param name="condition_bridge" default="false" /><!-- third source: the visualisation bridge's darken, while it stands in for 9300 -->
-		<param name="target_bridge" default="Window(home).Property(visualisation_bridge_darken)" />
+		<param name="condition_bridge" default="false" /><!-- third source: the blur hold's darken, while it stands in for 9300 -->
+		<param name="target_bridge" default="Window(home).Property(blur_hold_darken)" />
 		<param name="time" default="0.5x" />
 		<definition><!-- targets hold the helper's exact % black, in 10 % bands; each row takes its darker end's grey, 255 x (1 - %), so the ratio holds -->
 			<animation effect="fadediffuse" end="ffe6e6e6" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],0) + Integer.IsLessOrEqual($PARAM[target],10)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],0) + Integer.IsLessOrEqual($PARAM[target_alt],10)] | [[$PARAM[condition_bridge]] + Integer.IsGreater($PARAM[target_bridge],0) + Integer.IsLessOrEqual($PARAM[target_bridge],10)]">Conditional</animation>
@@ -56,7 +71,7 @@
 		<param name="target_multiart" default="Window(home).Property(icon_darken_9400)" />
 		<param name="time" default="0.5x" />
 		<param name="condition_bridge" default="false" />
-		<param name="target_bridge" default="Window(home).Property(visualisation_bridge_darken)" />
+		<param name="target_bridge" default="Window(home).Property(blur_hold_darken)" />
 		<definition>
 			<include content="efx_art_darken">
 				<param name="condition" value="![$PARAM[condition_multiart]] + ![$PARAM[condition_bridge]]" />
@@ -143,7 +158,7 @@
 				</include>
 				<nested /><!-- under the live layer: img_blur_floored's floor twin -->
 				<control type="group">
-					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))] | $EXP[visualisation_bridge]</visible><!-- the bridge may stand in for an empty 9300: an info dialog's reopen on a hop, never a window; a fresh open's init reads it before onload clears it (notes: bridge) -->
+					<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))] | $EXP[blur_hold]</visible><!-- the bridge may stand in for an empty 9300: an info dialog's reopen on a hop, never a window; a fresh open's init reads it before onload clears it (notes: bridge). In a window, the blur hold -->
 					<include content="ani_{type}_fade" condition="$PARAM[window_fades]"><!-- warm entry: payload already true at init, so no Visible edge (notes: Warm entry) -->
 						<param name="condition" value="$PARAM[entry_condition]" />
 						<param name="delay" value="$PARAM[entry_delay]" />
@@ -165,7 +180,7 @@
 					</include>
 					<control type="group"><!-- one ladder for both copies: a group's fadediffuse tints its children; inside the gated group, so it runs only when they do -->
 						<include content="efx_multiart_darken">
-							<param name="condition_bridge" value="$EXP[visualisation_bridged]" />
+							<param name="condition_bridge" value="$EXP[blur_held]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
 							<param name="target" value="$PARAM[darken_target]" />
 							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
