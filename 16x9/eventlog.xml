@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Event log on the settings panels: Kodi's buttons on the left, its events on the right as two-line rows
+	     (notes: coding-notes/copacetic/skin/eventlog.md) -->
+
+	<variable name="color_eventlog_field_left"><!-- the buttons' backing, only while they have focus -->
+		<value condition="ControlGroup(3001).HasFocus">ghosted</value>
+		<value>transparent</value>
+	</variable>
+
+	<variable name="label_eventlog_bar"><!-- the focused event's full description, while the events have focus -->
+		<value condition="Control.HasFocus(50)">$INFO[Container(50).ListItem.Property(Event.Description)]</value>
+	</variable>
+
+	<include name="atr_eventlog_button"><!-- a button row in the settings categories' look -->
+		<width>615</width>
+		<textoffsetx>30</textoffsetx>
+		<texturefocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
+		<texturenofocus border="5,0,0,0" colordiffuse="$VAR[color_eventlog_field_left]">controls/Sideline_field.png</texturenofocus>
+	</include>
+
+	<include name="blk_eventlog_row">
+		<!-- One event: its own icon (none for Kodi's default), the label over its description, and the date on the right -->
+		<param name="description_color" />
+		<param name="textcolor" />
+		<definition>
+			<control type="image">
+				<visible>!String.IsEqual(ListItem.Art(icon),DefaultFile.png)</visible>
+				<left>31</left>
+				<top>31</top>
+				<width>58</width>
+				<height>58</height>
+				<aspectratio>scale</aspectratio>
+				<texture diffuse="diffuses/modal_row_1x1.png">$INFO[ListItem.Art(icon)]</texture>
+			</control>
+			<control type="label"><!-- right 360: 30 + the widest date (about 280) + 50 -->
+				<left>120</left>
+				<top>25</top>
+				<right>360</right>
+				<height>38</height>
+				<aligny>top</aligny>
+				<label>$INFO[ListItem.Label]</label>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>120</left>
+				<top>60</top>
+				<right>360</right>
+				<height>36</height>
+				<label>$INFO[ListItem.Property(Event.Description)]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[description_color]</textcolor>
+			</control>
+			<control type="label"><!-- Kodi's date and time, from the sort's label mask -->
+				<right>30</right>
+				<height>120</height>
+				<align>right</align>
+				<label>$INFO[ListItem.Label2]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_eventlog_panels">
+		<!-- Both columns slide left together while the events have focus, as the settings panels do from 240 -->
+		<control type="group">
+			<left>240</left>
+			<include content="efx_panel_slide">
+				<param name="condition" value="Control.HasFocus(50)" />
+				<param name="left" value="240" />
+			</include>
+			<include content="ctn_panel_grouplist">
+				<param name="dim_condition" value="!ControlGroup(3001).HasFocus" />
+				<param name="id" value="3001" />
+				<param name="left" value="0" />
+				<param name="width" value="615" />
+				<onright>50</onright>
+				<control type="button" id="21"><!-- Kodi labels it with the level and cycles it on a click -->
+					<include content="atr_eventlog_button" />
+				</control>
+				<control type="button" id="4"><!-- Kodi's sort direction -->
+					<label>$LOCALIZE[31013]: $INFO[Container.SortOrder]</label>
+					<include content="atr_eventlog_button" />
+				</control>
+				<control type="radiobutton" id="22"><!-- Kodi labels and selects it, and disables it at Error -->
+					<textwidth>435</textwidth>
+					<radioposx>505</radioposx><!-- the width - 110, as in the editor rows -->
+					<include content="atr_eventlog_button" />
+				</control>
+				<control type="button" id="20"><!-- Kodi disables it while the list is empty -->
+					<label>$LOCALIZE[192]</label>
+					<include content="atr_eventlog_button" />
+				</control>
+			</include>
+		</control>
+		<control type="group"><!-- the events rest 150 further out and slide 150 more, as the settings column does -->
+			<left>240</left>
+			<include content="efx_panel_slide">
+				<param name="condition" value="Control.HasFocus(50)" />
+				<param name="left" value="240" />
+			</include>
+			<control type="group">
+				<left>150</left>
+				<include content="efx_panel_slide">
+					<param name="condition" value="Control.HasFocus(50)" />
+					<param name="left" value="150" />
+				</include>
+				<control type="list" id="50">
+					<left>645</left>
+					<top>180</top>
+					<width>1215</width>
+					<height>720</height>
+					<orientation>vertical</orientation>
+					<viewtype label="535">list</viewtype>
+					<itemlayout height="120" width="1215">
+						<control type="image"><!-- the rows' backing, while the list has focus -->
+							<visible>Control.HasFocus(50)</visible>
+							<width>1215</width>
+							<height>120</height>
+							<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_field.png</texture>
+						</control>
+						<include content="blk_eventlog_row">
+							<param name="description_color" value="ghosted50" />
+							<param name="textcolor" value="ghosted50" />
+						</include>
+					</itemlayout>
+					<focusedlayout height="120" width="1215">
+						<control type="image">
+							<visible>Control.HasFocus(50)</visible>
+							<width>1215</width>
+							<height>120</height>
+							<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
+						</control>
+						<control type="image"><!-- the bar alone while focus is on the buttons -->
+							<visible>!Control.HasFocus(50)</visible>
+							<width>1215</width>
+							<height>120</height>
+							<texture border="0,0,5,0" infill="false" flipx="true" colordiffuse="ghosted">controls/Sideline_filled.png</texture>
+						</control>
+						<include content="blk_eventlog_row">
+							<param name="description_color" value="ibis" />
+							<param name="textcolor" value="ghosted" />
+						</include>
+					</focusedlayout>
+					<onup>50</onup>
+					<ondown>50</ondown>
+					<onleft>3001</onleft>
+					<include content="atr_scrolltime_default" />
+					<include content="efx_focus_dim">
+						<param name="condition" value="!Control.HasFocus(50)" />
+					</include>
+				</control>
+			</control>
+		</control>
+		<include content="blk_panel_bar">
+			<param name="alt_label" value="$VAR[label_eventlog_bar]" />
+			<param name="description_visible" value="false" />
+			<param name="left" value="240" />
+			<param name="slid" value="Control.HasFocus(50)" />
+			<param name="slide" value="180" />
+			<param name="visible" value="true" />
+			<param name="zoom" value="111.11" />
+		</include>
+		<control type="group"><!-- the empty list's message, as the playlist editor's -->
+			<visible>Integer.IsEqual(Container(50).NumItems,0)</visible>
+			<top>930</top>
+			<include content="txt_twolist_bar">
+				<param name="align" value="right" />
+				<param name="label" value="$LOCALIZE[31983]" />
+				<param name="left" value="990" />
+				<param name="top" value="44" />
+			</include>
+		</control>
+	</include>
+
+</includes>
