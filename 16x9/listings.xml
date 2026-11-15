@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- listings: a reading view for items that are a picture plus words (episodes, add-on feeds), id 58, media windows only.
+	     Real item layouts as grid and marquee: no slots, multiart or secondary rail. Focus rests on the second row, so the progress bar has fixed coordinates -->
+
+	<variable name="texture_listings"><!-- the row's own thumbnail first, whatever its type (an add-on's videos rarely carry fanart of their own) -->
+		<value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
+		<value>$VAR[texture_primary_fanart0]</value>
+	</variable>
+
+	<variable name="label_listings_numeral"><!-- the episode number, two digits as the mockup's 05 -->
+		<value condition="Integer.IsLess(ListItem.Episode,10)">$INFO[ListItem.Episode,0]</value>
+		<value>$INFO[ListItem.Episode]</value>
+	</variable>
+
+	<variable name="label_listings_title"><!-- the title alone, as the number column carries an episode's place; the show's name too where the listing mixes shows -->
+		<value condition="String.IsEqual(ListItem.DBType,episode) + String.IsEmpty(Container.ShowTitle) + !String.IsEmpty(ListItem.TVShowTitle) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Title, • ]</value>
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+
+	<variable name="label_listings_meta"><!-- runtime, then the date it aired; each row needs its lead field -->
+		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]$INFO[ListItem.Premiered, • ]</value>
+		<value>$INFO[ListItem.Premiered]</value>
+	</variable>
+
+	<include name="ctn_listings">
+		<control type="fixedlist" id="$PARAM[id]">
+			<visible allowhiddenfocus="true">$PARAM[visible]</visible>
+			<top>180</top>
+			<width>1920</width>
+			<height>900</height><!-- rows from 180, focus on the second: the third runs off the bottom -->
+			<orientation>vertical</orientation>
+			<pagecontrol>60</pagecontrol>
+			<preloaditems>2</preloaditems>
+			<focusposition>1</focusposition>
+			<viewtype label="listings">list</viewtype>
+			<animation effect="slide" start="0,0" end="600,0" time="transition_1x" delay="transition_0.5x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus] + !$EXP[viewmenu_hasfocus_search]">Conditional</animation><!-- as grid: the view menu takes the left -->
+			<include content="atr_scrolltime_default" />
+			<include content="tpl_listings_layouts" condition="$EXP[art_fanart_include_listings_$PARAM[window]]"><!-- first: Kodi falls back to the first layout -->
+				<param name="art" value="fanart" />
+				<param name="art_height" value="243" />
+				<param name="art_width" value="432" />
+				<param name="condition" value="$EXP[art_fanart_visible_$PARAM[window]]" />
+				<param name="diffuse" value="grid_fanart_large" />
+				<param name="height" value="303" />
+				<param name="icon_visible" value="String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="plot_height" value="89" /><!-- three lines, the third's descenders whole -->
+				<param name="ring" value="borders/focus_251" />
+				<param name="text_left" value="552" />
+				<param name="text_left_numeral" value="702" />
+				<param name="texture" value="$VAR[texture_listings]" />
+				<param name="window" value="$PARAM[window]" />
+				<param name="zoom" value="103.7" />
+			</include>
+			<include content="tpl_listings_layouts" condition="$EXP[art_square_include_listings_$PARAM[window]]">
+				<param name="art" value="square" />
+				<param name="art_height" value="330" />
+				<param name="art_width" value="330" />
+				<param name="condition" value="$EXP[art_square_visible_$PARAM[window]]" />
+				<param name="diffuse" value="grid_square_small" />
+				<param name="height" value="390" />
+				<param name="icon_visible" value="true" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="plot_height" value="172" /><!-- six lines -->
+				<param name="ring" value="borders/focus_338" />
+				<param name="text_left" value="450" />
+				<param name="text_left_numeral" value="600" />
+				<param name="texture" value="$VAR[texture_primary_square0]" />
+				<param name="window" value="$PARAM[window]" />
+				<param name="zoom" value="104.84" />
+			</include>
+			<include content="tpl_listings_layouts" condition="$EXP[art_poster_include_listings_$PARAM[window]]">
+				<param name="art" value="poster" />
+				<param name="art_height" value="330" />
+				<param name="art_width" value="220" />
+				<param name="condition" value="$EXP[art_poster_visible_$PARAM[window]]" />
+				<param name="diffuse" value="grid_poster_small" />
+				<param name="height" value="390" />
+				<param name="icon_visible" value="true" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="plot_height" value="172" />
+				<param name="ring" value="borders/focus_338" />
+				<param name="text_left" value="340" />
+				<param name="text_left_numeral" value="490" />
+				<param name="texture" value="$VAR[texture_primary_poster0]" />
+				<param name="window" value="$PARAM[window]" />
+				<param name="zoom" value="104.84" />
+			</include>
+			<include content="atr_navigation_primary_vertical">
+				<param name="id" value="$PARAM[id]" />
+			</include>
+			<include content="atr_region_reset">
+				<param name="region" value="primary" />
+			</include>
+			<include content="atr_jumpbar_entry" />
+		</control>
+	</include>
+
+	<include name="vue_listings"><!-- the rows draw everything. Keep this comment: an include with no child node isn't registered --></include>
+
+	<include name="tpl_listings_layouts"><!-- one art's two layout pairs, on grid's assets for that art: episodes get the number column, the rest start at the margin -->
+		<include content="tpl_listings_pair">
+			<param name="art" value="$PARAM[art]" />
+			<param name="art_height" value="$PARAM[art_height]" />
+			<param name="art_left" value="210" />
+			<param name="art_width" value="$PARAM[art_width]" />
+			<param name="condition" value="[$PARAM[condition]] + Container.Content(episodes)" />
+			<param name="diffuse" value="$PARAM[diffuse]" />
+			<param name="height" value="$PARAM[height]" />
+			<param name="icon_visible" value="$PARAM[icon_visible]" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="numeral" value="true" />
+			<param name="plot_height" value="$PARAM[plot_height]" />
+			<param name="ring" value="$PARAM[ring]" />
+			<param name="text_left" value="$PARAM[text_left_numeral]" />
+			<param name="texture" value="$PARAM[texture]" />
+			<param name="window" value="$PARAM[window]" />
+			<param name="zoom" value="$PARAM[zoom]" />
+		</include>
+		<include content="tpl_listings_pair">
+			<param name="art" value="$PARAM[art]" />
+			<param name="art_height" value="$PARAM[art_height]" />
+			<param name="art_left" value="60" />
+			<param name="art_width" value="$PARAM[art_width]" />
+			<param name="condition" value="[$PARAM[condition]] + !Container.Content(episodes)" />
+			<param name="diffuse" value="$PARAM[diffuse]" />
+			<param name="height" value="$PARAM[height]" />
+			<param name="icon_visible" value="$PARAM[icon_visible]" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="numeral" value="false" />
+			<param name="plot_height" value="$PARAM[plot_height]" />
+			<param name="ring" value="$PARAM[ring]" />
+			<param name="text_left" value="$PARAM[text_left]" />
+			<param name="texture" value="$PARAM[texture]" />
+			<param name="window" value="$PARAM[window]" />
+			<param name="zoom" value="$PARAM[zoom]" />
+		</include>
+	</include>
+
+	<include name="tpl_listings_pair"><!-- one item and focused layout pair: the art, then the text column 60 right of it -->
+		<param name="numeral" />
+		<definition>
+			<itemlayout width="1920" height="$PARAM[height]" condition="$PARAM[condition]">
+				<include content="txt_listings_numeral" condition="$PARAM[numeral]">
+					<param name="textcolor" value="ghosted20" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+				<include content="grp_listings_art">
+					<param name="art" value="$PARAM[art]" />
+					<param name="art_height" value="$PARAM[art_height]" />
+					<param name="art_left" value="$PARAM[art_left]" />
+					<param name="art_width" value="$PARAM[art_width]" />
+					<param name="colordiffuse" value="80FFFFFF" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="icon_visible" value="$PARAM[icon_visible]" />
+					<param name="texture" value="$PARAM[texture]" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+				<include content="grp_listings_text">
+					<param name="plot_color" value="ghosted50" />
+					<param name="plot_height" value="$PARAM[plot_height]" />
+					<param name="text_left" value="$PARAM[text_left]" />
+					<param name="title_color" value="ghosted" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="1920" height="$PARAM[height]" condition="$PARAM[condition]">
+				<include content="blk_focus_hooks_primary"><!-- keep it a direct child of focusedlayout (notes: Focus hooks) -->
+					<param name="constructed" value="false" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+				<include content="txt_listings_numeral" condition="$PARAM[numeral]">
+					<param name="textcolor" value="ghosted" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+				<include content="grp_listings_art">
+					<param name="art" value="$PARAM[art]" />
+					<param name="art_height" value="$PARAM[art_height]" />
+					<param name="art_left" value="$PARAM[art_left]" />
+					<param name="art_width" value="$PARAM[art_width]" />
+					<param name="colordiffuse" value="FFFFFFFF" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="focused" value="true" />
+					<param name="icon_visible" value="$PARAM[icon_visible]" />
+					<param name="ring" value="$PARAM[ring]" />
+					<param name="texture" value="$PARAM[texture]" />
+					<param name="window" value="$PARAM[window]" />
+					<param name="zoom" value="$PARAM[zoom]" />
+				</include>
+				<include content="grp_listings_text">
+					<param name="plot_color" value="ghosted" />
+					<param name="plot_height" value="$PARAM[plot_height]" />
+					<param name="text_left" value="$PARAM[text_left]" />
+					<param name="title_color" value="ibis" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<include name="txt_listings_numeral">
+		<control type="label">
+			<left>60</left>
+			<top>-12</top>
+			<width>120</width>
+			<height>132</height>
+			<align>right</align>
+			<aligny>top</aligny>
+			<label>$VAR[label_listings_numeral]</label>
+			<font>title_compact_l</font>
+			<textcolor>$PARAM[textcolor]</textcolor>
+			<include content="ani_conditional_fade1x"><!-- text only: it hides under a dialog, as the marquee's rows do -->
+				<param name="condition" value="!$EXP[overlay_dim_$PARAM[window]]" />
+			</include>
+		</control>
+	</include>
+
+	<include name="grp_listings_art">
+		<param name="focused" default="false" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[art_left]</left>
+				<width>$PARAM[art_width]</width>
+				<height>$PARAM[art_height]</height>
+				<include content="efx_focus_bump" condition="$PARAM[focused]">
+					<param name="zoom" value="$PARAM[zoom]" /><!-- grid's for the same art: (10000 + 160000 // long side) / 100 -->
+				</include>
+				<include content="grp_listings_ring" condition="$PARAM[focused]">
+					<param name="ring" value="$PARAM[ring]" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+				<control type="image">
+					<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+					<texture background="true" colordiffuse="$PARAM[colordiffuse]" diffuse="diffuses/$PARAM[diffuse].png">$PARAM[texture]</texture>
+					<include content="ani_fadediffuse_darken33">
+						<param name="condition" value="$EXP[overlay_dim_$PARAM[window]]" />
+					</include>
+				</control>
+				<include content="img_icon"><!-- no art: the type's glyph on the black cell, as grid -->
+					<param name="colordiffuse" value="lemon_meringue" />
+					<param name="texture" value="$VAR[texture_primary_$PARAM[art]_fallback0]" />
+					<visible>$PARAM[icon_visible]</visible>
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<include content="ani_fadediffuse_darken33">
+						<param name="condition" value="$EXP[overlay_dim_$PARAM[window]]" />
+					</include>
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_listings_ring"><!-- focus ring: the band outside the art, drawn first so the art covers its lip; it steps back under a dialog, as grid's -->
+		<control type="group">
+			<visible>!$EXP[overlay_dim_$PARAM[window]]</visible>
+			<left>-4</left>
+			<right>-4</right>
+			<top>-4</top>
+			<bottom>-4</bottom>
+			<include content="img_ring">
+				<param name="cap" value="12" />
+				<param name="color" value="lemon_meringue" />
+				<param name="ring" value="$PARAM[ring]" />
+			</include>
+		</control>
+	</include>
+
+	<include name="grp_listings_text"><!-- runtime and date, title, the plot; the progress bar sits under them at the art's foot (params_progressbar) -->
+		<control type="group">
+			<left>$PARAM[text_left]</left>
+			<width>960</width>
+			<include content="ani_conditional_fade1x"><!-- text only: it hides under a dialog, as the marquee's rows do -->
+				<param name="condition" value="!$EXP[overlay_dim_$PARAM[window]]" />
+			</include>
+			<control type="label">
+				<width>960</width>
+				<height>30</height>
+				<label>$VAR[label_listings_meta]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="label">
+				<top>36</top>
+				<width>960</width>
+				<height>40</height>
+				<label>$VAR[label_listings_title]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[title_color]</textcolor>
+			</control>
+			<control type="textbox"><!-- Kodi cuts a textbox at its height, with no ellipsis -->
+				<top>84</top>
+				<width>960</width>
+				<height>$PARAM[plot_height]</height>
+				<aligny>top</aligny><!-- the skin's textbox defaults centre and scroll -->
+				<autoscroll>false</autoscroll>
+				<label>$INFO[ListItem.Plot]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[plot_color]</textcolor>
+			</control>
+		</control>
+	</include>
+
+</includes>
