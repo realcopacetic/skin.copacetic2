@@ -2,26 +2,12 @@
   "mapping": "music_genres",
   "variables": {
     "texture_music_genre": {
-      "note": "One row per term of the helper's music_genres (its genre buckets, shared.genres: exceptions, keywords, then MusicBrainz subgenres), in its order; the first term found in ListItem.Genre (case-insensitive) picks icons/genres/<bucket>.png, a 'none' term the music note. Bare ListItem, so it is for itemlayouts only (the marquee). Unmatched genres get the music note.",
+      "note": "One row per term of the helper's music_genres (its genre buckets, shared.genres), in its order: a 'contains' term (exceptions, keywords) found anywhere in ListItem.Genre (case-insensitive) picks icons/genres/<bucket>.png, a 'none' one the music note; a 'tag' term (MusicBrainz subgenres) only as a whole tag, between Kodi's default ' / ' separators (Contains first, the cheap test that is false for nearly every row). Bare ListItem, so it is for itemlayouts only (the marquee), which read a texture once, not every frame. Unmatched genres get the music note. A daily mix card on Home's slots reads its bucket by name instead (mix_bucket, variables_slots.json).",
       "values": [
         [
-          { "filter": "not equals({genre_bucket}, none)", "condition": "String.Contains(ListItem.Genre,{genre_keyword})", "value": "icons/genres/{genre_bucket}.png" },
-          { "filter": "equals({genre_bucket}, none)", "condition": "String.Contains(ListItem.Genre,{genre_keyword})", "value": "icons/MusicNote.png" }
-        ],
-        { "value": "icons/MusicNote.png" }
-      ]
-    },
-    "texture_{texture_prefix}_music_genre{range}": {
-      "note": "texture_music_genre for the primary slots (Home's rails and the views), read by a daily mix card's icon (texture_{texture_prefix}_{item}_icon{range}): the same rows on the slot's Genre. Primary only: Home's rails, Daily mixes among them, draw their slots through the primary family; a group's or drilldown's rail (widgets_<id>) and the other regions give a card its own icon instead (_icon{range}).",
-      "templates_from": [ "regions" ],
-      "index": { "start": 3200 },
-      "range": { "start": -3, "end": 3 },
-      "items_from": "music_genres",
-      "filter": "equals({texture_prefix}, primary) + In({range}, {slot_range})",
-      "values": [
-        [
-          { "filter": "not equals({@music_genres:{genre_keyword}.genre_bucket}, none)", "condition": "String.Contains({listitem}NoWrap({range}).Genre,{genre_keyword})", "value": "icons/genres/{@music_genres:{genre_keyword}.genre_bucket}.png" },
-          { "filter": "equals({@music_genres:{genre_keyword}.genre_bucket}, none)", "condition": "String.Contains({listitem}NoWrap({range}).Genre,{genre_keyword})", "value": "icons/MusicNote.png" }
+          { "filter": "equals({genre_match}, contains) + not equals({genre_bucket}, none)", "condition": "String.Contains(ListItem.Genre,{genre_keyword})", "value": "icons/genres/{genre_bucket}.png" },
+          { "filter": "equals({genre_bucket}, none)", "condition": "String.Contains(ListItem.Genre,{genre_keyword})", "value": "icons/MusicNote.png" },
+          { "filter": "equals({genre_match}, tag)", "condition": "String.Contains(ListItem.Genre,{genre_keyword}) + [String.IsEqual(ListItem.Genre,{genre_keyword}) | String.StartsWith(ListItem.Genre,{genre_keyword} /) | String.EndsWith(ListItem.Genre,/ {genre_keyword}) | String.Contains(ListItem.Genre,/ {genre_keyword} /)]", "value": "icons/genres/{genre_bucket}.png" }
         ],
         { "value": "icons/MusicNote.png" }
       ]
