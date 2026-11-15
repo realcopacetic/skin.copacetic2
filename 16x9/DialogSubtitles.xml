@@ -3,6 +3,8 @@
 	<!-- subtitlesearch: two stages on one shell, the services and the results of the one in use; the list
 	     that had focus last picks the stage, and Kodi moves focus itself (notes: DialogSubtitles) -->
 	<defaultcontrol always="true">150</defaultcontrol><!-- Kodi searches on open: focus moves to the results when any arrive -->
+	<onload condition="Integer.IsEqual(Container(150).NumItems,0)">SetFocus(4001)</onload><!-- no subtitle add-ons: nothing else can take focus -->
+	<onunload>ClearProperty(subtitles_results,subtitlesearch)</onunload><!-- Kodi keeps the dialog in memory: the next open starts on the services -->
 	<zorder>2</zorder>
 	<include content="ani_windowopen/close_modal" />
 	<controls>
@@ -42,7 +44,7 @@
 							<param name="style" value="simple" />
 							<param name="top" value="200" />
 							<param name="width" value="1054" />
-							<onfocus>SetProperty(subtitles_services,true,subtitlesearch)</onfocus>
+							<onfocus>ClearProperty(subtitles_results,subtitlesearch)</onfocus>
 						</include>
 					</control>
 					<control type="group"><!-- results: OK downloads one and closes; Back returns to the services -->
@@ -59,7 +61,7 @@
 							<param name="top" value="200" />
 							<param name="width" value="1054" />
 							<onback>150</onback><!-- a move, so Back is used up and the dialog stays -->
-							<onfocus>ClearProperty(subtitles_services,subtitlesearch)</onfocus>
+							<onfocus>SetProperty(subtitles_results,true,subtitlesearch)</onfocus>
 						</include>
 					</control>
 					<control type="label">
@@ -80,7 +82,8 @@
 					<param name="top" value="58" />
 					<onup condition="$EXP[subtitles_services]">4002</onup>
 					<onup condition="!$EXP[subtitles_services]">160</onup>
-					<ondown condition="$EXP[subtitles_services]">4002</ondown>
+					<ondown condition="$EXP[subtitles_services_search]">160</ondown>
+					<ondown condition="$EXP[subtitles_services] + !$EXP[subtitles_services_search]">4002</ondown>
 					<ondown condition="!$EXP[subtitles_services]">160</ondown>
 					<onleft condition="$EXP[subtitles_services]">150</onleft>
 					<onleft condition="!$EXP[subtitles_services] + Integer.IsGreater(Container(120).NumItems,0)">120</onleft>
@@ -93,24 +96,29 @@
 					<param name="id" value="4002" />
 					<param name="label" value="$LOCALIZE[21417]" />
 					<param name="top" value="358" />
-					<param name="visible" value="$EXP[subtitles_services]" />
-					<onup>4001</onup>
+					<param name="visible" value="$EXP[subtitles_services] + Integer.IsGreater(Container(150).NumItems,0)" />
+					<onup condition="$EXP[subtitles_services_search]">160</onup>
+					<onup condition="!$EXP[subtitles_services_search]">4001</onup>
 					<ondown>4001</ondown>
 					<onleft>150</onleft>
 					<onclick>Addon.OpenSettings($INFO[Container(150).ListItem.Property(Addon.ID)])</onclick>
 				</include>
-				<include content="blk_modal_button_pinned"><!-- manual search, Kodi's 160: the service in use, as the heading names it -->
-					<param name="icon" value="icons/MagnifyingGlass.png" />
-					<param name="id" value="160" />
-					<param name="label" value="$LOCALIZE[137]" />
-					<param name="top" value="358" />
-					<param name="visible" value="!$EXP[subtitles_services]" />
-					<onup>4001</onup>
-					<ondown>4001</ondown>
-					<onleft condition="Integer.IsGreater(Container(120).NumItems,0)">120</onleft>
-					<onleft>150</onleft>
-					<onback>150</onback>
-				</include>
+				<control type="group"><!-- manual search, Kodi's 160, for the service in use: the centre row in the results; a row higher in the services while it found nothing -->
+					<animation effect="slide" end="0,-100" time="0" condition="$EXP[subtitles_services]">Conditional</animation>
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/MagnifyingGlass.png" />
+						<param name="id" value="160" />
+						<param name="label" value="$LOCALIZE[137]" />
+						<param name="top" value="358" />
+						<param name="visible" value="!$EXP[subtitles_services] | $EXP[subtitles_services_search]" />
+						<onup>4001</onup>
+						<ondown condition="$EXP[subtitles_services]">4002</ondown>
+						<ondown condition="!$EXP[subtitles_services]">4001</ondown>
+						<onleft condition="Integer.IsGreater(Container(120).NumItems,0)">120</onleft>
+						<onleft>150</onleft>
+						<onback condition="!$EXP[subtitles_services]">150</onback>
+					</include>
+				</control>
 			</include>
 			<include content="blk_modal_button_label_pinned">
 				<param name="id" value="4001" />
@@ -120,9 +128,10 @@
 				<param name="id" value="4002" />
 				<param name="top" value="519" />
 			</include>
-			<include content="blk_modal_button_label_pinned">
+			<include content="blk_modal_button_label_pinned"><!-- rises with the search button in the services stage -->
 				<param name="id" value="160" />
 				<param name="top" value="519" />
+				<animation effect="slide" end="0,-100" time="0" condition="$EXP[subtitles_services_search]">Conditional</animation>
 			</include>
 		</include>
 	</controls>

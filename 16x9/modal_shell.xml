@@ -68,7 +68,8 @@
 		<value>$INFO[Slideshow.FileSize]</value>
 	</variable>
 
-	<expression name="subtitles_services">!String.IsEmpty(Window(subtitlesearch).Property(subtitles_services)) | Integer.IsEqual(Container(150).NumItems,0)</expression><!-- subtitle search: the services stage while that list had focus last (or there are none), else the results -->
+	<expression name="subtitles_services">String.IsEmpty(Window(subtitlesearch).Property(subtitles_results)) | Integer.IsEqual(Container(150).NumItems,0)</expression><!-- subtitle search: the services stage unless the results list had focus last (the flag clears on close, so a reopen starts here) -->
+	<expression name="subtitles_services_search">$EXP[subtitles_services] + Integer.IsGreater(Container(150).NumItems,0) + Integer.IsEqual(Container(120).NumItems,0)</expression><!-- the services stage with no results to reach: manual search shows there too -->
 	<variable name="label_subtitles_heading"><!-- the results are headed by the service in use, which Kodi writes to 100 -->
 		<value condition="$EXP[subtitles_services]">$LOCALIZE[24012]</value>
 		<value>$INFO[Control.GetLabel(100)]</value>
@@ -610,12 +611,12 @@
 	</include>
 
 	<include name="img_modal_row_check">
-		<!-- A 48 check in the 100 berth at the end of a full-width row, on a selected item (subtitle search's service in use) -->
+		<!-- A 48 check 30 in from the end of a full-width row, as the subtitle rows' CC icon, on a selected item (the service in use) -->
 		<param name="colordiffuse" />
 		<definition>
 			<control type="image">
 				<visible>ListItem.IsSelected</visible>
-				<left>980</left>
+				<left>976</left>
 				<top>26</top>
 				<width>48</width>
 				<height>48</height>
@@ -1042,9 +1043,10 @@
 		<value>transparent</value>
 	</variable>
 
-	<variable name="color_modal_row_detail"><!-- The cursor row's sublabel: ibis only while the list has focus -->
-		<value condition="ControlGroup(4000).HasFocus">ghosted50</value>
-		<value>ibis</value>
+	<variable name="color_modal_row_detail"><!-- The cursor row's sublabel: ibis only while its list has focus, not a button in the strip or pinned
+	     (the lists with a detail line: Select and the colour picker 6, VideoManager 50, subtitles 120, FileBrowser 451) -->
+		<value condition="Control.HasFocus(6) | Control.HasFocus(50) | Control.HasFocus(120) | Control.HasFocus(451)">ibis</value>
+		<value>ghosted50</value>
 	</variable>
 
 	<include name="img_modal_row_field">
