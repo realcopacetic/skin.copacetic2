@@ -835,6 +835,7 @@
 				<onleft>$PARAM[onleft]</onleft>
 				<onright>$PARAM[onright]</onright>
 				<include content="atr_scrolltime_default" />
+				<nested /><!-- the caller's own actions, e.g. a conditional move to the rail (noop is no move, so it falls through) -->
 			</control>
 		</definition>
 	</include>
@@ -842,7 +843,6 @@
 	<include name="tpl_modal_settings">
 		<!-- Settings grouplist 5 in the column's six berths, plus the templates Kodi clones into it; rows are
 		     100 tall, the track is each row's unfocused texture, and no separator template means no separators -->
-		<param name="onright" />
 		<param name="width" />
 		<definition>
 			<control type="grouplist" id="5">
@@ -853,11 +853,11 @@
 				<itemgap>0</itemgap>
 				<onup>5</onup><!-- own id: Kodi joins the last row to the first -->
 				<ondown>5</ondown>
-				<onright>$PARAM[onright]</onright>
 				<include content="atr_scrolltime_default" />
 				<include content="efx_focus_dim">
 					<param name="condition" value="!ControlGroup(5).HasFocus" />
 				</include>
+				<nested /><!-- the caller's move to the rail: which buttons show depends on the dialog -->
 			</control>
 			<control type="button" id="7">
 				<include content="atr_modal_settings_row">
@@ -987,39 +987,54 @@
 	<include name="blk_modal_buttons">
 		<!-- Button strip: a 2px divider at 1128, then grp_button_strip at 1172,30 64x720, centred;
 		     44 either side of the buttons. (notes: blk_modal_buttons) -->
+		<param name="align" default="center" /><!-- right: the stack ends at the box's bottom, e.g. on row 3 so a pair sits on rows 2-3 -->
+		<param name="height" default="720" />
 		<param name="ondown" default="4000" /><!-- 4000: wrap; pass a hand-placed button's id when one sits below -->
 		<param name="onleft" />
 		<param name="onright" default="noop" /><!-- the keyboard wraps right to its keys -->
 		<param name="onup" default="4000" /><!-- 4000: wrap; likewise for one above -->
+		<param name="top" default="30" />
 		<definition>
-			<include content="img_divider_vertical"><!-- 2..778: meets the ring without overlap -->
-				<left>1128</left>
-				<top>2</top>
-				<height>776</height>
-			</include>
+			<include content="img_modal_divider" />
 			<include content="grp_button_strip">
-				<param name="height" value="720" />
+				<param name="align" value="$PARAM[align]" />
+				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="1172" />
 				<param name="ondown" value="$PARAM[ondown]" />
 				<param name="onleft" value="$PARAM[onleft]" />
 				<param name="onright" value="$PARAM[onright]" />
 				<param name="onup" value="$PARAM[onup]" />
 				<param name="orientation" value="vertical" />
-				<param name="top" value="30" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="width" value="64" />
 				<nested />
 			</include>
 		</definition>
 	</include>
 
+	<include name="img_modal_divider">
+		<!-- The button rail's 2px divider at 1128: 2..778 meets the ring without overlap -->
+		<definition>
+			<include content="img_divider_vertical">
+				<left>1128</left>
+				<top>2</top>
+				<height>776</height>
+			</include>
+		</definition>
+	</include>
+
 	<include name="blk_modal_button_icons">
 		<!-- Icons for blk_modal_buttons: grp_button_icons on the strip's column, 8 in. (notes: blk_modal_button_icons) -->
+		<param name="align" default="center" />
+		<param name="height" default="720" /><!-- with align right: the strip's height less 8, so the last icon ends 8 above its button's end -->
+		<param name="top" default="30" />
 		<definition>
 			<include content="grp_button_icons">
-				<param name="height" value="720" />
+				<param name="align" value="$PARAM[align]" />
+				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="1180" />
 				<param name="orientation" value="vertical" />
-				<param name="top" value="30" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="width" value="48" />
 				<nested />
 			</include>
@@ -1089,6 +1104,23 @@
 					</include>
 				</control>
 			</control>
+		</definition>
+	</include>
+
+	<include name="atr_filebrowser_onright">
+		<!-- FileBrowser's lists: Right goes to OK while it can accept the row, else the extras, else cancel -->
+		<definition>
+			<onright condition="Control.IsEnabled(413)">413</onright>
+			<onright condition="Control.IsVisible(415) | Control.IsVisible(416)">4000</onright>
+			<onright>414</onright>
+		</definition>
+	</include>
+
+	<include name="atr_select_onright">
+		<!-- Select's lists: Right goes to the extras when the caller shows any, else to cancel -->
+		<definition>
+			<onright condition="Control.IsVisible(5) | Control.IsVisible(8)">4000</onright>
+			<onright>7</onright>
 		</definition>
 	</include>
 
