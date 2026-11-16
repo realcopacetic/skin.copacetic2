@@ -28,9 +28,6 @@
 				<param name="region" value="$PARAM[region]" />
 				<param name="register" value="$PARAM[multiart_register]" />
 			</include>
-			<include content="atr_parallax_region_reset">
-				<param name="region" value="$PARAM[region]" />
-			</include>
 			<include content="atr_typewriter_region_reset">
 				<param name="hold" value="$PARAM[typewriter_hold]" />
 				<param name="region" value="$PARAM[region]" />
@@ -68,7 +65,7 @@
 						<param name="condition" value="Integer.IsGreater(Container(9010).ListItem.PercentPlayed,0) + !$EXP[trailer_playing]" />
 					</include>
 				</control>
-				<control type="grouplist"><!-- trailer track, then the context label, arrow and second label: the helper sizes 4014 to the bar, so the label always starts 20 after the bar's end -->
+				<control type="grouplist"><!-- trailer track, then the context label, arrow, second label and the pill after them: the helper sizes 4014 to the bar, so the label always starts 20 after the bar's end; the labels and arrow collapse when hidden, so the pill follows the last one shown -->
 					<top>-13</top><!-- the 30 row centred on the 4 px track -->
 					<width>1000</width>
 					<height>30</height>
@@ -84,34 +81,43 @@
 						<include content="efx_trailer_playing_show" />
 					</control>
 					<control type="label">
+						<visible>$EXP[progressbar_context_visible_$PARAM[window]]</visible>
 						<width>auto</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<label>$VAR[label_progress_context]</label>
 						<font>meta</font>
 						<textcolor>ghosted50</textcolor>
-						<include content="ani_conditional_fade1x">
-							<param name="condition" value="$EXP[progressbar_context_visible_$PARAM[window]]" />
-						</include>
+						<include content="ani_visible_fade1x" />
 					</control>
 					<control type="image"><!-- drawn 90x12 (keep), centred in the row -->
+						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]]</visible>
 						<width>90</width>
 						<height>30</height>
 						<aspectratio>keep</aspectratio>
 						<texture colordiffuse="ghosted10">controls/ArrowLine.png</texture>
-						<include content="ani_conditional_fade1x">
-							<param name="condition" value="$EXP[progressbar_context_second_visible_$PARAM[window]]" />
-						</include>
+						<include content="ani_visible_fade1x" />
 					</control>
 					<control type="label">
+						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]]</visible>
 						<width>auto</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<label>$VAR[label_progress_context_second]</label>
 						<font>meta</font>
 						<textcolor>ghosted50</textcolor>
+						<include content="ani_visible_fade1x" />
+					</control>
+					<control type="group"><!-- New pill after the labels (Listings, a grid's first column), 20 after the last -->
+						<width>400</width>
+						<height>30</height>
 						<include content="ani_conditional_fade1x">
-							<param name="condition" value="$EXP[progressbar_context_second_visible_$PARAM[window]]" />
+							<param name="condition" value="$EXP[progressbar_pill_after_visible_$PARAM[window]]" />
+						</include>
+						<include content="grp_progressbar_pill">
+							<param name="align" value="left" />
+							<param name="label_left" value="15" />
+							<param name="label_width" value="385" />
 						</include>
 					</control>
 				</control>
@@ -132,7 +138,7 @@
 						</include>
 					</control>
 					<control type="group"><!-- New with no bar (unwatched): the pill alone, centred on this group's centre, where the bar would be -->
-						<visible>$EXP[progressbar_pill_alone_visible]</visible>
+						<visible>$EXP[progressbar_pill_alone_visible] + !$EXP[progressbar_pill_start_$PARAM[window]]</visible>
 						<left>-177.5</left><!-- 400 centred on the 45 group -->
 						<width>400</width>
 						<height>30</height>
@@ -156,12 +162,25 @@
 						<param name="label_width" value="385" />
 					</include>
 				</control>
+				<control type="group"><!-- Listings' New with no bar: the pill alone at the bar's start, on the text column -->
+					<visible>$EXP[progressbar_pill_alone_visible] + $EXP[progressbar_pill_start_$PARAM[window]]</visible>
+					<top>-13</top><!-- the 30 row centred on the 4 px track -->
+					<width>400</width>
+					<height>30</height>
+					<include content="ani_visible_fade1x" />
+					<include content="grp_progressbar_pill">
+						<param name="align" value="left" />
+						<param name="label_left" value="15" />
+						<param name="label_width" value="385" />
+					</include>
+				</control>
 			</control>
 		</definition>
 	</include>
 
-	<include name="grp_progressbar_pill"><!-- the New pill, in a 400 group: right-aligned, the label's grouplist stops 15 short to sit inside the right cap; centred, it stays 400, or it would sit 7.5 left -->
+	<include name="grp_progressbar_pill"><!-- the New pill, in a 400 group: right-aligned, the label's grouplist stops 15 short to sit inside the right cap; left-aligned, it starts 15 in; centred, it stays 400, or it would sit 7.5 left -->
 		<param name="align" />
+		<param name="label_left" default="0" />
 		<param name="label_width" />
 		<definition>
 			<control type="grouplist"><!-- backing: 15 caps around a middle sized by an invisible copy of the label -->
@@ -192,6 +211,7 @@
 				</control>
 			</control>
 			<control type="grouplist"><!-- the label, over the backing so the right cap can't cover it -->
+				<left>$PARAM[label_left]</left>
 				<width>$PARAM[label_width]</width>
 				<height>30</height>
 				<orientation>horizontal</orientation>

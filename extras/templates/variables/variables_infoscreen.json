@@ -18,12 +18,29 @@
       ]
     },
     "_breadcrumb_right_{window}_cluster": {
+      "note": "Down to the next rail, named as the OSD's (label_osd_hint_rail, variables_osd.json): the first rail below the focused one that shows (its item type, with items, enabled), as Down skips the rest; nothing on the last. items sets the order (the grouplist's). A grid offers it only where Down leaves it: its bottom row or its last item (a horizontal panel's Down steps down the column first, GUIPanelContainer::MoveRight). It waits while a rail is fetching (infoscreen_rails_loading), as the OSD's does.",
       "index": { "start": 3200 },
+      "items": [ "episodes", "collection_seasons", "soundtracks", "soundtrack_source", "cast", "actor_credits", "director_credits", "studio_credits", "similar", "top_songs", "most_played", "discography", "musicvideos", "similar_music" ],
       "outputs": {
         "label": "label_breadcrumb_right_{window}",
         "texture": "texture_breadcrumb_right_{window}"
       },
-      "rows": []
+      "rows": [
+        [
+          {
+            "filter": "In({item}, {after}) + equals({layout}, grid)",
+            "condition": "{hasfocus} + [Container({id}).Row({{@grid:{art}_{size}.rows}-1}) | Integer.IsEqual(Container({id}).CurrentItem,Container({id}).NumItems)] + Control.IsVisible({@infoscreen:{item}.id}) + Control.IsEnabled({@infoscreen:{item}.id}) + Integer.IsGreater(Container({@infoscreen:{item}.id}).NumItems,0) + !$EXP[infoscreen_rails_loading]",
+            "label": "{@infoscreen:{item}.label}",
+            "texture": "icons/CaretCircleDown.png"
+          },
+          {
+            "filter": "In({item}, {after}) + not equals({layout}, grid)",
+            "condition": "{hasfocus} + Control.IsVisible({@infoscreen:{item}.id}) + Control.IsEnabled({@infoscreen:{item}.id}) + Integer.IsGreater(Container({@infoscreen:{item}.id}).NumItems,0) + !$EXP[infoscreen_rails_loading]",
+            "label": "{@infoscreen:{item}.label}",
+            "texture": "icons/CaretCircleDown.png"
+          }
+        ]
+      ]
     },
     "infoscreen_path_{index}": {
       "note": "A rail's content for the dialog item types it shows for; it falls back to the empty playlist until what it reads has landed (path_ready) and for an item it doesn't show for (visible), so a dialog kept in memory never keeps the last item's results where it waits; a rail several types share keeps the last item's items after a type change until its own fetch lands, as on a same-type reopen. Kodi refreshes every container's content on open, hidden or not, so a rail of another item type runs at most one job per open, for the empty playlist, and none on later opens while it stays hidden, as its URL doesn't change (Most played, sorted by play count, re-runs it on the first open after playback starts, resumes or stops: Kodi invalidates such lists then; not the empty folder: a kept-in-memory dialog keeps a hidden rail's items, so a folder's .gitkeep, listed with hidden files shown, would show when a later open reveals the rail); hidden, it then isn't updated, so its IsUpdating and NumItems hold, and every reader is behind Control.IsVisible or Control.HasFocus. Kodi's own list 50 has no content.",
