@@ -1002,7 +1002,7 @@
 				<viewtype label="535">list</viewtype>
 				<itemlayout height="120" width="1215">
 					<control type="image"><!-- the rows' backing, while the list has focus; under a dialog the layout can't see the list, so it holds -->
-						<visible>Control.HasFocus(50) | System.HasVisibleModalDialog</visible>
+						<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
 						<width>1215</width>
 						<height>120</height>
 						<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_field.png</texture>
@@ -1018,13 +1018,13 @@
 				</itemlayout>
 				<focusedlayout height="120" width="1215">
 					<control type="image">
-						<visible>Control.HasFocus(50) | System.HasVisibleModalDialog</visible>
+						<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
 						<width>1215</width>
 						<height>120</height>
 						<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
 					</control>
-					<control type="image"><!-- the bar alone while focus is on the left column -->
-						<visible>!Control.HasFocus(50) + !System.HasVisibleModalDialog</visible>
+					<control type="image"><!-- the bar alone while focus is on the left column; none on Kodi's ".." row, as the event log -->
+						<visible>!ListItem.IsParentFolder + !Control.HasFocus(50) + !System.HasVisibleModalDialog</visible>
 						<width>1215</width>
 						<height>120</height>
 						<texture border="0,0,5,0" infill="false" flipx="true" colordiffuse="ghosted">controls/Sideline_filled.png</texture>
@@ -1040,7 +1040,8 @@
 				</focusedlayout>
 				<onup>50</onup>
 				<ondown>50</ondown>
-				<onleft>3001</onleft>
+				<onleft condition="!$EXP[pvrtimers_rules]">3001</onleft>
+				<onleft condition="$EXP[pvrtimers_rules]">4672</onleft><!-- a fresh window: the column would land on its first row, Timers -->
 				<include content="atr_scrolltime_default" />
 				<include content="efx_focus_dim"><!-- on the list, not its layouts: a rebind would replay a layout's dim from 100 -->
 					<param name="condition" value="!Control.HasFocus(50)" />
@@ -1090,7 +1091,7 @@
 		</definition>
 	</include>
 
-	<include name="txt_pvrsettings_row"><!-- the label over its sub-label, on the PVR lists' rows (blk_pvrlist_row) -->
+	<include name="txt_pvrsettings_row"><!-- the label over its sub-label, on the timers and search rows (blk_pvrsettings_row) -->
 		<param name="color_sub" />
 		<param name="color_title" />
 		<param name="sub" />
@@ -1144,6 +1145,15 @@
 				<label>$LOCALIZE[19026]</label>
 				<onclick>SetFocus(50,0,absolute)</onclick>
 				<onclick>Action(Select)</onclick>
+				<include content="atr_eventlog_button" />
+				<include content="efx_focus_dim">
+					<param name="condition" value="!ControlGroup(3001).HasFocus" />
+				</include>
+			</control>
+			<control type="radiobutton" id="8"><!-- Kodi's Hide disabled: its setting is level 4, so this is its only switch; Kodi selects it -->
+				<textwidth>435</textwidth>
+				<radioposx>505</radioposx>
+				<label>$LOCALIZE[19077]</label>
 				<include content="atr_eventlog_button" />
 				<include content="efx_focus_dim">
 					<param name="condition" value="!ControlGroup(3001).HasFocus" />
