@@ -8,7 +8,7 @@
 	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression><!-- the music OSD's rails floor has covered the window: no slides are made under it, and the art and text re-enter as it lifts -->
 	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD, whose grid sits on the art -->
 	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression><!-- the veil over Waveform is up: not while the blur enters or lands (the lines can't fade), nor with no blur; the close is the control's own -->
-	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info]</expression>
+	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression><!-- the lyrics stage covers the visualiser as the info layer does -->
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
 	<expression name="visualisation_cover_plate">[!$EXP[visualisation_slide_shown] | String.IsEqual(Control.GetLabel(3400),Player.Art(thumb))] + [String.IsEmpty(Player.Art(thumb)) | [!String.IsEmpty(Container(9300).ListItem.Art(icon_width)) + [Integer.IsLess(Container(9300).ListItem.Art(icon_width),500) | Integer.IsLess(Container(9300).ListItem.Art(icon_height),500)]]]</expression><!-- the cover shows and is under 500 on its short side, measured by 9300 (icon_shape) on Kodi's cached copy, or there is none (Kodi's default cover): half size on the black plate, as add-on info's icon -->
@@ -95,6 +95,11 @@
 			<visible>Skin.HasSetting(lyrics) + $EXP[lyrics_missing]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
 		</control>
+		<control type="group" id="5511"><!-- the lyrics stage, 0.5x late both ways (a delayed Visible, a held Hidden): the lines change place while out (lyrics_stage_switching) -->
+			<visible>$EXP[lyrics_stage]</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
 		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band. Drawn only under its veil: at alpha 0
 		     Kodi culls it (no draw) but keeps it running, so it doesn't restart -->
 			<visible>$EXP[visualisation_waveform]</visible>
@@ -161,12 +166,13 @@
 				</control>
 			</control>
 		</control>
-		<control type="group"><!-- the lyrics' lines over the column, with the info layer; under the music OSD its browse list takes over -->
+		<control type="group"><!-- the lyrics stage: with the info layer off, the lyrics take the screen -->
 			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[lyrics_lines] + $EXP[visualisation_info] + !$EXP[modal_open]" />
+				<param name="condition" value="$EXP[lyrics_stage] + !$EXP[modal_open]" />
 			</include>
-			<include content="ctn_lyrics_follow" />
+			<include content="blk_lyrics_stage" />
 		</control>
+		<include content="blk_lyrics_lines" />
 		<include content="blk_visualisation_upnext" />
 	</include>
 
