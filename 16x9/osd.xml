@@ -10,8 +10,8 @@
 	<expression name="osd_identity_episode">[!String.IsEmpty(VideoPlayer.TVShowTitle) + !String.IsEmpty(VideoPlayer.Episode)] | !String.IsEmpty(Window(home).Property(player_clean_episode))</expression><!-- an episode, the library's or a file named like one: the lockup's label takes two lines -->
 	<expression name="osd_info_screen">Window.IsVisible(fullscreeninfo) + !Player.Seeking + !Player.HasPerformedSeek(3) + !Player.Forwarding + !Player.Rewinding</expression><!-- the info screen is up and no seek is running: the seek bar's lockup and bar make way for its own identity and chrome line -->
 	<expression name="osd_livetv">VideoPlayer.Content(livetv)</expression><!-- a TV channel plays: the OSD loads its live branch (an include condition) -->
-	<expression name="osd_livetv_rail_up">Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide)</expression><!-- over the OSD they are its rails (pvr-live.md) -->
-	<expression name="osd_livetv_unobstructed">$EXP[osd_unobstructed] + !Window.IsVisible(pvrguideinfo)</expression><!-- a rail's programme info (1) draws under the OSD: it steps back -->
+	<expression name="osd_livetv_rail_up">[Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide)] + Window.IsActive(videoosd)</expression><!-- over the OSD they are its rails (pvr-live.md); not the panel the Channels button opens as the OSD closes -->
+	<expression name="osd_livetv_unobstructed">$EXP[osd_unobstructed] + !Window.IsVisible(pvrguideinfo) + !Window.IsVisible(pvrtimersetting)</expression><!-- a rail's programme info (1), or the timer settings (2) a rail's Add timer or Edit timer opens, draws under the OSD: it steps back -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
 	<expression name="osd_next_chapter">Integer.IsGreater(Player.ChapterCount,1) + Integer.IsLess(Player.Chapter,Player.ChapterCount)</expression><!-- a chapter after this one: Next skips to it first, as Previous goes back a chapter first. No Chapter > 0 test:
 	     Kodi reads chapter 0 for up to 200 ms after a seek, and a quick second Next then went to the next file; now it's a big step -->
@@ -483,12 +483,12 @@
 			<control type="group">
 				<height>150</height>
 				<control type="group">
-					<left>30</left>
+					<left>60</left><!-- as the seek bar's live lockup: the title holds still when the OSD opens -->
 					<top>30</top>
-					<width>900</width>
+					<width>870</width>
 					<height>90</height>
-					<include content="ani_conditional_fade1x">
-						<param name="condition" value="!$EXP[osd_livetv_rail_up]" />
+					<include content="ani_conditional_fade1x"><!-- a number typed over a rail shows here: the rails have no line for it -->
+						<param name="condition" value="!$EXP[osd_livetv_rail_up] | !String.IsEmpty(PVR.ChannelNumberInput)" />
 					</include>
 					<control type="label">
 						<top>12</top>
@@ -510,7 +510,7 @@
 				<control type="group">
 					<width>50%</width>
 					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[osd_livetv_rail_up]" />
+						<param name="condition" value="$EXP[osd_livetv_rail_up] + String.IsEmpty(PVR.ChannelNumberInput)" />
 					</include>
 					<include content="slot_breadcrumb_label">
 						<param name="label" value="$VAR[label_osd_rail_livetv]" />
@@ -540,7 +540,7 @@
 							<param name="label" value="$LOCALIZE[19019]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleLeft.png" />
-							<param name="visible" value="ControlGroup(4000).HasFocus()" />
+							<param name="visible" value="Control.HasFocus(4700)" />
 						</include>
 						<include content="blk_breadcrumb_hint"><!-- Down from the seek bar: the channel rail -->
 							<param name="color" value="ghosted50_flat" />
@@ -993,7 +993,7 @@
 				<include content="btn_osd">
 					<param name="id" value="4700" />
 					<param name="label" value="$LOCALIZE[31678]" />
-					<onclick>Action(ChannelDown)</onclick><!-- Kodi's channel navigator: a preview, then the switch -->
+					<onclick>Action(ChannelDown)</onclick><!-- switches at once (after Settings › PVR › channel entry timeout, if set): Confirm channel switch covers only Up/Down in full screen -->
 				</include>
 				<include content="btn_osd">
 					<param name="id" value="4701" />
