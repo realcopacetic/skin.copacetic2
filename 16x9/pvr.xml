@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Notes: coding-notes/copacetic/skin/pvr-guide.md -->
+
+	<expression name="pvr_channel_logo">Skin.HasSetting(channel_logos) + !String.IsEmpty(ListItem.Art(thumb))</expression><!-- a channel's own logo (Art(thumb)); Icon falls back to a Default icon -->
+	<expression name="pvr_epg_gap">String.IsEmpty(ListItem.Label) | String.IsEqual(ListItem.Label,$LOCALIZE[19055])</expression><!-- Kodi's filler where a channel has no guide data: its times span the whole grid -->
+	<expression name="pvr_epg_icon">ListItem.IsRecording | ListItem.TimerHasError | ListItem.TimerHasConflict | ListItem.HasReminderRule | ListItem.HasReminder | $EXP[pvr_timer_off] | ListItem.HasTimer | ListItem.HasRecording | ListItem.IsPlayable</expression>
+	<expression name="pvr_timer_off">false</expression><!-- held false: Kodi's ListItem.TimerIsActive breaks instead of returning on guide items; then ListItem.HasTimer + !ListItem.TimerIsActive (notes: Timer turned off) -->
+	<expression name="pvrguide_live">PVR.IsPlayingTV</expression><!-- the art slot shows the live picture -->
+	<expression name="pvrguide_on_air">ListItem.InProgress</expression><!-- on an EPG item, Kodi's IsActive: on air now -->
+
+	<variable name="color_pvr_epg_state"><!-- the icon's colour, row for row with texture_pvr_epg_state -->
+		<value condition="ListItem.IsRecording | ListItem.TimerHasError | ListItem.TimerHasConflict">ibis</value>
+		<value condition="ListItem.HasReminderRule | ListItem.HasReminder">ghosted50</value>
+		<value condition="$EXP[pvr_timer_off]">ghosted20</value>
+		<value condition="ListItem.HasTimer">ibis</value>
+		<value>ghosted50</value>
+	</variable>
+	<variable name="label_pvr_epg_flag"><!-- one word after the times: the timer's state first, then the broadcaster's flags -->
+		<value condition="ListItem.TimerHasError">$LOCALIZE[257]</value>
+		<value condition="ListItem.TimerHasConflict">$LOCALIZE[20023]</value>
+		<value condition="ListItem.HasReminderRule">$LOCALIZE[31656]</value>
+		<value condition="$EXP[pvr_timer_off]">$LOCALIZE[351]</value>
+		<value condition="ListItem.HasTimerSchedule">$LOCALIZE[31656]</value>
+		<value condition="ListItem.IsLive">$LOCALIZE[839]</value>
+		<value condition="ListItem.IsPremiere">$LOCALIZE[838]</value>
+		<value condition="ListItem.IsFinale">$LOCALIZE[849]</value>
+		<value condition="ListItem.IsNew">$LOCALIZE[842]</value>
+	</variable>
+	<variable name="label_pvr_episode">
+		<value condition="Integer.IsLess(ListItem.Season,10) + Integer.IsLess(ListItem.Episode,10) + Integer.IsGreater(ListItem.Season,0) + Integer.IsGreater(ListItem.Episode,0)">S0$INFO[ListItem.Season]E0$INFO[ListItem.Episode]</value>
+		<value condition="Integer.IsLess(ListItem.Season,10) + Integer.IsGreater(ListItem.Season,0) + Integer.IsGreater(ListItem.Episode,0)">S0$INFO[ListItem.Season]E$INFO[ListItem.Episode]</value>
+		<value condition="Integer.IsLess(ListItem.Episode,10) + Integer.IsGreater(ListItem.Season,0) + Integer.IsGreater(ListItem.Episode,0)">S$INFO[ListItem.Season]E0$INFO[ListItem.Episode]</value>
+		<value condition="Integer.IsGreater(ListItem.Season,0) + Integer.IsGreater(ListItem.Episode,0)">S$INFO[ListItem.Season]E$INFO[ListItem.Episode]</value>
+	</variable>
+	<variable name="label_pvr_times">
+		<value condition="!$EXP[pvr_epg_gap]">$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, – ]$VAR[label_pvr_epg_flag,  •  ]</value>
+	</variable>
+	<variable name="label_pvrguide_eyebrow">
+		<value condition="$EXP[pvr_epg_gap]">$INFO[ListItem.ChannelName]</value>
+		<value>$INFO[ListItem.ChannelName]$INFO[ListItem.StartTime,  •  ]$INFO[ListItem.EndTime, – ]$VAR[label_pvr_episode,  •  ]$INFO[ListItem.Genre,  •  ]</value>
+	</variable>
+	<variable name="label_pvrguide_window">
+		<value condition="Window.IsActive(radioguide)">$LOCALIZE[10707]</value>
+		<value>$LOCALIZE[10702]</value>
+	</variable>
+	<variable name="texture_pvr_epg_state"><!-- one icon, the first true wins: reminders are timers in Kodi, so they come before HasTimer. Placeholders: notes, Assets -->
+		<value condition="ListItem.IsRecording">icons/Record.png</value>
+		<value condition="ListItem.TimerHasError | ListItem.TimerHasConflict">icons/SealWarning.png</value>
+		<value condition="ListItem.HasReminderRule | ListItem.HasReminder">icons/ClockCountdown.png</value>
+		<value condition="$EXP[pvr_timer_off] | ListItem.HasTimerSchedule | ListItem.HasTimer">icons/Record.png</value>
+		<value condition="ListItem.HasRecording">controls/CheckCircle.png</value>
+		<value condition="ListItem.IsPlayable">icons/ClockCounterClockwise.png</value>
+	</variable>
+	<variable name="content_artwork_pvrguide"><!-- the programme's own image blurred; none: the empty folder retires the blur to the slideshow. The art URL last: a "|" ends a plugin URL's options -->
+		<value condition="String.IsEmpty(Container(10).ListItem.EpgEventIcon)">special://skin/extras/empty/</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=10&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_url=$INFO[Container(10).ListItem.EpgEventIcon]</value>
+	</variable>
+
+	<include name="blk_pvrguide_header"><!-- the focused programme above the grid: eyebrow, title, plot, progress, and its image or the live picture -->
+		<control type="group">
+			<top>150</top>
+			<control type="label">
+				<left>150</left>
+				<top>4</top>
+				<width>1050</width>
+				<height>50</height>
+				<label>$VAR[label_pvrguide_eyebrow]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="label">
+				<left>150</left>
+				<top>40</top>
+				<width>1050</width>
+				<height>75</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>title_compact_m</font>
+			</control>
+			<control type="textbox"><!-- two lines as a plain textbox: no helper clamp on PVR plots (Ash, 16 Nov) -->
+				<left>150</left>
+				<top>140</top>
+				<width>1050</width>
+				<height>74</height>
+				<aligny>top</aligny>
+				<label>$INFO[ListItem.Plot]</label>
+				<font>description_l</font>
+			</control>
+			<control type="group">
+				<visible>$EXP[pvrguide_on_air]</visible>
+				<left>150</left>
+				<top>252</top>
+				<control type="image"><!-- the track, under the 4 px bar -->
+					<top>1</top>
+					<width>300</width>
+					<height>2</height>
+					<texture colordiffuse="ghosted20">common/white.png</texture>
+				</control>
+				<control type="progress">
+					<width>300</width>
+					<height>4</height>
+					<info>ListItem.Progress</info>
+					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+				</control>
+			</control>
+			<include content="img_art"><!-- placeholder diffuse: notes, Assets -->
+				<param name="diffuse" value="diffuses/grid_fanart_large" />
+				<param name="fadetime" value="transition_1x" />
+				<param name="texture" value="$INFO[ListItem.EpgEventIcon]" />
+				<param name="visible" value="!$EXP[pvrguide_live]" />
+				<left>1320</left>
+				<width>480</width>
+				<height>270</height>
+			</include>
+			<include content="tpl_videowindow_inset">
+				<param name="height" value="270" />
+				<param name="left" value="1320" />
+				<param name="playing" value="true" />
+				<param name="top" value="0" />
+				<param name="visible" value="$EXP[pvrguide_live]" />
+				<param name="width" value="480" />
+			</include>
+		</control>
+	</include>
+
+	<include name="ctn_pvrguide"><!-- the EPG grid: 360 channel column, 1320 of grid at 55 a 5-minute block (two hours), five rows of 100 under a 60 ruler (notes: Grid geometry) -->
+		<control type="epggrid" id="10">
+			<left>120</left>
+			<top>450</top>
+			<width>1680</width>
+			<height>560</height>
+			<orientation>vertical</orientation>
+			<timeblocks>24</timeblocks>
+			<rulerunit>6</rulerunit>
+			<progresstexture border="0,0,5,0" flipx="true" colordiffuse="lemon_meringue">controls/Sideline.png</progresstexture><!-- placeholder for EpgProgress.png: notes, Assets -->
+			<itemlayout height="100" width="330">
+				<include content="blk_pvrguide_programme">
+					<param name="color_fill" value="ghosted5" />
+					<param name="color_title" value="ghosted50" />
+				</include>
+			</itemlayout>
+			<focusedlayout height="100" width="330">
+				<include content="blk_pvrguide_programme">
+					<param name="color_fill" value="ghosted10" />
+					<param name="color_title" value="ghosted" />
+				</include>
+				<control type="image">
+					<visible>Control.HasFocus(10)</visible>
+					<top>2</top>
+					<width>4</width>
+					<height>96</height>
+					<texture colordiffuse="ghosted">common/white.png</texture>
+				</control>
+			</focusedlayout>
+			<channellayout height="100" width="360">
+				<include content="blk_pvrguide_channel">
+					<param name="color_name" value="ghosted50" />
+					<param name="color_number" value="ibis" />
+				</include>
+			</channellayout>
+			<focusedchannellayout height="100" width="360">
+				<include content="blk_pvrguide_channel">
+					<param name="color_name" value="ghosted" />
+					<param name="color_number" value="lemon_meringue" />
+				</include>
+			</focusedchannellayout>
+			<rulerlayout height="60" width="330">
+				<include content="blk_pvrguide_ruler" />
+			</rulerlayout>
+			<onup>3000</onup><!-- the top row opens the view menu, so the rows don't wrap upward -->
+			<onleft>3000</onleft><!-- only at the first programme Kodi holds: Left scrolls back in time until then -->
+			<include content="atr_scrolltime_default" />
+		</control>
+	</include>
+
+	<include name="blk_pvrguide_ruler"><!-- one layout for both: Kodi draws item 0 (DateLabel) in the corner over the channels, then a cell per 30 minutes -->
+		<control type="group">
+			<visible>!String.IsEmpty(ListItem.Property(DateLabel))</visible>
+			<control type="label">
+				<left>30</left>
+				<top>4</top>
+				<width>220</width>
+				<height>50</height>
+				<label>$INFO[ListItem.Label]</label><!-- the date at the ruler's start, in Kodi's long date format -->
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="label"><!-- a static clock, not a label on the moving line -->
+				<left>30</left>
+				<top>4</top>
+				<width>300</width>
+				<height>50</height>
+				<align>right</align>
+				<label>$INFO[System.Time]</label>
+				<font>meta</font>
+				<textcolor>lemon_meringue</textcolor>
+			</control>
+		</control>
+		<control type="group">
+			<visible>String.IsEmpty(ListItem.Property(DateLabel))</visible>
+			<control type="label"><!-- flush to its tick -->
+				<top>22</top>
+				<width>300</width>
+				<height>18</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>meta_s</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="image">
+				<top>46</top>
+				<width>2</width>
+				<height>12</height>
+				<texture colordiffuse="ghosted20">common/white.png</texture>
+			</control>
+		</control>
+	</include>
+
+	<include name="blk_pvrguide_channel"><!-- number or the playing waveform in a 60 slot centred on x 50; then the name, or the logo (Copacetic settings › Views) -->
+		<param name="color_name" />
+		<param name="color_number" />
+		<definition>
+			<control type="label">
+				<visible>!ListItem.IsPlaying</visible>
+				<left>20</left>
+				<width>60</width>
+				<height>100</height>
+				<align>center</align>
+				<label>$INFO[ListItem.ChannelNumberLabel]</label>
+				<font>meta</font>
+				<textcolor>$PARAM[color_number]</textcolor>
+			</control>
+			<control type="image">
+				<visible>ListItem.IsPlaying</visible>
+				<left>26</left>
+				<top>26</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[color_number]">$VAR[texture_nowplaying]</texture><!-- moves while playing, still when paused -->
+			</control>
+			<control type="label">
+				<visible>!$EXP[pvr_channel_logo]</visible>
+				<left>90</left>
+				<width>240</width>
+				<height>100</height>
+				<label>$INFO[ListItem.ChannelName]</label>
+				<textcolor>$PARAM[color_name]</textcolor>
+			</control>
+			<control type="image">
+				<visible>$EXP[pvr_channel_logo]</visible>
+				<left>90</left>
+				<top>20</top>
+				<width>150</width>
+				<height>60</height>
+				<aspectratio align="left">keep</aspectratio>
+				<texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrguide_programme"><!-- Kodi widens ids 1-14 to the programme's width and hides an id 1 under 10 px, so every label is id 1 (notes: Block widths) -->
+		<param name="color_fill" />
+		<param name="color_title" />
+		<definition>
+			<control type="image" id="2"><!-- 4 short of the next block, 2 in from the row's edges -->
+				<top>2</top>
+				<width>326</width>
+				<height>96</height>
+				<texture colordiffuse="$PARAM[color_fill]">common/white.png</texture>
+			</control>
+			<control type="image" id="1"><!-- the state icon, drawn at the box's left; hides on blocks under 63 -->
+				<visible>$EXP[pvr_epg_icon]</visible>
+				<left>30</left>
+				<top>24</top>
+				<width>278</width>
+				<height>28</height>
+				<aspectratio align="left">keep</aspectratio>
+				<texture colordiffuse="$VAR[color_pvr_epg_state]">$VAR[texture_pvr_epg_state]</texture>
+			</control>
+			<control type="label" id="1">
+				<visible>!$EXP[pvr_epg_icon]</visible>
+				<left>30</left>
+				<top>23</top>
+				<width>284</width>
+				<height>30</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[color_title]</textcolor>
+			</control>
+			<control type="label" id="1"><!-- after the icon -->
+				<visible>$EXP[pvr_epg_icon]</visible>
+				<left>70</left>
+				<top>23</top>
+				<width>244</width>
+				<height>30</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[color_title]</textcolor>
+			</control>
+			<control type="label" id="1">
+				<left>30</left>
+				<top>55</top>
+				<width>284</width>
+				<height>22</height>
+				<label>$VAR[label_pvr_times]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+		</definition>
+	</include>
+
+</includes>
