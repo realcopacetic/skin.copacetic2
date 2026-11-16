@@ -10,7 +10,7 @@
 	     (notes: Context menu thumbnail) -->
 
 	<expression name="modal_open">System.HasVisibleModalDialog + !$EXP[dialog_passthrough]</expression><!-- a modal dialog is up, busy spinners aside: host content steps back -->
-	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(selectvideoversion) | Window.IsActive(selectvideoextra) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(virtualkeyboard) | Window.IsActive(numericinput) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter) | Window.IsActive(textviewer) | Window.IsActive(pictureinfo) | Window.IsActive(smartplaylistrule)</expression><!-- dialogs on the modal shell: Select and its Choose version / Choose extra copies, then the keyboards, the DialogSettings.xml names after mediasource, then the rest -->
+	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(selectvideoversion) | Window.IsActive(selectvideoextra) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(virtualkeyboard) | Window.IsActive(numericinput) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter) | Window.IsActive(textviewer) | Window.IsActive(pictureinfo) | Window.IsActive(smartplaylistrule) | Window.IsActive(subtitlesearch)</expression><!-- dialogs on the modal shell: Select and its Choose version / Choose extra copies, then the keyboards, the DialogSettings.xml names after mediasource, then the rest -->
 
 	<expression name="modal_versions">Window.IsVisible(selectvideoversion) | Window.IsVisible(selectvideoextra) | Window.IsVisible(managevideoversions) | Window.IsVisible(managevideoextras)</expression><!-- Choose version / extra and the managers: rows named by version, detail by stream; IsVisible holds through the close -->
 	<expression name="label2_versions_row_empty">String.IsEmpty(ListItem.Label2) + ![$EXP[modal_versions] + [!String.IsEmpty(ListItem.Duration) | !String.IsEmpty(ListItem.VideoResolution)]]</expression><!-- the managers set no Label2: the stream line stands in -->
@@ -66,6 +66,18 @@
 	<variable name="label_pictureinfo_size">
 		<value condition="!String.IsEmpty(Slideshow.Resolution)">$INFO[Slideshow.Resolution]$INFO[Slideshow.FileSize, • ]</value>
 		<value>$INFO[Slideshow.FileSize]</value>
+	</variable>
+
+	<expression name="subtitles_services">String.IsEmpty(Window(subtitlesearch).Property(subtitles_results)) | Integer.IsEqual(Container(150).NumItems,0)</expression><!-- subtitle search: the services stage unless the results list had focus last (the flag clears on close, so a reopen starts here) -->
+	<expression name="subtitles_services_search">$EXP[subtitles_services] + Integer.IsGreater(Container(150).NumItems,0) + Integer.IsEqual(Container(120).NumItems,0) + !String.IsEqual(Control.GetLabel(140),$LOCALIZE[24107])</expression><!-- the services stage after a search found nothing (not while one runs): manual search shows there too -->
+	<variable name="label_subtitles_heading"><!-- the results are headed by the service in use, which Kodi writes to 100 -->
+		<value condition="$EXP[subtitles_services]">$LOCALIZE[24012]</value>
+		<value>$INFO[Control.GetLabel(100)]</value>
+	</variable>
+	<variable name="label_subtitles_status"><!-- Kodi's status (140), and a note while the file has subtitles of its own, as Kodi's 130 shows -->
+		<value condition="VideoPlayer.HasSubtitles + !String.IsEmpty(Control.GetLabel(140))">$INFO[Control.GetLabel(140)] • $LOCALIZE[31985]</value>
+		<value condition="VideoPlayer.HasSubtitles">$LOCALIZE[31985]</value>
+		<value>$INFO[Control.GetLabel(140)]</value>
 	</variable>
 
 	<variable name="label_processinfo_videodecoder"><!-- player process info: the decoder, marked when it is the hardware one -->
@@ -577,6 +589,7 @@
 	<include name="blk_modal_row_simple">
 		<!-- a simple row: one label, centred on the 100 row -->
 		<param name="label" />
+		<param name="selected_check" default="false" /><!-- true: a selected item keeps its colour and shows a check at the row's end -->
 		<param name="textcolor" />
 		<param name="thumbnail" />
 		<definition>
@@ -587,7 +600,81 @@
 				<param name="left" value="30" />
 				<param name="textcolor" value="$PARAM[textcolor]" />
 				<param name="thumbnail" value="$PARAM[thumbnail]" />
+				<include content="atr_modal_selectedcolor" condition="$PARAM[selected_check]">
+					<param name="textcolor" value="$PARAM[textcolor]" />
+				</include>
 			</include>
+			<include content="img_modal_row_check" condition="$PARAM[selected_check]">
+				<param name="colordiffuse" value="$PARAM[textcolor]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_modal_row_check">
+		<!-- A 48 check 30 in from the end of a full-width row, as the subtitle rows' CC icon, on a selected item (the service in use) -->
+		<param name="colordiffuse" />
+		<definition>
+			<control type="image">
+				<visible>ListItem.IsSelected</visible>
+				<left>976</left>
+				<top>26</top>
+				<width>48</width>
+				<height>48</height>
+				<texture colordiffuse="$PARAM[colordiffuse]">icons/Check.png</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_row_subtitle">
+		<!-- A subtitle search result: language over the file name, the add-on's sync and hearing impaired
+		     marks at the row's end, as meta text and the CC icon -->
+		<param name="detailcolor" />
+		<param name="textcolor" />
+		<definition>
+			<control type="label">
+				<left>30</left>
+				<right>230</right>
+				<top>16</top>
+				<height>38</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>30</left>
+				<right>230</right>
+				<top>54</top>
+				<height>30</height>
+				<label>$INFO[ListItem.Label2]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[detailcolor]</textcolor>
+			</control>
+			<control type="label"><!-- beside the CC icon -->
+				<visible>String.IsEqual(ListItem.Property(sync),true) + String.IsEqual(ListItem.Property(hearing_imp),true)</visible>
+				<width>946</width>
+				<height>100</height>
+				<align>right</align>
+				<label>$LOCALIZE[31984]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="label"><!-- alone, at the row's end -->
+				<visible>String.IsEqual(ListItem.Property(sync),true) + !String.IsEqual(ListItem.Property(hearing_imp),true)</visible>
+				<width>1024</width>
+				<height>100</height>
+				<align>right</align>
+				<label>$LOCALIZE[31984]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="image">
+				<visible>String.IsEqual(ListItem.Property(hearing_imp),true)</visible>
+				<left>976</left>
+				<top>26</top>
+				<width>48</width>
+				<height>48</height>
+				<texture colordiffuse="ghosted50">icons/ClosedCaptioning.png</texture>
+			</control>
 		</definition>
 	</include>
 
@@ -756,9 +843,10 @@
 		<param name="row_field" default="true" /><!-- false: the caller draws the backing, e.g. blk_modal_field behind a fixed list -->
 		<param name="row_icon" default="blk_modal_row_icon" /><!-- what a detailed row draws in its 100x100 berth, e.g. img_modal_row_swatch -->
 		<param name="row_site" default="row" /><!-- icon shape source for detailed rows: row, or browse_row for FileBrowser -->
+		<param name="selected_check" default="false" /><!-- simple rows: a selected item shows a check at the row's end instead of the lemon label -->
 		<param name="selected_star" default="false" /><!-- detailed rows: a selected item shows a star badge on its thumbnail instead of the lemon labels -->
 		<param name="stash_arttype" default="false" /><!-- Select: publish the focused row's art type for the FileBrowser that follows -->
-		<param name="style" /><!-- simple | detailed -->
+		<param name="style" /><!-- simple | detailed | subtitle -->
 		<param name="thumbnail" default="false" />
 		<param name="top" default="100" />
 		<param name="width" />
@@ -790,6 +878,7 @@
 							<param name="label" value="$PARAM[label]" />
 							<param name="label2" value="$PARAM[label2]" />
 							<param name="label2_empty" value="$PARAM[label2_empty]" />
+							<param name="selected_check" value="$PARAM[selected_check]" />
 							<param name="selected_star" value="$PARAM[selected_star]" />
 							<param name="site" value="$PARAM[row_site]" />
 							<param name="textcolor" value="ghosted50" />
@@ -823,6 +912,7 @@
 							<param name="label" value="$PARAM[label]" />
 							<param name="label2" value="$PARAM[label2]" />
 							<param name="label2_empty" value="$PARAM[label2_empty]" />
+							<param name="selected_check" value="$PARAM[selected_check]" />
 							<param name="selected_star" value="$PARAM[selected_star]" />
 							<param name="site" value="$PARAM[row_site]" />
 							<param name="textcolor" value="ghosted" />
@@ -835,6 +925,7 @@
 				<onleft>$PARAM[onleft]</onleft>
 				<onright>$PARAM[onright]</onright>
 				<include content="atr_scrolltime_default" />
+				<nested /><!-- the caller's own actions, e.g. a conditional move to the rail (noop is no move, so it falls through) -->
 			</control>
 		</definition>
 	</include>
@@ -842,7 +933,6 @@
 	<include name="tpl_modal_settings">
 		<!-- Settings grouplist 5 in the column's six berths, plus the templates Kodi clones into it; rows are
 		     100 tall, the track is each row's unfocused texture, and no separator template means no separators -->
-		<param name="onright" />
 		<param name="width" />
 		<definition>
 			<control type="grouplist" id="5">
@@ -853,11 +943,11 @@
 				<itemgap>0</itemgap>
 				<onup>5</onup><!-- own id: Kodi joins the last row to the first -->
 				<ondown>5</ondown>
-				<onright>$PARAM[onright]</onright>
 				<include content="atr_scrolltime_default" />
 				<include content="efx_focus_dim">
 					<param name="condition" value="!ControlGroup(5).HasFocus" />
 				</include>
+				<nested /><!-- the caller's move to the rail: which buttons show depends on the dialog -->
 			</control>
 			<control type="button" id="7">
 				<include content="atr_modal_settings_row">
@@ -953,9 +1043,10 @@
 		<value>transparent</value>
 	</variable>
 
-	<variable name="color_modal_row_detail"><!-- The cursor row's sublabel: ibis only while the list has focus -->
-		<value condition="ControlGroup(4000).HasFocus">ghosted50</value>
-		<value>ibis</value>
+	<variable name="color_modal_row_detail"><!-- The cursor row's sublabel: ibis only while its list has focus, not a button in the strip or pinned
+	     (the lists with a detail line: Select and the colour picker 6, VideoManager 50, subtitles 120, FileBrowser 451) -->
+		<value condition="Control.HasFocus(6) | Control.HasFocus(50) | Control.HasFocus(120) | Control.HasFocus(451)">ibis</value>
+		<value>ghosted50</value>
 	</variable>
 
 	<include name="img_modal_row_field">
@@ -987,39 +1078,54 @@
 	<include name="blk_modal_buttons">
 		<!-- Button strip: a 2px divider at 1128, then grp_button_strip at 1172,30 64x720, centred;
 		     44 either side of the buttons. (notes: blk_modal_buttons) -->
+		<param name="align" default="center" /><!-- right: the stack ends at the box's bottom, e.g. on row 3 so a pair sits on rows 2-3 -->
+		<param name="height" default="720" />
 		<param name="ondown" default="4000" /><!-- 4000: wrap; pass a hand-placed button's id when one sits below -->
 		<param name="onleft" />
 		<param name="onright" default="noop" /><!-- the keyboard wraps right to its keys -->
 		<param name="onup" default="4000" /><!-- 4000: wrap; likewise for one above -->
+		<param name="top" default="30" />
 		<definition>
-			<include content="img_divider_vertical"><!-- 2..778: meets the ring without overlap -->
-				<left>1128</left>
-				<top>2</top>
-				<height>776</height>
-			</include>
+			<include content="img_modal_divider" />
 			<include content="grp_button_strip">
-				<param name="height" value="720" />
+				<param name="align" value="$PARAM[align]" />
+				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="1172" />
 				<param name="ondown" value="$PARAM[ondown]" />
 				<param name="onleft" value="$PARAM[onleft]" />
 				<param name="onright" value="$PARAM[onright]" />
 				<param name="onup" value="$PARAM[onup]" />
 				<param name="orientation" value="vertical" />
-				<param name="top" value="30" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="width" value="64" />
 				<nested />
 			</include>
 		</definition>
 	</include>
 
+	<include name="img_modal_divider">
+		<!-- The button rail's 2px divider at 1128: 2..778 meets the ring without overlap -->
+		<definition>
+			<include content="img_divider_vertical">
+				<left>1128</left>
+				<top>2</top>
+				<height>776</height>
+			</include>
+		</definition>
+	</include>
+
 	<include name="blk_modal_button_icons">
 		<!-- Icons for blk_modal_buttons: grp_button_icons on the strip's column, 8 in. (notes: blk_modal_button_icons) -->
+		<param name="align" default="center" />
+		<param name="height" default="720" /><!-- with align right: the strip's height less 8, so the last icon ends 8 above its button's end -->
+		<param name="top" default="30" />
 		<definition>
 			<include content="grp_button_icons">
-				<param name="height" value="720" />
+				<param name="align" value="$PARAM[align]" />
+				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="1180" />
 				<param name="orientation" value="vertical" />
-				<param name="top" value="30" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="width" value="48" />
 				<nested />
 			</include>
@@ -1058,6 +1164,7 @@
 				<left>1562</left>
 				<top>$PARAM[top]</top>
 				<height>42</height>
+				<nested /><!-- the caller's slides, e.g. for a button that moves -->
 				<include content="blk_modal_pill" />
 			</control>
 		</definition>
@@ -1070,12 +1177,14 @@
 		<param name="id" />
 		<param name="label" />
 		<param name="top" /><!-- shell-local: berth centre - 32 -->
+		<param name="visible" default="true" /><!-- two buttons can share a row when only one shows at a time -->
 		<definition>
 			<include content="btn_modal">
 				<param name="id" value="$PARAM[id]" />
 				<param name="label" value="$PARAM[label]" />
 				<param name="left" value="1172" />
 				<param name="top" value="$PARAM[top]" />
+				<param name="visible" value="$PARAM[visible]" />
 				<nested />
 			</include>
 			<control type="group">
@@ -1089,6 +1198,23 @@
 					</include>
 				</control>
 			</control>
+		</definition>
+	</include>
+
+	<include name="atr_filebrowser_onright">
+		<!-- FileBrowser's lists: Right goes to OK while it can accept the row, else the extras, else cancel -->
+		<definition>
+			<onright condition="Control.IsEnabled(413)">413</onright>
+			<onright condition="Control.IsVisible(415) | Control.IsVisible(416)">4000</onright>
+			<onright>414</onright>
+		</definition>
+	</include>
+
+	<include name="atr_select_onright">
+		<!-- Select's lists: Right goes to the extras when the caller shows any, else to cancel -->
+		<definition>
+			<onright condition="Control.IsVisible(5) | Control.IsVisible(8)">4000</onright>
+			<onright>7</onright>
 		</definition>
 	</include>
 
