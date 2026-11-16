@@ -52,9 +52,13 @@
 		<value condition="ListItem.HasRecording">controls/CheckCircle.png</value>
 		<value condition="ListItem.IsPlayable">icons/ClockCounterClockwise.png</value>
 	</variable>
-	<variable name="content_artwork_pvrguide"><!-- the programme's own image blurred; none: the empty folder retires the blur to the slideshow. The art URL last: a "|" ends a plugin URL's options -->
-		<value condition="String.IsEmpty(ListItem.EpgEventIcon)">special://skin/extras/empty/</value>
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=10&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_url=$INFO[ListItem.EpgEventIcon]</value>
+	<variable name="content_artwork_pvrguide"><!-- the programme's own image blurred, and its time left while on air; neither: the empty folder retires the blur to the slideshow.
+	     The art URL last: a "|" ends a plugin URL's options -->
+		<value condition="String.IsEmpty(ListItem.EpgEventIcon) + !$EXP[pvrguide_on_air]">special://skin/extras/empty/</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=10&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;$VAR[params_pvrguide_time_left]background_url=$INFO[ListItem.EpgEventIcon]</value>
+	</variable>
+	<variable name="params_pvrguide_time_left"><!-- the helper reads the progress itself, so the URL holds still while it ticks; the channel tells apart two on air with the same image and runtime -->
+		<value condition="$EXP[pvrguide_on_air]">epg_channel=$INFO[ListItem.ChannelNumberLabel]&amp;epg_runtime=$INFO[ListItem.Duration(secs)]&amp;</value>
 	</variable>
 
 	<include name="blk_pvrguide_header"><!-- the focused programme above the grid: eyebrow, title, plot, progress, and its image or the live picture -->
@@ -101,6 +105,19 @@
 					<height>4</height>
 					<info>ListItem.Progress</info>
 					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+				</control>
+				<control type="label"><!-- 20 after the bar, the 30 row centred on the track, as the views' progress row; the helper's, from the serve on focus -->
+					<left>320</left>
+					<top>-13</top>
+					<width>700</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<label>$INFO[Container(9300).ListItem.Property(time_left)] $LOCALIZE[31922]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+					<include content="ani_conditional_fade1x"><!-- not while a move waits for its serve: 9300 still holds the last programme's -->
+						<param name="condition" value="!$EXP[plugin_debouncer] + !Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Property(time_left))" />
+					</include>
 				</control>
 			</control>
 			<include content="img_art"><!-- placeholder diffuse: notes, Assets -->
