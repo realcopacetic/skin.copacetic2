@@ -896,7 +896,7 @@
 
 	<include name="tpl_pvrsettings">
 		<!-- The timers and search windows: the window's own left column, Kodi's list 50 on the right; right focused, the left
-		     column slides to 0 and the list to 645-1860, as Settings -->
+		     column slides to 0 and the list to 645-1860, as Settings. The focused row's programme blurred behind, as channels -->
 		<param name="bar_left" />
 		<param name="color_icon" />
 		<param name="icon" />
@@ -906,10 +906,22 @@
 		<param name="sub" />
 		<param name="texture_left" />
 		<definition>
-			<include content="img_blur_slideshow" />
 			<include content="grp_wrapper_hidden"><!-- Kodi's headers: timers 29, a rule's title; search 29 and 30, its title and saved state -->
 				<control type="label" id="29" />
 				<control type="label" id="30" />
+			</include>
+			<include content="dly_debouncer">
+				<param name="condition" value="Container(50).OnNext | Container(50).OnPrevious | Container(50).Scrolling" />
+			</include>
+			<include content="ctn_helper"><!-- the channels' serve: ListItem.EpgEventIcon reads a timer's guide event and a search result's own, as a channel's
+			     programme on now; Kodi's own rows, ".." and saved searches have none, so the empty folder retires the blur (notes: Background) -->
+				<param name="content" value="$VAR[content_artwork_pvrchannels]" />
+				<param name="id" value="9300" />
+			</include>
+			<include content="dly_latch_payload" />
+			<include content="img_blur_slideshow" />
+			<include content="img_blur_background">
+				<param name="window_fades" value="true" />
 			</include>
 			<control type="group">
 				<include content="ani_windowopen/close_fade1x_delay1x">
@@ -979,6 +991,7 @@
 			<include content="blk_settings_top"><!-- last, so the glass covers a long heading and sits under the pill dialogs -->
 				<param name="clock_visible" value="!$EXP[modal_open]" />
 				<param name="glass" value="true" />
+				<param name="slideshow" value="false" /><!-- the glass follows 9300's blur, as the backstage -->
 				<include content="ani_windowopen/close_fade1x_delay1x">
 					<param name="fadeout" value="false" />
 				</include>
@@ -1160,6 +1173,19 @@
 				</include>
 			</control>
 		</include>
+		<control type="label"><!-- Kodi's next recording, "Next recording on {long date} at {time}", in the column's last row: a status of the whole
+		     schedule, not of a row, so not the bar; not dimmed with the rows, as it is read while the list has focus -->
+			<visible>!String.IsEmpty(PVR.NextTimer)</visible>
+			<left>30</left>
+			<top>780</top>
+			<width>555</width>
+			<height>120</height>
+			<aligny>center</aligny>
+			<wrapmultiline>true</wrapmultiline>
+			<label>$INFO[PVR.NextTimer]</label>
+			<font>description_s</font>
+			<textcolor>ghosted50</textcolor>
+		</control>
 	</include>
 
 	<include name="ctn_pvrsearch_menu">
