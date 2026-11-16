@@ -125,7 +125,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.StartsWith(ListItem.Art(icon),Default)">$INFO[ListItem.Art(icon)]</value><!-- a backend's one image (Tvheadend), else the channel logo Kodi puts there -->
 	</variable>
-	<variable name="content_artwork_pvrchannels"><!-- the programme on now, blurred; none: the empty folder retires the blur to the slideshow. The art URL last: a "|" ends a plugin URL's options -->
+	<variable name="content_artwork_pvrchannels"><!-- ListItem.EpgEventIcon blurred: a channel's programme on now, a timer's guide event, a search result's own (tpl_pvrsettings too); none: the empty folder retires the blur to the slideshow. The art URL last: a "|" ends a plugin URL's options -->
 		<value condition="String.IsEmpty(ListItem.EpgEventIcon)">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=50&amp;focus_guard=$INFO[Container(50).CurrentItem]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_url=$INFO[ListItem.EpgEventIcon]</value>
 	</variable>
@@ -802,6 +802,1107 @@
 				</control>
 			</control>
 		</definition>
+	</include>
+
+
+	<!-- Timers, timer rules and search: the settings panels' two columns, Kodi's list 50 on the right
+	     (notes: coding-notes/copacetic/skin/pvr-timers.md) -->
+
+	<expression name="pvr_timer_broken">String.IsEqual(ListItem.Comment,$LOCALIZE[257]) | String.IsEqual(ListItem.Comment,$LOCALIZE[19276])</expression><!-- Error, Conflict error -->
+	<expression name="pvr_timer_disabled">String.IsEqual(ListItem.Comment,$LOCALIZE[13106])</expression>
+	<expression name="pvr_timer_recording">ListItem.IsRecording | String.IsEqual(ListItem.Comment,$LOCALIZE[19162])</expression><!-- a rule records through its timers: Recording active -->
+	<expression name="pvrsearch_dialog_row">String.StartsWith(ListItem.FileNameAndPath,pvr://search/search_dialog)</expression><!-- Kodi's "New search..." or "Edit search..." row -->
+	<expression name="pvrsearch_root">String.StartsWith(Container(50).ListItemAbsolute(0).FileNameAndPath,pvr://search/search_dialog)</expression>
+	<expression name="pvrsettings_hasfocus_right">Control.HasFocus(50)</expression>
+	<expression name="pvrtimers_add_row">String.StartsWith(ListItem.FileNameAndPath,pvr://timers/addtimer)</expression><!-- Kodi's "Add timer..." row, first at the root -->
+	<expression name="pvrtimers_root">String.StartsWith(Container(50).ListItemAbsolute(0).FileNameAndPath,pvr://timers/addtimer)</expression>
+	<expression name="pvrtimers_rules">Window.IsActive(tvtimerrules) | Window.IsActive(radiotimerrules)</expression>
+	<expression name="pvrtimers_timers">Window.IsActive(tvtimers) | Window.IsActive(radiotimers)</expression>
+
+	<variable name="color_pvr_timer_state"><!-- row for row with texture_pvr_timer_state -->
+		<value condition="$EXP[pvrtimers_add_row]">ghosted50</value>
+		<value condition="$EXP[pvr_timer_disabled]">ghosted20</value>
+		<value condition="$EXP[pvr_timer_recording] | $EXP[pvr_timer_broken]">ibis</value>
+		<value condition="ListItem.HasReminder">ghosted50</value>
+		<value>ibis</value>
+	</variable>
+	<variable name="color_pvrsearch_menu">
+		<value condition="!Control.HasFocus(3001) + !String.IsEqual(ListItem.Label,Control.GetLabel(29))">ghosted25</value>
+		<value>ghosted50</value>
+	</variable>
+	<variable name="color_pvrsearch_menu_focused">
+		<value condition="Control.HasFocus(3001)">ghosted</value>
+		<value>$VAR[color_pvrsearch_menu]</value>
+	</variable>
+	<variable name="color_pvrsearch_row">
+		<value condition="$EXP[pvrsearch_dialog_row] | ListItem.IsFolder">ghosted50</value>
+		<value>$VAR[color_pvr_epg_state]</value>
+	</variable>
+	<variable name="label_pvr_timer_state"><!-- Kodi's status (Comment): TimerHasError, TimerHasConflict and TimerIsActive answer only for channels and guide items -->
+		<value condition="$EXP[pvr_timer_recording]">$LOCALIZE[19043]</value>
+		<value condition="String.IsEqual(ListItem.Comment,$LOCALIZE[257])">$LOCALIZE[257]</value>
+		<value condition="String.IsEqual(ListItem.Comment,$LOCALIZE[19276])">$LOCALIZE[20023]</value>
+		<value condition="$EXP[pvr_timer_disabled]">$LOCALIZE[351]</value>
+		<value condition="!ListItem.IsFolder + ListItem.HasReminder">$LOCALIZE[31660]</value>
+		<value condition="!ListItem.IsFolder + ListItem.HasTimerSchedule">$LOCALIZE[31656]</value>
+	</variable>
+	<variable name="label_pvrsearch_bar"><!-- Kodi's headers: the search's title, then [saved] or [not saved] -->
+		<value>$INFO[Control.GetLabel(29)]$INFO[Control.GetLabel(30),  ]</value>
+	</variable>
+	<variable name="label_pvrsearch_sub"><!-- a result: channel, Kodi's date and start, its end; a saved search: when it last ran -->
+		<value condition="ListItem.IsFolder">$INFO[ListItem.Date]</value>
+		<value>$INFO[ListItem.ChannelName]$INFO[ListItem.Date,  •  ]$INFO[ListItem.EndTime, – ]</value>
+	</variable>
+	<variable name="label_pvrsearch_window">
+		<value condition="Window.IsActive(radiosearch)">$LOCALIZE[10709]</value>
+		<value>$LOCALIZE[10704]</value>
+	</variable>
+	<variable name="label_pvrtimers_bar"><!-- a rule: Kodi's summary of when, and its timers' state; a timer: its type -->
+		<value condition="ListItem.IsParentFolder | $EXP[pvrtimers_add_row]"></value>
+		<value condition="ListItem.IsFolder">$INFO[ListItem.Date]$INFO[ListItem.Comment,  •  ]</value>
+		<value>$INFO[ListItem.TimerType]</value>
+	</variable>
+	<variable name="label_pvrtimers_sub"><!-- a rule: its type and channel; a timer: its channel and Kodi's summary of when -->
+		<value condition="ListItem.IsParentFolder | $EXP[pvrtimers_add_row]"></value>
+		<value condition="ListItem.IsFolder">$VAR[label_pvr_timer_state,,  •  ]$INFO[ListItem.TimerType]$INFO[ListItem.ChannelName,  •  ]</value>
+		<value>$VAR[label_pvr_timer_state,,  •  ]$INFO[ListItem.ChannelName]$INFO[ListItem.Date,  •  ]</value>
+	</variable>
+	<variable name="label_pvrtimers_window"><!-- inside a rule, Kodi's header 29 names it -->
+		<value condition="Window.IsActive(radiotimerrules)">$LOCALIZE[10711]$INFO[Control.GetLabel(29),  •  ]</value>
+		<value condition="Window.IsActive(tvtimerrules)">$LOCALIZE[10710]$INFO[Control.GetLabel(29),  •  ]</value>
+		<value condition="Window.IsActive(radiotimers)">$LOCALIZE[10708]</value>
+		<value>$LOCALIZE[10703]</value>
+	</variable>
+	<variable name="label_pvrtimers_next"><!-- this window's kind only: PVR.NextTimer counts TV and radio together (PVRTimers.cpp:762-765) -->
+		<value condition="String.IsEmpty(Window.Property(IsRadio))">$INFO[PVR.TVNextRecordingDateTime,$LOCALIZE[19106] ]</value>
+		<value>$INFO[PVR.RadioNextRecordingDateTime,$LOCALIZE[19106] ]</value>
+	</variable>
+	<variable name="path_pvrsearch_saved">
+		<value condition="Window.IsActive(radiosearch)">pvr://search/radio/savedsearches/</value>
+		<value>pvr://search/tv/savedsearches/</value>
+	</variable>
+	<variable name="texture_pvr_timer_state"><!-- the guide's state icons (texture_pvr_epg_state), row for row with color_pvr_timer_state -->
+		<value condition="$EXP[pvrtimers_add_row]">icons/Plus.png</value>
+		<value condition="$EXP[pvr_timer_recording]">icons/Record_filled.png</value>
+		<value condition="$EXP[pvr_timer_broken]">icons/WarningCircle.png</value>
+		<value condition="ListItem.HasReminder">icons/Bell.png</value>
+		<value>icons/Record.png</value>
+	</variable>
+	<variable name="texture_pvrsearch_row">
+		<value condition="$EXP[pvrsearch_dialog_row]">icons/MagnifyingGlass.png</value>
+		<value condition="ListItem.IsFolder">icons/Folder.png</value>
+		<value>$VAR[texture_pvr_epg_state]</value>
+	</variable>
+	<variable name="window_pvrsearch"><!-- where a saved search opens: this window again, which runs it -->
+		<value condition="Window.IsActive(radiosearch)">radiosearch</value>
+		<value>tvsearch</value>
+	</variable>
+
+	<include name="tpl_pvrsettings">
+		<!-- The timers and search windows: the window's own left column, Kodi's list 50 on the right; right focused, the left
+		     column slides to 0 and the list to 645-1860, as Settings. The focused row's programme blurred behind, as channels -->
+		<param name="bar_left" />
+		<param name="color_icon" />
+		<param name="icon" />
+		<param name="icon_visible" />
+		<param name="label_left" />
+		<param name="menu" /><!-- the include holding the left column, 3001 -->
+		<param name="sub" />
+		<param name="texture_left" />
+		<definition>
+			<include content="grp_wrapper_hidden"><!-- Kodi's headers: timers 29, a rule's title; search 29 and 30, its title and saved state -->
+				<control type="label" id="29" />
+				<control type="label" id="30" />
+			</include>
+			<include content="dly_debouncer">
+				<param name="condition" value="Container(50).OnNext | Container(50).OnPrevious | Container(50).Scrolling" />
+			</include>
+			<include content="ctn_helper"><!-- the channels' serve: ListItem.EpgEventIcon reads a timer's guide event and a search result's own, as a channel's
+			     programme on now; Kodi's own rows, ".." and saved searches have none, so the empty folder retires the blur (notes: Background) -->
+				<param name="content" value="$VAR[content_artwork_pvrchannels]" />
+				<param name="id" value="9300" />
+			</include>
+			<include content="dly_latch_payload" />
+			<include content="img_blur_slideshow" />
+			<include content="img_blur_background">
+				<param name="window_fades" value="true" />
+			</include>
+			<control type="group">
+				<include content="ani_windowopen/close_fade1x_delay1x">
+					<param name="fadeout" value="false" />
+				</include>
+				<include content="ani_conditional_fade1x"><!-- steps back while a dialog is open over it -->
+					<param name="condition" value="!$EXP[modal_open]" />
+					<param name="fadeout_time" value="0.5x" />
+				</include>
+				<include content="blk_breadcrumb">
+					<param name="label_left" value="$PARAM[label_left]" />
+					<param name="texture_left" value="$PARAM[texture_left]" />
+					<param name="visible_right" value="false" />
+				</include>
+				<control type="group">
+					<left>330</left>
+					<include content="efx_panel_slide">
+						<param name="condition" value="$EXP[pvrsettings_hasfocus_right]" />
+						<param name="left" value="330" />
+					</include>
+					<include content="$PARAM[menu]" />
+				</control>
+				<control type="group"><!-- the list rests 150 further out and slides 150 more, as the settings column does -->
+					<left>330</left>
+					<include content="efx_panel_slide">
+						<param name="condition" value="$EXP[pvrsettings_hasfocus_right]" />
+						<param name="left" value="330" />
+					</include>
+					<control type="group">
+						<left>150</left>
+						<include content="efx_panel_slide">
+							<param name="condition" value="$EXP[pvrsettings_hasfocus_right]" />
+							<param name="left" value="150" />
+						</include>
+						<include content="ctn_pvrsettings">
+							<param name="color_icon" value="$PARAM[color_icon]" />
+							<param name="icon" value="$PARAM[icon]" />
+							<param name="icon_visible" value="$PARAM[icon_visible]" />
+							<param name="sub" value="$PARAM[sub]" />
+						</include>
+					</control>
+				</control>
+				<include content="blk_twolist_bar"><!-- slide and zoom are for left 330, as Settings' -->
+					<param name="left" value="330" />
+					<param name="slid" value="$EXP[pvrsettings_hasfocus_right]" />
+					<param name="zoom" value="117.65" />
+					<control type="group">
+						<left>330</left>
+						<include content="efx_panel_slide">
+							<param name="condition" value="$EXP[pvrsettings_hasfocus_right]" />
+							<param name="left" value="270" />
+						</include>
+						<include content="txt_twolist_bar">
+							<param name="label" value="$PARAM[bar_left]" />
+							<param name="left" value="30" />
+							<param name="top" value="60" />
+						</include>
+					</control>
+					<include content="txt_twolist_bar">
+						<param name="align" value="right" />
+						<param name="label" value="$VAR[label_pvrlist_position]$INFO[Container(50).NumItems]" />
+						<param name="left" value="990" />
+						<param name="top" value="60" />
+					</include>
+				</include>
+			</control>
+			<include content="blk_settings_top"><!-- last, so the glass covers a long heading and sits under the pill dialogs -->
+				<param name="clock_visible" value="!$EXP[modal_open]" />
+				<param name="glass" value="true" />
+				<param name="slideshow" value="false" /><!-- the glass follows 9300's blur, as the backstage -->
+				<include content="ani_windowopen/close_fade1x_delay1x">
+					<param name="fadeout" value="false" />
+				</include>
+			</include>
+		</definition>
+	</include>
+
+	<include name="ctn_pvrsettings">
+		<!-- Kodi's list 50 in the settings column's place: two-line 120 rows, the fill and bar on the right edge as the event log's -->
+		<param name="color_icon" />
+		<param name="icon" />
+		<param name="icon_visible" />
+		<param name="sub" />
+		<definition>
+			<control type="list" id="50">
+				<left>645</left>
+				<top>180</top>
+				<width>1215</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<viewtype label="535">list</viewtype>
+				<itemlayout height="120" width="1215">
+					<control type="image"><!-- the rows' backing, while the list has focus; under a dialog the layout can't see the list, so it holds -->
+						<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
+						<width>1215</width>
+						<height>120</height>
+						<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_field.png</texture>
+					</control>
+					<include content="blk_pvrsettings_row">
+						<param name="color_icon" value="$PARAM[color_icon]" />
+						<param name="color_sub" value="ghosted50" />
+						<param name="color_title" value="ghosted50" />
+						<param name="icon" value="$PARAM[icon]" />
+						<param name="icon_visible" value="$PARAM[icon_visible]" />
+						<param name="sub" value="$PARAM[sub]" />
+					</include>
+				</itemlayout>
+				<focusedlayout height="120" width="1215">
+					<control type="image">
+						<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
+						<width>1215</width>
+						<height>120</height>
+						<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
+					</control>
+					<control type="image"><!-- the bar alone while focus is on the left column; none on Kodi's ".." row, as the event log -->
+						<visible>!ListItem.IsParentFolder + !Control.HasFocus(50) + !System.HasVisibleModalDialog</visible>
+						<width>1215</width>
+						<height>120</height>
+						<texture border="0,0,5,0" infill="false" flipx="true" colordiffuse="ghosted">controls/Sideline_filled.png</texture>
+					</control>
+					<include content="blk_pvrsettings_row">
+						<param name="color_icon" value="$PARAM[color_icon]" />
+						<param name="color_sub" value="ibis" />
+						<param name="color_title" value="ghosted" />
+						<param name="icon" value="$PARAM[icon]" />
+						<param name="icon_visible" value="$PARAM[icon_visible]" />
+						<param name="sub" value="$PARAM[sub]" />
+					</include>
+				</focusedlayout>
+				<onup>50</onup>
+				<ondown>50</ondown>
+				<onleft condition="!$EXP[pvrtimers_rules]">3001</onleft>
+				<onleft condition="$EXP[pvrtimers_rules]">4672</onleft><!-- a fresh window: the column would land on its first row, Timers -->
+				<include content="atr_scrolltime_default" />
+				<include content="efx_focus_dim"><!-- on the list, not its layouts: a rebind would replay a layout's dim from 100 -->
+					<param name="condition" value="!Control.HasFocus(50)" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrsettings_row">
+		<!-- One row: a 48 state icon centred in a 100 slot, then the label over its sub-label; with no icon the text starts at 30 -->
+		<param name="color_icon" />
+		<param name="color_sub" />
+		<param name="color_title" />
+		<param name="icon" />
+		<param name="icon_visible" />
+		<param name="sub" />
+		<definition>
+			<control type="image">
+				<visible>$PARAM[icon_visible]</visible>
+				<left>26</left>
+				<top>36</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[color_icon]">$PARAM[icon]</texture>
+			</control>
+			<control type="group">
+				<visible>$PARAM[icon_visible]</visible>
+				<left>100</left>
+				<include content="txt_pvrsettings_row">
+					<param name="color_sub" value="$PARAM[color_sub]" />
+					<param name="color_title" value="$PARAM[color_title]" />
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="width" value="1085" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>![$PARAM[icon_visible]]</visible>
+				<left>30</left>
+				<include content="txt_pvrsettings_row">
+					<param name="color_sub" value="$PARAM[color_sub]" />
+					<param name="color_title" value="$PARAM[color_title]" />
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="width" value="1155" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_pvrsettings_row"><!-- the label over its sub-label, on the timers and search rows (blk_pvrsettings_row) -->
+		<param name="color_sub" />
+		<param name="color_title" />
+		<param name="sub" />
+		<param name="width" />
+		<definition>
+			<control type="label">
+				<top>26</top>
+				<width>$PARAM[width]</width>
+				<height>38</height>
+				<aligny>center</aligny>
+				<label>$INFO[ListItem.Label]</label>
+				<textcolor>$PARAM[color_title]</textcolor>
+			</control>
+			<control type="label">
+				<top>64</top>
+				<width>$PARAM[width]</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<label>$PARAM[sub]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[color_sub]</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrtimers_menu">
+		<!-- Timers and Timer rules are separate windows on this file, so a row swaps them; Add timer runs Kodi's own first row -->
+		<include content="ctn_panel_grouplist">
+			<param name="id" value="3001" />
+			<param name="left" value="0" />
+			<param name="width" value="615" />
+			<onright>50</onright>
+			<include content="btn_systeminfo_category">
+				<param name="id" value="4671" />
+				<param name="label" value="$LOCALIZE[19040]" />
+				<param name="section" value="pvrtimers_timers" />
+				<onclick condition="$EXP[pvrtimers_timers]">SetFocus(50)</onclick>
+				<onclick condition="$EXP[pvrtimers_rules] + String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(tvtimers)</onclick>
+				<onclick condition="$EXP[pvrtimers_rules] + !String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(radiotimers)</onclick>
+			</include>
+			<include content="btn_systeminfo_category">
+				<param name="id" value="4672" />
+				<param name="label" value="$LOCALIZE[19138]" />
+				<param name="section" value="pvrtimers_rules" />
+				<onclick condition="$EXP[pvrtimers_rules]">SetFocus(50)</onclick>
+				<onclick condition="$EXP[pvrtimers_timers] + String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(tvtimerrules)</onclick>
+				<onclick condition="$EXP[pvrtimers_timers] + !String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(radiotimerrules)</onclick>
+			</include>
+			<control type="button" id="4673"><!-- Kodi has one "Add timer...": its timer settings pick a one-off or a rule -->
+				<visible>$EXP[pvrtimers_root]</visible>
+				<label>$LOCALIZE[19026]</label>
+				<onclick>SetFocus(50,0,absolute)</onclick>
+				<onclick>Action(Select)</onclick>
+				<include content="atr_eventlog_button" />
+				<include content="efx_focus_dim">
+					<param name="condition" value="!ControlGroup(3001).HasFocus" />
+				</include>
+			</control>
+			<control type="radiobutton" id="8"><!-- Kodi's Hide disabled: its setting is level 4, so this is its only switch; Kodi selects it -->
+				<textwidth>435</textwidth>
+				<radioposx>505</radioposx>
+				<label>$LOCALIZE[19077]</label>
+				<include content="atr_eventlog_button" />
+				<include content="efx_focus_dim">
+					<param name="condition" value="!ControlGroup(3001).HasFocus" />
+				</include>
+			</control>
+		</include>
+		<control type="label"><!-- Kodi's next recording of this window's kind, "Next recording on {date time}", in the column's last row: a status of the whole
+		     schedule, not of a row, so not the bar; not dimmed with the rows, as it is read while the list has focus -->
+			<left>30</left>
+			<top>780</top>
+			<width>555</width>
+			<height>120</height>
+			<aligny>center</aligny>
+			<wrapmultiline>true</wrapmultiline>
+			<label>$VAR[label_pvrtimers_next]</label>
+			<font>description_s</font>
+			<textcolor>ghosted50</textcolor>
+		</control>
+	</include>
+
+	<include name="ctn_pvrsearch_menu">
+		<!-- Kodi's first row (New search... or Edit search...), then the saved searches, which open this window again to run;
+		     the one running keeps its bar, as a settings category -->
+		<control type="list" id="3001">
+			<top>180</top>
+			<width>615</width>
+			<height>720</height>
+			<orientation>vertical</orientation>
+			<content>
+				<item>
+					<visible>$EXP[pvrsearch_root]</visible>
+					<label>$INFO[Container(50).ListItemAbsolute(0).Label]</label>
+					<onclick>SetFocus(50,0,absolute)</onclick>
+					<onclick>Action(Select)</onclick>
+				</item>
+			</content>
+			<content target="$VAR[window_pvrsearch]">$VAR[path_pvrsearch_saved]</content>
+			<itemlayout height="120" width="615">
+				<control type="image">
+					<visible>Control.HasFocus(3001)</visible>
+					<width>615</width>
+					<height>120</height>
+					<texture border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_field.png</texture>
+				</control>
+				<include content="blk_pvrsearch_menu_row">
+					<param name="textcolor" value="$VAR[color_pvrsearch_menu]" />
+				</include>
+			</itemlayout>
+			<focusedlayout height="120" width="615">
+				<control type="image">
+					<visible>Control.HasFocus(3001)</visible>
+					<width>615</width>
+					<height>120</height>
+					<texture border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
+				</control>
+				<include content="blk_pvrsearch_menu_row">
+					<param name="textcolor" value="$VAR[color_pvrsearch_menu_focused]" />
+				</include>
+			</focusedlayout>
+			<onup>3001</onup>
+			<ondown>3001</ondown>
+			<onright>50</onright>
+			<include content="atr_scrolltime_default" />
+		</control>
+	</include>
+
+	<include name="blk_pvrsearch_menu_row">
+		<!-- A left row in the settings categories' look: the running search keeps its bar while focus is elsewhere -->
+		<param name="textcolor" />
+		<definition>
+			<control type="image">
+				<visible>!Control.HasFocus(3001) + String.IsEqual(ListItem.Label,Control.GetLabel(29))</visible>
+				<width>615</width>
+				<height>120</height>
+				<texture border="5,0,0,0" infill="false" colordiffuse="ghosted">controls/Sideline_filled.png</texture>
+			</control>
+			<control type="label">
+				<left>30</left>
+				<right>30</right>
+				<label>$INFO[ListItem.Label]</label>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+		</definition>
+	</include>
+
+
+	<!-- Guide search (DialogPVRGuideSearch.xml): Kodi's search form on the settings panels, its fields in four sections. Every
+	     field is Kodi's own id and type, read on Search and Save whether shown or not (notes: pvr-timers.md, Guide search) -->
+
+	<expression name="pvrguidesearch_channels">Control.HasFocus(4663) | [!ControlGroup(3001).HasFocus + String.IsEqual(Window(pvrguidesearch).Property(pvrguidesearch_section),channels)]</expression>
+	<expression name="pvrguidesearch_filters">Control.HasFocus(4664) | [!ControlGroup(3001).HasFocus + String.IsEqual(Window(pvrguidesearch).Property(pvrguidesearch_section),filters)]</expression>
+	<expression name="pvrguidesearch_hasfocus_right">ControlGroup(3002).HasFocus | ControlGroup(4000).HasFocus</expression>
+	<expression name="pvrguidesearch_search">Control.HasFocus(4661) | [!ControlGroup(3001).HasFocus + String.IsEmpty(Window(pvrguidesearch).Property(pvrguidesearch_section))]</expression><!-- the first section, with no property -->
+	<expression name="pvrguidesearch_time">Control.HasFocus(4662) | [!ControlGroup(3001).HasFocus + String.IsEqual(Window(pvrguidesearch).Property(pvrguidesearch_section),time)]</expression>
+
+	<variable name="label_pvrguidesearch_bar"><!-- the search field's help (Kodi's), a button's name, else what the form does -->
+		<value condition="Control.HasFocus(9)">$LOCALIZE[19001] $LOCALIZE[19002]</value>
+		<value condition="Control.HasFocus(25)">$LOCALIZE[222]</value>
+		<value condition="Control.HasFocus(28)">$LOCALIZE[409]</value>
+		<value condition="Control.HasFocus(29)">$LOCALIZE[190]</value>
+		<value condition="Control.HasFocus(26)">$LOCALIZE[137]</value>
+		<value>$LOCALIZE[31661]</value>
+	</variable>
+
+	<include name="blk_pvrguidesearch_sections">
+		<!-- Focus picks the section, as System info's: Search clears the property, the others name theirs -->
+		<include content="btn_systeminfo_category">
+			<param name="id" value="4661" />
+			<param name="label" value="$LOCALIZE[137]" />
+			<param name="section" value="pvrguidesearch_search" />
+			<onfocus>ClearProperty(pvrguidesearch_section,pvrguidesearch)</onfocus>
+		</include>
+		<include content="btn_systeminfo_category">
+			<param name="id" value="4662" />
+			<param name="label" value="$LOCALIZE[555]" />
+			<param name="section" value="pvrguidesearch_time" />
+			<onfocus>SetProperty(pvrguidesearch_section,time,pvrguidesearch)</onfocus>
+		</include>
+		<include content="btn_systeminfo_category">
+			<param name="id" value="4663" />
+			<param name="label" value="$LOCALIZE[19019]" />
+			<param name="section" value="pvrguidesearch_channels" />
+			<onfocus>SetProperty(pvrguidesearch_section,channels,pvrguidesearch)</onfocus>
+		</include>
+		<include content="btn_systeminfo_category">
+			<param name="id" value="4664" />
+			<param name="label" value="$LOCALIZE[31659]" />
+			<param name="section" value="pvrguidesearch_filters" />
+			<onfocus>SetProperty(pvrguidesearch_section,filters,pvrguidesearch)</onfocus>
+		</include>
+	</include>
+
+	<include name="blk_pvrguidesearch_fields">
+		<!-- Kodi's fields in its dialog's ids and types: 9 and 14-17 edits (Kodi sets their types), 12, 13, 18, 21 and 23 spins,
+		     the rest radio buttons. Kodi reads 19 (Avoid repeats) as a radio button too -->
+		<control type="edit" id="9">
+			<visible>$EXP[pvrguidesearch_search]</visible>
+			<label>$LOCALIZE[137]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="10">
+			<visible>$EXP[pvrguidesearch_search]</visible>
+			<label>$LOCALIZE[19134]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="11">
+			<visible>$EXP[pvrguidesearch_search]</visible>
+			<label>$LOCALIZE[19135]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="spincontrolex" id="18">
+			<visible>$EXP[pvrguidesearch_search]</visible>
+			<label>$LOCALIZE[515]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="spincontrolex" id="12">
+			<visible>$EXP[pvrguidesearch_search]</visible>
+			<label>$LOCALIZE[19130]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="spincontrolex" id="13">
+			<visible>$EXP[pvrguidesearch_search]</visible>
+			<label>$LOCALIZE[19131]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="edit" id="14">
+			<visible>$EXP[pvrguidesearch_time]</visible>
+			<label>$LOCALIZE[19128]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="edit" id="16">
+			<visible>$EXP[pvrguidesearch_time]</visible>
+			<label>$LOCALIZE[19126]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="edit" id="15">
+			<visible>$EXP[pvrguidesearch_time]</visible>
+			<label>$LOCALIZE[19129]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="edit" id="17">
+			<visible>$EXP[pvrguidesearch_time]</visible>
+			<label>$LOCALIZE[19127]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="30">
+			<visible>$EXP[pvrguidesearch_time]</visible>
+			<label>$LOCALIZE[19339]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="31">
+			<visible>$EXP[pvrguidesearch_time]</visible>
+			<label>$LOCALIZE[19340]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="spincontrolex" id="21"><!-- a new group refills the channels (Kodi, on its click) -->
+			<visible>$EXP[pvrguidesearch_channels]</visible>
+			<label>$LOCALIZE[19141]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="spincontrolex" id="23">
+			<visible>$EXP[pvrguidesearch_channels]</visible>
+			<label>$LOCALIZE[19148]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="22">
+			<visible>$EXP[pvrguidesearch_channels]</visible>
+			<label>$LOCALIZE[19123]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="27">
+			<visible>$EXP[pvrguidesearch_filters]</visible>
+			<label>$LOCALIZE[19125]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="24">
+			<visible>$EXP[pvrguidesearch_filters]</visible>
+			<label>$LOCALIZE[19124]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="19">
+			<visible>$EXP[pvrguidesearch_filters]</visible>
+			<label>$LOCALIZE[19121]</label>
+			<include content="atr_panel_focus" />
+		</control>
+		<control type="radiobutton" id="20">
+			<visible>$EXP[pvrguidesearch_filters]</visible>
+			<label>$LOCALIZE[19132]</label>
+			<include content="atr_panel_focus" />
+		</control>
+	</include>
+
+	<include name="blk_pvrguidesearch_buttons"><!-- Cancel, Defaults, Save, then Search, which centres on the fields' glyphs -->
+		<include content="btn_modal">
+			<param name="id" value="25" />
+		</include>
+		<include content="btn_modal">
+			<param name="id" value="28" />
+		</include>
+		<include content="btn_modal">
+			<param name="id" value="29" />
+		</include>
+		<include content="btn_modal">
+			<param name="id" value="26" />
+		</include>
+	</include>
+
+	<include name="blk_pvrguidesearch_button_icons">
+		<include content="img_modal_button">
+			<param name="icon" value="icons/X.png" />
+			<param name="id" value="25" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/ArrowClockwise.png" />
+			<param name="id" value="28" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/FloppyDisk.png" />
+			<param name="id" value="29" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/MagnifyingGlass.png" />
+			<param name="id" value="26" />
+		</include>
+	</include>
+
+	<!-- Programme and recording info (DialogPVRInfo.xml): the info dialogs' details page and tab row, and a Manage page of rows
+	     that click Kodi's own buttons (notes: coding-notes/copacetic/skin/pvr-info.md) -->
+
+	<expression name="pvrinfo_context">Window.Is(pvrguideinfo) | Window.Is(pvrrecordinginfo)</expression><!-- the controls are PVR info's: Window.Is reads the dialog the condition runs in -->
+	<expression name="pvrinfo_manage_shown">Container(4611).HasFocus(2)</expression>
+	<expression name="pvrinfo_on_air">!$EXP[pvrinfo_recording] + ListItem.InProgress</expression>
+	<expression name="pvrinfo_programme_shown">Container(4611).HasFocus(1)</expression>
+	<expression name="pvrinfo_progress">$EXP[pvrinfo_on_air] | [$EXP[pvrinfo_recording] + Integer.IsGreater(ListItem.PercentPlayed,0)]</expression>
+	<expression name="pvrinfo_recording">Window.IsVisible(pvrrecordinginfo)</expression><!-- Kodi's recording info, on this file too; the two never open together -->
+	<expression name="pvrinfo_status">ListItem.IsRecording | ListItem.TimerHasError | ListItem.TimerHasConflict | ListItem.HasReminderRule | ListItem.HasReminder | ListItem.HasTimer | ListItem.HasRecording</expression>
+	<expression name="pvrinfo_tabs_expanded">!Control.HasFocus(4613)</expression><!-- the tab row is up, not at the breadcrumb: the HUD berths draw glass over it -->
+	<expression name="pvrinfo_topmost">Window.IsModalDialogTopmost(pvrguideinfo) | Window.IsModalDialogTopmost(pvrrecordinginfo) | $EXP[dialog_passthrough]</expression><!-- false under Kodi's confirm for Delete timer or Stop recording: the page steps back -->
+
+	<variable name="color_pvrinfo_manage_label"><!-- the focused layout draws the selected row while the tabs have focus too -->
+		<value condition="Control.HasFocus(4613)">ghosted</value>
+		<value>ghosted50</value>
+	</variable>
+	<variable name="color_pvrinfo_manage_sub">
+		<value condition="Control.HasFocus(4613)">ibis</value>
+		<value>ghosted50</value>
+	</variable>
+	<variable name="content_artwork_pvrinfo"><!-- the art the page draws, blurred; none: the empty folder leaves the slideshow floor. The art URL last: a "|" ends a plugin URL's options -->
+		<value condition="!$EXP[pvrinfo_recording] + String.IsEmpty(ListItem.EpgEventIcon)">special://skin/extras/empty/</value>
+		<value condition="$EXP[pvrinfo_recording] + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(thumb)) + [String.IsEmpty(ListItem.Art(icon)) | String.StartsWith(ListItem.Art(icon),Default)]">special://skin/extras/empty/</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_url=$VAR[texture_pvrinfo_art]</value>
+	</variable>
+	<variable name="label_pvrinfo_certificate">
+		<value condition="!String.IsEmpty(ListItem.ParentalRatingCode)">$INFO[ListItem.ParentalRatingCode]</value>
+		<value>$INFO[ListItem.ParentalRating]</value>
+	</variable>
+	<variable name="label_pvrinfo_ends"><!-- Kodi has no time left for either: on air, the programme's end; a part-watched recording, its end if resumed now -->
+		<value condition="$EXP[pvrinfo_on_air]">$INFO[ListItem.EndTime,$LOCALIZE[31100] ,]</value>
+		<value condition="$EXP[pvrinfo_recording]">$VAR[label_endtime_resume]</value>
+	</variable>
+	<variable name="label_pvrinfo_eyebrow">
+		<value condition="$EXP[pvrinfo_recording]">$VAR[label_pvrrecordings_eyebrow]</value>
+		<value condition="$EXP[pvrinfo_on_air]">$LOCALIZE[19030]$INFO[ListItem.ChannelName,  •  ]</value>
+		<value>$INFO[ListItem.StartDate]$INFO[ListItem.ChannelName,  •  ]</value>
+	</variable>
+	<variable name="label_pvrinfo_meta"><!-- S05E04 • 90 mins • Ends 22:30 -->
+		<value condition="Integer.IsGreater(ListItem.Season,0) + Integer.IsGreater(ListItem.Episode,0)">$VAR[label_pvr_episode]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]$VAR[label_pvrinfo_ends, • ]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]$VAR[label_pvrinfo_ends, • ]</value>
+		<value>$VAR[label_pvrinfo_ends]</value>
+	</variable>
+	<variable name="label_pvrinfo_play_sub">
+		<value condition="$EXP[pvrinfo_recording]">$VAR[label_pvrrecordings_foot]</value>
+		<value>$LOCALIZE[31668]</value>
+	</variable>
+	<variable name="label_pvrinfo_status"><!-- the programme's timer, first true wins, as the guide's icons (texture_pvr_epg_state) -->
+		<value condition="ListItem.IsRecording">$LOCALIZE[19158]</value>
+		<value condition="ListItem.TimerHasError">$LOCALIZE[257]</value>
+		<value condition="ListItem.TimerHasConflict">$LOCALIZE[20023]</value>
+		<value condition="ListItem.HasReminderRule">$LOCALIZE[31664]</value>
+		<value condition="ListItem.HasReminder">$LOCALIZE[31663]</value>
+		<value condition="ListItem.HasTimerSchedule">$LOCALIZE[31662]</value>
+		<value condition="ListItem.HasTimer">$LOCALIZE[19225]</value>
+		<value condition="ListItem.HasRecording">$LOCALIZE[31657]</value>
+	</variable>
+	<variable name="label_pvrinfo_title">
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="texture_pvrinfo_art"><!-- the guide's programme image; a recording's as the recordings list -->
+		<value condition="$EXP[pvrinfo_recording]">$VAR[texture_pvrrecordings_art]</value>
+		<value>$INFO[ListItem.EpgEventIcon]</value>
+	</variable>
+
+	<include name="blk_pvrinfo_details">
+		<!-- The infoscreen's details page: the 16:9 art 120 in from the right with its bar 30 under it, and a 960 stack at x120
+		     of eyebrow and title, meta line, two-line plot (a plain textbox) and the two slate columns -->
+		<control type="group">
+			<include content="efx_widget_conditional">
+				<param name="condition" value="$EXP[pvrinfo_programme_shown]" />
+				<param name="time" value="0.75x" />
+			</include>
+			<include content="img_art"><!-- the episode thumb's frame and diffuse (blk_details) -->
+				<param name="diffuse" value="diffuses/grid_fanart_small" />
+				<param name="fadetime" value="transition_0.5x" />
+				<param name="texture" value="$VAR[texture_pvrinfo_art]" />
+				<left>1200</left>
+				<top>431</top>
+				<width>600</width>
+				<height>338</height>
+			</include>
+			<control type="group">
+				<visible>$EXP[pvrinfo_progress]</visible>
+				<left>1350</left>
+				<top>799</top>
+				<control type="image"><!-- the track, under the 4 px bar -->
+					<top>14</top>
+					<width>300</width>
+					<height>2</height>
+					<texture colordiffuse="ghosted20">common/white.png</texture>
+				</control>
+				<control type="progress">
+					<visible>!$EXP[pvrinfo_recording]</visible>
+					<top>13</top>
+					<width>300</width>
+					<height>4</height>
+					<info>ListItem.Progress</info>
+					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+				</control>
+				<control type="progress">
+					<visible>$EXP[pvrinfo_recording]</visible>
+					<top>13</top>
+					<width>300</width>
+					<height>4</height>
+					<info>ListItem.PercentPlayed</info>
+					<texturebg colordiffuse="transparent">common/white.png</texturebg>
+				</control>
+			</control>
+			<control type="group"><!-- New beside the bar, ending 20 before it -->
+				<visible>ListItem.IsNew + $EXP[pvrinfo_progress]</visible>
+				<left>930</left>
+				<top>799</top>
+				<width>400</width>
+				<height>30</height>
+				<include content="grp_progressbar_pill">
+					<param name="align" value="right" />
+					<param name="label_width" value="390" />
+				</include>
+			</control>
+			<control type="group"><!-- New with no bar: centred under the art -->
+				<visible>ListItem.IsNew + !$EXP[pvrinfo_progress]</visible>
+				<left>1300</left>
+				<top>799</top>
+				<width>400</width>
+				<height>30</height>
+				<include content="grp_progressbar_pill">
+					<param name="align" value="center" />
+					<param name="label_width" value="400" />
+				</include>
+			</control>
+		</control>
+		<include content="grp_stack">
+			<param name="entrance" value="efx_pvrinfo_programme" />
+			<param name="height" value="900" />
+			<param name="left" value="120" />
+			<param name="top" value="150" />
+			<param name="visible" value="true" />
+			<param name="width" value="960" />
+			<itemgap>45</itemgap>
+			<control type="group"><!-- the DM Mono eyebrow over the Sofia title -->
+				<height>130</height>
+				<control type="label">
+					<height>30</height>
+					<label>$VAR[label_pvrinfo_eyebrow]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="label">
+					<top>30</top>
+					<height>100</height>
+					<label>$VAR[label_pvrinfo_title]</label>
+					<font>title_compact_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+			</control>
+			<control type="label">
+				<height>45</height>
+				<label>$VAR[label_pvrinfo_meta]</label>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<control type="textbox"><!-- two lines as a plain textbox: no helper clamp on PVR plots (Ash, 16 Nov) -->
+				<visible>!String.IsEmpty(ListItem.Plot)</visible>
+				<width>960</width>
+				<height min="0" max="76">auto</height>
+				<aligny>top</aligny>
+				<label>$INFO[ListItem.Plot]</label>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<control type="grouplist"><!-- the slates: Kodi's own labels, each cell hidden when empty, so its column closes up -->
+				<height>435</height>
+				<orientation>horizontal</orientation>
+				<itemgap>30</itemgap>
+				<control type="grouplist">
+					<width>500</width>
+					<orientation>vertical</orientation>
+					<itemgap>15</itemgap>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[19029]" />
+						<param name="value" value="$INFO[ListItem.ChannelName]" />
+						<param name="visible" value="!String.IsEmpty(ListItem.ChannelName)" />
+					</include>
+					<include content="txt_slate"><!-- Kodi's short date and start, then the end: it has no short weekday date -->
+						<param name="caption" value="$LOCALIZE[31675]" />
+						<param name="value" value="$INFO[ListItem.Date]$INFO[ListItem.EndTime, – ]" />
+						<param name="visible" value="!$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.Date)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[31657]" />
+						<param name="value" value="$INFO[ListItem.Date]$INFO[ListItem.EndTime, – ]" />
+						<param name="visible" value="$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.Date)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[515]" />
+						<param name="value" value="$INFO[ListItem.Genre]" />
+						<param name="visible" value="!String.IsEmpty(ListItem.Genre)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[20359]" />
+						<param name="value" value="$INFO[ListItem.EpisodeName]" />
+						<param name="visible" value="!String.IsEmpty(ListItem.EpisodeName)" />
+					</include>
+					<include content="txt_slate"><!-- the channel's next: only while this is on, as Kodi reads the channel's, not the programme's -->
+						<param name="caption" value="$LOCALIZE[19031]" />
+						<param name="value" value="$INFO[ListItem.NextTitle]$INFO[ListItem.NextStartTime, • ]" />
+						<param name="visible" value="$EXP[pvrinfo_on_air] + !String.IsEmpty(ListItem.NextTitle)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[19299]" />
+						<param name="value" value="$INFO[ListItem.ExpirationDate]$INFO[ListItem.ExpirationTime, ]" />
+						<param name="visible" value="$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.ExpirationDate)" />
+					</include>
+				</control>
+				<control type="grouplist">
+					<width>430</width>
+					<orientation>vertical</orientation>
+					<itemgap>15</itemgap>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[31121]" />
+						<param name="value" value="$VAR[label_pvrinfo_certificate]" />
+						<param name="visible" value="!String.IsEmpty(ListItem.ParentalRatingCode) | !String.IsEmpty(ListItem.ParentalRating)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[20416]" />
+						<param name="value" value="$INFO[ListItem.Premiered]" />
+						<param name="visible" value="!$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.Premiered)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[289]" />
+						<param name="value" value="$INFO[ListItem.Size]" />
+						<param name="visible" value="$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.Size)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[126]" />
+						<param name="value" value="$VAR[label_pvrinfo_status]" />
+						<param name="visible" value="!$EXP[pvrinfo_recording] + $EXP[pvrinfo_status]" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[16102]" />
+						<param name="value" value="$VAR[label_pvrrecordings_foot]" />
+						<param name="visible" value="$EXP[pvrinfo_recording] + Integer.IsGreater(ListItem.PercentPlayed,0)" />
+					</include>
+					<include content="txt_slate"><!-- a guide item carries no streams: its director and cast in their place -->
+						<param name="caption" value="$LOCALIZE[20339]" />
+						<param name="value" value="$INFO[ListItem.Director]" />
+						<param name="visible" value="!$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.Director)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[206]" />
+						<param name="value" value="$INFO[ListItem.Cast]" />
+						<param name="visible" value="!$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.Cast)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[287]" />
+						<param name="value" value="$VAR[label_subtitles_details]" />
+						<param name="visible" value="$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.SubtitleLanguage)" />
+					</include>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[292]" />
+						<param name="value" value="$VAR[label_audio_details]" />
+						<param name="visible" value="$EXP[pvrinfo_recording] + !String.IsEmpty(ListItem.AudioCodec)" />
+					</include>
+				</control>
+			</control>
+		</include>
+	</include>
+	<include name="efx_pvrinfo_programme">
+		<include content="efx_txt_entrance_conditional">
+			<param name="condition" value="$EXP[pvrinfo_programme_shown]" />
+			<param name="delay_fade" value="0.375x" />
+			<param name="delay_zoom_slide" value="0.625x" />
+		</include>
+	</include>
+
+	<include name="blk_pvrinfo_kodi_buttons"><!-- Kodi's, never drawn: it labels and hides them as it opens (GUIDialogPVRGuideInfo.cpp OnInitWindow), and the rows read that -->
+		<control type="button" id="4" />
+		<control type="button" id="5" />
+		<control type="button" id="6" />
+		<control type="button" id="8" />
+		<control type="button" id="9" />
+		<control type="button" id="10" />
+		<control type="button" id="11" />
+	</include>
+
+	<include name="blk_pvrinfo_manage">
+		<!-- One page of rows, one per Kodi button it shows, in the settings rows' look. Each closes the dialog (Kodi's own action)
+		     and Kodi relabels Record by the timer's state, so it has a row per label -->
+		<control type="group">
+			<include content="efx_widget_conditional">
+				<param name="condition" value="$EXP[pvrinfo_manage_shown]" />
+				<param name="time" value="0.75x" />
+			</include>
+			<control type="list" id="4613">
+				<left>120</left>
+				<top>180</top>
+				<width>1050</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<content>
+					<include content="pvrinfo_manage_items" />
+				</content>
+				<itemlayout height="120" width="1050">
+					<control type="image"><!-- the track and backing while the list has focus -->
+						<visible>Control.HasFocus(4613)</visible>
+						<width>1050</width>
+						<height>120</height>
+						<texture border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_field.png</texture>
+					</control>
+					<include content="blk_pvrinfo_manage_row">
+						<param name="color_icon" value="ghosted50" />
+						<param name="color_label" value="ghosted50" />
+						<param name="color_sub" value="ghosted50" />
+					</include>
+				</itemlayout>
+				<focusedlayout height="120" width="1050">
+					<control type="image">
+						<visible>Control.HasFocus(4613)</visible>
+						<width>1050</width>
+						<height>120</height>
+						<texture border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
+					</control>
+					<include content="blk_pvrinfo_manage_row">
+						<param name="color_icon" value="$VAR[color_pvrinfo_manage_label]" />
+						<param name="color_label" value="$VAR[color_pvrinfo_manage_label]" />
+						<param name="color_sub" value="$VAR[color_pvrinfo_manage_sub]" />
+					</include>
+				</focusedlayout>
+				<onup>4611</onup><!-- from the first row -->
+				<onback>4611</onback>
+				<include content="atr_scrolltime_default" />
+			</control>
+		</control>
+	</include>
+	<include name="blk_pvrinfo_manage_row"><!-- the 48 icon centred in a 120 slot, then the label over its sub-label (label2) -->
+		<param name="color_icon" />
+		<param name="color_label" />
+		<param name="color_sub" />
+		<definition>
+			<control type="image">
+				<left>36</left>
+				<top>36</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[color_icon]">$INFO[ListItem.Icon]</texture>
+			</control>
+			<control type="group">
+				<left>120</left>
+				<include content="txt_pvrsettings_row">
+					<param name="color_sub" value="$PARAM[color_sub]" />
+					<param name="color_title" value="$PARAM[color_label]" />
+					<param name="sub" value="$INFO[ListItem.Label2]" />
+					<param name="width" value="900" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="pvrinfo_manage_items"><!-- Kodi's button ids (GUIDialogPVRGuideInfo.cpp, GUIDialogPVRRecordingInfo.cpp); the guide's rows hide on a recording,
+	     where Kodi leaves those buttons up but ignores them -->
+		<item id="1"><!-- Switch (5): never hidden; it switches to the channel, whatever is on now -->
+			<visible>!$EXP[pvrinfo_recording]</visible>
+			<label>$LOCALIZE[31665]</label>
+			<label2>$LOCALIZE[31666] $INFO[ListItem.ChannelName]</label2>
+			<icon>icons/Television.png</icon>
+			<onclick>SendClick(5)</onclick>
+		</item>
+		<item id="2"><!-- catch-up: Kodi hides it unless the backend can play the programme -->
+			<visible>!$EXP[pvrinfo_recording] + Control.IsVisible(10)</visible>
+			<label>$LOCALIZE[19190]</label>
+			<label2>$LOCALIZE[31667]</label2>
+			<icon>icons/ClockCounterClockwise.png</icon>
+			<onclick>SendClick(10)</onclick>
+		</item>
+		<item id="3"><!-- the guide hides it with no recording of the programme; Kodi asks to resume -->
+			<visible>Control.IsVisible(8)</visible>
+			<label>$LOCALIZE[19687]</label>
+			<label2>$VAR[label_pvrinfo_play_sub]</label2>
+			<icon>icons/Play.png</icon>
+			<onclick>SendClick(8)</onclick>
+		</item>
+		<item id="4"><!-- Record (6): one item per Kodi label, as a static item's label refreshes once a second, its visibility every frame -->
+			<visible>!$EXP[pvrinfo_recording] + Control.IsVisible(6) + String.IsEqual(Control.GetLabel(6),$LOCALIZE[264])</visible>
+			<label>$LOCALIZE[264]</label>
+			<label2>$LOCALIZE[31669]</label2>
+			<icon>icons/Record.png</icon>
+			<onclick>SendClick(6)</onclick>
+		</item>
+		<item id="4">
+			<visible>!$EXP[pvrinfo_recording] + Control.IsVisible(6) + String.IsEqual(Control.GetLabel(6),$LOCALIZE[19059])</visible>
+			<label>$LOCALIZE[19059]</label>
+			<label2>$LOCALIZE[19158]</label2>
+			<icon>icons/Stop.png</icon>
+			<onclick>SendClick(6)</onclick>
+		</item>
+		<item id="4">
+			<visible>!$EXP[pvrinfo_recording] + Control.IsVisible(6) + String.IsEqual(Control.GetLabel(6),$LOCALIZE[19060])</visible>
+			<label>$LOCALIZE[19060]</label>
+			<label2>$VAR[label_pvrinfo_status]</label2>
+			<icon>icons/Trash.png</icon>
+			<onclick>SendClick(6)</onclick>
+		</item>
+		<item id="5"><!-- Add timer (9): a timer rule in Kodi's timer settings, else a one-off; shown with Record -->
+			<visible>!$EXP[pvrinfo_recording] + Control.IsVisible(9)</visible>
+			<label>$LOCALIZE[31670]</label>
+			<label2>$LOCALIZE[31671]</label2>
+			<icon>icons/Repeat.png</icon>
+			<onclick>SendClick(9)</onclick>
+		</item>
+		<item id="6"><!-- Set reminder (11): Kodi hides it once the programme has started or has a timer -->
+			<visible>!$EXP[pvrinfo_recording] + Control.IsVisible(11)</visible>
+			<label>$LOCALIZE[31672]</label>
+			<label2>$LOCALIZE[31673]</label2>
+			<icon>icons/Bell.png</icon>
+			<onclick>SendClick(11)</onclick>
+		</item>
+		<item id="7"><!-- never hidden: the guide search, filled with the title -->
+			<label>$LOCALIZE[19003]</label>
+			<label2>$LOCALIZE[31674]</label2>
+			<icon>icons/MagnifyingGlass.png</icon>
+			<onclick>SendClick(4)</onclick>
+		</item>
+	</include>
+
+	<include name="blk_pvrinfo_tabs">
+		<!-- A hidden tab list (4611) drives blk_tab, as the info dialogs'; it collapses to the breadcrumb while the Manage rows
+		     have focus -->
+		<include content="ctn_navigator">
+			<param name="id" value="4611" />
+			<param name="orientation" value="horizontal" />
+			<param name="view" value="tab" />
+			<param name="viewtype" value="tab" />
+			<content>
+				<item id="1"><!-- Select plays this programme: catch-up when Kodi shows Play programme; on air, Switch (Kodi's default button; it asks
+				     when the programme is recording); off air, its recording; with nothing of it to play, the Manage tab (Ash, 16 Nov) -->
+					<visible>!$EXP[pvrinfo_recording]</visible>
+					<label>$LOCALIZE[19325]</label>
+					<icon>icons/Television.png</icon>
+					<onclick condition="Control.IsVisible(10)">SendClick(10)</onclick>
+					<onclick condition="!Control.IsVisible(10) + $EXP[pvrinfo_on_air]">SendClick(5)</onclick>
+					<onclick condition="!Control.IsVisible(10) + !$EXP[pvrinfo_on_air] + Control.IsVisible(8)">SendClick(8)</onclick>
+					<onclick condition="!Control.IsVisible(10) + !$EXP[pvrinfo_on_air] + !Control.IsVisible(8)">SetFocus(4611,1,absolute)</onclick><!-- the Manage tab: 4613 would be focused faded out (pvrinfo_manage_shown) -->
+				</item>
+				<item id="1"><!-- Play recording, Kodi's default button on recording info -->
+					<visible>$EXP[pvrinfo_recording]</visible>
+					<label>$LOCALIZE[19043]</label>
+					<icon>icons/Television.png</icon>
+					<onclick>SendClick(8)</onclick>
+				</item>
+				<item id="2">
+					<label>$LOCALIZE[31165]</label>
+					<icon>icons/Television.png</icon>
+					<onclick>SetFocus(4613)</onclick>
+				</item>
+			</content>
+			<ondown condition="$EXP[pvrinfo_manage_shown]">4613</ondown>
+		</include>
+		<include content="blk_tab">
+			<param name="expanded" value="$EXP[pvrinfo_tabs_expanded]" />
+			<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
+			<param name="label_compact" value="$INFO[Container(4611).ListItem.Label]" />
+			<param name="target_id" value="4611" />
+		</include>
 	</include>
 
 </includes>
