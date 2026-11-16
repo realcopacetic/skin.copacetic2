@@ -125,7 +125,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.StartsWith(ListItem.Art(icon),Default)">$INFO[ListItem.Art(icon)]</value><!-- a backend's one image (Tvheadend), else the channel logo Kodi puts there -->
 	</variable>
-	<variable name="content_artwork_pvrchannels"><!-- the programme on now, blurred; none: the empty folder retires the blur to the slideshow. The art URL last: a "|" ends a plugin URL's options -->
+	<variable name="content_artwork_pvrchannels"><!-- ListItem.EpgEventIcon blurred: a channel's programme on now, a timer's guide event, a search result's own (tpl_pvrsettings too); none: the empty folder retires the blur to the slideshow. The art URL last: a "|" ends a plugin URL's options -->
 		<value condition="String.IsEmpty(ListItem.EpgEventIcon)">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=50&amp;focus_guard=$INFO[Container(50).CurrentItem]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_url=$INFO[ListItem.EpgEventIcon]</value>
 	</variable>
@@ -873,11 +873,15 @@
 		<value condition="Window.IsActive(radiotimers)">$LOCALIZE[10708]</value>
 		<value>$LOCALIZE[10703]</value>
 	</variable>
+	<variable name="label_pvrtimers_next"><!-- this window's kind only: PVR.NextTimer counts TV and radio together (PVRTimers.cpp:762-765) -->
+		<value condition="String.IsEmpty(Window.Property(IsRadio))">$INFO[PVR.TVNextRecordingDateTime,$LOCALIZE[19106] ]</value>
+		<value>$INFO[PVR.RadioNextRecordingDateTime,$LOCALIZE[19106] ]</value>
+	</variable>
 	<variable name="path_pvrsearch_saved">
 		<value condition="Window.IsActive(radiosearch)">pvr://search/radio/savedsearches/</value>
 		<value>pvr://search/tv/savedsearches/</value>
 	</variable>
-	<variable name="texture_pvr_timer_state"><!-- placeholders as the guide's (pvr-guide.md, Assets) -->
+	<variable name="texture_pvr_timer_state"><!-- the guide's state icons (texture_pvr_epg_state), row for row with color_pvr_timer_state -->
 		<value condition="$EXP[pvrtimers_add_row]">icons/Plus.png</value>
 		<value condition="$EXP[pvr_timer_recording]">icons/Record_filled.png</value>
 		<value condition="$EXP[pvr_timer_broken]">icons/WarningCircle.png</value>
@@ -1173,16 +1177,15 @@
 				</include>
 			</control>
 		</include>
-		<control type="label"><!-- Kodi's next recording, "Next recording on {long date} at {time}", in the column's last row: a status of the whole
+		<control type="label"><!-- Kodi's next recording of this window's kind, "Next recording on {date time}", in the column's last row: a status of the whole
 		     schedule, not of a row, so not the bar; not dimmed with the rows, as it is read while the list has focus -->
-			<visible>!String.IsEmpty(PVR.NextTimer)</visible>
 			<left>30</left>
 			<top>780</top>
 			<width>555</width>
 			<height>120</height>
 			<aligny>center</aligny>
 			<wrapmultiline>true</wrapmultiline>
-			<label>$INFO[PVR.NextTimer]</label>
+			<label>$VAR[label_pvrtimers_next]</label>
 			<font>description_s</font>
 			<textcolor>ghosted50</textcolor>
 		</control>
