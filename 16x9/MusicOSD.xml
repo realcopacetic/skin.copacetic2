@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- musicosd: the grid and seek bar on the visualisation window's art (blk_musicosd); Down from the seek bar, the rails (blk_musicosd_rails).
-	     Closes after 3 s idle unless a rail has focus (osd_idle, Timers.xml) -->
+	<!-- musicosd: the grid and seek bar on the visualisation window's art (blk_musicosd); Down from the seek bar, the rails (blk_musicosd_rails);
+	     Right from the grid's last column, the lyrics (blk_musicosd_lyrics). Closes after 3 s idle, 10 s on the lyrics, never on a rail (osd_idle, Timers.xml) -->
 	<onload condition="!String.IsEqual(Container(3220).CurrentItem,MusicPlayer.PlaylistPosition)">RunScript(script.copacetic.helper,action=container_reset,id=3220,item=$INFO[MusicPlayer.PlaylistPosition])</onload><!-- the Playlist rail opens on the playing song: Kodi keeps this dialog's last selection -->
+	<onload condition="Skin.HasSetting(lyrics) + $EXP[lyrics_synced] + !String.IsEqual(Container(3511).CurrentItem,Window(home).Property(lyrics_p1))">RunScript(script.copacetic.helper,action=container_reset,id=3511,item=$INFO[Window(home).Property(lyrics_p1)])</onload><!-- the browse list opens on the playing line (lyrics_p1 is its position from 1), not where it was left -->
 	<onload>SetProperty(ready,true,musicosd)</onload><!-- read through the cache Kodi filled at init, so musicosd_ready turns true a frame later (notes: visualisation.md, Shield round 3) -->
 	<onunload>ClearProperty(ready,musicosd)</onunload>
 	<onunload condition="!String.IsEmpty(Window(home).Property(artwork_visit))">ClearProperty(artwork_visit,home)</onunload><!-- the rails' artwork: as a window's exit (atr_window_loads), so the next window's 9300 waits for its own landing -->
@@ -21,13 +22,15 @@
 			     is spent before it draws: this one starts on the next frame, on a fresh clock -->
 				<param name="condition" value="$EXP[musicosd_ready]" />
 			</include>
-			<control type="group"><!-- back from the rails it enters with the art under it -->
+			<control type="group"><!-- back from the rails or the lyrics it enters with the art under it -->
 				<include content="efx_txt_entrance_conditional">
 					<param name="center" value="540,538" />
-					<param name="condition" value="!$EXP[musicosd_rails]" />
+					<param name="condition" value="!$EXP[musicosd_rails] + !$EXP[musicosd_lyrics]" />
 				</include>
 				<include content="blk_musicosd" />
 			</control>
+			<include content="blk_musicosd_lyrics" />
+			<include content="blk_musicosd_lyrics_bar" />
 			<include content="blk_musicosd_rails" />
 		</control>
 	</controls>
