@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<!-- Lyrics on the visualisation and in the music OSD, from the helper's lyrics service: Home's lyrics_* properties and its
+	     info=lyrics listing. The OSD's Lyrics slot toggles them. Notes: coding-notes/copacetic/skin/visualisation.md, Lyrics -->
+
+	<expression name="lyrics_far">!String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p3)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p4)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p5))</expression><!-- a row outside the window around the playing line: out of sight, so a one-line step brings it in already faded -->
+	<expression name="lyrics_instrumental">String.IsEqual(Window(home).Property(lyrics_instrumental),true)</expression><!-- LRCLIB marks the track instrumental: the dots, whatever the state -->
+	<expression name="lyrics_lines">$EXP[lyrics_shown] + $EXP[lyrics_synced] + !Container(3510).IsUpdating + !Window.IsVisible(musicosd)</expression><!-- the follow list shows: not while it lists a new song, nor under the music OSD, whose browse list takes over -->
+	<expression name="lyrics_missing">String.IsEqual(Window(home).Property(lyrics_state),none) + !$EXP[lyrics_instrumental]</expression>
+	<expression name="lyrics_plain">String.IsEqual(Window(home).Property(lyrics_state),plain) + !$EXP[lyrics_instrumental]</expression>
+	<expression name="lyrics_searching">String.IsEqual(Window(home).Property(lyrics_state),searching) + !$EXP[lyrics_instrumental]</expression>
+	<expression name="lyrics_shown">Skin.HasSetting(lyrics) + !String.IsEmpty(Window(home).Property(lyrics_state)) + !Control.IsVisible(5510)</expression><!-- the visualisation window's only (5510): a song without lyrics gets its details back after 5 s -->
+	<expression name="lyrics_stage">$EXP[lyrics_shown] + !$EXP[visualisation_info]</expression><!-- the info layer is off: the lyrics take the screen, on the blur -->
+	<expression name="lyrics_stage_switching">[$EXP[lyrics_stage] + ![Control.IsVisible(5511) + Control.IsVisible(5512)]] | [!$EXP[lyrics_stage] + [Control.IsVisible(5511) | Control.IsVisible(5512)]]</expression><!-- column to stage or back: the lines are out until both latches agree, 5511 swapping their layouts, 5512 once the new rows' fades settle -->
+	<expression name="lyrics_synced">String.IsEqual(Window(home).Property(lyrics_state),synced) + !$EXP[lyrics_instrumental]</expression>
+
+	<!-- In the music OSD: its own copies over the column, as the helper steps the topmost modal dialog's list. Right from the
+	     grid's last column browses them, as the rails do: the grid and seek bar step out -->
+	<expression name="musicosd_lyrics">Control.HasFocus(3511) | Control.HasFocus(3513)</expression>
+	<expression name="musicosd_lyrics_ready">Skin.HasSetting(lyrics) + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression><!-- Right from the grid has somewhere to go -->
+	<expression name="musicosd_lyrics_far">!String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(-2).Property(index)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(-1).Property(index)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(1).Property(index)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(2).Property(index)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(3).Property(index)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(4).Property(index)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(5).Property(index))</expression><!-- as lyrics_far, around the selected line -->
+	<expression name="musicosd_lyrics_playing">String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index))</expression>
+
+	<variable name="content_lyrics"><!-- the song's lines, one item each, refetched when the revision moves on; the empty folder clears the list (an empty URL wouldn't) -->
+		<value condition="Skin.HasSetting(lyrics) + $EXP[lyrics_synced]">plugin://script.copacetic.helper/?info=lyrics&amp;revision=$INFO[Window(home).Property(lyrics_revision)]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+	<variable name="label_lyrics_eyebrow"><!-- LYRICS · SYNCED · LRCLIB: what the column shows and where it came from (meta uppercases) -->
+		<value condition="$EXP[lyrics_instrumental]">$LOCALIZE[24013] · $LOCALIZE[31989]</value>
+		<value condition="$EXP[lyrics_searching]">$LOCALIZE[24013] · $LOCALIZE[31902]</value>
+		<value condition="$EXP[lyrics_missing]">$LOCALIZE[24013] · $LOCALIZE[31986]</value>
+		<value condition="$EXP[lyrics_synced]">$LOCALIZE[24013] · $LOCALIZE[31901]$VAR[label_lyrics_source, · ]</value>
+		<value>$LOCALIZE[24013]$VAR[label_lyrics_source, · ]</value>
+	</variable>
+	<variable name="label_lyrics_current"><!-- the playing line; before the first, the dots of an intro, as the lists wait on line 0 (lyrics_index -1) -->
+		<value condition="String.IsEqual(Window(home).Property(lyrics_index),-1)">•   •   •</value>
+		<value>$VAR[label_lyrics_line]</value>
+	</variable>
+	<variable name="label_lyrics_line"><!-- a gap, an empty LRC line, as three dots -->
+		<value condition="String.IsEqual(ListItem.Property(gap),true)">•   •   •</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="label_lrclib"><!-- Copacetic settings › API: the helper's LRCLIB setting, which its own settings change -->
+		<value condition="Addon.SettingBool(script.copacetic.helper,lrclib)">$LOCALIZE[16041]</value>
+		<value>$LOCALIZE[351]</value>
+	</variable>
+	<variable name="label_lyrics_source">
+		<value condition="String.IsEqual(Window(home).Property(lyrics_source),lrclib)">LRCLIB</value>
+		<value condition="String.IsEqual(Window(home).Property(lyrics_source),file)">$LOCALIZE[31988]</value>
+		<value condition="String.IsEqual(Window(home).Property(lyrics_source),embedded)">$LOCALIZE[31987]</value>
+	</variable>
+
+	<include name="atr_lyrics_fade">
+		<!-- A follow list row's opacity by its distance from the playing line (the helper's lyrics_m2 … lyrics_p5), a short fade
+		     as it moves up a slot; rows further away are out of sight -->
+		<param name="m1" />
+		<param name="m2" />
+		<param name="p1" />
+		<param name="p2" />
+		<param name="p3" />
+		<param name="p4" />
+		<param name="p5" />
+		<definition>
+			<animation effect="fade" start="100" end="$PARAM[m2]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m2))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[m1]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m1))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[p1]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p1))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[p2]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p2))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[p3]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p3))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[p4]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p4))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[p5]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p5))">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="transition_1.333x" tween="sine" easing="inout" condition="$EXP[lyrics_far]">Conditional</animation>
+		</definition>
+	</include>
+
+	<include name="atr_musicosd_lyrics_fade">
+		<!-- A browse list row's opacity by its distance from the selected line, the browsed one while it has focus (the follow
+		     list's steps otherwise); the playing line, when not selected, stays full -->
+		<animation effect="fade" start="100" end="35" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(-2).Property(index))">Conditional</animation>
+		<animation effect="fade" start="100" end="50" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(-1).Property(index))">Conditional</animation>
+		<animation effect="fade" start="100" end="60" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(1).Property(index))">Conditional</animation>
+		<animation effect="fade" start="100" end="45" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(2).Property(index))">Conditional</animation>
+		<animation effect="fade" start="100" end="35" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(3).Property(index))">Conditional</animation>
+		<animation effect="fade" start="100" end="25" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(4).Property(index))">Conditional</animation>
+		<animation effect="fade" start="100" end="15" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Container(3511).ListItemNoWrap(5).Property(index))">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="transition_1.333x" tween="sine" easing="inout" condition="$EXP[musicosd_lyrics_far]">Conditional</animation>
+	</include>
+
+	<include name="blk_lyrics">
+		<!-- The lyrics column, in place of the details right of the art: the header, then the state under it. The lines and the
+		     plain text are blk_lyrics_lines, mounted on their own -->
+		<control type="group">
+			<left>1110</left>
+			<top>148</top>
+			<width>660</width>
+			<height>780</height>
+			<include content="grp_lyrics_header" />
+			<include content="txt_lyrics_state">
+				<param name="condition" value="$EXP[lyrics_instrumental]" />
+				<param name="label" value="•   •   •" />
+				<param name="top" value="300" /><!-- the playing line's slot -->
+			</include>
+			<include content="txt_lyrics_state">
+				<param name="condition" value="$EXP[lyrics_searching]" />
+				<param name="font" value="description_l" />
+				<param name="label" value="$LOCALIZE[31990]" />
+				<param name="textcolor" value="ghosted50" />
+				<param name="top" value="480" /><!-- centred 210 above the column's foot, as Figma's -->
+			</include>
+			<include content="txt_lyrics_state">
+				<param name="condition" value="$EXP[lyrics_missing]" />
+				<param name="label" value="$LOCALIZE[31991]" />
+				<param name="top" value="480" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_lyrics_stage">
+		<!-- The stage, with lyrics on and the info layer off: a 180 thumb with the header beside it, and the state under them. The
+		     lines and the plain text are blk_lyrics_lines, moved to 150,388 -->
+		<control type="group">
+			<left>150</left>
+			<top>148</top>
+			<width>1620</width>
+			<height>780</height>
+			<control type="image">
+				<width>180</width>
+				<height>180</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/lyrics_thumb.png">$VAR[texture_visualisation_art]</texture>
+				<fadetime>transition_4x</fadetime><!-- slide to slide, as the art square -->
+			</control>
+			<control type="group">
+				<left>240</left>
+				<top>40</top>
+				<include content="grp_lyrics_header" />
+			</control>
+			<include content="txt_lyrics_state">
+				<param name="condition" value="$EXP[lyrics_instrumental]" />
+				<param name="label" value="•   •   •" />
+				<param name="top" value="285" /><!-- the playing line's 90 row, centred -->
+			</include>
+			<include content="txt_lyrics_state">
+				<param name="condition" value="$EXP[lyrics_searching]" />
+				<param name="font" value="description_l" />
+				<param name="label" value="$LOCALIZE[31990]" />
+				<param name="textcolor" value="ghosted50" />
+				<param name="top" value="285" />
+			</include>
+			<include content="txt_lyrics_state">
+				<param name="condition" value="$EXP[lyrics_missing]" />
+				<param name="label" value="$LOCALIZE[31991]" />
+				<param name="top" value="285" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_lyrics_lines">
+		<!-- The lines and the plain text, apart from the column and the stage, which share them (the helper steps one id): out
+		     while they change place, and under the music OSD, which draws its own -->
+		<control type="group">
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[modal_open]" />
+			</include>
+			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[lyrics_stage_switching]">Conditional</animation>
+			<control type="group">
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[lyrics_lines]" />
+				</include>
+				<include content="ctn_lyrics_follow" />
+			</control>
+			<control type="group">
+				<left>1110</left>
+				<top>328</top>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[lyrics_shown] + $EXP[lyrics_plain] + !Window.IsVisible(musicosd)" />
+				</include>
+				<animation effect="slide" end="-960,60" time="0" condition="Control.IsVisible(5511)">Conditional</animation><!-- the stage's 150,388 -->
+				<include content="txt_lyrics_plain" />
+			</control>
+		</control>
+	</include>
+
+	<include name="ctn_lyrics_follow">
+		<!-- The follow list: unfocusable, stepped by the helper so the playing line is the selected one, in slot 2. The column's
+		     and the stage's in one, as the helper steps one id: the stage's layouts follow 5511 -->
+		<control type="fixedlist" id="3510">
+			<enable>false</enable>
+			<left>1048</left><!-- 62 left of the column, where the browse list draws its marks -->
+			<top>328</top>
+			<width>1682</width><!-- the stage's 62 + 1620; the column's rows are 722 -->
+			<height>630</height><!-- the stage's seven 90 rows; the column's eight rows end at 600, then out of sight -->
+			<orientation>vertical</orientation>
+			<scrolltime tween="sine" easing="inout">400</scrolltime><!-- = transition_1.333x, the rows' fade; scrolltime takes raw ms -->
+			<preloaditems>2</preloaditems><!-- the row a step brings in is laid out off screen first, its fade already applied -->
+			<focusposition>2</focusposition>
+			<content sortby="userpreference">$VAR[content_lyrics]</content><!-- keeps the helper's order; a sort of none re-fetches on every play, resume and stop -->
+			<itemlayout condition="!Control.IsVisible(5511)" height="60" width="722">
+				<include content="txt_lyrics_line">
+					<include content="atr_lyrics_fade">
+						<param name="m1" value="50" />
+						<param name="m2" value="35" />
+						<param name="p1" value="60" />
+						<param name="p2" value="45" />
+						<param name="p3" value="35" />
+						<param name="p4" value="25" />
+						<param name="p5" value="15" />
+					</include>
+				</include>
+			</itemlayout>
+			<itemlayout condition="Control.IsVisible(5511)" height="90" width="1682">
+				<include content="txt_lyrics_line">
+					<param name="font" value="title_identity" />
+					<param name="height" value="90" />
+					<param name="width" value="1620" />
+					<include content="atr_lyrics_fade"><!-- slot 0, two above, sits by the stage's header: out of sight -->
+						<param name="m1" value="25" />
+						<param name="m2" value="0" />
+						<param name="p1" value="55" />
+						<param name="p2" value="35" />
+						<param name="p3" value="20" />
+						<param name="p4" value="10" />
+						<param name="p5" value="0" />
+					</include>
+				</include>
+			</itemlayout>
+			<focusedlayout condition="!Control.IsVisible(5511)" height="180" width="722">
+				<include content="txt_lyrics_current" />
+			</focusedlayout>
+			<focusedlayout condition="Control.IsVisible(5511)" height="90" width="1682">
+				<include content="txt_lyrics_line">
+					<param name="font" value="title_identity" />
+					<param name="height" value="90" />
+					<param name="label" value="$VAR[label_lyrics_current]" />
+					<param name="width" value="1620" />
+				</include>
+			</focusedlayout>
+			<animation effect="slide" end="-960,-30" time="0" condition="Control.IsVisible(5511)">Conditional</animation><!-- the stage: slot 1, the line before the playing one, at 150,388 -->
+		</control>
+	</include>
+
+	<include name="blk_musicosd_lyrics">
+		<!-- MusicOSD.xml's lyrics over the visualisation's column (which hides its own under the OSD): the browse list 3511, a
+		     copy of the follow list the helper steps until it has focus, or the plain text paged by 3513. Not in rails mode -->
+		<control type="group" id="4510">
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[musicosd_rails]" />
+			</include>
+			<control type="group">
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="Skin.HasSetting(lyrics) + $EXP[lyrics_synced] + !Container(3511).IsUpdating" />
+				</include>
+				<include content="ctn_musicosd_lyrics" />
+			</control>
+			<control type="group">
+				<left>1110</left>
+				<top>328</top>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="Skin.HasSetting(lyrics) + $EXP[lyrics_plain]" />
+				</include>
+				<control type="image"><!-- the focus bar, 30 left of the text -->
+					<visible>Control.HasFocus(3513)</visible>
+					<left>-30</left>
+					<top>6</top>
+					<width>4</width>
+					<height>588</height>
+					<texture colordiffuse="ghosted">common/white.png</texture>
+				</control>
+				<include content="txt_lyrics_plain">
+					<param name="dim" value="!Control.HasFocus(3513)" />
+					<param name="enable" value="Skin.HasSetting(lyrics) + $EXP[lyrics_plain]" />
+					<param name="onleft" value="4000" /><!-- back to the slot it came from -->
+				</include>
+			</control>
+		</control>
+	</include>
+
+	<include name="blk_musicosd_lyrics_bar">
+		<!-- The breadcrumb: on the grid, the hint that Right reaches the lyrics; browsing them, Lyrics left and the way back right -->
+		<control type="group">
+			<height>150</height>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="ControlGroup(4000).HasFocus() + $EXP[musicosd_lyrics_ready]" />
+			</include>
+			<include content="grp_musicosd_lyrics_hint">
+				<param name="label" value="$LOCALIZE[24013]" />
+				<param name="texture" value="icons/CaretCircleRight.png" />
+			</include>
+		</control>
+		<control type="group">
+			<height>150</height>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[musicosd_lyrics]" />
+			</include>
+			<include content="img_breadcrumb">
+				<param name="side" value="left" />
+				<param name="texture" value="icons/Quotes.png" />
+				<centerleft>60</centerleft>
+			</include>
+			<include content="txt_breadcrumb_label">
+				<param name="label" value="$LOCALIZE[24013]" />
+				<left>120</left>
+				<width>450</width>
+			</include>
+			<include content="grp_musicosd_lyrics_hint">
+				<param name="label" value="$LOCALIZE[31992]" />
+				<param name="texture" value="icons/CaretCircleLeft.png" />
+			</include>
+		</control>
+	</include>
+
+	<include name="ctn_musicosd_lyrics">
+		<!-- The browse list, the follow list's column copy: the browsed line in the accent colour with the focus bar, the playing
+		     line, when not browsed, full with the Waveform glyph 62 left of the text. OK jumps the song to the browsed line -->
+		<control type="fixedlist" id="3511">
+			<enable>Skin.HasSetting(lyrics) + $EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0) + !Container(3511).IsUpdating</enable><!-- not while it lists a new song (sorted, so play and resume don't refetch): focus leaves the old song's lines -->
+			<left>1048</left>
+			<top>328</top>
+			<width>722</width>
+			<height>600</height>
+			<orientation>vertical</orientation>
+			<scrolltime tween="sine" easing="inout">400</scrolltime><!-- = transition_1.333x, as the follow list -->
+			<preloaditems>2</preloaditems><!-- as the follow list -->
+			<focusposition>2</focusposition>
+			<content sortby="userpreference">$VAR[content_lyrics]</content><!-- as the follow list's -->
+			<itemlayout height="60" width="722">
+				<control type="image">
+					<visible>$EXP[musicosd_lyrics_playing]</visible>
+					<top>14</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="ghosted">icons/Waveform.png</texture>
+				</control>
+				<include content="txt_lyrics_line">
+					<visible>$EXP[musicosd_lyrics_playing]</visible>
+				</include>
+				<include content="txt_lyrics_line">
+					<visible>!$EXP[musicosd_lyrics_playing]</visible>
+					<include content="atr_musicosd_lyrics_fade" />
+				</include>
+			</itemlayout>
+			<focusedlayout height="180" width="722">
+				<control type="image"><!-- the focus bar, 30 left of the text, over two lines' height -->
+					<visible>Control.HasFocus(3511)</visible>
+					<left>32</left>
+					<top>38</top>
+					<width>4</width>
+					<height>104</height>
+					<texture colordiffuse="ghosted">common/white.png</texture>
+				</control>
+				<include content="txt_lyrics_current">
+					<visible>!Control.HasFocus(3511)</visible>
+				</include>
+				<include content="txt_lyrics_current">
+					<param name="label" value="$VAR[label_lyrics_line]" />
+					<param name="textcolor" value="ibis" /><!-- the now-playing pill's second line -->
+					<visible>Control.HasFocus(3511)</visible>
+				</include>
+			</focusedlayout>
+			<onup>noop</onup><!-- the ends stop there: a fixedlist would wrap -->
+			<ondown>noop</ondown>
+			<onleft>4000</onleft><!-- back to the slot it came from -->
+			<onright>noop</onright>
+			<onclick>RunScript(script.copacetic.helper,action=lyrics_seek,time=$INFO[Container(3511).ListItem.Property(time)])</onclick>
+			<onfocus>RunScript(script.copacetic.helper,action=container_reset,id=3511,item=$INFO[Window(home).Property(lyrics_p1)])</onfocus><!-- on the playing line (lyrics_p1 is its position from 1), as the helper stops stepping a focused list -->
+		</control>
+	</include>
+
+	<include name="grp_musicosd_lyrics_hint">
+		<!-- The right breadcrumb's one pair, as the rails' -->
+		<param name="label" />
+		<param name="texture" />
+		<definition>
+			<control type="grouplist">
+				<right>0</right>
+				<top>45</top>
+				<width>570</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<include content="blk_breadcrumb_hint">
+					<param name="label" value="$PARAM[label]" />
+					<param name="rotate_icon" value="false" />
+					<param name="texture" value="$PARAM[texture]" />
+					<param name="visible" value="true" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_lyrics_header">
+		<!-- Eyebrow, title, artist • album, in the caller's group -->
+		<control type="label">
+			<width>660</width>
+			<height>22</height>
+			<aligny>center</aligny>
+			<label>$VAR[label_lyrics_eyebrow]</label>
+			<font>meta</font>
+			<textcolor>ghosted50</textcolor>
+		</control>
+		<control type="label">
+			<top>32</top>
+			<width>660</width>
+			<height>37</height>
+			<aligny>center</aligny>
+			<label>$INFO[MusicPlayer.Title]</label>
+			<font>description_l</font>
+			<textcolor>ghosted</textcolor>
+		</control>
+		<control type="label">
+			<top>69</top>
+			<width>660</width>
+			<height>30</height>
+			<aligny>center</aligny>
+			<label>$VAR[label_visualisation_artist]</label>
+			<font>description_s</font>
+			<textcolor>ghosted50</textcolor>
+		</control>
+	</include>
+
+	<include name="txt_lyrics_current">
+		<!-- The playing line, in a 180 row: title size, up to two lines, centred on the row -->
+		<param name="label" default="$VAR[label_lyrics_current]" />
+		<param name="textcolor" default="ghosted" />
+		<definition>
+			<control type="textbox">
+				<left>62</left>
+				<top>26</top>
+				<width>660</width>
+				<height>128</height><!-- two 58 lines plus the font's taller cell, so Kodi still centres two -->
+				<aligny>center</aligny>
+				<autoscroll>false</autoscroll>
+				<label>$PARAM[label]</label>
+				<font>title_identity</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_lyrics_line">
+		<!-- One line on one line, centred in its row: in the column a line that isn't playing (60, the artist size), on the
+		     stage every line (90, the title size) -->
+		<param name="font" default="description_l" />
+		<param name="height" default="60" />
+		<param name="label" default="$VAR[label_lyrics_line]" />
+		<param name="width" default="660" />
+		<definition>
+			<control type="label">
+				<left>62</left>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aligny>center</aligny>
+				<label>$PARAM[label]</label>
+				<font>$PARAM[font]</font>
+				<textcolor>ghosted</textcolor>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_lyrics_plain">
+		<!-- Plain lyrics: twelve 50 px lines, at 70 % while dimmed, and the page they're on in the jumpbar's style, at 20 %.
+		     The scrollbar 3513 pages the text: the music OSD's copy takes focus (a textbox can't) -->
+		<param name="dim" default="true" />
+		<param name="enable" default="false" />
+		<param name="onleft" default="noop" />
+		<definition>
+			<control type="textbox" id="3512">
+				<width>660</width>
+				<height>600</height>
+				<pagecontrol>3513</pagecontrol>
+				<autoscroll>false</autoscroll>
+				<label>$INFO[Window(home).Property(lyrics_plain)]</label>
+				<font>lyrics</font>
+				<textcolor>ghosted</textcolor>
+				<animation effect="fade" start="100" end="70" time="transition_1x" condition="$PARAM[dim]">Conditional</animation>
+			</control>
+			<control type="scrollbar" id="3513">
+				<enable>$PARAM[enable]</enable>
+				<left>690</left>
+				<width>4</width>
+				<height>600</height>
+				<orientation>vertical</orientation>
+				<showonepage>true</showonepage><!-- focusable on one page too, so Right always reaches plain lyrics -->
+				<texturesliderbackground colordiffuse="ghosted10">common/white.png</texturesliderbackground>
+				<texturesliderbar colordiffuse="ghosted">common/white.png</texturesliderbar>
+				<texturesliderbarfocus colordiffuse="ghosted">common/white.png</texturesliderbarfocus>
+				<textureslidernib />
+				<textureslidernibfocus />
+				<onup>noop</onup><!-- the first and last pages stop there -->
+				<ondown>noop</ondown>
+				<onleft>$PARAM[onleft]</onleft>
+				<animation effect="fade" start="100" end="20" time="transition_1x" condition="$PARAM[dim]">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_lyrics_state">
+		<!-- One state of the column, centred in a 180 band: searching, not found, or an instrumental's dots -->
+		<param name="font" default="title_identity" />
+		<param name="textcolor" default="ghosted" />
+		<definition>
+			<control type="label">
+				<top>$PARAM[top]</top>
+				<width>660</width>
+				<height>180</height>
+				<aligny>center</aligny>
+				<label>$PARAM[label]</label>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+</includes>
