@@ -302,7 +302,6 @@
 	     under the grid, and the seek bar at its foot. Every slot stays; a button that would do nothing dims and does nothing -->
 	<expression name="musicosd_liked">Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(MusicPlayer.UserRating,Skin.String(like_threshold))</expression><!-- as the player pill's heart (label_nowplaying_liked) -->
 	<expression name="musicosd_album">Integer.IsGreater(Window(home).Property(player_albumid),0) + $EXP[musicosd_song_ready]</expression>
-	<expression name="musicosd_lyrics">System.AddonIsEnabled(script.cu.lrclyrics)</expression>
 	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression><!-- Shuffle and Repeat act on the playing queue: none for a song played on its own (PlayerControl's current playlist), and party mode keeps its own order -->
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression><!-- past the queue's end Kodi stops and resets it (CPlayListPlayer::PlayNext); repeat one restarts the song -->
 
@@ -313,10 +312,6 @@
 	<variable name="texture_musicosd_info"><!-- the layer's state, as Shuffle and Repeat show theirs (up for good with no visualiser); the label says what OK does -->
 		<value condition="Player.ShowInfo | !Visualisation.Enabled">icons/Eye.png</value>
 		<value>icons/EyeSlash.png</value>
-	</variable>
-	<variable name="label_musicosd_lyrics"><!-- without the add-on, or with it disabled, the slot installs or enables it -->
-		<value condition="$EXP[musicosd_lyrics]">$LOCALIZE[24013]</value>
-		<value>$LOCALIZE[31958]</value>
 	</variable>
 	<variable name="label_musicosd_rate">
 		<value condition="$EXP[musicosd_liked]">$LOCALIZE[31956]</value>
@@ -494,15 +489,13 @@
 				<include content="grp_musicosd_slot">
 					<param name="icon" value="icons/Quotes.png" />
 					<param name="id" value="4745" />
-					<param name="label" value="$VAR[label_musicosd_lyrics]" />
+					<param name="label" value="$LOCALIZE[24013]" />
 					<param name="left" value="240" />
+					<param name="off" value="!Skin.HasSetting(lyrics)" />
 					<param name="onleft" value="4744" />
 					<param name="onup" value="4735" />
 					<param name="top" value="48" />
-					<onclick>Dialog.Close(musicosd,true)</onclick><!-- at once, under the add-on's dialogs -->
-					<onclick condition="$EXP[musicosd_lyrics]">RunScript(script.cu.lrclyrics)</onclick>
-					<onclick condition="!System.HasAddon(script.cu.lrclyrics)">InstallAddon(script.cu.lrclyrics)</onclick><!-- the same slot reads Get lyrics -->
-					<onclick condition="System.HasAddon(script.cu.lrclyrics) + !$EXP[musicosd_lyrics]">EnableAddon(script.cu.lrclyrics)</onclick><!-- Kodi asks first -->
+					<onclick>Skin.ToggleSetting(lyrics)</onclick><!-- the helper's lyrics in place of the details, kept from song to song -->
 				</include>
 			</control>
 			<control type="group"><!-- the label line: the focused slot's name, 10 under the grid (as under other rows) and centred on its column -->
