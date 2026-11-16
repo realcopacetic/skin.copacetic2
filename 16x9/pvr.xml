@@ -7,7 +7,7 @@
 	<expression name="pvr_epg_icon">ListItem.IsRecording | ListItem.TimerHasError | ListItem.TimerHasConflict | ListItem.HasReminderRule | ListItem.HasReminder | $EXP[pvr_timer_off] | ListItem.HasTimer | ListItem.HasRecording | ListItem.IsPlayable</expression>
 	<expression name="pvr_timer_off">false</expression><!-- held false: Kodi's ListItem.TimerIsActive breaks instead of returning on guide items; then ListItem.HasTimer + !ListItem.TimerIsActive (notes: Timer turned off) -->
 	<expression name="pvrguide_live">PVR.IsPlayingTV</expression><!-- the art slot shows the live picture -->
-	<expression name="pvrguide_on_air">ListItem.InProgress</expression><!-- on an EPG item, Kodi's IsActive: on air now -->
+	<expression name="pvrguide_on_air">ListItem.InProgress + !$EXP[pvr_epg_gap]</expression><!-- on an EPG item, Kodi's IsActive: on air now. Not a gap: a channel with no data has one spanning the grid, so it is always "on air" -->
 
 	<variable name="color_pvr_epg_state"><!-- the icon's colour, row for row with texture_pvr_epg_state -->
 		<value condition="ListItem.IsRecording | ListItem.TimerHasError | ListItem.TimerHasConflict">ibis</value>
@@ -57,8 +57,9 @@
 		<value condition="String.IsEmpty(ListItem.EpgEventIcon) + !$EXP[pvrguide_on_air]">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=10&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;$VAR[params_pvrguide_time_left]background_url=$INFO[ListItem.EpgEventIcon]</value>
 	</variable>
-	<variable name="params_pvrguide_time_left"><!-- the helper reads the progress itself, so the URL holds still while it ticks; the channel tells apart two on air with the same image and runtime -->
-		<value condition="$EXP[pvrguide_on_air]">epg_channel=$INFO[ListItem.ChannelNumberLabel]&amp;epg_runtime=$INFO[ListItem.Duration(secs)]&amp;</value>
+	<variable name="params_pvrguide_time_left"><!-- the helper reads the progress itself, so the URL holds still while it ticks; the channel tells apart two on air with the same image and runtime;
+	     the visit (MyPVRGuide.xml onload) serves it afresh each time the guide opens: 9300 keeps its items and URL while the guide is closed -->
+		<value condition="$EXP[pvrguide_on_air]">epg_channel=$INFO[ListItem.ChannelNumberLabel]&amp;epg_runtime=$INFO[ListItem.Duration(secs)]&amp;epg_visit=$INFO[Window(home).Property(pvrguide_visit)]&amp;</value>
 	</variable>
 
 	<include name="blk_pvrguide_header"><!-- the focused programme above the grid: eyebrow, title, plot, progress, and its image or the live picture -->
@@ -200,7 +201,7 @@
 				<width>300</width>
 				<height>50</height>
 				<align>right</align>
-				<label>$INFO[System.Time]</label>
+				<label>$INFO[System.Time(hh:mm)]</label><!-- no AM/PM: "12:59 PM" would reach under the date's 220 -->
 				<font>meta</font>
 				<textcolor>lemon_meringue</textcolor>
 			</control>
