@@ -82,16 +82,18 @@
       ]
     },
     "breadcrumb_visible_left_{window}": {
+      "note": "A media window's view menu puts its search row in the left breadcrumb's place.",
       "rules": [
-        { "condition": "equals({mode}, media)", "type": "assign", "value": "![$EXP[secondary_onscreen] + Container(9000).IsUpdating]" },
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "![$EXP[secondary_onscreen] + Container(9000).IsUpdating] + !$EXP[viewmenu_hasfocus]" },
         { "condition": "equals({dialog}, true)", "type": "assign", "value": "true" },
         { "type": "assign", "value": "!$EXP[container_hasfocus_widgets_dual]" }
       ]
     },
     "breadcrumb_visible_right_{window}": {
+      "note": "A media window's right hints (Seasons, the jumpbar's) are the view's next presses, so they leave while the view menu has focus.",
       "rules": [
         { "condition": "equals({mode}, media) + not In({window}, [videos, music])", "type": "assign", "value": "false" },
-        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[jumpbar_hasfocus] | [!$EXP[container_scrolling_primary] + !Container(3100).IsUpdating + !Container(9000).IsUpdating]" },
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "[$EXP[jumpbar_hasfocus] | [!$EXP[container_scrolling_primary] + !Container(3100).IsUpdating + !Container(9000).IsUpdating]] + !$EXP[viewmenu_hasfocus]" },
         { "condition": "equals({dialog}, true)", "type": "assign", "value": "true" },
         { "type": "assign", "value": "!$EXP[container_hasfocus_widgets_dual_tab]" }
       ]
@@ -111,7 +113,7 @@
     },
     "details_ready_{window}": {
       "rules": [
-        { "condition": "equals({mode}, media)", "type": "assign", "value": "!$EXP[viewmenu_hasfocus] + !$EXP[container_switchingto_primary] + !$EXP[container_switchingto_secondary]" },
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "!$EXP[container_switchingto_primary] + !$EXP[container_switchingto_secondary]" },
         { "condition": "equals({window}, search)", "type": "assign", "value": "$EXP[container_hasfocus_{scope}] + !$EXP[container_switchingto_{scope}] + [!$EXP[container_updating_{scope}] | $EXP[search_input_focused]]" },
         { "type": "assign", "value": "$EXP[container_hasfocus_{scope}] + !$EXP[container_switchingto_{scope}] + !$EXP[container_updating_{scope}]" }
       ]
@@ -146,14 +148,14 @@
       ]
     },
     "layout_{item}_active": {
-      "items": [ "list", "panorama", "reel" ],
+      "items": [ "list", "panorama", "reel", "listings" ],
       "rules": [
-        { "condition": "equals({item}, list) + equals({mode}, media) | not equals({item}, list) + not equals({window}, search)", "type": "append", "value": "[$EXP[layout_{item}_visible_{window}] + {window_is}]" }
+        { "condition": "In({item}, [list, listings]) + equals({mode}, media) | not In({item}, [list, listings]) + not equals({window}, search)", "type": "append", "value": "[$EXP[layout_{item}_visible_{window}] + {window_is}]" }
       ]
     },
     "layout_vertical_{window}": {
       "rules": [
-        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_list_visible_{window}] | $EXP[layout_showcase_visible_{window}]" },
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_list_visible_{window}] | $EXP[layout_showcase_visible_{window}] | $EXP[layout_listings_visible_{window}]" },
         { "condition": "equals({window}, search)", "type": "assign", "value": "false" },
         { "type": "assign", "value": "$EXP[layout_showcase_visible_{window}]" }
       ]
@@ -162,8 +164,14 @@
       "rules": [ { "condition": "equals({multiart}, true)", "type": "append", "value": "{window_is}" } ]
     },
     "overlay_dim_{window}": {
+      "note": "The art's dim: under a modal, and in a media window under the view menu's rows too. The rest of the content reads overlay_modal_{window}.",
       "rules": [
-        { "condition": "equals({mode}, media)", "type": "assign", "value": "!$EXP[content_visible_{window}] | $EXP[viewmenu_hasfocus_items]" },
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[overlay_modal_{window}] | $EXP[viewmenu_hasfocus_items]" },
+        { "type": "assign", "value": "$EXP[overlay_modal_{window}]" }
+      ]
+    },
+    "overlay_modal_{window}": {
+      "rules": [
         { "condition": "equals({dialog}, true)", "type": "assign", "value": "![{window_topmost} | $EXP[dialog_passthrough]]" },
         { "type": "assign", "value": "!$EXP[content_visible_{window}]" }
       ]
@@ -183,12 +191,12 @@
     },
     "progressbar_context_second_visible_{window}": {
       "note": "The arrow and the second label, together (never an arrow to nothing), in the views with room for both. Keyed by window, as the rest of the bar's row gates: a window registers only its own grid edges.",
-      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
       "rules": [ { "type": "assign", "value": "$EXP[progressbar_context_visible_{window}] + $EXP[progressbar_context_second] + $EXP[progressbar_second_active_{window}]" } ]
     },
     "progressbar_context_visible_{window}": {
       "note": "The context label's gate, only beside a bar; the info dialog's own bar drops it, as it would run off the right edge: only a rail's shows it.",
-      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
       "rules": [
         { "condition": "equals({dialog}, true)", "type": "assign", "value": "$EXP[progressbar_context_label] + $EXP[progressbar_track_visible] + !$EXP[trailer_playing] + !$EXP[progressbar_grid_label_hidden_{window}] + $EXP[container_hasfocus_infoscreen] + !Container.Scrolling" },
         { "type": "assign", "value": "$EXP[progressbar_context_label] + $EXP[progressbar_track_visible] + !$EXP[trailer_playing] + !$EXP[progressbar_grid_label_hidden_{window}] + !Container.Scrolling" }
@@ -196,15 +204,15 @@
     },
     "progressbar_grid_label_hidden_{window}": {
       "note": "A grid's last reachable column, where 12 characters don't fit right of the bar (expressions_grid.json): the window's own grid row of params_progressbar_{scope}.",
-      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
       "rules": [
         { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[progressbar_label_edge_{window}]" },
         { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[progressbar_label_edge_{scope}]" }
       ]
     },
-    "progressbar_grid_pill_hidden_{window}": {
-      "note": "A grid's first column, where the pill would start left of x 60 (expressions_grid.json): the window's own grid row, as progressbar_grid_label_hidden_{window}.",
-      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+    "progressbar_grid_pill_after_{window}": {
+      "note": "A grid's first column, where the pill would start left of x 60 (expressions_grid.json), so it goes after the labels: the window's own grid row, as progressbar_grid_label_hidden_{window}.",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
       "rules": [
         { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[progressbar_pill_edge_{window}]" },
         { "type": "assign", "value": "$EXP[layout_grid_visible_{window}] + $EXP[progressbar_pill_edge_{scope}]" }
@@ -215,20 +223,41 @@
       "rules": [
         { "condition": "equals({window}, home)", "type": "assign", "value": "$EXP[container_hasfocus_widgets_dual_tab_hosted]" },
         { "condition": "equals({window}, search)", "type": "assign", "value": "Control.HasFocus(215) + $EXP[layout_grid_visible_{window}]" },
-        { "condition": "In({window}, [favourites, videos])", "type": "assign", "value": "[$EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[layout_reel_visible_{window}]] + $EXP[jumpbar_visible] + [$EXP[jumpbar_ready] | $EXP[jumpbutton_visible]]" },
+        { "condition": "In({window}, [favourites, music, videos])", "type": "assign", "value": "[$EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[layout_reel_visible_{window}]] + $EXP[jumpbar_visible] + [$EXP[jumpbar_ready] | $EXP[jumpbutton_visible]]" },
         { "type": "assign", "value": "false" }
       ]
     },
+    "progressbar_pill_after_visible_{window}": {
+      "note": "The New pill after the row's labels, where progressbar_pill_after_{window} puts it.",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
+      "rules": [ { "type": "assign", "value": "$EXP[progressbar_pill_visible] + $EXP[progressbar_track_visible] + $EXP[progressbar_pill_after_{window}]" } ]
+    },
+    "progressbar_pill_after_{window}": {
+      "note": "The New pill after the labels, not left of the bar: Listings, whose bar is flush with the text (left of it the pill would sit on the art), and a grid's first column, where it would reach the screen's edge.",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
+      "rules": [
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_listings_visible_{window}] | $EXP[progressbar_grid_pill_after_{window}]" },
+        { "type": "assign", "value": "$EXP[progressbar_grid_pill_after_{window}]" }
+      ]
+    },
     "progressbar_pill_beside_visible_{window}": {
-      "note": "The New pill left of the bar, unless it would start left of x 60.",
-      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
-      "rules": [ { "type": "assign", "value": "$EXP[progressbar_pill_visible] + $EXP[progressbar_track_visible] + !$EXP[progressbar_grid_pill_hidden_{window}]" } ]
+      "note": "The New pill left of the bar, unless progressbar_pill_after_{window} puts it after the labels.",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
+      "rules": [ { "type": "assign", "value": "$EXP[progressbar_pill_visible] + $EXP[progressbar_track_visible] + !$EXP[progressbar_pill_after_{window}]" } ]
+    },
+    "progressbar_pill_start_{window}": {
+      "note": "Listings' New with no bar: the pill alone at the bar's start, on the text column (elsewhere it centres where the bar would be).",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
+      "rules": [
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_listings_visible_{window}]" },
+        { "type": "assign", "value": "false" }
+      ]
     },
     "progressbar_second_active_{window}": {
-      "note": "The views with room right of the bar for the arrow and the second label (300 bar + 20 + 12 characters + 20 + 90 + 20 + 13 characters): list large, list square, strip, panorama, billboard and marquee. Elsewhere (list poster, reel, showcase, grids, list fanart small, the info dialog's own bar) the row stops at the first label.",
-      "filter": "In({window}, [favourites, home, movieinformation, playlist, search, videos])",
+      "note": "The views with room right of the bar for the arrow and the second label (300 bar + 20 + 12 characters + 20 + 90 + 20 + 13 characters): list large, list square, strip, panorama, billboard, marquee and listings. Elsewhere (list poster, reel, showcase, grids, list fanart small, the info dialog's own bar) the row stops at the first label.",
+      "filter": "In({window}, [favourites, home, movieinformation, music, playlist, search, videos])",
       "rules": [
-        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[vue_list_large_visible_{window}] | $EXP[vue_list_square_visible_{window}]" },
+        { "condition": "equals({mode}, media)", "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[layout_listings_visible_{window}] | $EXP[vue_list_large_visible_{window}] | $EXP[vue_list_square_visible_{window}]" },
         { "condition": "equals({window}, search)", "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[layout_marquee_visible_{window}]" },
         { "type": "assign", "value": "$EXP[layout_strip_visible_{window}] | $EXP[layout_panorama_visible_{window}] | $EXP[layout_billboard_visible_{window}] | $EXP[layout_marquee_visible_{window}] | $EXP[vue_list_square_visible_{window}]" }
       ]
@@ -262,7 +291,7 @@
     },
     "secondary_visible_{window}": {
       "filter": "equals({mode}, media)",
-      "rules": [ { "type": "assign", "value": "!$EXP[layout_grid_visible_{window}] + !$EXP[layout_marquee_visible_{window}]" } ]
+      "rules": [ { "type": "assign", "value": "!$EXP[layout_grid_visible_{window}] + !$EXP[layout_marquee_visible_{window}] + !$EXP[layout_listings_visible_{window}]" } ]
     },
     "secondary_active": {
       "rules": [ { "condition": "equals({mode}, media)", "type": "append", "value": "[$EXP[secondary_visible_{window}] + {window_is}]" } ]
@@ -332,7 +361,7 @@
       "rules": [ { "type": "append", "value": "[$EXP[vue_{item}_visible_{window}] + {window_is}]" } ]
     },
     "vue_grid_{grid_layout}_visible_{window}": {
-      "filter": "In({window}, [favourites, playlist, videos])",
+      "filter": "In({window}, [favourites, music, playlist, videos])",
       "items_from": "grid",
       "rules": [
         {

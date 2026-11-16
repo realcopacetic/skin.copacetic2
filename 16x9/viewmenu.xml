@@ -42,33 +42,48 @@
 			<height>1080</height>
 			<animation effect="slide" start="0,0" end="720,0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation>
 			<include content="ani_visible_fade1x_delay1x" />
-			<control type="image"><!-- background gradient -->
-				<visible>$EXP[viewmenu_hasfocus_items]</visible>
-				<texture colordiffuse="squidink">common/gradient.png</texture>
-				<include content="ani_visible_fade1x" />
-				<include content="efx_label_retract">
-					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
-				</include>
-			</control>
 			<control type="grouplist" id="3000">
 				<visible allowhiddenfocus="true">$EXP[viewmenu_hasfocus]</visible>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
+				<onup condition="String.IsEqual(Window(home).Property(focus_region),secondary)">4100</onup><!-- every exit as Back's below -->
 				<onup>50</onup>
+				<ondown condition="String.IsEqual(Window(home).Property(focus_region),secondary)">4100</ondown>
 				<ondown>50</ondown>
+				<onleft condition="String.IsEqual(Window(home).Property(focus_region),secondary)">4100</onleft>
 				<onleft>50</onleft>
+				<onright condition="String.IsEqual(Window(home).Property(focus_region),secondary)">4100</onright>
 				<onright>50</onright>
-				<onback>50</onback><!-- bare id so Back is consumed and never falls through to the parent folder -->
+				<onback condition="String.IsEqual(Window(home).Property(focus_region),secondary)">4100</onback><!-- the rail's region: through its relay, which scrolls the art back to the view's -->
+				<onback>50</onback><!-- the first true id is the one focused; a bare id last, so Back is always consumed and never falls through to the parent folder -->
 				<defaultcontrol always="true">3010</defaultcontrol>
 				<include content="ani_visible_fade1x" />
 				<include content="viewmenu_search" />
-				<include content="viewmenu_shortcuts" />
-				<include content="viewmenu_items">
-					<param name="window" value="$PARAM[window]" />
-				</include>
+				<control type="grouplist" id="3001"><!-- the rows: 7 in view, y 190-890 centred on 540, so a scroll moves whole rows. 3000 gives it
+				     Up 3010 and its own Down, Left, Right and Back as it adds it, before its rows load, and the rows take them from it -->
+					<top>70</top><!-- below search's 120 slot -->
+					<width>615</width>
+					<height>700</height>
+					<orientation>vertical</orientation>
+					<align>center</align>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="viewmenu_shortcuts" />
+					<include content="viewmenu_items">
+						<param name="window" value="$PARAM[window]" />
+					</include>
+				</control>
 			</control>
 		</control>
+	</include>
+
+	<include name="ani_conditional_viewmenu"><!-- media views' text 600 right, clear of the rows (x 0-615) while they have focus; never on Home, where 3000 is the main menu -->
+		<param name="condition" default="true" />
+		<param name="hasfocus" default="$EXP[viewmenu_hasfocus_items]" /><!-- list large passes the whole menu: the search row's icons (x 26-74) sit on its track column -->
+		<definition>
+			<animation effect="slide" start="0,0" end="600,0" time="transition_1x" tween="circle" easing="inout" condition="[$PARAM[hasfocus]] + [$PARAM[condition]]">Conditional</animation>
+		</definition>
 	</include>
 
 	<include name="viewmenu_search">
@@ -78,8 +93,7 @@
 			<orientation>horizontal</orientation>
 			<itemgap>0</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
-			<onback>50</onback><!-- nested grouplist: its children were added before 3000 could pass its Back down -->
-			<defaultcontrol always="true">19</defaultcontrol>
+			<defaultcontrol always="true">19</defaultcontrol><!-- Back, Left and Right are 3000's: it hands them on as it adds this, before 19 and 3012 load and take them from here -->
 			<control type="group" id="3011"><!-- non-focusable: image + disabled button; fixed 120 layout slot -->
 				<width>120</width>
 				<height>120</height>
@@ -109,6 +123,7 @@
 				<textoffsetx>120</textoffsetx>
 				<hinttext>$LOCALIZE[31640]</hinttext>
 				<texturefocus />
+				<onup condition="String.IsEqual(Window(home).Property(focus_region),secondary)">4100</onup>
 				<onup>50</onup>
 				<ondown>3020</ondown>
 				<onfocus>SetProperty(from_interlude,true,home)</onfocus><!-- same-window interlude latch  -->
@@ -121,6 +136,7 @@
 				<height>48</height>
 				<texturefocus colordiffuse="ghosted">icons/XCircle_filled.png</texturefocus>
 				<texturenofocus colordiffuse="ghosted50">icons/XCircle.png</texturenofocus>
+				<onup condition="String.IsEqual(Window(home).Property(focus_region),secondary)">4100</onup>
 				<onup>50</onup>
 				<ondown>3020</ondown>
 				<onclick>RunScript(script.copacetic.helper,action=set_edit,id=19,return_id=19)</onclick>
@@ -130,17 +146,17 @@
 
 	<include name="viewmenu_shortcuts">
 		<control type="wraplist" id="3020">
-			<width>720</width>
-			<height>120</height>
+			<width>615</width>
+			<height>100</height>
 			<orientation>horizontal</orientation>
 			<scrolltime>0</scrolltime>
 			<content>
 				<include content="mainmenu_items" />
 			</content>
-			<itemlayout width="720" height="120">
+			<itemlayout width="615" height="100">
 				<include content="viewmenu_shortcuts_layout" />
 			</itemlayout>
-			<focusedlayout width="720" height="120">
+			<focusedlayout width="615" height="100">
 				<include content="viewmenu_shortcuts_layout" />
 				<control type="button"><!-- a same-window shortcut swaps the focused item, so this records the new listing like the list's own hook -->
 					<visible allowhiddenfocus="true">false</visible>
@@ -148,38 +164,46 @@
 				</control>
 			</focusedlayout>
 			<onfocus>SetProperty(from_interlude,true,home)</onfocus>
-			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation>
 			<include content="efx_label_retract">
 				<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
 			</include>
 		</control>
 		<control type="image" id="3021">
-			<left>36</left>
-			<top>-120</top>
+			<left>26</left>
+			<top>-100</top>
 			<width>48</width>
-			<height>120</height>
+			<height>100</height>
 			<aspectratio>keep</aspectratio>
 			<texture fallback="DefaultShortcut.png" colordiffuse="ghosted">$INFO[Container(3020).ListItem.Icon]</texture>
-			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation>
+			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_hasfocus_search]">Conditional</animation><!-- full strength with search focused: only the icons show -->
 		</control>
 	</include>
 
-	<include name="viewmenu_shortcuts_layout">
+	<include name="viewmenu_shortcuts_layout"><!-- the other rows' fill, track and bar as images; with search focused the list's retract hides them -->
+		<control type="image">
+			<texture colordiffuse="squidink85">common/white.png</texture>
+		</control>
+		<control type="image">
+			<visible>!Control.HasFocus(3020)</visible>
+			<texture border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texture>
+		</control>
 		<control type="image">
 			<visible>Control.HasFocus(3020)</visible>
 			<width>4</width>
 			<texture colordiffuse="ghosted">common/white.png</texture>
 		</control>
 		<control type="label">
-			<textoffsetx>120</textoffsetx>
+			<height>100</height>
+			<textoffsetx>100</textoffsetx>
 			<label>$INFO[ListItem.Label]</label>
 			<textcolor>ghosted</textcolor>
+			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation><!-- the label only, so the backing matches the other rows' -->
 		</control>
 		<control type="image">
 			<visible>Control.HasFocus(3020)</visible>
-			<right>36</right>
+			<right>26</right>
 			<width>48</width>
-			<height>120</height>
+			<height>100</height>
 			<aspectratio>keep</aspectratio>
 			<texture colordiffuse="ghosted">icons/CaretCircleLeftRight.png</texture>
 		</control>
@@ -192,7 +216,8 @@
 			<param name="label" value="$LOCALIZE[14018]" />
 			<description>View options</description>
 			<onclick condition="$EXP[trailer_playing] | $EXP[trailer_zombie]">PlayerControl(Stop)</onclick><!-- the editor is a dialog with no floor: no trailer under the preview -->
-			<onclick>SetFocus(50)</onclick>
+			<onclick condition="String.IsEqual(Window(home).Property(focus_region),secondary)">SetFocus(4100)</onclick><!-- through the rail's relay as the menu's exits; exclusive, as every true builtin runs -->
+			<onclick condition="!String.IsEqual(Window(home).Property(focus_region),secondary)">SetFocus(50)</onclick>
 			<onclick>RunScript(script.copacetic.helper,action=dynamic_settings_window,name=viewsettings,mapping=content_types,focus_item=$VAR[label_viewmenu_focus_item])</onclick>
 		</include>
 		<include content="btn_viewmenu">
@@ -334,6 +359,7 @@
 			<param name="id" value="14" />
 			<param name="img" value="$VAR[texture_viewmenu_unwatched]" />
 			<param name="label" value="$LOCALIZE[16101]" />
+			<param name="textwidth" value="415" />
 			<param name="type" value="radiobutton" />
 			<description>Unwatched only</description>
 		</include>
@@ -351,21 +377,48 @@
 	</include>
 
 	<include name="btn_viewmenu">
-		<include content="btn_icon">
-			<param name="id" value="$PARAM[id]" />
-			<param name="img" value="$PARAM[img]" />
-			<param name="label" value="$PARAM[label]" />
-			<param name="radioposx" value="600" />
-			<param name="rotate_icon" value="$PARAM[rotate_icon]" />
-			<param name="textwidth" value="600" />
-			<param name="type" value="$PARAM[type]" />
-			<param name="visible" value="$PARAM[visible]" />
-			<param name="width" value="720" />
-			<nested />
-			<include content="efx_label_retract">
-				<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+		<param name="textwidth" default="485" /><!-- 415 on a radio row, so a long label stops 30 short of the glyph (505 + 40.5, less the 100 offset) -->
+		<definition>
+			<include content="btn_icon">
+				<param name="focus" value="$EXP[viewmenu_hasfocus_search]" /><!-- full strength with search focused: only the icons show -->
+				<param name="height" value="100" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="img" value="$PARAM[img]" />
+				<param name="img_left" value="26" />
+				<param name="img_top" value="-100" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="radioposx" value="505" /><!-- the glyph centred 50 in, as the settings rows' -->
+				<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+				<param name="textoffsetx" value="100" />
+				<param name="textwidth" value="$PARAM[textwidth]" />
+				<param name="type" value="$PARAM[type]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="615" />
+				<texturefocus colordiffuse="squidink85">common/white.png</texturefocus><!-- the row fill, hidden with the label by the retract while search has focus; 96/97 draw the bar and track over it -->
+				<texturenofocus colordiffuse="squidink85">common/white.png</texturenofocus>
+				<nested />
+				<include content="efx_label_retract">
+					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+				</include>
 			</include>
-		</include>
+			<control type="image" id="97$PARAM[id]"><!-- the 2px track; an id like 98's, so the grouplist's up/down chain runs past it -->
+				<visible>Control.IsVisible($PARAM[id]) + !Control.HasFocus($PARAM[id])</visible>
+				<top>-100</top>
+				<width>615</width>
+				<height>100</height>
+				<texture border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texture>
+				<include content="efx_label_retract">
+					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+				</include>
+			</control>
+			<control type="image" id="96$PARAM[id]"><!-- the 4px focus bar, as the shortcuts list's -->
+				<visible>Control.IsVisible($PARAM[id]) + Control.HasFocus($PARAM[id])</visible>
+				<top>-100</top>
+				<width>4</width>
+				<height>100</height>
+				<texture colordiffuse="ghosted">common/white.png</texture>
+			</control>
+		</definition>
 	</include>
 
 </includes>

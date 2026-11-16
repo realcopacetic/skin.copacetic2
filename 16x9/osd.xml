@@ -105,14 +105,14 @@
 		<value condition="Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]$INFO[VideoPlayer.Title, • ]</value>
 		<value>$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x]$INFO[VideoPlayer.Title, • ]</value>
 	</variable>
-	<variable name="label_osd_meta"><!-- the info screen's eyebrow, as the views': an episode's 2x05 · title · runtime, else year · runtime · resolution -->
+	<variable name="label_osd_meta"><!-- the info screen's eyebrow, as the views': an episode's 2x05 · title · runtime, else year · runtime · resolution · HDR -->
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode)) + !String.IsEmpty(Window(home).Property(player_clean_tvshowtitle))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Window(home).Property(player_clean_title), · ]$INFO[Player.Duration(mins), · ,m]</value>
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Player.Duration(mins), · ,m]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Episode) + Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]$INFO[VideoPlayer.Title, · ]$INFO[Player.Duration(mins), · ,m]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Episode)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x]$INFO[VideoPlayer.Title, · ]$INFO[Player.Duration(mins), · ,m]</value>
-		<value condition="Integer.IsGreater(Player.Duration(h),0) + Integer.IsGreater(Player.Duration(m),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]h $INFO[Player.Duration(m)]m · $VAR[label_osd_resolution]</value>
-		<value condition="Integer.IsGreater(Player.Duration(h),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]h · $VAR[label_osd_resolution]</value>
-		<value>$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(mins),,m · ]$VAR[label_osd_resolution]</value>
+		<value condition="Integer.IsGreater(Player.Duration(h),0) + Integer.IsGreater(Player.Duration(m),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]h $INFO[Player.Duration(m)]m · $VAR[label_osd_resolution]$VAR[label_osd_hdr, · ]</value>
+		<value condition="Integer.IsGreater(Player.Duration(h),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]h · $VAR[label_osd_resolution]$VAR[label_osd_hdr, · ]</value>
+		<value>$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(mins),,m · ]$VAR[label_osd_resolution]$VAR[label_osd_hdr, · ]</value>
 	</variable>
 	<variable name="label_osd_playpause"><!-- Player.Playing is speed 1 only, so FF and rewind show Play, as PlayerControl(Play) returns them to 1 -->
 		<value condition="Player.Playing">$LOCALIZE[31311]</value>
@@ -240,9 +240,23 @@
 		</definition>
 	</include>
 
-	<include name="blk_osd_identity"><!-- the play-start lockup, and the top bar's left: rating flag (flag only), logo, then a label;
+	<include name="prb_osd_flag">
+		<!-- At the window's top level, for blk_osd_identity's flag: 6345 feeds texture_mpaa, checked by 6341 -->
+		<definition>
+			<include content="prb_flags">
+				<param name="scope" value="player" />
+			</include>
+			<include content="img_texture_check">
+				<param name="id" value="6341" />
+				<param name="texture" value="$VAR[texture_mpaa]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_osd_identity"><!-- the play-start lockup, and the top bar's left: rating flag (flag only, prb_osd_flag), logo, then a label;
 	     an episode's label takes two lines, its title over 1x07 beside the show's logo, the show over 1x07 • title without one -->
 		<param name="flag" default="false" />
+		<param name="flag_fade" default="!$EXP[osd_seekbar_state] + !$EXP[osd_playstart]" /><!-- when the flag's hide fades: only as the seek bar's lockup itself fades -->
 		<param name="window" /><!-- videoosd or seekbar: player_identity_<window> holds the logo the helper last sized this window's 4045 to -->
 		<definition>
 			<control type="grouplist">
@@ -261,8 +275,8 @@
 					<height>60</height>
 					<aspectratio>keep</aspectratio>
 					<texture fallback="flags/blank.png" colordiffuse="$VAR[color_flag]">$VAR[texture_mpaa]</texture>
-					<include content="ani_hidden_fade1x"><!-- only as the lockup itself fades: a hide while the group is hidden or up replays on its next show -->
-						<param name="condition" value="!$EXP[osd_seekbar_state] + !$EXP[osd_playstart]" />
+					<include content="ani_hidden_fade1x"><!-- a hide while the group is hidden or up replays on its next show -->
+						<param name="condition" value="$PARAM[flag_fade]" />
 					</include>
 				</control>
 				<include content="img_clearlogo"><!-- the helper sets its width to the cropped logo's (size_identity): no auto width on images -->
@@ -294,7 +308,7 @@
 							<aligny>center</aligny>
 							<label>$VAR[label_osd_identity_episode]</label>
 							<font>description_s</font>
-							<textcolor>ibis</textcolor>
+							<textcolor>ghosted</textcolor>
 						</control>
 					</control>
 					<control type="label">
@@ -320,7 +334,9 @@
 					<include content="ani_conditional_fade1x">
 						<param name="condition" value="!$EXP[osd_rail_up]" />
 					</include>
-					<include content="blk_osd_identity">
+					<include content="blk_osd_identity"><!-- the flag reads the window's prb_osd_flag -->
+						<param name="flag" value="true" />
+						<param name="flag_fade" value="false" /><!-- 6341 is empty as the OSD opens, so an unrated item's flag starts shown: it hides at once, the logo still -->
 						<param name="window" value="videoosd" />
 					</include>
 				</control>
@@ -419,9 +435,9 @@
 
 	<include name="txt_osd_chapter">
 		<!-- The eyebrow over the elapsed time: the chapter while osd_chapter_eyebrow holds; 540 wide, so it stops short of the
-		     button row -->
+		     button row. Not while a rail is up: it stays at 983, on the rail, as the bar rises to 795 -->
 		<control type="label">
-			<visible>$EXP[osd_chapter_eyebrow]</visible>
+			<visible>$EXP[osd_chapter_eyebrow] + !$EXP[osd_rail_up]</visible>
 			<left>60</left>
 			<top>983</top>
 			<width>540</width>
@@ -674,7 +690,6 @@
 				<animation effect="slide" end="288,0" time="0" condition="Control.HasFocus(4714)">Conditional</animation>
 				<include content="blk_modal_pill">
 					<param name="align" value="center" />
-					<param name="colordiffuse" value="gunmetal" />
 				</include>
 			</control>
 		</definition>

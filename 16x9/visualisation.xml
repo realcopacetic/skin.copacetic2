@@ -8,7 +8,7 @@
 	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression><!-- the music OSD's rails floor has covered the window: no slides are made under it, and the art and text re-enter as it lifts -->
 	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD, whose grid sits on the art -->
 	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression><!-- the veil over Waveform is up: not while the blur enters or lands (the lines can't fade), nor with no blur; the close is the control's own -->
-	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info]</expression>
+	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression><!-- the lyrics stage covers the visualiser as the info layer does -->
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
 	<expression name="visualisation_cover_plate">[!$EXP[visualisation_slide_shown] | String.IsEqual(Control.GetLabel(3400),Player.Art(thumb))] + [String.IsEmpty(Player.Art(thumb)) | [!String.IsEmpty(Container(9300).ListItem.Art(icon_width)) + [Integer.IsLess(Container(9300).ListItem.Art(icon_width),500) | Integer.IsLess(Container(9300).ListItem.Art(icon_height),500)]]]</expression><!-- the cover shows and is under 500 on its short side, measured by 9300 (icon_shape) on Kodi's cached copy, or there is none (Kodi's default cover): half size on the black plate, as add-on info's icon -->
@@ -91,6 +91,20 @@
 			<visible>$EXP[visualisation_blur]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
+		<control type="group" id="5510"><!-- lyrics not found: up 5 s after the helper finds none, when the details come back until the next song (lyrics_shown) -->
+			<visible>Skin.HasSetting(lyrics) + $EXP[lyrics_missing]</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
+		</control>
+		<control type="group" id="5511"><!-- the lyrics stage, 0.5x late both ways (a delayed Visible, a held Hidden): the lines change place while out (lyrics_stage_switching) -->
+			<visible>$EXP[lyrics_stage]</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
+		<control type="group" id="5512"><!-- 5511 a further 1.333x late both ways, the rebuilt rows' fade: the lines come back once it has settled -->
+			<visible>Control.IsVisible(5511)</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_1.333x" reversible="false">Visible</animation><!-- not reversible: a switch inside the hold replays it in full -->
+			<animation effect="slide" end="0,0" time="transition_1.333x" reversible="false">Hidden</animation>
+		</control>
 		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band. Drawn only under its veil: at alpha 0
 		     Kodi culls it (no draw) but keeps it running, so it doesn't restart -->
 			<visible>$EXP[visualisation_waveform]</visible>
@@ -143,9 +157,27 @@
 					<param name="delay_fade" value="0.5x" />
 					<param name="delay_zoom_slide" value="0.75x" />
 				</include>
-				<include content="blk_visualisation_text" />
+				<control type="group"><!-- the details, or with lyrics on, the lyrics column -->
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="!$EXP[lyrics_shown]" />
+					</include>
+					<include content="blk_visualisation_text" />
+				</control>
+				<control type="group">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[lyrics_shown]" />
+					</include>
+					<include content="blk_lyrics" />
+				</control>
 			</control>
 		</control>
+		<control type="group"><!-- the lyrics stage: with the info layer off, the lyrics take the screen -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[lyrics_stage] + !$EXP[modal_open]" />
+			</include>
+			<include content="blk_lyrics_stage" />
+		</control>
+		<include content="blk_lyrics_lines" />
 		<include content="blk_visualisation_upnext" />
 	</include>
 
@@ -201,6 +233,15 @@
 					<texture background="true" diffuse="diffuses/square_720.png">$INFO[MusicPlayer.Cover]</texture>
 					<fadetime>transition_1x</fadetime>
 				</control>
+			</control>
+			<control type="image"><!-- the pause glyph centred on the art, as the seek bar's on video; not under the music OSD, which dims the art -->
+				<visible>Player.Paused + !Window.IsVisible(musicosd)</visible>
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<width>128</width>
+				<height>128</height>
+				<texture colordiffuse="ghosted">icons/Pause_large.png</texture>
+				<include content="ani_visible/hidden_fade1x" />
 			</control>
 		</control>
 	</include>
@@ -302,7 +343,6 @@
 	     under the grid, and the seek bar at its foot. Every slot stays; a button that would do nothing dims and does nothing -->
 	<expression name="musicosd_liked">Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(MusicPlayer.UserRating,Skin.String(like_threshold))</expression><!-- as the player pill's heart (label_nowplaying_liked) -->
 	<expression name="musicosd_album">Integer.IsGreater(Window(home).Property(player_albumid),0) + $EXP[musicosd_song_ready]</expression>
-	<expression name="musicosd_lyrics">System.AddonIsEnabled(script.cu.lrclyrics)</expression>
 	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression><!-- Shuffle and Repeat act on the playing queue: none for a song played on its own (PlayerControl's current playlist), and party mode keeps its own order -->
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression><!-- past the queue's end Kodi stops and resets it (CPlayListPlayer::PlayNext); repeat one restarts the song -->
 
@@ -313,10 +353,6 @@
 	<variable name="texture_musicosd_info"><!-- the layer's state, as Shuffle and Repeat show theirs (up for good with no visualiser); the label says what OK does -->
 		<value condition="Player.ShowInfo | !Visualisation.Enabled">icons/Eye.png</value>
 		<value>icons/EyeSlash.png</value>
-	</variable>
-	<variable name="label_musicosd_lyrics"><!-- without the add-on, or with it disabled, the slot installs or enables it -->
-		<value condition="$EXP[musicosd_lyrics]">$LOCALIZE[24013]</value>
-		<value>$LOCALIZE[31958]</value>
 	</variable>
 	<variable name="label_musicosd_rate">
 		<value condition="$EXP[musicosd_liked]">$LOCALIZE[31956]</value>
@@ -424,6 +460,7 @@
 					<param name="off" value="!Playlist.IsRepeat + !Playlist.IsRepeatOne + $EXP[musicosd_queue]" />
 					<param name="ondown" value="4745" />
 					<param name="onleft" value="4734" />
+					<param name="onright" value="4510" /><!-- the lyrics, when there are any to focus (blk_musicosd_lyrics) -->
 					<param name="top" value="0" />
 					<onclick condition="$EXP[musicosd_queue]">PlayerControl(Repeat)</onclick><!-- off, all, one -->
 				</include>
@@ -494,15 +531,14 @@
 				<include content="grp_musicosd_slot">
 					<param name="icon" value="icons/Quotes.png" />
 					<param name="id" value="4745" />
-					<param name="label" value="$VAR[label_musicosd_lyrics]" />
+					<param name="label" value="$LOCALIZE[24013]" />
 					<param name="left" value="240" />
+					<param name="off" value="!Skin.HasSetting(lyrics)" />
 					<param name="onleft" value="4744" />
+					<param name="onright" value="4510" />
 					<param name="onup" value="4735" />
 					<param name="top" value="48" />
-					<onclick>Dialog.Close(musicosd,true)</onclick><!-- at once, under the add-on's dialogs -->
-					<onclick condition="$EXP[musicosd_lyrics]">RunScript(script.cu.lrclyrics)</onclick>
-					<onclick condition="!System.HasAddon(script.cu.lrclyrics)">InstallAddon(script.cu.lrclyrics)</onclick><!-- the same slot reads Get lyrics -->
-					<onclick condition="System.HasAddon(script.cu.lrclyrics) + !$EXP[musicosd_lyrics]">EnableAddon(script.cu.lrclyrics)</onclick><!-- Kodi asks first -->
+					<onclick>Skin.ToggleSetting(lyrics)</onclick><!-- the helper's lyrics in place of the details, kept from song to song -->
 				</include>
 			</control>
 			<control type="group"><!-- the label line: the focused slot's name, 10 under the grid (as under other rows) and centred on its column -->
