@@ -5,6 +5,10 @@
 	<expression name="viewmenu_hasfocus_search">ControlGroup(3010).HasFocus</expression>
 	<expression name="viewmenu_hasfocus_items">$EXP[viewmenu_hasfocus] + !$EXP[viewmenu_hasfocus_search]</expression>
 	<expression name="viewmenu_library_scanning">[Window.Is(videos) + Library.IsScanningVideo] | [Window.Is(music) + Library.IsScanningMusic]</expression>
+	<variable name="color_viewmenu_field"><!-- the rows' backing and track, only while the rows have focus. Never empty: a colour of 0 falls back to white -->
+		<value condition="$EXP[viewmenu_hasfocus_items]">ghosted</value>
+		<value>transparent</value>
+	</variable>
 	<variable name="label_viewmenu_library">
 		<value condition="$EXP[viewmenu_library_scanning]">$LOCALIZE[13353]</value>
 		<value>$LOCALIZE[653]</value>
@@ -57,7 +61,7 @@
 				<include content="viewmenu_search" />
 				<control type="grouplist" id="3001"><!-- the rows, centred on 540 in the 840 below search. 3000 gives it Up 3010 and
 				     its own Down, Left, Right and Back as it adds it, before its rows load, and the rows take them from it -->
-					<width>720</width>
+					<width>615</width>
 					<height>840</height>
 					<orientation>vertical</orientation>
 					<align>center</align>
@@ -131,17 +135,17 @@
 
 	<include name="viewmenu_shortcuts">
 		<control type="wraplist" id="3020">
-			<width>720</width>
-			<height>120</height>
+			<width>615</width>
+			<height>100</height>
 			<orientation>horizontal</orientation>
 			<scrolltime>0</scrolltime>
 			<content>
 				<include content="mainmenu_items" />
 			</content>
-			<itemlayout width="720" height="120">
+			<itemlayout width="615" height="100">
 				<include content="viewmenu_shortcuts_layout" />
 			</itemlayout>
-			<focusedlayout width="720" height="120">
+			<focusedlayout width="615" height="100">
 				<include content="viewmenu_shortcuts_layout" />
 				<control type="button"><!-- a same-window shortcut swaps the focused item, so this records the new listing like the list's own hook -->
 					<visible allowhiddenfocus="true">false</visible>
@@ -149,38 +153,42 @@
 				</control>
 			</focusedlayout>
 			<onfocus>SetProperty(from_interlude,true,home)</onfocus>
-			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation>
 			<include content="efx_label_retract">
 				<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
 			</include>
 		</control>
 		<control type="image" id="3021">
-			<left>36</left>
-			<top>-120</top>
+			<left>26</left>
+			<top>-100</top>
 			<width>48</width>
-			<height>120</height>
+			<height>100</height>
 			<aspectratio>keep</aspectratio>
 			<texture fallback="DefaultShortcut.png" colordiffuse="ghosted">$INFO[Container(3020).ListItem.Icon]</texture>
-			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation>
+			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_hasfocus_search]">Conditional</animation><!-- full strength with search focused: only the icons show -->
 		</control>
 	</include>
 
-	<include name="viewmenu_shortcuts_layout">
+	<include name="viewmenu_shortcuts_layout"><!-- the rows' look in a layout, which reads a texture's colour once but a visible every frame: two images -->
+		<control type="image">
+			<visible>$EXP[viewmenu_hasfocus_items] + !Control.HasFocus(3020)</visible>
+			<texture border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_field.png</texture>
+		</control>
 		<control type="image">
 			<visible>Control.HasFocus(3020)</visible>
-			<width>4</width>
-			<texture colordiffuse="ghosted">common/white.png</texture>
+			<texture border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
 		</control>
 		<control type="label">
-			<textoffsetx>120</textoffsetx>
+			<height>100</height>
+			<textoffsetx>100</textoffsetx>
 			<label>$INFO[ListItem.Label]</label>
 			<textcolor>ghosted</textcolor>
+			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation><!-- the label only, so the backing matches the other rows' -->
 		</control>
 		<control type="image">
 			<visible>Control.HasFocus(3020)</visible>
-			<right>36</right>
+			<right>26</right>
 			<width>48</width>
-			<height>120</height>
+			<height>100</height>
 			<aspectratio>keep</aspectratio>
 			<texture colordiffuse="ghosted">icons/CaretCircleLeftRight.png</texture>
 		</control>
@@ -353,15 +361,22 @@
 
 	<include name="btn_viewmenu">
 		<include content="btn_icon">
+			<param name="focus" value="$EXP[viewmenu_hasfocus_search]" /><!-- full strength with search focused: only the icons show -->
+			<param name="height" value="100" />
 			<param name="id" value="$PARAM[id]" />
 			<param name="img" value="$PARAM[img]" />
+			<param name="img_left" value="26" />
+			<param name="img_top" value="-100" />
 			<param name="label" value="$PARAM[label]" />
-			<param name="radioposx" value="600" />
+			<param name="radioposx" value="505" /><!-- the glyph centred 50 in, as the settings rows' -->
 			<param name="rotate_icon" value="$PARAM[rotate_icon]" />
-			<param name="textwidth" value="600" />
+			<param name="textoffsetx" value="100" />
+			<param name="textwidth" value="485" />
 			<param name="type" value="$PARAM[type]" />
 			<param name="visible" value="$PARAM[visible]" />
-			<param name="width" value="720" />
+			<param name="width" value="615" />
+			<texturefocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
+			<texturenofocus border="5,0,0,0" colordiffuse="$VAR[color_viewmenu_field]">controls/Sideline_field.png</texturenofocus>
 			<nested />
 			<include content="efx_label_retract">
 				<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
