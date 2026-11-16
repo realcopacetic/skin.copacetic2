@@ -71,31 +71,35 @@
 		</control>
 	</include>
 
-	<include name="viewmenu_pvrguide"><!-- the TV guide's menu: its own rows on the views' slide and gradient, no search, shortcuts or sorting (notes: pvr-guide.md) -->
-		<control type="group">
-			<left>-720</left>
-			<width>720</width>
-			<height>1080</height>
-			<animation effect="slide" start="0,0" end="720,0" time="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation>
-			<control type="image"><!-- background gradient -->
-				<texture colordiffuse="squidink">common/gradient.png</texture>
-			</control>
-			<control type="grouplist" id="3000">
-				<visible allowhiddenfocus="true">$EXP[viewmenu_hasfocus]</visible>
+	<include name="viewmenu_pvr"><!-- the PVR windows' menu: their own rows on the views' slide and gradient, no search or shortcuts (notes: pvr-guide.md) -->
+		<param name="view" /><!-- the window's view: the guide's grid 10, the lists' 50 -->
+		<param name="window" /><!-- pvrguide | pvrchannels | pvrrecordings: picks viewmenu_items_{window} -->
+		<definition>
+			<control type="group">
+				<left>-720</left>
+				<width>720</width>
 				<height>1080</height>
-				<orientation>vertical</orientation>
-				<align>center</align><!-- the rows centred on 540 -->
-				<itemgap>0</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<onup>10</onup>
-				<ondown>10</ondown>
-				<onleft>10</onleft>
-				<onright>10</onright>
-				<onback>10</onback><!-- bare id so Back is consumed and never closes the guide -->
-				<include content="ani_visible_fade1x" />
-				<include content="viewmenu_items_pvrguide" />
+				<animation effect="slide" start="0,0" end="720,0" time="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation>
+				<control type="image"><!-- background gradient -->
+					<texture colordiffuse="squidink">common/gradient.png</texture>
+				</control>
+				<control type="grouplist" id="3000">
+					<visible allowhiddenfocus="true">$EXP[viewmenu_hasfocus]</visible>
+					<height>1080</height>
+					<orientation>vertical</orientation>
+					<align>center</align><!-- the rows centred on 540 -->
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<onup>$PARAM[view]</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>$PARAM[view]</onleft>
+					<onright>$PARAM[view]</onright>
+					<onback>$PARAM[view]</onback><!-- bare id so Back is consumed and never leaves the window or folder -->
+					<include content="ani_visible_fade1x" />
+					<include content="viewmenu_items_$PARAM[window]" />
+				</control>
 			</control>
-		</control>
+		</definition>
 	</include>
 
 	<include name="viewmenu_search">
@@ -222,21 +226,7 @@
 			<onclick>SetFocus(50)</onclick>
 			<onclick>RunScript(script.copacetic.helper,action=dynamic_settings_window,name=viewsettings,mapping=content_types,focus_item=$VAR[label_viewmenu_focus_item])</onclick>
 		</include>
-		<include content="btn_viewmenu">
-			<param name="id" value="3031" />
-			<param name="img" value="icons/FunnelSimple.png" />
-			<param name="label" value="$LOCALIZE[31012]  •  $INFO[Container.SortMethod]" />
-			<param name="rotate_icon" value="Container.SortDirection(descending)" />
-			<description>Sort method</description>
-			<onclick>Container.NextSortMethod</onclick>
-		</include>
-		<include content="btn_viewmenu">
-			<param name="id" value="3032" />
-			<param name="img" value="icons/ArrowsDownUp.png" />
-			<param name="label" value="$LOCALIZE[31013]  •  $INFO[Container.SortOrder]" />
-			<description>Sort order</description>
-			<onclick>Container.SetSortDirection</onclick>
-		</include>
+		<include content="btn_viewmenu_sort" />
 		<include content="btn_viewmenu">
 			<param name="id" value="3033" />
 			<param name="img" value="icons/Funnel.png" />
@@ -371,6 +361,47 @@
 		</include>
 	</include>
 
+	<include name="viewmenu_items_pvrchannels"><!-- Kodi hides 6 while the group has no hidden channels and selects it while they show -->
+		<include content="btn_viewmenu">
+			<param name="id" value="4651" />
+			<param name="img" value="icons/TelevisionSimple.png" />
+			<param name="label" value="$LOCALIZE[31655]  •  $INFO[Control.GetLabel(29)]" />
+			<description>Channel group</description>
+			<onclick>SendClick(28)</onclick><!-- Kodi's group picker; no button 28, which Kodi would label "Group: …" -->
+		</include>
+		<include content="btn_viewmenu_sort" />
+		<include content="btn_viewmenu">
+			<param name="id" value="6" />
+			<param name="img" value="icons/EyeSlash.png" />
+			<param name="label" value="$LOCALIZE[19051]" />
+			<param name="type" value="radiobutton" />
+			<description>Show hidden channels</description>
+		</include>
+	</include>
+
+	<include name="viewmenu_items_pvrrecordings"><!-- Kodi labels 10 with the watched filter, selects 5 and 7, and hides 7 while nothing is deleted -->
+		<include content="btn_viewmenu">
+			<param name="id" value="10" />
+			<param name="img" value="icons/Eye.png" />
+			<description>Watched filter</description>
+		</include>
+		<include content="btn_viewmenu_sort" />
+		<include content="btn_viewmenu">
+			<param name="id" value="5" />
+			<param name="img" value="icons/Folders.png" />
+			<param name="label" value="$LOCALIZE[19270]" />
+			<param name="type" value="radiobutton" />
+			<description>Group into folders</description>
+		</include>
+		<include content="btn_viewmenu">
+			<param name="id" value="7" />
+			<param name="img" value="icons/Trash.png" />
+			<param name="label" value="$LOCALIZE[19184]" />
+			<param name="type" value="radiobutton" />
+			<description>Show deleted recordings</description>
+		</include>
+	</include>
+
 	<include name="viewmenu_items_programs">
 		<!-- no programs buttons: the engine has none beyond the view -->
 	</include>
@@ -384,6 +415,24 @@
 			<description>Unwatched only</description>
 		</include>
 		<include content="btn_viewmenu_library" />
+	</include>
+
+	<include name="btn_viewmenu_sort"><!-- the media windows' and the PVR lists' sort rows -->
+		<include content="btn_viewmenu">
+			<param name="id" value="3031" />
+			<param name="img" value="icons/FunnelSimple.png" />
+			<param name="label" value="$LOCALIZE[31012]  •  $INFO[Container.SortMethod]" />
+			<param name="rotate_icon" value="Container.SortDirection(descending)" />
+			<description>Sort method</description>
+			<onclick>Container.NextSortMethod</onclick>
+		</include>
+		<include content="btn_viewmenu">
+			<param name="id" value="3032" />
+			<param name="img" value="icons/ArrowsDownUp.png" />
+			<param name="label" value="$LOCALIZE[31013]  •  $INFO[Container.SortOrder]" />
+			<description>Sort order</description>
+			<onclick>Container.SetSortDirection</onclick>
+		</include>
 	</include>
 
 	<include name="btn_viewmenu_library">
