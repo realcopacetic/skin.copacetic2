@@ -91,6 +91,10 @@
 			<visible>$EXP[visualisation_blur]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
+		<control type="group" id="5510"><!-- lyrics not found: up 5 s after the helper finds none, when the details come back until the next song (lyrics_shown) -->
+			<visible>Skin.HasSetting(lyrics) + $EXP[lyrics_missing]</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
+		</control>
 		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band. Drawn only under its veil: at alpha 0
 		     Kodi culls it (no draw) but keeps it running, so it doesn't restart -->
 			<visible>$EXP[visualisation_waveform]</visible>
@@ -143,8 +147,25 @@
 					<param name="delay_fade" value="0.5x" />
 					<param name="delay_zoom_slide" value="0.75x" />
 				</include>
-				<include content="blk_visualisation_text" />
+				<control type="group"><!-- the details, or with lyrics on, the lyrics column -->
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="!$EXP[lyrics_shown]" />
+					</include>
+					<include content="blk_visualisation_text" />
+				</control>
+				<control type="group">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[lyrics_shown]" />
+					</include>
+					<include content="blk_lyrics" />
+				</control>
 			</control>
+		</control>
+		<control type="group"><!-- the lyrics' lines over the column, with the info layer; under the music OSD its browse list takes over -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[lyrics_lines] + $EXP[visualisation_info] + !$EXP[modal_open]" />
+			</include>
+			<include content="ctn_lyrics_follow" />
 		</control>
 		<include content="blk_visualisation_upnext" />
 	</include>
