@@ -2,37 +2,13 @@
   "mapping": "music_genres",
   "variables": {
     "texture_music_genre": {
-      "note": "Exceptions first: genres a short keyword would mis-bucket (dancehall vs dance, rave hardcore vs punk hardcore, piedmont vs edm, wassoulou vs soul, maskanda vs ska...), sent to their real bucket or the music note. Then one row per keyword from mappings_genres.json, in bucket order; bare ListItem, so it is for itemlayouts only (the marquee). Unmatched genres get the music note.",
+      "note": "One row per term of the helper's music_genres (its genre buckets, shared.genres), in its order: a 'contains' term (exceptions, keywords) found anywhere in ListItem.Genre (case-insensitive) picks icons/genres/<bucket>.png, a 'none' one the music note; a 'tag' term (MusicBrainz subgenres) only as a whole tag, between Kodi's default ' / ' separators (Contains first, the cheap test that is false for nearly every row). Bare ListItem, so it is for itemlayouts only (the marquee), which read a texture once, not every frame. Unmatched genres get the music note. A daily mix card on Home's slots reads its bucket by name instead (mix_bucket, variables_slots.json).",
       "values": [
-        { "condition": "String.Contains(ListItem.Genre,dancehall) | String.Contains(ListItem.Genre,dance hall)", "value": "icons/genres/Reggae.png" },
-        { "condition": "String.Contains(ListItem.Genre,country dance)", "value": "icons/genres/Country.png" },
-        { "condition": "String.Contains(ListItem.Genre,piedmont)", "value": "icons/genres/Blues.png" },
-        { "condition": "String.Contains(ListItem.Genre,hardcore hip hop) | String.Contains(ListItem.Genre,hardcore hip-hop) | String.Contains(ListItem.Genre,hardcore rap)", "value": "icons/genres/HipHop.png" },
-        { "condition": "String.Contains(ListItem.Genre,breakbeat hardcore) | String.Contains(ListItem.Genre,hardcore breaks)", "value": "icons/genres/Bass.png" },
-        { "condition": "String.Contains(ListItem.Genre,digital hardcore) | String.Contains(ListItem.Genre,freeform hardcore) | String.Contains(ListItem.Genre,happy hardcore) | String.Contains(ListItem.Genre,hardcore techno) | String.Contains(ListItem.Genre,uk hardcore) | String.Contains(ListItem.Genre,uptempo hardcore)", "value": "icons/genres/Electronic.png" },
-        { "condition": "String.Contains(ListItem.Genre,afroswing) | String.Contains(ListItem.Genre,wassoulou)", "value": "icons/genres/World.png" },
-        { "condition": "String.Contains(ListItem.Genre,aktorska) | String.Contains(ListItem.Genre,ambasse bey) | String.Contains(ListItem.Genre,avtorskaya) | String.Contains(ListItem.Genre,boduberu) | String.Contains(ListItem.Genre,bosanska) | String.Contains(ListItem.Genre,demostyle) | String.Contains(ListItem.Genre,diskan) | String.Contains(ListItem.Genre,euskal kantagintza) | String.Contains(ListItem.Genre,frapcore) | String.Contains(ListItem.Genre,graphical sound) | String.Contains(ListItem.Genre,maskanda) | String.Contains(ListItem.Genre,sasscore)", "value": "icons/MusicNote.png" },
-        { "condition": "String.Contains(ListItem.Genre,{genre_keyword})", "value": "icons/genres/{genre_bucket}.png" },
-        { "value": "icons/MusicNote.png" }
-      ]
-    },
-    "texture_{texture_prefix}_music_genre{range}": {
-      "note": "texture_music_genre for the primary slots (Home's rails and the views), read by a daily mix card's icon (texture_{texture_prefix}_{item}_icon{range}): the same rows on the slot's Genre, so keep the exception rows in step. Primary only: Home's rails, Daily mixes among them, draw their slots through the primary family; a group's or drilldown's rail (widgets_<id>) and the other regions give a card its own icon instead (_icon{range}).",
-      "templates_from": [ "regions" ],
-      "index": { "start": 3200 },
-      "range": { "start": -3, "end": 3 },
-      "items_from": "music_genres",
-      "filter": "equals({texture_prefix}, primary) + In({range}, {slot_range})",
-      "values": [
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,dancehall) | String.Contains({listitem}NoWrap({range}).Genre,dance hall)", "value": "icons/genres/Reggae.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,country dance)", "value": "icons/genres/Country.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,piedmont)", "value": "icons/genres/Blues.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,hardcore hip hop) | String.Contains({listitem}NoWrap({range}).Genre,hardcore hip-hop) | String.Contains({listitem}NoWrap({range}).Genre,hardcore rap)", "value": "icons/genres/HipHop.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,breakbeat hardcore) | String.Contains({listitem}NoWrap({range}).Genre,hardcore breaks)", "value": "icons/genres/Bass.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,digital hardcore) | String.Contains({listitem}NoWrap({range}).Genre,freeform hardcore) | String.Contains({listitem}NoWrap({range}).Genre,happy hardcore) | String.Contains({listitem}NoWrap({range}).Genre,hardcore techno) | String.Contains({listitem}NoWrap({range}).Genre,uk hardcore) | String.Contains({listitem}NoWrap({range}).Genre,uptempo hardcore)", "value": "icons/genres/Electronic.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,afroswing) | String.Contains({listitem}NoWrap({range}).Genre,wassoulou)", "value": "icons/genres/World.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,aktorska) | String.Contains({listitem}NoWrap({range}).Genre,ambasse bey) | String.Contains({listitem}NoWrap({range}).Genre,avtorskaya) | String.Contains({listitem}NoWrap({range}).Genre,boduberu) | String.Contains({listitem}NoWrap({range}).Genre,bosanska) | String.Contains({listitem}NoWrap({range}).Genre,demostyle) | String.Contains({listitem}NoWrap({range}).Genre,diskan) | String.Contains({listitem}NoWrap({range}).Genre,euskal kantagintza) | String.Contains({listitem}NoWrap({range}).Genre,frapcore) | String.Contains({listitem}NoWrap({range}).Genre,graphical sound) | String.Contains({listitem}NoWrap({range}).Genre,maskanda) | String.Contains({listitem}NoWrap({range}).Genre,sasscore)", "value": "icons/MusicNote.png" },
-        { "condition": "String.Contains({listitem}NoWrap({range}).Genre,{genre_keyword})", "value": "icons/genres/{genre_bucket}.png" },
+        [
+          { "filter": "equals({genre_match}, contains) + not equals({genre_bucket}, none)", "condition": "String.Contains(ListItem.Genre,{genre_keyword})", "value": "icons/genres/{genre_bucket}.png" },
+          { "filter": "equals({genre_bucket}, none)", "condition": "String.Contains(ListItem.Genre,{genre_keyword})", "value": "icons/MusicNote.png" },
+          { "filter": "equals({genre_match}, tag)", "condition": "String.Contains(ListItem.Genre,{genre_keyword}) + [String.IsEqual(ListItem.Genre,{genre_keyword}) | String.StartsWith(ListItem.Genre,{genre_keyword} /) | String.EndsWith(ListItem.Genre,/ {genre_keyword}) | String.Contains(ListItem.Genre,/ {genre_keyword} /)]", "value": "icons/genres/{genre_bucket}.png" }
+        ],
         { "value": "icons/MusicNote.png" }
       ]
     }
