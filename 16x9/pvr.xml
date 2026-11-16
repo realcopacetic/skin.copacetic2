@@ -603,15 +603,17 @@
 		     has focus, and holds under a dialog, which the layout reads in place of the list -->
 		<param name="color_sub" />
 		<param name="color_title" />
+		<param name="fill" default="Control.HasFocus(50) | System.HasVisibleModalDialog" /><!-- when the row's fill shows -->
 		<param name="logos" />
 		<param name="meta" />
 		<param name="sub" />
 		<param name="text_left" />
 		<param name="text_width" />
+		<param name="width" default="840" />
 		<definition>
 			<control type="image">
-				<visible>Control.HasFocus(50) | System.HasVisibleModalDialog</visible>
-				<width>840</width>
+				<visible>$PARAM[fill]</visible>
+				<width>$PARAM[width]</width>
 				<height>120</height>
 				<texture colordiffuse="ghosted5">common/white.png</texture>
 			</control>
@@ -663,6 +665,7 @@
 				<label>$PARAM[meta]</label>
 				<font>meta</font>
 				<textcolor>ghosted50</textcolor>
+				<nested /><!-- the live channel list's slide, as the guide opens beside it -->
 			</control>
 		</definition>
 	</include>
@@ -1903,6 +1906,420 @@
 			<param name="label_compact" value="$INFO[Container(4611).ListItem.Label]" />
 			<param name="target_id" value="4611" />
 		</include>
+	</include>
+
+	<!-- Live TV: the channel list and the channel guide, each a rail over the video OSD or a side panel (notes:
+	     coding-notes/copacetic/skin/pvr-live.md) -->
+
+	<expression name="pvrosd_beside">Window.IsVisible(pvrosdchannels)</expression><!-- the guide opens as the channel list's second column -->
+	<expression name="pvrosd_guide_open">Window.IsVisible(pvrchannelguide)</expression>
+	<expression name="pvrosd_guide_ready">Container(11).ListItem.IsPlaying + VideoPlayer.HasEPG</expression><!-- Right opens the guide: Kodi's shows the playing channel's only -->
+	<expression name="pvrosd_rail">Window.IsActive(videoosd)</expression><!-- read at load: over the OSD a rail, else a panel. Active, not visible: the
+	     Channels button closes the OSD first -->
+
+	<variable name="color_pvrosd_bar"><!-- the focused row's bar, half while the guide beside it has focus -->
+		<value condition="$EXP[pvrosd_guide_open]">ghosted50</value>
+		<value>ghosted</value>
+	</variable>
+	<variable name="label_pvrosd_guide_rail"><!-- 22:00  BBC News at Ten  •  45m -->
+		<value>$INFO[Container(11).ListItem.StartTime,,  ]$INFO[Container(11).ListItem.Label]$INFO[Container(11).ListItem.Duration(mins),  •  ,m]</value>
+	</variable>
+	<variable name="label_pvrosd_guide_sub"><!-- the times, then the minutes left while on air, then the guide's flag word -->
+		<value condition="ListItem.InProgress">$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, – ]$INFO[PVR.EpgEventRemainingTime(mins),  •  ,m $LOCALIZE[31922]]$VAR[label_pvr_epg_flag,  •  ]</value>
+		<value>$VAR[label_pvr_times]</value>
+	</variable>
+	<variable name="label_pvrosd_hint"><!-- the panel's foot: a channel number being typed, else where Right goes -->
+		<value condition="!String.IsEmpty(PVR.ChannelNumberInput)">$LOCALIZE[19029]  $INFO[PVR.ChannelNumberInput]_</value>
+		<value condition="$EXP[pvrosd_guide_ready]">$LOCALIZE[31676]$INFO[Container(11).ListItem.ChannelName,  •  , $LOCALIZE[19069]]</value>
+	</variable>
+	<variable name="label_pvrosd_rail"><!-- 101  BBC One  •  Doctor Who  •  Ends 22:00 -->
+		<value condition="Container(11).ListItem.HasEpg">$INFO[Container(11).ListItem.ChannelNumberLabel,,  ]$INFO[Container(11).ListItem.ChannelName]$INFO[Container(11).ListItem.Title,  •  ]$INFO[Container(11).ListItem.EndTime,  •  $LOCALIZE[31100] ,]</value>
+		<value>$INFO[Container(11).ListItem.ChannelNumberLabel,,  ]$INFO[Container(11).ListItem.ChannelName]</value>
+	</variable>
+	<variable name="label_pvrosd_status"><!-- a row's status before its number. Time left reads the row's programme only beside a playing one with guide data -->
+		<value condition="ListItem.IsPlaying">$LOCALIZE[31677]  •  </value>
+		<value condition="ListItem.IsRecording">$LOCALIZE[19043]  •  </value>
+		<value condition="ListItem.HasEpg + VideoPlayer.HasEPG">$INFO[PVR.EpgEventRemainingTime(mins),,m $LOCALIZE[31922]  •  ]</value>
+		<value condition="ListItem.HasEpg">$INFO[ListItem.EndTime,$LOCALIZE[31100] ,  •  ]</value>
+	</variable>
+	<variable name="label_pvrosd_window">
+		<value condition="PVR.IsPlayingRadio">$LOCALIZE[10705]</value>
+		<value>$LOCALIZE[10700]</value>
+	</variable>
+
+	<include name="atr_zorder"><!-- a dialog's zorder from an include condition: the PVR dialogs load every time they open -->
+		<param name="zorder" />
+		<definition>
+			<zorder>$PARAM[zorder]</zorder>
+		</definition>
+	</include>
+
+	<include name="ani_pvrosd_panel"><!-- the side panel slides in from the left edge, and back out -->
+		<param name="distance" default="-960" />
+		<definition>
+			<animation effect="slide" start="$PARAM[distance],0" end="0,0" time="transition_1x" tween="cubic" easing="out">WindowOpen</animation>
+			<animation effect="slide" start="0,0" end="$PARAM[distance],0" time="transition_0.5x" tween="cubic" easing="in">WindowClose</animation>
+		</definition>
+	</include>
+
+	<include name="img_pvrosd_panel"><!-- the flat squidink85 panel over the picture (house rule) -->
+		<param name="left" default="0" />
+		<param name="width" default="960" />
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<width>$PARAM[width]</width>
+				<height>1080</height>
+				<texture colordiffuse="squidink85">common/white.png</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrosd_channels_panel">
+		<!-- A1: the channel list in a 960 half-screen panel, 120 | 720 | 120; with the guide beside it, its rows give the guide
+		     their last 60 (A2). Kodi's list 11 selects the playing channel as it opens -->
+		<control type="group">
+			<include content="ani_pvrosd_panel" />
+			<include content="img_pvrosd_panel" />
+			<control type="group">
+				<width>960</width>
+				<height>150</height>
+				<include content="slot_breadcrumb_label">
+					<param name="label" value="$VAR[label_pvrosd_window]" />
+					<param name="texture" value="icons/TelevisionSimple.png" />
+				</include>
+			</control>
+			<include content="ctn_pvrosd_channels" />
+			<control type="label">
+				<visible>!$EXP[pvrosd_guide_open]</visible>
+				<left>150</left>
+				<top>960</top>
+				<width>660</width>
+				<height>22</height>
+				<aligny>center</aligny>
+				<label>$VAR[label_pvrosd_hint]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+				<include content="ani_visible/hidden_fade1x" />
+			</control>
+		</control>
+	</include>
+
+	<include name="ctn_pvrosd_channels">
+		<!-- Kodi's list 11, six rows of 120 on 2px tracks, as the channels window's (ctn_pvrlist). The fill shows while the list
+		     has focus or info is over it, not while the guide beside it has focus -->
+		<control type="group">
+			<left>121</left>
+			<top>180</top>
+			<include content="img_twolist_track">
+				<param name="above" value="0" />
+				<param name="id" value="11" />
+				<param name="left" value="0" />
+				<param name="top" value="0" />
+			</include>
+			<include content="img_twolist_track">
+				<param name="above" value="1" />
+				<param name="id" value="11" />
+				<param name="left" value="0" />
+				<param name="top" value="120" />
+			</include>
+			<include content="img_twolist_track">
+				<param name="above" value="2" />
+				<param name="id" value="11" />
+				<param name="left" value="0" />
+				<param name="top" value="240" />
+			</include>
+			<include content="img_twolist_track">
+				<param name="above" value="3" />
+				<param name="id" value="11" />
+				<param name="left" value="0" />
+				<param name="top" value="360" />
+			</include>
+			<include content="img_twolist_track">
+				<param name="above" value="4" />
+				<param name="id" value="11" />
+				<param name="left" value="0" />
+				<param name="top" value="480" />
+			</include>
+			<include content="img_twolist_track">
+				<param name="above" value="5" />
+				<param name="id" value="11" />
+				<param name="left" value="0" />
+				<param name="top" value="600" />
+			</include>
+		</control>
+		<control type="list" id="11">
+			<left>120</left>
+			<top>180</top>
+			<width>720</width>
+			<height>720</height>
+			<orientation>vertical</orientation>
+			<itemlayout height="120" width="720" infoupdate="5000"><!-- a channel's programme ends while the list sits still -->
+				<include content="blk_pvrosd_channel_row">
+					<param name="color_number" value="ibis" />
+					<param name="color_sub" value="ghosted50" />
+					<param name="color_title" value="ghosted50" />
+				</include>
+			</itemlayout>
+			<focusedlayout height="120" width="720" infoupdate="5000">
+				<include content="blk_pvrosd_channel_row">
+					<param name="color_number" value="lemon_meringue" />
+					<param name="color_sub" value="ibis" />
+					<param name="color_title" value="ghosted" />
+				</include>
+				<control type="image">
+					<width>4</width>
+					<height>120</height>
+					<texture colordiffuse="$VAR[color_pvrosd_bar]">common/white.png</texture>
+				</control>
+			</focusedlayout>
+			<onup>11</onup>
+			<ondown>11</ondown>
+			<onright condition="$EXP[pvrosd_guide_ready]">ActivateWindow(pvrchannelguide)</onright>
+			<include content="atr_scrolltime_default" />
+		</control>
+	</include>
+
+	<include name="blk_pvrosd_channel_row">
+		<!-- The channels window's row (blk_pvrlist_row) at 720; its meta slides 60 left as the guide opens beside it -->
+		<param name="color_number" />
+		<param name="color_sub" />
+		<param name="color_title" />
+		<definition>
+			<include content="blk_pvrlist_row" condition="Skin.HasSetting(channel_logos)">
+				<param name="color_sub" value="$PARAM[color_sub]" />
+				<param name="color_title" value="$PARAM[color_title]" />
+				<param name="fill" value="[Control.HasFocus(11) | Window.IsVisible(pvrguideinfo)] + !$EXP[pvrosd_guide_open]" />
+				<param name="logos" value="true" />
+				<param name="meta" value="$VAR[label_pvrosd_status]$INFO[ListItem.ChannelNumberLabel,[COLOR $PARAM[color_number]],[/COLOR]]" />
+				<param name="sub" value="$INFO[ListItem.Title]" />
+				<param name="text_left" value="120" />
+				<param name="text_width" value="270" />
+				<param name="width" value="720" />
+				<include content="ani_pvrosd_meta" />
+			</include>
+			<include content="blk_pvrlist_row" condition="!Skin.HasSetting(channel_logos)">
+				<param name="color_sub" value="$PARAM[color_sub]" />
+				<param name="color_title" value="$PARAM[color_title]" />
+				<param name="fill" value="[Control.HasFocus(11) | Window.IsVisible(pvrguideinfo)] + !$EXP[pvrosd_guide_open]" />
+				<param name="logos" value="false" />
+				<param name="meta" value="$VAR[label_pvrosd_status]$INFO[ListItem.ChannelNumberLabel,[COLOR $PARAM[color_number]],[/COLOR]]" />
+				<param name="sub" value="$INFO[ListItem.Title]" />
+				<param name="text_left" value="30" />
+				<param name="text_width" value="315" />
+				<param name="width" value="720" />
+				<include content="ani_pvrosd_meta" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="ani_pvrosd_meta"><!-- 60 left, so the numbers hold the 660 row's edge beside the guide -->
+		<animation effect="slide" start="0,0" end="-60,0" time="transition_1x" tween="cubic" easing="out" condition="$EXP[pvrosd_guide_open]">Conditional</animation>
+	</include>
+
+	<include name="blk_pvrosd_channels_rail">
+		<!-- B1: the channel list as the video OSD's rail, its bar raised (osd_livetv_rail_up). Up returns to the seek bar, Down opens
+		     the playing channel's guide as the next rail; it makes way while that is up -->
+		<control type="group">
+			<include content="ani_windowopen/close_fade1x" />
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[osd_livetv_unobstructed] + !$EXP[pvrosd_guide_open]" />
+			</include>
+			<include content="ctn_storyboard">
+				<param name="art" value="fanart" />
+				<param name="id" value="11" />
+				<param name="label" value="$VAR[label_pvrosd_rail]" />
+				<param name="ondown" value="ActivateWindow(pvrchannelguide)" />
+				<param name="ondown_ready" value="VideoPlayer.HasEPG" />
+				<param name="onup" value="Dialog.Close(pvrosdchannels,true)" />
+				<param name="provider" value="false" />
+				<param name="texture" value="$INFO[ListItem.EpgEventIcon]" />
+				<param name="visible" value="true" />
+				<onup>SetFocus(60)</onup><!-- the OSD's, once this dialog has gone -->
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_pvrosd_guide_rail">
+		<!-- B2: the playing channel's guide as the video OSD's rail. Up closes it: back to the channel rail under it, else the seek bar -->
+		<control type="group">
+			<include content="ani_windowopen/close_fade1x" />
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[osd_livetv_unobstructed]" />
+			</include>
+			<include content="ctn_storyboard">
+				<param name="art" value="fanart" />
+				<param name="id" value="11" />
+				<param name="label" value="$VAR[label_pvrosd_guide_rail]" />
+				<param name="onup" value="Dialog.Close(pvrchannelguide,true)" />
+				<param name="provider" value="false" />
+				<param name="texture" value="$INFO[ListItem.EpgEventIcon]" />
+				<param name="visible" value="true" />
+				<onup condition="!$EXP[pvrosd_beside]">SetFocus(60)</onup>
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_pvrosd_guide_panel">
+		<!-- The channel guide as a column of the side panel: beside the channel list from 840 (A2, its panel runs on to 1620), or
+		     alone in the 960 panel at 120 -->
+		<param name="beside" />
+		<param name="left" />
+		<param name="text_width" />
+		<param name="width" />
+		<definition>
+			<control type="group">
+				<include content="ani_pvrosd_panel" condition="![$PARAM[beside]]" />
+				<include content="ani_windowopen/close_fade1x" condition="$PARAM[beside]" />
+				<include content="img_pvrosd_panel" condition="$PARAM[beside]">
+					<param name="left" value="960" />
+					<param name="width" value="660" />
+				</include>
+				<include content="img_pvrosd_panel" condition="![$PARAM[beside]]" />
+				<control type="group">
+					<visible>![$PARAM[beside]]</visible>
+					<width>960</width>
+					<height>150</height>
+					<include content="slot_breadcrumb_label">
+						<param name="label" value="$LOCALIZE[19686]" />
+						<param name="texture" value="icons/CalendarDots.png" />
+					</include>
+				</control>
+				<control type="label"><!-- the channel, over its column -->
+					<left>$PARAM[left]</left>
+					<top>150</top>
+					<width>$PARAM[width]</width>
+					<height>22</height>
+					<aligny>center</aligny>
+					<textoffsetx>30</textoffsetx>
+					<label>$INFO[Container(11).ListItem.ChannelName]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<include content="ctn_pvrosd_guide">
+					<param name="left" value="$PARAM[left]" />
+					<param name="text_width" value="$PARAM[text_width]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="ctn_pvrosd_guide">
+		<!-- Kodi's list 11 of the channel's programmes, six rows of 120 on 2px tracks: the state icon in a 120 slot, the title
+		     over its times. Kodi selects the programme on now -->
+		<param name="left" />
+		<param name="text_width" />
+		<param name="width" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>180</top>
+				<include content="img_twolist_track">
+					<param name="above" value="0" />
+					<param name="id" value="11" />
+					<param name="left" value="1" />
+					<param name="top" value="0" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="1" />
+					<param name="id" value="11" />
+					<param name="left" value="1" />
+					<param name="top" value="120" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="2" />
+					<param name="id" value="11" />
+					<param name="left" value="1" />
+					<param name="top" value="240" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="3" />
+					<param name="id" value="11" />
+					<param name="left" value="1" />
+					<param name="top" value="360" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="4" />
+					<param name="id" value="11" />
+					<param name="left" value="1" />
+					<param name="top" value="480" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="5" />
+					<param name="id" value="11" />
+					<param name="left" value="1" />
+					<param name="top" value="600" />
+				</include>
+			</control>
+			<control type="list" id="11">
+				<left>$PARAM[left]</left>
+				<top>180</top>
+				<width>$PARAM[width]</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<itemlayout height="120" width="$PARAM[width]" infoupdate="5000"><!-- the programme on now ends while the list sits still -->
+					<include content="blk_pvrosd_guide_row">
+						<param name="color_sub" value="ghosted50" />
+						<param name="color_title" value="ghosted50" />
+						<param name="text_width" value="$PARAM[text_width]" />
+						<param name="width" value="$PARAM[width]" />
+					</include>
+				</itemlayout>
+				<focusedlayout height="120" width="$PARAM[width]" infoupdate="5000">
+					<include content="blk_pvrosd_guide_row">
+						<param name="color_sub" value="ibis" />
+						<param name="color_title" value="ghosted" />
+						<param name="text_width" value="$PARAM[text_width]" />
+						<param name="width" value="$PARAM[width]" />
+					</include>
+					<control type="image">
+						<visible>Control.HasFocus(11)</visible>
+						<width>4</width>
+						<height>120</height>
+						<texture colordiffuse="ghosted">common/white.png</texture>
+					</control>
+				</focusedlayout>
+				<onup>11</onup>
+				<ondown>11</ondown>
+				<onleft condition="$EXP[pvrosd_beside]">Dialog.Close(pvrchannelguide)</onleft><!-- back to the channel list beside it -->
+				<include content="atr_scrolltime_default" />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrosd_guide_row">
+		<!-- The fill while the list has focus or info is over it, the programme's state icon (the guide's), the title over its times -->
+		<param name="color_sub" />
+		<param name="color_title" />
+		<param name="text_width" />
+		<param name="width" />
+		<definition>
+			<control type="image">
+				<visible>Control.HasFocus(11) | Window.IsVisible(pvrguideinfo)</visible>
+				<width>$PARAM[width]</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted5">common/white.png</texture>
+			</control>
+			<control type="image">
+				<visible>$EXP[pvr_epg_icon]</visible>
+				<left>36</left>
+				<top>36</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$VAR[color_pvr_epg_state]">$VAR[texture_pvr_epg_state]</texture>
+			</control>
+			<control type="group">
+				<left>120</left>
+				<include content="txt_pvrsettings_row">
+					<param name="color_sub" value="$PARAM[color_sub]" />
+					<param name="color_title" value="$PARAM[color_title]" />
+					<param name="sub" value="$VAR[label_pvrosd_guide_sub]" />
+					<param name="width" value="$PARAM[text_width]" />
+				</include>
+			</control>
+		</definition>
 	</include>
 
 </includes>

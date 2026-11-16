@@ -17,7 +17,7 @@
 			<param name="texture" value="$VAR[texture_mpaa]" />
 		</include>
 		<control type="group"><!-- the identity lockup: with the seek bar, and on its own for a video's first seconds (osd_playstart), with its rating flag -->
-			<visible>[$EXP[osd_seekbar_state] | $EXP[osd_playstart]] + $EXP[osd_unobstructed] + !$EXP[osd_info_screen] + !Window.IsVisible(1190) + !Window.IsVisible(1191)</visible>
+			<visible>[$EXP[osd_seekbar_state] | $EXP[osd_playstart]] + $EXP[osd_unobstructed] + !$EXP[osd_info_screen] + !Window.IsVisible(1190) + !Window.IsVisible(1191) + !$EXP[osd_livetv]</visible>
 			<include content="ani_visible/hidden_fade1x" />
 			<include content="blk_osd_identity">
 				<param name="flag" value="$EXP[osd_playstart]" />
@@ -25,7 +25,7 @@
 			</include>
 		</control>
 		<control type="group">
-			<visible>$EXP[osd_seekbar_state] + $EXP[osd_unobstructed] + !$EXP[osd_info_screen] + !Window.IsVisible(1190) + !Window.IsVisible(1191)</visible><!-- Play next's card and the skip button sit in the seek bar's corner; the OSD's dialogs
+			<visible>$EXP[osd_seekbar_state] + $EXP[osd_unobstructed] + !$EXP[osd_info_screen] + !Window.IsVisible(1190) + !Window.IsVisible(1191) + !$EXP[osd_livetv]</visible><!-- Play next's card and the skip button sit in the seek bar's corner; the OSD's dialogs
 			     (a rail item's info, zorder 1, among them) would sit under it, and a settings dialog's help text over it -->
 			<include content="ani_visible/hidden_fade1x" />
 			<control type="label"><!-- a jump back, over the elapsed time -->
@@ -86,6 +86,54 @@
 			</control>
 			<include content="txt_osd_chapter" /><!-- after a chapter jump, in the jump label's spot -->
 			<include content="blk_osd_seekbar" />
+		</control>
+		<control type="group"><!-- live TV: the channel, with the seek states, Kodi's channel info (after a switch, or Info) and a channel preview;
+		     a number being typed takes its place. The panels and rails show their own -->
+			<visible>$EXP[osd_livetv] + [$EXP[osd_seekbar_state] | Player.ShowInfo | Player.ChannelPreviewActive | !String.IsEmpty(PVR.ChannelNumberInput)] + $EXP[osd_livetv_unobstructed] + !Window.IsVisible(pvrosdchannels) + !Window.IsVisible(pvrchannelguide)</visible>
+			<include content="ani_visible/hidden_fade1x" />
+			<control type="group">
+				<left>60</left>
+				<top>30</top>
+				<width>1200</width>
+				<height>90</height>
+				<control type="label">
+					<top>12</top>
+					<height>37</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_osd_preview_title]</label>
+					<font>description_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+				<control type="label">
+					<top>49</top>
+					<height>30</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_osd_preview_sub]</label>
+					<font>description_s</font>
+					<textcolor>ibis</textcolor>
+				</control>
+			</control>
+			<control type="grouplist"><!-- OK switches to a previewed channel while Kodi waits for it (Settings › PVR › Confirm channel switches) -->
+				<right>0</right>
+				<top>45</top>
+				<width>960</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<include content="blk_breadcrumb_hint">
+					<param name="label" value="$LOCALIZE[31682]" />
+					<param name="rotate_icon" value="false" />
+					<param name="texture" value="icons/PlayCircle.png" />
+					<param name="visible" value="Player.ChannelPreviewActive + System.GetBool(pvrplayback.confirmchannelswitch) + String.IsEmpty(PVR.ChannelNumberInput)" />
+				</include>
+			</control>
+		</control>
+		<control type="group"><!-- live TV's seek bar, with its LIVE eyebrow -->
+			<visible>$EXP[osd_livetv] + $EXP[osd_seekbar_state] + $EXP[osd_livetv_unobstructed] + !Window.IsVisible(pvrosdchannels) + !Window.IsVisible(pvrchannelguide) + !Window.IsVisible(1190) + !Window.IsVisible(1191)</visible>
+			<include content="ani_visible/hidden_fade1x" />
+			<include content="txt_osd_livetv" />
+			<include content="blk_osd_seekbar_livetv" />
 		</control>
 		<control type="image"><!-- the pause glyph, for a pause's first 2 s (video_paused, Timers.xml); a pause made in the OSD has gone by when it closes -->
 			<visible>Player.Paused + ![Skin.TimerIsRunning(video_paused) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_paused),2)] + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo) + !$EXP[osd_menu_over] + !System.HasVisibleModalDialog + !Window.IsVisible(1190)</visible><!-- any modal over it, busy spinner included: a modal pauses a game -->
