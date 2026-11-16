@@ -5,10 +5,6 @@
 	<expression name="viewmenu_hasfocus_search">ControlGroup(3010).HasFocus</expression>
 	<expression name="viewmenu_hasfocus_items">$EXP[viewmenu_hasfocus] + !$EXP[viewmenu_hasfocus_search]</expression>
 	<expression name="viewmenu_library_scanning">[Window.Is(videos) + Library.IsScanningVideo] | [Window.Is(music) + Library.IsScanningMusic]</expression>
-	<variable name="color_viewmenu_track"><!-- the rows' 2px track, only while the rows have focus. Never empty: a colour of 0 falls back to white -->
-		<value condition="$EXP[viewmenu_hasfocus_items]">ghosted10</value>
-		<value>transparent</value>
-	</variable>
 	<variable name="label_viewmenu_library">
 		<value condition="$EXP[viewmenu_library_scanning]">$LOCALIZE[13353]</value>
 		<value>$LOCALIZE[653]</value>
@@ -66,10 +62,11 @@
 				<defaultcontrol always="true">3010</defaultcontrol>
 				<include content="ani_visible_fade1x" />
 				<include content="viewmenu_search" />
-				<control type="grouplist" id="3001"><!-- the rows, centred on 540 in the 840 below search. 3000 gives it Up 3010 and
-				     its own Down, Left, Right and Back as it adds it, before its rows load, and the rows take them from it -->
+				<control type="grouplist" id="3001"><!-- the rows: 7 at most, y 190-890 centred on 540, so a scroll moves whole rows. 3000 gives it
+				     Up 3010 and its own Down, Left, Right and Back as it adds it, before its rows load, and the rows take them from it -->
+					<top>70</top><!-- below search's 120 slot -->
 					<width>615</width>
-					<height>840</height>
+					<height>700</height>
 					<orientation>vertical</orientation>
 					<align>center</align>
 					<itemgap>0</itemgap>
@@ -90,7 +87,7 @@
 			<orientation>horizontal</orientation>
 			<itemgap>0</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
-			<onback>50</onback><!-- nested grouplist: its children were added before 3000 could pass its Back down -->
+			<onback>50</onback><!-- as 3000's: Back is used up here and never falls through to the parent folder -->
 			<defaultcontrol always="true">19</defaultcontrol>
 			<control type="group" id="3011"><!-- non-focusable: image + disabled button; fixed 120 layout slot -->
 				<width>120</width>
@@ -175,14 +172,15 @@
 		</control>
 	</include>
 
-	<include name="viewmenu_shortcuts_layout"><!-- the rows' look in a layout, which reads a texture's colour once but a visible every frame: two images -->
+	<include name="viewmenu_shortcuts_layout"><!-- the other rows' track and bar as images; with search focused the list's retract hides them -->
 		<control type="image">
-			<visible>$EXP[viewmenu_hasfocus_items] + !Control.HasFocus(3020)</visible>
+			<visible>!Control.HasFocus(3020)</visible>
 			<texture border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texture>
 		</control>
 		<control type="image">
 			<visible>Control.HasFocus(3020)</visible>
-			<texture border="5,0,0,0" infill="false" colordiffuse="ghosted">controls/Sideline_filled.png</texture>
+			<width>4</width>
+			<texture colordiffuse="ghosted">common/white.png</texture>
 		</control>
 		<control type="label">
 			<height>100</height>
@@ -350,6 +348,7 @@
 			<param name="id" value="14" />
 			<param name="img" value="$VAR[texture_viewmenu_unwatched]" />
 			<param name="label" value="$LOCALIZE[16101]" />
+			<param name="textwidth" value="425" />
 			<param name="type" value="radiobutton" />
 			<description>Unwatched only</description>
 		</include>
@@ -367,27 +366,30 @@
 	</include>
 
 	<include name="btn_viewmenu">
-		<include content="btn_icon">
-			<param name="focus" value="$EXP[viewmenu_hasfocus_search]" /><!-- full strength with search focused: only the icons show -->
-			<param name="height" value="100" />
-			<param name="id" value="$PARAM[id]" />
-			<param name="img" value="$PARAM[img]" />
-			<param name="img_left" value="26" />
-			<param name="img_top" value="-100" />
-			<param name="label" value="$PARAM[label]" />
-			<param name="radioposx" value="505" /><!-- the glyph centred 50 in, as the settings rows' -->
-			<param name="rotate_icon" value="$PARAM[rotate_icon]" />
-			<param name="textoffsetx" value="100" />
-			<param name="textwidth" value="485" />
-			<param name="type" value="$PARAM[type]" />
-			<param name="visible" value="$PARAM[visible]" />
-			<param name="width" value="615" />
-			<texturenofocus border="5,0,0,0" infill="false" colordiffuse="$VAR[color_viewmenu_track]">controls/Sideline.png</texturenofocus><!-- the 2px track; focused, the button default's 4px bar -->
-			<nested />
-			<include content="efx_label_retract">
-				<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+		<param name="textwidth" default="485" /><!-- 425 on a radio row, so a long label stops 20 short of the glyph -->
+		<definition>
+			<include content="btn_icon">
+				<param name="focus" value="$EXP[viewmenu_hasfocus_search]" /><!-- full strength with search focused: only the icons show -->
+				<param name="height" value="100" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="img" value="$PARAM[img]" />
+				<param name="img_left" value="26" />
+				<param name="img_top" value="-100" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="radioposx" value="505" /><!-- the glyph centred 50 in, as the settings rows' -->
+				<param name="rotate_icon" value="$PARAM[rotate_icon]" />
+				<param name="textoffsetx" value="100" />
+				<param name="textwidth" value="$PARAM[textwidth]" />
+				<param name="type" value="$PARAM[type]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="615" />
+				<texturenofocus border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texturenofocus><!-- the 2px track, hidden with the label by the retract while search has focus; focused, the button default's 4px bar -->
+				<nested />
+				<include content="efx_label_retract">
+					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+				</include>
 			</include>
-		</include>
+		</definition>
 	</include>
 
 </includes>
