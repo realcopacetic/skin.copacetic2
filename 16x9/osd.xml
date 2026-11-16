@@ -10,6 +10,8 @@
 	<expression name="osd_identity_episode">[!String.IsEmpty(VideoPlayer.TVShowTitle) + !String.IsEmpty(VideoPlayer.Episode)] | !String.IsEmpty(Window(home).Property(player_clean_episode))</expression><!-- an episode, the library's or a file named like one: the lockup's label takes two lines -->
 	<expression name="osd_info_screen">Window.IsVisible(fullscreeninfo) + !Player.Seeking + !Player.HasPerformedSeek(3) + !Player.Forwarding + !Player.Rewinding</expression><!-- the info screen is up and no seek is running: the seek bar's lockup and bar make way for its own identity and chrome line -->
 	<expression name="osd_livetv">VideoPlayer.Content(livetv)</expression><!-- a TV channel plays: the OSD loads its live branch (an include condition) -->
+	<expression name="osd_livetv_flag">!String.IsEqual(Control.GetLabel(6341),flags/blank.png)</expression><!-- the programme's age rating has a flag in the rating system (label_mpaa_player):
+	     the live title moves to 150 for it, in the OSD and the seek bar alike -->
 	<expression name="osd_livetv_rail_up">[Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide)] + Window.IsActive(videoosd)</expression><!-- over the OSD they are its rails (pvr-live.md); not the panel the Channels button opens as the OSD closes -->
 	<expression name="osd_livetv_unobstructed">$EXP[osd_unobstructed] + !Window.IsVisible(pvrguideinfo) + !Window.IsVisible(pvrtimersetting)</expression><!-- a rail's programme info (1), or the timer settings (2) a rail's Add timer or Edit timer opens, draws under the OSD: it steps back -->
 	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu has no zorder, so it draws under these windows: they step aside -->
@@ -157,7 +159,9 @@
 		<value condition="Skin.HasSetting(osd_episodes_season)">$INFO[VideoPlayer.Season,$LOCALIZE[31217] ]</value>
 		<value>$LOCALIZE[31201]</value>
 	</variable>
-	<variable name="label_osd_rail_livetv"><!-- the top bar's rail name: the channel rail, or the guide's -->
+	<variable name="label_osd_rail_livetv"><!-- the top bar's rail name: the channel rail, or a guide's: the focused card's (the channel list's
+	     own, asked for by Down) or Kodi's of the playing channel (the Channel guide button) -->
+		<value condition="Window.IsActive(pvrosdchannels) + !String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide))">$LOCALIZE[31681] $INFO[Window(pvrosdchannels).Property(pvrosd_guide_name)]</value>
 		<value condition="Window.IsActive(pvrchannelguide)">$LOCALIZE[31681] $INFO[VideoPlayer.ChannelName]</value>
 		<value>$LOCALIZE[19019]</value>
 	</variable>
@@ -241,8 +245,8 @@
 		<value condition="Skin.HasSetting(osd_episodes_season)">icons/FilmStrip.png</value>
 		<value>icons/FastForward.png</value>
 	</variable>
-	<variable name="texture_osd_rail_livetv"><!-- placeholder for Television: notes, Assets -->
-		<value condition="Window.IsActive(pvrchannelguide)">icons/CalendarDots.png</value>
+	<variable name="texture_osd_rail_livetv">
+		<value condition="Window.IsActive(pvrchannelguide) | [Window.IsActive(pvrosdchannels) + !String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide))]">icons/CalendarDots.png</value>
 		<value>icons/Television.png</value>
 	</variable>
 
@@ -274,7 +278,14 @@
 	</include>
 
 	<include name="blk_osd_videoosd_livetv"><!-- VideoOSD while a TV channel plays: the live button row, the programme's seek bar, and Down from the
-	     seek slider the channel list as a rail (DialogPVRChannelsOSD.xml), then the playing channel's guide -->
+	     seek slider the channel list as a rail (DialogPVRChannelsOSD.xml), then the focused card's guide -->
+		<include content="prb_flags"><!-- the title's rating flag (osd_livetv_flag): 6345 feeds texture_mpaa, checked by 6341 -->
+			<param name="scope" value="player" />
+		</include>
+		<include content="img_texture_check">
+			<param name="id" value="6341" />
+			<param name="texture" value="$VAR[texture_mpaa]" />
+		</include>
 		<include content="blk_osd_bars">
 			<param name="raised" value="$EXP[osd_livetv_rail_up]" />
 			<param name="visible" value="$EXP[osd_livetv_unobstructed]" />
@@ -476,6 +487,66 @@
 		</definition>
 	</include>
 
+	<include name="blk_osd_livetv_title">
+		<!-- The live title over its sub-line, in a group at 60,30: at 60, or at 150 after the programme's rating flag in the film identity's
+		     slot (30, 90 wide: blk_osd_identity). Two label pairs, so each keeps its berth's right edge -->
+		<param name="sub" />
+		<param name="title" />
+		<param name="width" /><!-- the berth from 60 -->
+		<param name="width_flag" /><!-- the berth from 150: width less 90 -->
+		<definition>
+			<control type="image">
+				<visible>$EXP[osd_livetv_flag]</visible>
+				<left>-30</left>
+				<top>15</top>
+				<width>90</width>
+				<height>60</height>
+				<aspectratio>keep</aspectratio>
+				<texture fallback="flags/blank.png" colordiffuse="$VAR[color_flag]">$VAR[texture_mpaa]</texture>
+			</control>
+			<control type="group">
+				<visible>!$EXP[osd_livetv_flag]</visible>
+				<width>$PARAM[width]</width>
+				<include content="txt_osd_livetv_title">
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="title" value="$PARAM[title]" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[osd_livetv_flag]</visible>
+				<left>90</left>
+				<width>$PARAM[width_flag]</width>
+				<include content="txt_osd_livetv_title">
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="title" value="$PARAM[title]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_osd_livetv_title">
+		<param name="sub" />
+		<param name="title" />
+		<definition>
+			<control type="label">
+				<top>12</top>
+				<height>37</height>
+				<aligny>center</aligny>
+				<label>$PARAM[title]</label>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<control type="label">
+				<top>49</top>
+				<height>30</height>
+				<aligny>center</aligny>
+				<label>$PARAM[sub]</label>
+				<font>description_s</font>
+				<textcolor>ibis</textcolor>
+			</control>
+		</definition>
+	</include>
+
 	<include name="blk_osd_topbar_livetv">
 		<!-- The live top bar: the programme over channel • number • episode at the left, or the rail's name while one is up; at the
 		     right, where the focused control leads (the channel list off Left), then the programme's end -->
@@ -485,27 +556,16 @@
 				<control type="group">
 					<left>60</left><!-- as the seek bar's live lockup: the title holds still when the OSD opens -->
 					<top>30</top>
-					<width>870</width>
 					<height>90</height>
 					<include content="ani_conditional_fade1x"><!-- a number typed over a rail shows here: the rails have no line for it -->
 						<param name="condition" value="!$EXP[osd_livetv_rail_up] | !String.IsEmpty(PVR.ChannelNumberInput)" />
 					</include>
-					<control type="label">
-						<top>12</top>
-						<height>37</height>
-						<aligny>center</aligny>
-						<label>$VAR[label_osd_livetv_title]</label>
-						<font>description_l</font>
-						<textcolor>ghosted</textcolor>
-					</control>
-					<control type="label">
-						<top>49</top>
-						<height>30</height>
-						<aligny>center</aligny>
-						<label>$VAR[label_osd_livetv_sub]</label>
-						<font>description_s</font>
-						<textcolor>ibis</textcolor>
-					</control>
+					<include content="blk_osd_livetv_title">
+						<param name="sub" value="$VAR[label_osd_livetv_sub]" />
+						<param name="title" value="$VAR[label_osd_livetv_title]" />
+						<param name="width" value="870" />
+						<param name="width_flag" value="780" />
+					</include>
 				</control>
 				<control type="group">
 					<width>50%</width>
@@ -549,19 +609,19 @@
 							<param name="texture" value="icons/CaretCircleDown.png" />
 							<param name="visible" value="Control.HasFocus(60) + !$EXP[osd_livetv_rail_up]" />
 						</include>
-						<include content="blk_breadcrumb_hint"><!-- Down from the channel rail: the playing channel's guide -->
+						<include content="blk_breadcrumb_hint"><!-- Down from the channel rail: the focused card's guide -->
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$LOCALIZE[31680]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleDown.png" />
-							<param name="visible" value="Window.IsActive(pvrosdchannels) + !Window.IsVisible(pvrchannelguide) + VideoPlayer.HasEPG" />
+							<param name="visible" value="Window.IsActive(pvrosdchannels) + String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide))" />
 						</include>
 						<include content="blk_breadcrumb_hint"><!-- Up from the guide rail: the channel rail under it -->
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$LOCALIZE[19019]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleUp.png" />
-							<param name="visible" value="Window.IsActive(pvrchannelguide) + Window.IsVisible(pvrosdchannels)" />
+							<param name="visible" value="Window.IsActive(pvrosdchannels) + !String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide))" />
 						</include>
 						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
