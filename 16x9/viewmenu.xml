@@ -86,6 +86,47 @@
 		</definition>
 	</include>
 
+	<include name="viewmenu_pvr"><!-- the PVR windows' menu: shortcuts, their own rows and PVR settings in place of View options, on the views' slide and rows; no search (notes: pvr-guide.md) -->
+		<param name="view" /><!-- the window's view: the guide's grid 10, the lists' 50 -->
+		<param name="window" /><!-- pvrguide | pvrchannels | pvrrecordings: picks viewmenu_items_{window} -->
+		<definition>
+			<control type="group">
+				<left>-720</left>
+				<width>720</width>
+				<height>1080</height>
+				<animation effect="slide" start="0,0" end="720,0" time="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation>
+				<control type="grouplist" id="3000"><!-- the rows as the views' 3001: 7 in view, y 190-890 centred on 540; no rail, so every exit is the view -->
+					<visible allowhiddenfocus="true">$EXP[viewmenu_hasfocus]</visible>
+					<top>190</top>
+					<width>615</width>
+					<height>700</height>
+					<orientation>vertical</orientation>
+					<align>center</align>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<onup>$PARAM[view]</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>$PARAM[view]</onleft>
+					<onright>$PARAM[view]</onright>
+					<onback>$PARAM[view]</onback><!-- bare id so Back is consumed and never leaves the window or folder -->
+					<defaultcontrol always="true">3020</defaultcontrol><!-- the top row, as the views' search -->
+					<include content="ani_visible_fade1x" />
+					<include content="viewmenu_shortcuts">
+						<param name="media" value="false" />
+					</include>
+					<include content="viewmenu_items_$PARAM[window]" />
+					<include content="btn_viewmenu">
+						<param name="id" value="4652" />
+						<param name="img" value="icons/CellTower.png" /><!-- as Settings' PVR tab (mappings_settings_tabs.json) -->
+						<param name="label" value="$LOCALIZE[14205]" />
+						<description>PVR settings</description>
+						<onclick>ActivateWindow(pvrsettings)</onclick>
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 	<include name="viewmenu_search">
 		<control type="grouplist" id="3010">
 			<width>720</width>
@@ -145,38 +186,41 @@
 	</include>
 
 	<include name="viewmenu_shortcuts">
-		<control type="wraplist" id="3020">
-			<width>615</width>
-			<height>100</height>
-			<orientation>horizontal</orientation>
-			<scrolltime>0</scrolltime>
-			<content>
-				<include content="mainmenu_items" />
-			</content>
-			<itemlayout width="615" height="100">
-				<include content="viewmenu_shortcuts_layout" />
-			</itemlayout>
-			<focusedlayout width="615" height="100">
-				<include content="viewmenu_shortcuts_layout" />
-				<control type="button"><!-- a same-window shortcut swaps the focused item, so this records the new listing like the list's own hook -->
-					<visible allowhiddenfocus="true">false</visible>
-					<include content="atr_folderwatch" />
-				</control>
-			</focusedlayout>
-			<onfocus>SetProperty(from_interlude,true,home)</onfocus>
-			<include content="efx_label_retract">
-				<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
-			</include>
-		</control>
-		<control type="image" id="3021">
-			<left>26</left>
-			<top>-100</top>
-			<width>48</width>
-			<height>100</height>
-			<aspectratio>keep</aspectratio>
-			<texture fallback="DefaultShortcut.png" colordiffuse="ghosted">$INFO[Container(3020).ListItem.Icon]</texture>
-			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_hasfocus_search]">Conditional</animation><!-- full strength with search focused: only the icons show -->
-		</control>
+		<param name="media" default="true" /><!-- the media windows' listing hooks; the PVR windows have no atr_window_loads to clear them on exit -->
+		<definition>
+			<control type="wraplist" id="3020">
+				<width>615</width>
+				<height>100</height>
+				<orientation>horizontal</orientation>
+				<scrolltime>0</scrolltime>
+				<content>
+					<include content="mainmenu_items" />
+				</content>
+				<itemlayout width="615" height="100">
+					<include content="viewmenu_shortcuts_layout" />
+				</itemlayout>
+				<focusedlayout width="615" height="100">
+					<include content="viewmenu_shortcuts_layout" />
+					<control type="button"><!-- a same-window shortcut swaps the focused item, so this records the new listing like the list's own hook -->
+						<visible allowhiddenfocus="true">false</visible>
+						<include content="atr_folderwatch" condition="$PARAM[media]" />
+					</control>
+				</focusedlayout>
+				<onfocus condition="$PARAM[media]">SetProperty(from_interlude,true,home)</onfocus>
+				<include content="efx_label_retract">
+					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+				</include>
+			</control>
+			<control type="image" id="3021">
+				<left>26</left>
+				<top>-100</top>
+				<width>48</width>
+				<height>100</height>
+				<aspectratio>keep</aspectratio>
+				<texture fallback="DefaultShortcut.png" colordiffuse="ghosted">$INFO[Container(3020).ListItem.Icon]</texture>
+				<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_hasfocus_search]">Conditional</animation><!-- full strength with search focused: only the icons show -->
+			</control>
+		</definition>
 	</include>
 
 	<include name="viewmenu_shortcuts_layout"><!-- the other rows' fill, track and bar as images; with search focused the list's retract hides them -->
@@ -220,21 +264,7 @@
 			<onclick condition="!String.IsEqual(Window(home).Property(focus_region),secondary)">SetFocus(50)</onclick>
 			<onclick>RunScript(script.copacetic.helper,action=dynamic_settings_window,name=viewsettings,mapping=content_types,focus_item=$VAR[label_viewmenu_focus_item])</onclick>
 		</include>
-		<include content="btn_viewmenu">
-			<param name="id" value="3031" />
-			<param name="img" value="icons/FunnelSimple.png" />
-			<param name="label" value="$LOCALIZE[31012]  •  $INFO[Container.SortMethod]" />
-			<param name="rotate_icon" value="Container.SortDirection(descending)" />
-			<description>Sort method</description>
-			<onclick>Container.NextSortMethod</onclick>
-		</include>
-		<include content="btn_viewmenu">
-			<param name="id" value="3032" />
-			<param name="img" value="icons/ArrowsDownUp.png" />
-			<param name="label" value="$LOCALIZE[31013]  •  $INFO[Container.SortOrder]" />
-			<description>Sort order</description>
-			<onclick>Container.SetSortDirection</onclick>
-		</include>
+		<include content="btn_viewmenu_sort" />
 		<include content="btn_viewmenu">
 			<param name="id" value="3033" />
 			<param name="img" value="icons/Funnel.png" />
@@ -350,6 +380,70 @@
 		</include>
 	</include>
 
+	<include name="viewmenu_items_pvrguide"><!-- each hands focus back to the grid first, so the guide has it when the dialog closes -->
+		<include content="btn_viewmenu">
+			<param name="id" value="4650" />
+			<param name="img" value="icons/ClockClockwise.png" />
+			<param name="label" value="$LOCALIZE[31650]" />
+			<description>Jump to</description>
+			<onclick>SetFocus(10)</onclick>
+			<onclick>ActivateWindow(pvrguidecontrols)</onclick><!-- Kodi maps only the keyboard's n to it -->
+		</include>
+		<include content="btn_viewmenu">
+			<param name="id" value="4651" />
+			<param name="img" value="icons/Television.png" />
+			<param name="label" value="$LOCALIZE[31655]  •  $INFO[Control.GetLabel(30)]" />
+			<description>Channel group</description>
+			<onclick>SetFocus(10)</onclick>
+			<onclick>PVR.EpgGridControl(SelectGroup)</onclick><!-- not Kodi's 28: it writes "Group: …" over the label -->
+		</include>
+	</include>
+
+	<include name="viewmenu_items_pvrchannels"><!-- Kodi hides 6 while no channel is hidden (its All channels group) and selects it while they show -->
+		<include content="btn_viewmenu">
+			<param name="id" value="4651" />
+			<param name="img" value="icons/Television.png" />
+			<param name="label" value="$LOCALIZE[31655]  •  $INFO[Control.GetLabel(29)]" />
+			<description>Channel group</description>
+			<onclick>SetFocus(50)</onclick>
+			<onclick>SendClick(28)</onclick><!-- Kodi's group picker; no button 28, which Kodi would label "Group: …" -->
+		</include>
+		<include content="btn_viewmenu_sort" />
+		<include content="btn_viewmenu">
+			<param name="id" value="6" />
+			<param name="img" value="icons/EyeSlash.png" />
+			<param name="label" value="$LOCALIZE[19051]" />
+			<param name="textwidth" value="415" />
+			<param name="type" value="radiobutton" />
+			<description>Show hidden channels</description>
+		</include>
+	</include>
+
+	<include name="viewmenu_items_pvrrecordings"><!-- Kodi labels 10 with the watched filter, selects 5 and 7, and hides 7 while nothing is deleted -->
+		<include content="btn_viewmenu">
+			<param name="id" value="10" />
+			<param name="img" value="icons/Eye.png" />
+			<description>Watched filter</description>
+		</include>
+		<include content="btn_viewmenu_sort" />
+		<include content="btn_viewmenu">
+			<param name="id" value="5" />
+			<param name="img" value="icons/Folders.png" />
+			<param name="label" value="$LOCALIZE[19270]" />
+			<param name="textwidth" value="415" />
+			<param name="type" value="radiobutton" />
+			<description>Group into folders</description>
+		</include>
+		<include content="btn_viewmenu">
+			<param name="id" value="7" />
+			<param name="img" value="icons/Trash.png" />
+			<param name="label" value="$LOCALIZE[19184]" />
+			<param name="textwidth" value="415" />
+			<param name="type" value="radiobutton" />
+			<description>Show deleted recordings</description>
+		</include>
+	</include>
+
 	<include name="viewmenu_items_programs">
 		<!-- no programs buttons: the engine has none beyond the view -->
 	</include>
@@ -364,6 +458,24 @@
 			<description>Unwatched only</description>
 		</include>
 		<include content="btn_viewmenu_library" />
+	</include>
+
+	<include name="btn_viewmenu_sort"><!-- the media windows' and the PVR lists' sort rows -->
+		<include content="btn_viewmenu">
+			<param name="id" value="3031" />
+			<param name="img" value="icons/FunnelSimple.png" />
+			<param name="label" value="$LOCALIZE[31012]  •  $INFO[Container.SortMethod]" />
+			<param name="rotate_icon" value="Container.SortDirection(descending)" />
+			<description>Sort method</description>
+			<onclick>Container.NextSortMethod</onclick>
+		</include>
+		<include content="btn_viewmenu">
+			<param name="id" value="3032" />
+			<param name="img" value="icons/ArrowsDownUp.png" />
+			<param name="label" value="$LOCALIZE[31013]  •  $INFO[Container.SortOrder]" />
+			<description>Sort order</description>
+			<onclick>Container.SetSortDirection</onclick>
+		</include>
 	</include>
 
 	<include name="btn_viewmenu_library">
