@@ -1926,8 +1926,8 @@
 		<value>ghosted50</value>
 	</variable>
 	<variable name="content_pvrosd_broadcasts"><!-- the asked channel's programmes (helper, info=broadcasts; Kodi's guide dialog lists the playing channel's only),
-	     afresh each minute while asked for: time left, and an ended programme gone -->
-		<value condition="!String.IsEmpty(Window.Property(pvrosd_guide))">plugin://script.copacetic.helper/?info=broadcasts&amp;channelid=$INFO[Window.Property(pvrosd_guide)]&amp;limit=48&amp;minute=$INFO[System.Time(hh:mm)]</value>
+	     afresh each minute while asked for (time left, and an ended programme gone), and once a smart select's timer change is in Kodi's timers -->
+		<value condition="!String.IsEmpty(Window.Property(pvrosd_guide))">plugin://script.copacetic.helper/?info=broadcasts&amp;channelid=$INFO[Window.Property(pvrosd_guide)]&amp;limit=48&amp;minute=$INFO[System.Time(hh:mm)]&amp;timers=$INFO[Window.Property(pvrosd_guide_timers)]</value>
 	</variable>
 	<variable name="label_pvrosd_broadcast_flag"><!-- the guide's word for a rule's timer or reminder; the helper has no other flag -->
 		<value condition="!String.IsEmpty(ListItem.Property(series))">$LOCALIZE[31656]</value>
@@ -2159,11 +2159,14 @@
 	</include>
 
 	<include name="atr_pvrosd_broadcast_actions"><!-- a programme in the channel's guide (4719). Kodi holds no item for it, so its info can't open
-	     (GUIContentUtils.cpp ShowInfoForItem; PVRGUIActionsUtils.cpp HasInfoForItem has no guide-entry case): OK switches to the channel
-	     as OK on its row does (GotoChannel), Info on the programme on air opens Kodi's info for the channel's now -->
-		<onclick>ClearProperty(pvrosd_guide,pvrosdchannels)</onclick>
-		<onclick>SetFocus(11)</onclick>
-		<onclick>Action(Select,pvrosdchannels)</onclick>
+	     (GUIContentUtils.cpp ShowInfoForItem; PVRGUIActionsUtils.cpp HasInfoForItem has no guide-entry case). OK on the programme on air
+	     switches to the channel as OK on its row does (GotoChannel); on a later one, Kodi's guide "Smart select" (Ash, 16 Nov, B): Record
+	     or Switch, from the helper (pvr_smart_select, whose Switch runs the same builtins). Info on the programme on air opens Kodi's
+	     info for the channel's now -->
+		<onclick condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">ClearProperty(pvrosd_guide,pvrosdchannels)</onclick>
+		<onclick condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">SetFocus(11)</onclick>
+		<onclick condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">Action(Select,pvrosdchannels)</onclick>
+		<onclick condition="String.IsEmpty(Container(4719).ListItem.Property(on_air))">RunScript(script.copacetic.helper,action=pvr_smart_select,id=$INFO[Container(4719).ListItem.Property(broadcastid)],switch=ClearProperty(pvrosd_guide,pvrosdchannels)|SetFocus(11)|Action(Select,pvrosdchannels),stamp=pvrosd_guide_timers,window_id=10608)</onclick><!-- 10608: pvrosdchannels (WindowIDs.h, WINDOW_DIALOG_PVR_ID_START+8) -->
 		<oninfo condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">SetFocus(11)</oninfo><!-- the request stays: the timer brings focus back as info closes -->
 		<oninfo condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">Action(Info,pvrosdchannels)</oninfo>
 	</include>
