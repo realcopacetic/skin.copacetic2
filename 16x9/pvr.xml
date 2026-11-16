@@ -1949,7 +1949,8 @@
 		<value condition="!String.IsEmpty(PVR.ChannelNumberInput)">$LOCALIZE[19029]  $INFO[PVR.ChannelNumberInput]_</value>
 		<value>$LOCALIZE[31676]$INFO[Container(11).ListItem.ChannelName,  •  , $LOCALIZE[19069]]</value>
 	</variable>
-	<variable name="label_pvrosd_rail"><!-- 101  BBC One  •  Doctor Who  •  Ends 22:00 -->
+	<variable name="label_pvrosd_rail"><!-- 101  BBC One  •  Doctor Who  •  Ends 22:00; Down found no programmes: 101  BBC One  •  No information available -->
+		<value condition="$EXP[pvrosd_guide_open] + !$EXP[pvrosd_guide_rows] + !Container(4719).IsUpdating">$INFO[Container(11).ListItem.ChannelNumberLabel,,  ]$INFO[Container(11).ListItem.ChannelName]  •  $LOCALIZE[19055]</value>
 		<value condition="Container(11).ListItem.HasEpg">$INFO[Container(11).ListItem.ChannelNumberLabel,,  ]$INFO[Container(11).ListItem.ChannelName]$INFO[Container(11).ListItem.Title,  •  ]$INFO[Container(11).ListItem.EndTime,  •  $LOCALIZE[31100] ,]</value>
 		<value>$INFO[Container(11).ListItem.ChannelNumberLabel,,  ]$INFO[Container(11).ListItem.ChannelName]</value>
 	</variable>
@@ -2147,8 +2148,8 @@
 			</focusedlayout>
 			<onup>11</onup>
 			<ondown>11</ondown>
-			<onleft condition="!String.IsEmpty(Window.Property(pvrosd_guide))">ClearProperty(pvrosd_guide,pvrosdchannels)</onleft><!-- the guide still loading -->
-			<onleft condition="String.IsEmpty(Window.Property(pvrosd_guide))">Action(PreviousChannelGroup,pvrosdchannels)</onleft><!-- Estuary's: the dialog switches group
+			<onleft condition="$EXP[pvrosd_guide_open]">ClearProperty(pvrosd_guide,pvrosdchannels)</onleft><!-- the guide still loading, or empty -->
+			<onleft condition="!$EXP[pvrosd_guide_open]">Action(PreviousChannelGroup,pvrosdchannels)</onleft><!-- Estuary's: the dialog switches group
 			     (GUIDialogPVRChannelsOSD.cpp:128-147); no keymap sends it -->
 			<onright>SetProperty(pvrosd_guide,$INFO[Container(11).ListItem.Property(channelid)],pvrosdchannels)</onright><!-- any row: ask the helper for its
 			     programmes (Kodi's channel id, FileItem.cpp:236). The pvrosd_guide timer moves focus to 4719 once they land: asked now,
@@ -2166,7 +2167,13 @@
 		<onclick condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">ClearProperty(pvrosd_guide,pvrosdchannels)</onclick>
 		<onclick condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">SetFocus(11)</onclick>
 		<onclick condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">Action(Select,pvrosdchannels)</onclick>
-		<onclick condition="String.IsEmpty(Container(4719).ListItem.Property(on_air))">RunScript(script.copacetic.helper,action=pvr_smart_select,id=$INFO[Container(4719).ListItem.Property(broadcastid)],switch=ClearProperty(pvrosd_guide,pvrosdchannels)|SetFocus(11)|Action(Select,pvrosdchannels),stamp=pvrosd_guide_timers,window_id=10608)</onclick><!-- 10608: pvrosdchannels (WindowIDs.h, WINDOW_DIALOG_PVR_ID_START+8) -->
+		<onclick condition="String.IsEmpty(Container(4719).ListItem.Property(on_air)) + String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_smart_select))">SetProperty(pvrosd_smart_select,1,pvrosdchannels)</onclick><!-- one run at a time: a
+		     second run's yes/no returns No at once while the first's is up (GUIDialog.cpp Open_Internal; GUIDialogYesNo.cpp GetResult), i.e. Record or
+		     Delete unasked. Both conditions read before either action runs (GUIAction.cpp:70-80); the helper clears it as it ends -->
+		<onclick condition="String.IsEmpty(Container(4719).ListItem.Property(on_air)) + String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_smart_select))">RunScript(script.copacetic.helper,action=pvr_smart_select,id=$INFO[Container(4719).ListItem.Property(broadcastid)],channelid=$INFO[Container(4719).ListItem.Property(channelid)],switch=ClearProperty(pvrosd_guide,pvrosdchannels)|SetFocus(11)|Action(Select,pvrosdchannels),when=Window.IsModalDialogTopmost(pvrosdchannels) + String.IsEqual(Window(pvrosdchannels).Property(pvrosd_guide),$INFO[Container(4719).ListItem.Property(channelid)]) + String.IsEqual(Container(11).ListItem.Property(channelid),$INFO[Container(4719).ListItem.Property(channelid)]),stamp=pvrosd_guide_timers,busy=pvrosd_smart_select,window_id=10608)</onclick><!-- 10608: pvrosdchannels (WindowIDs.h,
+		     WINDOW_DIALOG_PVR_ID_START+8). when: the panel is up, still asking for this channel, list 11 on it; else Switch plays channelid (Player.Open) -->
+		<onclick condition="String.IsEmpty(Container(4719).ListItem.Property(on_air)) + !String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_smart_select))">noop</onclick><!-- a second OK
+		     before the first's question is up: with no action met the list's provider would play the row's plugin path (GUIBaseContainer.cpp:885-888) -->
 		<oninfo condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">SetFocus(11)</oninfo><!-- the request stays: the timer brings focus back as info closes -->
 		<oninfo condition="!String.IsEmpty(Container(4719).ListItem.Property(on_air))">Action(Info,pvrosdchannels)</oninfo>
 	</include>
@@ -2213,20 +2220,21 @@
 		     the focused card's guide as the next rail (B2, from the helper); it makes way while that is up -->
 		<control type="group">
 			<include content="ani_windowopen/close_fade1x" />
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[osd_livetv_unobstructed] + !$EXP[pvrosd_guide_open]" />
+			<include content="ani_conditional_fade1x"><!-- held until the guide's rows land: while it loads, or finds none, the rail stays -->
+				<param name="condition" value="$EXP[osd_livetv_unobstructed] + ![$EXP[pvrosd_guide_open] + $EXP[pvrosd_guide_rows]]" />
 			</include>
 			<include content="ctn_storyboard">
 				<param name="art" value="fanart" />
 				<param name="id" value="11" />
 				<param name="label" value="$VAR[label_pvrosd_rail]" />
 				<param name="ondown" value="SetProperty(pvrosd_guide,$INFO[Container(11).ListItem.Property(channelid)],pvrosdchannels)" /><!-- as Right in the panel -->
-				<param name="onup" value="Dialog.Close(pvrosdchannels,true)" />
 				<param name="provider" value="false" />
 				<param name="texture" value="$INFO[ListItem.EpgEventIcon]" />
 				<param name="visible" value="true" />
 				<ondown>SetProperty(pvrosd_guide_name,$ESCINFO[Container(11).ListItem.ChannelName],pvrosdchannels)</ondown>
-				<onup>SetFocus(60)</onup><!-- the OSD's, once this dialog has gone -->
+				<onup condition="$EXP[pvrosd_guide_open]">ClearProperty(pvrosd_guide,pvrosdchannels)</onup><!-- a guide still loading, or empty: Up drops it -->
+				<onup condition="!$EXP[pvrosd_guide_open]">Dialog.Close(pvrosdchannels,true)</onup>
+				<onup condition="!$EXP[pvrosd_guide_open]">SetFocus(60)</onup><!-- the OSD's, once this dialog has gone -->
 			</include>
 		</control>
 		<control type="group">

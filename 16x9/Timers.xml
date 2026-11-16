@@ -168,11 +168,12 @@
 
   <timer>
     <name>pvrosd_guide</name>
-    <description>The live channel list's guide (pvr.xml, pvr-live.md): Right in the panel or Down on the rail asks the helper for the focused channel's programmes (pvrosd_guide, the channel's id). Once 4719 holds them, done, this moves focus there, on the first. Focus asked in the same click finds 4719 empty and not yet updating: its URL changes on the next pass. If the list has moved to another channel meanwhile, it drops the request instead.
+    <description>The live channel list's guide (pvr.xml, pvr-live.md): Right in the panel or Down on the rail asks the helper for the focused channel's programmes (pvrosd_guide, the channel's id). Once 4719 holds them, done, this moves focus there, on the first. Focus asked in the same click finds 4719 empty and not yet updating: its URL changes on the next pass. If list 11 is on another channel meanwhile it drops the request instead: moved off while it loaded, or, with focus in the guide, a typed channel number (the list's own entry selects that row, GUIDialogPVRChannelsOSD.cpp OnInputDone), when focus goes back to 11 so OK switches to the number.
       Control.HasFocus and Container() read the topmost modal dialog, hence that test. Spelled out: no $EXP here</description>
-    <start>Window.IsModalDialogTopmost(pvrosdchannels) + Control.HasFocus(11) + !String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide)) + [!String.IsEqual(Window(pvrosdchannels).Property(pvrosd_guide),Container(11).ListItem.Property(channelid)) | [String.IsEqual(Container(4719).ListItem.Property(channelid),Window(pvrosdchannels).Property(pvrosd_guide)) + !Container(4719).IsUpdating]]</start>
+    <start>Window.IsModalDialogTopmost(pvrosdchannels) + !String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide)) + [[Control.HasFocus(11) + [!String.IsEqual(Window(pvrosdchannels).Property(pvrosd_guide),Container(11).ListItem.Property(channelid)) | [String.IsEqual(Container(4719).ListItem.Property(channelid),Window(pvrosdchannels).Property(pvrosd_guide)) + !Container(4719).IsUpdating]]] | [Control.HasFocus(4719) + !String.IsEqual(Window(pvrosdchannels).Property(pvrosd_guide),Container(11).ListItem.Property(channelid))]]</start>
     <stop>true</stop>
     <onstart condition="String.IsEqual(Window(pvrosdchannels).Property(pvrosd_guide),Container(11).ListItem.Property(channelid))">SetFocus(4719,0,absolute)</onstart>
     <onstart condition="!String.IsEqual(Window(pvrosdchannels).Property(pvrosd_guide),Container(11).ListItem.Property(channelid))">ClearProperty(pvrosd_guide,pvrosdchannels)</onstart>
+    <onstart condition="Control.HasFocus(4719) + !String.IsEqual(Window(pvrosdchannels).Property(pvrosd_guide),Container(11).ListItem.Property(channelid))">SetFocus(11)</onstart>
   </timer>
 </timers>
