@@ -1,11 +1,205 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- Notes: coding-notes/copacetic/skin/windows.md -->
-	<!-- PVR stub (notes: blk_window_stub) -->
-	<zorder>2</zorder>
+	<!-- pvrchannelmanager: Kodi's channels on the left, the focused one's card, its settings on the right. Notes:
+	     coding-notes/copacetic/skin/pvr-channelmanager.md -->
+	<defaultcontrol always="true">20</defaultcontrol>
+	<onunload condition="!String.IsEmpty(Window(home).Property(pvrmanager_held))">ClearProperty(pvrmanager_held,home)</onunload>
+	<include content="ani_windowopen/close_fade1x" /><!-- default zorder (1): Kodi's row menu is a zorder 1 dialog and opens over it -->
 	<controls>
-		<include content="blk_window_stub">
-			<param name="label" value="$LOCALIZE[31915]" />
+		<include content="img_blur_slideshow" /><!-- its own floor: nothing here has art worth blurring -->
+		<include content="ctn_pvrmanager_tabs">
+			<param name="label_radio" value="$LOCALIZE[10705]" />
+			<param name="label_tab" value="$VAR[label_channelmanager_tab]" />
+			<param name="radio" value="$EXP[channelmanager_radio]" />
+			<ondown>20</ondown>
+			<include content="atr_channelmanager_back">
+				<param name="focus" value="4610" />
+			</include>
+		</include>
+		<include content="btn_pvrmanager_hold">
+			<param name="id" value="4616" />
+			<param name="target" value="4618" />
+			<onup>20</onup>
+			<ondown>20</ondown>
+			<onleft>20</onleft>
+			<onright>3001</onright>
+			<onback>20</onback><!-- bare id so Back is consumed -->
+		</include>
+		<include content="btn_pvrmanager_hold">
+			<param name="id" value="4617" />
+			<param name="target" value="$VAR[target_pvrmanager_hold_right]" />
+			<onup>3001</onup>
+			<ondown>3001</ondown>
+			<onleft>20</onleft>
+			<onright>3001</onright>
+			<onback>3001</onback>
+		</include>
+		<control type="button" id="4609"><!-- Back's landing while the helper's save question opens; Back again goes to the list -->
+			<visible allowhiddenfocus="true">false</visible>
+			<onback>20</onback>
+		</control>
+		<control type="group">
+			<include content="ani_windowopen/close_fade1x_delay1x">
+				<param name="fadeout" value="false" />
+			</include>
+			<include content="ani_conditional_fade1x"><!-- steps back while a dialog is open over it (the save question, Kodi's row menu, the keyboard) -->
+				<param name="condition" value="$EXP[channelmanager_front]" />
+				<param name="fadeout_time" value="0.5x" />
+			</include>
+			<include content="blk_tab"><!-- expanded only while the strip has focus; otherwise the breadcrumb, the current tab -->
+				<param name="ani_slide" value="efx_channelmanager_tab_slide" />
+				<param name="expanded" value="Control.HasFocus(4610)" />
+				<param name="icon_texture" value="$INFO[Container(3000).ListItem.Icon]" />
+				<param name="label_compact" value="$INFO[Container(3000).ListItemNoWrap(0).Label]" />
+				<param name="target_id" value="3000" />
+			</include>
+			<include content="blk_pvrmanager_hint">
+				<param name="label" value="$VAR[label_channelmanager_hint]" />
+				<param name="right" value="!$EXP[channelmanager_settings]" />
+				<param name="visible" value="$EXP[channelmanager_list] | $EXP[channelmanager_settings]" />
+			</include>
+			<control type="group">
+				<include content="efx_pvrmanager_switch">
+					<param name="fade" value="true" />
+					<param name="radio" value="$EXP[channelmanager_radio]" />
+				</include>
+				<include content="img_pvrmanager_tracks">
+					<param name="id" value="20" />
+					<param name="left" value="61" />
+				</include>
+				<include content="ctn_pvrmanager_list">
+					<param name="bar_left" value="0" />
+					<param name="dim" value="!ListItem.Property(ActiveChannel)" />
+					<param name="fill" value="$EXP[channelmanager_list]" />
+					<param name="id" value="20" />
+					<param name="label" value="$INFO[ListItem.Property(Name)]" />
+					<param name="left" value="60" />
+					<param name="logo" value="$INFO[ListItem.Property(Icon)]" />
+					<param name="meta" value="$VAR[label_channelmanager_number]" />
+					<param name="sub" value="$VAR[label_channelmanager_sub]" />
+					<param name="sub_focused" value="$VAR[label_channelmanager_sub]" />
+					<onup>4610</onup>
+					<ondown>20</ondown>
+					<onright condition="Integer.IsGreater(Container(20).NumItems,0)">SetProperty(pvrmanager_held,true,home)</onright>
+					<onright condition="Integer.IsGreater(Container(20).NumItems,0)">SetFocus(4616)</onright>
+					<include content="atr_channelmanager_back">
+						<param name="focus" value="20" />
+					</include>
+				</include>
+				<include content="blk_pvrmanager_card"><!-- bare ListItem is Kodi's selected channel (GetCurrentListItem), whatever has focus -->
+					<param name="dim" value="!ListItem.Property(ActiveChannel)" />
+					<param name="logo" value="$INFO[ListItem.Property(Icon)]" />
+					<param name="logo_left" value="120" />
+					<param name="logo_size" value="240" />
+					<param name="logo_top" value="240" />
+					<param name="meta" value="$VAR[label_channelmanager_meta]" />
+					<param name="sub" value="$INFO[ListItem.Property(ClientName)]" />
+					<param name="title" value="$INFO[ListItem.Property(Name)]" />
+				</include>
+				<control type="group"><!-- the card's buttons act on the selected channel through Kodi's own radio buttons: Select toggles
+				     a radio button and Kodi reads its state on the click (a SendClick wouldn't toggle it). Disabled with Kodi's, so a
+				     failed SetFocus can never leave Select on the card button itself -->
+					<include content="blk_playlisteditor_button">
+						<param name="enable" value="Control.IsEnabled(7)" />
+						<param name="icon" value="$VAR[texture_channelmanager_hide]" />
+						<param name="id" value="4618" />
+						<param name="label" value="$VAR[label_channelmanager_hide]" />
+						<param name="left" value="878" />
+						<onup>4610</onup>
+						<ondown>4000</ondown>
+						<onleft>20</onleft>
+						<onright>4619</onright>
+						<include content="atr_channelmanager_back">
+							<param name="focus" value="4618" />
+						</include>
+						<onclick>SetFocus(7)</onclick>
+						<onclick>Action(Select)</onclick>
+						<onclick>SetFocus(4618)</onclick>
+					</include>
+					<include content="blk_playlisteditor_button">
+						<param name="enable" value="Control.IsEnabled(14)" />
+						<param name="icon" value="$VAR[texture_channelmanager_lock]" />
+						<param name="id" value="4619" />
+						<param name="label" value="$VAR[label_channelmanager_lock]" />
+						<param name="left" value="978" />
+						<onup>4610</onup>
+						<ondown>4000</ondown>
+						<onleft>4618</onleft>
+						<onright>3001</onright>
+						<include content="atr_channelmanager_back">
+							<param name="focus" value="4619" />
+						</include>
+						<onclick>SetFocus(14)</onclick>
+						<onclick>Action(Select)</onclick><!-- Kodi asks for the PIN first -->
+						<onclick>SetFocus(4619)</onclick>
+					</include>
+				</control>
+				<include content="blk_playlisteditor_pill">
+					<param name="id" value="4618" />
+					<param name="left" value="731" />
+				</include>
+				<include content="blk_playlisteditor_pill">
+					<param name="id" value="4619" />
+					<param name="left" value="831" />
+				</include>
+				<control type="image"><!-- the column's track while its own field is off -->
+					<visible>!$EXP[channelmanager_settings]</visible>
+					<left>1857</left>
+					<top>180</top>
+					<width>2</width>
+					<height>720</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<control type="group">
+					<include content="efx_focus_dim">
+						<param name="condition" value="!$EXP[channelmanager_settings]" />
+					</include>
+					<control type="grouplist" id="3001">
+						<left>1230</left>
+						<top>180</top>
+						<width>630</width>
+						<height>720</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<onup>4610</onup>
+						<onleft>SetProperty(pvrmanager_held,true,home)</onleft>
+						<onleft>SetFocus(4617)</onleft>
+						<onright>4000</onright>
+						<include content="atr_channelmanager_back"><!-- the grouplist hands Left, Right and Back to Kodi's controls in it -->
+							<param name="focus" value="3001" />
+						</include>
+						<include content="blk_channelmanager_settings" />
+					</control>
+					<control type="label"><!-- button 9's file: no infolabel gives a path's file name, so haspath shortens it in the middle -->
+						<left>1530</left>
+						<top>420</top>
+						<width>300</width>
+						<height>120</height>
+						<align>right</align>
+						<haspath>true</haspath>
+						<label>$VAR[label_channelmanager_logo]</label>
+						<textcolor>$VAR[color_channelmanager_logo]</textcolor>
+					</control>
+				</control>
+			</control>
+			<include content="blk_pvrmanager_bar">
+				<param name="buttons" value="blk_channelmanager_buttons" />
+				<param name="icons" value="blk_channelmanager_button_icons" />
+				<param name="label" value="$VAR[label_channelmanager_bar]" />
+				<param name="onleft" value="3001" />
+				<param name="onright" value="20" />
+				<param name="onup" value="20" />
+				<include content="atr_channelmanager_back">
+					<param name="focus" value="4000" />
+				</include>
+			</include>
+		</control>
+		<include content="blk_settings_top">
+			<param name="clock_visible" value="!Control.HasFocus(4610) + !$EXP[channelmanager_list] + !$EXP[channelmanager_settings] + $EXP[channelmanager_front]" />
+			<param name="glass" value="Control.HasFocus(4610)" /><!-- the expanded strip runs under the berths -->
+			<include content="ani_windowopen/close_fade1x_delay1x">
+				<param name="fadeout" value="false" />
+			</include>
 		</include>
 	</controls>
 </window>

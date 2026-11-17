@@ -1,0 +1,623 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Kodi's channel and group managers (DialogPVRChannelManager.xml, DialogPVRGroupManager.xml): two columns of rows with a card
+	     between them, as the playlist editor (notes: coding-notes/copacetic/skin/pvr-channelmanager.md) -->
+
+	<expression name="pvrmanager_topmost">Window.IsModalDialogTopmost(pvrchannelmanager) | Window.IsModalDialogTopmost(pvrgroupmanager)</expression><!-- no other dialog over a manager: it is a modal itself, so modal_open is always true in it -->
+	<expression name="channelmanager_front">Window.IsModalDialogTopmost(pvrchannelmanager) | $EXP[dialog_passthrough]</expression>
+	<expression name="channelmanager_radio">!String.IsEmpty(Window(pvrchannelmanager).Property(IsRadio))</expression><!-- Kodi's own window property, "true" or empty -->
+	<expression name="channelmanager_list">Control.HasFocus(20) | Control.HasFocus(4616)</expression><!-- the channel list, or its entry hold -->
+	<expression name="channelmanager_settings">ControlGroup(3001).HasFocus | Control.HasFocus(4617)</expression>
+
+	<variable name="target_pvrmanager_hold_right"><!-- the card button nearest the right column: Delete, unless Kodi disabled it for this group -->
+		<value condition="Window.IsModalDialogTopmost(pvrgroupmanager) + Control.IsEnabled(28)">28</value>
+		<value condition="Window.IsModalDialogTopmost(pvrgroupmanager)">25</value>
+		<value>4619</value>
+	</variable>
+
+	<!-- Tabs: a hidden two-row table (3000) drives blk_tab; the strip's own focus is the hidden switcher 4610 -->
+
+	<include name="ctn_pvrmanager_tabs">
+		<param name="label_radio" /><!-- the second tab's label, shown while the first is current -->
+		<param name="label_tab" /><!-- the current tab's label -->
+		<param name="radio" /><!-- Kodi's IsRadio as a condition -->
+		<definition>
+			<control type="list" id="3000"><!-- the strip's table only: never focused or scrolled. The current tab is always the first row -->
+				<visible>false</visible>
+				<orientation>horizontal</orientation>
+				<content>
+					<item>
+						<label>$PARAM[label_tab]</label>
+						<icon>icons/Television.png</icon>
+					</item>
+					<item>
+						<visible>![$PARAM[radio]]</visible>
+						<label>$PARAM[label_radio]</label>
+						<icon>icons/Television.png</icon>
+					</item>
+				</content>
+				<itemlayout />
+				<focusedlayout />
+			</control>
+			<control type="button" id="4610"><!-- Left or Right toward the other tab clicks Kodi's TV/Radio 34 (no 34 control needed: the window acts on the sender id) -->
+				<visible allowhiddenfocus="true">false</visible>
+				<onleft condition="$PARAM[radio]">SendClick(34)</onleft>
+				<onright condition="![$PARAM[radio]]">SendClick(34)</onright>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="efx_pvrmanager_switch">
+		<!-- Content slides in from the new tab's side once Kodi has switched: keyed on IsRadio itself, which Kodi sets after its save
+		     question, not on the press. A Conditional is applied, not played, at window open -->
+		<param name="fade" default="false" />
+		<param name="radio" />
+		<definition>
+			<animation type="Conditional" condition="$PARAM[radio]" reversible="false">
+				<effect type="slide" start="120,0" end="0,0" time="transition_0.5x" tween="sine" easing="inout" />
+			</animation>
+			<animation type="Conditional" condition="![$PARAM[radio]]" reversible="false">
+				<effect type="slide" start="-120,0" end="0,0" time="transition_0.5x" tween="sine" easing="inout" />
+			</animation>
+			<animation effect="fade" start="0" end="100" time="transition_1x" condition="[$PARAM[fade]] + [$PARAM[radio]]" reversible="false">Conditional</animation>
+			<animation effect="fade" start="0" end="100" time="transition_1x" condition="[$PARAM[fade]] + ![$PARAM[radio]]" reversible="false">Conditional</animation>
+		</definition>
+	</include>
+
+	<include name="efx_channelmanager_tab_slide"><!-- blk_tab's ani_slide; it passes target_id, read by none here -->
+		<include content="efx_pvrmanager_switch">
+			<param name="radio" value="$EXP[channelmanager_radio]" />
+		</include>
+	</include>
+
+	<include name="btn_pvrmanager_hold">
+		<!-- A column's press toward the card lands here, as the playlist editor's: the column stays lit for 1x, then the card's nearest
+		     button takes focus. A second press crosses to the other column; navigation goes in as nested content -->
+		<param name="id" />
+		<param name="target" />
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<nested />
+				<include content="atr_focus_hold">
+					<param name="modal" value="!$EXP[pvrmanager_topmost]" />
+					<param name="property" value="pvrmanager_held" />
+					<param name="target" value="$PARAM[target]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrmanager_hint">
+		<!-- The right breadcrumb's double-tap hint, as the playlist editor's: the label, then the double caret turned toward the other column -->
+		<param name="label" />
+		<param name="right" /><!-- true: the caret points right -->
+		<param name="visible" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<right>0</right>
+				<width>50%</width>
+				<include content="ani_visible_fade1x_delay1x" />
+				<control type="grouplist">
+					<top>45</top>
+					<height>60</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>0</itemgap>
+					<include content="txt_breadcrumb_label">
+						<param name="font" value="chrome" />
+						<param name="label" value="$PARAM[label]" />
+						<param name="textcolor" value="ghosted50" />
+						<width max="530">auto</width>
+					</include>
+					<control type="group">
+						<width>120</width>
+						<include content="img_breadcrumb">
+							<param name="colordiffuse" value="ghosted50" />
+							<param name="side" value="right" />
+							<param name="texture" value="icons/CaretCircleDoubleDown.png" />
+							<centerright>60</centerright>
+							<include content="ani_conditional_rotate90">
+								<param name="condition" value="$PARAM[right]" />
+							</include>
+							<include content="ani_conditional_rotate270">
+								<param name="condition" value="![$PARAM[right]]" />
+							</include>
+						</include>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_pvrmanager_tracks">
+		<!-- A column's 2px tracks, one per row the list has, as tpl_twolist's -->
+		<param name="id" />
+		<param name="left" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>180</top>
+				<include content="img_twolist_track">
+					<param name="above" value="0" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="0" />
+					<param name="top" value="0" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="1" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="0" />
+					<param name="top" value="120" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="2" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="0" />
+					<param name="top" value="240" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="3" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="0" />
+					<param name="top" value="360" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="4" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="0" />
+					<param name="top" value="480" />
+				</include>
+				<include content="img_twolist_track">
+					<param name="above" value="5" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="left" value="0" />
+					<param name="top" value="600" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrmanager_row">
+		<!-- One 630 row: a 60 plate with the logo at 44, the label over its sub-label, the meta on the right. The fill shows while the
+		     list or its hold has focus; Kodi selects the row it moves (and the row its menu is for): ghosted10 and the up-down caret -->
+		<param name="bar_left" /><!-- 0 on the left column, 626 on the right -->
+		<param name="color_sub" />
+		<param name="color_title" />
+		<param name="dim" default="false" /><!-- the logo at half: a hidden channel -->
+		<param name="fill" />
+		<param name="focused" />
+		<param name="label" />
+		<param name="logo" />
+		<param name="meta" />
+		<param name="sub" />
+		<definition>
+			<control type="image">
+				<visible>[$PARAM[fill]] + !ListItem.IsSelected</visible>
+				<width>630</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted5">common/white.png</texture>
+			</control>
+			<control type="image">
+				<visible>ListItem.IsSelected</visible>
+				<width>630</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted10">common/white.png</texture>
+			</control>
+			<control type="image">
+				<visible>$PARAM[focused]</visible>
+				<left>$PARAM[bar_left]</left>
+				<width>4</width>
+				<height>120</height>
+				<texture colordiffuse="ghosted">common/white.png</texture>
+			</control>
+			<control type="group">
+				<animation effect="fade" start="100" end="50" time="0" condition="$PARAM[dim]">Conditional</animation>
+				<control type="image">
+					<left>30</left>
+					<top>30</top>
+					<width>60</width>
+					<height>60</height>
+					<texture colordiffuse="letterbox50">fills/pvr_logo_plate.png</texture>
+				</control>
+				<control type="image">
+					<left>38</left>
+					<top>38</top>
+					<width>44</width>
+					<height>44</height>
+					<aspectratio>keep</aspectratio>
+					<texture background="true">$PARAM[logo]</texture>
+				</control>
+			</control>
+			<control type="label">
+				<left>120</left>
+				<top>26</top>
+				<width>370</width>
+				<height>38</height>
+				<aligny>center</aligny>
+				<label>$PARAM[label]</label>
+				<textcolor>$PARAM[color_title]</textcolor>
+				<selectedcolor>$PARAM[color_title]</selectedcolor>
+			</control>
+			<control type="label">
+				<left>120</left>
+				<top>64</top>
+				<width>370</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<label>$PARAM[sub]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[color_sub]</textcolor>
+				<selectedcolor>$PARAM[color_sub]</selectedcolor>
+			</control>
+			<control type="label">
+				<visible>!ListItem.IsSelected</visible>
+				<right>30</right>
+				<top>49</top>
+				<width>140</width>
+				<height>22</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$PARAM[meta]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+				<selectedcolor>ghosted50</selectedcolor>
+			</control>
+			<control type="image">
+				<visible>ListItem.IsSelected</visible>
+				<left>552</left>
+				<top>36</top>
+				<width>48</width>
+				<height>48</height>
+				<texture colordiffuse="ghosted">icons/CaretCircleUpDown.png</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="ctn_pvrmanager_list">
+		<!-- One of Kodi's lists as a 630 column of six 120 rows, dimmed whole while focus is elsewhere; navigation goes in as nested content -->
+		<param name="bar_left" />
+		<param name="dim" default="false" />
+		<param name="fill" />
+		<param name="id" />
+		<param name="label" />
+		<param name="left" />
+		<param name="logo" />
+		<param name="meta" />
+		<param name="sub" />
+		<param name="sub_focused" />
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>180</top>
+				<width>630</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<itemlayout height="120" width="630">
+					<include content="blk_pvrmanager_row">
+						<param name="bar_left" value="$PARAM[bar_left]" />
+						<param name="color_sub" value="ghosted50" />
+						<param name="color_title" value="ghosted50" />
+						<param name="dim" value="$PARAM[dim]" />
+						<param name="fill" value="$PARAM[fill]" />
+						<param name="focused" value="false" />
+						<param name="label" value="$PARAM[label]" />
+						<param name="logo" value="$PARAM[logo]" />
+						<param name="meta" value="$PARAM[meta]" />
+						<param name="sub" value="$PARAM[sub]" />
+					</include>
+				</itemlayout>
+				<focusedlayout height="120" width="630">
+					<include content="blk_pvrmanager_row">
+						<param name="bar_left" value="$PARAM[bar_left]" />
+						<param name="color_sub" value="ibis" />
+						<param name="color_title" value="ghosted" />
+						<param name="dim" value="$PARAM[dim]" />
+						<param name="fill" value="$PARAM[fill]" />
+						<param name="focused" value="true" />
+						<param name="label" value="$PARAM[label]" />
+						<param name="logo" value="$PARAM[logo]" />
+						<param name="meta" value="$PARAM[meta]" />
+						<param name="sub" value="$PARAM[sub_focused]" />
+					</include>
+				</focusedlayout>
+				<nested />
+				<include content="atr_scrolltime_default" />
+				<include content="efx_focus_dim"><!-- on the list, not its layouts, as tpl_twolist -->
+					<param name="condition" value="![$PARAM[fill]]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrmanager_card">
+		<!-- The card: what the focused row is, its logo or group thumb on a 400 plate, and a divider over the button row -->
+		<param name="dim" default="false" />
+		<param name="logo" />
+		<param name="logo_size" /><!-- the logo's square, centred on the plate -->
+		<param name="logo_top" />
+		<param name="logo_left" />
+		<param name="meta" />
+		<param name="sub" />
+		<param name="title" />
+		<definition>
+			<control type="group">
+				<left>720</left>
+				<top>180</top>
+				<width>480</width>
+				<height>720</height>
+				<include content="img_ring">
+					<param name="cap" value="12" />
+					<param name="color" value="ghosted10" />
+					<param name="ring" value="borders/screenshots" />
+				</include>
+				<control type="label">
+					<left>40</left>
+					<right>40</right>
+					<top>36</top>
+					<height>37</height>
+					<label>$PARAM[title]</label>
+					<font>default</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+				<control type="label">
+					<left>40</left>
+					<right>40</right>
+					<top>73</top>
+					<height>30</height>
+					<label>$PARAM[sub]</label>
+					<font>description_s</font>
+					<textcolor>ibis</textcolor>
+				</control>
+				<control type="label">
+					<left>40</left>
+					<right>40</right>
+					<top>108</top>
+					<height>22</height>
+					<label>$PARAM[meta]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="group">
+					<animation effect="fade" start="100" end="50" time="0" condition="$PARAM[dim]">Conditional</animation>
+					<control type="image"><!-- the playlist editor's 400 art mask, so the plate keeps its 12 corner -->
+						<left>40</left>
+						<top>160</top>
+						<width>400</width>
+						<height>400</height>
+						<texture colordiffuse="letterbox50" diffuse="diffuses/playlisteditor_thumb_1x1.png">common/white.png</texture>
+					</control>
+					<control type="image">
+						<left>$PARAM[logo_left]</left>
+						<top>$PARAM[logo_top]</top>
+						<width>$PARAM[logo_size]</width>
+						<height>$PARAM[logo_size]</height>
+						<aspectratio>keep</aspectratio>
+						<texture background="true">$PARAM[logo]</texture>
+					</control>
+				</control>
+				<include content="img_divider_horizontal">
+					<top>600</top>
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_pvrmanager_bar">
+		<!-- The bottom bar: the twolists' line and left label, and up to five 64 buttons right-aligned as the settings panels' (the last
+		     centres on 1810); the buttons' and icons' includes go in by name, the strip's Back as nested content -->
+		<param name="buttons" />
+		<param name="icons" />
+		<param name="label" />
+		<param name="onleft" />
+		<param name="onright" />
+		<param name="onup" />
+		<definition>
+			<include content="blk_twolist_bar">
+				<include content="txt_twolist_bar">
+					<param name="label" value="$PARAM[label]" />
+					<param name="left" value="90" />
+					<param name="top" value="60" />
+				</include>
+			</include>
+			<include content="grp_button_strip"><!-- not in a group: Kodi fills a nested only at a definition's top level or one below -->
+				<param name="align" value="right" />
+				<param name="height" value="64" />
+				<param name="left" value="1378" />
+				<param name="onleft" value="$PARAM[onleft]" />
+				<param name="onright" value="$PARAM[onright]" />
+				<param name="onup" value="$PARAM[onup]" />
+				<param name="orientation" value="horizontal" />
+				<param name="top" value="973" />
+				<param name="width" value="464" />
+				<nested />
+				<include content="$PARAM[buttons]" />
+			</include>
+			<include content="grp_button_icons"><!-- the strip's rect inset 8 -->
+				<param name="align" value="right" />
+				<param name="height" value="48" />
+				<param name="left" value="1386" />
+				<param name="orientation" value="horizontal" />
+				<param name="top" value="981" />
+				<param name="width" value="448" />
+				<include content="$PARAM[icons]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="atr_pvrmanager_settings_row">
+		<!-- One of Kodi's channel settings as a 630 row of the right column: label left, value right, the right column's bar and field
+		     (atr_panel_focus's, on this column's focus) -->
+		<width>630</width>
+		<textoffsetx>30</textoffsetx>
+		<texturefocus border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
+		<texturenofocus border="0,0,5,0" flipx="true" colordiffuse="$VAR[color_channelmanager_field]">controls/Sideline_field.png</texturenofocus>
+	</include>
+
+	<include name="atr_pvrmanager_radio_value">
+		<!-- a radio button's value as text: with no radio size Kodi writes On or Off into label2 (GUIRadioButtonControl.cpp:216-219, :112-113) -->
+		<radiowidth>0</radiowidth>
+		<radioheight>0</radioheight>
+		<textureradioonfocus />
+		<textureradioonnofocus />
+		<textureradioondisabled />
+		<textureradioofffocus />
+		<textureradiooffnofocus />
+		<textureradiooffdisabled />
+	</include>
+
+	<variable name="color_channelmanager_field"><!-- the settings rows' field and track only while that column has focus; never empty: 0 falls back to white -->
+		<value condition="$EXP[channelmanager_settings]">ghosted</value>
+		<value>transparent</value>
+	</variable>
+
+	<!-- Channel manager -->
+
+	<include name="atr_channelmanager_back">
+		<!-- Back with unsaved edits (Kodi enables Apply 5 only then) asks Kodi's own save question through the helper. Kodi's Back would
+		     close and discard first, so the id lands focus on 4609, which consumes it; the helper puts focus back on a cancel -->
+		<param name="focus" />
+		<definition>
+			<onback condition="Control.IsEnabled(5)">RunScript(script.copacetic.helper,action=pvr_manager_back,focus=$PARAM[focus])</onback>
+			<onback condition="Control.IsEnabled(5)">4609</onback>
+		</definition>
+	</include>
+
+	<variable name="label_channelmanager_tab">
+		<value condition="$EXP[channelmanager_radio]">$LOCALIZE[10705]</value>
+		<value>$LOCALIZE[10700]</value>
+	</variable>
+	<variable name="label_channelmanager_number"><!-- Kodi numbers a hidden channel 0 -->
+		<value condition="!ListItem.Property(ActiveChannel)">$LOCALIZE[19022]</value>
+		<value>$INFO[ListItem.Property(Number)]</value>
+	</variable>
+	<variable name="label_channelmanager_sub">
+		<value condition="ListItem.Property(Changed)">$LOCALIZE[31687]</value>
+		<value>$INFO[ListItem.Property(ClientName)]</value>
+	</variable>
+	<variable name="label_channelmanager_meta">
+		<value condition="$EXP[channelmanager_radio]">$VAR[label_channelmanager_number]  •  $LOCALIZE[19021]</value>
+		<value>$VAR[label_channelmanager_number]  •  $LOCALIZE[19020]</value>
+	</variable>
+	<variable name="label_channelmanager_hide">
+		<value condition="ListItem.Property(ActiveChannel)">$LOCALIZE[31684]</value>
+		<value>$LOCALIZE[31685]</value>
+	</variable>
+	<variable name="label_channelmanager_lock">
+		<value condition="ListItem.Property(ParentalLocked)">$LOCALIZE[12333]</value>
+		<value>$LOCALIZE[31686]</value>
+	</variable>
+	<variable name="texture_channelmanager_hide">
+		<value condition="ListItem.Property(ActiveChannel)">icons/EyeSlash.png</value>
+		<value>icons/Eye.png</value>
+	</variable>
+	<variable name="texture_channelmanager_lock"><!-- placeholders for Phosphor Lock and LockOpen -->
+		<value condition="ListItem.Property(ParentalLocked)">icons/LockLaminatedOpen_bold.png</value>
+		<value>icons/LockLaminated_bold.png</value>
+	</variable>
+	<variable name="label_channelmanager_logo"><!-- the logo's file: haspath keeps its name in view -->
+		<value condition="String.IsEmpty(ListItem.Property(Icon))">$LOCALIZE[19283]</value>
+		<value>$INFO[ListItem.Property(Icon)]</value>
+	</variable>
+	<variable name="color_channelmanager_logo"><!-- as button 9's own label -->
+		<value condition="!Control.IsEnabled(9)">ghosted20</value>
+		<value condition="Control.HasFocus(9)">ghosted</value>
+		<value>ghosted50</value>
+	</variable>
+	<variable name="label_channelmanager_bar">
+		<value condition="ControlGroup(4000).HasFocus">$INFO[System.CurrentControl]</value>
+		<value condition="Control.IsEnabled(5)">$INFO[Container(20).CurrentItem]/$INFO[Container(20).NumItems,, $LOCALIZE[31117]]  •  $LOCALIZE[31687]</value>
+		<value>$INFO[Container(20).CurrentItem]/$INFO[Container(20).NumItems,, $LOCALIZE[31117]]</value>
+	</variable>
+	<variable name="label_channelmanager_hint">
+		<value condition="$EXP[channelmanager_settings]">$LOCALIZE[19019]</value>
+		<value>$LOCALIZE[10004]</value>
+	</variable>
+
+	<include name="blk_channelmanager_buttons">
+		<include content="btn_modal">
+			<param name="id" value="30" />
+			<param name="label" value="$LOCALIZE[19048]" />
+		</include>
+		<include content="btn_modal">
+			<param name="id" value="35" />
+			<param name="label" value="$LOCALIZE[19041]" />
+		</include>
+		<include content="btn_modal"><!-- Kodi enables it only while an add-on can add channels -->
+			<param name="id" value="31" />
+			<param name="label" value="$LOCALIZE[19046]" />
+			<param name="visible" value="Control.IsEnabled(31)" />
+		</include>
+		<include content="btn_modal"><!-- Kodi's Apply: saves and stays; enabled only while there are unsaved edits -->
+			<param name="id" value="5" />
+			<param name="label" value="$LOCALIZE[190]" />
+		</include>
+		<include content="btn_modal"><!-- Kodi's Cancel would close and discard: this asks first, as Back does -->
+			<param name="id" value="4001" />
+			<param name="label" value="$LOCALIZE[15067]" />
+			<onclick condition="Control.IsEnabled(5)">RunScript(script.copacetic.helper,action=pvr_manager_back,focus=4000)</onclick>
+			<onclick condition="!Control.IsEnabled(5)">SendClick(6)</onclick>
+		</include>
+	</include>
+
+	<include name="blk_channelmanager_button_icons">
+		<include content="img_modal_button">
+			<param name="icon" value="icons/RowsPlusBottom.png" /><!-- placeholder for Phosphor ListPlus -->
+			<param name="id" value="30" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/ArrowClockwise.png" />
+			<param name="id" value="35" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/Plus.png" />
+			<param name="id" value="31" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/Check.png" />
+			<param name="id" value="5" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/X.png" />
+			<param name="id" value="4001" />
+		</include>
+	</include>
+
+	<include name="blk_channelmanager_settings">
+		<!-- Kodi's channel settings, by their ids. Kodi disables them all while the list is empty -->
+		<control type="radiobutton" id="7">
+			<label>$LOCALIZE[19074]</label>
+			<include content="atr_pvrmanager_settings_row" />
+			<include content="atr_pvrmanager_radio_value" />
+		</control>
+		<control type="edit" id="8">
+			<label>$LOCALIZE[31688]</label>
+			<include content="atr_pvrmanager_settings_row" />
+		</control>
+		<control type="button" id="9"><!-- the file shows beside it, shortened in the middle (txt in DialogPVRChannelManager.xml) -->
+			<label>$LOCALIZE[31689]</label>
+			<include content="atr_pvrmanager_settings_row" />
+		</control>
+		<control type="radiobutton" id="12">
+			<label>$LOCALIZE[19222]</label>
+			<include content="atr_pvrmanager_settings_row" />
+			<include content="atr_pvrmanager_radio_value" />
+		</control>
+		<control type="spincontrolex" id="13"><!-- Kodi's only source is Client; its value sits where the arrows were -->
+			<spinwidth>1</spinwidth>
+			<label>$LOCALIZE[31690]</label>
+			<textureup />
+			<textureupfocus />
+			<texturedown />
+			<texturedownfocus />
+			<include content="atr_pvrmanager_settings_row" />
+		</control>
+		<control type="radiobutton" id="14"><!-- Kodi asks for the PIN before it changes -->
+			<label>$LOCALIZE[31691]</label>
+			<include content="atr_pvrmanager_settings_row" />
+			<include content="atr_pvrmanager_radio_value" />
+		</control>
+	</include>
+
+</includes>
