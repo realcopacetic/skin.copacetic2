@@ -4,6 +4,7 @@
 	     between them, as the playlist editor (notes: coding-notes/copacetic/skin/pvr-channelmanager.md) -->
 
 	<expression name="pvrmanager_covered">!Window.IsModalDialogTopmost(pvrchannelmanager) + !Window.IsModalDialogTopmost(pvrgroupmanager)</expression><!-- another dialog over a manager: it is a modal itself, so modal_open is always true in it -->
+	<expression name="channelmanager_ask">Control.IsEnabled(5) + String.IsEmpty(Window(pvrchannelmanager).Property(pvrmanager_asking))</expression><!-- unsaved edits, and the helper's question isn't already on its way -->
 	<expression name="channelmanager_front">Window.IsModalDialogTopmost(pvrchannelmanager) | $EXP[dialog_passthrough]</expression>
 	<expression name="channelmanager_radio">!String.IsEmpty(Window(pvrchannelmanager).Property(IsRadio))</expression><!-- Kodi's own window property, "true" or empty -->
 	<expression name="channelmanager_list">Control.HasFocus(20) | Control.HasFocus(4616)</expression><!-- the channel list, or its entry hold -->
@@ -377,11 +378,13 @@
 
 	<include name="atr_channelmanager_back">
 		<!-- Back with unsaved edits (Kodi enables Apply 5 only then) asks Kodi's own save question through the helper. Kodi's Back would
-		     close and discard first, so the id lands focus on 4609, which consumes it; the helper puts focus back on a cancel -->
+		     close and discard first, so the id lands focus on 4609, which consumes it; the helper puts focus back on a cancel.
+		     pvrmanager_asking holds off a second run until the helper clears it -->
 		<param name="focus" />
 		<definition>
-			<onback condition="Control.IsEnabled(5)">RunScript(script.copacetic.helper,action=pvr_manager_back,focus=$PARAM[focus])</onback>
-			<onback condition="Control.IsEnabled(5)">4609</onback>
+			<onback condition="$EXP[channelmanager_ask]">SetProperty(pvrmanager_asking,true,pvrchannelmanager)</onback>
+			<onback condition="$EXP[channelmanager_ask]">RunScript(script.copacetic.helper,action=pvr_manager_back,focus=$PARAM[focus],busy=pvrmanager_asking)</onback>
+			<onback condition="Control.IsEnabled(5)">4609</onback><!-- not on the property: Kodi reads the id after the builtins have set it (GUIWindow.cpp:966-967) -->
 		</definition>
 	</include>
 
@@ -453,11 +456,13 @@
 		<include content="btn_modal"><!-- Kodi's Apply: saves and stays; enabled only while there are unsaved edits -->
 			<param name="id" value="5" />
 			<param name="label" value="$LOCALIZE[190]" />
+			<onclick>SetFocus(4001)</onclick><!-- Kodi's SaveList disables 5 before this runs, so focus would fall back to list 20 -->
 		</include>
 		<include content="btn_modal"><!-- Kodi's Cancel would close and discard: this asks first, as Back does -->
 			<param name="id" value="4001" />
 			<param name="label" value="$LOCALIZE[15067]" />
-			<onclick condition="Control.IsEnabled(5)">RunScript(script.copacetic.helper,action=pvr_manager_back,focus=4000)</onclick>
+			<onclick condition="$EXP[channelmanager_ask]">SetProperty(pvrmanager_asking,true,pvrchannelmanager)</onclick>
+			<onclick condition="$EXP[channelmanager_ask]">RunScript(script.copacetic.helper,action=pvr_manager_back,focus=4000,busy=pvrmanager_asking)</onclick>
 			<onclick condition="!Control.IsEnabled(5)">SendClick(6)</onclick>
 		</include>
 	</include>
