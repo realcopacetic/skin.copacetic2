@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<!-- listings: a reading view for items that are a picture plus words (episodes, add-on feeds), id 58, media windows only.
-	     Real item layouts as grid and marquee: no slots, multiart or secondary rail. Focus rests on the second row, so the progress bar has fixed coordinates -->
+	     Real item layouts as grid and marquee: no slots or secondary rail. Focus rests on the second row, so the progress bar has fixed coordinates.
+	     The backdrop is an episode's or add-on row's own thumbnail at fanart, so multiart is off for those rows only (params_multiart_3400) -->
 
-	<variable name="texture_listings"><!-- an episode's or add-on row's own thumbnail first (an add-on's videos rarely carry fanart of their own); a movie's or music video's is Kodi's extracted frame -->
-		<value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default) + [String.IsEqual(ListItem.DBType,episode) | String.IsEmpty(ListItem.DBType)]">$INFO[ListItem.Art(thumb)]</value>
+	<expression name="listings_thumb_own">!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default) + [String.IsEqual(ListItem.DBType,episode) | String.IsEmpty(ListItem.DBID)]</expression><!-- an episode's or add-on row's thumbnail (add-on rows carry no DBID); a library movie's or music video's is Kodi's extracted frame -->
+
+	<variable name="texture_listings"><!-- the row's own thumbnail first: an add-on's videos rarely carry fanart of their own -->
+		<value condition="$EXP[listings_thumb_own]">$INFO[ListItem.Art(thumb)]</value>
 		<value>$VAR[texture_primary_fanart0]</value>
 	</variable>
 
@@ -43,7 +46,7 @@
 				<param name="condition" value="$EXP[art_fanart_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_fanart_large" />
 				<param name="height" value="303" />
-				<param name="icon_visible" value="String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)" />
+				<param name="icon_visible" value="!$EXP[listings_thumb_own]" /><!-- else the fallback decides: empty when the row has fanart -->
 				<param name="id" value="$PARAM[id]" />
 				<param name="plot_height" value="89" /><!-- three lines, the third's descenders whole -->
 				<param name="ring" value="borders/focus_251" />
