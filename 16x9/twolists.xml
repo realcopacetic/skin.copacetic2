@@ -556,14 +556,19 @@
 	</variable>
 
 	<variable name="params_playlisteditor_focus"><!-- the guard's list: the serve is for the row that list holds -->
-		<value condition="$EXP[playlisteditor_read_right]">target=100&amp;focus_guard=$INFO[Container(100).CurrentItem]</value>
-		<value>target=50&amp;focus_guard=$INFO[Container(50).CurrentItem]</value>
+		<value condition="$EXP[playlisteditor_read_right]">target=100&amp;focus_guard=$INFO[Container(100).CurrentItem]&amp;hold_key=playlisteditor_100</value>
+		<value>target=50&amp;focus_guard=$INFO[Container(50).CurrentItem]&amp;hold_key=playlisteditor_50</value>
+	</variable>
+	<variable name="params_playlisteditor_held"><!-- as params_held_{region}: the helper's count of held serves, only on the row a hold named
+	     (artwork_held_playlisteditor_*), so a quick return there serves again and no other row's URL changes -->
+		<value condition="$EXP[playlisteditor_read_right] + String.IsEqual(Window(home).Property(artwork_held_playlisteditor_100),Container(100).CurrentItem)">&amp;holds=$INFO[Window(home).Property(artwork_holds_unstamped)]</value>
+		<value condition="!$EXP[playlisteditor_read_right] + String.IsEqual(Window(home).Property(artwork_held_playlisteditor_50),Container(50).CurrentItem)">&amp;holds=$INFO[Window(home).Property(artwork_holds_unstamped)]</value>
 	</variable>
 	<expression name="playlisteditor_no_art">[$EXP[playlisteditor_read_right] + String.IsEmpty(Container(100).ListItem.Art(thumb))] | [!$EXP[playlisteditor_read_right] + String.IsEmpty(Container(50).ListItem.Art(thumb))]</expression>
 	<variable name="content_artwork_playlisteditor"><!-- the card's art blurred; none: the empty folder retires the blur to the slideshow under it. The art URL last: a "|" ends a plugin URL's options.
-	     holds: the helper's count of held serves, so a quick return to a row whose serve the move held serves again (9300 is hidden through the move, so it never read the other row's URL) -->
+	     9300 is hidden through a move, so a quick return to a row whose serve the move held needs params_playlisteditor_held to serve again -->
 		<value condition="$EXP[playlisteditor_no_art]">special://skin/extras/empty/</value>
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_playlisteditor_focus]&amp;holds=$INFO[Window(home).Property(artwork_holds)]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_var=texture_playlisteditor_art&amp;background_url=$VAR[texture_playlisteditor_art]</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_playlisteditor_focus]$VAR[params_playlisteditor_held]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_var=texture_playlisteditor_art&amp;background_url=$VAR[texture_playlisteditor_art]</value>
 	</variable>
 
 	<include name="btn_twolist_hold">
