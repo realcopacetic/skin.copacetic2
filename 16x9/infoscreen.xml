@@ -215,11 +215,19 @@
 					<param name="clearlogo_texture" value="$VAR[texture_clearlogo_details]" />
 					<param name="entrance" value="efx_infoscreen_step1" />
 					<param name="height_max" value="120" /><!-- two lines of title_wide_l -->
-					<param name="identity_label" value="$VAR[label_identity_details]" />
+					<param name="identity_label" value="$VAR[label_identity_show_details]" />
 					<param name="text_width" value="960" /><!-- the stack's width -->
 					<param name="textcolor" value="ghosted" /><!-- the title with no logo -->
 					<param name="width" value="640" /><!-- the logo's max width -->
 				</include>
+				<control type="label"><!-- a season or episode: the item itself under its show's identity (Ash, 17 Nov: the dialog named the show, not the item) -->
+					<visible>String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</visible>
+					<height>44</height><!-- title_wide_s's line, one line: 240 + 44 + 45 + 435 and three 45 gaps fill the 900 stack (899) -->
+					<label>$VAR[label_line_details]</label>
+					<font>title_wide_s</font>
+					<textcolor>ibis</textcolor>
+					<include content="efx_infoscreen_step1" />
+				</control>
 				<control type="grouplist"><!-- meta row: stars, then the label; with no rating the label closes up -->
 					<height>45</height>
 					<orientation>horizontal</orientation>
@@ -343,19 +351,26 @@
 		<value>$LOCALIZE[305]</value>
 	</variable>
 
-	<!-- the info dialogs' slate cell: txt_slate fed by the slot's caption, value and visibility -->
+	<!-- the info dialogs' slate cell: txt_slate fed by the slot's caption, value and visibility; a Video, Audio or
+	     Subtitles cell draws its value as chips (Ash, 17 Nov) -->
 	<include name="blk_infoscreen_slate">
 		<definition>
 			<include content="txt_slate">
 				<param name="caption" value="$VAR[label_caption_slate_$PARAM[slot]]" />
+				<param name="chips" value="true" />
+				<param name="slot" value="$PARAM[slot]" />
 				<param name="value" value="$VAR[label_value_slate_$PARAM[slot]]" />
+				<param name="value_visible" value="!$EXP[slate_chips_$PARAM[slot]]" />
 				<param name="visible" value="$EXP[slate_visible_$PARAM[slot]]" />
 			</include>
 		</definition>
 	</include>
 	<include name="txt_slate"><!-- a grid cell: caption over value; hidden, its column closes up. The info dialogs and PVR info -->
 		<param name="caption" />
+		<param name="chips" default="false" />
+		<param name="slot" default="" />
 		<param name="value" />
+		<param name="value_visible" default="true" />
 		<param name="visible" />
 		<definition>
 			<control type="group">
@@ -368,12 +383,69 @@
 					<textcolor>ghosted50</textcolor>
 				</control>
 				<control type="label">
+					<visible>$PARAM[value_visible]</visible>
 					<top>37</top>
 					<height>38</height>
 					<label>$PARAM[value]</label>
 					<font>description_l</font>
 					<textcolor>ibis</textcolor>
 				</control>
+				<include content="grp_slate_chips" condition="$PARAM[chips]">
+					<param name="slot" value="$PARAM[slot]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="grp_slate_chips"><!-- the stream parts, one chip each; an empty part's chip hides and the row closes up -->
+		<control type="grouplist">
+			<visible>$EXP[slate_chips_$PARAM[slot]]</visible>
+			<top>37</top>
+			<height>38</height>
+			<orientation>horizontal</orientation>
+			<itemgap>12</itemgap>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_resolution]" />
+				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]] + !String.IsEmpty(ListItem.VideoResolution)" />
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_hdr]" />
+				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]] + [String.IsEqual(ListItem.HDRType,dolbyvision) | String.IsEqual(ListItem.HDRType,hdr10) | String.IsEqual(ListItem.HDRType,hlg)]" /><!-- label_hdr's three -->
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_videocodec]" />
+				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]] + !String.IsEmpty(ListItem.VideoCodec)" />
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_audiocodec]$VAR[label_audiochannels, ]" />
+				<param name="visible" value="$EXP[slate_chips_audio_$PARAM[slot]] + !String.IsEmpty(ListItem.AudioCodec)" />
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_language_audio]$VAR[label_audio_more, ]" />
+				<param name="visible" value="$EXP[slate_chips_audio_$PARAM[slot]] + !String.IsEmpty(ListItem.AudioLanguage)" />
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_language_subtitle]$VAR[label_subtitles_more, ]" />
+				<param name="visible" value="$EXP[slate_chips_subtitles_$PARAM[slot]] + !String.IsEmpty(ListItem.SubtitleLanguage)" />
+			</include>
+		</control>
+	</include>
+	<include name="btn_chip"><!-- a stream detail in a 2 px ghosted20 outline, as wide as its text: the 1× texture's 9 px caps keep their corners -->
+		<param name="label" />
+		<param name="visible" />
+		<definition>
+			<control type="button">
+				<visible>$PARAM[visible]</visible>
+				<enable>false</enable><!-- never focusable; a disabled button still draws its nofocus texture -->
+				<width>auto</width>
+				<height>38</height>
+				<aligny>center</aligny>
+				<textoffsetx>12</textoffsetx>
+				<label>$PARAM[label]</label>
+				<font>meta</font>
+				<textcolor>ghosted</textcolor>
+				<disabledcolor>ghosted</disabledcolor>
+				<texturefocus border="9,0,9,0" colordiffuse="ghosted20">borders/chip.png</texturefocus>
+				<texturenofocus border="9,0,9,0" colordiffuse="ghosted20">borders/chip.png</texturenofocus>
 			</control>
 		</definition>
 	</include>
@@ -991,10 +1063,11 @@
 		<value>plugin://script.copacetic.helper/?info=similar_music&amp;type=album&amp;id=$INFO[ListItem.DBID]&amp;seed=album&amp;limit=20&amp;randomise=$INFO[Window(home).Property(random_seed)]&amp;label=$INFO[ListItem.Genre]&amp;exclude_value=$INFO[ListItem.Album]</value>
 	</variable>
 
-	<variable name="label_meta_episode"><!-- the episode meta row's lead: 2x05 • 42 min, as the views' season x episode (label_episode_{region}); the minutes alone with no episode number -->
-		<value condition="String.IsEmpty(ListItem.Episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]</value>
-		<value condition="Integer.IsLess(ListItem.Episode,10)">$INFO[ListItem.Season]$INFO[ListItem.Episode,x0]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]</value>
-		<value>$INFO[ListItem.Season]$INFO[ListItem.Episode,x]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]</value>
+	<variable name="label_line_details"><!-- the line under a season's or episode's show identity: Season 1; 2x05 • Title, as the views' season x episode (label_episode_{region}); the title alone with no episode number -->
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label]</value>
+		<value condition="String.IsEmpty(ListItem.Episode)">$INFO[ListItem.Title]</value>
+		<value condition="Integer.IsLess(ListItem.Episode,10)">$INFO[ListItem.Season]$INFO[ListItem.Episode,x0]$INFO[ListItem.Title, • ]</value>
+		<value>$INFO[ListItem.Season]$INFO[ListItem.Episode,x]$INFO[ListItem.Title, • ]</value>
 	</variable>
 
 	<variable name="label_endtime_resume"><!-- a resumable item: when it would end if resumed now; none with no duration, which Kodi's end time subtracts from -->
@@ -1010,6 +1083,10 @@
 		<value condition="$EXP[infoscreen_metadata_ready]">$INFO[Container(9000).ListItem.Property(set_first_year)]$INFO[Container(9000).ListItem.Property(set_last_year),–]</value>
 	</variable>
 
+	<variable name="label_identity_show_details"><!-- the Play tab's identity: a season or episode is its show's, with the item on the line under it (label_line_details) -->
+		<value condition="[String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
+		<value>$VAR[label_identity_details]</value>
+	</variable>
 	<variable name="label_identity_details">
 		<value condition="Window.Is(addoninformation)">$INFO[ListItem.AddonName]</value><!-- an add-on picked from Dependencies has no label, only its add-on info -->
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
