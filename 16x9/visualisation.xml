@@ -12,6 +12,7 @@
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
 	<expression name="visualisation_large_cover">Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_width),500) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_height),500)</expression><!-- the song's cover is 500 or more on its short side, measured by 9300 (icon_shape) on Kodi's cached copy; none (Kodi's default cover) lists no size. Held per song by 5323 -->
+	<expression name="visualisation_cover_measured">!Container(9300).IsUpdating + !$EXP[musicosd_rails] + [String.StartsWith(Container(9300).ListItem.Property(current),player/) | Integer.IsEqual(Container(9300).NumItems,0)]</expression><!-- 9300 (this window's: the music OSD has its own) lists the playing song's serve, or none (no cover): not a held serve, nor a rail item's -->
 	<expression name="visualisation_cover_switching">[Control.IsVisible(5323) + !Control.IsVisible(5324)] | [!Control.IsVisible(5323) + Control.IsVisible(5324)]</expression><!-- a new song's cover changed size: the art and the column are out until 5324 moves them -->
 	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression><!-- MusicPlayer.Codec is the decoder's ffmpeg name -->
 
@@ -93,14 +94,7 @@
 			<visible>$EXP[visualisation_blur]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
-		<control type="group" id="5323"><!-- a large cover, held while 9300 serves: it changes only when a song's serve lands, as reruns measure the same cover -->
-			<visible>[!Container(9300).IsUpdating + $EXP[visualisation_large_cover]] | [Container(9300).IsUpdating + Control.IsVisible(5323)]</visible>
-		</control>
-		<control type="group" id="5324"><!-- 5323 0.5x late both ways (a delayed Visible, a held Hidden): the art and the column change place while out -->
-			<visible>Control.IsVisible(5323)</visible>
-			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
-			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
-		</control>
+		<include content="dly_visualisation_cover" />
 		<control type="group" id="5510"><!-- lyrics not found: up 5 s after the helper finds none, when the details come back until the next song (lyrics_shown) -->
 			<visible>Skin.HasSetting(lyrics) + $EXP[lyrics_missing]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
@@ -212,6 +206,19 @@
 		</control>
 		<include content="blk_lyrics_lines" />
 		<include content="blk_visualisation_upnext" />
+	</include>
+
+	<include name="dly_visualisation_cover">
+		<!-- The cover's size, in the visualisation and the music OSD, each reading its own 9300. 5323: a large cover, measured once a
+		     song's serve lands, else Home's visualisation_small_cover (Timers.xml), so it holds while 9300 serves and the OSD opens right -->
+		<control type="group" id="5323">
+			<visible>[$EXP[visualisation_cover_measured] + $EXP[visualisation_large_cover]] | [!$EXP[visualisation_cover_measured] + String.IsEmpty(Window(home).Property(visualisation_small_cover))]</visible>
+		</control>
+		<control type="group" id="5324"><!-- 5323 0.5x late both ways (a delayed Visible, a held Hidden): the art and the column change place while out -->
+			<visible>Control.IsVisible(5323)</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
 	</include>
 
 	<include name="blk_visualisation_progress"><!-- the whole screen is the progress bar: the played part lighter, a line on its edge -->
@@ -404,15 +411,28 @@
 	</variable>
 
 	<include name="blk_musicosd">
+		<!-- On the 780 square at 150,150, or with a small cover (5324, the OSD's own) on the 390 art at 345,345: the same grid, and the
+		     seek bar 390 wide from 30 under the art (Figma "musicvisualisation - osd - small cover"). Both squares centre on 540,540 -->
 		<control type="group">
 			<left>150</left>
 			<top>150</top>
 			<width>780</width>
 			<height>780</height>
+			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation><!-- out while a song change moves it -->
 			<control type="image"><!-- a uniform dim, no gradient: the art at 40 % over black -->
+				<visible>Control.IsVisible(5324)</visible>
 				<texture colordiffuse="letterbox60" diffuse="diffuses/square_720.png">common/white.png</texture>
 			</control>
-			<control type="group" id="4000"><!-- the grid, 288 x 96 centred on the art: Up and Down keep the column, Down from the second row to the seek bar -->
+			<control type="image"><!-- the small cover's: over its 390 art only, clear of the column at 915 -->
+				<visible>!Control.IsVisible(5324)</visible>
+				<left>195</left>
+				<top>195</top>
+				<width>390</width>
+				<height>390</height>
+				<texture colordiffuse="letterbox60" diffuse="diffuses/square_720.png">common/white.png</texture>
+			</control>
+			<control type="group" id="4000"><!-- the grid, 288 x 96 centred on the art (at 396,492 on either: both centre on 540,540): Up and Down keep the
+			     column, Down from the second row to the seek bar -->
 				<left>246</left>
 				<top>342</top>
 				<width>288</width>
@@ -579,79 +599,25 @@
 					<param name="align" value="center" />
 				</include>
 			</control>
-			<include content="blk_musicosd_seekbar" />
-		</control>
-	</include>
-
-	<include name="blk_musicosd_seekbar">
-		<!-- At the art's foot, its width less 30 each side: the times over the track (elapsed left, duration right), and above them the jump
-		     Left and Right add up (Kodi's step seeks, as full-screen video) or buffering; Up goes back to the slot it came from -->
-		<control type="group">
-			<left>30</left>
-			<top>652</top>
-			<width>720</width>
-			<height>98</height>
-			<control type="label"><!-- the jumps over the times, as the video seek bar's (DialogSeekBar.xml) -->
-				<visible>$EXP[osd_skip_back]</visible>
-				<width>360</width>
-				<height>22</height>
-				<aligny>center</aligny>
-				<label>$VAR[label_osd_skip]</label>
-				<font>meta</font>
-				<textcolor>ghosted50_flat</textcolor>
-				<include content="ani_visible/hidden_fade1x" />
-			</control>
-			<control type="label">
-				<visible>$EXP[osd_skip_forward]</visible>
-				<left>360</left>
-				<width>360</width>
-				<height>22</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<label>$VAR[label_osd_skip]</label>
-				<font>meta</font>
-				<textcolor>ghosted50_flat</textcolor>
-				<include content="ani_visible/hidden_fade1x" />
-			</control>
-			<control type="label">
-				<visible>Player.Caching + !$EXP[osd_skip_back]</visible><!-- the jump back's spot; waits 3x, so a seek's short cache doesn't flash it -->
-				<width>360</width>
-				<height>22</height>
-				<aligny>center</aligny>
-				<label>$VAR[label_osd_buffering]</label>
-				<font>meta</font>
-				<textcolor>ghosted50_flat</textcolor>
-				<include content="ani_visible_fade1x">
-					<param name="delay" value="3x" />
-				</include>
-			</control>
-			<control type="label">
-				<top>36</top>
-				<width>360</width>
-				<height>22</height>
-				<aligny>center</aligny>
-				<label>$INFO[Player.Time]</label>
-				<font>meta</font>
-				<textcolor>ghosted50_flat</textcolor>
-			</control>
-			<control type="label">
-				<left>360</left>
-				<top>36</top>
-				<width>360</width>
-				<height>22</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<label>$INFO[Player.Duration]</label>
-				<font>meta</font>
-				<textcolor>ghosted50_flat</textcolor>
-			</control>
-			<include content="grp_osd_track">
-				<param name="top" value="68" />
+			<include content="blk_musicosd_seekbar">
+				<param name="half" value="360" />
+				<param name="left" value="30" />
+				<param name="top" value="652" />
+				<param name="visible" value="Control.IsVisible(5324)" />
 				<param name="width" value="720" />
 			</include>
-			<control type="button" id="64"><!-- the seek: Kodi's step seeks sum the presses, then seek once (the video OSD's slider seeks per press) -->
+			<include content="blk_musicosd_seekbar">
+				<param name="half" value="195" />
+				<param name="left" value="195" />
+				<param name="top" value="615" /><!-- 765, 30 under the art: the jump row's 22 + 14 (kept while empty), the times at 801, the bar 833 to 863 -->
+				<param name="visible" value="!Control.IsVisible(5324)" />
+				<param name="width" value="390" />
+			</include>
+			<control type="button" id="64"><!-- the seek: Kodi's step seeks sum the presses, then seek once (the video OSD's slider seeks per press). One
+			     for both seek bars (draws nothing); Up goes back to the slot it came from -->
 				<enable>Player.HasDuration</enable><!-- a stream has nothing to seek: Down from the grid passes on to the rails -->
-				<top>68</top>
+				<left>30</left>
+				<top>720</top>
 				<width>720</width>
 				<height>30</height>
 				<texturefocus />
@@ -660,18 +626,97 @@
 				<onright>Action(StepForward)</onright>
 				<onup>4000</onup>
 				<ondown>3600</ondown>
-			</control>
-			<control type="slider"><!-- the nib at the seek's target while 64 has focus, the video slider's (btn_osd_scrub): unfocusable, it draws
-			     its plain nib; the bar is 60 tall, so the 8 x 60 nib draws at 4 x 30 -->
-				<visible>Control.HasFocus(64)</visible>
-				<top>68</top>
-				<width>720</width>
-				<height>30</height>
-				<info>Player.SeekBar</info>
-				<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
-				<textureslidernib colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernib>
+				<animation effect="slide" end="165,-37" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- on the small seek bar's track, 345,833; still 720 wide (a width can't be conditional), so a mouse reaches 330 past it -->
 			</control>
 		</control>
+	</include>
+
+	<include name="blk_musicosd_seekbar">
+		<!-- What the seek shows: the times over the track (elapsed left, duration right), and above them the jump Left and Right add up
+		     (Kodi's step seeks, as full-screen video) or buffering. At the 780 art's foot, its width less 30 each side, or 30 under the
+		     small art, its width, from 765. The jump row keeps its place while empty, so nothing moves. The seek itself is 64, in blk_musicosd -->
+		<param name="half" />
+		<param name="left" />
+		<param name="top" />
+		<param name="visible" />
+		<param name="width" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>98</height>
+				<control type="label"><!-- the jumps over the times, as the video seek bar's (DialogSeekBar.xml) -->
+					<visible>$EXP[osd_skip_back]</visible>
+					<width>$PARAM[half]</width>
+					<height>22</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_osd_skip]</label>
+					<font>meta</font>
+					<textcolor>ghosted50_flat</textcolor>
+					<include content="ani_visible/hidden_fade1x" />
+				</control>
+				<control type="label">
+					<visible>$EXP[osd_skip_forward]</visible>
+					<left>$PARAM[half]</left>
+					<width>$PARAM[half]</width>
+					<height>22</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$VAR[label_osd_skip]</label>
+					<font>meta</font>
+					<textcolor>ghosted50_flat</textcolor>
+					<include content="ani_visible/hidden_fade1x" />
+				</control>
+				<control type="label">
+					<visible>Player.Caching + !$EXP[osd_skip_back]</visible><!-- the jump back's spot; waits 3x, so a seek's short cache doesn't flash it -->
+					<width>$PARAM[half]</width>
+					<height>22</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_osd_buffering]</label>
+					<font>meta</font>
+					<textcolor>ghosted50_flat</textcolor>
+					<include content="ani_visible_fade1x">
+						<param name="delay" value="3x" />
+					</include>
+				</control>
+				<control type="label">
+					<top>36</top>
+					<width>$PARAM[half]</width>
+					<height>22</height>
+					<aligny>center</aligny>
+					<label>$INFO[Player.Time]</label>
+					<font>meta</font>
+					<textcolor>ghosted50_flat</textcolor>
+				</control>
+				<control type="label">
+					<left>$PARAM[half]</left>
+					<top>36</top>
+					<width>$PARAM[half]</width>
+					<height>22</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Player.Duration]</label>
+					<font>meta</font>
+					<textcolor>ghosted50_flat</textcolor>
+				</control>
+				<include content="grp_osd_track">
+					<param name="top" value="68" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<control type="slider"><!-- the nib at the seek's target while 64 has focus, the video slider's (btn_osd_scrub): unfocusable, it draws
+				     its plain nib; the bar is 60 tall, so the 8 x 60 nib draws at 4 x 30 -->
+					<visible>Control.HasFocus(64)</visible>
+					<top>68</top>
+					<width>$PARAM[width]</width>
+					<height>30</height>
+					<info>Player.SeekBar</info>
+					<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
+					<textureslidernib colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernib>
+				</control>
+			</control>
+		</definition>
 	</include>
 
 	<include name="grp_musicosd_slot">
@@ -723,10 +768,10 @@
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
 
 	<variable name="content_artwork_musicosd"><!-- 9300 in the music OSD: the focused rail item, as the info dialogs' rails; else the playing song, so the floor
-	     enters on its blur, darkened as the rails' -->
+	     enters on its blur, darkened as the rails', and its cover's shape for the OSD's own 5323 (a song change while open) -->
 		<value condition="$EXP[musicosd_rails]">$VAR[content_artwork_infoscreen]</value>
 		<value condition="!Player.HasAudio">special://skin/extras/empty/</value>
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_background_darken_infoscreen]&amp;prop_key=musicosd&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_url=$INFO[Player.Art(thumb)]</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_background_darken_infoscreen]&amp;icon_shape=true&amp;prop_key=musicosd&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<variable name="label_musicosd_hint"><!-- the next rail with items, as the rails' labels (mappings_infoscreen.json) -->
 		<value condition="Control.HasFocus(3220) + $EXP[musicosd_rail_3221]">$INFO[MusicPlayer.Album]</value>
@@ -773,6 +818,7 @@
 			<param name="scope" value="infoscreen" />
 		</include>
 		<include content="dly_latch_payload" />
+		<include content="dly_visualisation_cover" /><!-- the OSD's own, on its 9300: the dim, the seek bar and the lyrics follow it -->
 		<control type="group">
 			<include content="ani_windowopen/close_fade1x" /><!-- Back from a rail closes with the rail still focused -->
 			<include content="ani_conditional_fade1x">
