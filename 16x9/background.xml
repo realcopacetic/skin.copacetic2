@@ -35,13 +35,30 @@
 		<onfocus condition="!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog] + !String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(current),Window(home).Property(artwork_visit))">ClearProperty(blur_hold,home)</onfocus>
 	</include>
 
-	<variable name="texture_splash_blur"><!-- the splash's blur (custom_splash.xml), by the last digit of the start-up second: five, two digits each -->
-		<value condition="String.EndsWith(Window(home).Property(splash_variant),1) | String.EndsWith(Window(home).Property(splash_variant),6)">backgrounds/splash_blur_2.jpg</value>
-		<value condition="String.EndsWith(Window(home).Property(splash_variant),2) | String.EndsWith(Window(home).Property(splash_variant),7)">backgrounds/splash_blur_3.jpg</value>
-		<value condition="String.EndsWith(Window(home).Property(splash_variant),3) | String.EndsWith(Window(home).Property(splash_variant),8)">backgrounds/splash_blur_4.jpg</value>
-		<value condition="String.EndsWith(Window(home).Property(splash_variant),4) | String.EndsWith(Window(home).Property(splash_variant),9)">backgrounds/splash_blur_5.jpg</value>
-		<value>backgrounds/splash_blur_1.jpg</value>
+	<variable name="texture_splash_blur"><!-- the helper's blur under the splash (img_splash_blur): with the login screen on, the profile's own
+	     from its picture, else the slideshow's from the last session (notes: Splash blur) -->
+		<value condition="System.HasLoginScreen">$INFO[System.ProfileName,special://masterprofile/addon_data/script.copacetic.helper/login/,.jpg]</value>
+		<value>special://masterprofile/addon_data/script.copacetic.helper/splash.jpg</value>
 	</variable>
+
+	<include name="img_splash_blur"><!-- the splash's picture: Ash's authored blur, the helper's over it. A missing file draws nothing, so a profile with no
+	     baked blur falls back to the slideshow's, and with neither (a first start) the authored one shows (notes: Splash blur) -->
+		<param name="colordiffuse" default="FFFFFFFF" />
+		<param name="diffuse" default="common/white.png" />
+		<param name="fadetime" default="0" />
+		<param name="texture" default="$VAR[texture_splash_blur]" />
+		<definition>
+			<control type="image">
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]">backgrounds/splash_blur.jpg</texture>
+			</control>
+			<control type="image">
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]" fallback="special://masterprofile/addon_data/script.copacetic.helper/splash.jpg">$PARAM[texture]</texture>
+				<fadetime>$PARAM[fadetime]</fadetime>
+			</control>
+		</definition>
+	</include>
 
 	<variable name="slideshow_artwork_params_menu"><!-- the slideshow's darken for Home's menu: measured on the sharp fanart, where the menu's labels sit, against ghosted -->
 		<value condition="String.IsEqual(Skin.String(menu_style),vertical)">background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=240,140,960,800&amp;background_ratio=5</value><!-- the marquee's label column: eight 100 rows from top 140, labels from 240 to the 1200 row's end -->
@@ -101,15 +118,16 @@
 		<param name="resident" default="true" /><!-- when the textures are held; view masks pass their raise plus its pre-warm (notes: resident) -->
 		<definition>
 			<control type="group">
-				<control type="image"><!-- the splash's authored blur until the first slide publishes, so the splash leaves over the same picture; under an opaque 0x copy it draws for nothing (notes: Floor layer) -->
+				<control type="group"><!-- the splash's picture until the first slide publishes, so the splash leaves over the same picture; under an opaque 0x copy it draws for nothing (notes: Floor layer) -->
 					<visible>String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
-					<aspectratio scalediffuse="false">scale</aspectratio>
-					<texture diffuse="$PARAM[diffuse]">$VAR[texture_splash_blur]</texture>
 					<include content="ani_{type}_fade"><!-- the first slide: held while the 0x copy fades in over it -->
 						<param name="condition" value="$PARAM[hold]" />
 						<param name="start" value="100" />
 						<param name="time" value="3x" />
 						<param name="type" value="Hidden" />
+					</include>
+					<include content="img_splash_blur">
+						<param name="diffuse" value="$PARAM[diffuse]" />
 					</include>
 				</control>
 				<control type="group"><!-- one ladder for both slide copies: a group's fadediffuse tints its children; the splash blur under them stays undarkened -->
