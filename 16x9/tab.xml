@@ -108,8 +108,8 @@
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onup>
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(4680)</onup>
   </include>
-  <include name="atr_season_tabs_back"><!-- Videos opened at a season, and the tabs moved it: Back leaves, as from that season, not up the library that replace rebuilt -->
-    <onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">4681</onback><!-- bare id, so Kodi doesn't also go up a folder; 4681 leaves -->
+  <include name="atr_season_tabs_back"><!-- Videos opened at a season, and the tabs moved it: back to that season first (Container.Update is synchronous), so Kodi's own Back leaves from its start directory -->
+    <onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">Container.Update($INFO[Window(home).Property(videos_start)],replace)</onback>
   </include>
 
   <include name="blk_season_tabs">
@@ -121,10 +121,11 @@
       <itemlayout />
       <focusedlayout />
     </control>
-    <control type="button" id="4680"><!-- the tab row's focus: Down and OK apply a step still settling, Back and Up drop it -->
+    <control type="button" id="4680"><!-- the tab row's focus: Down, OK, Up and Menu apply a step still settling, Back drops it -->
       <visible allowhiddenfocus="true">false</visible>
-      <onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row: its way in (3002) closes the row, dropping a step still settling -->
+      <onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row: its way in (3002) applies a step still settling and closes the row -->
       <ondown condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
+      <ondown condition="System.HasAlarm(season_tabs)">SetProperty(season_tabs_step,true,home)</ondown><!-- the view's hook records this listing: a tab step, not a move off the start season -->
       <ondown>CancelAlarm(season_tabs,silent)</ondown>
       <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
       <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(typewriter_current_4020,scroll,home)</ondown>
@@ -142,6 +143,7 @@
       <onback>ClearProperty(season_tabs_open,home)</onback>
       <onback>4103</onback>
       <onclick condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
+      <onclick condition="System.HasAlarm(season_tabs)">SetProperty(season_tabs_step,true,home)</onclick><!-- the view's hook records this listing: a tab step, not a move off the start season -->
       <onclick>CancelAlarm(season_tabs,silent)</onclick>
       <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
       <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(typewriter_current_4020,scroll,home)</onclick>
@@ -149,10 +151,6 @@
       <onclick>ClearProperty(season_tabs_open,home)</onclick>
       <onclick>SetFocus(4103)</onclick>
       <onfocus>SetProperty(season_tabs_open,true,home)</onfocus><!-- read by the view menu's way in (3002) and the window's exit; set here, as Menu twice returns to the row without its entry -->
-    </control>
-    <control type="button" id="4681"><!-- atr_season_tabs_back's exit: its onfocus is thread-messaged, so Videos leaves a loop later, still the active window -->
-      <visible allowhiddenfocus="true">false</visible>
-      <onfocus>Action(PreviousMenu)</onfocus>
     </control>
     <control type="group">
       <visible>Control.HasFocus(4680)</visible>
