@@ -95,34 +95,35 @@
     </definition>
   </include>
 
-  <!-- Season tabs: a library show's episodes. Up from the view's top row raises them in the breadcrumb's place, on the
-       season showing; left and right step them and settle 1 s before the listing follows (Container.Update with replace,
-       so Back still goes to the seasons); OK goes at once and back to the view. Focus sits on the hidden button 3611, so
-       ListItem.* stays the view's item, while it steps list 3610 (helper info=seasons). -->
+  <!-- Season tabs on a library show's episodes: focus sits on hidden 4680, which steps undrawn list 3610 (helper info=seasons),
+       so ListItem.* stays the view's item. Notes: coding-notes/copacetic/features/season-tabs.md -->
   <expression name="season_tabs_ready">Control.IsVisible(3610) + Integer.IsGreater(Container(3610).NumItems,1) + !Container(3610).IsUpdating</expression>
-  <variable name="path_season_tabs"><!-- the stamped show while the tabs have focus: the listing they reload empties ListItem for a moment -->
-    <value condition="Control.HasFocus(3611)">plugin://script.copacetic.helper/?info=seasons&amp;id=$INFO[Window(home).Property(season_tabs_show)]</value>
-    <value condition="String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEmpty(ListItem.TvShowDBID)">plugin://script.copacetic.helper/?info=seasons&amp;id=$INFO[ListItem.TvShowDBID]</value>
+  <variable name="path_season_tabs"><!-- from the listing's own path; while the tabs have focus, the one stamped on entry, so a step's reload keeps them -->
+    <value condition="Control.HasFocus(4680)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Window(home).Property(season_tabs_path)]</value>
+    <value condition="String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Container.FolderPath]</value>
   </variable>
 
-  <include name="atr_season_tabs_entry"><!-- the view's Up: stamp the show, put 3610 on the season showing (focusing it for that moment), then hand focus to 3611 -->
-    <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_show,$INFO[ListItem.TvShowDBID],home)</onup>
+  <include name="atr_season_tabs_entry"><!-- the view's Up: stamp the listing, put 3610 on its season (focusing it for that moment), then hand focus to 4680 -->
+    <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_path,$ESCINFO[Container.FolderPath],home)</onup>
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onup>
-    <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3611)</onup>
+    <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(4680)</onup>
   </include>
-
   <include name="blk_season_tabs">
     <control type="list" id="3610"><!-- the show's seasons: draws nothing, blk_tab reads it -->
-      <visible>Container.Content(episodes)</visible>
+      <visible>Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</visible>
       <orientation>horizontal</orientation>
       <scrolltime>0</scrolltime>
       <content>$VAR[path_season_tabs]</content>
       <itemlayout />
       <focusedlayout />
     </control>
-    <control type="button" id="3611"><!-- the tab row's focus -->
+    <control type="button" id="4680"><!-- the tab row's focus; leaving it by Up, Down or OK applies a step still settling -->
       <visible allowhiddenfocus="true">false</visible>
+      <onup condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onup>
+      <onup>CancelAlarm(season_tabs,silent)</onup>
       <onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row -->
+      <ondown condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
+      <ondown>CancelAlarm(season_tabs,silent)</ondown>
       <ondown>4103</ondown><!-- the view it came from -->
       <onleft>Control.Move(3610,-1)</onleft>
       <onleft>AlarmClock(season_tabs,Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace),00:01,silent)</onleft>
@@ -130,17 +131,17 @@
       <onright>AlarmClock(season_tabs,Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace),00:01,silent)</onright><!-- a running alarm of the name restarts: the listing follows 1 s after the last step -->
       <onback>CancelAlarm(season_tabs,silent)</onback>
       <onback>4103</onback>
+      <onclick condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
       <onclick>CancelAlarm(season_tabs,silent)</onclick>
-      <onclick condition="!String.IsEqual(Container(3610).ListItem.Property(season),ListItem.Season)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
       <onclick>SetFocus(4103)</onclick>
     </control>
     <control type="group">
-      <visible>Control.HasFocus(3611)</visible>
+      <visible>Control.HasFocus(4680)</visible>
       <include content="blk_tab">
         <param name="icon_texture" value="icons/TelevisionSimple.png" />
         <param name="left" value="0" /><!-- the breadcrumb's icon at 60, its label at 120 -->
         <param name="target_id" value="3610" />
-        <param name="visible" value="Control.HasFocus(3611)" />
+        <param name="visible" value="Control.HasFocus(4680)" />
       </include>
     </control>
   </include>
