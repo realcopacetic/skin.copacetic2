@@ -24,8 +24,8 @@
 		<value condition="$EXP[visualisation_blur] + !Container(9300).IsUpdating + Player.HasAudio + !String.IsEmpty(Control.GetLabel(3400)) + !$EXP[visualisation_covered]">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;prop_key=visualisation_slide&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_url=$INFO[Control.GetLabel(3400)]</value>
 	</variable>
 	<variable name="params_visualisation_darken"><!-- measured on the blur over the text column's 780 frame, or the lyrics stage's while it shows, and the up-next
-	     pill, which shows on both; the stage's to 990, its plain text's foot. A flip reruns 9400 (URL change): same blur file, the darken eases -->
-		<value condition="$EXP[lyrics_stage]">background_darken=true&amp;background_darken_rects=(150,150,1620,840),(1185,945,720,120)&amp;background_darken_surface=blur&amp;background_ratio=5</value>
+	     pill, which shows on both (plain lyrics have no stage). A flip reruns 9400 (URL change): same blur file, the darken eases to the new value -->
+		<value condition="$EXP[lyrics_stage]">background_darken=true&amp;background_darken_rects=(150,150,1620,780),(1185,945,720,120)&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 		<value>background_darken=true&amp;background_darken_rects=(1110,150,660,780),(1185,945,720,120)&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 	</variable>
 	<variable name="params_visualisation_darken_cover"><!-- 9300's: the column's while there are slides, whose darken 9400 serves, so a flip doesn't rerun 9300 and turn
@@ -111,6 +111,10 @@
 			<visible>Control.IsVisible(5511)</visible>
 			<animation effect="slide" end="0,0" time="0" delay="transition_1.333x" reversible="false">Visible</animation><!-- not reversible: a switch inside the hold replays it in full -->
 			<animation effect="slide" end="0,0" time="transition_1.333x" reversible="false">Hidden</animation>
+		</control>
+		<control type="group" id="5513"><!-- the music OSD is up, 2x late: the follow list stays under it while the OSD's browse list loads its copy, so the lines don't blink out -->
+			<visible>Window.IsVisible(musicosd)</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_2x">Visible</animation>
 		</control>
 		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band. Drawn only under its veil: at alpha 0
 		     Kodi culls it (no draw) but keeps it running, so it doesn't restart -->
@@ -696,11 +700,13 @@
 	<!-- Rails mode: Down from the seek bar enters 3600, the rails in Home's views (window musicosd, mappings_infoscreen.json); the grid steps
 	     out for a floor of the focused item's blur, the rail's name, the pill and the next rail. Up from the first rail: the seek bar -->
 	<expression name="musicosd_hint">[Control.HasFocus(3220) + [$EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3221) + [$EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3222) + [$EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3223) + $EXP[musicosd_rail_3224]]</expression><!-- a rail below with items: Down skips an empty one too -->
+	<expression name="musicosd_rail_3220">Integer.IsGreater(Container(3220).NumItems,0)</expression>
 	<expression name="musicosd_rail_3221">Integer.IsGreater(Container(3221).NumItems,0)</expression>
 	<expression name="musicosd_rail_3222">Integer.IsGreater(Container(3222).NumItems,0)</expression>
 	<expression name="musicosd_rail_3223">Integer.IsGreater(Container(3223).NumItems,0)</expression>
 	<expression name="musicosd_rail_3224">Integer.IsGreater(Container(3224).NumItems,0)</expression>
 	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
+	<expression name="musicosd_rails_ready">$EXP[musicosd_rail_3220] | $EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]</expression><!-- Down from the seek bar has a rail to land on (the grid's breadcrumb) -->
 	<expression name="musicosd_ready">!String.IsEmpty(Window(musicosd).Property(ready))</expression><!-- in MusicOSD: false through its first frame, the one a first open's load leaves on a stale clock -->
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
 
@@ -715,6 +721,13 @@
 		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221)] + $EXP[musicosd_rail_3222]">$LOCALIZE[31961]</value>
 		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221) | Control.HasFocus(3222)] + $EXP[musicosd_rail_3223]">$LOCALIZE[31172]</value>
 		<value condition="!Control.HasFocus(3224) + $EXP[musicosd_rail_3224]">$LOCALIZE[31214]</value>
+	</variable>
+	<variable name="label_musicosd_rails"><!-- the first rail with items, as label_musicosd_hint: the grid's breadcrumb names where Down from the seek bar goes -->
+		<value condition="$EXP[musicosd_rail_3220]">$LOCALIZE[559]</value>
+		<value condition="$EXP[musicosd_rail_3221]">$INFO[MusicPlayer.Album]</value>
+		<value condition="$EXP[musicosd_rail_3222]">$LOCALIZE[31961]</value>
+		<value condition="$EXP[musicosd_rail_3223]">$LOCALIZE[31172]</value>
+		<value>$LOCALIZE[31214]</value>
 	</variable>
 	<variable name="path_musicosd_albums"><!-- the playing song's first artist's albums, as the album info's discography by its folder -->
 		<value condition="!System.GetBool(musiclibrary.showcompilationartists)">musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]&amp;albumartistsonly=true</value>
