@@ -117,8 +117,8 @@
   <include name="btn_season_tabs_settle">
     <!-- In 3610's focused layout: onfocus runs once its Focus animation ends, so a step settles 600 ms after the last move
          (past a held key's first repeat). Posted rows: the update goes last, as a fetch over 100 ms runs the queue in its busy wait -->
-    <control type="group"><!-- a list group passes focus down; hidden, its button's timer pauses: under a modal (posted rows read it first) and while Videos closes to Home -->
-      <visible>!System.HasActiveModalDialog + !Window.Next(home)</visible>
+    <control type="group"><!-- a list group passes focus down; hidden, its button's timer holds and fires as the group shows if 600 ms have passed. Hidden while a modal is drawn, closing too (posted rows read the topmost modal first), and while a window change is in flight: bare Window.Next is true only with none (m_nextWindowID WINDOW_INVALID) -->
+      <visible>!System.HasVisibleModalDialog + Window.Next</visible>
       <control type="button">
         <visible allowhiddenfocus="true">false</visible>
         <onfocus condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onfocus>
@@ -147,12 +147,14 @@
         <include content="btn_season_tabs_settle" />
       </focusedlayout>
       <onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row -->
+      <ondown condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</ondown><!-- first: the busy wait's repaint frame would let the settle fire on the same season -->
       <ondown condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
       <ondown condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown><!-- after the update (key actions are synchronous): record its listing, as the settle does -->
       <ondown condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</ondown>
       <ondown condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</ondown>
       <ondown>4103</ondown><!-- the view it came from -->
       <onback>4103</onback>
+      <onclick condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onclick>
       <onclick condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
       <onclick condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick>
       <onclick condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</onclick>
