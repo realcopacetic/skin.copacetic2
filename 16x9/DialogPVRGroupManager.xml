@@ -1,16 +1,237 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- Notes: coding-notes/copacetic/skin/windows.md -->
-	<!-- PVR stub (notes: blk_window_stub) -->
-	<zorder>2</zorder>
+	<!-- pvrgroupmanager: Kodi's groups on the left, the focused group's card, its channels (or, while adding, the channels not in
+	     it) on the right. Notes: coding-notes/copacetic/skin/pvr-channelmanager.md -->
+	<defaultcontrol always="true">13</defaultcontrol><!-- Kodi reads the selected group from list 13 on open and crashes without it -->
+	<onunload condition="!String.IsEmpty(Window(home).Property(pvrmanager_held))">ClearProperty(pvrmanager_held,home)</onunload>
+	<onunload>ClearProperty(groupmanager_adding,pvrgroupmanager)</onunload>
+	<include content="ani_windowopen/close_fade1x" /><!-- default zorder (1): Kodi's Move menu is a zorder 1 dialog and opens over it -->
 	<controls>
-		<include content="blk_window_stub">
-			<param name="label" value="$LOCALIZE[31915]" />
+		<include content="img_blur_slideshow" /><!-- its own floor: nothing here has art worth blurring -->
+		<include content="grp_wrapper_hidden"><!-- Kodi's labels: the group, "Ungrouped channels", "Channels in …" -->
+			<control type="label" id="20" />
+			<control type="label" id="21" />
+			<control type="label" id="22" />
 		</include>
-		<!-- Kodi reads the selected group from list 13 on open and crashes without it.
-		     No layouts, so it draws nothing; disabled, so Up/Down can't change the group -->
-		<control type="list" id="13">
-			<enable>false</enable>
+		<include content="ctn_pvrmanager_tabs">
+			<param name="label_radio" value="$LOCALIZE[31699]" />
+			<param name="label_tab" value="$VAR[label_groupmanager_tab]" />
+			<param name="radio" value="$EXP[groupmanager_radio]" />
+			<ondown>13</ondown>
+			<onback>SendClick(29)</onback><!-- Kodi keeps changes in memory until OK (29) or TV/Radio persists them; its Back only clears -->
+		</include>
+		<include content="btn_pvrmanager_hold">
+			<param name="id" value="4616" />
+			<param name="target" value="4618" />
+			<onup>13</onup>
+			<ondown>13</ondown>
+			<onleft>13</onleft>
+			<onright condition="$EXP[groupmanager_adding]">11</onright>
+			<onright>12</onright>
+			<onback>13</onback><!-- bare id so Back is consumed -->
+		</include>
+		<include content="btn_pvrmanager_hold">
+			<param name="id" value="4617" />
+			<param name="target" value="$VAR[target_pvrmanager_hold_right]" />
+			<onup condition="$EXP[groupmanager_adding]">11</onup>
+			<onup>12</onup>
+			<ondown condition="$EXP[groupmanager_adding]">11</ondown>
+			<ondown>12</ondown>
+			<onleft>13</onleft>
+			<onright condition="$EXP[groupmanager_adding]">11</onright>
+			<onright>12</onright>
+			<onback condition="$EXP[groupmanager_adding]">11</onback>
+			<onback>12</onback>
+		</include>
+		<control type="group">
+			<include content="ani_windowopen/close_fade1x_delay1x">
+				<param name="fadeout" value="false" />
+			</include>
+			<include content="ani_conditional_fade1x"><!-- steps back while a dialog is open over it (the keyboard, Delete's question, Kodi's Move menu) -->
+				<param name="condition" value="$EXP[groupmanager_front]" />
+				<param name="fadeout_time" value="0.5x" />
+			</include>
+			<include content="blk_tab">
+				<param name="ani_slide" value="efx_groupmanager_tab_slide" />
+				<param name="expanded" value="Control.HasFocus(4610)" />
+				<param name="icon_texture" value="$INFO[Container(3000).ListItem.Icon]" />
+				<param name="label_compact" value="$VAR[label_groupmanager_tab_compact]" />
+				<param name="target_id" value="3000" />
+			</include>
+			<include content="blk_pvrmanager_hint">
+				<param name="label" value="$VAR[label_groupmanager_hint]" />
+				<param name="right" value="!$EXP[groupmanager_channels]" />
+				<param name="visible" value="$EXP[groupmanager_list] | $EXP[groupmanager_channels]" />
+			</include>
+			<control type="group">
+				<include content="efx_pvrmanager_switch">
+					<param name="fade" value="true" />
+					<param name="radio" value="$EXP[groupmanager_radio]" />
+				</include>
+				<include content="img_pvrmanager_tracks">
+					<param name="id" value="13" />
+					<param name="left" value="61" />
+				</include>
+				<include content="ctn_pvrmanager_list"><!-- Kodi selects the group as the list moves (Update on every move) -->
+					<param name="bar_left" value="0" />
+					<param name="fill" value="$EXP[groupmanager_list]" />
+					<param name="id" value="13" />
+					<param name="label" value="$INFO[ListItem.Label]" />
+					<param name="left" value="60" />
+					<param name="logo" value="$INFO[ListItem.Art(thumb)]" /><!-- Kodi's tiled thumb of up to nine channel icons -->
+					<param name="meta" value="" />
+					<param name="sub" value="$INFO[ListItem.Property(ClientName)]" />
+					<param name="sub_focused" value="$VAR[label_groupmanager_count]" /><!-- the cursor row is Kodi's selected group, whose channels fill 12 -->
+					<onup>4610</onup>
+					<ondown>13</ondown>
+					<onright condition="Integer.IsGreater(Container(13).NumItems,0)">SetProperty(pvrmanager_held,true,home)</onright>
+					<onright condition="Integer.IsGreater(Container(13).NumItems,0)">SetFocus(4616)</onright>
+					<onback>SendClick(29)</onback>
+				</include>
+				<include content="blk_pvrmanager_card">
+					<param name="logo" value="$INFO[Container(13).ListItem.Art(thumb)]" />
+					<param name="logo_left" value="80" />
+					<param name="logo_size" value="320" />
+					<param name="logo_top" value="200" />
+					<param name="meta" value="$VAR[label_groupmanager_meta]" />
+					<param name="sub" value="$VAR[label_groupmanager_count]" />
+					<param name="title" value="$INFO[Container(13).ListItem.Label]" />
+				</include>
+				<control type="group"><!-- the card's buttons act on Kodi's selected group: Rename and Delete are Kodi's own (28 disabled where
+				     the group can't be deleted, so a press past it carries on along 28's own Right), Hide is Kodi's radio button -->
+					<include content="blk_playlisteditor_button">
+						<param name="icon" value="$VAR[texture_groupmanager_add]" />
+						<param name="id" value="4618" />
+						<param name="label" value="$VAR[label_groupmanager_add]" />
+						<param name="left" value="778" />
+						<onup>4610</onup>
+						<ondown>4000</ondown>
+						<onleft>13</onleft>
+						<onright>27</onright>
+						<onback>SendClick(29)</onback>
+						<onclick condition="!$EXP[groupmanager_adding]">SetProperty(groupmanager_adding,true,pvrgroupmanager)</onclick>
+						<onclick condition="!$EXP[groupmanager_adding]">SetFocus(11)</onclick>
+						<onclick condition="$EXP[groupmanager_adding]">ClearProperty(groupmanager_adding,pvrgroupmanager)</onclick>
+					</include>
+					<include content="blk_playlisteditor_button">
+						<param name="icon" value="icons/PencilSimple.png" />
+						<param name="id" value="27" />
+						<param name="label" value="$LOCALIZE[118]" />
+						<param name="left" value="878" />
+						<onup>4610</onup>
+						<ondown>4000</ondown>
+						<onleft>4618</onleft>
+						<onright>25</onright>
+						<onback>SendClick(29)</onback>
+					</include>
+					<include content="btn_groupmanager_hide">
+						<onup>4610</onup>
+						<ondown>4000</ondown>
+						<onleft>27</onleft>
+						<onright>28</onright>
+						<onback>SendClick(29)</onback>
+					</include>
+					<include content="blk_playlisteditor_button">
+						<param name="icon" value="icons/Trash.png" />
+						<param name="id" value="28" />
+						<param name="label" value="$LOCALIZE[117]" />
+						<param name="left" value="1078" />
+						<onup>4610</onup>
+						<ondown>4000</ondown>
+						<onleft>25</onleft>
+						<onright condition="$EXP[groupmanager_adding]">11</onright>
+						<onright>12</onright>
+						<onback>SendClick(29)</onback>
+					</include>
+				</control>
+				<include content="blk_playlisteditor_pill">
+					<param name="id" value="4618" />
+					<param name="left" value="631" />
+				</include>
+				<include content="blk_playlisteditor_pill">
+					<param name="id" value="27" />
+					<param name="left" value="731" />
+				</include>
+				<include content="blk_playlisteditor_pill">
+					<param name="id" value="25" />
+					<param name="left" value="831" />
+				</include>
+				<include content="blk_playlisteditor_pill">
+					<param name="id" value="28" />
+					<param name="left" value="931" />
+				</include>
+				<control type="group"><!-- the group's channels: Select takes one out. Alpha, not visible, so a hidden list keeps its place for focus -->
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="!$EXP[groupmanager_adding]" />
+						<param name="fadeout_time" value="0.5x" />
+					</include>
+					<include content="img_pvrmanager_tracks">
+						<param name="id" value="12" />
+						<param name="left" value="1857" />
+					</include>
+					<include content="ctn_pvrmanager_list">
+						<param name="bar_left" value="626" />
+						<param name="fill" value="Control.HasFocus(12) | Control.HasFocus(4617)" />
+						<param name="id" value="12" />
+						<param name="label" value="$INFO[ListItem.Label]" />
+						<param name="left" value="1230" />
+						<param name="logo" value="$INFO[ListItem.Art(thumb)]" />
+						<param name="meta" value="$INFO[ListItem.ChannelNumberLabel]" />
+						<param name="sub" value="$INFO[ListItem.Title]" />
+						<param name="sub_focused" value="$INFO[ListItem.Title]" />
+						<onup>4610</onup>
+						<ondown>12</ondown>
+						<onleft condition="Integer.IsGreater(Container(13).NumItems,0)">SetProperty(pvrmanager_held,true,home)</onleft>
+						<onleft condition="Integer.IsGreater(Container(13).NumItems,0)">SetFocus(4617)</onleft>
+						<onright>4000</onright>
+						<onback>SendClick(29)</onback>
+					</include>
+				</control>
+				<control type="group"><!-- adding: the channels not in the group; Select adds one -->
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[groupmanager_adding]" />
+						<param name="fadeout_time" value="0.5x" />
+					</include>
+					<include content="img_pvrmanager_tracks">
+						<param name="id" value="11" />
+						<param name="left" value="1857" />
+					</include>
+					<include content="ctn_pvrmanager_list">
+						<param name="bar_left" value="626" />
+						<param name="fill" value="Control.HasFocus(11) | Control.HasFocus(4617)" />
+						<param name="id" value="11" />
+						<param name="label" value="$INFO[ListItem.Label]" />
+						<param name="left" value="1230" />
+						<param name="logo" value="$INFO[ListItem.Art(thumb)]" />
+						<param name="meta" value="$INFO[ListItem.ChannelNumberLabel]" />
+						<param name="sub" value="$INFO[ListItem.Title]" />
+						<param name="sub_focused" value="$INFO[ListItem.Title]" />
+						<onup>4610</onup>
+						<ondown>11</ondown>
+						<onleft condition="Integer.IsGreater(Container(13).NumItems,0)">SetProperty(pvrmanager_held,true,home)</onleft>
+						<onleft condition="Integer.IsGreater(Container(13).NumItems,0)">SetFocus(4617)</onleft>
+						<onright>4000</onright>
+						<onback>ClearProperty(groupmanager_adding,pvrgroupmanager)</onback><!-- Back leaves adding for the group's channels -->
+						<onback>12</onback>
+					</include>
+				</control>
+			</control>
+			<include content="blk_pvrmanager_bar">
+				<param name="buttons" value="blk_groupmanager_buttons" />
+				<param name="icons" value="blk_groupmanager_button_icons" />
+				<param name="label" value="$VAR[label_groupmanager_bar]" />
+				<param name="onleft" value="13" /><!-- not the right column: a strip takes one id, and one of 11 and 12 is faded out -->
+				<param name="onright" value="13" />
+				<param name="onup" value="13" />
+				<onback>SendClick(29)</onback>
+			</include>
 		</control>
+		<include content="blk_settings_top">
+			<param name="clock_visible" value="!Control.HasFocus(4610) + !$EXP[groupmanager_list] + !$EXP[groupmanager_channels] + $EXP[groupmanager_front]" />
+			<param name="glass" value="Control.HasFocus(4610)" /><!-- the expanded strip runs under the berths -->
+			<include content="ani_windowopen/close_fade1x_delay1x">
+				<param name="fadeout" value="false" />
+			</include>
+		</include>
 	</controls>
 </window>

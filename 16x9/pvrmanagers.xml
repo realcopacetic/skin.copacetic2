@@ -8,6 +8,11 @@
 	<expression name="channelmanager_radio">!String.IsEmpty(Window(pvrchannelmanager).Property(IsRadio))</expression><!-- Kodi's own window property, "true" or empty -->
 	<expression name="channelmanager_list">Control.HasFocus(20) | Control.HasFocus(4616)</expression><!-- the channel list, or its entry hold -->
 	<expression name="channelmanager_settings">ControlGroup(3001).HasFocus | Control.HasFocus(4617)</expression>
+	<expression name="groupmanager_front">Window.IsModalDialogTopmost(pvrgroupmanager) | $EXP[dialog_passthrough]</expression>
+	<expression name="groupmanager_radio">!String.IsEmpty(Window(pvrgroupmanager).Property(IsRadio))</expression>
+	<expression name="groupmanager_adding">!String.IsEmpty(Window(pvrgroupmanager).Property(groupmanager_adding))</expression><!-- the right column shows 11, the channels not in the group -->
+	<expression name="groupmanager_list">Control.HasFocus(13) | Control.HasFocus(4616)</expression>
+	<expression name="groupmanager_channels">Control.HasFocus(11) | Control.HasFocus(12) | Control.HasFocus(4617)</expression>
 
 	<variable name="target_pvrmanager_hold_right"><!-- the card button nearest the right column: Delete, unless Kodi disabled it for this group -->
 		<value condition="Window.IsModalDialogTopmost(pvrgroupmanager) + Control.IsEnabled(28)">28</value>
@@ -68,6 +73,12 @@
 	<include name="efx_channelmanager_tab_slide"><!-- blk_tab's ani_slide; it passes target_id, read by none here -->
 		<include content="efx_pvrmanager_switch">
 			<param name="radio" value="$EXP[channelmanager_radio]" />
+		</include>
+	</include>
+
+	<include name="efx_groupmanager_tab_slide">
+		<include content="efx_pvrmanager_switch">
+			<param name="radio" value="$EXP[groupmanager_radio]" />
 		</include>
 	</include>
 
@@ -617,6 +628,100 @@
 			<label>$LOCALIZE[31691]</label>
 			<include content="atr_pvrmanager_settings_row" />
 			<include content="atr_pvrmanager_radio_value" />
+		</control>
+	</include>
+
+	<!-- Group manager -->
+
+	<variable name="label_groupmanager_tab">
+		<value condition="$EXP[groupmanager_radio]">$LOCALIZE[31699]</value>
+		<value>$LOCALIZE[31698]</value>
+	</variable>
+	<variable name="label_groupmanager_tab_compact"><!-- the breadcrumb: while adding, which group the channels go to -->
+		<value condition="$EXP[groupmanager_adding]">$LOCALIZE[31693] $INFO[Container(13).ListItem.Label]</value>
+		<value>$INFO[Container(3000).ListItemNoWrap(0).Label]</value>
+	</variable>
+	<variable name="label_groupmanager_count"><!-- the group's visible channels (Kodi fills 12 with them) -->
+		<value>$INFO[Container(12).NumItems,, $LOCALIZE[31117]]</value>
+	</variable>
+	<variable name="label_groupmanager_meta">
+		<value condition="$EXP[groupmanager_radio]">$LOCALIZE[19021] $LOCALIZE[19141]</value>
+		<value>$LOCALIZE[19020] $LOCALIZE[19141]</value>
+	</variable>
+	<variable name="label_groupmanager_add">
+		<value condition="$EXP[groupmanager_adding]">$LOCALIZE[20177]</value>
+		<value>$LOCALIZE[31692]</value>
+	</variable>
+	<variable name="texture_groupmanager_add">
+		<value condition="$EXP[groupmanager_adding]">icons/Check.png</value>
+		<value>icons/Plus.png</value>
+	</variable>
+	<variable name="label_groupmanager_bar">
+		<value condition="ControlGroup(4000).HasFocus">$INFO[System.CurrentControl]</value>
+		<value condition="$EXP[groupmanager_channels] + $EXP[groupmanager_adding]">$INFO[Container(11).CurrentItem]/$INFO[Container(11).NumItems] $LOCALIZE[31695] $INFO[Container(13).ListItem.Label]  •  $LOCALIZE[31696]</value>
+		<value condition="$EXP[groupmanager_channels]">$INFO[Container(12).CurrentItem]/$INFO[Container(12).NumItems,, $LOCALIZE[31117]]</value>
+		<value>$INFO[Container(13).CurrentItem]/$INFO[Container(13).NumItems,, $LOCALIZE[31694]]</value>
+	</variable>
+	<variable name="label_groupmanager_hint">
+		<value condition="$EXP[groupmanager_channels]">$LOCALIZE[19146]</value>
+		<value>$LOCALIZE[19019]</value>
+	</variable>
+
+	<include name="blk_groupmanager_buttons">
+		<include content="btn_modal">
+			<param name="id" value="26" />
+			<param name="label" value="$LOCALIZE[31697]" />
+		</include>
+		<include content="btn_modal">
+			<param name="id" value="35" />
+			<param name="label" value="$LOCALIZE[13315]" />
+		</include>
+		<include content="btn_modal"><!-- Kodi saves the groups and closes -->
+			<param name="id" value="29" />
+			<param name="label" value="$LOCALIZE[186]" />
+		</include>
+	</include>
+
+	<include name="blk_groupmanager_button_icons">
+		<include content="img_modal_button">
+			<param name="icon" value="icons/FolderPlus.png" />
+			<param name="id" value="26" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/ArrowClockwise.png" />
+			<param name="id" value="35" />
+		</include>
+		<include content="img_modal_button">
+			<param name="icon" value="icons/Check.png" />
+			<param name="id" value="29" />
+		</include>
+	</include>
+
+	<include name="btn_groupmanager_hide">
+		<!-- Kodi's Hide group radio button (25) as the card's button: its on and off icons show the group's state, which Kodi exposes
+		     nowhere else (it reads IsSelected() on a click, GUIDialogPVRGroupManager.cpp:367-387); navigation goes in as nested content -->
+		<control type="radiobutton" id="25">
+			<left>978</left>
+			<top>808</top>
+			<width>64</width>
+			<height>64</height>
+			<radioposx>8</radioposx>
+			<radioposy>8</radioposy>
+			<radiowidth>48</radiowidth>
+			<radioheight>48</radioheight>
+			<label>$LOCALIZE[19289]</label>
+			<textcolor>transparent</textcolor>
+			<focusedcolor>transparent</focusedcolor>
+			<disabledcolor>transparent</disabledcolor>
+			<texturefocus border="0,0,0,3" infill="false" colordiffuse="ghosted">controls/UnderlineModal.png</texturefocus>
+			<texturenofocus />
+			<textureradioonfocus colordiffuse="ghosted">icons/EyeSlash.png</textureradioonfocus>
+			<textureradioonnofocus colordiffuse="ghosted50">icons/EyeSlash.png</textureradioonnofocus>
+			<textureradioondisabled colordiffuse="ghosted20">icons/EyeSlash.png</textureradioondisabled>
+			<textureradioofffocus colordiffuse="ghosted">icons/Eye.png</textureradioofffocus>
+			<textureradiooffnofocus colordiffuse="ghosted50">icons/Eye.png</textureradiooffnofocus>
+			<textureradiooffdisabled colordiffuse="ghosted20">icons/Eye.png</textureradiooffdisabled>
+			<nested />
 		</control>
 	</include>
 
