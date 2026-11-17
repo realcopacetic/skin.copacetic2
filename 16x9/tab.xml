@@ -106,9 +106,13 @@
   <include name="atr_season_tabs_entry"><!-- the view's Up: stamp the listing, put 3610 on its season (focusing it for that moment), then hand focus to 4680 -->
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_path,$ESCINFO[Container.FolderPath],home)</onup>
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onup>
-    <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_open,true,home)</onup><!-- the view menu's way in (3002) and the window's exit close the row too -->
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(4680)</onup>
   </include>
+  <include name="atr_season_tabs_back"><!-- Videos opened at a season, and the tabs moved it: Back leaves, as from that season, not up the library that replace rebuilt -->
+    <onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">Action(PreviousMenu)</onback>
+    <onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">4103</onback><!-- bare id, so Kodi doesn't also go up a folder -->
+  </include>
+
   <include name="blk_season_tabs">
     <control type="list" id="3610"><!-- the show's seasons: draws nothing, blk_tab reads it -->
       <visible>Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</visible>
@@ -123,9 +127,9 @@
       <onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row: its way in (3002) closes the row, dropping a step still settling -->
       <ondown condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
       <ondown>CancelAlarm(season_tabs,silent)</ondown>
-      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
-      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">SetProperty(typewriter_current_4020,scroll,home)</ondown>
-      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">Control.SetHidden(4020)</ondown>
+      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
+      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(typewriter_current_4020,scroll,home)</ondown>
+      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">Control.SetHidden(4020)</ondown>
       <ondown>ClearProperty(season_tabs_open,home)</ondown>
       <ondown>4103</ondown><!-- the view it came from -->
       <onleft>Control.Move(3610,-1)</onleft>
@@ -140,11 +144,12 @@
       <onback>4103</onback>
       <onclick condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
       <onclick>CancelAlarm(season_tabs,silent)</onclick>
-      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
-      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">SetProperty(typewriter_current_4020,scroll,home)</onclick>
-      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">Control.SetHidden(4020)</onclick>
+      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
+      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(typewriter_current_4020,scroll,home)</onclick>
+      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">Control.SetHidden(4020)</onclick>
       <onclick>ClearProperty(season_tabs_open,home)</onclick>
       <onclick>SetFocus(4103)</onclick>
+      <onfocus>SetProperty(season_tabs_open,true,home)</onfocus><!-- read by the view menu's way in (3002) and the window's exit; set here, as Menu twice returns to the row without its entry -->
     </control>
     <control type="group">
       <visible>Control.HasFocus(4680)</visible>
