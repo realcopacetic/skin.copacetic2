@@ -7,7 +7,7 @@
 	     5005 holds it 1x past that. (notes: Levels) -->
 	<expression name="backstage_settled">Control.IsVisible(5302)</expression><!-- the backstage blur has finished its window-open fade -->
 	<expression name="view_settled">$EXP[backstage_settled] + !Control.IsVisible(5303) + !Control.IsVisible(5304) + !Control.IsVisible(5306)</expression><!-- ...and the views are not on their way back in (5303, 5304 after a jumpbar blank, 5306 after an info dialog: Ken Burns restarts from 100 % instead of resuming its frozen zoom under the fade) -->
-	<expression name="folder_changed">!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !Control.HasFocus(4680) + ![Control.HasFocus(3002) + !String.IsEmpty(Window(home).Property(season_tabs_open))]</expression><!-- the listing is not the one the primary views' hook last recorded (atr_folderwatch); not while the season tabs step it: their exits and 3002 record it -->
+	<expression name="folder_changed">!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !Control.HasFocus(3610)</expression><!-- the listing is not the one the primary views' hook last recorded (atr_folderwatch); not while the season tabs step it: their settle and exits record it -->
 	<expression name="splash_settled">!Control.IsVisible(5309)</expression><!-- the start-up splash has gone and the floor has crossfaded: Home's menu enters as it does from the widgets -->
 	<expression name="level_switching">[Window.IsMedia + !String.IsEmpty(Window(home).Property(folder_path)) + $EXP[folder_changed]] | Control.IsVisible(5005)</expression><!-- no bare Container.NumItems: a view swap reads it before the new view is bound and caches 0 for the frame (notes: Levels) -->
 
@@ -117,7 +117,11 @@
 		</control>
 		<control type="group" id="5002"><!-- not through the secondary entry hold, nor the view menu: a double tap or Back inside the hold, or Back from the menu, isn't a return from the rail.
 		     The menu always opens from the view, even with Menu on the rail (viewmenu.xml, 3002) -->
-			<visible>!$EXP[container_hasfocus_primary] + !$EXP[secondary_holding] + !$EXP[viewmenu_hasfocus] + !Control.HasFocus(4680)</visible>
+			<visible>!$EXP[container_hasfocus_primary] + !$EXP[secondary_holding] + !$EXP[viewmenu_hasfocus] + !Control.HasFocus(3610)</visible>
+			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+		</control>
+		<control type="group" id="5003"><!-- season tab step: settling or loading, held 1x past it so the new listing's art decodes before the views come back (as a dual's updating latch) -->
+			<visible>$EXP[season_tabs_stepping]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5004"><!-- jumpbar flight: any bar-driven move plus a 1x settle; keyed on the move pulse, not Container.Scrolling (notes: 5004) -->

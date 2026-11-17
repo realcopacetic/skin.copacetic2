@@ -95,68 +95,76 @@
     </definition>
   </include>
 
-  <!-- Season tabs on a library show's episodes: focus sits on hidden 4680, which steps undrawn list 3610 (helper info=seasons),
-       so ListItem.* stays the view's item. Notes: coding-notes/copacetic/features/season-tabs.md -->
+  <!-- Season tabs on a library show's episodes: list 3610 (helper info=seasons) takes focus itself, as in a media window
+       bare ListItem.* reads the view container whatever holds focus (GUIInfoHelper GetActiveContainer). A step settles in its
+       focused layout's button (btn_season_tabs_settle). Notes: coding-notes/copacetic/features/season-tabs.md -->
   <expression name="season_tabs_ready">Control.IsVisible(3610) + Integer.IsGreater(Container(3610).NumItems,1) + !Container(3610).IsUpdating</expression>
+  <expression name="season_tabs_pending">!String.IsEqual(Container(3610).ListItem.FileNameAndPath,Window(home).Property(season_tabs_item))</expression><!-- the row's season isn't the one last listed from it (stamped on entry and by each settle) -->
+  <expression name="season_tabs_stepping">Control.HasFocus(3610) + [$EXP[season_tabs_pending] | Window.IsActive(busydialog)]</expression><!-- a step settling or loading: the views drop out (tpl_vues), held 1x past it by 5003 -->
   <variable name="path_season_tabs"><!-- from the listing's own path; while the tabs have focus, the one stamped on entry, so a step's reload keeps them -->
-    <value condition="Control.HasFocus(4680)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Window(home).Property(season_tabs_path)]</value>
+    <value condition="Control.HasFocus(3610)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Window(home).Property(season_tabs_path)]</value>
     <value condition="String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Container.FolderPath]</value>
   </variable>
 
-  <include name="atr_season_tabs_entry"><!-- the view's Up: stamp the listing, put 3610 on its season (focusing it for that moment), then hand focus to 4680 -->
+  <include name="atr_season_tabs_entry"><!-- the view's Up: stamp the listing, focus 3610 on its season, then stamp that season as listed (key actions run in order, synchronously) -->
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_path,$ESCINFO[Container.FolderPath],home)</onup>
     <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onup>
-    <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(4680)</onup>
+    <onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onup>
   </include>
   <include name="atr_season_tabs_back"><!-- Videos opened at a season, and the tabs moved it: back to that season first (Container.Update is synchronous), so Kodi's own Back leaves from its start directory -->
     <onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">Container.Update($INFO[Window(home).Property(videos_start)],replace)</onback>
   </include>
 
+  <include name="btn_season_tabs_settle">
+    <!-- In 3610's focused layout, so each step refocuses it: onfocus runs only once its Focus animation ends (GUIControl UpdateStates),
+         so the listing follows 400 ms after the last step, and leaving the row drops it. Its rows are posted: the listing is recorded
+         before the update, which goes last, as a fetch over 100 ms dispatches the queue inside its busy wait -->
+    <control type="button">
+      <visible allowhiddenfocus="true">false</visible>
+      <onfocus condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onfocus>
+      <onfocus condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onfocus><!-- the view's hook then sees no move: a tab step keeps videos_start -->
+      <onfocus condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
+      <onfocus condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</onfocus>
+      <onfocus condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onfocus>
+      <animation effect="slide" end="0,0" time="transition_1.333x" reversible="false">Focus</animation>
+    </control>
+  </include>
+
   <include name="blk_season_tabs">
-    <control type="list" id="3610"><!-- the show's seasons: draws nothing, blk_tab reads it -->
+    <control type="list" id="3610"><!-- the show's seasons, and the tab row's focus: draws nothing, blk_tab reads it. Down and OK apply a step still settling; Back, Up and Menu drop it -->
+      <left>0</left>
+      <top>0</top>
+      <width>100</width>
+      <height>10</height>
+      <hitrect x="0" y="0" w="0" h="0" />
       <visible>Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</visible>
       <orientation>horizontal</orientation>
       <scrolltime>0</scrolltime>
       <content sortby="userpreference">$VAR[path_season_tabs]</content><!-- a sort of none re-runs the plugin on every player event -->
-      <itemlayout />
-      <focusedlayout />
-    </control>
-    <control type="button" id="4680"><!-- the tab row's focus: Down, OK, Up and Menu apply a step still settling, Back drops it -->
-      <visible allowhiddenfocus="true">false</visible>
-      <onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row: its way in (3002) applies a step still settling and closes the row -->
-      <ondown condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
-      <ondown>CancelAlarm(season_tabs,silent)</ondown>
-      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
-      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(typewriter_current_4020,scroll,home)</ondown>
-      <ondown condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">Control.SetHidden(4020)</ondown>
-      <ondown>ClearProperty(season_tabs_open,home)</ondown>
+      <onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row -->
+      <ondown condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
+      <ondown condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown><!-- after the update (key actions are synchronous): record its listing, as the settle does -->
+      <ondown condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</ondown>
+      <ondown condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</ondown>
       <ondown>4103</ondown><!-- the view it came from -->
-      <onleft>Control.Move(3610,-1)</onleft>
-      <onleft>AlarmClock(season_tabs,Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace),00:01,silent)</onleft>
-      <onright>Control.Move(3610,1)</onright>
-      <onright>AlarmClock(season_tabs,Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace),00:01,silent)</onright><!-- a running alarm of the name restarts: the listing follows 1 s after the last step -->
-      <onback>CancelAlarm(season_tabs,silent)</onback>
-      <onback condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onback><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
-      <onback condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">SetProperty(typewriter_current_4020,scroll,home)</onback>
-      <onback condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path))">Control.SetHidden(4020)</onback>
-      <onback>ClearProperty(season_tabs_open,home)</onback>
       <onback>4103</onback>
-      <onclick condition="System.HasAlarm(season_tabs)">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
-      <onclick>CancelAlarm(season_tabs,silent)</onclick>
-      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick><!-- a step settled under the row: record its listing, as the view's hook would, so the view doesn't replay the level switch -->
-      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">SetProperty(typewriter_current_4020,scroll,home)</onclick>
-      <onclick condition="!String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + !System.HasAlarm(season_tabs)">Control.SetHidden(4020)</onclick>
-      <onclick>ClearProperty(season_tabs_open,home)</onclick>
-      <onclick>SetFocus(4103)</onclick>
-      <onfocus>SetProperty(season_tabs_open,true,home)</onfocus><!-- read by the view menu's way in (3002) and the window's exit; set here, as Menu twice returns to the row without its entry -->
+      <onclick condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
+      <onclick condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick>
+      <onclick condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</onclick>
+      <onclick condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</onclick>
+      <onclick>SetFocus(4103)</onclick><!-- unconditional: a click with no row meeting its condition goes to the provider (GUIBaseContainer OnClick) -->
+      <itemlayout width="10" height="10" />
+      <focusedlayout width="10" height="10">
+        <include content="btn_season_tabs_settle" />
+      </focusedlayout>
     </control>
     <control type="group">
-      <visible>Control.HasFocus(4680)</visible>
+      <visible>Control.HasFocus(3610)</visible>
       <include content="blk_tab">
         <param name="icon_texture" value="icons/TelevisionSimple.png" />
         <param name="left" value="0" /><!-- the breadcrumb's icon at 60, its label at 120 -->
         <param name="target_id" value="3610" />
-        <param name="visible" value="Control.HasFocus(4680)" />
+        <param name="visible" value="Control.HasFocus(3610)" />
       </include>
     </control>
   </include>
