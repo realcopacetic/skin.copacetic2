@@ -11,7 +11,8 @@
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression><!-- the lyrics stage covers the visualiser as the info layer does -->
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
-	<expression name="visualisation_cover_plate">[!$EXP[visualisation_slide_shown] | String.IsEqual(Control.GetLabel(3400),Player.Art(thumb))] + [String.IsEmpty(Player.Art(thumb)) | [!String.IsEmpty(Container(9300).ListItem.Art(icon_width)) + [Integer.IsLess(Container(9300).ListItem.Art(icon_width),500) | Integer.IsLess(Container(9300).ListItem.Art(icon_height),500)]]]</expression><!-- the cover shows and is under 500 on its short side, measured by 9300 (icon_shape) on Kodi's cached copy, or there is none (Kodi's default cover): half size on the black plate, as add-on info's icon -->
+	<expression name="visualisation_large_cover">Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_width),500) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_height),500)</expression><!-- the song's cover is 500 or more on its short side, measured by 9300 (icon_shape) on Kodi's cached copy; none (Kodi's default cover) lists no size. Held per song by 5323 -->
+	<expression name="visualisation_cover_switching">[Control.IsVisible(5323) + !Control.IsVisible(5324)] | [!Control.IsVisible(5323) + Control.IsVisible(5324)]</expression><!-- a new song's cover changed size: the art and the column are out until 5324 moves them -->
 	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression><!-- MusicPlayer.Codec is the decoder's ffmpeg name -->
 
 	<!-- plugins: 9300 serves the playing song (cover blur, the cover's shape, the multiart family into 3400), 9400 the
@@ -98,6 +99,14 @@
 			<visible>$EXP[visualisation_blur]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
+		<control type="group" id="5323"><!-- a large cover, held while 9300 serves: it changes only when a song's serve lands, as reruns measure the same cover -->
+			<visible>[!Container(9300).IsUpdating + $EXP[visualisation_large_cover]] | [Container(9300).IsUpdating + Control.IsVisible(5323)]</visible>
+		</control>
+		<control type="group" id="5324"><!-- 5323 0.5x late both ways (a delayed Visible, a held Hidden): the art and the column change place while out -->
+			<visible>Control.IsVisible(5323)</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
 		<control type="group" id="5510"><!-- lyrics not found: up 5 s after the helper finds none, when the details come back until the next song (lyrics_shown) -->
 			<visible>Skin.HasSetting(lyrics) + $EXP[lyrics_missing]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
@@ -155,31 +164,49 @@
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
 			</include>
-			<control type="group"><!-- back from the music OSD's rails: the art enters, then the text -->
-				<include content="efx_txt_entrance_conditional">
-					<param name="center" value="540,540" />
-					<param name="condition" value="!$EXP[visualisation_covered]" />
+			<control type="grouplist"><!-- the art and the column, 180 apart and centred: 780 from 150, the column at 1110, or a small cover's 390 from 345,
+			     the column at 915 (Figma "musicvisualisation - info - small cover"). Back from the music OSD's rails: the art enters, then the text -->
+				<width>1920</width>
+				<height>1080</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>180</itemgap>
+				<usecontrolcoords>true</usecontrolcoords><!-- keeps the children's tops; each one's x is 0 -->
+				<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation>
+				<include content="img_visualisation_art">
+					<param name="center" value="390,540" /><!-- zoom centres are the child's, from its slot -->
+					<param name="size" value="780" />
+					<param name="top" value="150" />
+					<param name="visible" value="Control.IsVisible(5324)" />
 				</include>
-				<include content="img_visualisation_art" />
-			</control>
-			<control type="group">
-				<include content="efx_txt_entrance_conditional">
-					<param name="center" value="1440,540" />
-					<param name="condition" value="!$EXP[visualisation_covered]" />
-					<param name="delay_fade" value="0.5x" />
-					<param name="delay_zoom_slide" value="0.75x" />
+				<include content="img_visualisation_art">
+					<param name="center" value="195,540" />
+					<param name="size" value="390" />
+					<param name="top" value="345" />
+					<param name="visible" value="!Control.IsVisible(5324)" />
 				</include>
-				<control type="group"><!-- the details, or with lyrics on, the lyrics column -->
-					<include content="ani_conditional_fade1x">
-						<param name="condition" value="!$EXP[lyrics_shown]" />
-					</include>
-					<include content="blk_visualisation_text" />
-				</control>
 				<control type="group">
-					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[lyrics_shown]" />
+					<top>150</top>
+					<width>660</width>
+					<height>780</height>
+					<include content="efx_txt_entrance_conditional">
+						<param name="center" value="330,540" />
+						<param name="condition" value="!$EXP[visualisation_covered]" />
+						<param name="delay_fade" value="0.5x" />
+						<param name="delay_zoom_slide" value="0.75x" />
 					</include>
-					<include content="blk_lyrics" />
+					<control type="group"><!-- the details, or with lyrics on, the lyrics column -->
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="!$EXP[lyrics_shown]" />
+						</include>
+						<include content="blk_visualisation_text" />
+					</control>
+					<control type="group">
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="$EXP[lyrics_shown]" />
+						</include>
+						<include content="blk_lyrics" />
+					</control>
 				</control>
 			</control>
 		</control>
@@ -213,56 +240,46 @@
 		</control>
 	</include>
 
-	<include name="img_visualisation_art"><!-- the 780 square: the multiart slide, or a small cover half size on the black plate -->
-		<control type="group">
-			<left>150</left>
-			<top>150</top>
-			<width>780</width>
-			<height>780</height>
-			<control type="image"><!-- the twins swap by alpha, so the one coming in has already loaded its art -->
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="!$EXP[visualisation_cover_plate]" />
-					<param name="fadeout_time" value="1x" /><!-- a crossfade with its twin -->
-				</include>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="diffuses/square_720.png">$VAR[texture_visualisation_art]</texture>
-				<fadetime>transition_4x</fadetime><!-- slide to slide, as img_multiart_focused -->
-			</control>
+	<include name="img_visualisation_art">
+		<!-- The art square in the info layer's grouplist: the multiart slide, artist thumbs too, at 780, or at 390 for a small cover
+		     (5324). No Visible or Hidden animation: a grouplist keeps a hiding child's width until it ends -->
+		<param name="center" />
+		<param name="size" />
+		<param name="top" />
+		<param name="visible" />
+		<definition>
 			<control type="group">
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[visualisation_cover_plate]" />
-					<param name="fadeout_time" value="1x" />
+				<visible>$PARAM[visible]</visible>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<include content="efx_txt_entrance_conditional">
+					<param name="center" value="$PARAM[center]" />
+					<param name="condition" value="!$EXP[visualisation_covered]" />
 				</include>
 				<control type="image">
-					<texture colordiffuse="ff000000" diffuse="diffuses/square_720.png">common/white.png</texture>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="diffuses/square_720.png">$VAR[texture_visualisation_art]</texture>
+					<fadetime>transition_4x</fadetime><!-- slide to slide, as img_multiart_focused -->
 				</control>
-				<control type="image">
+				<control type="image"><!-- the pause glyph centred on the art, as the seek bar's on video; not under the music OSD, which dims the art -->
+					<visible>Player.Paused + !Window.IsVisible(musicosd)</visible>
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
-					<width>50%</width>
-					<height>50%</height>
-					<aspectratio scalediffuse="false">scale</aspectratio>
-					<texture background="true" diffuse="diffuses/square_720.png">$INFO[MusicPlayer.Cover]</texture>
-					<fadetime>transition_1x</fadetime>
+					<width>128</width>
+					<height>128</height>
+					<texture colordiffuse="ghosted">icons/Pause_large.png</texture>
+					<include content="ani_visible/hidden_fade1x" />
 				</control>
 			</control>
-			<control type="image"><!-- the pause glyph centred on the art, as the seek bar's on video; not under the music OSD, which dims the art -->
-				<visible>Player.Paused + !Window.IsVisible(musicosd)</visible>
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>128</width>
-				<height>128</height>
-				<texture colordiffuse="ghosted">icons/Pause_large.png</texture>
-				<include content="ani_visible/hidden_fade1x" />
-			</control>
-		</control>
+		</definition>
 	</include>
 
 	<include name="blk_visualisation_text"><!-- the text column right of the art, centred on it: eyebrow, title in ibis, artist • album -->
 		<include content="grp_stack">
 			<param name="height" value="780" />
-			<param name="left" value="1110" />
-			<param name="top" value="150" />
+			<param name="left" value="0" />
+			<param name="top" value="0" />
 			<param name="visible" value="true" />
 			<param name="width" value="660" />
 			<itemgap>30</itemgap>
