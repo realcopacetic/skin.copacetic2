@@ -78,9 +78,10 @@
     <name>trailer_return</name>
     <description>full screen has closed on the info dialog's trailer (Back, Stop or its end): the helper reopens the dialog,
       or stops the trailer when there is none to reopen. Timer actions run as thread messages, after the window switch.
-      Meanwhile info_hop is fullscreen: the window underneath stays at rest under the dialog's blur, as for a path hop</description>
+      Meanwhile info_hop is fullscreen: the window underneath stays at rest under the dialog's blur, as for a path hop.
+      It also stops once full screen is back: a running timer reads only its stop test (500 ms ticks), so a resume in the berth and full screen again before a tick saw it would otherwise leave the next Back unheard</description>
     <start reset="true">[!String.IsEmpty(Window(home).Property(trailer_return)) | String.IsEqual(Window(home).Property(trailer_state),fullscreen)] + !Window.IsActive(fullscreenvideo) + !System.HasActiveModalDialog</start>
-    <stop>String.IsEmpty(Window(home).Property(trailer_return)) + !String.IsEqual(Window(home).Property(trailer_state),fullscreen)</stop>
+    <stop>[String.IsEmpty(Window(home).Property(trailer_return)) + !String.IsEqual(Window(home).Property(trailer_state),fullscreen)] | Window.IsActive(fullscreenvideo)</stop>
     <onstart condition="String.IsEqual(Window(home).Property(trailer_state),fullscreen) + String.IsEqual(Window(home).Property(trailer_window),infoscreen) + Player.HasVideo + String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file)) + !Window.IsActive(home) + !Window.IsActive(videos)">PlayerControl(Stop)</onstart><!-- no berth over this window (infoscreen_trailer_inset, infoscreen_trailer_return written out): stop before the reopen, not at its onload -->
     <onstart>RunScript(script.copacetic.helper,action=trailer_return)</onstart>
   </timer>
