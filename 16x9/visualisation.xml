@@ -11,8 +11,7 @@
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression><!-- the lyrics stage covers the visualiser as the info layer does -->
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
-	<expression name="visualisation_large_cover">Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_width),500) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_height),500)</expression><!-- the song's cover is 500 or more on its short side, measured by 9300 (icon_shape) on Kodi's cached copy; none (Kodi's default cover) lists no size. Held per song by 5323 -->
-	<expression name="visualisation_cover_measured">!Container(9300).IsUpdating + !$EXP[musicosd_rails] + [String.StartsWith(Container(9300).ListItem.Property(current),player/) | Integer.IsEqual(Container(9300).NumItems,0)]</expression><!-- 9300 (this window's: the music OSD has its own) lists the playing song's serve, or none (no cover): not a held serve, nor a rail item's -->
+	<expression name="visualisation_cover_current">String.IsEqual(Window(home).Property(cover_file_visualisation),Player.Filenameandpath)</expression><!-- the helper's cover size (9300's icon_shape serve) is the playing song's -->
 	<expression name="visualisation_cover_switching">[Control.IsVisible(5323) + !Control.IsVisible(5324)] | [!Control.IsVisible(5323) + Control.IsVisible(5324)]</expression><!-- a new song's cover changed size: the art and the column are out until 5324 moves them -->
 	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression><!-- MusicPlayer.Codec is the decoder's ffmpeg name -->
 
@@ -95,6 +94,11 @@
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<include content="dly_visualisation_cover" />
+		<control type="group" id="5325"><!-- the cover's size has been this song's since the window opened: until then the art and the column wait, as Kodi
+		     keeps this window and the size may be another song's. Or 9300 is at rest without writing it (a serve cut short): shown as it is,
+		     not stuck. Its hold starts once the onload's cover_open reads (a frame in) -->
+			<visible>$EXP[visualisation_cover_current] | [!String.IsEmpty(Window.Property(cover_open)) + [!Container(9300).IsUpdating | Control.IsVisible(5325)]]</visible>
+		</control>
 		<control type="group" id="5510"><!-- lyrics not found: up 5 s after the helper finds none, when the details come back until the next song (lyrics_shown) -->
 			<visible>Skin.HasSetting(lyrics) + $EXP[lyrics_missing]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
@@ -152,48 +156,50 @@
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
 			</include>
-			<control type="grouplist"><!-- the art and the column, 180 apart and centred: 780 from 150, the column at 1110, or a small cover's 390 from 345,
-			     the column at 915 (Figma "musicvisualisation - info - small cover"). Back from the music OSD's rails: the art enters, then the text -->
-				<width>1920</width>
-				<height>1080</height>
-				<orientation>horizontal</orientation>
-				<align>center</align>
-				<itemgap>180</itemgap>
-				<usecontrolcoords>true</usecontrolcoords><!-- keeps the children's tops; each one's x is 0 -->
+			<control type="group"><!-- the art and the column: out while a song change moves them, and on opening until this song's size is known (5325) -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="Control.IsVisible(5325)" />
+				</include>
 				<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation>
-				<include content="img_visualisation_art">
-					<param name="center" value="390,540" /><!-- zoom centres are the child's, from its slot -->
-					<param name="size" value="780" />
-					<param name="top" value="150" />
-					<param name="visible" value="Control.IsVisible(5324)" />
-				</include>
-				<include content="img_visualisation_art">
-					<param name="center" value="195,540" />
-					<param name="size" value="390" />
-					<param name="top" value="345" />
-					<param name="visible" value="!Control.IsVisible(5324)" />
-				</include>
-				<control type="group">
-					<top>150</top>
-					<width>660</width>
-					<height>780</height>
-					<include content="efx_txt_entrance_conditional">
-						<param name="center" value="330,540" />
-						<param name="condition" value="!$EXP[visualisation_covered]" />
-						<param name="delay_fade" value="0.5x" />
-						<param name="delay_zoom_slide" value="0.75x" />
-					</include>
-					<control type="group"><!-- the details, or with lyrics on, the lyrics column -->
-						<include content="ani_conditional_fade1x">
-							<param name="condition" value="!$EXP[lyrics_shown]" />
-						</include>
-						<include content="blk_visualisation_text" />
+				<include content="img_visualisation_art" />
+				<control type="grouplist"><!-- the art's place and the column, 180 apart and centred: 780 from 150, the column at 1110, or a small cover's 390
+				     from 345, the column at 915 (Figma "musicvisualisation - info - small cover"). Back from the music OSD's rails: the art enters, then the text -->
+					<width>1920</width>
+					<height>1080</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>180</itemgap>
+					<usecontrolcoords>true</usecontrolcoords><!-- keeps the column's top; each child's x is 0 -->
+					<control type="group"><!-- the art's place: no Visible or Hidden animation, as a grouplist keeps a hiding child's width until it ends -->
+						<visible>Control.IsVisible(5324)</visible>
+						<width>780</width>
 					</control>
 					<control type="group">
-						<include content="ani_conditional_fade1x">
-							<param name="condition" value="$EXP[lyrics_shown]" />
+						<visible>!Control.IsVisible(5324)</visible>
+						<width>390</width>
+					</control>
+					<control type="group">
+						<top>150</top>
+						<width>660</width>
+						<height>780</height>
+						<include content="efx_txt_entrance_conditional">
+							<param name="center" value="330,540" /><!-- the column's middle: a grouplist child's zoom centre is in its slot -->
+							<param name="condition" value="!$EXP[visualisation_covered]" />
+							<param name="delay_fade" value="0.5x" />
+							<param name="delay_zoom_slide" value="0.75x" />
 						</include>
-						<include content="blk_lyrics" />
+						<control type="group"><!-- the details, or with lyrics on, the lyrics column -->
+							<include content="ani_conditional_fade1x">
+								<param name="condition" value="!$EXP[lyrics_shown]" />
+							</include>
+							<include content="blk_visualisation_text" />
+						</control>
+						<control type="group">
+							<include content="ani_conditional_fade1x">
+								<param name="condition" value="$EXP[lyrics_shown]" />
+							</include>
+							<include content="blk_lyrics" />
+						</control>
 					</control>
 				</control>
 			</control>
@@ -209,10 +215,10 @@
 	</include>
 
 	<include name="dly_visualisation_cover">
-		<!-- The cover's size, in the visualisation and the music OSD, each reading its own 9300. 5323: a large cover, measured once a
-		     song's serve lands, else Home's visualisation_small_cover (Timers.xml), so it holds while 9300 serves and the OSD opens right -->
+		<!-- The cover's size, in the visualisation and the music OSD, from one source: the helper writes cover_small_visualisation as
+		     the visualisation's 9300 measures a song's cover, so both windows switch together, once per song. 5323: a large cover -->
 		<control type="group" id="5323">
-			<visible>[$EXP[visualisation_cover_measured] + $EXP[visualisation_large_cover]] | [!$EXP[visualisation_cover_measured] + String.IsEmpty(Window(home).Property(visualisation_small_cover))]</visible>
+			<visible>String.IsEmpty(Window(home).Property(cover_small_visualisation))</visible>
 		</control>
 		<control type="group" id="5324"><!-- 5323 0.5x late both ways (a delayed Visible, a held Hidden): the art and the column change place while out -->
 			<visible>Control.IsVisible(5323)</visible>
@@ -242,38 +248,33 @@
 	</include>
 
 	<include name="img_visualisation_art">
-		<!-- The art square in the info layer's grouplist: the multiart slide, artist thumbs too, at 780, or at 390 for a small cover
-		     (5324). No Visible or Hidden animation: a grouplist keeps a hiding child's width until it ends -->
-		<param name="center" />
-		<param name="size" />
-		<param name="top" />
-		<param name="visible" />
-		<definition>
-			<control type="group">
-				<visible>$PARAM[visible]</visible>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[size]</width>
-				<height>$PARAM[size]</height>
-				<include content="efx_txt_entrance_conditional">
-					<param name="center" value="$PARAM[center]" />
-					<param name="condition" value="!$EXP[visualisation_covered]" />
-				</include>
-				<control type="image">
-					<aspectratio scalediffuse="false">scale</aspectratio>
-					<texture background="true" diffuse="diffuses/square_720.png">$VAR[texture_visualisation_art]</texture>
-					<fadetime>transition_4x</fadetime><!-- slide to slide, as img_multiart_focused -->
-				</control>
-				<control type="image"><!-- the pause glyph centred on the art, as the seek bar's on video; not under the music OSD, which dims the art -->
-					<visible>Player.Paused + !Window.IsVisible(musicosd)</visible>
-					<centerleft>50%</centerleft>
-					<centertop>50%</centertop>
-					<width>128</width>
-					<height>128</height>
-					<texture colordiffuse="ghosted">icons/Pause_large.png</texture>
-					<include content="ani_visible/hidden_fade1x" />
-				</control>
+		<!-- The art square: the multiart slide, artist thumbs too, at 780 from 150, or zoomed to 390 at 345,345 for a small cover (5324).
+		     One image in either size, always drawn, so it crossfades from this song's art; the grouplist keeps its place -->
+		<control type="group">
+			<include content="efx_txt_entrance_conditional">
+				<param name="center" value="540,540" /><!-- the art's middle in either size -->
+				<param name="condition" value="!$EXP[visualisation_covered]" />
+			</include>
+			<control type="image">
+				<left>150</left>
+				<top>150</top>
+				<width>780</width>
+				<height>780</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/square_720.png">$VAR[texture_visualisation_art]</texture>
+				<fadetime>transition_4x</fadetime><!-- slide to slide, as img_multiart_focused -->
+				<animation effect="zoom" end="50" center="540,540" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- the diffuse's corners scale with it, as on a 390 control -->
 			</control>
-		</definition>
+			<control type="image"><!-- the pause glyph centred on the art, as the seek bar's on video, at its size in either; not under the music OSD, which dims the art -->
+				<visible>Player.Paused + !Window.IsVisible(musicosd)</visible>
+				<left>476</left>
+				<top>476</top>
+				<width>128</width>
+				<height>128</height>
+				<texture colordiffuse="ghosted">icons/Pause_large.png</texture>
+				<include content="ani_visible/hidden_fade1x" />
+			</control>
+		</control>
 	</include>
 
 	<include name="blk_visualisation_text"><!-- the text column right of the art, centred on it: eyebrow, title in ibis, artist • album -->
@@ -626,7 +627,9 @@
 				<onright>Action(StepForward)</onright>
 				<onup>4000</onup>
 				<ondown>3600</ondown>
-				<animation effect="slide" end="165,-37" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- on the small seek bar's track, 345,833; still 720 wide (a width can't be conditional), so a mouse reaches 330 past it -->
+				<animation effect="zoom" end="195,720,390,30" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- the small bar's 390 (centre x 390), so the mouse
+				     area matches it: a mouse point is inverse-transformed before the hit test (CGUIControl::SendMouseEvent) -->
+				<animation effect="slide" end="0,-37" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- onto its track, 345,833: a zoom with an unchanged height can't move y -->
 			</control>
 		</control>
 	</include>
@@ -768,10 +771,10 @@
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
 
 	<variable name="content_artwork_musicosd"><!-- 9300 in the music OSD: the focused rail item, as the info dialogs' rails; else the playing song, so the floor
-	     enters on its blur, darkened as the rails', and its cover's shape for the OSD's own 5323 (a song change while open) -->
+	     enters on its blur, darkened as the rails' -->
 		<value condition="$EXP[musicosd_rails]">$VAR[content_artwork_infoscreen]</value>
 		<value condition="!Player.HasAudio">special://skin/extras/empty/</value>
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_background_darken_infoscreen]&amp;icon_shape=true&amp;prop_key=musicosd&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
+		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_background_darken_infoscreen]&amp;prop_key=musicosd&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<variable name="label_musicosd_hint"><!-- the next rail with items, as the rails' labels (mappings_infoscreen.json) -->
 		<value condition="Control.HasFocus(3220) + $EXP[musicosd_rail_3221]">$INFO[MusicPlayer.Album]</value>
