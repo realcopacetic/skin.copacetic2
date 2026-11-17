@@ -24,7 +24,7 @@
 			<ondown>13</ondown>
 			<onleft>13</onleft>
 			<onright condition="$EXP[groupmanager_adding_channels]">11</onright>
-			<onright condition="!$EXP[groupmanager_adding]">12</onright><!-- adding with 11 empty: Right stays on the card, not 11's own Right -->
+			<onright condition="!$EXP[groupmanager_adding] + Integer.IsGreater(Container(12).NumItems,0)">12</onright><!-- an empty 11 or 12: Right stays on the card, not the list's own Right -->
 			<onback>13</onback><!-- bare id so Back is consumed -->
 		</include>
 		<include content="btn_twolist_hold">
@@ -38,12 +38,13 @@
 			<ondown>12</ondown>
 			<onleft>13</onleft>
 			<onright condition="$EXP[groupmanager_adding_channels]">11</onright>
-			<onright condition="!$EXP[groupmanager_adding]">12</onright>
+			<onright condition="!$EXP[groupmanager_adding] + Integer.IsGreater(Container(12).NumItems,0)">12</onright>
 			<onback condition="$EXP[groupmanager_adding]">11</onback>
 			<onback>12</onback>
 		</include>
 		<control type="button" id="4609"><!-- Back's landing from Add while adding: leaves adding and hands focus back to Add -->
 			<visible allowhiddenfocus="true">false</visible>
+			<onback>4618</onback><!-- a second Back before the onfocus runs: consumed, not CGUIDialog's close without saving -->
 			<onfocus>ClearProperty(groupmanager_adding,pvrgroupmanager)</onfocus>
 			<onfocus>SetFocus(4618)</onfocus>
 		</control>
@@ -146,7 +147,7 @@
 						<ondown>4000</ondown>
 						<onleft>25</onleft>
 						<onright condition="$EXP[groupmanager_adding_channels]">11</onright>
-						<onright condition="!$EXP[groupmanager_adding]">12</onright>
+						<onright condition="!$EXP[groupmanager_adding] + Integer.IsGreater(Container(12).NumItems,0)">12</onright>
 						<onback>SendClick(29)</onback>
 						<onunfocus condition="!Control.IsEnabled(28)">SetFocus(27)</onunfocus><!-- a delete selected a group Kodi can't delete: 28 lost focus
 						     disabled, and Kodi's fallback would land on 13 (GUIWindow.cpp:339-341) -->
@@ -221,6 +222,7 @@
 						<onleft condition="Integer.IsGreater(Container(13).NumItems,0)">SetFocus(4617)</onleft>
 						<onright>4000</onright>
 						<onback>ClearProperty(groupmanager_adding,pvrgroupmanager)</onback><!-- Back leaves adding for the group's channels -->
+						<onback condition="Integer.IsEqual(Container(12).NumItems,0)">4618</onback><!-- 12 empty can't take focus: its own Back would save and close -->
 						<onback>12</onback>
 						<onunfocus condition="Integer.IsEqual(Container(11).NumItems,0)">SetFocus(4618)</onunfocus><!-- its last channel added: the card, not Kodi's fallback to 13 -->
 					</include>
