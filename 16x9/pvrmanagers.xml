@@ -3,7 +3,7 @@
 	<!-- Kodi's channel and group managers (DialogPVRChannelManager.xml, DialogPVRGroupManager.xml): two columns of rows with a card
 	     between them, as the playlist editor (notes: coding-notes/copacetic/skin/pvr-channelmanager.md) -->
 
-	<expression name="pvrmanager_topmost">Window.IsModalDialogTopmost(pvrchannelmanager) | Window.IsModalDialogTopmost(pvrgroupmanager)</expression><!-- no other dialog over a manager: it is a modal itself, so modal_open is always true in it -->
+	<expression name="pvrmanager_covered">!Window.IsModalDialogTopmost(pvrchannelmanager) + !Window.IsModalDialogTopmost(pvrgroupmanager)</expression><!-- another dialog over a manager: it is a modal itself, so modal_open is always true in it -->
 	<expression name="channelmanager_front">Window.IsModalDialogTopmost(pvrchannelmanager) | $EXP[dialog_passthrough]</expression>
 	<expression name="channelmanager_radio">!String.IsEmpty(Window(pvrchannelmanager).Property(IsRadio))</expression><!-- Kodi's own window property, "true" or empty -->
 	<expression name="channelmanager_list">Control.HasFocus(20) | Control.HasFocus(4616)</expression><!-- the channel list, or its entry hold -->
@@ -91,7 +91,7 @@
 			<control type="button" id="$PARAM[id]">
 				<nested />
 				<include content="atr_focus_hold">
-					<param name="modal" value="!$EXP[pvrmanager_topmost]" />
+					<param name="modal" value="$EXP[pvrmanager_covered]" />
 					<param name="property" value="pvrmanager_held" />
 					<param name="target" value="$PARAM[target]" />
 				</include>
@@ -99,92 +99,17 @@
 		</definition>
 	</include>
 
-	<include name="blk_pvrmanager_hint">
-		<!-- The right breadcrumb's double-tap hint, as the playlist editor's: the label, then the double caret turned toward the other column -->
-		<param name="label" />
-		<param name="right" /><!-- true: the caret points right -->
-		<param name="visible" />
-		<definition>
-			<control type="group">
-				<visible>$PARAM[visible]</visible>
-				<right>0</right>
-				<width>50%</width>
-				<include content="ani_visible_fade1x_delay1x" />
-				<control type="grouplist">
-					<top>45</top>
-					<height>60</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<itemgap>0</itemgap>
-					<include content="txt_breadcrumb_label">
-						<param name="font" value="chrome" />
-						<param name="label" value="$PARAM[label]" />
-						<param name="textcolor" value="ghosted50" />
-						<width max="530">auto</width>
-					</include>
-					<control type="group">
-						<width>120</width>
-						<include content="img_breadcrumb">
-							<param name="colordiffuse" value="ghosted50" />
-							<param name="side" value="right" />
-							<param name="texture" value="icons/CaretCircleDoubleDown.png" />
-							<centerright>60</centerright>
-							<include content="ani_conditional_rotate90">
-								<param name="condition" value="$PARAM[right]" />
-							</include>
-							<include content="ani_conditional_rotate270">
-								<param name="condition" value="![$PARAM[right]]" />
-							</include>
-						</include>
-					</control>
-				</control>
-			</control>
-		</definition>
-	</include>
-
 	<include name="img_pvrmanager_tracks">
-		<!-- A column's 2px tracks, one per row the list has, as tpl_twolist's -->
+		<!-- A column's 2px tracks, as tpl_twolist's -->
 		<param name="id" />
 		<param name="left" />
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
 				<top>180</top>
-				<include content="img_twolist_track">
-					<param name="above" value="0" />
+				<include content="img_twolist_tracks">
 					<param name="id" value="$PARAM[id]" />
 					<param name="left" value="0" />
-					<param name="top" value="0" />
-				</include>
-				<include content="img_twolist_track">
-					<param name="above" value="1" />
-					<param name="id" value="$PARAM[id]" />
-					<param name="left" value="0" />
-					<param name="top" value="120" />
-				</include>
-				<include content="img_twolist_track">
-					<param name="above" value="2" />
-					<param name="id" value="$PARAM[id]" />
-					<param name="left" value="0" />
-					<param name="top" value="240" />
-				</include>
-				<include content="img_twolist_track">
-					<param name="above" value="3" />
-					<param name="id" value="$PARAM[id]" />
-					<param name="left" value="0" />
-					<param name="top" value="360" />
-				</include>
-				<include content="img_twolist_track">
-					<param name="above" value="4" />
-					<param name="id" value="$PARAM[id]" />
-					<param name="left" value="0" />
-					<param name="top" value="480" />
-				</include>
-				<include content="img_twolist_track">
-					<param name="above" value="5" />
-					<param name="id" value="$PARAM[id]" />
-					<param name="left" value="0" />
-					<param name="top" value="600" />
 				</include>
 			</control>
 		</definition>
@@ -343,53 +268,20 @@
 	</include>
 
 	<include name="blk_pvrmanager_card">
-		<!-- The card: what the focused row is, its logo or group thumb on a 400 plate, and a divider over the button row -->
+		<!-- The card with the focused row's logo or group thumb on a 400 plate -->
 		<param name="dim" default="false" />
 		<param name="logo" />
+		<param name="logo_left" />
 		<param name="logo_size" /><!-- the logo's square, centred on the plate -->
 		<param name="logo_top" />
-		<param name="logo_left" />
 		<param name="meta" />
 		<param name="sub" />
 		<param name="title" />
 		<definition>
-			<control type="group">
-				<left>720</left>
-				<top>180</top>
-				<width>480</width>
-				<height>720</height>
-				<include content="img_ring">
-					<param name="cap" value="12" />
-					<param name="color" value="ghosted10" />
-					<param name="ring" value="borders/screenshots" />
-				</include>
-				<control type="label">
-					<left>40</left>
-					<right>40</right>
-					<top>36</top>
-					<height>37</height>
-					<label>$PARAM[title]</label>
-					<font>default</font>
-					<textcolor>ghosted</textcolor>
-				</control>
-				<control type="label">
-					<left>40</left>
-					<right>40</right>
-					<top>73</top>
-					<height>30</height>
-					<label>$PARAM[sub]</label>
-					<font>description_s</font>
-					<textcolor>ibis</textcolor>
-				</control>
-				<control type="label">
-					<left>40</left>
-					<right>40</right>
-					<top>108</top>
-					<height>22</height>
-					<label>$PARAM[meta]</label>
-					<font>meta</font>
-					<textcolor>ghosted50</textcolor>
-				</control>
+			<include content="blk_twolist_card">
+				<param name="meta" value="$PARAM[meta]" />
+				<param name="sub" value="$PARAM[sub]" />
+				<param name="title" value="$PARAM[title]" />
 				<control type="group">
 					<animation effect="fade" start="100" end="50" time="0" condition="$PARAM[dim]">Conditional</animation>
 					<control type="image"><!-- the playlist editor's 400 art mask, so the plate keeps its 12 corner -->
@@ -408,10 +300,7 @@
 						<texture background="true">$PARAM[logo]</texture>
 					</control>
 				</control>
-				<include content="img_divider_horizontal">
-					<top>600</top>
-				</include>
-			</control>
+			</include>
 		</definition>
 	</include>
 
@@ -462,8 +351,9 @@
 		     (atr_panel_focus's, on this column's focus) -->
 		<width>630</width>
 		<textoffsetx>30</textoffsetx>
-		<texturefocus border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
-		<texturenofocus border="0,0,5,0" flipx="true" colordiffuse="$VAR[color_channelmanager_field]">controls/Sideline_field.png</texturenofocus>
+		<include content="atr_panel_textures">
+			<param name="field_color" value="$VAR[color_channelmanager_field]" />
+		</include>
 	</include>
 
 	<include name="atr_pvrmanager_radio_value">
@@ -700,21 +590,16 @@
 	<include name="btn_groupmanager_hide">
 		<!-- Kodi's Hide group radio button (25) as the card's button: its on and off icons show the group's state, which Kodi exposes
 		     nowhere else (it reads IsSelected() on a click, GUIDialogPVRGroupManager.cpp:367-387); navigation goes in as nested content -->
-		<control type="radiobutton" id="25">
-			<left>978</left>
-			<top>808</top>
-			<width>64</width>
-			<height>64</height>
+		<include content="btn_modal">
+			<param name="id" value="25" />
+			<param name="label" value="$LOCALIZE[19289]" />
+			<param name="left" value="978" />
+			<param name="top" value="808" />
+			<param name="type" value="radiobutton" />
 			<radioposx>8</radioposx>
 			<radioposy>8</radioposy>
 			<radiowidth>48</radiowidth>
 			<radioheight>48</radioheight>
-			<label>$LOCALIZE[19289]</label>
-			<textcolor>transparent</textcolor>
-			<focusedcolor>transparent</focusedcolor>
-			<disabledcolor>transparent</disabledcolor>
-			<texturefocus border="0,0,0,3" infill="false" colordiffuse="ghosted">controls/UnderlineModal.png</texturefocus>
-			<texturenofocus />
 			<textureradioonfocus colordiffuse="ghosted">icons/EyeSlash.png</textureradioonfocus>
 			<textureradioonnofocus colordiffuse="ghosted50">icons/EyeSlash.png</textureradioonnofocus>
 			<textureradioondisabled colordiffuse="ghosted20">icons/EyeSlash.png</textureradioondisabled>
@@ -722,7 +607,7 @@
 			<textureradiooffnofocus colordiffuse="ghosted50">icons/Eye.png</textureradiooffnofocus>
 			<textureradiooffdisabled colordiffuse="ghosted20">icons/Eye.png</textureradiooffdisabled>
 			<nested />
-		</control>
+		</include>
 	</include>
 
 </includes>
