@@ -7,12 +7,13 @@
 	     label only) and button 7 into grouplist 5 (one per feature); 31 draws the focused controller's layout.png, 32 its
 	     description -->
 	<expression name="gamecontrollers_front">Window.IsModalDialogTopmost(gamecontrollers) | $EXP[dialog_passthrough]</expression><!-- help, reset and fix skipping open dialogs over it -->
+	<expression name="gamecontrollers_rows">Integer.IsGreaterOrEqual(System.CurrentControlId,100) + Integer.IsLess(System.CurrentControlId,200)</expression><!-- a row has focus: Kodi's row ids are 100-199. Not ControlGroup(3).HasFocus, as Kodi lends the last row focus while it processes the window -->
 
-	<variable name="label_gamecontrollers_name"><!-- the focused row's name while the rows have focus; step 7's focus store keeps it from there -->
-		<value condition="ControlGroup(3).HasFocus">$INFO[System.CurrentControl]</value>
+	<variable name="label_gamecontrollers_name"><!-- the focused row's name while a row has focus; step 7's focus store keeps it from there -->
+		<value condition="$EXP[gamecontrollers_rows]">$INFO[System.CurrentControl]</value>
 	</variable>
-	<variable name="color_gamecontrollers_field_left"><!-- the rows' backing, only while they have focus: never empty, as 0 falls back to white -->
-		<value condition="ControlGroup(3).HasFocus">ghosted</value>
+	<variable name="color_gamecontrollers_field_left"><!-- the rows' backing, only while a row has focus: never empty, as 0 falls back to white -->
+		<value condition="$EXP[gamecontrollers_rows]">ghosted</value>
 		<value>transparent</value>
 	</variable>
 
@@ -57,7 +58,7 @@
 					<include content="atr_panel_focus" /><!-- the right column's mirrored field, while 5 has focus -->
 				</control>
 				<control type="image"><!-- the rows' track while their own field is off -->
-					<visible>!ControlGroup(3).HasFocus</visible>
+					<visible>!$EXP[gamecontrollers_rows]</visible>
 					<left>61</left>
 					<top>180</top>
 					<width>2</width>
@@ -74,7 +75,7 @@
 					<include content="atr_scrolltime_default" />
 					<onright>17</onright>
 					<include content="efx_focus_dim">
-						<param name="condition" value="!ControlGroup(3).HasFocus" />
+						<param name="condition" value="!$EXP[gamecontrollers_rows]" />
 					</include>
 				</control>
 				<include content="blk_twolist_card">
