@@ -7,9 +7,11 @@
 	     grouplist 5, label only; 31 is the controller's layout.png, 32 its description -->
 	<expression name="gamecontrollers_front">Window.IsModalDialogTopmost(gamecontrollers) | $EXP[dialog_passthrough]</expression><!-- help, reset and fix skipping open dialogs over it -->
 	<expression name="gamecontrollers_rows">Integer.IsGreaterOrEqual(System.CurrentControlId,100) + Integer.IsLess(System.CurrentControlId,200)</expression><!-- a row has focus: Kodi's row ids are 100-199. Not ControlGroup(3).HasFocus, as Kodi lends the last row focus while it processes the window -->
+	<expression name="gamecontrollers_diagram">Skin.HasSetting(controller_diagrams) + $EXP[gamecontrollers_match]</expression><!-- our diagram in 31's place (5A) -->
 
-	<variable name="label_gamecontrollers_name"><!-- the focused row's name while a row has focus; step 7's focus store keeps it from there -->
+	<variable name="label_gamecontrollers_name"><!-- the focused row's name while a row has focus, then the row the store last kept -->
 		<value condition="$EXP[gamecontrollers_rows]">$INFO[System.CurrentControl]</value>
+		<value>$INFO[Window(gamecontrollers).Property(controller)]</value>
 	</variable>
 	<variable name="color_gamecontrollers_field_left"><!-- the rows' backing, only while a row has focus: never empty, as 0 falls back to white -->
 		<value condition="$EXP[gamecontrollers_rows]">ghosted</value>
@@ -36,7 +38,7 @@
 					<param name="texture_right" value="" />
 					<param name="visible_right" value="false" />
 				</include>
-				<control type="button" id="10"><!-- Kodi's row template, hidden by Kodi: every clone copies it, onfocus included (step 7's focus store) -->
+				<control type="button" id="10"><!-- Kodi's row template, hidden by Kodi: every clone copies it, onfocus included -->
 					<width>630</width>
 					<height>120</height>
 					<aligny>center</aligny>
@@ -46,6 +48,9 @@
 					<focusedcolor>ghosted</focusedcolor>
 					<texturefocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
 					<texturenofocus border="5,0,0,0" colordiffuse="$VAR[color_gamecontrollers_field_left]">controls/Sideline_field.png</texturenofocus>
+					<onfocus condition="$EXP[gamecontrollers_rows]">SetProperty(controller,$ESCINFO[System.CurrentControl],gamecontrollers)</onfocus><!-- the focus store: the card keeps
+					     this row while the features have focus (E18). Not on Kodi's lent focus, while another control is focused -->
+					<animation effect="slide" end="0,0" time="0" reversible="false">Focus</animation><!-- onfocus then runs from Process, with the window's focused id already the row's -->
 				</control>
 				<control type="button" id="7"><!-- Kodi's feature template: while mapping, Kodi writes the countdown into the label -->
 					<width>630</width>
@@ -78,8 +83,8 @@
 					</include>
 				</control>
 				<include content="blk_twolist_card">
-					<param name="meta" value="" /><!-- step 7: the feature line -->
-					<param name="sub" value="" /><!-- step 7: the maker -->
+					<param name="meta" value="$VAR[label_gamecontrollers_features]" />
+					<param name="sub" value="$VAR[label_gamecontrollers_maker]" />
 					<param name="title" value="$VAR[label_gamecontrollers_name]" />
 					<control type="image"><!-- the plate, as laid out for the 400 diagrams -->
 						<left>40</left>
@@ -88,7 +93,16 @@
 						<height>400</height>
 						<texture diffuse="diffuses/playlisteditor_thumb_1x1.png" colordiffuse="letterbox50">common/white.png</texture>
 					</control>
-					<control type="gamecontroller" id="31"><!-- the add-on's own picture; step 7 draws our diagram here instead where we have one (5A) -->
+					<control type="image"><!-- our diagram: the 800 texture at 400, a 1 px line -->
+						<visible>$EXP[gamecontrollers_diagram]</visible>
+						<left>40</left>
+						<top>160</top>
+						<width>400</width>
+						<height>400</height>
+						<texture colordiffuse="ibis">$VAR[texture_gamecontrollers_diagram]</texture>
+					</control>
+					<control type="gamecontroller" id="31"><!-- the add-on's own picture, with the setting off or no diagram of ours (5A) -->
+						<visible>!$EXP[gamecontrollers_diagram]</visible>
 						<left>40</left>
 						<top>160</top>
 						<width>400</width>
@@ -208,7 +222,7 @@
 						<param name="id" value="18" />
 					</include>
 				</include>
-				<!-- step 7: the hidden $ADDON labels go here, one per mapped controller -->
+				<include content="controller_labels" /><!-- the names the store is matched against (generated) -->
 			</control>
 			<include content="blk_settings_top">
 				<param name="clock_visible" value="$EXP[gamecontrollers_front]" />
@@ -221,13 +235,7 @@
 		</control>
 	</include>
 
-	<!-- Ports and players: on the modal shell. Their rows' glyph by device; step 7 draws our diagram there instead -->
-	<variable name="texture_game_row_icon"><!-- the row's layout.png path names its add-on: ports set no add-on id -->
-		<value condition="String.Contains(ListItem.Icon,game.controller.keyboard)">icons/Keyboard.png</value>
-		<value condition="String.Contains(ListItem.Icon,game.controller.mouse)">icons/Mouse.png</value>
-		<value>icons/GameController.png</value>
-	</variable>
-
+	<!-- Ports and players: on the modal shell. Their rows' picture, our diagram or a glyph by device, is texture_game_row_icon (generated) -->
 	<include name="blk_modal_row_game">
 		<!-- tpl_modal_list's game row: blk_modal_row_detailed's labels, with the device glyph at 48 in the row's text colour
 		     where the detailed row has art. No thumbnail on these dialogs, so only the wide label twins show -->
@@ -352,6 +360,7 @@
 				<control type="label" id="2"><!-- heading set by Kodi, "Port Setup - " and the emulator; the column reads it with Control.GetLabel -->
 					<include content="atr_offscreen" />
 				</control>
+				<include content="controller_labels" /><!-- the names the rows' label2 is matched against (generated) -->
 				<include content="blk_modal_shell">
 					<include content="blk_modal_column">
 						<param name="heading" value="$INFO[Control.GetLabel(2)]" />
