@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Notes: coding-notes/copacetic/features/slideshow.md -->
+
+	<expression name="slideshow_paused">Slideshow.IsPaused + Slideshow.IsActive</expression><!-- a running show, paused. Not add-on screenshots: Kodi opens those paused with the show off (RunSlideShow), and nobody paused them -->
+	<expression name="slideshow_pill">$EXP[slideshow_paused] + !Window.IsActive(pictureinfo)</expression><!-- the paused pill is up; picture info tells the same story at length, and the pill is back as its close starts -->
+	<expression name="slideshow_pill_meta">Slideshow.IsVideo | !String.IsEmpty(Slideshow.EXIFDate) | !String.IsEmpty(Slideshow.CameraMake) | !String.IsEmpty(Slideshow.CameraModel)</expression><!-- the pill has a second line (label_slideshow_meta): without one the title centres alone -->
+	<expression name="slideshow_video_waiting">Slideshow.IsVideo + ![Player.Playing + Player.HasVideo]</expression><!-- a video slide showing its thumbnail (viewing, or the show paused): Play starts it -->
+
+	<variable name="texture_slideshow_picture"><!-- the picture on screen: Kodi's Path is its folder, slash included, with any user name and password cut -->
+		<value>$INFO[Slideshow.Path]$INFO[Slideshow.Filename]</value>
+	</variable>
+	<variable name="texture_slideshow_icon">
+		<value condition="Slideshow.IsVideo">icons/PlayCircle.png</value>
+		<value>icons/Pause.png</value>
+	</variable>
+	<variable name="label_slideshow_title"><!-- most cameras write no headline or caption, so this is usually the file name -->
+		<value condition="!String.IsEmpty(Slideshow.Headline)">$INFO[Slideshow.Headline]</value>
+		<value condition="!String.IsEmpty(Slideshow.Caption)">$INFO[Slideshow.Caption]</value>
+		<value>$INFO[Slideshow.Filename]</value>
+	</variable>
+	<variable name="label_slideshow_meta"><!-- the pill's second line: the day it was taken and the camera. A video has no EXIF date, so its file's date (for a picture that is often the copy date) -->
+		<value condition="Slideshow.IsVideo">$INFO[Slideshow.FileDate]</value>
+		<value condition="!String.IsEmpty(Slideshow.EXIFDate)">$INFO[Slideshow.EXIFDate]$VAR[label_pictureinfo_camera, • ]</value>
+		<value>$VAR[label_pictureinfo_camera]</value>
+	</variable>
+
+	<!-- the paused pill's glass: the picture's own blur from the helper, as a view's backstage blur (radius 50), darkened for ghosted text in the
+	     pill's rect. Only while the show is paused, so a running show costs no serve; the empty folder drops the last picture's blur.
+	     The art URL last: a "|" or "&" in a file name ends a plugin URL's options, so the helper reads it whole from the variable -->
+	<variable name="content_artwork_slideshow">
+		<value condition="$EXP[slideshow_paused] + !Slideshow.IsVideo + !String.IsEmpty(Slideshow.Filename)">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=600,15,720,120&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=slideshow_picture&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+
+	<include name="blk_slideshow_pill">
+		<!-- The paused slideshow's pill in the centre berth: pause icon, title, date and camera, the position where the music pill has its
+		     timer. Drawn by SlideShow.xml itself, over the picture; in and out by alpha as the HUD glass, so its blur stays current -->
+		<control type="group">
+			<include content="ani_conditional_hud">
+				<param name="condition" value="$EXP[slideshow_pill]" />
+			</include>
+			<include content="blk_hud_shell"><!-- its flat squidink fill is the floor: all there is until the blur lands, and on a video slide -->
+				<control type="grouplist"><!-- clips the full-screen blur to the berth, as blk_hud_blur: the pill is glass over the picture -->
+					<width>720</width>
+					<height>120</height>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="image">
+						<left>-600</left>
+						<top>-15</top>
+						<width>1920</width>
+						<height>1080</height>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture background="true" diffuse="masks/modal.png">$INFO[Container(9300).ListItem.Art(background)]</texture>
+						<fadetime>transition_1x</fadetime>
+						<include content="efx_art_darken"><!-- at once: the blur fades in already darkened, never from white -->
+							<param name="time" value="0x" />
+						</include>
+					</control>
+				</control>
+				<control type="group"><!-- steps back while a slider, toast or progress pill has the berth, as the music pill's content -->
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[hud_centre_content_1170]" />
+					</include>
+					<include content="grp_wrapper"><!-- the label column runs from 94 to 525, 20 short of an 11-character position ("12345/12345" at 13.2: 145) -->
+						<param name="visible" value="$EXP[slideshow_pill_meta]" />
+						<include content="blk_hud_content">
+							<param name="icon" value="$VAR[texture_slideshow_icon]" />
+							<param name="icon_left" value="7" />
+							<param name="label_bottom" value="$VAR[label_slideshow_meta]" />
+							<param name="label_top" value="$VAR[label_slideshow_title]" />
+							<param name="label_width" value="431" />
+							<param name="thumb_visible" value="false" />
+						</include>
+					</include>
+					<include content="grp_wrapper"><!-- no date and no camera (a download, a screenshot): the title alone, centred -->
+						<param name="visible" value="!$EXP[slideshow_pill_meta]" />
+						<include content="blk_hud_content">
+							<param name="icon" value="$VAR[texture_slideshow_icon]" />
+							<param name="icon_left" value="7" />
+							<param name="label_bottom_visible" value="false" />
+							<param name="label_top" value="$VAR[label_slideshow_title]" />
+							<param name="label_top_offset" value="41" />
+							<param name="label_width" value="431" />
+							<param name="thumb_visible" value="false" />
+						</include>
+					</include>
+					<control type="label"><!-- the position, Kodi's "12/340": right aligned 30 in from the pill's right edge, as the music pill's timer -->
+						<width>690</width>
+						<height>120</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<label>$INFO[Slideshow.SlideIndex]</label>
+						<font>meta</font>
+						<textcolor>ghosted50</textcolor>
+					</control>
+				</control>
+			</include>
+		</control>
+	</include>
+
+</includes>
