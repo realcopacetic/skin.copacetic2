@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- DialogGameControllers.xml: Kodi loads the one file for gamecontrollers, gameports and gameagents, whose ids clash, so
+	     each window has its own include, mounted on Window.IsDialogTopMost -->
+
+	<!-- Controllers: the playlist editor's three columns. Kodi clones button 10 into grouplist 3 (one row per controller,
+	     label only) and button 7 into grouplist 5 (one per feature); 31 draws the focused controller's layout.png, 32 its
+	     description -->
+	<expression name="gamecontrollers_front">Window.IsModalDialogTopmost(gamecontrollers) | $EXP[dialog_passthrough]</expression><!-- help, reset and fix skipping open dialogs over it -->
+
+	<variable name="label_gamecontrollers_name"><!-- the focused row's name while the rows have focus; step 7's focus store keeps it from there -->
+		<value condition="ControlGroup(3).HasFocus">$INFO[System.CurrentControl]</value>
+	</variable>
+	<variable name="color_gamecontrollers_field_left"><!-- the rows' backing, only while they have focus: never empty, as 0 falls back to white -->
+		<value condition="ControlGroup(3).HasFocus">ghosted</value>
+		<value>transparent</value>
+	</variable>
+
+	<include name="blk_gamecontrollers">
+		<control type="group">
+			<include content="ani_windowopen/close_fade1x" />
+			<include content="img_blur_slideshow" /><!-- its own floor, over a game too -->
+			<control type="group">
+				<include content="ani_windowopen/close_fade1x_delay1x">
+					<param name="fadeout" value="false" />
+				</include>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[gamecontrollers_front]" />
+					<param name="fadeout_time" value="0.5x" />
+				</include>
+				<include content="blk_breadcrumb">
+					<param name="label_left" value="$LOCALIZE[31724]" />
+					<param name="label_right" value="" />
+					<param name="rotate_icon" value="false" />
+					<param name="texture_left" value="icons/GameController.png" />
+					<param name="texture_right" value="" />
+					<param name="visible_right" value="false" />
+				</include>
+				<control type="button" id="10"><!-- Kodi's row template, hidden by Kodi: every clone copies it, onfocus included (step 7's focus store) -->
+					<width>630</width>
+					<height>120</height>
+					<aligny>center</aligny>
+					<textoffsetx>30</textoffsetx>
+					<font>default</font>
+					<textcolor>ghosted50</textcolor>
+					<focusedcolor>ghosted</focusedcolor>
+					<texturefocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
+					<texturenofocus border="5,0,0,0" colordiffuse="$VAR[color_gamecontrollers_field_left]">controls/Sideline_field.png</texturenofocus>
+				</control>
+				<control type="button" id="7"><!-- Kodi's feature template: while mapping, Kodi writes the countdown into the label -->
+					<width>630</width>
+					<height>120</height>
+					<aligny>center</aligny>
+					<font>default</font>
+					<textcolor>ghosted50</textcolor>
+					<focusedcolor>ghosted</focusedcolor>
+					<include content="atr_panel_focus" /><!-- the right column's mirrored field, while 5 has focus -->
+				</control>
+				<control type="image"><!-- the rows' track while their own field is off -->
+					<visible>!ControlGroup(3).HasFocus</visible>
+					<left>61</left>
+					<top>180</top>
+					<width>2</width>
+					<height>720</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<control type="grouplist" id="3"><!-- no onup or ondown: Kodi wraps the rows -->
+					<left>60</left>
+					<top>180</top>
+					<width>630</width>
+					<height>720</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<include content="atr_scrolltime_default" />
+					<onright>17</onright>
+					<include content="efx_focus_dim">
+						<param name="condition" value="!ControlGroup(3).HasFocus" />
+					</include>
+				</control>
+				<include content="blk_twolist_card">
+					<param name="meta" value="" /><!-- step 7: the feature line -->
+					<param name="sub" value="" /><!-- step 7: the maker -->
+					<param name="title" value="$VAR[label_gamecontrollers_name]" />
+					<control type="image"><!-- the plate, as laid out for the 400 diagrams -->
+						<left>40</left>
+						<top>160</top>
+						<width>400</width>
+						<height>400</height>
+						<texture diffuse="diffuses/playlisteditor_thumb_1x1.png" colordiffuse="letterbox50">common/white.png</texture>
+					</control>
+					<control type="gamecontroller" id="31"><!-- the add-on's own picture; step 7 draws our diagram here instead where we have one (5A) -->
+						<left>40</left>
+						<top>160</top>
+						<width>400</width>
+						<height>400</height>
+						<aspectratio>keep</aspectratio>
+					</control>
+				</include>
+				<control type="group">
+					<include content="blk_twolist_button">
+						<param name="icon" value="icons/SealQuestion.png" />
+						<param name="id" value="17" />
+						<param name="label" value="$LOCALIZE[10043]" />
+						<param name="left" value="878" />
+						<onleft>3</onleft>
+						<onright>19</onright>
+						<ondown>4000</ondown>
+					</include>
+					<include content="blk_twolist_button">
+						<param name="icon" value="icons/ArrowCounterClockwise.png" />
+						<param name="id" value="19" />
+						<param name="label" value="$LOCALIZE[13007]" />
+						<param name="left" value="978" />
+						<onleft>17</onleft>
+						<onright>5</onright>
+						<ondown>4000</ondown>
+					</include>
+				</control>
+				<include content="blk_twolist_pill">
+					<param name="id" value="17" />
+					<param name="left" value="731" />
+				</include>
+				<include content="blk_twolist_pill">
+					<param name="id" value="19" />
+					<param name="left" value="831" />
+				</include>
+				<control type="image"><!-- the features' track while their own field is off -->
+					<visible>!ControlGroup(5).HasFocus</visible>
+					<left>1857</left>
+					<top>180</top>
+					<width>2</width>
+					<height>720</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<control type="grouplist" id="5"><!-- name rows only: no group titles (8) or separators (9), which Kodi treats as optional -->
+					<left>1230</left>
+					<top>180</top>
+					<width>630</width>
+					<height>720</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<include content="atr_scrolltime_default" />
+					<onleft>19</onleft>
+					<include content="efx_focus_dim">
+						<param name="condition" value="!ControlGroup(5).HasFocus" />
+					</include>
+				</control>
+				<include content="blk_twolist_bar">
+					<control type="label" id="32"><!-- Kodi's description of the focused controller -->
+						<left>90</left>
+						<top>30</top>
+						<width>1328</width><!-- ends 60 short of the first of four buttons -->
+						<height>90</height>
+						<aligny>center</aligny>
+						<wrapmultiline>true</wrapmultiline>
+						<font>description_s</font>
+						<textcolor>ghosted</textcolor>
+					</control>
+				</include>
+				<include content="grp_button_strip"><!-- as the PVR managers' bar: right-aligned, the last centred on 1810. In a game Kodi hides 20 and 22 -->
+					<param name="align" value="right" />
+					<param name="height" value="64" />
+					<param name="left" value="1378" />
+					<param name="onleft" value="5" />
+					<param name="onright" value="3" />
+					<param name="onup" value="17" />
+					<param name="orientation" value="horizontal" />
+					<param name="top" value="973" />
+					<param name="width" value="464" />
+					<include content="btn_modal">
+						<param name="id" value="20" />
+						<param name="label" value="$LOCALIZE[21452]" />
+					</include>
+					<include content="btn_modal">
+						<param name="id" value="22" />
+						<param name="label" value="$LOCALIZE[35021]" />
+					</include>
+					<include content="btn_modal">
+						<param name="id" value="21" />
+						<param name="label" value="$LOCALIZE[35019]" />
+					</include>
+					<include content="btn_modal">
+						<param name="id" value="18" />
+						<param name="label" value="$LOCALIZE[15067]" />
+					</include>
+				</include>
+				<include content="grp_button_icons"><!-- the strip's rect inset 8 -->
+					<param name="align" value="right" />
+					<param name="height" value="48" />
+					<param name="left" value="1386" />
+					<param name="orientation" value="horizontal" />
+					<param name="top" value="981" />
+					<param name="width" value="448" />
+					<include content="img_modal_button">
+						<param name="icon" value="icons/DownloadSimple.png" />
+						<param name="id" value="20" />
+					</include>
+					<include content="img_modal_button">
+						<param name="icon" value="icons/Package.png" />
+						<param name="id" value="22" />
+					</include>
+					<include content="img_modal_button">
+						<param name="icon" value="icons/Wrench.png" />
+						<param name="id" value="21" />
+					</include>
+					<include content="img_modal_button">
+						<param name="icon" value="icons/X.png" />
+						<param name="id" value="18" />
+					</include>
+				</include>
+				<!-- step 7: the hidden $ADDON labels go here, one per mapped controller -->
+			</control>
+			<include content="blk_settings_top">
+				<param name="clock_visible" value="$EXP[gamecontrollers_front]" />
+				<param name="glass" value="false" />
+				<param name="slideshow" value="false" />
+				<include content="ani_windowopen/close_fade1x_delay1x">
+					<param name="fadeout" value="false" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<!-- Ports and players: on the modal shell. Their rows' glyph by device; step 7 draws our diagram there instead -->
+	<variable name="texture_game_row_icon"><!-- the row's layout.png path names its add-on: ports set no add-on id -->
+		<value condition="String.Contains(ListItem.Icon,game.controller.keyboard)">icons/Keyboard.png</value>
+		<value condition="String.Contains(ListItem.Icon,game.controller.mouse)">icons/Mouse.png</value>
+		<value>icons/GameController.png</value>
+	</variable>
+
+	<include name="blk_modal_row_game">
+		<!-- tpl_modal_list's game row: blk_modal_row_detailed's labels, with the device glyph at 48 in the row's text colour
+		     where the detailed row has art. No thumbnail on these dialogs, so only the wide label twins show -->
+		<param name="detailcolor" />
+		<param name="label" />
+		<param name="label2" />
+		<param name="label2_empty" />
+		<param name="textcolor" />
+		<param name="thumbnail" />
+		<definition>
+			<control type="image">
+				<left>26</left>
+				<top>26</top>
+				<width>48</width>
+				<height>48</height>
+				<texture colordiffuse="$PARAM[textcolor]">$VAR[texture_game_row_icon]</texture>
+			</control>
+			<include content="blk_modal_label_twins">
+				<param name="font" value="description_l" />
+				<param name="height" value="38" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="left" value="100" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="thumbnail" value="$PARAM[thumbnail]" />
+				<param name="top" value="16" />
+				<animation effect="slide" end="0,15" time="0" condition="$PARAM[label2_empty]">Conditional</animation>
+			</include>
+			<include content="blk_modal_label_twins">
+				<param name="font" value="description_s" />
+				<param name="height" value="30" />
+				<param name="label" value="$PARAM[label2]" />
+				<param name="left" value="100" />
+				<param name="textcolor" value="$PARAM[detailcolor]" />
+				<param name="thumbnail" value="$PARAM[thumbnail]" />
+				<param name="top" value="54" />
+				<visible>![$PARAM[label2_empty]]</visible>
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_modal_row_game_player">
+		<!-- a player: the game row, and Kodi's port list for that device at the row's end -->
+		<param name="detailcolor" />
+		<param name="label" />
+		<param name="label2" />
+		<param name="label2_empty" />
+		<param name="textcolor" />
+		<param name="thumbnail" />
+		<definition>
+			<include content="blk_modal_row_game">
+				<param name="detailcolor" value="$PARAM[detailcolor]" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="label2" value="$PARAM[label2]" />
+				<param name="label2_empty" value="$PARAM[label2_empty]" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="thumbnail" value="$PARAM[thumbnail]" />
+			</include>
+			<control type="gamecontrollerlist">
+				<enable>false</enable>
+				<left>50</left>
+				<width>988</width>
+				<height>100</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<include content="atr_game_port_slots">
+					<param name="color" value="$PARAM[textcolor]" />
+					<param name="peripherallocation" value="$INFO[ListItem.FilenameAndPath]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="atr_game_port_slots">
+		<!-- the layouts of a players' port list (Kodi's gamecontrollerlist): the controller in each port, 48 in a 76 slot. 13 slots
+		     (12 ports and "input disabled") end 16 short of the row, so each list's slots line up under the heading's -->
+		<param name="color" />
+		<param name="controlleraddress" default="" /><!-- the item's path is one or the other: Kodi skips an empty one -->
+		<param name="peripherallocation" default="" />
+		<definition>
+			<itemlayout width="76" height="100">
+				<include content="img_game_port_slot">
+					<param name="color" value="$PARAM[color]" />
+					<param name="controlleraddress" value="$PARAM[controlleraddress]" />
+					<param name="peripherallocation" value="$PARAM[peripherallocation]" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="76" height="100"><!-- never focused, but the cursor's item draws in it -->
+				<include content="img_game_port_slot">
+					<param name="color" value="$PARAM[color]" />
+					<param name="controlleraddress" value="$PARAM[controlleraddress]" />
+					<param name="peripherallocation" value="$PARAM[peripherallocation]" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<include name="img_game_port_slot">
+		<param name="color" />
+		<param name="controlleraddress" />
+		<param name="peripherallocation" />
+		<definition>
+			<control type="gamecontroller">
+				<left>14</left>
+				<top>26</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[ListItem.Icon]</texture>
+				<controllerid>$INFO[ListItem.Property(game.controllerid)]</controllerid>
+				<controlleraddress>$PARAM[controlleraddress]</controlleraddress>
+				<peripherallocation>$PARAM[peripherallocation]</peripherallocation>
+				<controllerdiffuse>$PARAM[color]</controllerdiffuse>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_gameports">
+		<control type="group">
+			<include content="ani_windowopen/close_modal" />
+			<include content="grp_modal_topmost">
+				<param name="xml" value="DialogGameControllers.xml" />
+				<control type="label" id="2"><!-- heading set by Kodi, "Port Setup - " and the emulator; the column reads it with Control.GetLabel -->
+					<include content="atr_offscreen" />
+				</control>
+				<include content="blk_modal_shell">
+					<include content="blk_modal_column">
+						<param name="heading" value="$INFO[Control.GetLabel(2)]" />
+						<param name="width" value="1054" />
+						<include content="tpl_modal_list"><!-- Kodi's ports: the port, then its controller or "Disconnected" -->
+							<param name="id" value="3" />
+							<param name="ondown" value="3" />
+							<param name="onright" value="19" />
+							<param name="onup" value="3" />
+							<param name="style" value="game" />
+							<param name="width" value="1054" />
+						</include>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned"><!-- close, in the heading row -->
+						<param name="icon" value="icons/X.png" />
+						<param name="id" value="18" />
+						<param name="label" value="$LOCALIZE[15067]" />
+						<param name="top" value="58" />
+						<onup>19</onup>
+						<ondown>19</ondown>
+						<onleft>3</onleft>
+					</include>
+					<include content="blk_modal_button_pinned"><!-- reset, the one action, centred -->
+						<param name="icon" value="icons/ArrowCounterClockwise.png" />
+						<param name="id" value="19" />
+						<param name="label" value="$LOCALIZE[13007]" />
+						<param name="top" value="358" />
+						<onup>18</onup>
+						<ondown>18</ondown>
+						<onleft>3</onleft>
+					</include>
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="18" />
+					<param name="top" value="219" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="19" />
+					<param name="top" value="519" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_gameagents">
+		<control type="group">
+			<include content="ani_windowopen/close_modal" />
+			<control type="button" id="3"><!-- the file's default control: hands focus on to the players -->
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus>SetFocus(7)</onfocus>
+			</control>
+			<include content="grp_modal_topmost">
+				<param name="xml" value="DialogGameControllers.xml" />
+				<include content="blk_modal_shell">
+					<include content="blk_modal_column">
+						<param name="heading" value="$LOCALIZE[35172]" />
+						<param name="width" value="1054" />
+						<control type="gamecontrollerlist" id="4"><!-- Kodi's active ports, in the heading row: the columns each player's port list lines up under -->
+							<enable>false</enable>
+							<left>50</left>
+							<width>988</width>
+							<height>100</height>
+							<orientation>horizontal</orientation>
+							<align>right</align>
+							<include content="atr_game_port_slots">
+								<param name="color" value="ghosted50" />
+								<param name="controlleraddress" value="$INFO[ListItem.FilenameAndPath]" />
+							</include>
+						</control>
+						<include content="tpl_modal_list"><!-- Kodi's players: the device's name, and the port it plays in -->
+							<param name="id" value="7" />
+							<param name="ondown" value="7" />
+							<param name="onright" value="18" />
+							<param name="onup" value="7" />
+							<param name="style" value="game_player" />
+							<param name="width" value="1054" />
+						</include>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned"><!-- close, in the heading row -->
+						<param name="icon" value="icons/X.png" />
+						<param name="id" value="18" />
+						<param name="label" value="$LOCALIZE[15067]" />
+						<param name="top" value="58" />
+						<onleft>7</onleft>
+					</include>
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="18" />
+					<param name="top" value="219" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+</includes>
