@@ -10,13 +10,16 @@
 	     (notes: Context menu thumbnail) -->
 
 	<expression name="modal_open">System.HasVisibleModalDialog + !$EXP[dialog_passthrough]</expression><!-- a modal dialog is up, busy spinners aside: host content steps back -->
-	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(selectvideoversion) | Window.IsActive(selectvideoextra) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(virtualkeyboard) | Window.IsActive(numericinput) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(gamevideofilter) | Window.IsActive(textviewer) | Window.IsActive(pictureinfo) | Window.IsActive(smartplaylistrule) | Window.IsActive(subtitlesearch) | Window.IsActive(pvrguidecontrols) | Window.IsActive(playerprocessinfo)</expression><!-- dialogs on the modal shell: Select and its Choose version / Choose extra copies, then the keyboards, the DialogSettings.xml names after mediasource, then the rest -->
+	<expression name="modal_active">Window.IsActive(selectdialog) | Window.IsActive(selectvideoversion) | Window.IsActive(selectvideoextra) | Window.IsActive(gamevideofilter) | Window.IsActive(gamestretchmode) | Window.IsActive(gamevideorotation) | Window.IsActive(ingamesaves) | Window.IsActive(gamesaves) | Window.IsActive(filebrowser) | Window.IsActive(managevideoversions) | Window.IsActive(managevideoextras) | Window.IsActive(dialogcolorpicker) | Window.IsActive(mediasource) | Window.IsActive(virtualkeyboard) | Window.IsActive(numericinput) | Window.IsActive(osdvideosettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(networksetup) | Window.IsActive(profilesettings) | Window.IsActive(locksettings) | Window.IsActive(contentsettings) | Window.IsActive(libexportsettings) | Window.IsActive(peripheralsettings) | Window.IsActive(mediafilter) | Window.IsActive(osdcmssettings) | Window.IsActive(infoprovidersettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(pvrtimersetting) | Window.IsActive(textviewer) | Window.IsActive(pictureinfo) | Window.IsActive(smartplaylistrule) | Window.IsActive(subtitlesearch) | Window.IsActive(pvrguidecontrols) | Window.IsActive(playerprocessinfo) | Window.IsActive(gameports) | Window.IsActive(gameagents)</expression><!-- dialogs on the modal shell: Select and its copies (Choose version / extra, the game Select dialogs), then the keyboards, the DialogSettings.xml names after mediasource, then the rest -->
 
 	<expression name="modal_versions">Window.IsVisible(selectvideoversion) | Window.IsVisible(selectvideoextra) | Window.IsVisible(managevideoversions) | Window.IsVisible(managevideoextras)</expression><!-- Choose version / extra and the managers: rows named by version, detail by stream; IsVisible holds through the close -->
 	<expression name="label2_versions_row_empty">String.IsEmpty(ListItem.Label2) + ![$EXP[modal_versions] + [!String.IsEmpty(ListItem.Duration) | !String.IsEmpty(ListItem.VideoResolution)]]</expression><!-- the managers set no Label2: the stream line stands in -->
 	<variable name="label_select_heading">
 		<value condition="Window.IsVisible(selectvideoversion)">$LOCALIZE[31927]</value>
 		<value condition="Window.IsVisible(selectvideoextra)">$LOCALIZE[31928]</value>
+		<value condition="Window.IsVisible(ingamesaves)">$LOCALIZE[31702]</value><!-- Kodi's is "Save / Load" -->
+		<value condition="Window.IsVisible(gamesaves)">$LOCALIZE[31701]</value><!-- Kodi sets none -->
+		<value condition="$EXP[game_select_tiles]">$INFO[Control.GetLabel(10810)]</value>
 		<value>$INFO[Control.GetLabel(1)]</value>
 	</variable>
 	<variable name="label_versions_row">
@@ -613,6 +616,50 @@
 		</definition>
 	</include>
 
+	<include name="blk_modal_row_select">
+		<!-- Select's list 3: a simple row; in saves at launch, which fills Kodi's list 3 too, the save's name over its date, as a
+		     detailed row with no icon -->
+		<param name="detailcolor" />
+		<param name="label" />
+		<param name="label2" />
+		<param name="label2_empty" />
+		<param name="textcolor" />
+		<param name="thumbnail" />
+		<definition>
+			<control type="group">
+				<visible>!Window.IsVisible(gamesaves)</visible>
+				<include content="blk_modal_row_simple">
+					<param name="label" value="$PARAM[label]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="thumbnail" value="$PARAM[thumbnail]" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>Window.IsVisible(gamesaves)</visible>
+				<include content="blk_modal_label_twins">
+					<param name="font" value="description_l" />
+					<param name="height" value="38" />
+					<param name="label" value="$PARAM[label]" />
+					<param name="left" value="30" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="thumbnail" value="$PARAM[thumbnail]" />
+					<param name="top" value="16" />
+					<animation effect="slide" end="0,15" time="0" condition="$PARAM[label2_empty]">Conditional</animation>
+				</include>
+				<include content="blk_modal_label_twins">
+					<param name="font" value="description_s" />
+					<param name="height" value="30" />
+					<param name="label" value="$PARAM[label2]" />
+					<param name="left" value="30" />
+					<param name="textcolor" value="$PARAM[detailcolor]" />
+					<param name="thumbnail" value="$PARAM[thumbnail]" />
+					<param name="top" value="54" />
+					<visible>![$PARAM[label2_empty]]</visible>
+				</include>
+			</control>
+		</definition>
+	</include>
+
 	<include name="img_modal_row_check">
 		<!-- A 48 check 30 in from the end of a full-width row, as the subtitle rows' CC icon, on a selected item (the service in use) -->
 		<param name="colordiffuse" />
@@ -833,6 +880,7 @@
 	<include name="tpl_modal_list">
 		<!-- The modal list: one shell, rows from blk_modal_row_{style}, each with its own fill and track;
 		     the focused layout adds the 4px bar. Without focus the rows dim and the fill goes. (notes: tpl_modal_list) -->
+		<param name="field" default="img_modal_row_field" /><!-- the include that draws a row's backing: Select's list 3 narrows its own when slid (img_select_row_field) -->
 		<param name="field_width" default="1054" /><!-- 554 for a list slid 500 by a thumbnail, so the fill ends where an unslid row's does -->
 		<param name="height" default="600" />
 		<param name="id" />
@@ -860,7 +908,7 @@
 				<height>$PARAM[height]</height>
 				<orientation>vertical</orientation>
 				<itemlayout height="100" width="$PARAM[width]">
-					<include content="img_modal_row_field" condition="$PARAM[row_field]">
+					<include content="$PARAM[field]" condition="$PARAM[row_field]">
 						<param name="id" value="$PARAM[id]" />
 						<param name="width" value="$PARAM[field_width]" />
 					</include>
@@ -890,7 +938,7 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="100" width="$PARAM[width]">
-					<include content="img_modal_row_field" condition="$PARAM[row_field]">
+					<include content="$PARAM[field]" condition="$PARAM[row_field]">
 						<param name="id" value="$PARAM[id]" />
 						<param name="width" value="$PARAM[field_width]" />
 					</include>
@@ -1047,8 +1095,8 @@
 	</variable>
 
 	<variable name="color_modal_row_detail"><!-- The cursor row's sublabel: ibis only while its list has focus, not a button in the strip or pinned
-	     (the lists with a detail line: Select and the colour picker 6, VideoManager 50, subtitles 120, FileBrowser 451) -->
-		<value condition="Control.HasFocus(6) | Control.HasFocus(50) | Control.HasFocus(120) | Control.HasFocus(451)">ibis</value>
+	     (the lists with a detail line: Select and the colour picker 6, saves at launch 3, VideoManager 50, subtitles 120, FileBrowser 451) -->
+		<value condition="Control.HasFocus(6) | Control.HasFocus(3) | Control.HasFocus(50) | Control.HasFocus(120) | Control.HasFocus(451)">ibis</value>
 		<value>ghosted50</value>
 	</variable>
 
@@ -1062,7 +1110,22 @@
 				<width>$PARAM[width]</width>
 				<height>100</height>
 				<texture colordiffuse="ghosted5">common/white.png</texture>
+				<nested />
 			</control>
+		</definition>
+	</include>
+
+	<include name="img_select_row_field">
+		<!-- Select's list 3 backing: slid under the saves' berth in saves at launch, it narrows to the 554 of a slid list
+		     (a list clips only to its own width) -->
+		<param name="id" />
+		<param name="width" />
+		<definition>
+			<include content="img_modal_row_field">
+				<param name="id" value="$PARAM[id]" />
+				<param name="width" value="$PARAM[width]" />
+				<animation effect="zoom" end="52.5617,100" center="0,0" time="0" condition="Window.IsVisible(gamesaves)">Conditional</animation><!-- 554 / 1054 -->
+			</include>
 		</definition>
 	</include>
 
@@ -1216,9 +1279,299 @@
 	<include name="atr_select_onright">
 		<!-- Select's lists: Right goes to the extras when the caller shows any, else to cancel -->
 		<definition>
-			<onright condition="Control.IsVisible(5) | Control.IsVisible(8)">4000</onright>
+			<onright condition="Control.IsVisible(5) | Control.IsVisible(8) | Control.IsVisible(10825)">4000</onright>
 			<onright>7</onright>
 		</definition>
+	</include>
+
+	<!-- Game Select dialogs: Kodi's game dialogs load DialogSelect.xml, each its own window. The layout switches at run time: an
+	     include condition can read a window that is opening as still closed (notes: Game Select dialogs) -->
+	<expression name="game_select_tiles">Window.IsVisible(gamevideofilter) | Window.IsVisible(gamestretchmode) | Window.IsVisible(gamevideorotation) | Window.IsVisible(ingamesaves)</expression><!-- the tile grid on Kodi's panel 10811 -->
+	<expression name="game_select">$EXP[game_select_tiles] | Window.IsVisible(gamesaves)</expression><!-- Select's own lists and extras stand down: nothing hides them in these windows -->
+	<variable name="label_game_select_description"><!-- under the tiles: Kodi's filter description and save caption; ours for stretch and rotation, by the item's property -->
+		<value condition="Window.IsVisible(gamevideofilter)">$INFO[Container(10811).ListItem.Property(game.videofilterdescription)]</value>
+		<value condition="Window.IsVisible(ingamesaves)">$INFO[Container(10811).ListItem.Property(savestate.caption)]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),normal)">$LOCALIZE[31703]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),4:3)">$LOCALIZE[31704]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),fullscreen)">$LOCALIZE[31705]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),original)">$LOCALIZE[31706]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),0)">$LOCALIZE[31707]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),270)">$LOCALIZE[31708]</value><!-- Kodi's rotations are anticlockwise: 270 is the tile it labels 90° -->
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),180)">$LOCALIZE[31709]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),90)">$LOCALIZE[31710]</value>
+	</variable>
+	<variable name="label_game_tile_meta"><!-- the focused tile's meta: a save's date, else IN USE, as focus applies the choice (3B) -->
+		<value condition="Window.IsVisible(ingamesaves)">$INFO[ListItem.Label2]</value>
+		<value>$LOCALIZE[31700]</value>
+	</variable>
+	<expression name="game_select_shell">[Window.IsVisible(ingamesaves) + !String.IsEmpty(Container(10811).ListItem.Art(screenshot))] | [Window.IsVisible(gamesaves) + !String.IsEmpty(Container(3).ListItem.Art(screenshot))] | [$EXP[game_select_tiles] + [!String.IsEmpty(Window(home).Property(player_game_blur)) | !String.IsEmpty(Player.Art(fanart))]]</expression><!-- texture_game_select_shell has a picture -->
+	<variable name="texture_game_select_shell"><!-- what the shell's glass blurs (K1): a save's own frame, else the newest autosave's blur (the helper's, set while the game OSD is open), else the game's fanart -->
+		<value condition="Window.IsVisible(ingamesaves) + !String.IsEmpty(Container(10811).ListItem.Art(screenshot))">$INFO[Container(10811).ListItem.Art(screenshot)]</value>
+		<value condition="Window.IsVisible(gamesaves)">$INFO[Container(3).ListItem.Art(screenshot)]</value>
+		<value condition="!String.IsEmpty(Window(home).Property(player_game_blur))">$INFO[Window(home).Property(player_game_blur)]</value>
+		<value>$INFO[Player.Art(fanart)]</value>
+	</variable>
+	<variable name="content_artwork_game_select"><!-- the shell's glass in the game dialogs, as the paused slideshow pill's: blurred and darkened for the shell. The art URL last: a "|" or "&" ends a plugin URL's options, so the helper reads the variable -->
+		<value condition="$EXP[game_select_shell]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=320,150,1280,780&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=game_select&amp;background_var=texture_game_select_shell&amp;background_url=$VAR[texture_game_select_shell]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+	<variable name="pixels_game_tile"><!-- a save's own frame; none draws the live game (filter, stretch, rotation), and the Save tile's path "-" draws nothing -->
+		<value condition="!String.IsEmpty(ListItem.Art(screenshot))">$INFO[ListItem.FilenameAndPath]</value>
+	</variable>
+
+	<include name="blk_game_select_tiles">
+		<!-- Kodi's panel 10811 as a grid of 330x186 tiles, three to a row, with the focused tile's description (10812's text) under it.
+		     No scroll time: a gamewindow isn't clipped by its panel, so a row never stops part way out (notes: Game Select dialogs) -->
+		<definition>
+			<control type="group">
+				<visible>$EXP[game_select_tiles]</visible>
+				<control type="panel" id="10811">
+					<left>42</left><!-- tiles at 46,140: each item insets its tile 4 for the ring -->
+					<top>136</top>
+					<width>1080</width>
+					<height>540</height>
+					<orientation>vertical</orientation>
+					<scrolltime>0</scrolltime>
+					<itemlayout height="270" width="360">
+						<include content="blk_game_tile">
+							<param name="focused" value="false" />
+							<param name="meta" value="$INFO[ListItem.Label2]" />
+							<param name="meta_visible" value="Window.IsVisible(ingamesaves)" /><!-- a save's date; the filter's Pixelate / Smooth stay off -->
+							<param name="metacolor" value="ghosted50" />
+							<param name="textcolor" value="ghosted50" />
+						</include>
+					</itemlayout>
+					<focusedlayout height="270" width="360">
+						<include content="blk_game_tile">
+							<param name="focused" value="true" />
+							<param name="meta" value="$VAR[label_game_tile_meta]" />
+							<param name="meta_visible" value="true" />
+							<param name="metacolor" value="lemon_meringue" />
+							<param name="textcolor" value="ghosted" />
+						</include>
+					</focusedlayout>
+					<onup>7</onup>
+					<onright>7</onright>
+				</control>
+				<control type="label">
+					<left>46</left>
+					<top>700</top>
+					<width>1050</width>
+					<height>30</height>
+					<label>$VAR[label_game_select_description]</label>
+					<font>description_s</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="group"><!-- scroll cue past six tiles: the dots built across, then turned a quarter clockwise onto the divider -->
+					<visible>Integer.IsGreater(Container(10811).NumItems,6)</visible>
+					<left>1069</left>
+					<top>353</top>
+					<width>104</width>
+					<height>30</height>
+					<include content="ani_conditional_rotate270" />
+					<control type="image">
+						<texture colordiffuse="squidink">controls/DotBackground.png</texture>
+					</control>
+					<control type="grouplist">
+						<left>12</left>
+						<right>12</right>
+						<centertop>50%</centertop>
+						<height>8</height>
+						<orientation>horizontal</orientation>
+						<align>center</align>
+						<itemgap>8</itemgap>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="-2" />
+						</include>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="-1" />
+						</include>
+						<control type="image">
+							<width>16</width>
+							<height>8</height>
+							<texture colordiffuse="ghosted">controls/Dot_focused.png</texture>
+						</control>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="1" />
+						</include>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="2" />
+						</include>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_game_tiles_dot">
+		<!-- a scroll cue dot for the tile $PARAM[offset] from the focused one, while there is one -->
+		<param name="offset" />
+		<definition>
+			<control type="image">
+				<visible>!String.IsEmpty(Container(10811).ListItemNoWrap($PARAM[offset]).Label)</visible>
+				<width>8</width>
+				<height>8</height>
+				<texture colordiffuse="ghosted20_flat">controls/Dot_unfocused.png</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_game_tile">
+		<!-- One game tile, inset 4 in its item: the live game through Kodi's filter, stretch or rotation, or a save's frame over its
+		     screenshot; label and meta under it. The Save tile is the live game dimmed, with the plus (G5) -->
+		<param name="focused" />
+		<param name="meta" />
+		<param name="meta_visible" />
+		<param name="metacolor" />
+		<param name="textcolor" />
+		<definition>
+			<control type="group">
+				<left>4</left>
+				<top>4</top>
+				<include content="grp_game_tile_ring" condition="$PARAM[focused]" />
+				<control type="image"><!-- letterbox under the picture: the stretch and rotation bars, and a save before its frame loads -->
+					<width>330</width>
+					<height>186</height>
+					<texture colordiffuse="letterbox" diffuse="diffuses/game_tile.png">common/white.png</texture>
+				</control>
+				<control type="image">
+					<width>330</width>
+					<height>186</height>
+					<aspectratio>scale</aspectratio>
+					<texture diffuse="diffuses/game_tile.png">$INFO[ListItem.Art(screenshot)]</texture>
+				</control>
+				<control type="gamewindow">
+					<width>330</width>
+					<height>186</height>
+					<videofilter>$INFO[ListItem.Property(game.videofilter)]</videofilter>
+					<stretchmode>$INFO[ListItem.Property(game.stretchmode)]</stretchmode>
+					<rotation>$INFO[ListItem.Property(game.videorotation)]</rotation>
+					<pixels>$VAR[pixels_game_tile]</pixels>
+				</control>
+				<control type="group"><!-- the Save tile (in-game saves' first; no screenshot) -->
+					<visible>Window.IsVisible(ingamesaves) + String.IsEmpty(ListItem.Art(screenshot))</visible>
+					<control type="image">
+						<width>330</width>
+						<height>186</height>
+						<texture colordiffuse="letterbox50" diffuse="diffuses/game_tile.png">common/white.png</texture>
+					</control>
+					<control type="image">
+						<left>133</left>
+						<top>61</top>
+						<width>64</width>
+						<height>64</height>
+						<texture colordiffuse="ghosted">icons/Plus.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<top>200</top>
+					<width>330</width>
+					<height>37</height>
+					<label>$INFO[ListItem.Label]</label>
+					<font>chrome</font>
+					<textcolor>$PARAM[textcolor]</textcolor>
+				</control>
+				<control type="label">
+					<visible>$PARAM[meta_visible]</visible>
+					<top>236</top>
+					<width>330</width>
+					<height>22</height>
+					<label>$PARAM[meta]</label>
+					<font>meta</font>
+					<textcolor>$PARAM[metacolor]</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_game_select_blur">
+		<!-- The game dialogs' glass (K1): their 9300's blur through the shell's mask, over the flat fill, which stays the floor until it
+		     lands and where there is no picture. Screen-sized at the shell's origin, as the host's glass (blk_hud_blur) -->
+		<definition>
+			<control type="image">
+				<visible>$EXP[game_select]</visible>
+				<left>-320</left>
+				<top>-150</top>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="masks/modal.png">$INFO[Container(9300).ListItem.Art(background)]</texture>
+				<fadetime>transition_1x</fadetime><!-- a step to another save crossfades; the list keeps its last blur while it updates -->
+				<include content="efx_art_darken"><!-- at once: the blur fades in already darkened, never from white -->
+					<param name="time" value="0x" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_game_saves_berth">
+		<!-- Saves at launch: the focused save's frame at the berth's top (16:9), its caption, then Kodi's emulator icon (10824) and name
+		     (10823), which it sets on focus, and the count. Shell-local -->
+		<definition>
+			<control type="group">
+				<visible>Window.IsVisible(gamesaves)</visible>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>498</width>
+					<height>280</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture diffuse="diffuses/modal_thumb_16x9.png">$INFO[Container(3).ListItem.Art(screenshot)]</texture>
+					<fadetime>transition_1x</fadetime>
+				</control>
+				<control type="textbox"><!-- the item's own caption: Kodi blanks its 10822 while a button has focus -->
+					<left>16</left>
+					<top>326</top>
+					<width>498</width>
+					<height>300</height>
+					<label>$INFO[Container(3).ListItem.Property(savestate.caption)]</label>
+					<font>description_s</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="image" id="10824">
+					<left>16</left>
+					<top>698</top>
+					<width>48</width>
+					<height>48</height>
+					<aspectratio>keep</aspectratio>
+				</control>
+				<control type="label" id="10823">
+					<left>80</left>
+					<top>698</top>
+					<width>370</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="label">
+					<left>16</left>
+					<top>698</top>
+					<width>490</width>
+					<height>48</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Container(3).CurrentItem]$INFO[Container(3).NumItems,/]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_game_tile_ring">
+		<!-- the focused tile's lemon_meringue ring, 4 outside it, under the picture -->
+		<control type="group">
+			<left>-4</left>
+			<top>-4</top>
+			<width>338</width>
+			<height>194</height>
+			<include content="img_ring">
+				<param name="cap" value="12" />
+				<param name="color" value="lemon_meringue" />
+				<param name="ring" value="borders/focus_194" />
+			</include>
+		</control>
 	</include>
 
 </includes>

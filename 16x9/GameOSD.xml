@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<!-- gameosd: the menu (3500) and its Settings level (3501) on the shutdown menu's marquee, the game pill in the centre berth, the hint.
+	     Each entry opens its window over this one with ActivateWindow, never closing it first: the helper's player_game_blur lasts while it is open -->
+	<onload>SetFocus(3500,0,absolute)</onload><!-- opens on Resume: Kodi keeps this dialog in memory, and its lists their last row -->
+	<defaultcontrol always="true">3500</defaultcontrol>
+	<!-- no zorder: as Kodi's dialogs' default, so the windows it opens draw over it. The half dim is VideoFullScreen.xml's -->
+	<controls>
+		<control type="group"><!-- steps aside at once while a dialog is over it (its Selects, saves, players, controllers, volume), back over 1x -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="Window.IsModalDialogTopmost(gameosd) | $EXP[dialog_passthrough]" />
+			</include>
+			<include content="ctn_marquee_vertical">
+				<param name="fadein" value="!Control.HasFocus(3501)" />
+				<param name="icon_color_focused" value="lemon_meringue" />
+				<param name="icon_unfocused" value="true" />
+				<param name="id" value="3500" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+				<content>
+					<item>
+						<label>$LOCALIZE[13404]</label>
+						<icon>icons/Play.png</icon>
+						<onclick>Play</onclick><!-- RetroPlayer closes its dialogs as play resumes -->
+					</item>
+					<item>
+						<label>$LOCALIZE[31702]</label>
+						<icon>icons/FloppyDisk.png</icon>
+						<onclick>ActivateWindow(InGameSaves)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[35172]</label>
+						<icon>icons/Users.png</icon>
+						<onclick>ActivateWindow(GameAgents)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[13007]</label>
+						<icon>icons/ArrowCounterClockwise.png</icon>
+						<onclick>PlayerControl(Reset)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31301]</label>
+						<icon>icons/Stop.png</icon>
+						<onclick>Stop</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[5]</label>
+						<icon>icons/Gear.png</icon>
+						<onclick>SetFocus(3501,0,absolute)</onclick>
+					</item>
+				</content>
+				<include content="efx_txt_entrance_windowopen_delay1x" />
+			</include>
+			<control type="label"><!-- the Settings level's heading, over its first row -->
+				<left>240</left>
+				<top>200</top>
+				<width>1000</width>
+				<height>22</height>
+				<label>$LOCALIZE[5]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+				<include content="efx_txt_entrance_conditional_delay0.5x">
+					<param name="condition" value="Control.HasFocus(3501)" />
+				</include>
+			</control>
+			<include content="ctn_marquee_vertical">
+				<param name="fadein" value="Control.HasFocus(3501)" />
+				<param name="icon_color_focused" value="lemon_meringue" />
+				<param name="icon_unfocused" value="true" />
+				<param name="id" value="3501" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+				<content>
+					<item>
+						<label>$LOCALIZE[35225]</label>
+						<icon>icons/MonitorPlay.png</icon>
+						<onclick>ActivateWindow(GameVideoFilter)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[35233]</label>
+						<icon>icons/FrameCorners.png</icon>
+						<onclick>ActivateWindow(GameStretchMode)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[35227]</label>
+						<icon>icons/ArrowClockwise.png</icon>
+						<onclick>ActivateWindow(GameVideoRotation)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[13376]</label>
+						<icon>icons/SpeakerHigh.png</icon>
+						<onclick>ActivateWindow(GameVolume)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31713]</label>
+						<icon>icons/GameController.png</icon>
+						<onclick>ActivateWindow(GameControllers)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31714]</label>
+						<icon>icons/Faders.png</icon>
+						<onclick>ActivateWindow(GameAdvancedSettings)</onclick><!-- opens the emulator's add-on settings -->
+					</item>
+				</content>
+				<onback>3500</onback><!-- Back to the main level, on Settings: a bare id consumes the press, a command alone falls through to close; Esc still closes the menu -->
+			</include>
+			<control type="label"><!-- the hint, always shown, in our wording (Ash, 11B). No id 1101, Kodi's help text: while a visible 1101 and its help flag
+			     are on (every launch with no game agent), Kodi swallows the first Back, Play or OSD press to clear the flag -->
+				<left>240</left>
+				<top>960</top>
+				<width>1440</width>
+				<height>37</height>
+				<label>$FEATURE[select,game.controller.snes] + $FEATURE[x,game.controller.default] $LOCALIZE[31715]</label>
+				<font>chrome</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="group"><!-- the pill arrives and leaves as the HUD pills do -->
+				<include content="ani_windowopen/close_hud" />
+				<include content="blk_game_pill" />
+			</control>
+			<include content="dly_latch_hud_right" /><!-- before the clock, which gives way to the busy pill on its arrival (5310) -->
+			<include content="blk_clock">
+				<param name="visible" value="!Window.IsVisible(volumebar) + !Control.IsVisible(5310)" />
+				<include content="ani_windowopen/close_fade1x_delay1x" />
+			</include>
+		</control>
+	</controls>
+</window>

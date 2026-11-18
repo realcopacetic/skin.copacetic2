@@ -433,6 +433,28 @@
 		<value>icons/SpeakerHigh.png</value>
 	</variable>
 
+	<include name="blk_hud_volume"><!-- The volume pill in the right berth: DialogVolumeBar, and DialogSlider for gamevolume -->
+		<include content="blk_hud_shell">
+			<param name="left" value="1725" />
+			<param name="width" value="180" />
+			<include content="blk_hud_fill">
+				<param name="diffuse" value="diffuses/hud_right.png" />
+				<param name="info" value="Player.Volume" />
+				<param name="width" value="180" />
+			</include>
+			<include content="blk_hud_content">
+				<param name="icon" value="$VAR[texture_volume_icon]" />
+				<param name="icon_busy" value="$EXP[busy_visible]" />
+				<param name="label_bottom_visible" value="false" />
+				<param name="label_top" value="$VAR[label_volume_percent]" />
+				<param name="label_top_offset" value="41" />
+				<param name="label_width" value="85" />
+				<param name="thumb_visible" value="false" />
+				<param name="width" value="172" />
+			</include>
+		</include>
+	</include>
+
 	<!-- DialogSlider: the heading picks the icon and, for the offsets (also the OSD audio and subtitle
 	     settings' popups), the value and fill; other settings popups fall through (notes: Slider pill) -->
 	<expression name="slider_audio_offset">String.IsEqual(Control.GetLabel(10),$LOCALIZE[297])</expression>
@@ -494,6 +516,55 @@
 					<font>meta</font>
 					<textcolor>ghosted50</textcolor>
 				</control>
+			</control>
+		</include>
+	</include>
+
+	<!-- The game pill's cover, the tiles' order less the icon: a game file has none, and a plugin's icon is often its own -->
+	<expression name="game_pill_cover">!String.IsEmpty(Player.Art(boxfront)) | !String.IsEmpty(Player.Art(poster)) | [!String.IsEmpty(Player.Art(thumb)) + !String.StartsWith(Player.Art(thumb),Default)]</expression>
+	<variable name="texture_game_pill_cover">
+		<value condition="!String.IsEmpty(Player.Art(boxfront))">$INFO[Player.Art(boxfront)]</value>
+		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
+		<value>$INFO[Player.Art(thumb)]</value>
+	</variable>
+
+	<include name="blk_game_pill">
+		<!-- The game OSD's pill: cover (the controller glyph without one), title, system, and the emulator on the right as the music
+		     pill's timer. System and emulator are the helper's; with no system the title centres alone -->
+		<include content="blk_hud_shell">
+			<include content="grp_wrapper">
+				<param name="visible" value="!String.IsEmpty(Window(home).Property(player_system))" />
+				<include content="blk_hud_content">
+					<param name="icon" value="icons/GameController.png" />
+					<param name="icon_visible" value="!$EXP[game_pill_cover]" />
+					<param name="label_bottom" value="$INFO[Window(home).Property(player_system)]" />
+					<param name="label_top" value="$INFO[Player.Title]" />
+					<param name="label_width" value="259" /><!-- as the music pill's: the column ends 20 before an emulator name of up to 21 characters -->
+					<param name="thumb" value="$VAR[texture_game_pill_cover]" />
+					<param name="thumb_visible" value="$EXP[game_pill_cover]" />
+				</include>
+			</include>
+			<include content="grp_wrapper">
+				<param name="visible" value="String.IsEmpty(Window(home).Property(player_system))" />
+				<include content="blk_hud_content">
+					<param name="icon" value="icons/GameController.png" />
+					<param name="icon_visible" value="!$EXP[game_pill_cover]" />
+					<param name="label_bottom_visible" value="false" />
+					<param name="label_top" value="$INFO[Player.Title]" />
+					<param name="label_top_offset" value="41" />
+					<param name="label_width" value="259" />
+					<param name="thumb" value="$VAR[texture_game_pill_cover]" />
+					<param name="thumb_visible" value="$EXP[game_pill_cover]" />
+				</include>
+			</include>
+			<control type="label"><!-- the emulator: right aligned 30 in from the pill's right edge, vertically centred -->
+				<width>690</width>
+				<height>120</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$INFO[Window(home).Property(player_emulator)]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
 			</control>
 		</include>
 	</include>

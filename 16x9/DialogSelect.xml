@@ -1,34 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- Notes: coding-notes/copacetic/skin/DialogSelect.md -->
-	<!-- selectdialog -->
+	<!-- selectdialog, selectvideoversion, selectvideoextra; the game dialogs gamevideofilter, gamestretchmode, gamevideorotation, ingamesaves, gamesaves -->
 	<defaultcontrol always="true">3</defaultcontrol><!-- focus on 3 is redirected to the current view, so it lands on 6 in detailed mode (notes: defaultcontrol) -->
 	<zorder>2</zorder>
 	<include content="ani_windowopen/close_modal" />
 	<controls>
+		<include content="dly_debouncer"><!-- a step through the saves: 9300 waits until the moves stop, as a running serve can't be cancelled -->
+			<param name="condition" value="Container(10811).OnNext | Container(10811).OnPrevious | Container(10811).Scrolling | Container(3).OnNext | Container(3).OnPrevious | Container(3).Scrolling" />
+		</include>
+		<include content="ctn_helper"><!-- the game dialogs' glass: their picture's blur (img_game_select_blur) -->
+			<param name="content" value="$VAR[content_artwork_game_select]" />
+			<param name="id" value="9300" />
+			<param name="visible" value="$EXP[game_select] + !$EXP[plugin_debouncer]" />
+			<enable>false</enable><!-- so the mouse can't focus it -->
+		</include>
 		<include content="grp_modal_topmost">
 			<param name="xml" value="DialogSelect.xml" />
 			<control type="label" id="1"><!-- heading set by Kodi; the column reads it with Control.GetLabel -->
 				<include content="atr_offscreen" />
 			</control>
+			<control type="label" id="10810"><!-- the game tile dialogs' heading, as 1 -->
+				<include content="atr_offscreen" />
+			</control>
 			<include content="blk_modal_shell">
+				<include content="img_game_select_blur" />
 				<include content="blk_modal_thumb"><!-- reads Container(6).ListItem by id (notes: Thumbnail site) -->
 					<param name="site" value="select" />
 					<param name="visible" value="Control.IsVisible(6)" />
 				</include>
+				<include content="blk_game_saves_berth" />
 				<include content="blk_modal_column">
 					<param name="heading" value="$VAR[label_select_heading]" /><!-- Choose version / extra drop Kodi's ": title" -->
-					<param name="thumbnail" value="Control.IsVisible(6)" />
+					<param name="thumbnail" value="Control.IsVisible(6) | Window.IsVisible(gamesaves)" />
 					<param name="track" value="false" />
 					<param name="width" value="1054" />
 					<include content="tpl_modal_list"><!-- 3 must exist even in detailed mode: Kodi's click handler checks HasControl(3) -->
+						<param name="field" value="img_select_row_field" />
 						<param name="id" value="3" />
 						<param name="ondown" value="3" />
 						<param name="onleft" value="6" /><!-- hidden in detailed mode: a move from the rail passes on to 6 -->
 						<param name="onup" value="3" />
-						<param name="style" value="simple" />
-						<param name="thumbnail" value="Control.IsVisible(6)" />
+						<param name="style" value="select" /><!-- simple; saves at launch fill it too, with dates -->
+						<param name="thumbnail" value="Control.IsVisible(6) | Window.IsVisible(gamesaves)" />
 						<param name="width" value="1054" />
+						<visible>!$EXP[game_select_tiles]</visible>
 						<include content="atr_select_onright" />
 					</include>
 					<include content="tpl_modal_list">
@@ -44,9 +60,11 @@
 						<param name="style" value="detailed" />
 						<param name="thumbnail" value="Control.IsVisible(6)" />
 						<param name="width" value="1054" />
+						<visible>!$EXP[game_select]</visible><!-- the game dialogs never hide it -->
 						<include content="atr_select_onright" />
 					</include>
 				</include>
+				<include content="blk_game_select_tiles" />
 				<include content="blk_modal_buttons"><!-- the extras end on row 3, so a pair sits on rows 2-3 -->
 					<param name="align" value="right" />
 					<param name="height" value="264" />
@@ -56,9 +74,16 @@
 					<param name="top" value="158" />
 					<include content="btn_modal"><!-- extra (caller's label, e.g. "Add art type"); OK in multi-select -->
 						<param name="id" value="5" />
+						<param name="visible" value="!$EXP[game_select]" /><!-- the game dialogs never hide it -->
 					</include>
 					<include content="btn_modal"><!-- extra 2 -->
 						<param name="id" value="8" />
+						<param name="visible" value="!$EXP[game_select]" />
+					</include>
+					<include content="btn_modal"><!-- saves at launch: New, Kodi's 10825 (X closes as its cancel 10826 would) -->
+						<param name="id" value="10825" />
+						<param name="label" value="$LOCALIZE[35261]" />
+						<param name="visible" value="Window.IsVisible(gamesaves)" />
 					</include>
 				</include>
 				<include content="blk_modal_button_icons">
@@ -73,16 +98,23 @@
 						<param name="icon" value="icons/Plus.png" />
 						<param name="id" value="8" />
 					</include>
+					<include content="img_modal_button">
+						<param name="icon" value="icons/Plus.png" />
+						<param name="id" value="10825" />
+					</include>
 				</include>
 				<include content="blk_modal_button_pinned"><!-- cancel (222), in the heading row -->
 					<param name="icon" value="icons/X.png" />
 					<param name="id" value="7" />
+					<param name="label" value="$LOCALIZE[222]" /><!-- Select sets it; the game dialogs don't -->
 					<param name="top" value="58" />
 					<onup condition="Control.IsVisible(8)">8</onup><!-- the nearer extra: 4000 would take the one focused last -->
 					<onup>4000</onup>
 					<ondown condition="Control.IsVisible(5)">5</ondown>
 					<ondown>4000</ondown>
+					<onleft condition="$EXP[game_select_tiles]">10811</onleft>
 					<onleft>3</onleft>
+					<onclick condition="$EXP[game_select]">Action(close)</onclick><!-- the game dialogs have no cancel of their own: a close keeps the choice, as Back does -->
 				</include>
 			</include>
 			<include content="blk_modal_button_label">
