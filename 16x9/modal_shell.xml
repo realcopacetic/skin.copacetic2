@@ -17,6 +17,8 @@
 	<variable name="label_select_heading">
 		<value condition="Window.IsVisible(selectvideoversion)">$LOCALIZE[31927]</value>
 		<value condition="Window.IsVisible(selectvideoextra)">$LOCALIZE[31928]</value>
+		<value condition="Window.IsVisible(ingamesaves)">$LOCALIZE[31702]</value><!-- Kodi's is "Save / Load" -->
+		<value condition="$EXP[game_select_tiles]">$INFO[Control.GetLabel(10810)]</value>
 		<value>$INFO[Control.GetLabel(1)]</value>
 	</variable>
 	<variable name="label_versions_row">
@@ -1219,6 +1221,210 @@
 			<onright condition="Control.IsVisible(5) | Control.IsVisible(8)">4000</onright>
 			<onright>7</onright>
 		</definition>
+	</include>
+
+	<!-- Game Select dialogs: Kodi's game dialogs load DialogSelect.xml, each its own window. The layout switches at run time: an
+	     include condition can read a window that is opening as still closed (notes: Game Select dialogs) -->
+	<expression name="game_select_tiles">Window.IsVisible(gamevideofilter) | Window.IsVisible(gamestretchmode) | Window.IsVisible(gamevideorotation) | Window.IsVisible(ingamesaves)</expression><!-- the tile grid on Kodi's panel 10811 -->
+	<expression name="game_select">$EXP[game_select_tiles] | Window.IsVisible(gamesaves)</expression><!-- Select's own lists and extras stand down: nothing hides them in these windows -->
+	<variable name="label_game_select_description"><!-- under the tiles: Kodi's filter description and save caption; ours for stretch and rotation, by the item's property -->
+		<value condition="Window.IsVisible(gamevideofilter)">$INFO[Container(10811).ListItem.Property(game.videofilterdescription)]</value>
+		<value condition="Window.IsVisible(ingamesaves)">$INFO[Container(10811).ListItem.Property(savestate.caption)]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),normal)">$LOCALIZE[31703]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),4:3)">$LOCALIZE[31704]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),fullscreen)">$LOCALIZE[31705]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),original)">$LOCALIZE[31706]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),0)">$LOCALIZE[31707]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),270)">$LOCALIZE[31708]</value><!-- Kodi's rotations are anticlockwise: 270 is the tile it labels 90° -->
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),180)">$LOCALIZE[31709]</value>
+		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.videorotation),90)">$LOCALIZE[31710]</value>
+	</variable>
+	<variable name="label_game_tile_meta"><!-- the focused tile's meta: a save's date, else IN USE, as focus applies the choice (3B) -->
+		<value condition="Window.IsVisible(ingamesaves)">$INFO[ListItem.Label2]</value>
+		<value>$LOCALIZE[31700]</value>
+	</variable>
+	<variable name="pixels_game_tile"><!-- a save's own frame; none draws the live game (filter, stretch, rotation), and the Save tile's path "-" draws nothing -->
+		<value condition="!String.IsEmpty(ListItem.Art(screenshot))">$INFO[ListItem.FilenameAndPath]</value>
+	</variable>
+
+	<include name="blk_game_select_tiles">
+		<!-- Kodi's panel 10811 as a grid of 330x186 tiles, three to a row, with the focused tile's description (10812's text) under it.
+		     No scroll time: a gamewindow isn't clipped by its panel, so a row never stops part way out (notes: Game Select dialogs) -->
+		<definition>
+			<control type="group">
+				<visible>$EXP[game_select_tiles]</visible>
+				<control type="panel" id="10811">
+					<left>42</left><!-- tiles at 46,140: each item insets its tile 4 for the ring -->
+					<top>136</top>
+					<width>1080</width>
+					<height>540</height>
+					<orientation>vertical</orientation>
+					<scrolltime>0</scrolltime>
+					<itemlayout height="270" width="360">
+						<include content="blk_game_tile">
+							<param name="focused" value="false" />
+							<param name="meta" value="$INFO[ListItem.Label2]" />
+							<param name="meta_visible" value="Window.IsVisible(ingamesaves)" /><!-- a save's date; the filter's Pixelate / Smooth stay off -->
+							<param name="metacolor" value="ghosted50" />
+							<param name="textcolor" value="ghosted50" />
+						</include>
+					</itemlayout>
+					<focusedlayout height="270" width="360">
+						<include content="blk_game_tile">
+							<param name="focused" value="true" />
+							<param name="meta" value="$VAR[label_game_tile_meta]" />
+							<param name="meta_visible" value="true" />
+							<param name="metacolor" value="lemon_meringue" />
+							<param name="textcolor" value="ghosted" />
+						</include>
+					</focusedlayout>
+					<onup>7</onup>
+					<onright>7</onright>
+				</control>
+				<control type="label">
+					<left>46</left>
+					<top>700</top>
+					<width>1050</width>
+					<height>30</height>
+					<label>$VAR[label_game_select_description]</label>
+					<font>description_s</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="group"><!-- scroll cue past six tiles: the dots built across, then turned a quarter clockwise onto the divider -->
+					<visible>Integer.IsGreater(Container(10811).NumItems,6)</visible>
+					<left>1069</left>
+					<top>353</top>
+					<width>104</width>
+					<height>30</height>
+					<include content="ani_conditional_rotate270" />
+					<control type="image">
+						<texture colordiffuse="squidink">controls/DotBackground.png</texture>
+					</control>
+					<control type="grouplist">
+						<left>12</left>
+						<right>12</right>
+						<centertop>50%</centertop>
+						<height>8</height>
+						<orientation>horizontal</orientation>
+						<align>center</align>
+						<itemgap>8</itemgap>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="-2" />
+						</include>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="-1" />
+						</include>
+						<control type="image">
+							<width>16</width>
+							<height>8</height>
+							<texture colordiffuse="ghosted">controls/Dot_focused.png</texture>
+						</control>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="1" />
+						</include>
+						<include content="img_game_tiles_dot">
+							<param name="offset" value="2" />
+						</include>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_game_tiles_dot">
+		<!-- a scroll cue dot for the tile $PARAM[offset] from the focused one, while there is one -->
+		<param name="offset" />
+		<definition>
+			<control type="image">
+				<visible>!String.IsEmpty(Container(10811).ListItemNoWrap($PARAM[offset]).Label)</visible>
+				<width>8</width>
+				<height>8</height>
+				<texture colordiffuse="ghosted20_flat">controls/Dot_unfocused.png</texture>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_game_tile">
+		<!-- One game tile, inset 4 in its item: the live game through Kodi's filter, stretch or rotation, or a save's frame over its
+		     screenshot; label and meta under it. The Save tile is the live game dimmed, with the plus (G5) -->
+		<param name="focused" />
+		<param name="meta" />
+		<param name="meta_visible" />
+		<param name="metacolor" />
+		<param name="textcolor" />
+		<definition>
+			<control type="group">
+				<left>4</left>
+				<top>4</top>
+				<include content="grp_game_tile_ring" condition="$PARAM[focused]" />
+				<control type="image"><!-- letterbox under the picture: the stretch and rotation bars, and a save before its frame loads -->
+					<width>330</width>
+					<height>186</height>
+					<texture colordiffuse="letterbox" diffuse="diffuses/game_tile.png">common/white.png</texture>
+				</control>
+				<control type="image">
+					<width>330</width>
+					<height>186</height>
+					<aspectratio>scale</aspectratio>
+					<texture diffuse="diffuses/game_tile.png">$INFO[ListItem.Art(screenshot)]</texture>
+				</control>
+				<control type="gamewindow">
+					<width>330</width>
+					<height>186</height>
+					<videofilter>$INFO[ListItem.Property(game.videofilter)]</videofilter>
+					<stretchmode>$INFO[ListItem.Property(game.stretchmode)]</stretchmode>
+					<rotation>$INFO[ListItem.Property(game.videorotation)]</rotation>
+					<pixels>$VAR[pixels_game_tile]</pixels>
+				</control>
+				<control type="group"><!-- the Save tile (in-game saves' first; no screenshot) -->
+					<visible>Window.IsVisible(ingamesaves) + String.IsEmpty(ListItem.Art(screenshot))</visible>
+					<control type="image">
+						<width>330</width>
+						<height>186</height>
+						<texture colordiffuse="letterbox50" diffuse="diffuses/game_tile.png">common/white.png</texture>
+					</control>
+					<control type="image">
+						<left>133</left>
+						<top>61</top>
+						<width>64</width>
+						<height>64</height>
+						<texture colordiffuse="ghosted">icons/Plus.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<top>200</top>
+					<width>330</width>
+					<height>37</height>
+					<label>$INFO[ListItem.Label]</label>
+					<font>chrome</font>
+					<textcolor>$PARAM[textcolor]</textcolor>
+				</control>
+				<control type="label">
+					<visible>$PARAM[meta_visible]</visible>
+					<top>236</top>
+					<width>330</width>
+					<height>22</height>
+					<label>$PARAM[meta]</label>
+					<font>meta</font>
+					<textcolor>$PARAM[metacolor]</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_game_tile_ring">
+		<!-- the focused tile's lemon_meringue ring, 4 outside it, under the picture -->
+		<control type="group">
+			<left>-4</left>
+			<top>-4</top>
+			<width>338</width>
+			<height>194</height>
+			<include content="img_ring">
+				<param name="cap" value="12" />
+				<param name="color" value="lemon_meringue" />
+				<param name="ring" value="borders/focus_194" />
+			</include>
+		</control>
 	</include>
 
 </includes>
