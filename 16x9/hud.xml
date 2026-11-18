@@ -498,4 +498,53 @@
 		</include>
 	</include>
 
+	<!-- The game pill's cover, the tiles' order less the icon: a game file has none, and a plugin's icon is often its own -->
+	<expression name="game_pill_cover">!String.IsEmpty(Player.Art(boxfront)) | !String.IsEmpty(Player.Art(poster)) | [!String.IsEmpty(Player.Art(thumb)) + !String.StartsWith(Player.Art(thumb),Default)]</expression>
+	<variable name="texture_game_pill_cover">
+		<value condition="!String.IsEmpty(Player.Art(boxfront))">$INFO[Player.Art(boxfront)]</value>
+		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
+		<value>$INFO[Player.Art(thumb)]</value>
+	</variable>
+
+	<include name="blk_game_pill">
+		<!-- The game OSD's pill: cover (the controller glyph without one), title, system, and the emulator on the right as the music
+		     pill's timer. System and emulator are the helper's; with no system the title centres alone -->
+		<include content="blk_hud_shell">
+			<include content="grp_wrapper">
+				<param name="visible" value="!String.IsEmpty(Window(home).Property(player_system))" />
+				<include content="blk_hud_content">
+					<param name="icon" value="icons/GameController.png" />
+					<param name="icon_visible" value="!$EXP[game_pill_cover]" />
+					<param name="label_bottom" value="$INFO[Window(home).Property(player_system)]" />
+					<param name="label_top" value="$INFO[Player.Title]" />
+					<param name="label_width" value="259" /><!-- as the music pill's: the column ends 20 before an emulator name of up to 21 characters -->
+					<param name="thumb" value="$VAR[texture_game_pill_cover]" />
+					<param name="thumb_visible" value="$EXP[game_pill_cover]" />
+				</include>
+			</include>
+			<include content="grp_wrapper">
+				<param name="visible" value="String.IsEmpty(Window(home).Property(player_system))" />
+				<include content="blk_hud_content">
+					<param name="icon" value="icons/GameController.png" />
+					<param name="icon_visible" value="!$EXP[game_pill_cover]" />
+					<param name="label_bottom_visible" value="false" />
+					<param name="label_top" value="$INFO[Player.Title]" />
+					<param name="label_top_offset" value="41" />
+					<param name="label_width" value="259" />
+					<param name="thumb" value="$VAR[texture_game_pill_cover]" />
+					<param name="thumb_visible" value="$EXP[game_pill_cover]" />
+				</include>
+			</include>
+			<control type="label"><!-- the emulator: right aligned 30 in from the pill's right edge, vertically centred -->
+				<width>690</width>
+				<height>120</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$INFO[Window(home).Property(player_emulator)]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+		</include>
+	</include>
+
 </includes>
