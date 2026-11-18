@@ -9,9 +9,9 @@
 	<expression name="gamecontrollers_rows">Integer.IsGreaterOrEqual(System.CurrentControlId,100) + Integer.IsLess(System.CurrentControlId,200)</expression><!-- a row has focus: Kodi's row ids are 100-199. Not ControlGroup(3).HasFocus, as Kodi lends the last row focus while it processes the window -->
 	<expression name="gamecontrollers_diagram">Skin.HasSetting(controller_diagrams) + $EXP[gamecontrollers_match]</expression><!-- our diagram in 31's place (5A) -->
 
-	<variable name="label_gamecontrollers_name"><!-- the focused row's name while a row has focus, then the row the store last kept -->
+	<variable name="label_gamecontrollers_name"><!-- the focused row's name while a row has focus, then the row Kodi's features show (6590) -->
 		<value condition="$EXP[gamecontrollers_rows]">$INFO[System.CurrentControl]</value>
-		<value>$INFO[Window(gamecontrollers).Property(controller)]</value>
+		<value>$INFO[Control.GetLabel(6590)]</value>
 	</variable>
 	<variable name="color_gamecontrollers_field_left"><!-- the rows' backing, only while a row has focus: never empty, as 0 falls back to white -->
 		<value condition="$EXP[gamecontrollers_rows]">ghosted</value>
@@ -48,8 +48,8 @@
 					<focusedcolor>ghosted</focusedcolor>
 					<texturefocus border="5,0,0,0" colordiffuse="ghosted">controls/Sideline_filled_field.png</texturefocus>
 					<texturenofocus border="5,0,0,0" colordiffuse="$VAR[color_gamecontrollers_field_left]">controls/Sideline_field.png</texturenofocus>
-					<onfocus condition="$EXP[gamecontrollers_rows]">SetProperty(controller,$ESCINFO[System.CurrentControl],gamecontrollers)</onfocus><!-- the focus store: the card keeps
-					     this row while the features have focus (E18). Not on Kodi's lent focus, while another control is focused -->
+					<onfocus condition="$EXP[gamecontrollers_rows]">SetProperty(controller,$ESCINFO[System.CurrentControl],gamecontrollers)</onfocus><!-- the focus store, the card's fallback once a mouse move
+					     off the rows clears grouplist 3's last focus (label_gamecontrollers_kept). Not on Kodi's lent focus, while another control is focused -->
 					<animation effect="slide" end="0,0" time="0" reversible="false">Focus</animation><!-- onfocus then runs from Process, with the window's focused id already the row's -->
 				</control>
 				<control type="button" id="7"><!-- Kodi's feature template: while mapping, Kodi writes the countdown into the label -->
@@ -222,7 +222,11 @@
 						<param name="id" value="18" />
 					</include>
 				</include>
-				<include content="controller_labels" /><!-- the names the store is matched against (generated) -->
+				<include content="prb_label"><!-- the card's controller, which the names below are matched against: two presses in one frame skip a row's onfocus, not this -->
+					<param name="id" value="6590" />
+					<param name="label" value="$VAR[label_gamecontrollers_kept]" />
+				</include>
+				<include content="controller_labels" /><!-- the names 6590 is matched against (generated) -->
 			</control>
 			<include content="blk_settings_top">
 				<param name="clock_visible" value="$EXP[gamecontrollers_front]" />
