@@ -1304,6 +1304,17 @@
 		<value condition="Window.IsVisible(ingamesaves)">$INFO[ListItem.Label2]</value>
 		<value>$LOCALIZE[31700]</value>
 	</variable>
+	<expression name="game_select_shell">[Window.IsVisible(ingamesaves) + !String.IsEmpty(Container(10811).ListItem.Art(screenshot))] | [Window.IsVisible(gamesaves) + !String.IsEmpty(Container(3).ListItem.Art(screenshot))] | [$EXP[game_select_tiles] + [!String.IsEmpty(Window(home).Property(player_game_blur)) | !String.IsEmpty(Player.Art(fanart))]]</expression><!-- texture_game_select_shell has a picture -->
+	<variable name="texture_game_select_shell"><!-- what the shell's glass blurs (K1): a save's own frame, else the newest autosave's blur (the helper's, set while the game OSD is open), else the game's fanart -->
+		<value condition="Window.IsVisible(ingamesaves) + !String.IsEmpty(Container(10811).ListItem.Art(screenshot))">$INFO[Container(10811).ListItem.Art(screenshot)]</value>
+		<value condition="Window.IsVisible(gamesaves)">$INFO[Container(3).ListItem.Art(screenshot)]</value>
+		<value condition="!String.IsEmpty(Window(home).Property(player_game_blur))">$INFO[Window(home).Property(player_game_blur)]</value>
+		<value>$INFO[Player.Art(fanart)]</value>
+	</variable>
+	<variable name="content_artwork_game_select"><!-- the shell's glass in the game dialogs, as the paused slideshow pill's: blurred and darkened for the shell. The art URL last: a "|" or "&" ends a plugin URL's options, so the helper reads the variable -->
+		<value condition="$EXP[game_select_shell]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=320,150,1280,780&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=game_select&amp;background_var=texture_game_select_shell&amp;background_url=$VAR[texture_game_select_shell]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
 	<variable name="pixels_game_tile"><!-- a save's own frame; none draws the live game (filter, stretch, rotation), and the Save tile's path "-" draws nothing -->
 		<value condition="!String.IsEmpty(ListItem.Art(screenshot))">$INFO[ListItem.FilenameAndPath]</value>
 	</variable>
@@ -1469,6 +1480,26 @@
 					<font>meta</font>
 					<textcolor>$PARAM[metacolor]</textcolor>
 				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_game_select_blur">
+		<!-- The game dialogs' glass (K1): their 9300's blur through the shell's mask, over the flat fill, which stays the floor until it
+		     lands and where there is no picture. Screen-sized at the shell's origin, as the host's glass (blk_hud_blur) -->
+		<definition>
+			<control type="image">
+				<visible>$EXP[game_select]</visible>
+				<left>-320</left>
+				<top>-150</top>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="masks/modal.png">$INFO[Container(9300).ListItem.Art(background)]</texture>
+				<fadetime>transition_1x</fadetime><!-- a step to another save crossfades; the list keeps its last blur while it updates -->
+				<include content="efx_art_darken"><!-- at once: the blur fades in already darkened, never from white -->
+					<param name="time" value="0x" />
+				</include>
 			</control>
 		</definition>
 	</include>
