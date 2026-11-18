@@ -4,8 +4,9 @@
 
 	<expression name="slideshow_paused">Slideshow.IsPaused + Slideshow.IsActive</expression><!-- a running show, paused. Not add-on screenshots: Kodi opens those paused with the show off (RunSlideShow), and nobody paused them -->
 	<expression name="slideshow_pill">$EXP[slideshow_paused] + !Window.IsActive(pictureinfo)</expression><!-- the paused pill is up; picture info tells the same story at length, and the pill is back as its close starts -->
-	<expression name="slideshow_pill_meta">Slideshow.IsVideo | !String.IsEmpty(Slideshow.EXIFDate) | !String.IsEmpty(Slideshow.CameraMake) | !String.IsEmpty(Slideshow.CameraModel)</expression><!-- the pill has a second line (label_slideshow_meta): without one the title centres alone -->
+	<expression name="slideshow_pill_meta">Slideshow.IsVideo | !String.IsEmpty(Slideshow.EXIFDate) | $EXP[pictureinfo_camera]</expression><!-- the pill has a second line (label_slideshow_meta): without one the title centres alone -->
 	<expression name="slideshow_video_waiting">Slideshow.IsVideo + ![Player.Playing + Player.HasVideo]</expression><!-- a video slide showing its thumbnail (viewing, or the show paused): Play starts it -->
+	<expression name="slideshow_description">!String.IsEmpty(Slideshow.EXIFDescription) | [!String.IsEmpty(Slideshow.Headline) + !String.IsEmpty(Slideshow.Caption)]</expression><!-- picture info's stack has a description (label_slideshow_description) -->
 
 	<variable name="texture_slideshow_picture"><!-- the picture on screen: Kodi's Path is its folder, slash included, with any user name and password cut -->
 		<value>$INFO[Slideshow.Path]$INFO[Slideshow.Filename]</value>
@@ -23,6 +24,17 @@
 		<value condition="Slideshow.IsVideo">$INFO[Slideshow.FileDate]</value>
 		<value condition="!String.IsEmpty(Slideshow.EXIFDate)">$INFO[Slideshow.EXIFDate]$VAR[label_pictureinfo_camera, • ]</value>
 		<value>$VAR[label_pictureinfo_camera]</value>
+	</variable>
+	<variable name="label_slideshow_eyebrow"><!-- picture info's stack: when it was taken, its size, and Kodi's position, each part only when set -->
+		<value>$INFO[Slideshow.EXIFTime,, · ]$INFO[Slideshow.Resolution,, · ]$INFO[Slideshow.SlideIndex]</value>
+	</variable>
+	<variable name="label_slideshow_description"><!-- the caption only under a headline: without one the caption is the title -->
+		<value condition="!String.IsEmpty(Slideshow.EXIFDescription)">$INFO[Slideshow.EXIFDescription]</value>
+		<value condition="!String.IsEmpty(Slideshow.Headline)">$INFO[Slideshow.Caption]</value>
+	</variable>
+	<variable name="label_slideshow_settings"><!-- the stack's chrome line after the camera: the exposure, then where it was taken -->
+		<value condition="$EXP[pictureinfo_exposure]">$VAR[label_pictureinfo_exposure]$VAR[label_pictureinfo_location, · ]</value>
+		<value>$VAR[label_pictureinfo_location]</value>
 	</variable>
 
 	<!-- the paused pill's glass: the picture's own blur from the helper, as a view's backstage blur (radius 50), darkened for ghosted text in the

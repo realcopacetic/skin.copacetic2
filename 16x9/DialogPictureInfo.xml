@@ -2,78 +2,165 @@
 <window>
 	<!-- pictureinfo -->
 	<!-- Kodi points the Slideshow infolabels at this picture (opened from Pictures or the slideshow), so the
-	     rows read them directly; Kodi's own list 5 is left out -->
+	     rows read them directly; Kodi's own list 5 is left out.
+	     Two layouts, switched live as Kodi keeps this dialog in memory: over the slideshow the info screen's stack, straight on the
+	     picture (SlideShow.xml dims it); from Pictures the modal shell (notes: coding-notes/copacetic/features/slideshow.md) -->
 	<defaultcontrol always="true">4001</defaultcontrol>
 	<zorder>2</zorder>
-	<include content="ani_windowopen/close_modal" />
+	<include content="ani_{in}/{out}_modal"><!-- the first pair whose condition holds plays -->
+		<param name="in" value="WindowOpen" />
+		<param name="in_condition" value="!Window.IsVisible(slideshow)" />
+		<param name="out" value="WindowClose" />
+		<param name="out_condition" value="!Window.IsVisible(slideshow)" />
+	</include>
+	<include content="ani_windowopen/close_fade1x">
+		<param name="fadein" value="Window.IsVisible(slideshow)" />
+		<param name="fadeout" value="Window.IsVisible(slideshow)" />
+	</include>
 	<controls>
-		<include content="grp_modal_topmost">
-			<param name="xml" value="DialogPictureInfo.xml" />
-			<include content="blk_modal_shell">
-				<include content="img_modal_thumb"><!-- the picture cropped square, so any shape fills the berth and the mask's corners hold -->
-					<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
-					<param name="fadetime" value="transition_1x" />
-					<param name="height" value="498" />
-					<param name="left" value="16" />
-					<param name="texture" value="$INFO[Slideshow.Path]$INFO[Slideshow.Filename]" />
-					<param name="top" value="141" />
-					<param name="width" value="498" />
+		<include content="grp_wrapper">
+			<param name="visible" value="!Window.IsVisible(slideshow)" />
+			<include content="grp_modal_topmost">
+				<param name="xml" value="DialogPictureInfo.xml" />
+				<include content="blk_modal_shell">
+					<include content="img_modal_thumb"><!-- the picture cropped square, so any shape fills the berth and the mask's corners hold -->
+						<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
+						<param name="fadetime" value="transition_1x" />
+						<param name="height" value="498" />
+						<param name="left" value="16" />
+						<param name="texture" value="$VAR[texture_slideshow_picture]" />
+						<param name="top" value="141" />
+						<param name="width" value="498" />
+					</include>
+					<include content="blk_modal_column">
+						<param name="heading" value="$LOCALIZE[13406]" />
+						<param name="thumbnail" value="true" />
+						<param name="width" value="1054" />
+						<control type="grouplist"><!-- six fixed rows; empty ones drop out -->
+							<top>100</top>
+							<width>1054</width>
+							<height>600</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<include content="blk_modal_row_info">
+								<param name="label" value="$INFO[Slideshow.EXIFTime]" />
+								<param name="label2" value="$LOCALIZE[577]" />
+								<param name="visible" value="!String.IsEmpty(Slideshow.EXIFTime)" />
+							</include>
+							<include content="blk_modal_row_info">
+								<param name="label" value="$VAR[label_pictureinfo_camera]" />
+								<param name="label2" value="$LOCALIZE[31929]" />
+								<param name="visible" value="$EXP[pictureinfo_camera]" />
+							</include>
+							<include content="blk_modal_row_info">
+								<param name="label" value="$VAR[label_pictureinfo_exposure]" />
+								<param name="label2" value="$LOCALIZE[21829]" />
+								<param name="visible" value="$EXP[pictureinfo_exposure]" />
+							</include>
+							<include content="blk_modal_row_info">
+								<param name="label" value="$VAR[label_pictureinfo_location]" />
+								<param name="label2" value="$LOCALIZE[31930]" />
+								<param name="visible" value="$EXP[pictureinfo_location]" />
+							</include>
+							<include content="blk_modal_row_info">
+								<param name="label" value="$INFO[Slideshow.Filename]" />
+								<param name="label2" value="$LOCALIZE[561]" />
+								<param name="visible" value="!String.IsEmpty(Slideshow.Filename)" />
+							</include>
+							<include content="blk_modal_row_info">
+								<param name="label" value="$VAR[label_pictureinfo_size]" />
+								<param name="label2" value="$LOCALIZE[553]" />
+								<param name="visible" value="!String.IsEmpty(Slideshow.Resolution) | !String.IsEmpty(Slideshow.FileSize)" />
+							</include>
+						</control>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned"><!-- close, in the heading row -->
+						<param name="icon" value="icons/X.png" />
+						<param name="id" value="4001" />
+						<param name="label" value="$LOCALIZE[15067]" />
+						<param name="top" value="58" />
+						<onclick>Dialog.Close(pictureinfo)</onclick>
+					</include>
 				</include>
-				<include content="blk_modal_column">
-					<param name="heading" value="$LOCALIZE[13406]" />
-					<param name="thumbnail" value="true" />
-					<param name="width" value="1054" />
-					<control type="grouplist"><!-- six fixed rows; empty ones drop out -->
-						<top>100</top>
-						<width>1054</width>
-						<height>600</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<include content="blk_modal_row_info">
-							<param name="label" value="$INFO[Slideshow.EXIFTime]" />
-							<param name="label2" value="$LOCALIZE[577]" />
-							<param name="visible" value="!String.IsEmpty(Slideshow.EXIFTime)" />
-						</include>
-						<include content="blk_modal_row_info">
-							<param name="label" value="$VAR[label_pictureinfo_camera]" />
-							<param name="label2" value="$LOCALIZE[31929]" />
-							<param name="visible" value="!String.IsEmpty(Slideshow.CameraMake) | !String.IsEmpty(Slideshow.CameraModel)" />
-						</include>
-						<include content="blk_modal_row_info">
-							<param name="label" value="$VAR[label_pictureinfo_exposure]" />
-							<param name="label2" value="$LOCALIZE[21829]" />
-							<param name="visible" value="!String.IsEmpty(Slideshow.Aperture) | !String.IsEmpty(Slideshow.ExposureTime) | !String.IsEmpty(Slideshow.ISOEquivalence) | !String.IsEmpty(Slideshow.FocalLength)" />
-						</include>
-						<include content="blk_modal_row_info">
-							<param name="label" value="$VAR[label_pictureinfo_location]" />
-							<param name="label2" value="$LOCALIZE[31930]" />
-							<param name="visible" value="!String.IsEmpty(Slideshow.City) | !String.IsEmpty(Slideshow.State) | !String.IsEmpty(Slideshow.Country) | !String.IsEmpty(Slideshow.Latitude)" />
-						</include>
-						<include content="blk_modal_row_info">
-							<param name="label" value="$INFO[Slideshow.Filename]" />
-							<param name="label2" value="$LOCALIZE[561]" />
-							<param name="visible" value="!String.IsEmpty(Slideshow.Filename)" />
-						</include>
-						<include content="blk_modal_row_info">
-							<param name="label" value="$VAR[label_pictureinfo_size]" />
-							<param name="label2" value="$LOCALIZE[553]" />
-							<param name="visible" value="!String.IsEmpty(Slideshow.Resolution) | !String.IsEmpty(Slideshow.FileSize)" />
-						</include>
-					</control>
-				</include>
-				<include content="img_modal_divider" />
-				<include content="blk_modal_button_pinned"><!-- close, in the heading row -->
-					<param name="icon" value="icons/X.png" />
+				<include content="blk_modal_button_label_pinned">
 					<param name="id" value="4001" />
-					<param name="label" value="$LOCALIZE[15067]" />
-					<param name="top" value="58" />
-					<onclick>Dialog.Close(pictureinfo)</onclick>
+					<param name="top" value="219" />
 				</include>
-			</include>
-			<include content="blk_modal_button_label_pinned">
-				<param name="id" value="4001" />
-				<param name="top" value="219" />
 			</include>
 		</include>
+		<control type="grouplist"><!-- over the slideshow: the info screen's stack (DialogFullScreenInfo.xml), centred on the dimmed picture. Nothing
+		     here takes focus: Info or Back closes it, and the show runs on underneath, so the text follows the pictures -->
+			<visible>Window.IsVisible(slideshow)</visible>
+			<width>1920</width>
+			<height>1080</height>
+			<orientation>vertical</orientation>
+			<align>center</align><!-- a vertical grouplist's align centres the stack top to bottom -->
+			<itemgap>0</itemgap>
+			<usecontrolcoords>true</usecontrolcoords><!-- each item's top is the gap above it -->
+			<control type="label">
+				<width>1920</width>
+				<height>22</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label>$VAR[label_slideshow_eyebrow]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<include content="txt_textbox">
+				<param name="align" value="center" />
+				<param name="font" value="title_wide_xl" />
+				<param name="height_max" value="211" /><!-- two title_wide_xl lines (92 + a 119 cell); a longer title is cut -->
+				<param name="height_min" value="119" />
+				<param name="label" value="$VAR[label_slideshow_title]" />
+				<left>180</left>
+				<top>30</top>
+				<width>1560</width>
+			</include>
+			<include content="txt_textbox">
+				<param name="align" value="center" />
+				<param name="height_max" value="109" /><!-- three description_l lines (34.2 x 2 + 40): a longer one is cut -->
+				<param name="height_min" value="40" />
+				<param name="label" value="$VAR[label_slideshow_description]" />
+				<param name="visible" value="$EXP[slideshow_description]" />
+				<left>360</left>
+				<top>60</top>
+				<width>1200</width>
+			</include>
+			<control type="grouplist"><!-- the chrome line: the camera, the arrow, then its settings and the place; no track, as Kodi's position is text -->
+				<visible>$EXP[pictureinfo_camera] | $EXP[pictureinfo_exposure] | $EXP[pictureinfo_location]</visible>
+				<top>60</top>
+				<width>1920</width>
+				<height>30</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>20</itemgap>
+				<control type="label">
+					<visible>$EXP[pictureinfo_camera]</visible>
+					<width>auto</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_pictureinfo_camera]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<control type="image"><!-- drawn 90x12 (keep), centred in the row -->
+					<visible>$EXP[pictureinfo_camera] + [$EXP[pictureinfo_exposure] | $EXP[pictureinfo_location]]</visible>
+					<width>90</width>
+					<height>30</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="ghosted10">controls/ArrowLine.png</texture>
+				</control>
+				<control type="label">
+					<visible>$EXP[pictureinfo_exposure] | $EXP[pictureinfo_location]</visible>
+					<width>auto</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<label>$VAR[label_slideshow_settings]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+			</control>
+		</control>
 	</controls>
 </window>
