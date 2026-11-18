@@ -5,7 +5,7 @@
 	<expression name="slideshow_paused">Slideshow.IsPaused + Slideshow.IsActive</expression><!-- a running show, paused. Not add-on screenshots: Kodi opens those paused with the show off (RunSlideShow), and nobody paused them -->
 	<expression name="slideshow_pill">$EXP[slideshow_paused] + !Window.IsActive(pictureinfo)</expression><!-- the paused pill is up; picture info tells the same story at length, and the pill is back as its close starts -->
 	<expression name="slideshow_pill_meta">Slideshow.IsVideo | !String.IsEmpty(Slideshow.EXIFDate) | $EXP[pictureinfo_camera]</expression><!-- the pill has a second line (label_slideshow_meta): without one the title centres alone -->
-	<expression name="slideshow_video_waiting">Slideshow.IsVideo + ![Player.Playing + Player.HasVideo]</expression><!-- a video slide showing its thumbnail (viewing, or the show paused): Play starts it -->
+	<expression name="slideshow_video_waiting">Slideshow.IsVideo + ![Player.Playing + Player.HasVideo] + [!Slideshow.IsActive | Slideshow.IsPaused]</expression><!-- a video slide showing its thumbnail (viewing, or the show paused): Play starts it. Not a running show's, which starts by itself -->
 	<expression name="slideshow_description">!String.IsEmpty(Slideshow.EXIFDescription) | [!String.IsEmpty(Slideshow.Headline) + !String.IsEmpty(Slideshow.Caption)]</expression><!-- picture info's stack has a description (label_slideshow_description) -->
 
 	<variable name="texture_slideshow_picture"><!-- the picture on screen: Kodi's Path is its folder, slash included, with any user name and password cut -->
@@ -33,13 +33,12 @@
 		<value condition="!String.IsEmpty(Slideshow.Headline)">$INFO[Slideshow.Caption]</value>
 	</variable>
 	<variable name="label_slideshow_settings"><!-- the stack's chrome line after the camera: the exposure, then where it was taken -->
-		<value condition="$EXP[pictureinfo_exposure]">$VAR[label_pictureinfo_exposure]$VAR[label_pictureinfo_location, · ]</value>
+		<value condition="$EXP[pictureinfo_exposure]">$VAR[label_pictureinfo_exposure]$VAR[label_pictureinfo_location, • ]</value>
 		<value>$VAR[label_pictureinfo_location]</value>
 	</variable>
 
-	<!-- the paused pill's glass: the picture's own blur from the helper, as a view's backstage blur (radius 50), darkened for ghosted text in the
-	     pill's rect. Only while the show is paused, so a running show costs no serve; the empty folder drops the last picture's blur.
-	     The art URL last: a "|" or "&" in a file name ends a plugin URL's options, so the helper reads it whole from the variable -->
+	<!-- the paused pill's glass: the picture's blur, as a view's backstage, darkened for the pill's rect. Only while paused; the empty
+	     folder then drops it. The art URL last: a "|" or "&" in a file name ends a plugin URL's options, so the helper reads the variable -->
 	<variable name="content_artwork_slideshow">
 		<value condition="$EXP[slideshow_paused] + !Slideshow.IsVideo + !String.IsEmpty(Slideshow.Filename)">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=600,15,720,120&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=slideshow_picture&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
 		<value>special://skin/extras/empty/</value>
@@ -53,6 +52,7 @@
 				<param name="condition" value="$EXP[slideshow_pill]" />
 			</include>
 			<include content="blk_hud_shell"><!-- its flat squidink fill is the floor: all there is until the blur lands, and on a video slide -->
+				<param name="background_flat" value="true" />
 				<control type="grouplist"><!-- clips the full-screen blur to the berth, as blk_hud_blur: the pill is glass over the picture -->
 					<width>720</width>
 					<height>120</height>
@@ -64,9 +64,11 @@
 						<height>1080</height>
 						<aspectratio scalediffuse="false">scale</aspectratio>
 						<texture background="true" diffuse="masks/modal.png">$INFO[Container(9300).ListItem.Art(background)]</texture>
-						<fadetime>transition_1x</fadetime>
 						<include content="efx_art_darken"><!-- at once: the blur fades in already darkened, never from white -->
 							<param name="time" value="0x" />
+						</include>
+						<include content="ani_conditional_fade1x"><!-- a list keeps its last item while it updates: a step to another picture drops to the floor, and its blur fades in -->
+							<param name="condition" value="!Container(9300).IsUpdating" />
 						</include>
 					</control>
 				</control>
