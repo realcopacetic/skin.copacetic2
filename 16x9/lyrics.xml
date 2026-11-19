@@ -6,7 +6,7 @@
 
 	<expression name="lyrics_far">!String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p3)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p4)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p5))</expression><!-- a row outside the window around the playing line: out of sight, so a one-line step brings it in already faded -->
 	<expression name="lyrics_instrumental">String.IsEqual(Window(home).Property(lyrics_instrumental),true)</expression><!-- LRCLIB marks the track instrumental: the dots, whatever the state -->
-	<expression name="lyrics_lines">$EXP[lyrics_shown] + $EXP[lyrics_synced] + !Container(3510).IsUpdating + ![Window.IsVisible(musicosd) + Control.IsVisible(5512)]</expression><!-- the follow list shows: not while it lists a new song, nor back from the stage under the music OSD (its hand-over there is 5513's eased fade) -->
+	<expression name="lyrics_lines">$EXP[lyrics_shown] + $EXP[lyrics_synced] + !Container(3510).IsUpdating + ![Window.IsVisible(musicosd) + Control.IsVisible(5512)]</expression><!-- the follow list shows: not while it lists a new song, nor back from the stage under the music OSD (the follow group's eased fade on 5513 or 5512 hands over) -->
 	<expression name="lyrics_missing">String.IsEqual(Window(home).Property(lyrics_state),none) + !$EXP[lyrics_instrumental]</expression>
 	<expression name="lyrics_plain">String.IsEqual(Window(home).Property(lyrics_state),plain) + !$EXP[lyrics_instrumental]</expression>
 	<expression name="lyrics_searching">String.IsEqual(Window(home).Property(lyrics_state),searching) + !$EXP[lyrics_instrumental]</expression>
@@ -178,7 +178,8 @@
 			</include>
 			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[lyrics_stage_switching] | [[$EXP[visualisation_cover_switching] | !Control.IsVisible(5325)] + !Control.IsVisible(5511)]">Conditional</animation><!-- out with the column too as it moves, or waits for the song's size (5325) -->
 			<control type="group">
-				<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="Control.IsVisible(5513)">Conditional</animation><!-- under the music OSD once its browse list has had time to load, and back as its close starts -->
+				<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="Control.IsVisible(5513) | [Window.IsVisible(musicosd) + Control.IsVisible(5512)]">Conditional</animation><!-- under the music OSD once its browse list has had time to load, and back as its close starts; from the
+				     stage at once, as 5512 drops (~550 ms) after 5513 lands -->
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$EXP[lyrics_lines]" />
 				</include>
