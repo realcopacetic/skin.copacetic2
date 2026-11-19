@@ -6,7 +6,16 @@
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "rules": [
-        { "type": "append", "value": "[{guard} + ![String.IsEqual({listitem}.DBType,album) | String.IsEqual({listitem}.DBType,artist) | String.IsEqual({listitem}.DBType,song)] + [!String.IsEmpty({listitem}.Art(clearlogo)) | [{inherited_logo} + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))]]]" }
+        { "type": "append", "value": "[{guard} + ![String.IsEqual({listitem}.DBType,album) | String.IsEqual({listitem}.DBType,artist) | String.IsEqual({listitem}.DBType,song)] + [!String.IsEmpty({listitem}.Art(clearlogo)) | [{inherited_logo} + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))]]]" },
+        { "condition": "{favourite_filter}", "type": "append", "value": "[$EXP[favourite_current_{texture_prefix}] + $EXP[art_clearlogo_favourite_present]]" }
+      ]
+    },
+    "favourite_current_{texture_prefix}": {
+      "templates_from": [ "regions", "widgets" ],
+      "index": { "start": 3200 },
+      "filter": "{favourite_filter}",
+      "rules": [
+        { "type": "append", "value": "[{guard} + !String.IsEmpty({listitem}.Property(favourite.index)) + String.IsEqual(Container(9040).ListItem.Property(favourite.path),{listitem}.FileNameAndPath)]" }
       ]
     },
     "multiart_tmdb_addons": {
@@ -30,6 +39,12 @@
       "filter": "{region_filter}",
       "rules": [
         { "type": "append", "value": "[$EXP[multiart_tmdb_library] | [$EXP[multiart_tmdb_addons] + String.IsEmpty({listitem}.DBID)]] + !String.IsEmpty({listitem}.UniqueID(tmdb)) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,tvshow)]" }
+      ]
+    },
+    "multiart_tmdb_favourite": {
+      "note": "As multiart_tmdb_{texture_prefix}, for the favourite's library item: 9040 holds only library items, and none with unique ids (the helper looks the TMDb id up by DBID).",
+      "rules": [
+        { "type": "assign", "value": "$EXP[multiart_tmdb_library] + [String.IsEqual(Container(9040).ListItem.DBType,movie) | String.IsEqual(Container(9040).ListItem.DBType,tvshow)]" }
       ]
     },
     "ready_artwork_{region}": {
