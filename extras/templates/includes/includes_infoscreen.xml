@@ -61,13 +61,14 @@
 				</include>
 			</include>
 		</template>
-		<!-- Rails back at their first item on every open, both dialogs in one include (a rail the dialog lacks reads no
-		     CurrentItem, a rail it hides runs nothing). Kodi restores a kept-in-memory dialog's selections before <onload>; selectItem moves no focus -->
+		<!-- The rails this item shows, "|" joined on the dialog's rail_ids for the helper's rails_reset (loads.xml), which puts each
+		     back at its first item as its items land. Each row's $INFO reads the row before's write: Kodi resolves an action's labels
+		     as it runs it, rows in order (Application.cpp ExecuteXBMCAction). Both dialogs in one include: another's rail never shows -->
 		<template>
 			<index start="3200" />
-			<filter>not equals({window}, addoninformation)</filter><!-- Kodi binds add-on info's list 50 after <onload>, at item 0; video info's before the restore, so Cast's row stays -->
+			<filter>not In({window}, [addoninformation, musicosd])</filter><!-- Kodi binds add-on info's list 50 after <onload>, at item 0; the music OSD resets its own -->
 			<include name="atr_infoscreen_rail_reset">
-				<onload condition="{visible} + Integer.IsGreater(Container({id}).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id={id})</onload>
+				<onload condition="{visible}">SetProperty(rail_ids,{id}$INFO[Window.Property(rail_ids),|,])</onload>
 			</include>
 		</template>
 	</includes>
