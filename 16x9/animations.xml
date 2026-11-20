@@ -329,16 +329,26 @@
 
 	<include name="efx_none"><!-- no animation, for an include param that takes one. Keep this comment: an include with no child node isn't registered --></include>
 
-	<include name="efx_txt_entrance">
+	<!-- The text entrance's effects, for inside an <animation>: every efx_txt_entrance* draws them from here. A delay the caller
+	     wasn't given falls to these defaults (a forwarded undefined param is dropped); the conditional's reset leg mirrors 98 and -10 -->
+	<include name="efx_txt_entrance_effects">
+		<param name="center" default="auto" />
 		<param name="delay_fade" default="0x" />
 		<param name="delay_zoom_slide" default="0.25x" />
 		<definition>
-			<animation type="Visible" reversible="false">
-				<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
-				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
-				<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
-			</animation>
+			<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
+			<effect type="zoom" start="98,98" end="100,100" center="$PARAM[center]" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
+			<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
 		</definition>
+	</include>
+
+	<include name="efx_txt_entrance">
+		<animation type="Visible" reversible="false">
+			<include content="efx_txt_entrance_effects">
+				<param name="delay_fade" value="$PARAM[delay_fade]" />
+				<param name="delay_zoom_slide" value="$PARAM[delay_zoom_slide]" />
+			</include>
+		</animation>
 	</include>
 
 	<include name="efx_txt_entrance_delay0.375x">
@@ -413,8 +423,6 @@
 	<include name="efx_txt_entrance_conditional">
 		<param name="center" default="960,540" />
 		<param name="condition" />
-		<param name="delay_fade" default="0x" />
-		<param name="delay_zoom_slide" default="0.25x" />
 		<definition>
 			<animation type="Conditional" condition="![$PARAM[condition]]" reversible="false">
 				<effect type="fade" start="100" end="0" time="0" />
@@ -422,9 +430,11 @@
 				<effect type="slide" start="0,0" end="0,-10" time="0" />
 			</animation>
 			<animation type="Conditional" condition="$PARAM[condition]" reversible="false">
-				<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
-				<effect type="zoom" start="98,98" end="100,100" center="$PARAM[center]" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
-				<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
+				<include content="efx_txt_entrance_effects">
+					<param name="center" value="$PARAM[center]" />
+					<param name="delay_fade" value="$PARAM[delay_fade]" />
+					<param name="delay_zoom_slide" value="$PARAM[delay_zoom_slide]" />
+				</include>
 			</animation>
 		</definition>
 	</include>
@@ -446,15 +456,12 @@
 	</include>
 
 	<include name="efx_txt_entrance_windowopen">
-		<param name="delay_fade" default="0x" />
-		<param name="delay_zoom_slide" default="0.25x" />
-		<definition>
-			<animation type="WindowOpen" reversible="true">
-				<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
-				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
-				<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
-			</animation>
-		</definition>
+		<animation type="WindowOpen" reversible="true">
+			<include content="efx_txt_entrance_effects">
+				<param name="delay_fade" value="$PARAM[delay_fade]" />
+				<param name="delay_zoom_slide" value="$PARAM[delay_zoom_slide]" />
+			</include>
+		</animation>
 	</include>
 
 	<include name="efx_txt_entrance_windowopen_delay0.5x">
