@@ -53,13 +53,26 @@
 		</definition>
 	</include>
 
-	<include name="btn_serve_settle"><!-- served focus calls, step 0 (spike): one ring a settle after the last move; the service fills the lists named.
-		     Only with Kodi's debug logging on, which the spike's timings need (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
-		<control type="button">
-			<visible allowhiddenfocus="true">false</visible>
-			<onfocus condition="System.GetBool(debug.showloginfo)">NotifyAll(script.copacetic.helper,settle/9002/$INFO[Window(home).Property(artwork_cursor_primary)])</onfocus><!-- settle/<served lists, dot-separated, in order>/<cursor> -->
-			<animation effect="slide" end="0,0" time="transition_0.75x" reversible="false">Focus</animation>
-		</control>
+	<include name="btn_serve_settle"><!-- served focus calls: one ring a settle after the last move, answering the region's cursor; the service fills the
+		     lists named, in order, from their probes (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
+		<param name="cursor" default="primary" />
+		<definition>
+			<control type="button">
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="!$EXP[infoscreen_context]">NotifyAll(script.copacetic.helper,settle/$PARAM[cursor]/9010/$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])])</onfocus><!-- settle/<region>/<served lists, dot-separated, in order>/<cursor>. Not an info dialog's own rail, whose lists are still plugin lists; a menu opening on the settle still rings, and is waited out -->
+				<animation effect="slide" end="0,0" time="transition_0.75x" reversible="false">Focus</animation>
+			</control>
+		</definition>
+	</include>
+	<include name="atr_serve_move"><!-- a selection that changed with no focused-layout arrival: the token first, which the served items answer
+		     (moved_<region>, cleared by the next arrival's cursor), then the ring; the service waits a settle for another
+		     (notes: coding-notes/copacetic/features/served-focus-calls.md, Events that are not a focus move) -->
+		<param name="condition" />
+		<param name="position" /><!-- the moved container's position, so the same second's moves differ -->
+		<definition>
+			<onfocus condition="$PARAM[condition]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]$PARAM[position],home)</onfocus>
+			<onfocus condition="$PARAM[condition]">NotifyAll(script.copacetic.helper,move/primary/9010/$INFO[Window(home).Property(moved_primary)])</onfocus><!-- move/<region>/<lists>/<token>, resolved as it runs: the token above -->
+		</definition>
 	</include>
 
 	<include name="btn_icon">
