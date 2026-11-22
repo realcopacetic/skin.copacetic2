@@ -4,7 +4,7 @@
 	<!-- Notes: coding-notes/copacetic/skin/helpers.md -->
 
 	<expression name="metadata_quiet">!Container(9000).IsUpdating + !Container(9040).IsUpdating + !Container(9100).IsUpdating + !$EXP[container_updating_widgets]</expression><!-- 9040: a favourite's metadata waits on its resolve -->
-	<expression name="progressbar_quiet">!Container(9010).IsUpdating | $EXP[search_input_focused]</expression>
+	<expression name="progressbar_quiet">$EXP[progressbar_ready] | $EXP[search_input_focused]</expression>
 
 	<!-- global plugin defaults -->
 	<include name="ctn_helper">
@@ -43,20 +43,6 @@
 			<param name="content" value="$VAR[content_metadata_$PARAM[scope]]" />
 			<param name="id" value="9000" />
 		</include>
-	</include>
-
-	<!-- served focus calls, step 0 (spike): a shadow of 9000 that nothing reads. Probe 6902 holds 9000's URL; the service
-	     reads it on btn_serve_settle's ring and binds the answer into 9002, a list with no <content> (an empty one still
-	     makes a provider, which ignores the bind). Notes: coding-notes/copacetic/features/served-focus-calls.md -->
-	<include name="ctn_served_spike">
-		<control type="label" id="6902">
-			<visible>false</visible>
-			<label>$VAR[content_metadata_$PARAM[scope]]</label>
-		</control>
-		<control type="list" id="9002">
-			<itemlayout />
-			<focusedlayout />
-		</control>
 	</include>
 
 	<!-- metadata secondary plugin -->
@@ -150,12 +136,26 @@
 
 	<!-- progressbar plugin -->
 	<expression name="ready_progressbar_favourite">[String.IsEqual(Container(9040).ListItem.DBType,movie) | String.IsEqual(Container(9040).ListItem.DBType,set) | String.IsEqual(Container(9040).ListItem.DBType,tvshow) | String.IsEqual(Container(9040).ListItem.DBType,season) | String.IsEqual(Container(9040).ListItem.DBType,episode)]</expression><!-- as ready_progressbar_*, for the resolved favourite -->
-	<include name="ctn_progressbar">
+	<include name="ctn_progressbar"><!-- the info dialogs': a plugin list until their step (notes: served-focus-calls.md) -->
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_progressbar_$PARAM[scope]]" />
 			<param name="id" value="9010" />
 		</include>
 	</include>
+	<include name="ctn_progressbar_served"><!-- the windows': the service reads probe 6910 when 9010's turn comes and binds 9010, a list with no <content>
+		     (an empty one still makes a provider, which ignores the bind). Notes: coding-notes/copacetic/features/served-focus-calls.md -->
+		<control type="label" id="6910">
+			<visible>false</visible>
+			<label>$VAR[content_progressbar_$PARAM[scope]]</label>
+		</control>
+		<control type="list" id="9010">
+			<itemlayout />
+			<focusedlayout />
+		</control>
+	</include>
+	<expression name="progressbar_current_primary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- the served bar is this region's item: the cursor begins with the item it served (no visit, so a kept bar reads served on a re-entry), or it answers the move ring's token -->
+	<expression name="progressbar_current_secondary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
+	<expression name="progressbar_ready">!Control.IsVisible(9010) | [$EXP[infoscreen_context] + !Container(9010).IsUpdating] | [!$EXP[infoscreen_context] + [[$EXP[secondary_onscreen] + $EXP[progressbar_current_secondary]] | [!$EXP[secondary_onscreen] + $EXP[progressbar_current_primary]]]]</expression><!-- 9010 has answered the focused item: no bar here; the info dialogs' plugin list has landed; the windows' served list names the focused region's arrival -->
 	<expression name="progressbar_count">Integer.IsGreater(Container(9010).ListItem.Property(UnwatchedEpisodes),0)</expression><!-- the served row has an unwatched count (shows, seasons, sets, favourites too): the count button and the track read it, so they fade together -->
 	<expression name="progressbar_track_visible">Integer.IsGreater(Container(9010).ListItem.PercentPlayed,0) | $EXP[trailer_playing] | [$EXP[progressbar_count] + !Container.Scrolling]</expression><!-- 4013: under 4011 or 4014, which stay through a scroll; with the count alone it makes way, as the count does -->
 	<expression name="progressbar_pill_visible">String.IsEqual(Container(9010).ListItem.Property(new),true) + !$EXP[trailer_playing] + !Container.Scrolling</expression><!-- the New pill is up; not during a held scroll, which hides 9010 rather than refreshing it -->
@@ -166,7 +166,7 @@
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_typewriter_$PARAM[scope]]" />
 			<param name="id" value="9020" />
-			<param name="visible" value="![$EXP[plugin_debouncer] + [$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]] + !String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog) + ![Container(9000).IsUpdating | Container(9010).IsUpdating | Container(9040).IsUpdating | Container(9100).IsUpdating] + !Control.IsVisible(5306)" /><!-- 9040: in phased views its rows end the text, so a favourite types once.
+			<param name="visible" value="![$EXP[plugin_debouncer] + [$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]] + !String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog) + ![Container(9000).IsUpdating | Container(9040).IsUpdating | Container(9100).IsUpdating] + $EXP[progressbar_ready] + !Control.IsVisible(5306)" /><!-- 9040: in phased views its rows end the text, so a favourite types once.
 			     Shown through a scroll once the line is hidden (scroll), so it reads the empty debounce row: a quick there-and-back then refires the item -->
 		</include>
 	</include>
