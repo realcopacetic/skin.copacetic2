@@ -3,7 +3,7 @@
 
 	<!-- Notes: coding-notes/copacetic/skin/helpers.md -->
 
-	<expression name="metadata_quiet">!Container(9000).IsUpdating + !Container(9040).IsUpdating + !Container(9100).IsUpdating + !$EXP[container_updating_widgets]</expression><!-- 9040: a favourite's metadata waits on its resolve -->
+	<expression name="metadata_quiet">!Container(9000).IsUpdating + $EXP[favourite_ready] + !Container(9100).IsUpdating + !$EXP[container_updating_widgets]</expression><!-- 9040: a favourite's metadata waits on its resolve -->
 	<expression name="progressbar_quiet">$EXP[progressbar_ready] | $EXP[search_input_focused]</expression>
 
 	<!-- global plugin defaults -->
@@ -28,14 +28,20 @@
 		<value>focus_guard=$INFO[Container.CurrentItem]</value>
 	</variable>
 
-	<!-- favourite plugin: the focused favourite's library item, read by 9000, 9010, 9300, the label rows and the logo
-	     (favourite_current_*); 9020, 9300 and metadata_quiet wait while it updates -->
+	<!-- the focused favourite's library item, read by 9000, 9010, 9300, the label rows and the logo (favourite_current_*);
+	     9020, 9300 and metadata_quiet wait for it (favourite_ready). Served: the service reads probe 6904 first of the lists
+	     and binds 9040, a list with no <content> (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
 	<include name="ctn_favourite">
-		<include content="ctn_helper">
-			<param name="content" value="$VAR[content_favourite_$PARAM[scope]]" />
-			<param name="id" value="9040" />
-		</include>
+		<control type="label" id="6904">
+			<visible>false</visible>
+			<label>$VAR[content_favourite_$PARAM[scope]]</label>
+		</control>
+		<control type="list" id="9040">
+			<itemlayout />
+			<focusedlayout />
+		</control>
 	</include>
+	<expression name="favourite_ready">!Control.IsVisible(9040) | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(current)) + String.IsEqual(Container(9040).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- 9040 has answered the primary's arrival (as progressbar_current_primary), or this window has none (Home and Favourites only) -->
 
 	<!-- metadata plugin -->
 	<include name="ctn_metadata_primary">
@@ -101,7 +107,7 @@
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_artwork_$PARAM[scope]]" />
 			<param name="id" value="9300" />
-			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[container_scrolling_primary] + !$EXP[container_scrolling_secondary] + !$EXP[container_scrolling_hub] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Container(9040).IsUpdating + !Window.IsVisible(busydialog) + !Control.IsVisible(5306)" /><!-- 9040: a favourite waits for its resolve, so a library one blurs its fanart in one serve -->
+			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[container_scrolling_primary] + !$EXP[container_scrolling_secondary] + !$EXP[container_scrolling_hub] + !$EXP[level_switching] + !$EXP[container_updating_hub] + $EXP[favourite_ready] + !Window.IsVisible(busydialog) + !Control.IsVisible(5306)" /><!-- 9040: a favourite waits for its resolve, so a library one blurs its fanart in one serve -->
 		</include>
 	</include>
 
@@ -166,7 +172,7 @@
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_typewriter_$PARAM[scope]]" />
 			<param name="id" value="9020" />
-			<param name="visible" value="![$EXP[plugin_debouncer] + [$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]] + !String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog) + ![Container(9000).IsUpdating | Container(9040).IsUpdating | Container(9100).IsUpdating] + $EXP[progressbar_ready] + !Control.IsVisible(5306)" /><!-- 9040: in phased views its rows end the text, so a favourite types once.
+			<param name="visible" value="![$EXP[plugin_debouncer] + [$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]] + !String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog) + ![Container(9000).IsUpdating | Container(9100).IsUpdating] + $EXP[favourite_ready] + $EXP[progressbar_ready] + !Control.IsVisible(5306)" /><!-- 9040: in phased views its rows end the text, so a favourite types once.
 			     Shown through a scroll once the line is hidden (scroll), so it reads the empty debounce row: a quick there-and-back then refires the item -->
 		</include>
 	</include>
