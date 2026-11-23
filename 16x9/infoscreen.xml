@@ -6,37 +6,37 @@
 
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation) | Window.Is(addoninformation)</expression><!-- the controls are an info dialog's: in a control's conditions Window.Is reads its window; an action's (onfocus, onclick) has none and reads the topmost modal -->
 
-	<expression name="infoscreen_closing">[Window.Is(movieinformation) + !Window.IsActive(movieinformation)] | [Window.Is(musicinformation) + !Window.IsActive(musicinformation)] | [Window.Is(songinformation) + !Window.IsActive(songinformation)] | [Window.Is(addoninformation) + !Window.IsActive(addoninformation)]</expression><!-- this dialog's close has begun: Window.Is reads the dialog the condition runs in, IsActive drops as WindowClose starts. Its plugins go to the empty folder, so the next open never starts on this item -->
 	<expression name="infoscreen_page_ready">$EXP[infoscreen_floor_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen]</expression><!-- floor down and logo sized (9300 sizes 4045 before it lands), no hop, no rail focused -->
 	<expression name="infoscreen_page_in">$EXP[infoscreen_page_ready] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2)]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
 	<expression name="infoscreen_gallery_shown">[Control.HasFocus(4611) | $EXP[infoscreen_gallery_focus]] + $EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery]</expression><!-- the Gallery tab's bento is up -->
 	<expression name="infoscreen_gallery_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634) | Control.HasFocus(4641) | Control.HasFocus(4642)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634, artist 4641-4642) -->
-	<expression name="infoscreen_floor_ready">$EXP[infoscreen_floor_served] + !Container(9300).IsUpdating</expression><!-- this item's serve has landed: a forced close or a rail keeps the last item while the new job runs -->
-	<expression name="infoscreen_floor_served">String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)</expression><!-- a serve has landed since the open (closing leaves 9300 on the empty folder); steady across rail steps -->
+	<expression name="infoscreen_floor_ready">$EXP[infoscreen_floor_current]</expression><!-- this item's serve has landed: a kept dialog or a rail holds the last item until it does -->
 
-	<!-- plugins (blk_plugins_item): 9000 is fixed on the dialog item; 9300 serves a focused rail's item, else the dialog item -->
+	<!-- served lists (blk_plugins_item; notes: coding-notes/copacetic/features/served-focus-calls.md): the open and the tabs' return ring the
+	     item's (moved_item), a rail's settle its own. 9000 is fixed on the dialog item; 9300 and 9010 follow a focused rail, else the item -->
+	<expression name="infoscreen_rail_art">$EXP[container_hasfocus_infoscreen] + [!Control.HasFocus(50) | Window.Is(addoninformation)]</expression><!-- a rail with art has focus: cast members have none, so the cast rail keeps the dialog item's floor (add-on info's 50 is its screenshots) -->
+	<expression name="infoscreen_metadata_current">!String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_item))</expression><!-- 9000 answers this open: each open writes a new token, so a kept dialog's last item never reads as served -->
+	<expression name="infoscreen_floor_current">[!$EXP[infoscreen_rail_art] + !String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_item))] | [$EXP[container_hasfocus_infoscreen] + !String.IsEmpty(Container(9300).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9300).ListItem.Property(item))]</expression><!-- 9300 answers what the floor shows: off the art rails this open's item; on a rail its settle (the cast rail's serves the item) -->
+	<expression name="infoscreen_bar_current">[!$EXP[container_hasfocus_infoscreen] + !String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_item))] | [$EXP[container_hasfocus_infoscreen] + !String.IsEmpty(Container(9010).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9010).ListItem.Property(item))]</expression><!-- 9010, as 9300: the item's bar off the rails, a rail's on it -->
+	<expression name="infoscreen_rail_metadata_current">!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9100).ListItem.Property(item))</expression><!-- 9100 answers the focused rail's settle -->
+	<expression name="infoscreen_plot_current">!String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9360).ListItem.Property(current),Window(home).Property(moved_item))</expression><!-- 9360 holds this open's text -->
 	<variable name="content_artwork_item"><!-- background is the art the page draws, so the blur follows it as in the views (an artist blurs its photo, not its fanart); the darken is measured on the blur it is drawn over, and the palette colours the page -->
-		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing: the dialog keeps its items, so empty 9300 or the next open starts on this item's blur -->
-		<value condition="$EXP[container_hasfocus_infoscreen] + [!Control.HasFocus(50) | Window.Is(addoninformation)]">$VAR[content_artwork_infoscreen]</value><!-- cast members have no art: the cast rail keeps the dialog item's floor (add-on info's 50 is its screenshots) -->
-		<value condition="Window.Is(addoninformation)">plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true$VAR[params_covered_item]&amp;prop_key=9300&amp;background_var=texture_details&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;clean_label_color=ibis&amp;focus_guard=$INFO[ListItem.AddonVersion]&amp;identity_labels=ListItem.AddonVersion&amp;icon_source=ListItem.Art(thumb)&amp;icon_url=$INFO[ListItem.Art(thumb)]&amp;background_url=$VAR[texture_details]&amp;item=$INFO[ListItem.AddonName]</value><!-- add-on info: the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon), no logo (its name shows); What's new by label. item, read by nothing,
-		     keeps the URL one per add-on. Window.Is: 9300's own $VAR takes the dialog's context, so movie info over add-on info serves its own -->
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_var=texture_details&amp;background_url=$VAR[texture_details]&amp;clearlogo_url=$VAR[art_clearlogo_details]</value><!-- the art URLs after the fixed options, the blur's first: a "|" (an add-on's art headers) ends a plugin URL's options -->
-	</variable>
-	<variable name="params_covered_item"><!-- a serve that ran under a modal read the modal's item, so no What's new: rerun as the modal closes. Only then, as each serve blanks the page while it lands -->
-		<value condition="!Window.IsModalDialogTopmost(addoninformation) + !String.IsEmpty(ListItem.AddonNews) + String.IsEmpty(Container(9300).ListItem.Property(clean_label))">&amp;covered=1</value>
+		<value condition="$EXP[infoscreen_rail_art]">$VAR[content_artwork_infoscreen]</value>
+		<value condition="Window.Is(addoninformation)">info=artwork&amp;target=item&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;prop_key=9300&amp;background_var=texture_details&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;clean_label_color=ibis&amp;identity_labels=ListItem.AddonVersion&amp;icon_source=ListItem.Art(thumb)&amp;icon_url=$INFO[ListItem.Art(thumb)]&amp;background_url=$VAR[texture_details]</value><!-- add-on info: the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon), no logo (its name shows); What's new by label.
+		     Window.Is: 9300's own $VAR takes the dialog's context, so movie info over add-on info serves its own -->
+		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=640,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_var=texture_details&amp;background_url=$VAR[texture_details]&amp;clearlogo_url=$VAR[art_clearlogo_details]</value><!-- the art URLs after the fixed options, each beside its source: the helper cuts a value at the next &KEY= -->
 	</variable>
 	<variable name="content_metadata_item"><!-- no genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it. Movies ask for the trailer alone, with Also in info -->
-		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing, as 9300: the next open never starts on this item's metadata -->
-		<value condition="Window.Is(addoninformation)">special://skin/extras/empty/</value><!-- an add-on has no library entry: the page reads its own ListItem.Addon* labels. Window.Is: 9000's own $VAR takes
+		<value condition="Window.Is(addoninformation)">none</value><!-- an add-on has no library entry: the page reads its own ListItem.Addon* labels. Window.Is: 9000's own $VAR takes
 		     the dialog's context, so movie info over add-on info still serves (as 9300's add-on row; nested rows can't) -->
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">plugin://script.copacetic.helper/?info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=true</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">plugin://script.copacetic.helper/?info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=true</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
-		<value>plugin://script.copacetic.helper/?info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=true</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=true</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=true</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
+		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=true</value>
 	</variable>
-	<variable name="content_popularity_label_item"><!-- music info: the item's popularity word (9030) for the meta row, Deezer's ("Charting", "#2 song"); with Deezer off in the helper's settings by your plays ("Your #3 artist", "Your #2 song") -->
-		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing, as 9000 -->
-		<value condition="Addon.SettingBool(script.copacetic.helper,deezer) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)">plugin://script.copacetic.helper/?info=popularity_label&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]</value>
-		<value>special://skin/extras/empty/</value><!-- never empty: an empty URL fires no job, so 9030 would keep the last item's word (the dialog stays in memory) -->
+	<variable name="content_popularity_label_item"><!-- music info: the item's popularity word (9030) for the meta row, Deezer's ("Charting", "#2 song"); with Deezer off in the helper's settings by your plays ("Your #3 artist", "Your #2 song").
+	     The helper answers from its cache and asks the network aside, serving 9030 again if the word changes -->
+		<value condition="Addon.SettingBool(script.copacetic.helper,deezer) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)">info=popularity_label&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]</value>
+		<value>none</value>
 	</variable>
 	<variable name="label_popularity_word"><!-- 9030's word for the meta row, only once it is this item's: after a hop 9030 holds the last item's until the helper answers, as 9000 does (infoscreen_metadata_ready) -->
 		<value condition="String.IsEqual(Container(9030).ListItem.Property(dbid),ListItem.DBID) + String.IsEqual(Container(9030).ListItem.Property(dbtype),ListItem.DBType)">$INFO[Container(9030).ListItem.Label]</value>
@@ -52,11 +52,12 @@
 		<value condition="String.IsEqual(ListItem.DBType,episode)">30</value>
 		<value>13</value>
 	</variable>
-	<variable name="content_progressbar_item"><!-- video info: the dialog item's bar under the art frame (id_details_art, vpad_details_art), else the focused rail's -->
-		<value condition="$EXP[infoscreen_closing]">special://skin/extras/empty/</value><!-- closing: the next open never starts on this item's progress -->
+	<variable name="content_progressbar_item"><!-- video info: the dialog item's bar under the art frame (id_details_art, vpad_details_art), else the focused rail's.
+	     Served last of the item's lists, as its row waits for the page to be laid out (the helper reads the frame's place) -->
 		<value condition="$EXP[container_hasfocus_infoscreen]">$VAR[content_progressbar_infoscreen]</value>
-		<value condition="$EXP[infoscreen_page_ready] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">plugin://script.copacetic.helper/?info=progressbar&amp;target=item&amp;anchor_id=$VAR[id_details_art]&amp;outside=below&amp;vpad=$VAR[vpad_details_art]&amp;track_w=300&amp;track_h=4&amp;target_id=4010&amp;img_h=2</value><!-- kept on the other tabs, so a return to Play needs no new serve: blk_progressbar fades it with the page -->
-		<value>special://skin/extras/empty/</value>
+		<value condition="!$EXP[infoscreen_page_ready] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">wait</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">info=progressbar&amp;target=item&amp;anchor_id=$VAR[id_details_art]&amp;outside=below&amp;vpad=$VAR[vpad_details_art]&amp;track_w=300&amp;track_h=4&amp;target_id=4010&amp;img_h=2</value><!-- kept on the other tabs, so a return to Play needs no new serve: blk_progressbar fades it with the page -->
+		<value>none</value>
 	</variable>
 
 	<!-- the details page and its tab row: out at once while a rail has focus (the rails then look like Home's), back with
@@ -473,7 +474,7 @@
 	<expression name="infoscreen_tab_tracks">Container(4611).HasFocus(7)</expression>
 	<expression name="infoscreen_tracks">String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(ListItem.DBID,0)</expression><!-- a library album: its songs are a musicdb node -->
 	<expression name="infoscreen_tracks_shown">[Control.HasFocus(4611) | Control.HasFocus(4614)] + $EXP[infoscreen_tab_tracks]</expression><!-- the Tracks tab's page is up -->
-	<expression name="infoscreen_trailer">Window.Is(movieinformation) + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression><!-- 9000 holds the dialog item's trailer: the library's, or TMDb's by the trailer settings -->
+	<expression name="infoscreen_trailer">Window.Is(movieinformation) + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression><!-- 9000 holds the dialog item's trailer: the library's, or TMDb's by the trailer settings -->
 	<expression name="infoscreen_trailer_inset">Window.IsActive(home) | Window.IsActive(videos)</expression><!-- the window underneath mounts blk_videowindow: a surface renderer (Shield) shows video only through the active window's videowindow (RenderEx), never a dialog's -->
 	<expression name="infoscreen_trailer_ours">String.IsEqual(Window(home).Property(trailer_window),infoscreen)</expression><!-- the trailer session is the Trailer tab's (btn_trailer window=infoscreen) -->
 	<expression name="infoscreen_trailer_return">String.IsEqual(Window(home).Property(trailer_state),fullscreen) + $EXP[infoscreen_trailer_ours] + Player.HasVideo + $EXP[trailer_file_match]</expression><!-- the dialog reopens on its trailer, back from full screen (helper trailer_return) -->
@@ -483,7 +484,7 @@
 	<variable name="trailer_viewport_infoscreen"><!-- the panorama berth is 16:9: the helper zooms past burned-in bars -->
 		<value>16x9</value>
 	</variable>
-	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + !Container(9360).IsUpdating + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression><!-- the Plot tab's page is up with this item's text; 9360 sized 4360 before its item landed -->
+	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression><!-- the Plot tab's page is up with this item's text; 9360 sized 4360 before its item landed -->
 	<include name="blk_infoscreen_tabs">
 		<param name="buttons" default="blk_infoscreen_kodi_buttons" /><!-- Kodi's own buttons the tabs and Manage rows read -->
 		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !$EXP[infoscreen_gallery_focus]" /><!-- at the breadcrumb position while the Manage or Tracks list or a Gallery tile has focus -->
@@ -522,6 +523,7 @@
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4612</onback><!-- a bare id consumes the press, so Kodi doesn't close too; not 4611, as Kodi ignores a move to the control it starts from -->
+					<onfocus condition="!String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[infoscreen_reopening]">NotifyAll(script.copacetic.helper,move/item/9000.9300.9030.9360.9010//$INFO[Window(home).Property(moved_item)])</onfocus><!-- back from a rail: the open's ring again, which serves only the lists a rail's settle changed (9300, 9010). Not at an open's init, which rings itself -->
 					<onunfocus condition="$EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onunfocus><!-- off the tab row: as atr_infoscreen_trailer_leave -->
 					<onunfocus condition="$EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunfocus>
 					<onunfocus condition="!String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onunfocus>
@@ -917,7 +919,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">ListItem.Art(tvshow.clearlogo)</value>
 	</variable>
 	<variable name="texture_clearlogo_details"><!-- empty until 9300 lands (it sizes 4045 first): the dialog stays in memory, so 9300 opens on the last item's logo -->
-		<value condition="Container(9300).IsUpdating" />
+		<value condition="!$EXP[infoscreen_floor_current]" />
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(clearlogo))">$INFO[Container(9300).ListItem.Art(clearlogo)]</value>
 		<value>$VAR[art_clearlogo_details]</value>
 	</variable>
@@ -1373,10 +1375,10 @@
 
 	<!-- Plot tab: the title, then the plot as a rendered text image tinted in the item's colours, with an accent
 	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
-	<variable name="content_textrenderer_item"><!-- rendered once per item, once 9300 has served, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
-	     An item carries only one of the three texts (an artist's or album's are music database properties). The text, then the guard with its label last: a "|" ends a plugin URL's options, so a label's cuts only its own tail, as the helper cuts the live one -->
-		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_floor_served]">plugin://script.copacetic.helper/?info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;init=$INFO[Window(home).Property(infoscreen_init)]&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]&amp;focus_guard=$INFO[ListItem.DBType],$INFO[ListItem.DBID],$INFO[ListItem.Label]</value>
-		<value>special://skin/extras/empty/</value><!-- no text, or the floor not down yet (the page's own serves go first): never the last item's render -->
+	<variable name="content_textrenderer_item"><!-- 9360's served params (probe 6936), after the floor's in the open's ring, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
+	     An item carries only one of the three texts (an artist's or album's are music database properties). The text last: the helper cuts a value at the next &KEY= -->
+		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
+		<value>none</value>
 	</variable>
 	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Plot -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
@@ -1384,20 +1386,24 @@
 		<value>$LOCALIZE[207]</value>
 	</variable>
 	<variable name="color_plot"><!-- the palette's primary: the art's hue at a fixed light level (ghosted for neutral art); the Plot floor darkens for it (palette_darken) -->
-		<value condition="Container(9300).IsUpdating">ghosted</value><!-- never the last item's colour while the serve lands -->
+		<value condition="!$EXP[infoscreen_floor_current]">ghosted</value><!-- never the last item's colour while the serve lands -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value><!-- guard: an item with no fanart has no palette, and the empty colour is transparent -->
 		<value>ibis</value>
 	</variable>
 	<variable name="color_plot_spotlight"><!-- the palette's softer, lighter secondary; neutral art has none -->
-		<value condition="Container(9300).IsUpdating">ghosted</value>
+		<value condition="!$EXP[infoscreen_floor_current]">ghosted</value>
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_secondary))">$INFO[Container(9300).ListItem.Art(background_palette_secondary)]</value>
 		<value>lemon_meringue</value>
 	</variable>
 	<include name="blk_infoscreen_plot">
-		<include content="ctn_helper">
-			<param name="content" value="$VAR[content_textrenderer_item]" />
-			<param name="id" value="9360" />
-		</include>
+		<control type="label" id="6936"><!-- 9360's params, read by the service in the item's ring -->
+			<visible>false</visible>
+			<label>$VAR[content_textrenderer_item]</label>
+		</control>
+		<control type="list" id="9360">
+			<itemlayout />
+			<focusedlayout />
+		</control>
 		<include content="grp_stack"><!-- 120-960, centred on the screen and tall enough for the largest stack (title 200, gap 60, text 580):
 		     a grouplist skips a control that overflows it. Conditional entrances: a delayed Visible animation holds its
 		     control out of the grouplist's size, so the stack would centre on the title, then jump when the plot joins -->

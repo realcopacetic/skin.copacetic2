@@ -11,6 +11,15 @@
 	</timer>
 
 	<timer>
+		<name>info_swap</name>
+		<description>Kodi's own Information (a rail's context menu) swaps an open info dialog's item with no onload: it sets the item and opens the dialog, which is open already (GUIWindowVideoBase.cpp:430-431, GUIDialog.cpp:156-158). The item differs from the one the dialog's onload recorded (infoscreen_reopening, spelled out: no $EXP here; ListItem and Window.Property read the topmost dialog), so hand it to info_swap, which reopens on it as a rail click does; the reopen's onload rings its served lists. The hop (info_hop) ends the start test until that onload records the item</description>
+		<start>[Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation)] + String.IsEmpty(Window(home).Property(info_hop)) + !String.IsEmpty(Window(home).Property(info_current)) + [!String.IsEqual(ListItem.DBID,Window.Property(info_dbid)) | !String.StartsWith(Window.Property(info_key),ListItem.DBType)]</start>
+		<stop>true</stop>
+		<onstart>SetProperty(info_hop,forward,home)</onstart>
+		<onstart>RunScript(script.copacetic.helper,action=info_swap,key=$VAR[info_key])</onstart>
+	</timer>
+
+	<timer>
 		<name>playnext</name>
 		<description>Play next's card: inside the lead, or from where the helper says credits run to the end (player_credits, with the skip setting on)</description>
 		<start reset="true">Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]</start>
