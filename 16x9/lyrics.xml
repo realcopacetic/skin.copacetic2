@@ -19,7 +19,7 @@
 	     grid's last column browses them, as the rails do: the grid and seek bar step out -->
 	<expression name="musicosd_lyrics">Control.HasFocus(3511) | Control.HasFocus(3513)</expression>
 	<expression name="musicosd_lyrics_ready">Skin.HasSetting(lyrics) + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression><!-- Right from the grid has somewhere to go -->
-	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression><!-- as lyrics_far; while browsing, around the browsed line by its own neighbour indexes (ani_musicosd_lyrics_browse) -->
+	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression><!-- as lyrics_far; while browsing, around the browsed line by its own neighbour indexes (ani_musicosd_lyrics_near) -->
 	<expression name="musicosd_lyrics_playing">String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index))</expression>
 
 	<variable name="content_lyrics"><!-- the song's lines, one item each, refetched when the revision moves on; the empty folder clears the list (an empty URL wouldn't) -->
@@ -94,19 +94,28 @@
 
 	<include name="atr_musicosd_lyrics_fade">
 		<!-- A browse list row's opacity by its distance from the selected line: the playing one, at the follow list's steps, until
-		     it has focus, then the browsed one, a step brighter ahead. The playing line, when not selected, stays full -->
+		     it has focus, then the browsed one, a step brighter ahead. The browse steps hold in both states; unfocused, a second
+		     fade of follow ÷ browse brings the row down to the follow step, so only that one moves when focus comes or goes (two
+		     opposite fades would multiply into a bump). The playing line, when not selected, stays full -->
 		<include content="atr_lyrics_fade">
 			<param name="far" value="$EXP[musicosd_lyrics_far]" />
-			<param name="near" value="ani_musicosd_lyrics_follow" />
-		</include>
-		<include content="atr_lyrics_fade">
-			<param name="far" value="false" /><!-- the follow steps' far covers both -->
-			<param name="near" value="ani_musicosd_lyrics_browse" />
+			<param name="near" value="ani_musicosd_lyrics_near" />
 			<param name="p1" value="75" />
 			<param name="p2" value="50" />
 			<param name="p3" value="35" />
 			<param name="p4" value="20" />
 			<param name="p5" value="10" />
+		</include>
+		<include content="atr_lyrics_fade">
+			<param name="far" value="false" /><!-- the first's far covers both -->
+			<param name="m1" value="100" /><!-- above, the steps are the same -->
+			<param name="m2" value="100" />
+			<param name="near" value="ani_musicosd_lyrics_follow" />
+			<param name="p1" value="66.67" /><!-- 50 -->
+			<param name="p2" value="70" /><!-- 35 -->
+			<param name="p3" value="57.14" /><!-- 20 -->
+			<param name="p4" value="50" /><!-- 10 -->
+			<param name="p5" value="50" /><!-- 5 -->
 		</include>
 	</include>
 
@@ -119,22 +128,22 @@
 		</definition>
 	</include>
 
-	<include name="ani_musicosd_lyrics_follow">
-		<!-- One unfocused step of atr_musicosd_lyrics_fade: as ani_lyrics_near, around the playing line -->
-		<param name="end" />
-		<param name="key" />
-		<definition>
-			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="!Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))">Conditional</animation>
-		</definition>
-	</include>
-
-	<include name="ani_musicosd_lyrics_browse">
-		<!-- One focused step of atr_musicosd_lyrics_fade. Browsing, a row compares with the selected item's own neighbour index (the
+	<include name="ani_musicosd_lyrics_near">
+		<!-- One browse step of atr_musicosd_lyrics_fade. Browsing, a row compares with the selected item's own neighbour index (the
 		     helper's m2 … p5): inside a layout Kodi reads Container(3511).ListItemNoWrap(n) from the selected item whatever n is -->
 		<param name="end" />
 		<param name="key" />
 		<definition>
-			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property($PARAM[key]))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="[!Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))] | [Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property($PARAM[key]))]">Conditional</animation>
+		</definition>
+	</include>
+
+	<include name="ani_musicosd_lyrics_follow">
+		<!-- One unfocused factor of atr_musicosd_lyrics_fade, around the playing line: the browse step times it is the follow step -->
+		<param name="end" />
+		<param name="key" />
+		<definition>
+			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="!Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))">Conditional</animation>
 		</definition>
 	</include>
 
@@ -354,7 +363,7 @@
 	</include>
 
 	<include name="ctn_musicosd_lyrics">
-		<!-- The browse list, the follow list's column copy: the browsed line in the accent colour with the focus bar, the playing
+		<!-- The browse list, the follow list's column copy: the browsed line white with the focus bar, the playing
 		     line, when not browsed, full with the Waveform glyph 62 left of the text. OK jumps the song to the browsed line -->
 		<control type="fixedlist" id="3511">
 			<enable>Skin.HasSetting(lyrics) + $EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0) + !Container(3511).IsUpdating</enable><!-- not while it lists a new song (sorted, so play and resume don't refetch): focus leaves the old song's lines -->
