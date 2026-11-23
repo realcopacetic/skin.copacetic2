@@ -3,7 +3,7 @@
 
 	<!-- Notes: coding-notes/copacetic/skin/helpers.md -->
 
-	<expression name="metadata_quiet">!Container(9000).IsUpdating + $EXP[favourite_ready] + !Container(9100).IsUpdating + !$EXP[container_updating_widgets]</expression><!-- 9040: a favourite's metadata waits on its resolve -->
+	<expression name="metadata_quiet">$EXP[favourite_ready] + $EXP[metadata_ready_primary] + $EXP[metadata_ready_secondary] + !$EXP[container_updating_widgets]</expression><!-- 9040: a favourite's metadata waits on its resolve -->
 	<expression name="progressbar_quiet">$EXP[progressbar_ready] | $EXP[search_input_focused]</expression>
 
 	<!-- global plugin defaults -->
@@ -43,17 +43,27 @@
 	</include>
 	<expression name="favourite_ready">!Control.IsVisible(9040) | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(current)) + String.IsEqual(Container(9040).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- 9040 has answered the primary's arrival (as progressbar_current_primary), or this window has none (Home and Favourites only) -->
 
-	<!-- metadata plugin -->
+	<!-- metadata: the details of the primary's item (9000) and the secondary rail's (9100). The windows' are served: the service
+	     reads probes 6900 and 6901 when their turn comes and binds the lists, which have no <content>; the info dialogs' and
+	     the music OSD's are plugin lists until their step (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
 	<include name="ctn_metadata_primary">
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_metadata_$PARAM[scope]]" />
 			<param name="id" value="9000" />
 		</include>
 	</include>
-
-	<!-- metadata secondary plugin -->
+	<include name="ctn_metadata_primary_served">
+		<control type="label" id="6900">
+			<visible>false</visible>
+			<label>$VAR[content_metadata_$PARAM[scope]]</label>
+		</control>
+		<control type="list" id="9000">
+			<itemlayout />
+			<focusedlayout />
+		</control>
+	</include>
 	<include name="ctn_metadata_secondary">
-		<param name="region" default="secondary" /><!-- the rails 9100 follows: the secondary rail, or the info dialogs' rails -->
+		<param name="region" /><!-- the rails 9100 follows: the info dialogs' or the music OSD's -->
 		<definition>
 			<include content="ctn_helper">
 				<param name="content" value="$VAR[content_metadata_$PARAM[region]]" />
@@ -61,6 +71,20 @@
 			</include>
 		</definition>
 	</include>
+	<include name="ctn_metadata_secondary_served"><!-- the secondary rail's -->
+		<control type="label" id="6901">
+			<visible>false</visible>
+			<label>$VAR[content_metadata_secondary]</label>
+		</control>
+		<control type="list" id="9100">
+			<itemlayout />
+			<focusedlayout />
+		</control>
+	</include>
+	<expression name="metadata_current_primary">[!String.IsEmpty(Container(9000).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9000).ListItem.Property(item))] | [!String.IsEmpty(Container(9000).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9000).ListItem.Property(item))] | [!String.IsEmpty(Container(9000).ListItem.Property(current)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- the served details are the primary's arrival, as progressbar_current_primary -->
+	<expression name="metadata_current_secondary">[!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9100).ListItem.Property(item))] | [!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_secondary),Info) + String.StartsWith(Window(home).Property(moved_from_secondary),Container(9100).ListItem.Property(item))] | [!String.IsEmpty(Container(9100).ListItem.Property(current)) + String.IsEqual(Container(9100).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
+	<expression name="metadata_ready_primary">[!$EXP[infoscreen_context] + !Control.IsVisible(9000)] | [$EXP[infoscreen_context] + !Container(9000).IsUpdating] | [!$EXP[infoscreen_context] + $EXP[metadata_current_primary]]</expression><!-- 9000 has answered: none in this window; the info dialogs' plugin list has landed; the windows' served list names the primary's arrival -->
+	<expression name="metadata_ready_secondary">[[$EXP[infoscreen_context] | Window.Is(musicosd)] + !Container(9100).IsUpdating] | [!$EXP[infoscreen_context] + !Window.Is(musicosd) + [!$EXP[secondary_onscreen] | $EXP[metadata_current_secondary]]]</expression><!-- 9100 has answered: the info dialogs' and the music OSD's plugin list has landed; a window's served list matters only with its rail on screen, and then names the rail's arrival -->
 
 	<!-- plugins of a window that shows its own item (the info dialogs): 9000 and 9300 read the item, 9100 follows the scope's rails.
 	     Only 9000's metadata serve (target=item) catches Kodi's own Information swapping the dialog's item: drop either and the swap goes unrecorded -->
@@ -172,7 +196,7 @@
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_typewriter_$PARAM[scope]]" />
 			<param name="id" value="9020" />
-			<param name="visible" value="![$EXP[plugin_debouncer] + [$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]] + !String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog) + ![Container(9000).IsUpdating | Container(9100).IsUpdating] + $EXP[favourite_ready] + $EXP[progressbar_ready] + !Control.IsVisible(5306)" /><!-- 9040: in phased views its rows end the text, so a favourite types once.
+			<param name="visible" value="![$EXP[plugin_debouncer] + [$EXP[container_scrolling_primary] | $EXP[container_scrolling_secondary] | $EXP[container_scrolling_hub]] + !String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog) + $EXP[favourite_ready] + $EXP[metadata_ready_primary] + $EXP[metadata_ready_secondary] + $EXP[progressbar_ready] + !Control.IsVisible(5306)" /><!-- 9040: in phased views its rows end the text, so a favourite types once.
 			     Shown through a scroll once the line is hidden (scroll), so it reads the empty debounce row: a quick there-and-back then refires the item -->
 		</include>
 	</include>
