@@ -52,15 +52,30 @@
 	<include name="btn_serve_settle"><!-- served focus calls: one ring a settle after the last move, answering the region's cursor; the service fills the
 		     lists named, in order, from their probes (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
 		<param name="condition" default="true" /><!-- the rail's: not inside its entry hold, which lands it again -->
+		<param name="context" default="!$EXP[infoscreen_context]" /><!-- a window's: not under an info dialog, read against the topmost modal, whose own rails pass true -->
 		<param name="cursor" default="primary" />
-		<param name="lists" default="9040.9000.9010.9300.9301" /><!-- the region's served lists, in serving order: the primary's; the rail passes its own -->
+		<param name="lists" default="9040.9000.9010.9300.9301" /><!-- the region's served lists, in serving order: the primary's; the rails pass their own -->
+		<param name="region" default="primary" /><!-- the helper's name for the lists' region: the cursor's, or an info dialog's rails (infoscreen) -->
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="!$EXP[infoscreen_context] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,settle/$PARAM[cursor]/$PARAM[lists]/$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])])</onfocus><!-- settle/<region>/<served lists, dot-separated, in order>/<cursor>. Not an info dialog's own rail, whose lists are still plugin lists; a menu opening on the settle still rings, and is waited out -->
+				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,settle/$PARAM[region]/$PARAM[lists]/$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])])</onfocus><!-- settle/<region>/<served lists, dot-separated, in order>/<cursor>. A menu opening on the settle still rings, and is waited out -->
 				<animation effect="slide" end="0,0" time="transition_0.75x" reversible="false">Focus</animation>
 			</control>
 		</definition>
+	</include>
+	<include name="btn_serve_settle_rail"><!-- Home's and Search's rails (blk_focus_hooks_widgets) -->
+		<include content="btn_serve_settle" />
+	</include>
+	<include name="btn_serve_settle_infoscreen"><!-- an info dialog's rails: their own region, served in the dialog, on the primary's cursor -->
+		<include content="btn_serve_settle">
+			<param name="context" value="true" />
+			<param name="lists" value="9100.9010.9300" />
+			<param name="region" value="infoscreen" />
+		</include>
+	</include>
+	<include name="btn_serve_settle_none"><!-- the music OSD's rails: their lists are plugin lists -->
+		<definition />
 	</include>
 	<include name="atr_serve_move"><!-- a selection that changed with no focused-layout arrival: the token first, which the served items answer
 		     (moved_<region>, cleared by the next arrival's cursor), then the ring; the service waits a settle for another

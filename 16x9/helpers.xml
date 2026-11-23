@@ -42,14 +42,8 @@
 	</include>
 	<expression name="favourite_ready">!Control.IsVisible(9040) | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(current)) + String.IsEqual(Container(9040).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- 9040 has answered the primary's arrival (as progressbar_current_primary), or this window has none (Home and Favourites only) -->
 
-	<!-- details: the primary's (9000) and the rail's (9100), served in the windows from probes 6900 and 6901 (lists with no
-	     <content>); plugin lists in the info dialogs and the music OSD until their step (notes: served-focus-calls.md) -->
-	<include name="ctn_metadata_primary">
-		<include content="ctn_helper">
-			<param name="content" value="$VAR[content_metadata_$PARAM[scope]]" />
-			<param name="id" value="9000" />
-		</include>
-	</include>
+	<!-- details: the primary's (9000) and the rail's (9100), served from probes 6900 and 6901 (lists with no <content>) in the
+	     windows and the info dialogs; plugin lists in the music OSD (notes: served-focus-calls.md) -->
 	<include name="ctn_metadata_primary_served">
 		<control type="label" id="6900">
 			<visible>false</visible>
@@ -60,8 +54,8 @@
 			<focusedlayout />
 		</control>
 	</include>
-	<include name="ctn_metadata_secondary">
-		<param name="region" /><!-- the rails 9100 follows: the info dialogs' or the music OSD's -->
+	<include name="ctn_metadata_secondary"><!-- the music OSD's: a plugin list -->
+		<param name="region" /><!-- the rails 9100 follows -->
 		<definition>
 			<include content="ctn_helper">
 				<param name="content" value="$VAR[content_metadata_$PARAM[region]]" />
@@ -69,31 +63,34 @@
 			</include>
 		</definition>
 	</include>
-	<include name="ctn_metadata_secondary_served"><!-- the secondary rail's -->
-		<control type="label" id="6901">
-			<visible>false</visible>
-			<label>$VAR[content_metadata_secondary]</label>
-		</control>
-		<control type="list" id="9100">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+	<include name="ctn_metadata_secondary_served"><!-- the secondary rail's, or an info dialog's rails' -->
+		<param name="region" default="secondary" />
+		<definition>
+			<control type="label" id="6901">
+				<visible>false</visible>
+				<label>$VAR[content_metadata_$PARAM[region]]</label>
+			</control>
+			<control type="list" id="9100">
+				<itemlayout />
+				<focusedlayout />
+			</control>
+		</definition>
 	</include>
 	<expression name="metadata_current_primary">[!String.IsEmpty(Container(9000).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9000).ListItem.Property(item))] | [!String.IsEmpty(Container(9000).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9000).ListItem.Property(item))] | [!String.IsEmpty(Container(9000).ListItem.Property(current)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- the served details are the primary's arrival, as progressbar_current_primary -->
 	<expression name="metadata_current_secondary">[!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9100).ListItem.Property(item))] | [!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_secondary),Info) + String.StartsWith(Window(home).Property(moved_from_secondary),Container(9100).ListItem.Property(item))] | [!String.IsEmpty(Container(9100).ListItem.Property(current)) + String.IsEqual(Container(9100).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
-	<expression name="metadata_ready_primary">[!$EXP[infoscreen_context] + !Control.IsVisible(9000)] | [$EXP[infoscreen_context] + !Container(9000).IsUpdating] | [!$EXP[infoscreen_context] + $EXP[metadata_current_primary]]</expression><!-- 9000 has answered: none in this window; the info dialogs' plugin list has landed; the windows' served list names the primary's arrival -->
-	<expression name="metadata_ready_secondary">[[$EXP[infoscreen_context] | Window.Is(musicosd)] + !Container(9100).IsUpdating] | [!$EXP[infoscreen_context] + !Window.Is(musicosd) + [!$EXP[secondary_onscreen] | $EXP[metadata_current_secondary]]]</expression><!-- 9100 has answered: the info dialogs' and the music OSD's plugin list has landed; a window's served list matters only with its rail on screen, and then names the rail's arrival -->
+	<expression name="metadata_ready_primary">[!$EXP[infoscreen_context] + !Control.IsVisible(9000)] | [$EXP[infoscreen_context] + $EXP[infoscreen_metadata_current]] | [!$EXP[infoscreen_context] + $EXP[metadata_current_primary]]</expression><!-- 9000 has answered: none in this window; an info dialog's served list names this open; the windows' names the primary's arrival -->
+	<expression name="metadata_ready_secondary">[Window.Is(musicosd) + !Container(9100).IsUpdating] | [$EXP[infoscreen_context] + [!$EXP[container_hasfocus_infoscreen] | $EXP[infoscreen_rail_metadata_current]]] | [!$EXP[infoscreen_context] + !Window.Is(musicosd) + [!$EXP[secondary_onscreen] | $EXP[metadata_current_secondary]]]</expression><!-- 9100 has answered: the music OSD's plugin list has landed; an info dialog's served list matters only on its rails, and names the rail's settle; a window's only with its rail on screen, and names the rail's arrival -->
 
-	<!-- plugins of a window that shows its own item (the info dialogs): 9000 and 9300 read the item, 9100 follows the scope's rails.
-	     Only 9000's metadata serve (target=item) catches Kodi's own Information swapping the dialog's item: drop either and the swap goes unrecorded -->
+	<!-- the served lists of a window that shows its own item (the info dialogs): 9000 and 9300 read the item, 9100 follows the dialog's rails, 9300
+	     a rail with art (notes: coding-notes/copacetic/features/served-focus-calls.md). Kodi's own Information swapping the item is the info_swap timer's -->
 	<include name="blk_plugins_item">
-		<include content="ctn_metadata_primary">
+		<include content="ctn_metadata_primary_served">
 			<param name="scope" value="item" />
 		</include>
-		<include content="ctn_metadata_secondary">
-			<param name="region" value="$PARAM[scope]" />
+		<include content="ctn_metadata_secondary_served">
+			<param name="region" value="infoscreen" />
 		</include>
-		<include content="ctn_artwork">
+		<include content="ctn_artwork_served">
 			<param name="scope" value="item" />
 		</include>
 	</include>
@@ -125,7 +122,7 @@
 		<value condition="String.StartsWith(Container(9040).ListItem.VideoResolution,720)">720p</value>
 		<value condition="!String.IsEmpty(Container(9040).ListItem.VideoResolution)">$LOCALIZE[31112]</value>
 	</variable>
-	<include name="ctn_artwork"><!-- the info dialogs' and the music OSD's: a plugin list until their step -->
+	<include name="ctn_artwork"><!-- the music OSD's: a plugin list -->
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_artwork_$PARAM[scope]]" />
 			<param name="id" value="9300" />
@@ -187,13 +184,7 @@
 
 	<!-- progressbar plugin -->
 	<expression name="ready_progressbar_favourite">[String.IsEqual(Container(9040).ListItem.DBType,movie) | String.IsEqual(Container(9040).ListItem.DBType,set) | String.IsEqual(Container(9040).ListItem.DBType,tvshow) | String.IsEqual(Container(9040).ListItem.DBType,season) | String.IsEqual(Container(9040).ListItem.DBType,episode)]</expression><!-- as ready_progressbar_*, for the resolved favourite -->
-	<include name="ctn_progressbar"><!-- the info dialogs': a plugin list until their step (notes: served-focus-calls.md) -->
-		<include content="ctn_helper">
-			<param name="content" value="$VAR[content_progressbar_$PARAM[scope]]" />
-			<param name="id" value="9010" />
-		</include>
-	</include>
-	<include name="ctn_progressbar_served"><!-- the windows': the service reads probe 6910 when 9010's turn comes and binds 9010, a list with no <content>
+	<include name="ctn_progressbar_served"><!-- the windows' and video info's: the service reads probe 6910 when 9010's turn comes and binds 9010, a list with no <content>
 		     (an empty one still makes a provider, which ignores the bind). Notes: coding-notes/copacetic/features/served-focus-calls.md -->
 		<control type="label" id="6910">
 			<visible>false</visible>
@@ -206,7 +197,7 @@
 	</include>
 	<expression name="progressbar_current_primary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- the served bar is this region's item: the cursor begins with the item it served while no move is pending (no visit, so a kept bar reads served on a re-entry); an Info close's kept item, until its move serves; or it answers the move's token -->
 	<expression name="progressbar_current_secondary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_secondary),Info) + String.StartsWith(Window(home).Property(moved_from_secondary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
-	<expression name="progressbar_ready">[!$EXP[infoscreen_context] + !Control.IsVisible(9010)] | [$EXP[infoscreen_context] + !Container(9010).IsUpdating] | [!$EXP[infoscreen_context] + [[$EXP[secondary_onscreen] + $EXP[progressbar_current_secondary]] | [!$EXP[secondary_onscreen] + $EXP[progressbar_current_primary]]]]</expression><!-- 9010 has answered the focused item: no served bar in this window; the info dialogs' plugin list has landed; the windows' served list names the focused region's arrival -->
+	<expression name="progressbar_ready">!Control.IsVisible(9010) | [$EXP[infoscreen_context] + $EXP[infoscreen_bar_current]] | [!$EXP[infoscreen_context] + [[$EXP[secondary_onscreen] + $EXP[progressbar_current_secondary]] | [!$EXP[secondary_onscreen] + $EXP[progressbar_current_primary]]]]</expression><!-- 9010 has answered the focused item: no bar in this window (music and add-on info have none); video info's names this open's item or its rail's settle; the windows' names the focused region's arrival -->
 	<expression name="progressbar_count">Integer.IsGreater(Container(9010).ListItem.Property(UnwatchedEpisodes),0)</expression><!-- the served row has an unwatched count (shows, seasons, sets, favourites too): the count button and the track read it, so they fade together -->
 	<expression name="progressbar_track_visible">Integer.IsGreater(Container(9010).ListItem.PercentPlayed,0) | $EXP[trailer_playing] | [$EXP[progressbar_count] + !Container.Scrolling]</expression><!-- 4013: under 4011 or 4014, which stay through a scroll; with the count alone it makes way, as the count does -->
 	<expression name="progressbar_pill_visible">String.IsEqual(Container(9010).ListItem.Property(new),true) + !$EXP[trailer_playing] + !Container.Scrolling</expression><!-- the New pill is up; not during a held scroll, which hides 9010 rather than refreshing it -->

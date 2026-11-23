@@ -69,7 +69,7 @@
 	<include name="dly_latch_payload"><!-- mounted after the plugins in tpl_window, never before them: the first read of the payload fixes it for the frame -->
 		<control type="group" id="5307"><!-- payload arrival: hidden for 3x after the live blur's payload or bridge lands, the length of its cold fade-in;
 		     the floor twins drop when it shows, and an edge seen while it already shows is stale, so the fade is skipped (notes: 5307) -->
-			<visible>!String.IsEmpty(Container(9300).ListItem.Art(background)) | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))] | $EXP[blur_hold]</visible>
+			<visible>$EXP[blur_payload] | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))] | $EXP[blur_hold]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_3x">Visible</animation>
 		</control>
 	</include>
@@ -87,14 +87,14 @@
 		</control>
 	</include>
 
-	<!-- path hop, info dialogs only: up from the rail click or Back step until the new item's 9000 and 9300 land,
+	<!-- path hop, info dialogs only: up from the rail click or Back step until the new item's 9000 and 9300 answer this open,
 	     held 1x. Init reads info_hop before onload clears it, so a reopen starts with it up. Not for the return from the
-	     Trailer tab's full screen (info_hop fullscreen): the same item, already served, comes straight back -->
+	     Trailer tab's full screen (info_hop fullscreen): the same item comes straight back -->
 	<expression name="infoscreen_hopping">Control.IsVisible(5305)</expression>
 	<expression name="infoscreen_reopening">!String.IsEmpty(Window(home).Property(info_current)) + [!String.IsEqual(ListItem.DBID,Window.Property(info_dbid)) | !String.StartsWith(Window.Property(info_key),ListItem.DBType)]</expression><!-- Kodi's own hop (actor search pick: SetMovie, Close, Open with no deinit; an album pick's music info): an info dialog inits on an item its own onload hasn't recorded. True only until onload; per dialog, so music info under a closed song info isn't -->
 	<include name="dly_latch_infoscreen_hop">
-		<control type="group" id="5305"><!-- holds itself while a serve runs, so a handover between serves can't drop it (notes: 5305) -->
-			<visible>[!String.IsEmpty(Window(home).Property(info_hop)) + !String.IsEqual(Window(home).Property(info_hop),fullscreen)] | $EXP[infoscreen_reopening] | [Control.IsVisible(5305) + [Container(9000).IsUpdating | Container(9300).IsUpdating]]</visible>
+		<control type="group" id="5305"><!-- holds itself until both have answered, so a handover between serves can't drop it (notes: 5305) -->
+			<visible>[!String.IsEmpty(Window(home).Property(info_hop)) + !String.IsEqual(Window(home).Property(info_hop),fullscreen)] | $EXP[infoscreen_reopening] | [Control.IsVisible(5305) + ![$EXP[infoscreen_metadata_current] + $EXP[infoscreen_floor_current]]]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 	</include>
