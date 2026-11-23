@@ -62,7 +62,8 @@
       ]
     },
     "art_clearlogo_{region}": {
-      "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
+      "note": "The logo the spotlight draws (primary, secondary), and the music OSD rails' plugin 9300 URL copy; the served rows read it by art_clearlogo_source_{region}.",
+      "templates_from": [ "regions", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
@@ -116,7 +117,7 @@
       ]
     },
     "content_artwork_{region}": {
-      "note": "Served in the windows (probe 6930, read when 9300's turn comes, after the bar): params with no plugin prefix, visit or held count; wait while the focused rail reloads (served_rail_wait: rail_reloading), a focused favourite's 9040 hasn't answered, the primary's artist or set waits for its rail (label_wait: label_settled), or Kodi hasn't filled a video library item's art yet (libraryartfilled); none for no art, last of all so a mounted 9300 always answers. The info dialogs' rails are served too, from content_artwork_item (probe 6930 in the dialog), with no last none: that variable ends in its own. The music OSD's rails stay plugin rows: the URL, the visit and held count (served_visit), the visit-stamped test (served_rest); their 9300 is in the dialog, so no modal test.",
+      "note": "Served in the windows (probe 6930, read when 9300's turn comes, after the bar): params with no plugin prefix, visit or held count; wait while the focused rail reloads (served_rail_wait: rail_reloading), a focused favourite's 9040 hasn't answered, the primary's artist or set waits for its rail (label_wait: label_settled), or Kodi hasn't filled a video library item's art yet (libraryartfilled); none for no art, last of all so a mounted 9300 always answers. Each art is read whole by its source: the logo and icon by their infolabels, the background by probe 6934 (served_art), so a served row carries no URL copy. The info dialogs' rails are served too, from content_artwork_item (probe 6930 in the dialog), with no last none: that variable ends in its own. The music OSD's rails stay plugin rows: the URL, the visit and held count (served_visit), the visit-stamped test (served_rest), the art URL copies beside background_var (served_art); their 9300 is in the dialog, so no modal test.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
@@ -128,7 +129,7 @@
           { "filter": "{label_wait}", "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + !{label_settled}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + {label_settled} + {served_rest}",
-            "value": "{served_prefix}info=artwork&$VAR[params_focus_{region}]&clearlogo_crop=true$VAR[params_clearlogo_fit]&clearlogo_fit_key=$INFO[{listitem}.DBType]:$INFO[{listitem}.DBID]&$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_icon_darken_{scope}]{multiart_params}{served_visit}&cursor_key={cursor}&prop_key=9300&clearlogo_source=$VAR[art_clearlogo_source_{region}]&$VAR[params_icon_source_{region}]&background_var=art_background_{region}&background_url=$VAR[art_background_{region}]$VAR[params_icon_url_{region}]&clearlogo_url=$VAR[art_clearlogo_{region}]$VAR[params_icon_label_{scope}]" },
+            "value": "{served_prefix}info=artwork&$VAR[params_focus_{region}]&clearlogo_crop=true$VAR[params_clearlogo_fit]&clearlogo_fit_key=$INFO[{listitem}.DBType]:$INFO[{listitem}.DBID]&$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_icon_darken_{scope}]{multiart_params}{served_visit}&cursor_key={cursor}&prop_key=9300&clearlogo_source=$VAR[art_clearlogo_source_{region}]&$VAR[params_icon_source_{region}]{served_art}$VAR[params_icon_label_{scope}]" },
           { "filter": "{served}", "condition": "{guard} + $EXP[active_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,musicvideo)]",
             "value": "wait" },
           { "condition": "{guard} + !$EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}]",
@@ -148,7 +149,7 @@
           { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))",
-            "value": "info=artwork&clearlogo_crop=true&prop_key=9301&clearlogo_source={listitem}.Art(tvshow.clearlogo)&clearlogo_url=$INFO[{listitem}.Art(tvshow.clearlogo)]" },
+            "value": "info=artwork&clearlogo_crop=true&prop_key=9301&clearlogo_source={listitem}.Art(tvshow.clearlogo)" },
           { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0)",
             "value": "wait" },
           { "condition": "{guard} + $EXP[active_{region}]",
@@ -218,7 +219,7 @@
       "filter": "{region_filter}",
       "values": [ [
           { "filter": "{served} + not equals({region}, infoscreen)", "condition": "{guard} + $EXP[active_{texture_prefix}]",
-            "value": "$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_multiart_darken_{scope}]&clearlogo_source=$VAR[art_clearlogo_source_{region}]&clearlogo_url=$VAR[art_clearlogo_{region}]$VAR[params_icon_label_{scope}]" },
+            "value": "$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_multiart_darken_{scope}]&clearlogo_source=$VAR[art_clearlogo_source_{region}]$VAR[params_icon_label_{scope}]" },
           { "filter": "not {served}", "condition": "{guard} + $EXP[multiart_current_{multiart_register}] + !String.IsEmpty(Control.GetLabel({multiart_register})) + $EXP[active_{texture_prefix}]",
             "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_multiart_darken_{scope}]&visit=$INFO[Window(home).Property(artwork_visit)]&cursor_key={cursor}&prop_key=9400&clearlogo_source=$VAR[art_clearlogo_source_{region}]&icon_source=Control.GetLabel({multiart_register})&background_source=Control.GetLabel({multiart_register})&background_url=$INFO[Control.GetLabel({multiart_register})]&icon_url=$INFO[Control.GetLabel({multiart_register})]&clearlogo_url=$VAR[art_clearlogo_{region}]$VAR[params_icon_label_{scope}]" }
         ] ]
@@ -360,22 +361,32 @@
           { "condition": "{guard} + String.IsEqual(Window(home).Property(artwork_held_{cursor}),{container}.CurrentItem)", "value": "&holds=$INFO[Window(home).Property(artwork_holds_unstamped)]" }
         ] ]
     },
-    "_params_icon_{region}_cluster": {
-      "note": "9300's icon in the strip and panorama vues. The fixed options (the blur; icon_source, the infolabel the helper reads the icon from, headers kept) go before the art URLs, icon_url after the background (the blur) and before the logo and the band label: a \"|\" (an add-on's art headers) ends a plugin URL's options.",
+    "params_icon_source_{region}": {
+      "note": "9300's icon in the strip and panorama vues: the blur and icon_source, the infolabel the helper reads the icon from, headers kept (a \"|\", an add-on's art headers, ends a plugin URL's options).",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
       "filter": "{slot_filter} + {icon_source_filter} + {region_filter} + In({art}, [all, {item}])",
-      "outputs": {
-        "fixed": "params_icon_source_{region}",
-        "url": "params_icon_url_{region}"
-      },
-      "rows": [
+      "values": [
         [
-          { "condition": "{guard} + $EXP[vue_strip_{item}_{view_context}]", "fixed": "icon_blur=true&icon_blur_radius=4&icon_source=$VAR[texture_source_{texture_prefix}_{item}_base0]", "url": "&icon_url=$VAR[texture_{texture_prefix}_{item}_base0]" },
-          { "filter": "equals({item}, fanart)", "condition": "{guard} + $EXP[layout_panorama_{view_context}] + $EXP[art_{item}_{art_context}]", "fixed": "icon_blur=true&icon_blur_radius=4&icon_source=$VAR[texture_source_{texture_prefix}_{item}_base0]", "url": "&icon_url=$VAR[texture_{texture_prefix}_{item}_base0]" }
+          { "condition": "{guard} + $EXP[vue_strip_{item}_{view_context}]", "value": "icon_blur=true&icon_blur_radius=4&icon_source=$VAR[texture_source_{texture_prefix}_{item}_base0]" },
+          { "filter": "equals({item}, fanart)", "condition": "{guard} + $EXP[layout_panorama_{view_context}] + $EXP[art_{item}_{art_context}]", "value": "icon_blur=true&icon_blur_radius=4&icon_source=$VAR[texture_source_{texture_prefix}_{item}_base0]" }
         ],
-        { "fixed": "{icon_source_fallback}", "url": "{icon_url_fallback}" }
+        { "value": "{icon_source_fallback}" }
+      ]
+    },
+    "params_icon_url_{region}": {
+      "note": "The music OSD rails' plugin 9300: the icon's URL copy, row for row params_icon_source_infoscreen's, after the background and before the logo and the band label. The served rows read the icon by icon_source alone.",
+      "templates_from": [ "infoscreen" ],
+      "index": { "start": 3200 },
+      "items": [ "poster", "fanart", "square" ],
+      "filter": "{slot_filter} + {icon_source_filter} + {region_filter} + In({art}, [all, {item}]) + not {served}",
+      "values": [
+        [
+          { "condition": "{guard} + $EXP[vue_strip_{item}_{view_context}]", "value": "&icon_url=$VAR[texture_{texture_prefix}_{item}_base0]" },
+          { "filter": "equals({item}, fanart)", "condition": "{guard} + $EXP[layout_panorama_{view_context}] + $EXP[art_{item}_{art_context}]", "value": "&icon_url=$VAR[texture_{texture_prefix}_{item}_base0]" }
+        ],
+        { "value": "{icon_url_fallback}" }
       ]
     },
     "params_multiart_item_{texture_prefix}": {
