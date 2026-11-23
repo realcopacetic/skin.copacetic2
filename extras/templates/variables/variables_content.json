@@ -116,12 +116,12 @@
       ]
     },
     "content_artwork_{region}": {
-      "note": "Served in the windows (probe 6930, read when 9300's turn comes, after the bar): params with no plugin prefix, visit or held count; wait while Search's rail reloads (served_rail_wait), a focused favourite's 9040 hasn't answered, the primary's artist or set waits for its rail (label_wait: label_settled), or Kodi hasn't filled a video library item's art yet (libraryartfilled); none for no art, last of all so a mounted 9300 always answers. The info dialogs' rails are served too, from content_artwork_item (probe 6930 in the dialog), with no last none: that variable ends in its own. The music OSD's rails stay plugin rows: the URL, the visit and held count (served_visit), the visit-stamped test (served_rest); their 9300 is in the dialog, so no modal test.",
+      "note": "Served in the windows (probe 6930, read when 9300's turn comes, after the bar): params with no plugin prefix, visit or held count; wait while the focused rail reloads (served_rail_wait: rail_reloading), a focused favourite's 9040 hasn't answered, the primary's artist or set waits for its rail (label_wait: label_settled), or Kodi hasn't filled a video library item's art yet (libraryartfilled); none for no art, last of all so a mounted 9300 always answers. The info dialogs' rails are served too, from content_artwork_item (probe 6930 in the dialog), with no last none: that variable ends in its own. The music OSD's rails stay plugin rows: the URL, the visit and held count (served_visit), the visit-stamped test (served_rest); their 9300 is in the dialog, so no modal test.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "filter": "{served_rail_wait}", "condition": "{guard} + {container}.IsUpdating",
+          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + !$EXP[favourite_ready]",
             "value": "wait" },
@@ -138,13 +138,15 @@
       ]
     },
     "content_artwork_clearlogo_{region}": {
-      "note": "Served (probe 6931, after 9300): the show logo on season and episode rows, read only in list, fanart, small, so a seasons or episodes listing in any other view skips it (empty: nothing bound); wait while Kodi hasn't filled the row's art; none for any other item, last of all.",
+      "note": "Served (probe 6931, after 9300): the show logo on season and episode rows, read only in list, fanart, small, so a seasons or episodes listing in any other view skips it (empty: nothing bound); wait while the secondary rail reloads (served_rail_wait: rail_reloading) or Kodi hasn't filled the row's art; none for any other item, last of all.",
       "templates_from": [ "regions" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [
         { "condition": "!$EXP[vue_list_small_active] + [Container.Content(seasons) | Container.Content(episodes)]", "value": "" },
         [
+          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+            "value": "wait" },
           { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))",
             "value": "info=artwork&clearlogo_crop=true&prop_key=9301&clearlogo_source={listitem}.Art(tvshow.clearlogo)&clearlogo_url=$INFO[{listitem}.Art(tvshow.clearlogo)]" },
           { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0)",
@@ -156,11 +158,13 @@
       ]
     },
     "content_favourite_{region}": {
-      "note": "Served (probe 6904, read first of the lists, so the others' favourite rows find 9040 answered): params with no plugin prefix, none for any other item, last of all so a mounted 9040 always answers.",
+      "note": "Served (probe 6904, read first of the lists, so the others' favourite rows find 9040 answered): params with no plugin prefix, wait while the focused widget reloads (served_rail_wait: rail_reloading), none for any other item, last of all so a mounted 9040 always answers.",
       "templates_from": [ "regions", "widgets" ],
       "index": { "start": 3200 },
       "filter": "{favourite_filter}",
       "values": [ [
+          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+            "value": "wait" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index))",
             "value": "info=favourite&$VAR[params_focus_{region}]&path=$INFO[{listitem}.FileNameAndPath]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}]",
@@ -175,12 +179,12 @@
       ]
     },
     "content_metadata_{region}": {
-      "note": "Served in the windows (probes 6900 and 6901, read when 9000's or 9100's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 has not answered or Search's rail reloads (served_rail_wait), none for nothing, last of all so a mounted list always answers; a run lost under an info dialog is served again by its close's move); the info dialogs' rails too (probe 6901 in the dialog), with no last none, so the dialog's 9100 binds nothing off its rails; plugin rows on the music OSD's rails. Tokens served_*: per mapping, the music OSD's rails their own.",
+      "note": "Served in the windows (probes 6900 and 6901, read when 9000's or 9100's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 has not answered or the focused rail reloads (served_rail_wait: rail_reloading), none for nothing, last of all so a mounted list always answers; a run lost under an info dialog is served again by its close's move); the info dialogs' rails too (probe 6901 in the dialog), with no last none, so the dialog's 9100 binds nothing off its rails; plugin rows on the music OSD's rails. Tokens served_*: per mapping, the music OSD's rails their own.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "filter": "{served_rail_wait}", "condition": "{guard} + {container}.IsUpdating",
+          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.DBID)",
             "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}{truncate_season}&label=$INFO[{listitem}.Label]" },
@@ -220,12 +224,12 @@
         ] ]
     },
     "content_progressbar_{region}": {
-      "note": "Served in the windows (probe 6910, read when 9010's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 is resolving or Search's rail reloads (served_rail_wait), none for nothing, last of all so a mounted 9010 always answers); the info dialogs' rails too, through content_progressbar_item (probe 6910 in the dialog), which ends in its own none. Tokens served_* (shared by the served lists) and bar_refresh: per mapping. album_days: how far back a song's play counts towards an album's bar.",
+      "note": "Served in the windows (probe 6910, read when 9010's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 is resolving or the focused rail reloads (served_rail_wait: rail_reloading), none for nothing, last of all so a mounted 9010 always answers); the info dialogs' rails too, through content_progressbar_item (probe 6910 in the dialog), which ends in its own none. Tokens served_* (shared by the served lists) and bar_refresh: per mapping. album_days: how far back a song's play counts towards an album's bar.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "filter": "{served_rail_wait}", "condition": "{guard} + {container}.IsUpdating",
+          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[ready_progressbar_{texture_prefix}] + $EXP[active_{texture_prefix}]",
             "value": "{served_prefix}info=progressbar&$VAR[params_focus_{region}]&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}" },
