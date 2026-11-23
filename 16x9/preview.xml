@@ -230,8 +230,10 @@
 		<value condition="$EXP[preview_listings_square]">$VAR[texture_preview_square4]</value>
 		<value condition="$EXP[preview_listings_poster]">$VAR[texture_preview_poster4]</value>
 	</variable>
-	<variable name="content_preview_backdrop"><!-- the views' own blur and default darken, so their cached blurs serve here too. The art URL last: a "|" ends a plugin URL's options -->
-		<value>plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=9370&amp;background_var=art_preview_background&amp;background_url=$VAR[art_preview_background]</value>
+	<variable name="content_preview_backdrop"><!-- 9370's served params (probe 6937): the views' own blur and default darken, so their cached blurs serve here too; wait
+	     while the row's items load. The art URL last, beside its variable's name: the helper cuts a value at the next &KEY= -->
+		<value condition="!$EXP[preview_ready]">wait</value>
+		<value>info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=9370&amp;background_var=art_preview_background&amp;background_url=$VAR[art_preview_background]</value>
 	</variable>
 
 	<include name="blk_preview"><!-- the backdrop, the frames, then the cover for art that crosses a page corner -->
@@ -1459,8 +1461,8 @@
 		</control>
 	</include>
 
-	<include name="ctn_preview_source"><!-- the frames read its first six items: your picks, the newest, then placeholders; 9370 serves the backdrop's blur -->
-		<include content="dly_preview_art" /><!-- first: 9370's backdrop URL reads them too -->
+	<include name="ctn_preview_source"><!-- the frames read its first six items: your picks, the newest, then placeholders; 9370 holds the backdrop's blur -->
+		<include content="dly_preview_art" /><!-- first: 9370's probe reads them too -->
 		<control type="list" id="3370"><!-- visible, as a hidden list never fetches; disabled, so the mouse can't focus it -->
 			<enable>false</enable>
 			<content sortby="random">$VAR[content_preview_picks]</content><!-- a sort keeps playback from refreshing it (Announce); random deals a new order each fetch -->
@@ -1471,12 +1473,15 @@
 			<itemlayout />
 			<focusedlayout />
 		</control>
-		<include content="ctn_helper">
-			<param name="content" value="$VAR[content_preview_backdrop]" />
-			<param name="id" value="9370" />
-			<param name="visible" value="$EXP[preview_ready]" /><!-- hidden or in its delay, it reads its URL only at window open (empty art then), so it serves once 3370 has landed: keep it after 3370 -->
-			<animation effect="slide" end="0,0" time="0" delay="transition_1x" reversible="true">Visible</animation><!-- and only once the row has held for 1x, the frames' own entrance delay: a row passed sooner that refetches 3370 costs no serve -->
-		</include>
+		<control type="label" id="6937"><!-- 9370's params: the editor rings at each row change, and the service reads this a settle later and binds 9370,
+		     a list with no <content> (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
+			<visible>false</visible>
+			<label>$VAR[content_preview_backdrop]</label>
+		</control>
+		<control type="list" id="9370">
+			<itemlayout />
+			<focusedlayout />
+		</control>
 	</include>
 
 	<include name="blk_preview_stubs"><!-- stand-ins for rows with no library or a short one: black art, a placeholder title and plot -->
