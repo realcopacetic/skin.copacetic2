@@ -5,21 +5,18 @@
 
 	<expression name="blur_band_source_multiart">$EXP[multiart_visible] + $EXP[multiart_band_current]</expression>
 	<expression name="blur_band_source_backstage">$EXP[blur_band_source_multiart] + [!System.HasActiveModalDialog | $EXP[dialog_passthrough] | $EXP[infoscreen_context] | Window.IsModalDialogTopmost(musicosd)]</expression><!-- every blur copy of the backstage (backstage, view masks, HUD glass): under a modal it eases back to the base blur, which a dialog can match through the helper's properties; the art keeps its slide, an info dialog its own slides, the music OSD the window's; active, so it returns as the modal closes -->
-	<expression name="multiart_band_current">String.IsEqual(Container(9400).ListItem.Property(current),Container(9300).ListItem.Property(identity))</expression><!-- both carry the visit (9400's current, 9300's identity), so a revisit's stale 9400 never matches until it refires (notes: multiart_band_current) -->
+	<expression name="multiart_band_current">String.IsEqual(Container(9400).ListItem.Property(identity),Container(9300).ListItem.Property(identity))</expression><!-- 9400 has turned for the item 9300 holds: the identity carries the visit, so a revisit's kept 9400 never matches until its first slide (notes: multiart_band_current) -->
 	<expression name="multiart_current_3400">$EXP[artwork_current_primary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
 	<expression name="multiart_current_3401">$EXP[artwork_current_secondary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
-	<expression name="multiart_served_secondary">String.StartsWith(Container(9300).ListItem.Property(identity),3100/)</expression><!-- the region 9300 carries, not the focused one: the backstage follows the payload -->
 	<expression name="multiart_tiles_current">!String.IsEmpty(Window(home).Property(infoscreen_gallery_visit)) + String.IsEqual(Container(9401).ListItem.Property(visit),Window(home).Property(infoscreen_gallery_visit))</expression><!-- 9401 seeded the tiles for this visit to the Gallery tab -->
-	<expression name="multiart_visible">[$EXP[multiart_served_secondary] + !String.IsEmpty(Control.GetLabel(3401))] | [!$EXP[multiart_served_secondary] + !String.IsEmpty(Control.GetLabel(3400))]</expression>
+	<expression name="multiart_visible">!String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression><!-- the item 9300 holds has a family to turn, whichever region it serves: the backstage follows the payload -->
 
 	<include name="atr_artwork_interrupt">
 		<!-- in atr_region_reset (opt-in): interrupt for regions with no atr_artwork_cursor writer; clears
-		     the artwork cursor and the frozen register snapshot. (notes: atr_artwork_interrupt) -->
+		     the artwork cursor. (notes: atr_artwork_interrupt) -->
 		<param name="hold" default="false" />
-		<param name="register" default="3400" />
 		<definition>
 			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region]) + ![$PARAM[hold]]">ClearProperty(artwork_cursor_primary,home)</onfocus>
-			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region]) + ![$PARAM[hold]]">ClearProperty(multiart_frozen_$PARAM[register],home)</onfocus>
 		</definition>
 	</include>
 
@@ -28,46 +25,7 @@
 		     container — identity changes with no cursor writer, nothing survives -->
 		<definition>
 			<onfocus condition="Container($PARAM[tab]).OnPrevious | Container($PARAM[tab]).OnNext">ClearProperty(artwork_cursor_primary,home)</onfocus>
-			<onfocus condition="Container($PARAM[tab]).OnPrevious | Container($PARAM[tab]).OnNext">ClearProperty(multiart_frozen_3400,home)</onfocus>
 		</definition>
-	</include>
-
-	<include name="atr_multiart_freeze">
-		<!-- in btn_hidden_focus: scroll within a container only. Keyed on multiart_current, not the item
-		     being current. (notes: atr_multiart_freeze) -->
-		<param name="register" default="3400" />
-		<definition>
-			<onfocus condition="$EXP[multiart_current_$PARAM[register]]">SetProperty(multiart_frozen_$PARAM[register],"$INFO[Control.GetLabel($PARAM[register])]",home)</onfocus><!-- quoted: art paths may carry commas ("Batman, The") and the builtin splitter would eat the value -->
-			<onfocus condition="!$EXP[multiart_current_$PARAM[register]]">ClearProperty(multiart_frozen_$PARAM[register],home)</onfocus>
-		</definition>
-	</include>
-
-	<include name="atr_multiart_register_reset"><!-- not over Back's detour on Home: the visit goes on, so the slide stays -->
-		<onunload condition="!$EXP[trailer_detour]">ClearProperty(multiart_frozen_$PARAM[register],home)</onunload>
-		<onunload condition="!$EXP[trailer_detour]">ClearProperty(multiart_seed_sig_$PARAM[register],home)</onunload>
-		<onunload condition="!$EXP[trailer_detour]">ClearProperty(multiart_seed_scope_$PARAM[register],home)</onunload>
-	</include>
-
-	<include name="atr_multiart_window_reset">
-		<param name="secondary" default="false" />
-		<definition>
-			<include content="atr_multiart_register_reset">
-				<param name="register" value="3400" />
-			</include>
-			<include content="atr_multiart_register_reset" condition="$PARAM[secondary]">
-				<param name="register" value="3401" />
-			</include>
-			<include content="atr_multiart_labels_reset" condition="!$PARAM[secondary]">
-				<param name="registers" value="3400" />
-			</include>
-			<include content="atr_multiart_labels_reset" condition="$PARAM[secondary]">
-				<param name="registers" value="3400,3401" />
-			</include>
-		</definition>
-	</include>
-
-	<include name="atr_multiart_labels_reset"><!-- one script run clears every register the window has -->
-		<onload condition="!$EXP[trailer_detour_return]">RunScript(script.copacetic.helper,action=clear_label,id=$PARAM[registers])</onload>
 	</include>
 
 	<include name="tpl_multiart_register">
@@ -83,16 +41,10 @@
 		</definition>
 	</include>
 
-	<include name="txt_multiart">
-		<param name="secondary" default="false" />
-		<definition>
-			<include content="tpl_multiart_register">
-				<param name="register" value="3400" />
-			</include>
-			<include content="tpl_multiart_register" condition="$PARAM[secondary]">
-				<param name="register" value="3401" />
-			</include>
-		</definition>
+	<include name="txt_multiart"><!-- the music OSD's register, seeded by its plugin 9300 until it is served (served-focus-calls step 5) -->
+		<include content="tpl_multiart_register">
+			<param name="register" value="3400" />
+		</include>
 	</include>
 
 	<!-- infoscreen Gallery tiles: four registers on one 2 s beat (artist info uses 3402-3403), seeded in step by 9401; mount outside
@@ -134,12 +86,15 @@
 		<value>landscape</value>
 	</variable>
 
-	<!-- register params for 9300's probe: only where the window mounts the registers -->
+	<!-- 9300's family params, by region: the service turns what 9300 returns on 9400 -->
 	<variable name="params_multiart_3400"><!-- not for an episode or add-on row in listings: its backdrop is the row's own thumbnail -->
-		<value condition="$EXP[multiart_window] + ![$EXP[layout_listings_active] + $EXP[listings_thumb_own]]">&amp;multiart=$VAR[label_multiart]&amp;multiart_fadelabel=3400&amp;multiart_max=15</value>
+		<value condition="$EXP[multiart_window] + ![$EXP[layout_listings_active] + $EXP[listings_thumb_own]]">&amp;multiart=$VAR[label_multiart]&amp;multiart_max=15</value>
 	</variable>
 	<variable name="params_multiart_3401">
-		<value condition="$EXP[multiart_window]">&amp;multiart=$VAR[label_multiart]&amp;multiart_fadelabel=3401&amp;multiart_max=15</value>
+		<value condition="$EXP[multiart_window]">&amp;multiart=$VAR[label_multiart]&amp;multiart_max=15</value>
+	</variable>
+	<variable name="params_multiart_musicosd"><!-- the music OSD rails' plugin 9300 seeds its register 3400 until it is served (served-focus-calls step 5) -->
+		<value>&amp;multiart=$VAR[label_multiart]&amp;multiart_fadelabel=3400&amp;multiart_max=15</value>
 	</variable>
 
 	<variable name="texture_multiart_band"><!-- the slide's band once 9400 has served it, else the base's: 9300 measured slide 0 with the same params, so the handover is the same file (notes: texture_multiart_band) -->
@@ -153,13 +108,11 @@
 		<value>$INFO[Container(9300).ListItem.Art(icon_band)]</value>
 	</variable>
 
-	<variable name="texture_multiart_3400">
-		<value condition="!$EXP[jumpbar_hasfocus] + [!$EXP[multiart_current_3400] | String.IsEmpty(Control.GetLabel(3400))]">$INFO[Window(home).Property(multiart_frozen_3400)]</value>
-		<value>$INFO[Control.GetLabel(3400)]</value>
-	</variable>
-	<variable name="texture_multiart_3401">
-		<value condition="!$EXP[jumpbar_hasfocus] + [!$EXP[multiart_current_3401] | String.IsEmpty(Control.GetLabel(3401))]">$INFO[Window(home).Property(multiart_frozen_3401)]</value>
-		<value>$INFO[Control.GetLabel(3401)]</value>
+	<variable name="texture_multiart"><!-- the slide on screen: 9400's once it has turned for 9300's item, else slide 0, 9300's own; 9400 keeps its slide when the turn stops.
+	     The music OSD reads its register while it has one (no such control elsewhere: an empty label) -->
+		<value condition="!String.IsEmpty(Control.GetLabel(3400))">$INFO[Control.GetLabel(3400)]</value>
+		<value condition="$EXP[multiart_band_current]">$INFO[Container(9400).ListItem.Art(slide)]</value>
+		<value>$INFO[Container(9300).ListItem.Art(multiart)]</value>
 	</variable>
 	<variable name="texture_multiart_3402">
 		<value condition="$EXP[multiart_tiles_current]">$INFO[Control.GetLabel(3402)]</value>
