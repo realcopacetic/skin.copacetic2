@@ -19,7 +19,7 @@
 	     grid's last column browses them, as the rails do: the grid and seek bar step out -->
 	<expression name="musicosd_lyrics">Control.HasFocus(3511) | Control.HasFocus(3513)</expression>
 	<expression name="musicosd_lyrics_ready">Skin.HasSetting(lyrics) + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression><!-- Right from the grid has somewhere to go -->
-	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression><!-- as lyrics_far; while browsing, around the browsed line by its own neighbour indexes (ani_musicosd_lyrics_near) -->
+	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression><!-- as lyrics_far; while browsing, around the browsed line by its own neighbour indexes (ani_musicosd_lyrics_browse) -->
 	<expression name="musicosd_lyrics_playing">String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index))</expression>
 
 	<variable name="content_lyrics"><!-- the song's lines, one item each, refetched when the revision moves on; the empty folder clears the list (an empty URL wouldn't) -->
@@ -48,16 +48,17 @@
 
 	<include name="atr_lyrics_fade">
 		<!-- A lyric row's opacity by its distance from the playing line (the helper's lyrics_m2 … lyrics_p5), rows further away
-		     out of sight. The defaults are the column's steps, the follow and browse lists'; near names the include of one step -->
+		     out of sight. The defaults are the column's steps, the follow list's and the unfocused browse list's; near names the
+		     include of one step -->
 		<param name="far" default="$EXP[lyrics_far]" />
-		<param name="m1" default="50" />
-		<param name="m2" default="35" />
+		<param name="m1" default="35" />
+		<param name="m2" default="20" />
 		<param name="near" default="ani_lyrics_near" />
-		<param name="p1" default="60" />
-		<param name="p2" default="45" />
-		<param name="p3" default="35" />
-		<param name="p4" default="25" />
-		<param name="p5" default="15" />
+		<param name="p1" default="50" />
+		<param name="p2" default="35" />
+		<param name="p3" default="20" />
+		<param name="p4" default="10" />
+		<param name="p5" default="5" />
 		<definition>
 			<include content="$PARAM[near]">
 				<param name="end" value="$PARAM[m2]" />
@@ -92,11 +93,20 @@
 	</include>
 
 	<include name="atr_musicosd_lyrics_fade">
-		<!-- A browse list row's opacity by its distance from the selected line: the playing one, as the follow list's, until it
-		     has focus, then the browsed one. The playing line, when not selected, stays full -->
+		<!-- A browse list row's opacity by its distance from the selected line: the playing one, at the follow list's steps, until
+		     it has focus, then the browsed one, a step brighter ahead. The playing line, when not selected, stays full -->
 		<include content="atr_lyrics_fade">
 			<param name="far" value="$EXP[musicosd_lyrics_far]" />
-			<param name="near" value="ani_musicosd_lyrics_near" />
+			<param name="near" value="ani_musicosd_lyrics_follow" />
+		</include>
+		<include content="atr_lyrics_fade">
+			<param name="far" value="false" /><!-- the follow steps' far covers both -->
+			<param name="near" value="ani_musicosd_lyrics_browse" />
+			<param name="p1" value="75" />
+			<param name="p2" value="50" />
+			<param name="p3" value="35" />
+			<param name="p4" value="20" />
+			<param name="p5" value="10" />
 		</include>
 	</include>
 
@@ -109,13 +119,22 @@
 		</definition>
 	</include>
 
-	<include name="ani_musicosd_lyrics_near">
-		<!-- One step of atr_musicosd_lyrics_fade. Browsing, a row compares with the selected item's own neighbour index (the helper's
-		     m2 … p5): inside a layout Kodi reads Container(3511).ListItemNoWrap(n) from the selected item whatever n is -->
+	<include name="ani_musicosd_lyrics_follow">
+		<!-- One unfocused step of atr_musicosd_lyrics_fade: as ani_lyrics_near, around the playing line -->
 		<param name="end" />
 		<param name="key" />
 		<definition>
-			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="[!Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))] | [Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property($PARAM[key]))]">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="!Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))">Conditional</animation>
+		</definition>
+	</include>
+
+	<include name="ani_musicosd_lyrics_browse">
+		<!-- One focused step of atr_musicosd_lyrics_fade. Browsing, a row compares with the selected item's own neighbour index (the
+		     helper's m2 … p5): inside a layout Kodi reads Container(3511).ListItemNoWrap(n) from the selected item whatever n is -->
+		<param name="end" />
+		<param name="key" />
+		<definition>
+			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property($PARAM[key]))">Conditional</animation>
 		</definition>
 	</include>
 
@@ -166,8 +185,8 @@
 				<fadetime>transition_4x</fadetime><!-- slide to slide, as the art square -->
 			</control>
 			<control type="group">
-				<left>240</left>
-				<top>40</top>
+				<left>210</left><!-- 30 right of the thumb -->
+				<top>35</top><!-- the 110 header centred on it -->
 				<include content="grp_lyrics_header" />
 			</control>
 			<include content="blk_lyrics_states">
@@ -230,13 +249,9 @@
 					<param name="height" value="90" />
 					<param name="width" value="1620" />
 					<include content="atr_lyrics_fade"><!-- slot 0, two above, sits by the stage's header: out of sight -->
-						<param name="m1" value="25" />
+						<param name="m1" value="20" />
 						<param name="m2" value="0" />
-						<param name="p1" value="55" />
-						<param name="p2" value="35" />
-						<param name="p3" value="20" />
-						<param name="p4" value="10" />
-						<param name="p5" value="0" />
+						<param name="p5" value="0" /><!-- the rest are the column's -->
 					</include>
 				</include>
 			</itemlayout>
@@ -369,12 +384,12 @@
 				</include>
 			</itemlayout>
 			<focusedlayout height="180" width="722">
-				<control type="image"><!-- the focus bar, 30 left of the text, over two lines' height -->
+				<control type="image"><!-- the focus bar, 26 left of the text, over two lines' height (2 x 58) -->
 					<visible>Control.HasFocus(3511)</visible>
 					<left>32</left>
-					<top>38</top>
+					<top>32</top>
 					<width>4</width>
-					<height>104</height>
+					<height>116</height>
 					<texture colordiffuse="ghosted">common/white.png</texture>
 				</control>
 				<include content="txt_lyrics_current">
@@ -382,7 +397,6 @@
 				</include>
 				<include content="txt_lyrics_current">
 					<param name="label" value="$VAR[label_lyrics_line]" />
-					<param name="textcolor" value="ibis" /><!-- the now-playing pill's second line -->
 					<visible>Control.HasFocus(3511)</visible>
 				</include>
 			</focusedlayout>
@@ -431,22 +445,22 @@
 			<textcolor>ghosted50</textcolor>
 		</control>
 		<control type="label">
-			<top>32</top>
+			<top>27</top>
 			<width>660</width>
-			<height>37</height>
+			<height>38</height>
 			<aligny>center</aligny>
 			<label>$INFO[MusicPlayer.Title]</label>
 			<font>description_l</font>
 			<textcolor>ghosted</textcolor>
 		</control>
 		<control type="label">
-			<top>69</top>
+			<top>80</top>
 			<width>660</width>
 			<height>30</height>
 			<aligny>center</aligny>
 			<label>$VAR[label_visualisation_artist]</label>
 			<font>description_s</font>
-			<textcolor>ghosted50</textcolor>
+			<textcolor>ghosted75</textcolor>
 		</control>
 	</include>
 
@@ -454,20 +468,17 @@
 		<!-- The playing line, in a 180 row: title size, up to two lines, centred on the row; a line the helper marks long (more
 		     than two lines at this size) a size down, three lines in the same box -->
 		<param name="label" default="$VAR[label_lyrics_current]" />
-		<param name="textcolor" default="ghosted" />
 		<definition>
 			<control type="group">
 				<nested />
 				<include content="txt_lyrics_current_box">
 					<param name="font" value="title_identity" />
 					<param name="label" value="$PARAM[label]" />
-					<param name="textcolor" value="$PARAM[textcolor]" />
 					<param name="visible" value="!String.IsEqual(ListItem.Property(long),true)" />
 				</include>
 				<include content="txt_lyrics_current_box">
 					<param name="font" value="title_wide_s" />
 					<param name="label" value="$PARAM[label]" />
-					<param name="textcolor" value="$PARAM[textcolor]" />
 					<param name="visible" value="String.IsEqual(ListItem.Property(long),true)" />
 				</include>
 			</control>
@@ -477,7 +488,6 @@
 	<include name="txt_lyrics_current_box">
 		<param name="font" />
 		<param name="label" />
-		<param name="textcolor" />
 		<param name="visible" />
 		<definition>
 			<control type="textbox">
@@ -490,7 +500,7 @@
 				<autoscroll>false</autoscroll>
 				<label>$PARAM[label]</label>
 				<font>$PARAM[font]</font>
-				<textcolor>$PARAM[textcolor]</textcolor>
+				<textcolor>ghosted</textcolor>
 			</control>
 		</definition>
 	</include>
@@ -517,7 +527,7 @@
 	</include>
 
 	<include name="txt_lyrics_plain">
-		<!-- Plain lyrics: twelve 50 px lines, at 70 % while dimmed, and the page they're on in the jumpbar's style, at 20 %.
+		<!-- Plain lyrics: twelve 50 px lines, at 75 % while dimmed, and the page they're on in the jumpbar's style, at 20 %.
 		     The scrollbar 3513 pages the text: the music OSD's copy takes focus (a textbox can't) -->
 		<param name="dim" default="true" />
 		<param name="enable" default="false" />
@@ -529,9 +539,9 @@
 				<pagecontrol>3513</pagecontrol>
 				<autoscroll>false</autoscroll>
 				<label>$INFO[Window(home).Property(lyrics_plain)]</label>
-				<font>lyrics</font>
+				<font>lyrics_embedded</font>
 				<textcolor>ghosted</textcolor>
-				<animation effect="fade" start="100" end="70" time="transition_1x" condition="$PARAM[dim]">Conditional</animation>
+				<animation effect="fade" start="100" end="75" time="transition_1x" condition="$PARAM[dim]">Conditional</animation>
 			</control>
 			<control type="scrollbar" id="3513">
 				<enable>$PARAM[enable]</enable>
