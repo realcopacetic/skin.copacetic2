@@ -140,15 +140,18 @@
         ] ]
     },
     "content_favourite_{region}": {
+      "note": "Served (probe 6904, read first of the lists, so the others' favourite rows find 9040 answered): params with no plugin prefix, none for any other item, last of all so a mounted 9040 always answers.",
       "templates_from": [ "regions", "widgets" ],
       "index": { "start": 3200 },
       "filter": "{favourite_filter}",
       "values": [ [
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index))",
-            "value": "plugin://script.copacetic.helper/?info=favourite&$VAR[params_focus_{region}]&path=$INFO[{listitem}.FileNameAndPath]" },
+            "value": "info=favourite&$VAR[params_focus_{region}]&path=$INFO[{listitem}.FileNameAndPath]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}]",
-            "value": "special://skin/extras/empty/" }
-        ] ]
+            "value": "none" }
+        ],
+        { "value": "none" }
+      ]
     },
     "content_favourite_media": {
       "values": [
@@ -156,26 +159,32 @@
       ]
     },
     "content_metadata_{region}": {
-      "note": "{info_aborted}, the windows' rows only: the helper's count of this window's metadata and progress runs aborted under an info dialog (Window.Property(info_aborted), the list's own window), so after such a loss 9000 serves its item once more when Info closes, and a visit that lost nothing changes nothing. The list rests hidden under the dialog, so it reads the new URL only once shown.",
+      "note": "Served in the windows (probes 6900 and 6901, read when 9000's or 9100's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 has not answered or Search's rail reloads (served_rail_wait), none for nothing, last of all so a mounted list always answers; a run lost under an info dialog is served again by its close's move); plugin lists in the info dialogs and the music OSD until their step. Tokens served_*: per mapping.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {container}.IsUpdating",
+            "value": "wait" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.DBID)",
-            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]{info_aborted}&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}{truncate_season}&label=$INFO[{listitem}.Label]" },
+            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}{truncate_season}&label=$INFO[{listitem}.Label]" },
           { "condition": "{guard} + $EXP[ready_metadata_video_{texture_prefix}] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.DBID)",
-            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]{info_aborted}&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&label=$INFO[{listitem}.Label]" },
+            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&label=$INFO[{listitem}.Label]" },
           { "condition": "{guard} + $EXP[ready_metadata_music_{texture_prefix}] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.DBID)",
-            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]{info_aborted}&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&label=$INFO[{listitem}.Label]" },
+            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&label=$INFO[{listitem}.Label]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + String.IsEmpty({listitem}.DBID) + !String.IsEmpty({listitem}.UniqueID(tmdb))",
-            "value": "plugin://script.copacetic.helper/?info=metadata&$VAR[params_focus_{region}]{info_aborted}&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&label=$INFO[{listitem}.Label]" },
+            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&label=$INFO[{listitem}.Label]" },
+          { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + !$EXP[favourite_ready]",
+            "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + $EXP[favourite_current_{texture_prefix}]",
-            "value": "plugin://script.copacetic.helper/?info=metadata&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]{info_aborted}&target=9040&id=$INFO[Container(9040).ListItem.DBID]&type=$INFO[Container(9040).ListItem.DBType]&enrich_with_tmdb=true$VAR[params_tmdb_art_favourite]&favourite_source={listitem}.FileNameAndPath$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&truncate_probe=false&label=$INFO[Container(9040).ListItem.Label]" },
+            "value": "{served_prefix}info=metadata&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]&target=9040&id=$INFO[Container(9040).ListItem.DBID]&type=$INFO[Container(9040).ListItem.DBType]&enrich_with_tmdb=true$VAR[params_tmdb_art_favourite]&favourite_source={listitem}.FileNameAndPath$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&{truncate_params}&truncate_probe=false&label=$INFO[Container(9040).ListItem.Label]" },
           { "filter": "equals({region}, primary)", "condition": "{guard} + $EXP[active_{texture_prefix}] + Window.Is(videos) + Container.Content(files) + String.IsEmpty({listitem}.DBID) + !{listitem}.IsFolder + !String.StartsWith({listitem}.FileNameAndPath,plugin://)",
-            "value": "plugin://script.copacetic.helper/?info=clean_name&path=$INFO[{listitem}.FileNameAndPath]&label=$INFO[{listitem}.Label]" },
+            "value": "{served_prefix}info=clean_name&path=$INFO[{listitem}.FileNameAndPath]&label=$INFO[{listitem}.Label]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}]",
-            "value": "special://skin/extras/empty/" }
-        ] ]
+            "value": "{served_none}" }
+        ],
+        { "filter": "{served}", "value": "none" }
+      ]
     },
     "content_metadata_media": {
       "values": [
@@ -193,23 +202,23 @@
         ] ]
     },
     "content_progressbar_{region}": {
-      "note": "Served in the windows (probe 6910, read when 9010's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 is resolving or Search's rail reloads (bar_rail_wait), none for nothing, last of all so a mounted 9010 always answers); a plugin list in the info dialogs until their step, whose rows keep the URL and version (the helper's Mark as played bumps progress_version). Tokens bar_*: per mapping. album_days: how far back a song's play counts towards an album's bar.",
+      "note": "Served in the windows (probe 6910, read when 9010's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 is resolving or Search's rail reloads (served_rail_wait), none for nothing, last of all so a mounted 9010 always answers); a plugin list in the info dialogs until their step, whose rows keep the URL and version (the helper's Mark as played bumps progress_version). Tokens served_* (shared by the served lists) and bar_refresh: per mapping. album_days: how far back a song's play counts towards an album's bar.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "filter": "{bar_rail_wait}", "condition": "{guard} + {container}.IsUpdating",
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {container}.IsUpdating",
             "value": "wait" },
           { "condition": "{guard} + $EXP[ready_progressbar_{texture_prefix}] + $EXP[active_{texture_prefix}]",
-            "value": "{bar_info}&$VAR[params_focus_{region}]&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}" },
-          { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + [Container(9040).IsUpdating | $EXP[plugin_debouncer] | $EXP[container_updating_hub] | Window.IsVisible(busydialog)]",
+            "value": "{served_prefix}info=progressbar&$VAR[params_focus_{region}]&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}" },
+          { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + !$EXP[favourite_ready]",
             "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + $EXP[favourite_current_{texture_prefix}] + $EXP[ready_progressbar_favourite]",
-            "value": "{bar_info}&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]&target=9040&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}&resume=$INFO[Container(9040).ListItem.PercentPlayed]&playcount=$INFO[Container(9040).ListItem.PlayCount]" },
+            "value": "{served_prefix}info=progressbar&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]&target=9040&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}&resume=$INFO[Container(9040).ListItem.PercentPlayed]&playcount=$INFO[Container(9040).ListItem.PlayCount]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}]",
-            "value": "{bar_none}" }
+            "value": "{served_none}" }
         ],
-        { "filter": "{bar_served}", "value": "none" }
+        { "filter": "{served}", "value": "none" }
       ]
     },
     "content_songs_{region}": {
