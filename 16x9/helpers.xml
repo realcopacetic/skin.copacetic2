@@ -102,7 +102,7 @@
 		<value>$VAR[params_truncate_media]</value>
 	</variable>
 
-	<!-- artwork plugin -->
+	<!-- artwork: blur, darken, band and logo (9300) -->
 	<expression name="art_clearlogo_favourite_present">![String.IsEqual(Container(9040).ListItem.DBType,album) | String.IsEqual(Container(9040).ListItem.DBType,artist) | String.IsEqual(Container(9040).ListItem.DBType,song)] + [!String.IsEmpty(Container(9040).ListItem.Art(clearlogo)) | !String.IsEmpty(Container(9040).ListItem.Art(tvshow.clearlogo))]</expression>
 	<variable name="art_clearlogo_favourite"><!-- the resolved favourite's logo (art_clearlogo_*): its own or its show's, as the library ladder; music has none -->
 		<value condition="!String.IsEmpty(Container(9040).ListItem.Art(clearlogo))">$INFO[Container(9040).ListItem.Art(clearlogo)]</value>
@@ -125,25 +125,37 @@
 		<value condition="String.StartsWith(Container(9040).ListItem.VideoResolution,720)">720p</value>
 		<value condition="!String.IsEmpty(Container(9040).ListItem.VideoResolution)">$LOCALIZE[31112]</value>
 	</variable>
-	<include name="ctn_artwork">
+	<include name="ctn_artwork"><!-- the info dialogs' and the music OSD's: a plugin list until their step -->
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_artwork_$PARAM[scope]]" />
 			<param name="id" value="9300" />
 			<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[container_scrolling_primary] + !$EXP[container_scrolling_secondary] + !$EXP[container_scrolling_hub] + !$EXP[level_switching] + !$EXP[container_updating_hub] + $EXP[favourite_ready] + !Window.IsVisible(busydialog) + !Control.IsVisible(5306)" /><!-- 9040: a favourite waits for its resolve, so a library one blurs its fanart in one serve -->
 		</include>
 	</include>
+	<include name="ctn_artwork_served"><!-- the windows': the service reads probe 6930 after the bar and binds 9300, a list with no <content>; its
+		     readers wait for artwork_current_* and artwork_updating (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
+		<control type="label" id="6930">
+			<visible>false</visible>
+			<label>$VAR[content_artwork_$PARAM[scope]]</label>
+		</control>
+		<control type="list" id="9300">
+			<itemlayout />
+			<focusedlayout />
+		</control>
+	</include>
 
-	<!-- clearlogo plugin: its only reader is the show logo in list, fanart, small (vue_list_fanart), so seasons and episodes
-	     in other views never serve; other listings still show 9301, so their empty-folder row clears the last show's logo -->
+	<!-- the show logo of a season or episode row (9301), served after 9300 from probe 6931: its only reader is list, fanart,
+	     small (vue_list_fanart), so a seasons or episodes listing in another view skips it; other items bind the blank item,
+	     which clears the last show's logo -->
 	<include name="ctn_artwork_clearlogo">
-		<param name="window" />
-		<definition>
-			<include content="ctn_helper">
-				<param name="content" value="$VAR[content_artwork_clearlogo_media]" />
-				<param name="id" value="9301" />
-				<param name="visible" value="!$EXP[plugin_debouncer] + !$EXP[level_switching] + !$EXP[container_updating_hub] + !Window.IsVisible(busydialog) + [$EXP[vue_list_small_visible_$PARAM[window]] | ![Container.Content(seasons) | Container.Content(episodes)]]" />
-			</include>
-		</definition>
+		<control type="label" id="6931">
+			<visible>false</visible>
+			<label>$VAR[content_artwork_clearlogo_media]</label>
+		</control>
+		<control type="list" id="9301">
+			<itemlayout />
+			<focusedlayout />
+		</control>
 	</include>
 
 	<!-- multiart plugin -->

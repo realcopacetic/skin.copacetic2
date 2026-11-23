@@ -2,12 +2,15 @@
 <includes>
 	<!-- Notes: coding-notes/copacetic/skin/art.md -->
 
-	<!-- Handshake: does the artwork payload (list 9300) match the focused item? -->
-	<expression name="artwork_current_primary">!String.IsEmpty(Window(home).Property(artwork_cursor_primary)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary)) + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression><!-- a cleared cursor (window entry, back from info) matches nothing: an empty 9300 has an empty current too -->
-	<expression name="artwork_current_secondary">!String.IsEmpty(Window(home).Property(artwork_cursor_secondary)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_secondary))</expression>
+	<!-- Handshake: does the artwork payload (list 9300) match the focused item? Served in the windows: the bind's current names
+	     the arrival (a move's token), the serve's identity the item and visit, scope/pos/dbid/visit (notes: served-focus-calls.md) -->
+	<expression name="artwork_current_primary">[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_primary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))] + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression><!-- 9300 holds this arrival's art: its identity is the cursor, visit and all, while no move is pending (a revisit wants the visit: multiart restarts), or it answers the move's token; on the jumpbar, also the view's item, for the frames before the move's token. An Info close is a new visit (loads.xml), so its kept item waits for the close's move. A cleared cursor or an empty 9300 matches nothing -->
+	<expression name="artwork_current_secondary">[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_secondary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
 	<expression name="artwork_current_focused">[$EXP[secondary_onscreen] + $EXP[artwork_current_secondary]] | [!$EXP[secondary_onscreen] + $EXP[artwork_current_primary]]</expression>
-	<expression name="artwork_updating">Container(9300).IsUpdating + [!$EXP[artwork_current_focused] | [!String.IsEmpty(Container(9300).ListItem.Property(tmdb_swap)) + String.IsEqual(Container(9300).ListItem.Property(tmdb_swap),Window(home).Property(tmdb_art_ready))]]</expression><!-- not a re-serve of the item on screen (a modal dialog's close, the TMDb extras rerun), which keeps its art, so bands, glass and logo hold through it; but the rerun that swaps a favourite's backdrop for its family's first slide (tmdb_swap). A move, an info close or a window entry moves or clears the cursor first -->
-	<expression name="art_serve_secondary">String.StartsWith(Container(9300).ListItem.Property(current),3100/) | String.StartsWith(Container(9300).ListItem.Property(current),held/3100/)</expression><!-- 9300 last served, or held, the secondary row: a darken_condition term, behind the view's own secondary test -->
+	<expression name="artwork_answered_primary">$EXP[artwork_current_primary] | [String.IsEmpty(Container(9300).ListItem.Property(identity)) + [[!String.IsEmpty(Container(9300).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9300).ListItem.Property(item))] | [!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]]]</expression><!-- 9300 has answered this arrival: its art, or the blank item (no art: no identity) for the item the cursor names or the move's token -->
+	<expression name="artwork_answered_secondary">$EXP[artwork_current_secondary] | [String.IsEmpty(Container(9300).ListItem.Property(identity)) + [[!String.IsEmpty(Container(9300).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9300).ListItem.Property(item))] | [!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_secondary))]]]</expression>
+	<expression name="artwork_updating">[[$EXP[infoscreen_context] | Window.Is(musicosd)] + Container(9300).IsUpdating + !$EXP[artwork_current_focused]] | [!$EXP[infoscreen_context] + !Window.Is(musicosd) + [[$EXP[secondary_onscreen] + !$EXP[artwork_answered_secondary]] | [!$EXP[secondary_onscreen] + !$EXP[artwork_answered_primary]]]]</expression><!-- the info dialogs' and the music OSD's plugin list runs for an item not yet current (a re-serve of the item on screen keeps its art, so bands, glass and logo hold through it); a window's served 9300 hasn't answered the focused region's arrival. A TMDb re-serve keeps the arrival, so it never reads as updating -->
+	<expression name="art_serve_secondary">String.StartsWith(Container(9300).ListItem.Property(identity),3100/)</expression><!-- 9300 last served the secondary row: a darken_condition term, behind the view's own secondary test -->
 
 	<expression name="games_launcher_path">String.StartsWith(Container.FolderPath,plugin://plugin.program.akl) | String.StartsWith(Container.FolderPath,plugin://plugin.program.advanced.emulator.launcher) | String.StartsWith(Container.FolderPath,plugin://plugin.program.AEL)</expression><!-- AKL, AEL as released, and AEL's dev build: game listings opened from Programs. The games content type's Programs test reads it too -->
 	<expression name="art_games">[Window.Is(games) + !Container.Content(addons)] | [Window.Is(programs) + $EXP[games_launcher_path]]</expression><!-- game items: the Games window but for its add-ons node, and AKL or AEL in Programs. The square chain's games rows (tile: boxfront, poster, thumb, icon; background: fanart, snap, title) -->
@@ -69,7 +72,7 @@
 		<param name="id" />
 		<definition>
 			<include content="atr_blur_hold_release" />
-			<onfocus condition="[String.IsEmpty(Window(home).Property(from_tab_$PARAM[id])) + String.IsEmpty(Window(home).Property(from_search_edit)) + String.IsEmpty(Window(home).Property(from_interlude)) + ![$PARAM[hold]]] | String.IsEmpty(Window(home).Property(artwork_visit))">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)]$INFO[Window(home).Property(artwork_holds)],home)</onfocus><!-- an empty visit (cleared at a window exit) always stamps: 9300 serves only with one. artwork_holds is the helper's count of held serves: a quick return to an item whose serve was held never repeats that serve's URL -->
+			<onfocus condition="[String.IsEmpty(Window(home).Property(from_tab_$PARAM[id])) + String.IsEmpty(Window(home).Property(from_search_edit)) + String.IsEmpty(Window(home).Property(from_interlude)) + ![$PARAM[hold]]] | String.IsEmpty(Window(home).Property(artwork_visit))">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)]$INFO[Window(home).Property(artwork_holds)],home)</onfocus><!-- an empty visit (cleared at a window exit) always stamps: 9400, the typewriter and the info dialogs' 9300 serve only with one, and a served 9300's identity carries it. artwork_holds is the helper's count of held plugin serves: a quick return to an item whose serve was held never repeats that serve's URL -->
 		</definition>
 	</include>
 
@@ -208,16 +211,16 @@
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="register" value="$PARAM[multiart_register]" />
-					<param name="visible" value="[$PARAM[multiart]] + String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" /><!-- as the bands: a switch's first frame would draw the old container's slide -->
+					<param name="visible" value="[$PARAM[multiart]] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" /><!-- as the bands: a switch's first frame would draw the old container's slide -->
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
 				<include content="blk_blur_bands" condition="$PARAM[blur_bands]"><!-- 9300's art must be this container's: on a switch the cursor is a frame late, and a hidden
 				     view's band keeps its last state, so the old band would show here and fade out (notes: blk_blur_bands) -->
 					<param name="diffuse" value="$PARAM[diffuse]" />
-					<param name="fade" value="String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" />
+					<param name="fade" value="String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
 					<param name="id" value="$PARAM[blur_bands_id]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-					<param name="visible" value="[$PARAM[blur_bands_visible]] + String.StartsWith(Container(9300).ListItem.Property(current),$PARAM[id]/)" />
+					<param name="visible" value="[$PARAM[blur_bands_visible]] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
 				</include>
 				<include content="blk_nowplaying_berth">
 					<param name="addon_icon" value="$PARAM[addon_icon]" />

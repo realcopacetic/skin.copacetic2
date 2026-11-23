@@ -116,28 +116,44 @@
       ]
     },
     "content_artwork_{region}": {
-      "note": "The plugin row rests under any modal dialog ({modal_rest}): an empty URL fires nothing and keeps 9300's items, and the close changes it back, so 9300 serves once more with the window on top (under a dialog Python reads the dialog's controls, so the logo isn't sized and multiart isn't seeded). The info dialogs' rails pass true: their 9300 is in the dialog.",
+      "note": "Served in the windows (probe 6930, read when 9300's turn comes, after the bar): params with no plugin prefix, visit or held count; wait while Search's rail reloads (served_rail_wait), a focused favourite's 9040 hasn't answered, the primary's artist or set waits for its rail (label_wait: label_settled), or Kodi hasn't filled a video library item's art yet (libraryartfilled); none for no art, last of all so a mounted 9300 always answers. The info dialogs' and the music OSD's rails stay plugin rows until their step: the URL, the visit and held count (served_visit), the visit-stamped test (served_rest); their 9300 is in the dialog, so no modal test.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + {label_settled} + {modal_rest} + !String.IsEmpty(Window(home).Property(artwork_visit))",
-            "value": "plugin://script.copacetic.helper/?info=artwork&$VAR[params_focus_{region}]&clearlogo_crop=true$VAR[params_clearlogo_fit]&clearlogo_fit_key=$INFO[{listitem}.DBType]:$INFO[{listitem}.DBID]&$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_icon_darken_{scope}]{multiart_params}&visit=$INFO[Window(home).Property(artwork_visit)]$VAR[params_held_{region}]&cursor_key={cursor}&prop_key=9300&clearlogo_source=$VAR[art_clearlogo_source_{region}]&$VAR[params_icon_source_{region}]&background_var=art_background_{region}&background_url=$VAR[art_background_{region}]$VAR[params_icon_url_{region}]&clearlogo_url=$VAR[art_clearlogo_{region}]$VAR[params_icon_label_{scope}]" },
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {container}.IsUpdating",
+            "value": "wait" },
+          { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + !$EXP[favourite_ready]",
+            "value": "wait" },
+          { "filter": "{label_wait}", "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + !{label_settled}",
+            "value": "wait" },
+          { "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + {label_settled} + {served_rest}",
+            "value": "{served_prefix}info=artwork&$VAR[params_focus_{region}]&clearlogo_crop=true$VAR[params_clearlogo_fit]&clearlogo_fit_key=$INFO[{listitem}.DBType]:$INFO[{listitem}.DBID]&$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_icon_darken_{scope}]{multiart_params}{served_visit}&cursor_key={cursor}&prop_key=9300&clearlogo_source=$VAR[art_clearlogo_source_{region}]&$VAR[params_icon_source_{region}]&background_var=art_background_{region}&background_url=$VAR[art_background_{region}]$VAR[params_icon_url_{region}]&clearlogo_url=$VAR[art_clearlogo_{region}]$VAR[params_icon_label_{scope}]" },
+          { "filter": "{served}", "condition": "{guard} + $EXP[active_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,musicvideo)]",
+            "value": "wait" },
           { "condition": "{guard} + !$EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}]",
-            "value": "special://skin/extras/empty/" }
-
-        ] ]
+            "value": "{served_none}" }
+        ],
+        { "filter": "{served}", "value": "none" }
+      ]
     },
     "content_artwork_clearlogo_{region}": {
+      "note": "Served (probe 6931, after 9300): the show logo on season and episode rows, read only in list, fanart, small, so a seasons or episodes listing in any other view skips it (empty: nothing bound); wait while Kodi hasn't filled the row's art; none for any other item, last of all.",
       "templates_from": [ "regions" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
-      "values": [ [
+      "values": [
+        { "condition": "!$EXP[vue_list_small_active] + [Container.Content(seasons) | Container.Content(episodes)]", "value": "" },
+        [
           { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))",
-            "value": "plugin://script.copacetic.helper/?info=artwork&clearlogo_crop=true&prop_key=9301&clearlogo_source={listitem}.Art(tvshow.clearlogo)&clearlogo_url=$INFO[{listitem}.Art(tvshow.clearlogo)]" },
+            "value": "info=artwork&clearlogo_crop=true&prop_key=9301&clearlogo_source={listitem}.Art(tvshow.clearlogo)&clearlogo_url=$INFO[{listitem}.Art(tvshow.clearlogo)]" },
+          { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0)",
+            "value": "wait" },
           { "condition": "{guard} + $EXP[active_{region}]",
-            "value": "special://skin/extras/empty/" }
-        ] ]
+            "value": "none" }
+        ],
+        { "value": "none" }
+      ]
     },
     "content_favourite_{region}": {
       "note": "Served (probe 6904, read first of the lists, so the others' favourite rows find 9040 answered): params with no plugin prefix, none for any other item, last of all so a mounted 9040 always answers.",
@@ -313,8 +329,8 @@
       ]
     },
     "params_held_{region}": {
-      "note": "In 9300's URL after visit: the helper's count of serves held by a move that stamped no visit (the jumpbar), only while the cursor is on the position it last held (artwork_held_{cursor}), so a return there serves again and no other item's URL changes. Read by nothing.",
-      "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
+      "note": "In the info dialogs' plugin 9300 URL after visit (served_visit): the helper's count of serves held by a move that stamped no visit, only while the cursor is on the position it last held (artwork_held_{cursor}), so a return there serves again and no other item's URL changes. Read by nothing. The served rows have none: a stopped serve binds nothing.",
+      "templates_from": [ "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
@@ -340,14 +356,14 @@
       ]
     },
     "params_multiart_item_{texture_prefix}": {
-      "note": "The focused item's multiart params after the register's: TMDb's extras where the setting allows, rerun once tmdb_art_ready says the metadata serve has just cached them; a favourite reads its family, TMDb item and backdrop from its library item (9040, multiart_target), pinned to the item the URL was built for (multiart_target_key), and opens it on its own thumb (multiart_first), the image its slot draws under the register, so the family fades in after the first dwell and the backdrop blurs the thumb. A daily mix card (mix_genreid) reads 25 slides, every artist of its mix, after the register's 15: the helper keeps a param's last value.",
+      "note": "The focused item's multiart params after the register's: TMDb's extras where the setting allows (served: a missing entry is fetched aside, and its answer serves 9300 again); a favourite reads its family, TMDb item and backdrop from its library item (9040, multiart_target), pinned to the item the URL was built for (multiart_target_key), and opens it on its own thumb (multiart_first), the image its slot draws under the register, so the family fades in after the first dwell and the backdrop blurs the thumb. A daily mix card (mix_genreid) reads 25 slides, every artist of its mix, after the register's 15: the helper keeps a param's last value.",
       "templates_from": [ "regions", "widgets", "favourite" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
           { "condition": "$EXP[multiart_window] + !String.IsEmpty({listitem}.Property(mix_genreid))", "value": "&multiart_max=25" },
           { "condition": "$EXP[multiart_window] + $EXP[multiart_tmdb_{texture_prefix}]",
-            "value": "&get_extra_multiart=true&type=$INFO[{listitem}.DBType]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]$INFO[Window(home).Property(tmdb_art_ready),&tmdb_ready=]" },
+            "value": "&get_extra_multiart=true&type=$INFO[{listitem}.DBType]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]" },
           { "filter": "{favourite_filter}", "condition": "$EXP[favourite_current_{texture_prefix}]",
             "value": "&multiart_first=thumb&multiart_target=9040&multiart_target_key=$INFO[Container(9040).ListItem.DBType]:$INFO[Container(9040).ListItem.DBID]$VAR[params_multiart_item_favourite]" }
         ] ]
