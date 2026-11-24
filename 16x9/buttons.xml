@@ -49,17 +49,34 @@
 		</definition>
 	</include>
 
+	<!-- served lists by region, <list>:<probe> in serving order, for the rings (helper resources/docs/service/serve.md) -->
+	<variable name="serve_lists_primary"><!-- the favourite's library item first (the others' favourite rows read it), the typewriter last (its label reads the details) -->
+		<value>9040:6904.9000:6900.9010:6910.9300:6930.9301:6931.9020:6920</value>
+	</variable>
+	<variable name="serve_lists_secondary">
+		<value>9100:6901.9010:6910.9300:6930.9301:6931.9020:6920</value>
+	</variable>
+	<variable name="serve_lists_infoscreen"><!-- an info dialog's rails -->
+		<value>9100:6901.9010:6910.9300:6930.9020:6920</value>
+	</variable>
+	<variable name="serve_lists_item"><!-- an info dialog's own item: its bar last, as it waits for the laid-out page -->
+		<value>9000:6900.9300:6933.9030:6903.9360:6936.9010:6911</value>
+	</variable>
+	<variable name="serve_windows_info"><!-- the dialogs an info ring's lists are in: song info before music info, as it opens over an album's -->
+		<value>12003.10135.12001.10146</value>
+	</variable>
+
 	<include name="btn_serve_settle"><!-- served focus calls: one ring a settle after the last move, answering the region's cursor; the service fills the
 		     lists named, in order, from their probes (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
 		<param name="condition" default="true" /><!-- the rail's: not inside its entry hold, which lands it again -->
 		<param name="context" default="!$EXP[infoscreen_context]" /><!-- a window's: not under an info dialog, read against the topmost modal, whose own rails pass true -->
 		<param name="cursor" default="primary" />
-		<param name="lists" default="9040.9000.9010.9300.9301.9020" /><!-- the region's served lists, in serving order: the primary's; the rails pass their own -->
-		<param name="region" default="primary" /><!-- the helper's name for the lists' region: the cursor's, or an info dialog's rails (infoscreen) -->
+		<param name="fields" default="" /><!-- the ring's other fields: an info dialog's rails name its dialogs and echo its open -->
+		<param name="lists" default="$VAR[serve_lists_primary]" /><!-- the region's served lists: the primary's; the rails pass their own -->
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,settle/$PARAM[region]/$PARAM[lists]/$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])])</onfocus><!-- settle/<region>/<served lists, dot-separated, in order>/<cursor>. A menu opening on the settle still rings, and is waited out -->
+				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,serve?lists=$PARAM[lists]&amp;mark=artwork_cursor_$PARAM[cursor]&amp;is=$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])]$PARAM[fields])</onfocus><!-- the mark is the cursor this arrival wrote. A menu opening on the settle still rings, and is waited out -->
 				<animation effect="slide" end="0,0" time="transition_0.75x" reversible="false">Focus</animation>
 			</control>
 		</definition>
@@ -67,11 +84,11 @@
 	<include name="btn_serve_settle_rail"><!-- Home's and Search's rails (blk_focus_hooks_widgets) -->
 		<include content="btn_serve_settle" />
 	</include>
-	<include name="btn_serve_settle_infoscreen"><!-- an info dialog's rails: their own region, served in the dialog, on the primary's cursor -->
+	<include name="btn_serve_settle_infoscreen"><!-- an info dialog's rails: served in the dialog, on the primary's cursor -->
 		<include content="btn_serve_settle">
 			<param name="context" value="true" />
-			<param name="lists" value="9100.9010.9300.9020" />
-			<param name="region" value="infoscreen" />
+			<param name="fields" value="&amp;window=$VAR[serve_windows_info]&amp;echo=$INFO[Window(home).Property(moved_item)]" /><!-- echo: this open's token, which the rails' readiness compares -->
+			<param name="lists" value="$VAR[serve_lists_infoscreen]" />
 		</include>
 	</include>
 	<include name="btn_serve_settle_none"><!-- the music OSD's rails: their lists are plugin lists -->
@@ -81,11 +98,11 @@
 		     (moved_<region>, cleared by the next arrival's cursor), then the ring; the service waits a settle for another
 		     (notes: coding-notes/copacetic/features/served-focus-calls.md, Events that are not a focus move) -->
 		<param name="condition" />
-		<param name="container" /><!-- the list that moved, whose item the served lists name: an id, or view (the cursor's list) -->
+		<param name="container" /><!-- the list that moved, whose item the served lists name: an id, or the cursor's value (the view: its list) -->
 		<param name="position" /><!-- the moved container's position, so the same second's moves differ -->
 		<definition>
 			<onfocus condition="$PARAM[condition]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]$PARAM[position],home)</onfocus>
-			<onfocus condition="$PARAM[condition]">NotifyAll(script.copacetic.helper,move/primary/9040.9000.9010.9300.9301.9020/$PARAM[container]/$INFO[Window(home).Property(moved_primary)])</onfocus><!-- move/<region>/<lists>/<container>/<token>, resolved as it runs: the token above -->
+			<onfocus condition="$PARAM[condition]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225&amp;item=$PARAM[container])</onfocus><!-- the token above, resolved as it runs; wait: a settle (transition_0.75x) for the next move -->
 		</definition>
 	</include>
 

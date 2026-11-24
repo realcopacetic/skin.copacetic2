@@ -15,7 +15,8 @@
 			<onunload condition="!String.IsEmpty(Window(home).Property(window_landed)) + !$EXP[trailer_detour]">ClearProperty(window_landed,home)</onunload><!-- the next window's first focus brings its content in (atr_window_landing). Back on Home over a trailer keeps it: the content stays put -->
 			<onload condition="!String.IsEmpty(Window(home).Property(info_hop))">SetProperty(window_landed,1,home)</onload><!-- reopened under a path hop (the Trailer tab's full screen): the content is hidden and can't take focus; it returns with the rest fade -->
 			<onload condition="!$EXP[trailer_detour_return]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Load,home)</onload><!-- a move for the served lists (atr_serve_move): a landing's focus clears it and rings its settle, which wins; with none (Search's keys and edit, the menu, jumpbar or tabs a skin reload refocuses) this serves the window -->
-			<onload condition="!$EXP[trailer_detour_return]">NotifyAll(script.copacetic.helper,move/primary/9040.9000.9010.9300.9301.9020//$INFO[Window(home).Property(moved_primary)])</onload><!-- not Back on Home over a trailer: its kept 9300 matches its kept cursor on the first frame back -->
+			<onload>SetProperty(serve_load,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;wait=225,home)</onload><!-- the load ring, kept for the helper's start, which serves it under a token of its own -->
+			<onload condition="!$EXP[trailer_detour_return]">NotifyAll(script.copacetic.helper,$INFO[Window(home).Property(serve_load)]&amp;is=$INFO[Window(home).Property(moved_primary)])</onload><!-- not Back on Home over a trailer: its kept 9300 matches its kept cursor on the first frame back -->
 			<onunload condition="!String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onunload>
 			<include content="atr_blur_hold_exit" /><!-- before the visit goes: it decides what texture_blur reads -->
 			<onunload condition="!String.IsEmpty(Window(home).Property(background_darken_9300))">ClearProperty(background_darken_9300,home)</onunload>
@@ -148,7 +149,7 @@
 		<onload condition="!String.IsEqual(Window(home).Property(info_hop),fullscreen)">SetProperty(moved_item,m$INFO[System.Time(hh:mm:ss)]$VAR[info_key])</onload><!-- served lists: this open's token, on the dialog for a close over it to hand back, and on home, which the lists' readiness and the ring read.
 		     Not back from the Trailer tab's full screen: the same item keeps its token, so its ring serves only what a late answer may change -->
 		<onload condition="!String.IsEqual(Window(home).Property(info_hop),fullscreen)">SetProperty(moved_item,$INFO[Window.Property(moved_item)],home)</onload>
-		<onload>NotifyAll(script.copacetic.helper,move/item/9000.9300.9030.9360.9010//$INFO[Window(home).Property(moved_item)])</onload><!-- move/item/<lists>//<token>: the dialog's own lists, its bar last, as it waits for the laid-out page -->
+		<onload>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window(home).Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onload><!-- the dialog's own lists, on this open's token: no wait, its item moves nothing -->
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(infoscreen_open,home)</onunload>
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_current,home)</onunload><!-- leaving info, not a hop: the trail ends -->
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_trail,home)</onunload>
@@ -160,7 +161,7 @@
 		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + Window.IsModalDialogTopmost(addoninformation)">ClearProperty(info_trail,home)</onunload><!-- back to add-on info: it has no key, so its Back walks no trail the dialogs over it left -->
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(moved_item,home)</onunload><!-- served lists: no token, so a kept dialog's last lists never read as this open's from its next init -->
 		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">SetProperty(moved_item,$INFO[Window.Property(moved_item)],home)</onunload><!-- closing over another info dialog: its lists' token again, as info_current above, and its ring, for what was cut or answered late -->
-		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">NotifyAll(script.copacetic.helper,move/item/9000.9300.9030.9360.9010//$INFO[Window.Property(moved_item)])</onunload>
+		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window.Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onunload>
 		<onunload>ClearProperty(infoscreen_art_zoom,home)</onunload>
 		<include content="atr_trailer_window_stop" /><!-- the Trailer tab's; full screen (trailer_state fullscreen) carries on -->
 		<onunload condition="$EXP[infoscreen_returning]">ClearProperty(artwork_cursor_primary,home)</onunload><!-- back in the window: a new arrival on its item, as from the secondary rail, so multiart restarts on the main image -->
@@ -168,7 +169,7 @@
 		<onunload condition="$EXP[infoscreen_returning]">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
 		<onunload condition="$EXP[infoscreen_returning]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Info,home)</onunload><!-- and the window's last request again, as a move (atr_serve_move): either region's -->
 		<onunload condition="$EXP[infoscreen_returning]">SetProperty(moved_secondary,$INFO[Window(home).Property(moved_primary)],home)</onunload>
-		<onunload condition="$EXP[infoscreen_returning]">NotifyAll(script.copacetic.helper,move////$INFO[Window(home).Property(moved_primary)])</onunload>
+		<onunload condition="$EXP[infoscreen_returning]">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload><!-- no lists: the window's last request again, on this token -->
 		<onunload condition="$EXP[infoscreen_returning] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload><!-- a blur hold the window had not let go of: the new visit above would bring the last window's blur back -->
 		<onunload>ClearProperty(addoninfo_launch,home)</onunload>
 	</include>
