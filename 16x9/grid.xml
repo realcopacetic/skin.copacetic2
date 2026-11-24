@@ -316,12 +316,15 @@
 
 	<include name="vue_grid">
 		<control type="group"><!-- the title over its eyebrow, centred together on the flags' 990 (Ash, 17 Nov: under the title, clear of the progress bar) -->
-			<visible>[$PARAM[visible]] + !$EXP[overlay_modal_$PARAM[window]] + Control.HasFocus($PARAM[id])</visible>
+			<visible>[$PARAM[visible]] + !$EXP[overlay_modal_$PARAM[window]]</visible>
 			<left>60</left>
 			<bottom>46</bottom>
 			<width>1385</width>
 			<height>95</height>
 			<include content="ani_visible_fade1x_delay1x" />
+			<include content="ani_conditional_fade1x_delay1x"><!-- focus by alpha, not <visible>: a hidden group doesn't process its children, so the eyebrow would miss focus arriving -->
+				<param name="condition" value="Control.HasFocus($PARAM[id])" />
+			</include>
 			<animation effect="slide" start="-20,0" end="0,0" time="transition_1x" tween="cubic" easing="out" reversible="false" condition="!Container($PARAM[id]).OnPrevious">Conditional</animation>
 			<animation effect="slide" start="30,0" end="0,0" time="transition_1x" tween="cubic" easing="out" reversible="false" condition="!Container($PARAM[id]).OnNext">Conditional</animation>
 			<!-- the slides above and each label's zoom reset to rest on the one-frame move pulse and only start the frame after, so hold their start values for that frame -->
@@ -364,9 +367,19 @@
 				<label>$VAR[label_meta_inline]</label>
 				<font>meta</font>
 				<textcolor>ghosted50</textcolor>
-				<!-- out on the move pulse, then in 0.5x after the title starts (N153): it steps in under the title, and its text swaps unseen -->
-				<animation effect="fade" start="0" end="0" time="0" reversible="false" condition="Container($PARAM[id]).OnPrevious | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]).OnNext | Container($PARAM[id]0).OnNext">Conditional</animation>
-				<animation effect="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" tween="cubic" easing="out" reversible="false" condition="![Container($PARAM[id]).OnPrevious | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]).OnNext | Container($PARAM[id]0).OnNext]">Conditional</animation>
+				<!-- the text entrance after the title's (N153): 0.5x after a move starts, so its text swaps unseen, and 1.5x after focus arrives, 0.5x after the group starts its fade -->
+				<include content="efx_txt_entrance_conditional">
+					<param name="center" value="auto" />
+					<param name="condition" value="![Container($PARAM[id]).OnPrevious | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]).OnNext | Container($PARAM[id]0).OnNext]" />
+					<param name="delay_fade" value="0.5x" />
+					<param name="delay_zoom_slide" value="0.75x" />
+				</include>
+				<include content="efx_txt_entrance_conditional">
+					<param name="center" value="auto" />
+					<param name="condition" value="Control.HasFocus($PARAM[id])" />
+					<param name="delay_fade" value="1.5x" />
+					<param name="delay_zoom_slide" value="1.75x" />
+				</include>
 			</control>
 			<include content="efx_trailer_playing_hide" />
 		</control>
