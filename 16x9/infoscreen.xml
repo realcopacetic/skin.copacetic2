@@ -412,15 +412,15 @@
 			<orientation>horizontal</orientation>
 			<itemgap>12</itemgap>
 			<include content="btn_chip">
-				<param name="label" value="$VAR[label_resolution]" />
+				<param name="label" value="$VAR[label_resolution_listitem]" />
 				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]]" /><!-- the slot's own test is VideoResolution -->
 			</include>
 			<include content="btn_chip">
-				<param name="label" value="$VAR[label_hdr]" />
-				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]] + [String.IsEqual(ListItem.HDRType,dolbyvision) | String.IsEqual(ListItem.HDRType,hdr10) | String.IsEqual(ListItem.HDRType,hlg)]" /><!-- label_hdr's three -->
+				<param name="label" value="$VAR[label_hdr_listitem]" />
+				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]] + $EXP[stream_hdr_named_listitem]" />
 			</include>
 			<include content="btn_chip">
-				<param name="label" value="$VAR[label_videocodec]" />
+				<param name="label" value="$VAR[label_videocodec_listitem]" />
 				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]] + !String.IsEmpty(ListItem.VideoCodec)" />
 			</include>
 			<include content="btn_chip">
@@ -935,56 +935,24 @@
 		<value>ghosted</value>
 	</variable>
 
-	<!-- stream details for the grid: "codec channels • language +N" and "resolution • HDR • codec" -->
+	<!-- stream details for the grid: "codec channels • language +N" and "resolution • HDR • codec"; the names come from mappings_streams.json -->
 	<variable name="label_audio_details">
-		<value>$VAR[label_audiocodec]$VAR[label_audiochannels, ]$VAR[label_language_audio, • ]$VAR[label_audio_more, ]</value>
+		<value>$VAR[label_audiocodec_listitem]$VAR[label_audiochannels, ]$VAR[label_language_audio, • ]$VAR[label_audio_more, ]</value>
 	</variable>
 	<variable name="label_audio_chip"><!-- the audio chip: the short codec names, and Atmos without its bed's channels, so codec and language +N fit the 430 column -->
-		<value condition="[String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,eac3)] + String.Contains(ListItem.FilenameAndPath,atmos)">$VAR[label_audiocodec]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">$LOCALIZE[31166]$VAR[label_audiochannels, ]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">$LOCALIZE[31167]$VAR[label_audiochannels, ]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,ac3)">$LOCALIZE[31173]$VAR[label_audiochannels, ]</value>
-		<value>$VAR[label_audiocodec]$VAR[label_audiochannels, ]</value>
+		<value condition="[String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,eac3)] + String.Contains(ListItem.FilenameAndPath,atmos)">$VAR[label_audiocodec_short_listitem]</value>
+		<value>$VAR[label_audiocodec_short_listitem]$VAR[label_audiochannels, ]</value>
 	</variable>
 	<variable name="label_audiochannels">
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,8)">7.1</value>
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,6)">5.1</value>
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,2)">$LOCALIZE[13320]</value>
 	</variable>
-	<variable name="label_audiocodec"><!-- FFmpeg's codec names (only DTS splits by profile); Atmos shows only in the file name, and drops "Dolby" so the +N fits -->
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd) + String.Contains(ListItem.FilenameAndPath,atmos)">$LOCALIZE[31166] $LOCALIZE[31158]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3) + String.Contains(ListItem.FilenameAndPath,atmos)">$LOCALIZE[31167] $LOCALIZE[31158]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">$LOCALIZE[31155]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">$LOCALIZE[31156]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,ac3)">$LOCALIZE[31157]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">$LOCALIZE[31159]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra)">$LOCALIZE[31160]</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dca)">$LOCALIZE[31161]</value>
-		<value condition="!String.IsEmpty(ListItem.AudioCodec)">[UPPERCASE]$INFO[ListItem.AudioCodec][/UPPERCASE]</value>
-	</variable>
-	<variable name="label_hdr">
-		<value condition="String.IsEqual(ListItem.HDRType,dolbyvision)">$LOCALIZE[31107]</value>
-		<value condition="String.IsEqual(ListItem.HDRType,hdr10)">$LOCALIZE[31162]</value>
-		<value condition="String.IsEqual(ListItem.HDRType,hlg)">$LOCALIZE[31113]</value>
-	</variable>
-	<variable name="label_resolution">
-		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">$LOCALIZE[31105]</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,4K)">$LOCALIZE[31106]</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">1080p</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,720)">720p</value>
-		<value condition="!String.IsEmpty(ListItem.VideoResolution)">$LOCALIZE[31112]</value>
-	</variable>
 	<variable name="label_subtitles_details">
 		<value>$VAR[label_language_subtitle]$VAR[label_subtitles_more, ]</value>
 	</variable>
 	<variable name="label_video_details">
-		<value>$VAR[label_resolution]$VAR[label_hdr, • ]$VAR[label_videocodec, • ]</value>
-	</variable>
-	<variable name="label_videocodec">
-		<value condition="String.IsEqual(ListItem.VideoCodec,hevc)">$LOCALIZE[31163]</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,h264)">H.264</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">$LOCALIZE[31164]</value>
-		<value condition="!String.IsEmpty(ListItem.VideoCodec)">[UPPERCASE]$INFO[ListItem.VideoCodec][/UPPERCASE]</value>
+		<value>$VAR[label_resolution_listitem]$VAR[label_hdr_listitem, • ]$VAR[label_videocodec_listitem, • ]</value>
 	</variable>
 
 	<variable name="label_rail_list"><!-- video info's list 50, Kodi's cast -->
