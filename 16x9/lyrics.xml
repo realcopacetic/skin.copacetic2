@@ -2,15 +2,16 @@
 <includes>
 
 	<!-- Lyrics on the visualisation and in the music OSD, from the helper's lyrics service: Home's lyrics_* properties and its
-	     info=lyrics listing. The OSD's Lyrics slot toggles them. Notes: coding-notes/copacetic/skin/visualisation.md, Lyrics -->
+	     info=lyrics listing. The OSD's Lyrics slot toggles them (lyrics_on). Notes: coding-notes/copacetic/skin/visualisation.md, Lyrics -->
 
 	<expression name="lyrics_far">!String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p3)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p4)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p5))</expression><!-- a row outside the window around the playing line: out of sight, so a one-line step brings it in already faded -->
 	<expression name="lyrics_instrumental">String.IsEqual(Window(home).Property(lyrics_instrumental),true)</expression><!-- LRCLIB marks the track instrumental: the dots, whatever the state -->
 	<expression name="lyrics_lines">$EXP[lyrics_shown] + $EXP[lyrics_synced] + !Container(3510).IsUpdating + ![Window.IsVisible(musicosd) + Control.IsVisible(5512)]</expression><!-- the follow list shows: not while it lists a new song, nor back from the stage under the music OSD (the follow group's eased fade on 5513 or 5512 hands over) -->
 	<expression name="lyrics_missing">String.IsEqual(Window(home).Property(lyrics_state),none) + !$EXP[lyrics_instrumental]</expression>
+	<expression name="lyrics_on">!String.IsEmpty(Window(visualisation).Property(lyrics))</expression><!-- the OSD's Lyrics slot, off again on leaving the window. Not the setting, the helper's lyrics service: its CU LRC clash keys on it -->
 	<expression name="lyrics_plain">String.IsEqual(Window(home).Property(lyrics_state),plain) + !$EXP[lyrics_instrumental]</expression>
 	<expression name="lyrics_searching">String.IsEqual(Window(home).Property(lyrics_state),searching) + !$EXP[lyrics_instrumental]</expression>
-	<expression name="lyrics_shown">Skin.HasSetting(lyrics) + !String.IsEmpty(Window(home).Property(lyrics_state)) + !Control.IsVisible(5510)</expression><!-- the visualisation window's only (5510): a song without lyrics, or an instrumental, gets its details back after 5 s -->
+	<expression name="lyrics_shown">$EXP[lyrics_on] + !String.IsEmpty(Window(home).Property(lyrics_state)) + !Control.IsVisible(5510)</expression><!-- the visualisation window's only (5510): a song without lyrics, or an instrumental, gets its details back after 5 s -->
 	<expression name="lyrics_stage">$EXP[lyrics_shown] + !$EXP[lyrics_plain] + !$EXP[visualisation_info]</expression><!-- the info layer is off: the lyrics take the screen, on the blur. Not plain lyrics, which only scroll by hand: those show in the column -->
 	<expression name="lyrics_stage_switching">[$EXP[lyrics_stage] + ![Control.IsVisible(5511) + Control.IsVisible(5512)]] | [!$EXP[lyrics_stage] + [Control.IsVisible(5511) | Control.IsVisible(5512)]]</expression><!-- column to stage or back: the lines are out until both latches agree, 5511 swapping their layouts, 5512 once the new rows' fades settle -->
 	<expression name="lyrics_synced">String.IsEqual(Window(home).Property(lyrics_state),synced) + !$EXP[lyrics_instrumental]</expression>
@@ -18,12 +19,12 @@
 	<!-- In the music OSD: its own copies over the column, as the helper steps the topmost modal dialog's list. Right from the
 	     grid's last column browses them, as the rails do: the grid and seek bar step out -->
 	<expression name="musicosd_lyrics">Control.HasFocus(3511) | Control.HasFocus(3513)</expression>
-	<expression name="musicosd_lyrics_ready">Skin.HasSetting(lyrics) + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression><!-- Right from the grid has somewhere to go -->
+	<expression name="musicosd_lyrics_ready">$EXP[lyrics_on] + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression><!-- Right from the grid has somewhere to go -->
 	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression><!-- as lyrics_far; while browsing, around the browsed line by its own neighbour indexes (ani_musicosd_lyrics_near) -->
 	<expression name="musicosd_lyrics_playing">String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index))</expression>
 
 	<variable name="content_lyrics"><!-- the song's lines, one item each, refetched when the revision moves on; the empty folder clears the list (an empty URL wouldn't) -->
-		<value condition="Skin.HasSetting(lyrics) + $EXP[lyrics_synced]">plugin://script.copacetic.helper/?info=lyrics&amp;revision=$INFO[Window(home).Property(lyrics_revision)]</value>
+		<value condition="$EXP[lyrics_on] + $EXP[lyrics_synced]">plugin://script.copacetic.helper/?info=lyrics&amp;revision=$INFO[Window(home).Property(lyrics_revision)]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
 	<variable name="label_lyrics_eyebrow"><!-- LYRICS · SYNCED: what the column shows (meta uppercases); plain lyrics read LYRICS alone -->
@@ -291,7 +292,7 @@
 			<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- a small cover's column, at 915 (5324, the OSD's own) -->
 			<control type="group">
 				<include content="ani_conditional_fade1x">
-					<param name="condition" value="Skin.HasSetting(lyrics) + $EXP[lyrics_synced] + !Container(3511).IsUpdating" />
+					<param name="condition" value="$EXP[lyrics_on] + $EXP[lyrics_synced] + !Container(3511).IsUpdating" />
 				</include>
 				<include content="ctn_musicosd_lyrics" />
 			</control>
@@ -299,11 +300,11 @@
 				<left>1110</left>
 				<top>330</top>
 				<include content="ani_conditional_fade1x">
-					<param name="condition" value="Skin.HasSetting(lyrics) + $EXP[lyrics_plain]" />
+					<param name="condition" value="$EXP[lyrics_on] + $EXP[lyrics_plain]" />
 				</include>
 				<include content="txt_lyrics_plain">
 					<param name="dim" value="!Control.HasFocus(3513)" />
-					<param name="enable" value="Skin.HasSetting(lyrics) + $EXP[lyrics_plain]" />
+					<param name="enable" value="$EXP[lyrics_on] + $EXP[lyrics_plain]" />
 					<param name="onleft" value="4000" /><!-- back to the slot it came from -->
 				</include>
 			</control>
@@ -366,7 +367,7 @@
 		<!-- The browse list, the follow list's column copy: the browsed line white with the focus bar, the playing
 		     line, when not browsed, full with the Waveform glyph 62 left of the text. OK jumps the song to the browsed line -->
 		<control type="fixedlist" id="3511">
-			<enable>Skin.HasSetting(lyrics) + $EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0) + !Container(3511).IsUpdating</enable><!-- not while it lists a new song (sorted, so play and resume don't refetch): focus leaves the old song's lines -->
+			<enable>$EXP[lyrics_on] + $EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0) + !Container(3511).IsUpdating</enable><!-- not while it lists a new song (sorted, so play and resume don't refetch): focus leaves the old song's lines -->
 			<left>1048</left>
 			<top>330</top>
 			<width>722</width>

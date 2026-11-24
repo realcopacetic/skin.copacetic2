@@ -100,7 +100,7 @@
 			<visible>$EXP[visualisation_cover_current] | [!String.IsEmpty(Window.Property(cover_open)) + [!Container(9300).IsUpdating | Control.IsVisible(5325)]]</visible>
 		</control>
 		<control type="group" id="5510"><!-- lyrics not found, or an instrumental: up 5 s after the helper says so, when the details come back until the next song (lyrics_shown) -->
-			<visible>Skin.HasSetting(lyrics) + [$EXP[lyrics_missing] | $EXP[lyrics_instrumental]]</visible>
+			<visible>$EXP[lyrics_on] + [$EXP[lyrics_missing] | $EXP[lyrics_instrumental]]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
 		</control>
 		<control type="group" id="5511"><!-- the lyrics stage, 0.5x late both ways (a delayed Visible, a held Hidden): the lines change place while out (lyrics_stage_switching) -->
@@ -566,12 +566,14 @@
 					<param name="id" value="4745" />
 					<param name="label" value="$LOCALIZE[24013]" />
 					<param name="left" value="240" />
-					<param name="off" value="!Skin.HasSetting(lyrics)" />
+					<param name="off" value="!$EXP[lyrics_on]" />
 					<param name="onleft" value="4744" />
 					<param name="onright" value="4510" />
 					<param name="onup" value="4735" />
 					<param name="top" value="48" />
-					<onclick>Skin.ToggleSetting(lyrics)</onclick><!-- the helper's lyrics in place of the details, kept from song to song -->
+					<onclick condition="!Skin.HasSetting(lyrics)">Skin.SetBool(lyrics)</onclick><!-- the helper's lyrics service, on from the first use and never off here: its CU LRC clash keys on it -->
+					<onclick condition="!$EXP[lyrics_on]">SetProperty(lyrics,true,visualisation)</onclick><!-- the lyrics in place of the details, kept from song to song until the window closes -->
+					<onclick condition="$EXP[lyrics_on]">ClearProperty(lyrics,visualisation)</onclick>
 				</include>
 			</control>
 			<control type="group"><!-- the label line: the focused slot's name, 10 under the grid (as under other rows) and centred on its column -->
