@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- listings: a reading view for items that are a picture plus words (episodes, add-on feeds), id 58, media windows only.
+	<!-- listings: a reading view for items that are a picture plus words (episodes, add-on feeds, pictures), id 58, media windows only.
 	     Real item layouts as grid and marquee: no slots or secondary rail. Focus rests on the second row, so the progress bar has fixed coordinates.
 	     The backdrop is an episode's or add-on row's own thumbnail at fanart, so multiart is off for those rows only (params_multiart_primary) -->
 
@@ -19,12 +19,19 @@
 	<variable name="label_listings_title"><!-- the title alone, as the number column carries an episode's place; the show's name too where a library listing mixes shows (library rows only: an add-on's carry no DBID) -->
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.DBID) + String.IsEmpty(Container.ShowTitle) + !String.IsEmpty(ListItem.TVShowTitle) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Title, • ]</value>
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value condition="!String.IsEmpty(ListItem.PictureHeadline)">$INFO[ListItem.PictureHeadline]</value><!-- a picture's own title, from its tags -->
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
-	<variable name="label_listings_meta"><!-- runtime, then the date it aired; each row needs its lead field. A clip under 30 s reads 0 minutes: the date alone -->
+	<variable name="label_listings_meta"><!-- runtime, then the date it aired; each row needs its lead field. A clip under 30 s reads 0 minutes: the date alone. A picture: its artist, else its file's date -->
+		<value condition="Container.Content(images)">$VAR[label_pictures_eyebrow]</value>
 		<value condition="Integer.IsGreaterOrEqual(ListItem.Duration(mins),1)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]$INFO[ListItem.Premiered, • ]</value>
 		<value>$INFO[ListItem.Premiered]</value>
+	</variable>
+
+	<variable name="label_listings_plot"><!-- a picture's caption from its tags; the rest their plot -->
+		<value condition="Container.Content(images)">$VAR[label_pictures_description]</value>
+		<value>$INFO[ListItem.Plot]</value>
 	</variable>
 
 	<include name="ctn_listings">
@@ -302,7 +309,7 @@
 				<height>$PARAM[plot_height]</height>
 				<aligny>top</aligny><!-- the skin's textbox defaults centre and scroll -->
 				<autoscroll>false</autoscroll>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[label_listings_plot]</label>
 				<font>description_s</font>
 				<textcolor>$PARAM[plot_color]</textcolor>
 			</control>

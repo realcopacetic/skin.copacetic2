@@ -114,4 +114,42 @@
 		</control>
 	</include>
 
+	<!-- The Pictures window's views (Exhibition, Listings, Index) read the picture's own tags, which Kodi reads before the folder
+	     is listed (GUIWindowPictures.cpp OnPrepareFileItems, setting pictures.usetags). A file without them: its name, date and size -->
+	<expression name="pictures_headline">!String.IsEmpty(ListItem.PictureHeadline)</expression><!-- the title is the tags' headline, not the file name -->
+	<expression name="pictures_artist">!String.IsEmpty(ListItem.PictureAuthor) | !String.IsEmpty(ListItem.PictureByline)</expression>
+
+	<variable name="label_pictures_artist">
+		<value condition="!String.IsEmpty(ListItem.PictureAuthor)">$INFO[ListItem.PictureAuthor]</value>
+		<value>$INFO[ListItem.PictureByline]</value>
+	</variable>
+	<variable name="label_pictures_eyebrow"><!-- the artist, else the file's date -->
+		<value condition="$EXP[pictures_artist]">$VAR[label_pictures_artist]</value>
+		<value>$INFO[ListItem.Date]</value>
+	</variable>
+	<variable name="label_pictures_eyebrow_exhibition"><!-- a bare file's carries its resolution and size too: Exhibition has no other place for them -->
+		<value condition="$EXP[pictures_artist]">$VAR[label_pictures_artist]</value>
+		<value>$INFO[ListItem.Date]$INFO[ListItem.PictureResolution,  •  ]$INFO[ListItem.Size,  •  ]</value>
+	</variable>
+	<variable name="label_pictures_title">
+		<value condition="$EXP[pictures_headline]">$INFO[ListItem.PictureHeadline]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="label_pictures_description"><!-- none for a bare file: the line drops -->
+		<value condition="!String.IsEmpty(ListItem.PictureCaption)">$INFO[ListItem.PictureCaption]</value>
+		<value>$INFO[ListItem.PictureDesc]</value>
+	</variable>
+	<variable name="label_pictures_sub"><!-- Index's row, under the title: the artist, else the file's size -->
+		<value condition="$EXP[pictures_artist]">$VAR[label_pictures_artist]</value>
+		<value>$INFO[ListItem.Size]</value>
+	</variable>
+	<variable name="label_pictures_foot_meta"><!-- Index's foot: the file's name where the headline took the title, else its size -->
+		<value condition="$EXP[pictures_headline]">$LOCALIZE[561]</value>
+		<value>$LOCALIZE[289]</value>
+	</variable>
+	<variable name="label_pictures_foot">
+		<value condition="$EXP[pictures_headline]">$INFO[ListItem.FileName]</value>
+		<value>$INFO[ListItem.Size]</value>
+	</variable>
+
 </includes>
