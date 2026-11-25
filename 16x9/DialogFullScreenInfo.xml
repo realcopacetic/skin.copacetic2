@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- fullscreeninfo: the remote's Info key, the OSD's Info button, or 5 s paused with no input (video_paused_info, Timers.xml).
-	     Billboard-like, centred over the picture, which VideoFullScreen dims by half: eyebrow, logo or title, plot, then time left and the end -->
+	     Billboard-like, centred over the picture, which VideoFullScreen dims by half: eyebrow, logo or title, plot, time left and the end, then the
+	     playing streams as chips; the views' flags along the bottom -->
 	<zorder>2</zorder>
 	<onload condition="!String.IsEqual(Window(home).Property(player_identity_fullscreeninfo),Window(home).Property(player_clearlogo))">RunScript(script.copacetic.helper,action=size_identity,window=fullscreeninfo)</onload><!-- kept in memory: 4045 keeps its height, so only a new logo is sized (the player service sizes it if this is up at AV start) -->
+	<onload>SetProperty(stream_chips,$VAR[label_osd_stream_chips],fullscreeninfo)</onload><!-- the tracks the chips open on (6038) -->
 	<controls>
+		<include content="prb_label"><!-- the playing tracks the chips read: a switch while the dialog is up dips them (fullscreeninfo_streams, Timers.xml) -->
+			<param name="id" value="6038" />
+			<param name="label" value="$VAR[label_osd_stream_chips]" />
+		</include>
 		<control type="grouplist">
 			<visible>$EXP[osd_unobstructed]</visible><!-- steps back with the OSD under its dialogs (osd_unobstructed): a modal over video lets the picture through -->
 			<visible>!$EXP[osd_clearlogo_present] | String.IsEqual(Window(home).Property(player_identity_fullscreeninfo),Window(home).Property(player_clearlogo))</visible><!-- a logo waits for 4045's height, so the stack doesn't jump as it lands -->
@@ -105,6 +111,63 @@
 					<textcolor>ghosted50</textcolor>
 				</control>
 			</control>
+			<control type="grouplist"><!-- the stream chips, the playing tracks': video, audio, then subtitles while they are on, 40 apart. An empty chip or group hides and the
+			     row closes up. A switch changes their text, so the row is out at once until fullscreeninfo_streams (Timers.xml) records the new tracks, then fades in -->
+				<top>30</top>
+				<width>1920</width>
+				<height>38</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>40</itemgap>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="String.IsEqual(Window(fullscreeninfo).Property(stream_chips),Control.GetLabel(6038))" />
+				</include>
+				<include content="grp_osd_chips">
+					<param name="caption" value="$LOCALIZE[291]" />
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution) | !String.IsEmpty(VideoPlayer.VideoCodec)" />
+					<include content="btn_chip">
+						<param name="label" value="$VAR[label_resolution_videoplayer]" />
+						<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)" />
+					</include>
+					<include content="btn_chip">
+						<param name="label" value="$VAR[label_hdr_videoplayer]" />
+						<param name="visible" value="$EXP[stream_hdr_named_videoplayer]" />
+					</include>
+					<include content="btn_chip">
+						<param name="label" value="$VAR[label_videocodec_videoplayer]" />
+						<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)" />
+					</include>
+				</include>
+				<include content="grp_osd_chips">
+					<param name="caption" value="$LOCALIZE[292]" />
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)" />
+					<include content="btn_chip"><!-- codec and channels, as the OSD's Audio pill (Atmos keeps its bed's: the row has the room) -->
+						<param name="label" value="$VAR[label_audiocodec_short_videoplayer]$VAR[label_osd_audio_channels, ]" />
+						<param name="visible" value="true" />
+					</include>
+					<include content="btn_chip">
+						<param name="label" value="$VAR[label_language_audio_videoplayer]" />
+						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)" />
+					</include>
+				</include>
+				<include content="grp_osd_chips">
+					<param name="caption" value="$LOCALIZE[287]" />
+					<param name="visible" value="$EXP[osd_subtitles_on] + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)" />
+					<include content="btn_chip">
+						<param name="label" value="$VAR[label_language_subtitles_videoplayer]" />
+						<param name="visible" value="true" />
+					</include>
+				</include>
+			</control>
+		</control>
+		<control type="group"><!-- the views' flags, the playing item's (Split: studio left, rating right). They make way for the seek bar's, the OSD's bottom bar,
+		     and Play next's card and the skip button in that corner -->
+			<include content="ani_windowopen/close_fade1x" />
+			<include content="blk_flags">
+				<param name="scope" value="player" />
+				<param name="split_flags" value="true" />
+				<param name="visible" value="$EXP[osd_unobstructed] + $EXP[osd_info_screen] + !Window.IsVisible(videoosd) + !Window.IsVisible(1190) + !Window.IsVisible(1191)" />
+			</include>
 		</control>
 	</controls>
 </window>

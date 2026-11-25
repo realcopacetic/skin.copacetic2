@@ -115,14 +115,15 @@
 		<value condition="VideoPlayer.HasEPG">$INFO[VideoPlayer.Title]</value>
 		<value>$INFO[VideoPlayer.ChannelName]</value>
 	</variable>
-	<variable name="label_osd_meta"><!-- the info screen's eyebrow, as the views': an episode's 2x05 · title · runtime, else year · runtime · resolution · HDR -->
+	<variable name="label_osd_meta"><!-- the info screen's eyebrow, as the views': an episode's 2x05 · title · runtime, else year · runtime (the stream chips name the rest) -->
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode)) + !String.IsEmpty(Window(home).Property(player_clean_tvshowtitle))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Window(home).Property(player_clean_title), · ]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Episode) + Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]$INFO[VideoPlayer.Title, · ]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Episode)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x]$INFO[VideoPlayer.Title, · ]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
-		<value condition="Integer.IsGreater(Player.Duration(h),0) + Integer.IsGreater(Player.Duration(m),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]$LOCALIZE[31919] $INFO[Player.Duration(m)]$LOCALIZE[31920] · $VAR[label_resolution_videoplayer]$VAR[label_hdr_short_videoplayer, · ]</value>
-		<value condition="Integer.IsGreater(Player.Duration(h),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]$LOCALIZE[31919] · $VAR[label_resolution_videoplayer]$VAR[label_hdr_short_videoplayer, · ]</value>
-		<value>$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(mins),,$LOCALIZE[31920] · ]$VAR[label_resolution_videoplayer]$VAR[label_hdr_short_videoplayer, · ]</value>
+		<value condition="Integer.IsGreater(Player.Duration(h),0) + Integer.IsGreater(Player.Duration(m),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]$LOCALIZE[31919] $INFO[Player.Duration(m)]$LOCALIZE[31920]</value>
+		<value condition="Integer.IsGreater(Player.Duration(h),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]$LOCALIZE[31919]</value>
+		<value condition="String.IsEmpty(VideoPlayer.Year)">$INFO[Player.Duration(mins),,$LOCALIZE[31920]]</value>
+		<value>$INFO[VideoPlayer.Year]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value><!-- no duration (Kodi's is empty at 0): the year alone -->
 	</variable>
 	<variable name="label_osd_playpause"><!-- Player.Playing is speed 1 only, so FF and rewind show Play, as PlayerControl(Play) returns them to 1 -->
 		<value condition="Player.Playing">$LOCALIZE[31311]</value>
@@ -166,6 +167,10 @@
 		<value condition="$EXP[osd_skip_pending]">$INFO[Player.SeekStepSize]</value>
 		<value condition="!String.IsEmpty(Player.SeekOffset)">$INFO[Player.SeekOffset]</value>
 		<value>$INFO[Window(home).Property(player_seek_offset)]</value>
+	</variable>
+	<variable name="label_osd_stream_chips"><!-- the info screen's stream chips, raw (probe 6038): the subtitle while they are on -->
+		<value condition="$EXP[osd_subtitles_on]">$INFO[VideoPlayer.VideoResolution]|$INFO[VideoPlayer.HDRType]|$INFO[VideoPlayer.VideoCodec]|$INFO[VideoPlayer.AudioCodec]|$INFO[VideoPlayer.AudioChannels]|$INFO[VideoPlayer.AudioLanguage]|$INFO[VideoPlayer.SubtitlesLanguage]</value>
+		<value>$INFO[VideoPlayer.VideoResolution]|$INFO[VideoPlayer.HDRType]|$INFO[VideoPlayer.VideoCodec]|$INFO[VideoPlayer.AudioCodec]|$INFO[VideoPlayer.AudioChannels]|$INFO[VideoPlayer.AudioLanguage]</value>
 	</variable>
 	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind; while off, missing (the preferred language has no
 	     stream of its type) or Off -->
@@ -306,6 +311,30 @@
 			<animation effect="slide" start="0,0" end="$PARAM[edge]" time="transition_0.5x" tween="cubic" easing="in">WindowClose</animation>
 			<animation effect="slide" start="$PARAM[edge]" end="0,0" time="transition_1x" tween="cubic" easing="out">Visible</animation>
 			<animation effect="slide" start="0,0" end="$PARAM[edge]" time="transition_1x" tween="cubic" easing="in">Hidden</animation>
+		</definition>
+	</include>
+
+	<include name="grp_osd_chips"><!-- a group of the info screen's stream chips: its caption, as the chrome line's text, then its chips (btn_chip) 12 apart,
+	     as wide as they are -->
+		<param name="caption" />
+		<param name="visible" />
+		<definition>
+			<control type="grouplist">
+				<visible>$PARAM[visible]</visible>
+				<width>1920</width>
+				<height>38</height>
+				<orientation>horizontal</orientation>
+				<itemgap>12</itemgap>
+				<control type="label">
+					<width>auto</width>
+					<height>38</height>
+					<aligny>center</aligny>
+					<label>$PARAM[caption]</label>
+					<font>meta</font>
+					<textcolor>ghosted50</textcolor>
+				</control>
+				<nested />
+			</control>
 		</definition>
 	</include>
 
