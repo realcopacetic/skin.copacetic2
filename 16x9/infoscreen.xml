@@ -115,17 +115,18 @@
 			<param name="delay_zoom_slide" value="1x" />
 		</include>
 	</include>
-	<include name="efx_infoscreen_step3"><!-- the grid's left column: a show's, an album's and an artist's wait for 9000, as a show's Created by may take two lines
-	     and Most played comes with 9000: either would move the rows under it -->
+	<expression name="infoscreen_grid_served">[!String.IsEqual(ListItem.DBType,album) + !String.IsEqual(ListItem.DBType,artist)] | $EXP[infoscreen_metadata_current]</expression><!-- an album's or artist's grid waits for 9000: Most played may
+	     add a row or the whole left column (moving the right one), so both columns settle before either shows -->
+	<include name="efx_infoscreen_step3"><!-- the grid's left column: a show's waits for 9000 too, as its Created by may take two lines and move the rows under it -->
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,album) + !String.IsEqual(ListItem.DBType,artist)] | $EXP[infoscreen_metadata_current]]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served] + [!String.IsEqual(ListItem.DBType,tvshow) | $EXP[infoscreen_metadata_current]]" />
 			<param name="delay_fade" value="1.125x" />
 			<param name="delay_zoom_slide" value="1.375x" />
 		</include>
 	</include>
-	<include name="efx_infoscreen_step4">
+	<include name="efx_infoscreen_step4"><!-- the grid's right column, and what sits under the grid -->
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served]" />
 			<param name="delay_fade" value="1.5x" />
 			<param name="delay_zoom_slide" value="1.75x" />
 		</include>
@@ -347,7 +348,8 @@
 					<param name="top" value="-84" /><!-- 38 less, -38 - 45 - 1 -->
 				</include>
 				<include content="grp_details_grid_spacer"><!-- an artist's three left rows: the fifth row only with every right cell, the fourth with four (Kodi's, there at the open).
-				     Most played, from 9000, takes a fourth left row only where the right already holds one (artist_l1), so it never grows the grid -->
+				     Most played, from 9000, takes a fourth left row only where the right already holds one (artist_l1), so it never grows the grid.
+				     It may be the left column's only row: the grid waits for 9000 (infoscreen_grid_served), so the right column's place is settled first -->
 					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]" />
 					<param name="top" value="-136" />
 				</include>
