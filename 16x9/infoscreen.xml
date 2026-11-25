@@ -188,7 +188,7 @@
 		<param name="art_height" default="900" />
 		<param name="art_top" default="150" />
 		<param name="diffuse" default="diffuses/infoscreen_poster" />
-		<param name="grid_height" default="435" /><!-- the dialog's tallest grid, five slate rows; music info's 473 also holds an album's two-line artist, add-on info's 255 three rows. Each type's worst case fits the 900 stack -->
+		<param name="grid_height" default="435" /><!-- the dialog's tallest grid, five slate rows; music info's 473 also holds an album's two-line artist, add-on info's 165 two rows. Each type's worst case fits the 900 stack -->
 		<param name="window" /><!-- the dialog the bar's expressions are built for (mappings_windows.json) -->
 		<definition>
 			<include content="img_details_addon" condition="$PARAM[addon]" />
@@ -379,8 +379,12 @@
 	</include>
 
 	<!-- the progress row with no bar (an artist, song, add-on or music video): a 2 px ghosted10 line across the stack; an artist's or song's
-	     popularity word in the bar's pill at its start, the line 20 after it -->
-	<expression name="infoscreen_popularity_pill">[String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + $EXP[infoscreen_popularity_word]</expression>
+	     popularity word, or an add-on's status, in the bar's pill at its start, the line 20 after it -->
+	<expression name="infoscreen_divider_pill">[[String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + $EXP[infoscreen_popularity_word]] | [Window.Is(addoninformation) + !String.IsEmpty(Control.GetLabel(7))]</expression><!-- 7, Kodi's Enable/Disable: an add-on that is installed -->
+	<variable name="label_divider_pill">
+		<value condition="Window.Is(addoninformation)">$VAR[label_addoninfo_status]</value>
+		<value>$VAR[label_popularity_word]</value>
+	</variable>
 	<include name="grp_details_divider">
 		<control type="group">
 			<visible>!$EXP[infoscreen_bar]</visible>
@@ -394,15 +398,15 @@
 					<width>auto</width>
 					<height>30</height>
 					<textoffsetx>15</textoffsetx>
-					<label>$VAR[label_popularity_word]</label>
+					<label>$VAR[label_divider_pill]</label>
 					<font>scroll_letter</font>
 					<disabledcolor>transparent</disabledcolor>
 				</control>
 				<control type="group"><!-- 1 wide, so the grouplist draws it; the line runs on to its clip at 960. It and the full line
-				     below cross-fade, so the line never jumps when the word arrives -->
+				     below cross-fade, so the line never jumps when the pill arrives -->
 					<width>1</width>
 					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[infoscreen_popularity_pill]" />
+						<param name="condition" value="$EXP[infoscreen_divider_pill]" />
 					</include>
 					<include content="img_divider_horizontal">
 						<top>14</top>
@@ -410,9 +414,9 @@
 					</include>
 				</control>
 			</control>
-			<control type="group"><!-- no word: the line from the row's start -->
+			<control type="group"><!-- no pill: the line from the row's start -->
 				<include content="ani_conditional_fade1x">
-					<param name="condition" value="!$EXP[infoscreen_popularity_pill]" />
+					<param name="condition" value="!$EXP[infoscreen_divider_pill]" />
 				</include>
 				<include content="img_divider_horizontal">
 					<top>14</top>
@@ -420,13 +424,13 @@
 				</include>
 			</control>
 			<control type="group">
-				<visible>$EXP[infoscreen_popularity_pill]</visible>
+				<visible>$EXP[infoscreen_divider_pill]</visible>
 				<width>400</width>
 				<height>30</height>
 				<include content="ani_visible_fade1x" />
 				<include content="grp_progressbar_pill">
 					<param name="align" value="left" />
-					<param name="label" value="$VAR[label_popularity_word]" />
+					<param name="label" value="$VAR[label_divider_pill]" />
 					<param name="label_left" value="15" />
 					<param name="label_width" value="385" />
 				</include>
