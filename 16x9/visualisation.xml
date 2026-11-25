@@ -770,20 +770,26 @@
 
 	<!-- Rails mode: Down from the seek bar enters 3600, the rails in Home's views (window musicosd, mappings_infoscreen.json); the grid steps
 	     out for a floor of the focused item's blur, the rail's name, the pill and the next rail. Up from the first rail: the seek bar -->
+	<expression name="musicosd_floor_current">!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression><!-- 9300 answers the rail's arrival, visit and all: a rail entry stamps a new one, so the last entry's never matches -->
 	<expression name="musicosd_hint">[Control.HasFocus(3220) + [$EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3221) + [$EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3222) + [$EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3223) + $EXP[musicosd_rail_3224]]</expression><!-- a rail below with items: Down skips an empty one too -->
 	<expression name="musicosd_rail_3220">Integer.IsGreater(Container(3220).NumItems,0)</expression>
 	<expression name="musicosd_rail_3221">Integer.IsGreater(Container(3221).NumItems,0)</expression>
 	<expression name="musicosd_rail_3222">Integer.IsGreater(Container(3222).NumItems,0)</expression>
 	<expression name="musicosd_rail_3223">Integer.IsGreater(Container(3223).NumItems,0)</expression>
 	<expression name="musicosd_rail_3224">Integer.IsGreater(Container(3224).NumItems,0)</expression>
+	<expression name="musicosd_rail_metadata_current">!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9100).ListItem.Property(item)) + String.IsEqual(Container(9100).ListItem.Property(echo),Window(home).Property(musicosd_open))</expression><!-- 9100 answers the focused rail's settle, in this open: a playlist song with no id (3220/4//) names no other -->
 	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
 	<expression name="musicosd_rails_ready">$EXP[musicosd_rail_3220] | $EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]</expression><!-- Down from the seek bar has a rail to land on (the grid's breadcrumb) -->
 	<expression name="musicosd_ready">!String.IsEmpty(Window(musicosd).Property(ready))</expression><!-- in MusicOSD: false through its first frame, the one a first open's load leaves on a stale clock -->
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
 
-	<variable name="content_artwork_musicosd"><!-- 9300 in the music OSD: the focused rail item, as the info dialogs' rails; else the playing song, so the floor
-	     enters on its blur, darkened as the rails' -->
+	<variable name="art_background_musicosd"><!-- 9300's background in the music OSD (probe 6934): the focused rail item's -->
+		<value condition="$EXP[musicosd_rails]">$VAR[art_background_infoscreen]</value>
+	</variable>
+	<variable name="content_artwork_musicosd"><!-- 9300's params in the music OSD (probe 6930, the rails' settle): the focused rail item, as the info dialogs' rails -->
 		<value condition="$EXP[musicosd_rails]">$VAR[content_artwork_infoscreen]</value>
+	</variable>
+	<variable name="content_floor_musicosd"><!-- 9302, a plugin list: the playing song, so the floor enters on its blur, darkened as the rails' -->
 		<value condition="!Player.HasAudio">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_background_darken_infoscreen]&amp;prop_key=musicosd&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_source=Player.Art(thumb)&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
@@ -806,7 +812,7 @@
 	</variable>
 
 	<include name="blk_musicosd_backstage">
-		<!-- First in MusicOSD.xml: the latches and plugins the rails' views read (as tpl_window's, without an item of its own) and
+		<!-- First in MusicOSD.xml: the latches and served lists the rails' views read (as tpl_window's, without an item of its own) and
 		     the floor, opaque over the visualisation window while a rail has focus -->
 		<include content="dly_transitions_hub">
 			<param name="landing" value="false" />
@@ -818,35 +824,78 @@
 			<param name="mode" value="hub" />
 			<param name="window" value="musicosd" />
 		</include>
-		<include content="ctn_metadata_secondary">
+		<include content="ctn_metadata_secondary_served"><!-- the rails' served lists, rung by their settle (btn_serve_settle_musicosd) -->
 			<param name="region" value="infoscreen" />
 		</include>
-		<include content="ctn_artwork">
+		<include content="ctn_artwork_served">
 			<param name="scope" value="musicosd" />
 		</include>
-		<include content="ctn_multiart"><!-- the focused item's slides (an artist's fanart), into register 3400, as on Home -->
+		<include content="ctn_multiart_served"><!-- the focused item's slides (an artist's fanart), turned by the helper, as on Home -->
 			<param name="scope" value="infoscreen" />
 		</include>
-		<include content="txt_multiart" />
-		<include content="ctn_typewriter"><!-- the focused item's name, as on Home: the strips draw none -->
+		<include content="ctn_typewriter_served"><!-- the focused item's name, as on Home: the strips draw none -->
 			<param name="scope" value="infoscreen" />
+		</include>
+		<include content="ctn_helper"><!-- the floor's entry: the playing song follows the player, so a plugin list -->
+			<param name="content" value="$VAR[content_floor_musicosd]" />
+			<param name="id" value="9302" />
+			<param name="visible" value="!Window.IsVisible(busydialog)" />
+		</include>
+		<include content="prb_serve_net"><!-- after the served lists: the rails' probes against what they were served with -->
+			<param name="scope" value="musicosd" />
 		</include>
 		<include content="dly_latch_payload" />
-		<include content="dly_visualisation_cover" /><!-- the OSD's own, on its 9300: the grid, the seek bar and the lyrics follow it -->
+		<include content="dly_visualisation_cover" /><!-- the OSD's own: the grid, the seek bar and the lyrics follow the visualisation's 9300 -->
+		<control type="group" id="5326"><!-- the floor: 9300 has answered this visit to the rails, held 1x past it (the floor's fade-out), so the
+		     rail's blur stays up through a move -->
+			<visible>$EXP[musicosd_rails] + [$EXP[musicosd_floor_current] | Control.IsVisible(5326)]</visible>
+			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+		</control>
 		<control type="group">
 			<include content="ani_windowopen/close_fade1x" /><!-- Back from a rail closes with the rail still focused -->
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[musicosd_rails]" />
 				<param name="fadeout_time" value="1x" /><!-- Up lifts it as Back does -->
 			</include>
-			<control type="image"><!-- under the blur until the first serve lands -->
+			<control type="image"><!-- under the blurs: a rail item with no art melts to it -->
 				<texture colordiffuse="squidink">common/white.png</texture>
 			</control>
-			<include content="img_blur_background">
-				<param name="cold_entry" value="false" />
-				<param name="entry" value="Visible" />
-				<param name="entry_delay" value="0x" />
-			</include>
+			<control type="group"><!-- the playing song's blur (9302), the floor's entry: out once the rail's has faded in over it -->
+				<include content="ani_{type}_fade">
+					<param name="condition" value="Control.IsVisible(5326)" />
+					<param name="delay" value="3x" />
+					<param name="end" value="0" />
+					<param name="start" value="100" />
+					<param name="type" value="Conditional" />
+				</include>
+				<include content="efx_art_darken">
+					<param name="target" value="Container(9302).ListItem.Art(background_darken)" />
+					<param name="time" value="3x" />
+				</include>
+				<control type="image">
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture diffuse="common/white.png">$INFO[Container(9302).ListItem.Art(background)]</texture>
+					<fadetime>transition_3x</fadetime>
+				</control>
+			</control>
+			<control type="group"><!-- the focused rail item's (9300), once it answers this visit (5326) -->
+				<include content="ani_{type}_fade">
+					<param name="condition" value="!Control.IsVisible(5326)" />
+					<param name="end" value="0" />
+					<param name="start" value="100" />
+					<param name="type" value="Conditional" />
+				</include>
+				<include content="ani_{type}_fade">
+					<param name="condition" value="Control.IsVisible(5326)" />
+					<param name="time" value="3x" />
+					<param name="type" value="Conditional" />
+				</include>
+				<include content="img_blur_background">
+					<param name="cold_entry" value="false" />
+					<param name="entry" value="Visible" />
+					<param name="entry_delay" value="0x" />
+				</include>
+			</control>
 		</control>
 	</include>
 
