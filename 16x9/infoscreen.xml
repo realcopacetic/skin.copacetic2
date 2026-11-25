@@ -33,12 +33,13 @@
 		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=840,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_source=Control.GetLabel(6935)</value><!-- each art read whole by its source: the logo's infolabel, the background's probe 6935 -->
 	</variable>
 	<variable name="content_metadata_item"><!-- random_pick=genre: one genre for Similar, every director for More from. No genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it; a season takes its show's alone (show_creators, the show's cached entry). Movies ask for the trailer alone, with Also in info.
-	     genre_chips: the Genre chips' names in 22 characters, the 360 column less two chips' 24 padding and their 12 gap at meta's 13.2 advance (DM Mono); album_format: an album's Format chips -->
+	     genre_chips: the Genre chips' names in 22 characters, the 360 column less two chips' 24 padding and their 12 gap at meta's 13.2 advance (DM Mono); album_format: an album's Format chips; most_played: an album's or artist's Most played row -->
 		<value condition="Window.Is(addoninformation)">none</value><!-- an add-on has no library entry: the page reads its own ListItem.Addon* labels. Window.Is: 9000's own $VAR takes
 		     the dialog's context, so movie info over add-on info still serves (as 9300's add-on row; nested rows can't) -->
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
 		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22</value><!-- Created by (season_l3) -->
+		<value condition="String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22&amp;album_format=true&amp;most_played=true</value>
 		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22&amp;album_format=true</value>
 	</variable>
 	<variable name="content_popularity_label_item"><!-- music info: the item's popularity word (9030) for its pill (an album's progress row, an artist's or song's divider row), Deezer's ("Charting", "#2 song"); with Deezer off in the helper's settings by your plays ("Your #3 artist", "Your #2 song").
@@ -282,7 +283,7 @@
 					<orientation>horizontal</orientation>
 					<itemgap>30</itemgap>
 					<control type="grouplist">
-						<visible>$EXP[slate_visible_l1] | $EXP[slate_visible_l2] | $EXP[slate_visible_l3] | $EXP[slate_visible_l4] | $EXP[slate_visible_l5] | String.IsEqual(ListItem.DBType,set)</visible><!-- a set keeps it: a library set's only left slate, Studio, waits on 9000 and may end empty -->
+						<visible>$EXP[slate_visible_l1] | $EXP[slate_visible_l2] | $EXP[slate_visible_l3] | $EXP[slate_visible_l4] | $EXP[slate_visible_l5] | $EXP[slate_visible_l6] | String.IsEqual(ListItem.DBType,set)</visible><!-- a set keeps it: a library set's only left slate, Studio, waits on 9000 and may end empty -->
 						<width>570</width>
 						<orientation>vertical</orientation>
 						<itemgap>15</itemgap>
@@ -302,6 +303,9 @@
 						</include>
 						<include content="blk_infoscreen_slate_text">
 							<param name="slot" value="l5" />
+						</include>
+						<include content="blk_infoscreen_slate_text"><!-- only while l1-l5 aren't all up (an album's Themes): five rows at most -->
+							<param name="slot" value="l6" />
 						</include>
 					</control>
 					<control type="grouplist">
@@ -342,12 +346,12 @@
 					<param name="condition" value="String.IsEqual(ListItem.DBType,artist)" />
 					<param name="top" value="-84" /><!-- 38 less, -38 - 45 - 1 -->
 				</include>
-				<include content="grp_details_grid_spacer"><!-- an artist's three left rows: the right's fifth and fourth only with every cell, or four (Kodi's, there at the open) -->
+				<include content="grp_details_grid_spacer"><!-- an artist's four left rows: the fifth row only with every right cell; the fourth with four right cells (Kodi's, there at the open) or four left ones -->
 					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]" />
 					<param name="top" value="-136" />
 				</include>
 				<include content="grp_details_grid_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![[$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]]" />
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![[$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]] + ![$EXP[slate_visible_l1] + $EXP[slate_visible_l2] + $EXP[slate_visible_l3] + $EXP[slate_visible_l4]]" />
 					<param name="top" value="-136" />
 				</include>
 				<include content="grp_details_grid_spacer">
