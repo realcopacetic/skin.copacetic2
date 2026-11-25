@@ -1,23 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<variable name="label_progress_context"><!-- the progress row's label, right of the bar; first match wins. The meta font uppercases it. An album's next track (Disc 2 · Track 3 next) before its time left. A watched show: an aired episode the library lacks, its next airing, else returning -->
-		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(album_next_track))">$INFO[Container(9010).ListItem.Property(album_next_disc),$LOCALIZE[427] , · ]$LOCALIZE[554] $INFO[Container(9010).ListItem.Property(album_next_track)] $LOCALIZE[31923]</value>
+	<variable name="label_progress_context"><!-- the progress row's label, right of the bar; first match wins. The meta font uppercases it. A part-watched film or episode's or a part-heard album's time left; an unplayed film or episode's end time on its info screen. A watched show: an aired episode the library lacks, its next airing, else returning -->
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(time_left))">$INFO[Container(9010).ListItem.Property(time_left)] $LOCALIZE[31922]</value>
+		<value condition="$EXP[progressbar_ends]">$LOCALIZE[31100] $INFO[ListItem.EndTime]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_episode))">$INFO[Container(9010).ListItem.Property(next_episode)] $LOCALIZE[31923]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(new_episode))">$LOCALIZE[31997]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_air))">$LOCALIZE[31924] $INFO[Container(9010).ListItem.Property(next_air)]</value>
 		<value condition="String.IsEqual(Container(9010).ListItem.Property(show_status),returning)">$LOCALIZE[31999]</value>
 	</variable>
-	<variable name="label_progress_context_second"><!-- after the arrow, for the same row as label_progress_context: an album's next song title, a part-watched film or episode's live end time, the next episode's runtime, the missing episode's code, the next airing's episode code -->
-		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(album_next_title))">$INFO[Container(9010).ListItem.Property(album_next_title)]</value>
+	<variable name="label_progress_context_second"><!-- after the arrow, for the same row as label_progress_context: an album's next track (Disc 2 · Track 3 next; just Track 3 next on its info screen's own bar, whose Tracks tab shows the discs; before time_left, which it comes with), a part-watched film or episode's live end time, the next episode's runtime, the missing episode's code, the next airing's episode code -->
+		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(album_next_track)) + $EXP[progressbar_item_bar]">$LOCALIZE[554] $INFO[Container(9010).ListItem.Property(album_next_track)] $LOCALIZE[31923]</value>
+		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(album_next_track))">$INFO[Container(9010).ListItem.Property(album_next_disc),$LOCALIZE[427] , · ]$LOCALIZE[554] $INFO[Container(9010).ListItem.Property(album_next_track)] $LOCALIZE[31923]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(time_left))">$LOCALIZE[31100] $INFO[Container(9010).ListItem.EndTimeResume]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_runtime))">$INFO[Container(9010).ListItem.Property(next_runtime)]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(new_episode))">$INFO[Container(9010).ListItem.Property(new_episode)]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_air_episode))">$INFO[Container(9010).ListItem.Property(next_air_episode)]</value>
 	</variable>
-	<expression name="progressbar_context_label">!String.IsEmpty(Container(9010).ListItem.Property(album_next_track)) | !String.IsEmpty(Container(9010).ListItem.Property(time_left)) | !String.IsEmpty(Container(9010).ListItem.Property(next_episode)) | !String.IsEmpty(Container(9010).ListItem.Property(new_episode)) | !String.IsEmpty(Container(9010).ListItem.Property(next_air)) | String.IsEqual(Container(9010).ListItem.Property(show_status),returning)</expression><!-- label_progress_context has a row: an ended show (show_status ended) has none -->
-	<expression name="progressbar_context_second">!String.IsEmpty(Container(9010).ListItem.Property(album_next_title)) | !String.IsEmpty(Container(9010).ListItem.Property(time_left)) | !String.IsEmpty(Container(9010).ListItem.Property(next_runtime)) | !String.IsEmpty(Container(9010).ListItem.Property(new_episode)) | !String.IsEmpty(Container(9010).ListItem.Property(next_air_episode))</expression><!-- label_progress_context_second has a row: EndTimeResume reads some time even with no runtime, so it keys on time_left, which only comes with one; next_runtime only comes with next_episode, next_air_episode with next_air, album_next_title with album_next_track; new_episode heads both rows -->
+	<expression name="progressbar_context_label">!String.IsEmpty(Container(9010).ListItem.Property(time_left)) | $EXP[progressbar_ends] | !String.IsEmpty(Container(9010).ListItem.Property(next_episode)) | !String.IsEmpty(Container(9010).ListItem.Property(new_episode)) | !String.IsEmpty(Container(9010).ListItem.Property(next_air)) | String.IsEqual(Container(9010).ListItem.Property(show_status),returning)</expression><!-- label_progress_context has a row: an ended show (show_status ended) has none; a part-heard album's time_left -->
+	<expression name="progressbar_context_second">!String.IsEmpty(Container(9010).ListItem.Property(album_next_track)) | !String.IsEmpty(Container(9010).ListItem.Property(time_left)) | !String.IsEmpty(Container(9010).ListItem.Property(next_runtime)) | !String.IsEmpty(Container(9010).ListItem.Property(new_episode)) | !String.IsEmpty(Container(9010).ListItem.Property(next_air_episode))</expression><!-- label_progress_context_second has a row: EndTimeResume reads some time even with no runtime, so it keys on time_left, which only comes with one; next_runtime only comes with next_episode, next_air_episode with next_air, album_next_track with time_left; new_episode heads both rows -->
+
+	<variable name="label_progressbar_pill"><!-- the progress row's pill: New (unwatched), a rewatched film or episode's plays (2 or more, so never with New), an album's popularity word on its info screen -->
+		<value condition="String.IsEqual(Container(9010).ListItem.Property(new),true)">$LOCALIZE[31921]</value>
+		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(plays))">$INFO[Container(9010).ListItem.Property(plays)] $LOCALIZE[31998]</value>
+		<value condition="$EXP[progressbar_pill_popularity]">$VAR[label_popularity_word]</value>
+	</variable>
 
 	<variable name="label_nowplaying_time"><!-- elapsed / duration in the music pill: 1:21 / 4:43; past an hour 0:12:03 / 1:24:43 -->
 		<value condition="$EXP[nowplaying_hours]">$INFO[Player.Time(h:mm:ss)] / $INFO[Player.Duration(h:mm:ss)]</value>
