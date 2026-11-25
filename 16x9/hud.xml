@@ -517,18 +517,19 @@
 	     6040 (the name) and 6041 (the artist) measure them against the label column. A line that overflows takes the pill's width and
 	     the timer slides beside the other; the name wins when both do -->
 	<expression name="nowplaying_artist_long">Container(6041).HasNext + !Container(6040).HasNext</expression>
-	<expression name="nowplaying_lines_held">!$EXP[nowplaying_split_ready] + Integer.IsLess(Player.Time(secs),3)</expression><!-- a new song before its split lands: the lines are out. A title that changes mid-play (a stream's) never lands, and shows whole -->
+	<expression name="nowplaying_lines_held">!$EXP[nowplaying_split_ready] + Integer.IsLess(Player.Time(secs),3)</expression><!-- a new song before its split lands: the lines are out -->
 	<expression name="nowplaying_split_ready">String.IsEqual(Window(home).Property(player_title),MusicPlayer.Title) + String.IsEqual(Window(home).Property(player_artist),MusicPlayer.Artist)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts. The artist too, for two songs of one title -->
 	<expression name="nowplaying_title_long">Container(6040).HasNext</expression>
+	<expression name="nowplaying_title_whole">!$EXP[nowplaying_split_ready] + !Integer.IsLess(Player.Time(secs),3)</expression><!-- no split by 3 s, or it went stale mid-play (a stream's title moved on): Kodi's whole title -->
 	<expression name="nowplaying_versioned">$EXP[nowplaying_split_ready] + !String.IsEmpty(Window(home).Property(player_title_version))</expression>
 
 	<variable name="label_nowplaying_artist"><!-- held, the helper's are the last song's: the probes keep its layout until the new one lands -->
-		<value condition="$EXP[nowplaying_split_ready] | $EXP[nowplaying_lines_held]">$INFO[Window(home).Property(player_artist)]</value>
-		<value>$INFO[MusicPlayer.Artist]</value>
+		<value condition="$EXP[nowplaying_title_whole]">$INFO[MusicPlayer.Artist]</value>
+		<value>$INFO[Window(home).Property(player_artist)]</value>
 	</variable>
 	<variable name="label_nowplaying_name">
-		<value condition="$EXP[nowplaying_split_ready] | $EXP[nowplaying_lines_held]">$INFO[Window(home).Property(player_title_name)]</value>
-		<value>$INFO[MusicPlayer.Title]</value>
+		<value condition="$EXP[nowplaying_title_whole]">$INFO[MusicPlayer.Title]</value>
+		<value>$INFO[Window(home).Property(player_title_name)]</value>
 	</variable>
 
 	<include name="blk_nowplaying_pill">
@@ -565,10 +566,22 @@
 					<param name="label_top_visible" value="false" />
 					<param name="label_width" value="484" /><!-- 206 in, to 30 short of the pill's right edge -->
 					<param name="thumb" value="$INFO[Player.Art(thumb)]" />
-					<control type="group"><!-- out on a new song until its split lands, then in 0.5x late, once the probes have measured it -->
-						<include content="ani_conditional_fade1x">
+					<control type="group"><!-- out on a new song until its split lands; in 0.5x late, once the probes have measured it, as the split
+					     lands or the whole title stands in. Mid-song too (a split after 3 s, a stream's title moving on): either swap is masked -->
+						<include content="ani_conditional_fade0x">
 							<param name="condition" value="!$EXP[nowplaying_lines_held]" />
+						</include>
+						<include content="ani_{type}_fade">
+							<param name="condition" value="$EXP[nowplaying_split_ready]" />
 							<param name="delay" value="0.5x" />
+							<param name="time" value="1x" />
+							<param name="type" value="Conditional" />
+						</include>
+						<include content="ani_{type}_fade">
+							<param name="condition" value="$EXP[nowplaying_title_whole]" />
+							<param name="delay" value="0.5x" />
+							<param name="time" value="1x" />
+							<param name="type" value="Conditional" />
 						</include>
 						<include content="blk_hud_lines"><!-- the column ends 20 before the timer: 720 - 30 - timer - 20 -->
 							<param name="artist_visible" value="!$EXP[nowplaying_hours] + !$EXP[nowplaying_artist_long]" />
@@ -681,8 +694,8 @@
 		<param name="start" />
 		<definition>
 			<animation type="Conditional" condition="$EXP[nowplaying_versioned]" pulse="true" reversible="false"><!-- not reversible: a new song starts it over at once -->
-				<effect type="fade" start="100" end="100" delay="6000" time="1800" /><!-- each pass's length: the crossfade and half the version's 3 s -->
-				<effect type="fade" start="$PARAM[start]" end="$PARAM[end]" delay="6000" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="fade" start="100" end="100" delay="transition_20x" time="transition_6x" /><!-- each pass's length: the crossfade and half the version's 3 s -->
+				<effect type="fade" start="$PARAM[start]" end="$PARAM[end]" delay="transition_20x" time="transition_1x" tween="sine" easing="inout" />
 			</animation>
 		</definition>
 	</include>
