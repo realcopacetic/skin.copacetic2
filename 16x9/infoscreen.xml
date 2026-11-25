@@ -27,10 +27,10 @@
 	<variable name="art_background_dialog_rails"><!-- 9300's rail background (probe 6934), as content_artwork_dialog_rails: the cast rail's row is the item's, which reads 6935 -->
 		<value condition="$EXP[infoscreen_rail_art]">$VAR[art_background_infoscreen]</value>
 	</variable>
-	<variable name="content_artwork_item"><!-- 9300's item params (probe 6933, the item's ring). background is the art the page draws, so the blur follows it as in the views (an artist blurs its photo, not its fanart); the darken is measured on the blur it is drawn over, and the palette colours the page -->
-		<value condition="Window.Is(addoninformation)">info=artwork&amp;target=item&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;prop_key=9300&amp;background_source=Control.GetLabel(6935)&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;clean_label_color=ibis&amp;identity_labels=ListItem.AddonVersion&amp;icon_source=ListItem.Art(thumb)</value><!-- add-on info: the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon), no logo (its name shows); What's new by label.
+	<variable name="content_artwork_item"><!-- 9300's item params (probe 6933, the item's ring). background is the art the page draws, so the blur follows it as in the views (an artist blurs its photo, not its fanart); the darken is measured on the blur it is drawn over, and the palette colours the page: its accent at 3:1 (palette_ratio), which the Plot floor darkens for (palette_darken) -->
+		<value condition="Window.Is(addoninformation)">info=artwork&amp;target=item&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;background_source=Control.GetLabel(6935)&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;clean_label_color=ibis&amp;identity_labels=ListItem.AddonVersion&amp;icon_source=ListItem.Art(thumb)</value><!-- add-on info: the icon the page draws (thumb is ListItem.Icon here, FileItemFromAddon), no logo (its name shows); What's new by label.
 		     Window.Is: 9300's own $VAR takes the dialog's context, so movie info over add-on info serves its own -->
-		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=840,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_source=Control.GetLabel(6935)</value><!-- each art read whole by its source: the logo's infolabel, the background's probe 6935 -->
+		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=840,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_source=Control.GetLabel(6935)</value><!-- each art read whole by its source: the logo's infolabel, the background's probe 6935 -->
 	</variable>
 	<variable name="content_metadata_item"><!-- random_pick=genre: one genre for Similar, every director for More from. No genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it. Movies ask for the trailer alone, with Also in info.
 	     genre_chips: the Genre chips' names in 22 characters, the 360 column less two chips' 24 padding and their 12 gap at meta's 13.2 advance (DM Mono); album_format: an album's Format chips -->
@@ -1128,9 +1128,9 @@
 		<value>$VAR[art_clearlogo_details]</value>
 	</variable>
 
-	<variable name="color_stars"><!-- Play tab: the logo's hue where it reads on the darken the floor has, else the palette colour where it does, else ghosted -->
-		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_logo)) + Integer.IsLessOrEqual(Container(9300).ListItem.Art(background_palette_logo_darken),Container(9300).ListItem.Art(background_darken))">$INFO[Container(9300).ListItem.Art(background_palette_logo)]</value>
-		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary)) + Integer.IsLessOrEqual(Container(9300).ListItem.Art(background_palette_darken),Container(9300).ListItem.Art(background_darken))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value><!-- String.IsEmpty guards: Integer.* reads an empty field as 0 -->
+	<variable name="color_stars"><!-- the item's accent, Play's stars and the Plot tab's text: the logo's hue when it has colour, else the art's (ghosted for neutral art). Play keeps the views' darken, so the stars aren't gated on it -->
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_logo))">$INFO[Container(9300).ListItem.Art(background_palette_logo)]</value>
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value>
 		<value>ghosted</value>
 	</variable>
 
@@ -1566,13 +1566,14 @@
 		<value condition="String.IsEqual(ListItem.DBType,album)">$LOCALIZE[183]</value>
 		<value>$LOCALIZE[207]</value>
 	</variable>
-	<variable name="color_plot"><!-- the palette's primary: the art's hue at a fixed light level (ghosted for neutral art); the Plot floor darkens for it (palette_darken) -->
+	<variable name="color_plot"><!-- the item's accent (color_stars); the Plot floor darkens for it at 3:1 (palette_darken) -->
 		<value condition="!$EXP[infoscreen_floor_current]">ghosted</value><!-- never the last item's colour while the serve lands -->
-		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value><!-- guard: an item with no fanart has no palette, and the empty colour is transparent -->
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$VAR[color_stars]</value><!-- guard: an item with no fanart has no palette, and the empty colour is transparent -->
 		<value>ibis</value>
 	</variable>
-	<variable name="color_plot_spotlight"><!-- the palette's softer, lighter secondary; neutral art has none -->
+	<variable name="color_plot_spotlight"><!-- the accent's softer, lighter secondary, the logo's when the logo leads; neutral art has none -->
 		<value condition="!$EXP[infoscreen_floor_current]">ghosted</value>
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_logo_secondary))">$INFO[Container(9300).ListItem.Art(background_palette_logo_secondary)]</value>
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_secondary))">$INFO[Container(9300).ListItem.Art(background_palette_secondary)]</value>
 		<value>lemon_meringue</value>
 	</variable>
