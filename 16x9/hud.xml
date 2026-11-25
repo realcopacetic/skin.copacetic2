@@ -216,8 +216,10 @@
 		<param name="label_bottom_visible" default="true" />
 		<param name="label_top" default="" />
 		<param name="label_top_offset" default="26" /><!-- the 38 + 30 rows centred in the 120 pill; 41 centres a lone top label -->
-		<param name="label_top_visible" default="true" /><!-- false with label_bottom_visible: the column holds a pill's own lines, nested (blk_hud_lines) -->
+		<param name="label_top_visible" default="true" /><!-- false with label_bottom_visible: the column holds a pill's own lines (lines) -->
 		<param name="label_width" default="499" />
+		<param name="lines" default="blk_hud_lines_none" /><!-- an include drawn in the label column after its labels: a pill's own lines (blk_hud_lines).
+		     Not nested content: Kodi fills a <nested/> only at an include's top level or one below, and the column is two down -->
 		<param name="thumb" default="" />
 		<param name="thumb_visible" default="true" />
 		<param name="width" default="712" /><!-- pill width - 8 -->
@@ -282,11 +284,13 @@
 						<font>description_s</font>
 						<textcolor>ibis</textcolor>
 					</control>
-					<nested />
+					<include content="$PARAM[lines]" />
 				</control>
 			</control>
 		</definition>
 	</include>
+
+	<include name="blk_hud_lines_none"><!-- blk_hud_content's lines for a pill with none. Keep this comment: an include with no child node isn't registered --></include>
 
 	<include name="blk_hud_fill">
 		<!-- Progress bar used as a pill's fill; reveal keeps the midtexture full-size (notes: blk_hud_fill) -->
@@ -565,49 +569,8 @@
 					<param name="label_bottom_visible" value="false" />
 					<param name="label_top_visible" value="false" />
 					<param name="label_width" value="484" /><!-- 206 in, to 30 short of the pill's right edge -->
+					<param name="lines" value="blk_nowplaying_lines" />
 					<param name="thumb" value="$INFO[Player.Art(thumb)]" />
-					<control type="group"><!-- out on a new song until its split lands; in 0.5x late, once the probes have measured it, as the split
-					     lands or the whole title stands in. Mid-song too (a split after 3 s, a stream's title moving on): either swap is masked -->
-						<include content="ani_conditional_fade0x">
-							<param name="condition" value="!$EXP[nowplaying_lines_held]" />
-						</include>
-						<include content="ani_{type}_fade">
-							<param name="condition" value="$EXP[nowplaying_split_ready]" />
-							<param name="delay" value="0.5x" />
-							<param name="time" value="1x" />
-							<param name="type" value="Conditional" />
-						</include>
-						<include content="ani_{type}_fade">
-							<param name="condition" value="$EXP[nowplaying_title_whole]" />
-							<param name="delay" value="0.5x" />
-							<param name="time" value="1x" />
-							<param name="type" value="Conditional" />
-						</include>
-						<include content="blk_hud_lines"><!-- the column ends 20 before the timer: 720 - 30 - timer - 20 -->
-							<param name="artist_visible" value="!$EXP[nowplaying_hours] + !$EXP[nowplaying_artist_long]" />
-							<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
-							<param name="label_top" value="$VAR[label_nowplaying_artist]" />
-							<param name="title_visible" value="!$EXP[nowplaying_hours] + !$EXP[nowplaying_title_long]" />
-							<param name="version" value="true" />
-							<param name="width" value="259" /><!-- up to "59:59 / 59:59 ♥" (13 characters at 13.2: 172, the space and ♥ 32.5) -->
-						</include>
-						<include content="blk_hud_lines">
-							<param name="artist_visible" value="$EXP[nowplaying_hours] + !$EXP[nowplaying_artist_long]" />
-							<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
-							<param name="label_top" value="$VAR[label_nowplaying_artist]" />
-							<param name="title_visible" value="$EXP[nowplaying_hours] + !$EXP[nowplaying_title_long]" />
-							<param name="version" value="true" />
-							<param name="width" value="206" /><!-- "1:02:13 / 1:15:40 ♥" (17 characters at 13.2: 225, the space and ♥ 32.5) -->
-						</include>
-						<include content="blk_hud_lines">
-							<param name="artist_visible" value="$EXP[nowplaying_artist_long]" />
-							<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
-							<param name="label_top" value="$VAR[label_nowplaying_artist]" />
-							<param name="title_visible" value="$EXP[nowplaying_title_long]" />
-							<param name="version" value="true" />
-							<param name="width" value="484" />
-						</include>
-					</control>
 				</include>
 				<control type="label"><!-- the timer: right aligned 30 in from the pill's right edge, vertically centred -->
 					<width>690</width>
@@ -624,6 +587,51 @@
 				</control>
 			</control>
 		</include>
+	</include>
+
+	<include name="blk_nowplaying_lines"><!-- the music pill's lines, in blk_hud_content's label column -->
+		<control type="group"><!-- out on a new song until its split lands; in 0.5x late, once the probes have measured it, as the split
+		     lands or the whole title stands in. Mid-song too (a split after 3 s, a stream's title moving on): either swap is masked -->
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="!$EXP[nowplaying_lines_held]" />
+			</include>
+			<include content="ani_{type}_fade">
+				<param name="condition" value="$EXP[nowplaying_split_ready]" />
+				<param name="delay" value="0.5x" />
+				<param name="time" value="1x" />
+				<param name="type" value="Conditional" />
+			</include>
+			<include content="ani_{type}_fade">
+				<param name="condition" value="$EXP[nowplaying_title_whole]" />
+				<param name="delay" value="0.5x" />
+				<param name="time" value="1x" />
+				<param name="type" value="Conditional" />
+			</include>
+			<include content="blk_hud_lines"><!-- the column ends 20 before the timer: 720 - 30 - timer - 20 -->
+				<param name="artist_visible" value="!$EXP[nowplaying_hours] + !$EXP[nowplaying_artist_long]" />
+				<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
+				<param name="label_top" value="$VAR[label_nowplaying_artist]" />
+				<param name="title_visible" value="!$EXP[nowplaying_hours] + !$EXP[nowplaying_title_long]" />
+				<param name="version" value="true" />
+				<param name="width" value="259" /><!-- up to "59:59 / 59:59 ♥" (13 characters at 13.2: 172, the space and ♥ 32.5) -->
+			</include>
+			<include content="blk_hud_lines">
+				<param name="artist_visible" value="$EXP[nowplaying_hours] + !$EXP[nowplaying_artist_long]" />
+				<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
+				<param name="label_top" value="$VAR[label_nowplaying_artist]" />
+				<param name="title_visible" value="$EXP[nowplaying_hours] + !$EXP[nowplaying_title_long]" />
+				<param name="version" value="true" />
+				<param name="width" value="206" /><!-- "1:02:13 / 1:15:40 ♥" (17 characters at 13.2: 225, the space and ♥ 32.5) -->
+			</include>
+			<include content="blk_hud_lines">
+				<param name="artist_visible" value="$EXP[nowplaying_artist_long]" />
+				<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
+				<param name="label_top" value="$VAR[label_nowplaying_artist]" />
+				<param name="title_visible" value="$EXP[nowplaying_title_long]" />
+				<param name="version" value="true" />
+				<param name="width" value="484" />
+			</include>
+		</control>
 	</include>
 
 	<include name="blk_hud_lines">
