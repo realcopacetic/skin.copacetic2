@@ -29,7 +29,7 @@
       "index": { "start": 3200 },
       "items_from": "edges",
       "range": { "start": -10, "end": 10 },
-      "filter": "{slot_filter} + {berth_filter} + equals({nowplaying}, true) + equals({edge}, nowrap) + In({range}, {slot_range}) + not In({art}{range}, [fanart-3, fanart3]) | equals({region}, primary) + equals({edge}, nowrap) | {slot_filter} + equals({nowplaying}, true) + {base_slots} + equals({edge}, wrap) + In({range}, [-1, 1])",
+      "filter": "{slot_filter} + {berth_filter} + equals({nowplaying}, true) + equals({edge}, nowrap) + In({range}, {berth_range}) + not In({art}{range}, [fanart-3, fanart3]) | equals({region}, primary) + equals({edge}, nowrap) | {slot_filter} + equals({nowplaying}, true) + {base_slots} + equals({edge}, wrap) + In({range}, [-1, 1])",
       "rules": [
         { "condition": "equals({nowplaying_match}, songs)", "type": "assign", "value": "Player.HasAudio + {listitem}{@edges:{edge}.nowrap}({range}).IsPlaying" },
         { "condition": "equals({nowplaying_match}, albums)", "type": "assign", "value": "Player.HasAudio + String.IsEqual({listitem}{@edges:{edge}.nowrap}({range}).DBID,Window(home).Property(player_albumid))" },
@@ -61,12 +61,12 @@
       "rules": [ { "type": "assign", "value": "false" } ]
     },
     "nowplaying_shown_true_{texture_prefix}_{item}_{range}": {
-      "note": "berth_filter: a grid or marquee rail mounts no berth (its cells read nowplaying_cell_*), so it builds none of these, nor the slot tests they read.",
+      "note": "berth_filter: a grid or marquee rail mounts no berth (its cells read nowplaying_cell_*), so it builds none of these, nor the slot tests they read. berth_range: the slots a view mounts berths on, its slot_range less panorama's -2 (a preload texture alone).",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
       "range": { "start": -3, "end": 3 },
-      "filter": "{slot_filter} + {berth_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not In({item}{range}, [fanart-3, fanart3]) + not_equals({texture_prefix}, secondary) + equals({nowplaying}, true)",
+      "filter": "{slot_filter} + {berth_filter} + In({art}, [all, {item}]) + In({range}, {berth_range}) + not In({item}{range}, [fanart-3, fanart3]) + not_equals({texture_prefix}, secondary) + equals({nowplaying}, true)",
       "rules": [
         { "condition": "In({range}, {probe_range}) + not_equals({layout}, reel) | In({range}, {probe_range}) + {probe_reel}", "type": "assign", "value": "Control.IsVisible(6{index}{range+3})" },
         { "type": "assign", "value": "$EXP[{nowplaying_static}_{texture_prefix}_{range}] + !$EXP[{landing_suppressed}]" }
@@ -78,7 +78,7 @@
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
       "range": { "start": -3, "end": 3 },
-      "filter": "{slot_filter} + {berth_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not In({item}{range}, [fanart-3, fanart3]) + not_equals({texture_prefix}, secondary) + equals({nowplaying}, false) | {slot_filter} + In({art}, [all, {item}]) + In({range}, {slot_range}) + not In({item}{range}, [fanart-3, fanart3]) + not_equals({texture_prefix}, secondary) + In({region}, [primary, secondary])",
+      "filter": "{slot_filter} + {berth_filter} + In({art}, [all, {item}]) + In({range}, {berth_range}) + not In({item}{range}, [fanart-3, fanart3]) + not_equals({texture_prefix}, secondary) + equals({nowplaying}, false) | {slot_filter} + In({art}, [all, {item}]) + In({range}, {berth_range}) + not In({item}{range}, [fanart-3, fanart3]) + not_equals({texture_prefix}, secondary) + In({region}, [primary, secondary])",
       "rules": [ { "type": "assign", "value": "false" } ]
     },
     "base_lag_{texture_prefix}_prev": {
@@ -98,10 +98,11 @@
       ]
     },
     "nowplaying_shown_true_{texture_prefix}_{item}_base_0": {
+      "note": "No secondary poster: the secondary shows posters only in video windows (nowplaying false), as music content offers no poster art (configs_content_types.json).",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "items": [ "poster", "fanart", "square" ],
-      "filter": "{slot_filter} + {base_slots} + In({art}, [all, {item}]) + equals({nowplaying}, true)",
+      "filter": "{slot_filter} + {base_slots} + In({art}, [all, {item}]) + equals({nowplaying}, true) + not In({texture_prefix}_{item}, [secondary_poster])",
       "rules": [
         { "condition": "equals({texture_prefix}, secondary)", "type": "assign", "value": "[[$EXP[base_lag_{texture_prefix}_prev] + $EXP[{nowplaying_static}_{texture_prefix}_wrap_1]] | [$EXP[base_lag_{texture_prefix}_next] + $EXP[{nowplaying_static}_{texture_prefix}_wrap_-1]] | [!$EXP[base_lag_{texture_prefix}_prev] + !$EXP[base_lag_{texture_prefix}_next] + $EXP[{nowplaying_static}_{texture_prefix}_0]]]" },
         { "type": "assign", "value": "[[$EXP[base_lag_{texture_prefix}_prev] + $EXP[{nowplaying_static}_{texture_prefix}_wrap_1]] | [$EXP[base_lag_{texture_prefix}_next] + $EXP[{nowplaying_static}_{texture_prefix}_wrap_-1]] | [!$EXP[base_lag_{texture_prefix}_prev] + !$EXP[base_lag_{texture_prefix}_next] + $EXP[{nowplaying_static}_{texture_prefix}_0]]] + !$EXP[{landing_suppressed}]" }
