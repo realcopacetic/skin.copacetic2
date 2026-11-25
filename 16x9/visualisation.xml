@@ -6,7 +6,7 @@
 
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression><!-- the floor mode: picking another visualiser in Kodi's settings falls back to the default layers -->
 	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression><!-- the music OSD's rails floor has covered the window: no slides are made under it, and the art and text re-enter as it lifts -->
-	<expression name="visualisation_info">Player.ShowInfo | !Visualisation.Enabled | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black; under the music OSD, whose grid sits on the art -->
+	<expression name="visualisation_info">Player.ShowInfo | [!Visualisation.Enabled + ![$EXP[lyrics_shown] + !$EXP[lyrics_plain]]] | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black, but for lyrics that can take the stage (its blur covers); under the music OSD, whose grid sits on the art -->
 	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression><!-- the veil over Waveform is up: not while the blur enters or lands (the lines can't fade), nor with no blur; the close is the control's own -->
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression><!-- the lyrics stage covers the visualiser as the info layer does -->
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
@@ -377,13 +377,15 @@
 	<expression name="musicosd_album">Integer.IsGreater(Window(home).Property(player_albumid),0) + $EXP[musicosd_song_ready]</expression>
 	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression><!-- Shuffle and Repeat act on the playing queue: none for a song played on its own (PlayerControl's current playlist), and party mode keeps its own order -->
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression><!-- past the queue's end Kodi stops and resets it (CPlayListPlayer::PlayNext); repeat one restarts the song -->
+	<expression name="musicosd_info_fixed">!Visualisation.Enabled + ![$EXP[lyrics_on] + [$EXP[lyrics_synced] | $EXP[lyrics_searching]]]</expression><!-- no visualiser and no lyrics stage: the info is up for good (visualisation_info). Its lyrics term without 5510,
+	     which the OSD can't see: lyrics not found, or an instrumental, count as no stage the whole song -->
 
 	<variable name="label_musicosd_info"><!-- the info layer over the visualiser, or not: Info toggles it (Kodi's Player.ShowInfo) -->
-		<value condition="Player.ShowInfo | !Visualisation.Enabled">$LOCALIZE[31959]</value>
+		<value condition="Player.ShowInfo | $EXP[musicosd_info_fixed]">$LOCALIZE[31959]</value>
 		<value>$LOCALIZE[31960]</value>
 	</variable>
-	<variable name="texture_musicosd_info"><!-- the layer's state, as Shuffle and Repeat show theirs (up for good with no visualiser); the label says what OK does -->
-		<value condition="Player.ShowInfo | !Visualisation.Enabled">icons/Eye.png</value>
+	<variable name="texture_musicosd_info"><!-- the layer's state, as Shuffle and Repeat show theirs (up for good with no visualiser and no lyrics stage); the label says what OK does -->
+		<value condition="Player.ShowInfo | $EXP[musicosd_info_fixed]">icons/Eye.png</value>
 		<value>icons/EyeSlash.png</value>
 	</variable>
 	<variable name="label_musicosd_rate">
@@ -549,7 +551,7 @@
 					<onclick condition="$EXP[musicosd_album]">ActivateWindow(music,"musicdb://albums/$INFO[Window(home).Property(player_albumid)]/",return)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<param name="dim" value="!Visualisation.Enabled" /><!-- no visualiser: the info is always up -->
+					<param name="dim" value="$EXP[musicosd_info_fixed]" /><!-- no visualiser and no lyrics stage: the info is always up -->
 					<param name="icon" value="$VAR[texture_musicosd_info]" />
 					<param name="id" value="4744" />
 					<param name="label" value="$VAR[label_musicosd_info]" />
@@ -558,8 +560,8 @@
 					<param name="onright" value="4745" />
 					<param name="onup" value="4734" />
 					<param name="top" value="48" />
-					<onclick condition="Visualisation.Enabled">Dialog.Close(musicosd)</onclick>
-					<onclick condition="Visualisation.Enabled">Action(Info,visualisation)</onclick><!-- the window's own toggle: the OSD, a modal dialog, would swallow it -->
+					<onclick condition="!$EXP[musicosd_info_fixed]">Dialog.Close(musicosd)</onclick>
+					<onclick condition="!$EXP[musicosd_info_fixed]">Action(Info,visualisation)</onclick><!-- the window's own toggle: the OSD, a modal dialog, would swallow it -->
 				</include>
 				<include content="grp_musicosd_slot">
 					<param name="icon" value="icons/Quotes.png" />
