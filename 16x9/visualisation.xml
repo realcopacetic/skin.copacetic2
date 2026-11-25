@@ -716,14 +716,15 @@
 	</include>
 
 	<include name="grp_musicosd_slot">
-		<!-- One 48 slot of the grid: btn_osd and its icon (img_osd_button). Left and Right stop at the row's ends -->
+		<!-- One 48 slot of the grid: btn_osd and its icon (img_osd_button), and its double-tap latch. Left and Right stop at the row's
+		     ends; a second Right within 1x of the first, from any slot, goes to the lyrics -->
 		<param name="dim" default="false" /><!-- true: ghosted20, the button would do nothing -->
 		<param name="off" default="false" /><!-- true: ghosted50, a toggle that's off -->
 		<param name="ondown" default="64" /><!-- the seek bar -->
 		<param name="onleft" default="noop" />
 		<param name="onright" default="noop" />
 		<param name="onup" default="noop" />
-		<definition><!-- two top-level controls, as Kodi only fills a <nested /> one level into the definition -->
+		<definition><!-- three top-level controls, as Kodi only fills a <nested /> one level into the definition -->
 			<include content="btn_osd">
 				<param name="id" value="$PARAM[id]" />
 				<param name="label" value="$PARAM[label]" />
@@ -732,7 +733,9 @@
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<onleft>$PARAM[onleft]</onleft>
-				<onright>$PARAM[onright]</onright>
+				<onright condition="Control.IsVisible($PARAM[onleft]0) + $EXP[musicosd_lyrics_ready]">4510</onright><!-- a double Right: the slot to the left, whose Right
+				     leads here, lost focus under 1x ago (its latch). The first column's noop0 names no control, so reads false -->
+				<onright condition="!Control.IsVisible($PARAM[onleft]0) | !$EXP[musicosd_lyrics_ready]">$PARAM[onright]</onright>
 				<nested />
 			</include>
 			<control type="group">
@@ -746,6 +749,10 @@
 					<param name="id" value="$PARAM[id]" />
 					<param name="off" value="$PARAM[off]" />
 				</include>
+			</control>
+			<control type="group" id="$PARAM[id]0"><!-- the double-tap latch: up while the slot has focus and 1x after it leaves -->
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
 		</definition>
 	</include>
