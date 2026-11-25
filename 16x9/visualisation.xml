@@ -342,21 +342,53 @@
 		</include>
 	</include>
 
+	<expression name="upnext_artist_long">Container(6043).HasNext + !Container(6042).HasNext</expression><!-- the up next pill's lines, as the music pill's (nowplaying_artist_long) -->
+	<expression name="upnext_title_long">Container(6042).HasNext</expression>
+
 	<include name="blk_visualisation_upnext"><!-- the next song, in the bottom-right berth as the busy/volume pill: flat, its ring only (no glass, no fill) -->
 		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_upnext]" />
 			</include>
+			<control type="group"><!-- probes, ahead of the lines that read them -->
+				<include content="atr_offscreen" />
+				<include content="prb_hud_line_fit">
+					<param name="font" value="description_s" />
+					<param name="id" value="6042" />
+					<param name="label" value="$INFO[MusicPlayer.offset(1).Title]" />
+					<param name="width" value="450" />
+				</include>
+				<include content="prb_hud_line_fit">
+					<param name="font" value="description_l" />
+					<param name="id" value="6043" />
+					<param name="label" value="$INFO[MusicPlayer.offset(1).Artist]" />
+					<param name="width" value="450" />
+				</include>
+			</control>
 			<include content="blk_hud_shell">
 				<param name="background_flat" value="false" />
 				<param name="left" value="1185" />
 				<param name="top" value="945" />
 				<include content="blk_hud_content">
 					<param name="icon_visible" value="false" />
-					<param name="label_bottom" value="$INFO[MusicPlayer.offset(1).Title]" />
-					<param name="label_top" value="$INFO[MusicPlayer.offset(1).Artist]" />
-					<param name="label_width" value="450" /><!-- to 20 before UP NEXT -->
+					<param name="label_bottom_visible" value="false" />
+					<param name="label_top_visible" value="false" />
+					<param name="label_width" value="563" /><!-- 127 in, to 30 short of the pill's right edge -->
 					<param name="thumb" value="$INFO[MusicPlayer.offset(1).Cover]" />
+					<include content="blk_hud_lines">
+						<param name="artist_visible" value="!$EXP[upnext_artist_long]" />
+						<param name="label_bottom" value="$INFO[MusicPlayer.offset(1).Title]" />
+						<param name="label_top" value="$INFO[MusicPlayer.offset(1).Artist]" />
+						<param name="title_visible" value="!$EXP[upnext_title_long]" />
+						<param name="width" value="450" /><!-- to 20 before UP NEXT -->
+					</include>
+					<include content="blk_hud_lines">
+						<param name="artist_visible" value="$EXP[upnext_artist_long]" />
+						<param name="label_bottom" value="$INFO[MusicPlayer.offset(1).Title]" />
+						<param name="label_top" value="$INFO[MusicPlayer.offset(1).Artist]" />
+						<param name="title_visible" value="$EXP[upnext_title_long]" />
+						<param name="width" value="563" />
+					</include>
 				</include>
 				<control type="label"><!-- right aligned 30 in from the pill's right edge -->
 					<width>690</width>
@@ -366,6 +398,10 @@
 					<label>$LOCALIZE[31948]</label>
 					<font>meta</font>
 					<textcolor>ghosted50</textcolor>
+					<include content="ani_hud_lines_slide">
+						<param name="artist_long" value="$EXP[upnext_artist_long]" />
+						<param name="title_long" value="$EXP[upnext_title_long]" />
+					</include>
 				</control>
 			</include>
 		</control>

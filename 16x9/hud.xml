@@ -216,6 +216,7 @@
 		<param name="label_bottom_visible" default="true" />
 		<param name="label_top" default="" />
 		<param name="label_top_offset" default="26" /><!-- the 38 + 30 rows centred in the 120 pill; 41 centres a lone top label -->
+		<param name="label_top_visible" default="true" /><!-- false with label_bottom_visible: the column holds a pill's own lines, nested (blk_hud_lines) -->
 		<param name="label_width" default="499" />
 		<param name="thumb" default="" />
 		<param name="thumb_visible" default="true" />
@@ -259,6 +260,7 @@
 					<width>$PARAM[label_width]</width>
 					<height>120</height>
 					<control type="label" id="$PARAM[id_label_top]">
+						<visible>$PARAM[label_top_visible]</visible>
 						<top>$PARAM[label_top_offset]</top>
 						<width>$PARAM[label_width]</width>
 						<height>38</height>
@@ -280,6 +282,7 @@
 						<font>description_s</font>
 						<textcolor>ibis</textcolor>
 					</control>
+					<nested />
 				</control>
 			</control>
 		</definition>
@@ -510,6 +513,24 @@
 		<value>icons/SlidersHorizontal.png</value><!-- settings popups -->
 	</variable>
 
+	<!-- The music pill's lines: the helper splits the title into its name and a version at its end (player_title_name, _version), and
+	     6040 (the name) and 6041 (the artist) measure them against the label column. A line that overflows takes the pill's width and
+	     the timer slides beside the other; the name wins when both do -->
+	<expression name="nowplaying_artist_long">Container(6041).HasNext + !Container(6040).HasNext</expression>
+	<expression name="nowplaying_lines_held">!$EXP[nowplaying_split_ready] + Integer.IsLess(Player.Time(secs),3)</expression><!-- a new song before its split lands: the lines are out. A title that changes mid-play (a stream's) never lands, and shows whole -->
+	<expression name="nowplaying_split_ready">String.IsEqual(Window(home).Property(player_title),MusicPlayer.Title) + String.IsEqual(Window(home).Property(player_artist),MusicPlayer.Artist)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts. The artist too, for two songs of one title -->
+	<expression name="nowplaying_title_long">Container(6040).HasNext</expression>
+	<expression name="nowplaying_versioned">$EXP[nowplaying_split_ready] + !String.IsEmpty(Window(home).Property(player_title_version))</expression>
+
+	<variable name="label_nowplaying_artist"><!-- held, the helper's are the last song's: the probes keep its layout until the new one lands -->
+		<value condition="$EXP[nowplaying_split_ready] | $EXP[nowplaying_lines_held]">$INFO[Window(home).Property(player_artist)]</value>
+		<value>$INFO[MusicPlayer.Artist]</value>
+	</variable>
+	<variable name="label_nowplaying_name">
+		<value condition="$EXP[nowplaying_split_ready] | $EXP[nowplaying_lines_held]">$INFO[Window(home).Property(player_title_name)]</value>
+		<value>$INFO[MusicPlayer.Title]</value>
+	</variable>
+
 	<include name="blk_nowplaying_pill">
 		<!-- The music player pill: thumb, artist and title, the timer (a liked song's ends with ♥), over the song's progress. Drawn by
 		     custom_player.xml (1170) and by the music OSD's rails, as 1170 steps back over the visualisation window -->
@@ -518,28 +539,62 @@
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$EXP[hud_centre_content_1170]" />
 				</include>
+				<control type="group"><!-- probes, ahead of the lines that read them -->
+					<include content="atr_offscreen" />
+					<include content="prb_hud_line_fit">
+						<param name="font" value="description_s" />
+						<param name="hours" value="$EXP[nowplaying_hours]" />
+						<param name="id" value="6040" />
+						<param name="label" value="$VAR[label_nowplaying_name]" />
+						<param name="width" value="259" />
+					</include>
+					<include content="prb_hud_line_fit">
+						<param name="font" value="description_l" />
+						<param name="hours" value="$EXP[nowplaying_hours]" />
+						<param name="id" value="6041" />
+						<param name="label" value="$VAR[label_nowplaying_artist]" />
+						<param name="width" value="259" />
+					</include>
+				</control>
 				<include content="blk_hud_fill">
 					<param name="info" value="Player.Progress" />
 				</include>
-				<include content="grp_wrapper"><!-- the label column ends 20 before the timer: 206 in, 720 - 30 - timer - 20 -->
-					<param name="visible" value="!$EXP[nowplaying_hours]" />
-					<include content="blk_hud_content">
-						<param name="icon" value="$VAR[texture_nowplaying]" />
-						<param name="label_bottom" value="$INFO[MusicPlayer.Title]" />
-						<param name="label_top" value="$INFO[MusicPlayer.Artist]" />
-						<param name="label_width" value="259" /><!-- up to "59:59 / 59:59 ♥" (13 characters at 13.2: 172, the space and ♥ 32.5) -->
-						<param name="thumb" value="$INFO[Player.Art(thumb)]" />
-					</include>
-				</include>
-				<include content="grp_wrapper">
-					<param name="visible" value="$EXP[nowplaying_hours]" />
-					<include content="blk_hud_content">
-						<param name="icon" value="$VAR[texture_nowplaying]" />
-						<param name="label_bottom" value="$INFO[MusicPlayer.Title]" />
-						<param name="label_top" value="$INFO[MusicPlayer.Artist]" />
-						<param name="label_width" value="206" /><!-- "1:02:13 / 1:15:40 ♥" (17 characters at 13.2: 225, the space and ♥ 32.5) -->
-						<param name="thumb" value="$INFO[Player.Art(thumb)]" />
-					</include>
+				<include content="blk_hud_content">
+					<param name="icon" value="$VAR[texture_nowplaying]" />
+					<param name="label_bottom_visible" value="false" />
+					<param name="label_top_visible" value="false" />
+					<param name="label_width" value="484" /><!-- 206 in, to 30 short of the pill's right edge -->
+					<param name="thumb" value="$INFO[Player.Art(thumb)]" />
+					<control type="group"><!-- out on a new song until its split lands, then in 0.5x late, once the probes have measured it -->
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="!$EXP[nowplaying_lines_held]" />
+							<param name="delay" value="0.5x" />
+						</include>
+						<include content="blk_hud_lines"><!-- the column ends 20 before the timer: 720 - 30 - timer - 20 -->
+							<param name="artist_visible" value="!$EXP[nowplaying_hours] + !$EXP[nowplaying_artist_long]" />
+							<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
+							<param name="label_top" value="$VAR[label_nowplaying_artist]" />
+							<param name="title_visible" value="!$EXP[nowplaying_hours] + !$EXP[nowplaying_title_long]" />
+							<param name="version" value="true" />
+							<param name="width" value="259" /><!-- up to "59:59 / 59:59 ♥" (13 characters at 13.2: 172, the space and ♥ 32.5) -->
+						</include>
+						<include content="blk_hud_lines">
+							<param name="artist_visible" value="$EXP[nowplaying_hours] + !$EXP[nowplaying_artist_long]" />
+							<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
+							<param name="label_top" value="$VAR[label_nowplaying_artist]" />
+							<param name="title_visible" value="$EXP[nowplaying_hours] + !$EXP[nowplaying_title_long]" />
+							<param name="version" value="true" />
+							<param name="width" value="206" /><!-- "1:02:13 / 1:15:40 ♥" (17 characters at 13.2: 225, the space and ♥ 32.5) -->
+						</include>
+						<include content="blk_hud_lines">
+							<param name="artist_visible" value="$EXP[nowplaying_artist_long]" />
+							<param name="label_bottom" value="$VAR[label_nowplaying_name]" />
+							<param name="label_top" value="$VAR[label_nowplaying_artist]" />
+							<param name="title_visible" value="$EXP[nowplaying_title_long]" />
+							<param name="version" value="true" />
+							<param name="width" value="484" />
+						</include>
+					</control>
 				</include>
 				<control type="label"><!-- the timer: right aligned 30 in from the pill's right edge, vertically centred -->
 					<width>690</width>
@@ -549,9 +604,98 @@
 					<label>$VAR[label_nowplaying_time]$VAR[label_nowplaying_liked, ]</label>
 					<font>meta</font>
 					<textcolor>ghosted50</textcolor>
+					<include content="ani_hud_lines_slide">
+						<param name="artist_long" value="$EXP[nowplaying_artist_long]" />
+						<param name="title_long" value="$EXP[nowplaying_title_long]" />
+					</include>
 				</control>
 			</control>
 		</include>
+	</include>
+
+	<include name="blk_hud_lines">
+		<!-- A pill's artist and title at one width, where blk_hud_content draws its two labels: plain labels, never scrolled, so a long
+		     line ends in "…" (Kodi draws it only on a label, not a fadelabel). Each line fades in on its own condition, so a pill's widths
+		     are alpha twins. version: the music pill's title, its name and version taking turns -->
+		<param name="artist_visible" />
+		<param name="label_bottom" />
+		<param name="label_top" />
+		<param name="title_visible" />
+		<param name="version" default="false" />
+		<param name="width" />
+		<definition>
+			<control type="label">
+				<top>26</top>
+				<width>$PARAM[width]</width>
+				<height>38</height>
+				<aligny>center</aligny>
+				<label>$PARAM[label_top]</label>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[artist_visible]" />
+				</include>
+			</control>
+			<control type="group">
+				<top>64</top>
+				<width>$PARAM[width]</width>
+				<height>30</height>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$PARAM[title_visible]" />
+				</include>
+				<control type="label">
+					<aligny>center</aligny>
+					<label>$PARAM[label_bottom]</label>
+					<font>description_s</font>
+					<textcolor>ibis</textcolor>
+					<include content="ani_nowplaying_versions" condition="$PARAM[version]">
+						<param name="end" value="0" />
+						<param name="start" value="100" />
+					</include>
+				</control>
+				<include content="txt_nowplaying_version" condition="$PARAM[version]" />
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_nowplaying_version"><!-- the music pill's version, its name's twin; out while the playing song has none (a stream's title gone stale too) -->
+		<control type="label">
+			<aligny>center</aligny>
+			<label>$INFO[Window(home).Property(player_title_version)]</label>
+			<font>description_s</font>
+			<textcolor>ibis</textcolor>
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="$EXP[nowplaying_versioned]" />
+			</include>
+			<include content="ani_nowplaying_versions">
+				<param name="end" value="100" />
+				<param name="start" value="0" />
+			</include>
+		</control>
+	</include>
+
+	<include name="ani_nowplaying_versions">
+		<!-- The title's name and version take turns while it has one: the name 6 s, the version 3 s, crossfading over 1x. A pulse plays
+		     out to the version and back, and its 6 s delay holds the name between passes; the twins' identical timings keep them in step -->
+		<param name="end" />
+		<param name="start" />
+		<definition>
+			<animation type="Conditional" condition="$EXP[nowplaying_versioned]" pulse="true" reversible="false"><!-- not reversible: a new song starts it over at once -->
+				<effect type="fade" start="100" end="100" delay="6000" time="1800" /><!-- each pass's length: the crossfade and half the version's 3 s -->
+				<effect type="fade" start="$PARAM[start]" end="$PARAM[end]" delay="6000" time="transition_1x" tween="sine" easing="inout" />
+			</animation>
+		</definition>
+	</include>
+
+	<include name="ani_hud_lines_slide">
+		<!-- A pill's right label beside the line that keeps the column: up 15 when the title takes the width, down 19 when the artist does,
+		     its digits' centre (DM Mono 22, y 59.8) on the artist's caps (Onest 30, 44.9) or the title's (Onest 24, 79.0) -->
+		<param name="artist_long" />
+		<param name="title_long" />
+		<definition>
+			<animation effect="slide" end="0,-15" time="transition_1x" tween="sine" easing="inout" condition="$PARAM[title_long]">Conditional</animation>
+			<animation effect="slide" end="0,19" time="transition_1x" tween="sine" easing="inout" condition="$PARAM[artist_long]">Conditional</animation>
+		</definition>
 	</include>
 
 	<!-- The game pill's cover, the tiles' order less the icon: a game file has none, and a plugin's icon is often its own -->
