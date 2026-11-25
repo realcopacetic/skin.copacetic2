@@ -27,6 +27,10 @@
 		<value condition="$EXP[lyrics_on] + $EXP[lyrics_synced]">plugin://script.copacetic.helper/?info=lyrics&amp;revision=$INFO[Window(home).Property(lyrics_revision)]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
+	<variable name="content_lyrics_plain"><!-- plain lyrics as content_lyrics, a line the column's 660 would wrap split into rows (the helper measures lyrics_embedded) -->
+		<value condition="$EXP[lyrics_on] + $EXP[lyrics_plain]">plugin://script.copacetic.helper/?info=lyrics_plain&amp;wrap_width=660&amp;wrap_font=lyrics_embedded&amp;revision=$INFO[Window(home).Property(lyrics_revision)]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
 	<variable name="label_lyrics_eyebrow"><!-- LYRICS · SYNCED: what the column shows (meta uppercases); plain lyrics read LYRICS alone -->
 		<value condition="$EXP[lyrics_instrumental]">$LOCALIZE[24013] · $LOCALIZE[31989]</value>
 		<value condition="$EXP[lyrics_searching]">$LOCALIZE[24013] · $LOCALIZE[31902]</value>
@@ -233,7 +237,7 @@
 					<param name="condition" value="$EXP[lyrics_shown] + $EXP[lyrics_plain] + [Player.ShowInfo | !Visualisation.Enabled]" /><!-- the column only: plain lyrics have no stage. Not visualisation_info, whose music OSD term would fade this copy in under the OSD -->
 				</include>
 				<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- a small cover's column, at 915 -->
-				<include content="txt_lyrics_plain" />
+				<include content="ctn_lyrics_plain" />
 			</control>
 		</control>
 	</include>
@@ -287,7 +291,7 @@
 
 	<include name="blk_musicosd_lyrics">
 		<!-- MusicOSD.xml's lyrics over the visualisation's column (which hides its own under the OSD): the browse list 3511, a
-		     copy of the follow list the helper steps until it has focus, or the plain text paged by 3513. Not in rails mode -->
+		     copy of the follow list the helper steps until it has focus, or the plain lines, stepped from 3513. Not in rails mode -->
 		<control type="group" id="4510">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!$EXP[musicosd_rails]" />
@@ -306,7 +310,7 @@
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$EXP[lyrics_on] + $EXP[lyrics_plain]" />
 				</include>
-				<include content="txt_lyrics_plain">
+				<include content="ctn_lyrics_plain">
 					<param name="dim" value="!Control.HasFocus(3513)" />
 					<param name="enable" value="$EXP[lyrics_on] + $EXP[lyrics_plain]" />
 					<param name="onleft" value="4000" /><!-- back to the slot it came from -->
@@ -540,41 +544,66 @@
 		</definition>
 	</include>
 
-	<include name="txt_lyrics_plain">
-		<!-- Plain lyrics: twelve 50 px lines, at 75 % while dimmed, and the page they're on in the jumpbar's style, at 20 %.
-		     The scrollbar 3513 pages the text: the music OSD's copy takes focus (a textbox can't) -->
+	<include name="ctn_lyrics_plain">
+		<!-- Plain lyrics: the helper's lines, one 50 px row each, twelve whole rows in the 600 (a textbox scrolled through a clip, so
+		     some window sizes cut a line), at 75 % while dimmed; the scrollbar 3514 shows the place, at 20 %. Up and Down on the button
+		     3513 step the list a line, to its first and last twelve: the music OSD's copy takes focus there (a focused list moves its
+		     cursor down the rows before it scrolls). The list and scrollbar are disabled, so focus into 4510 lands on 3513 -->
 		<param name="dim" default="true" />
 		<param name="enable" default="false" />
 		<param name="onleft" default="noop" />
 		<definition>
-			<control type="textbox" id="3512">
-				<width>660</width>
+			<control type="fixedlist" id="3512">
+				<enable>false</enable>
+				<left>-62</left><!-- the rows' text at 62, as the browse list's -->
+				<width>722</width>
 				<height>600</height>
-				<pagecontrol>3513</pagecontrol>
-				<autoscroll>false</autoscroll>
-				<label>$INFO[Window(home).Property(lyrics_plain)]</label>
-				<font>lyrics_embedded</font>
-				<textcolor>ghosted</textcolor>
+				<orientation>vertical</orientation>
+				<scrolltime tween="sine" easing="inout">400</scrolltime><!-- = transition_1.333x, as the browse list -->
+				<focusposition>0</focusposition><!-- the selected line is the top row: a step moves the view -->
+				<pagecontrol>3514</pagecontrol>
+				<content sortby="userpreference">$VAR[content_lyrics_plain]</content><!-- as the follow list's -->
+				<itemlayout height="50" width="722">
+					<include content="txt_lyrics_plain_line" />
+				</itemlayout>
+				<focusedlayout height="50" width="722">
+					<include content="txt_lyrics_plain_line" />
+				</focusedlayout>
 				<animation effect="fade" start="100" end="75" time="transition_1x" condition="$PARAM[dim]">Conditional</animation>
 			</control>
-			<control type="scrollbar" id="3513">
-				<enable>$PARAM[enable]</enable>
+			<control type="scrollbar" id="3514">
+				<enable>false</enable>
 				<left>690</left>
 				<width>4</width>
 				<height>600</height>
 				<orientation>vertical</orientation>
-				<showonepage>true</showonepage><!-- focusable on one page too, so Right always reaches plain lyrics -->
+				<showonepage>true</showonepage><!-- a short song's one page shows its full bar -->
 				<texturesliderbackground colordiffuse="ghosted10">common/white.png</texturesliderbackground>
 				<texturesliderbar colordiffuse="ghosted">common/white.png</texturesliderbar>
-				<texturesliderbarfocus colordiffuse="ghosted">common/white.png</texturesliderbarfocus>
-				<onup>noop</onup><!-- the first and last pages stop there -->
-				<ondown>noop</ondown>
+				<animation effect="fade" start="100" end="20" time="transition_1x" condition="$PARAM[dim]">Conditional</animation>
+			</control>
+			<control type="button" id="3513">
+				<enable>$PARAM[enable]</enable>
+				<width>660</width>
+				<height>600</height>
+				<texturefocus />
+				<texturenofocus />
+				<onup condition="Container(3512).HasPrevious">Control.Move(3512,-1)</onup><!-- the list's offset above 0; unmet, the press does nothing -->
+				<ondown condition="Container(3512).HasNext">Control.Move(3512,1)</ondown><!-- the last row not yet in view -->
 				<onleft>$PARAM[onleft]</onleft>
 				<onfocus>SetProperty(lyrics_focus,true,musicosd)</onfocus><!-- the music OSD's copy, the only one focusable: as 3511's -->
 				<onunfocus>ClearProperty(lyrics_focus,musicosd)</onunfocus>
-				<animation effect="fade" start="100" end="20" time="transition_1x" condition="$PARAM[dim]">Conditional</animation>
 			</control>
 		</definition>
+	</include>
+
+	<include name="txt_lyrics_plain_line">
+		<!-- One row of plain lyrics: the line at the column's 660, in their 50 px font -->
+		<include content="txt_lyrics_line">
+			<param name="font" value="lyrics_embedded" />
+			<param name="height" value="50" />
+			<param name="label" value="$INFO[ListItem.Label]" />
+		</include>
 	</include>
 
 	<include name="txt_lyrics_state">
