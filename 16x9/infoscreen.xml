@@ -32,36 +32,31 @@
 		     Window.Is: 9300's own $VAR takes the dialog's context, so movie info over add-on info serves its own -->
 		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=840,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_source=Control.GetLabel(6935)</value><!-- each art read whole by its source: the logo's infolabel, the background's probe 6935 -->
 	</variable>
-	<variable name="content_metadata_item"><!-- random_pick=genre: one genre for Similar, every director for More from. No genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it. Movies ask for the trailer alone, with Also in info -->
+	<variable name="content_metadata_item"><!-- random_pick=genre: one genre for Similar, every director for More from. No genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it. Movies ask for the trailer alone, with Also in info.
+	     genre_chips: the Genre chips' names in 22 characters, the 360 column less two chips' 24 padding and their 12 gap at meta's 13.2 advance (DM Mono); album_format: an album's Format chips -->
 		<value condition="Window.Is(addoninformation)">none</value><!-- an add-on has no library entry: the page reads its own ListItem.Addon* labels. Window.Is: 9000's own $VAR takes
 		     the dialog's context, so movie info over add-on info still serves (as 9300's add-on row; nested rows can't) -->
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
-		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
+		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22&amp;album_format=true</value>
 	</variable>
-	<variable name="content_popularity_label_item"><!-- music info: the item's popularity word (9030) for the meta row, Deezer's ("Charting", "#2 song"); with Deezer off in the helper's settings by your plays ("Your #3 artist", "Your #2 song").
+	<variable name="content_popularity_label_item"><!-- music info: the item's popularity word (9030) for its pill (an album's progress row, an artist's or song's divider row), Deezer's ("Charting", "#2 song"); with Deezer off in the helper's settings by your plays ("Your #3 artist", "Your #2 song").
 	     The helper answers from its cache and asks the network aside, serving 9030 again if the word changes -->
 		<value condition="Addon.SettingBool(script.copacetic.helper,deezer) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)">info=popularity_label&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]</value>
 		<value>none</value>
 	</variable>
-	<variable name="label_popularity_word"><!-- 9030's word for the meta row, only once it is this item's: after a hop 9030 holds the last item's until the helper answers, as 9000 does (infoscreen_metadata_ready) -->
-		<value condition="String.IsEqual(Container(9030).ListItem.Property(dbid),ListItem.DBID) + String.IsEqual(Container(9030).ListItem.Property(dbtype),ListItem.DBType)">$INFO[Container(9030).ListItem.Label]</value>
+	<expression name="infoscreen_popularity_word">!String.IsEmpty(Container(9030).ListItem.Label) + String.IsEqual(Container(9030).ListItem.Property(dbid),ListItem.DBID) + String.IsEqual(Container(9030).ListItem.Property(dbtype),ListItem.DBType)</expression><!-- 9030 holds this item's word: after a hop it holds the last item's until the helper answers, as 9000 does (infoscreen_metadata_ready) -->
+	<variable name="label_popularity_word"><!-- 9030's word for the pills, only once it is this item's -->
+		<value condition="$EXP[infoscreen_popularity_word]">$INFO[Container(9030).ListItem.Label]</value>
 	</variable>
 	<expression name="infoscreen_listenbrainz">!String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))</expression><!-- a ListenBrainz token in the helper's settings: the helper calls ListenBrainz only then -->
 	<expression name="infoscreen_popularity">$EXP[infoscreen_listenbrainz] | Addon.SettingBool(script.copacetic.helper,deezer)</expression><!-- a popularity source on in the helper's settings (ListenBrainz token, Rank music with Deezer): Top songs and the popularity order call the helper only then -->
 	<expression name="infoscreen_metadata_ready">String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + String.IsEqual(Container(9000).ListItem.Property(dbid),ListItem.DBID)</expression><!-- 9000 holds this item's metadata: rails built from it (path_ready) wait, so they never fetch for the last item's director or artist -->
-	<variable name="id_details_art"><!-- the details art frame that shows: an episode's 16:9 thumb, else the poster -->
-		<value condition="String.IsEqual(ListItem.DBType,episode)">4047</value>
-		<value>4046</value>
-	</variable>
-	<variable name="vpad_details_art"><!-- the bar's gap under it: the views' 30 under an episode's thumb; 13 under the poster, mid-way in the 30 left above the screen's edge -->
-		<value condition="String.IsEqual(ListItem.DBType,episode)">30</value>
-		<value>13</value>
-	</variable>
-	<variable name="content_progressbar_item"><!-- video info: the dialog item's bar under the art frame (id_details_art, vpad_details_art), probe 6911; a rail's is probe 6910's.
-	     Served last of the item's lists, as its row waits for the page to be laid out (the helper reads the frame's place) -->
-		<value condition="!$EXP[infoscreen_page_ready] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">wait</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">info=progressbar&amp;target=item&amp;anchor_id=$VAR[id_details_art]&amp;outside=below&amp;vpad=$VAR[vpad_details_art]&amp;track_w=300&amp;track_h=4&amp;target_id=4010&amp;img_h=2</value><!-- kept on the other tabs, so a return to Play needs no new serve: blk_progressbar fades it with the page -->
+	<expression name="infoscreen_bar">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,album)</expression><!-- the types the details page serves a bar for; the rest draw the divider row in its place -->
+	<variable name="content_progressbar_item"><!-- video and music info: the dialog item's bar in the details stack's progress row (blk_details, ids 4050-4054), probe 6911; a rail's is probe 6910's (4010).
+	     Coords inside the row: a grouplist gives its controls no screen place the helper could read. Served last of the item's lists, after the page is laid out -->
+		<value condition="!$EXP[infoscreen_page_ready] + $EXP[infoscreen_bar]">wait</value>
+		<value condition="$EXP[infoscreen_bar]">info=progressbar&amp;target=item&amp;coords=0,13,300,4&amp;target_id=4050&amp;img_h=2</value><!-- kept on the other tabs, so a return to Play needs no new serve: blk_progressbar fades it with the page -->
 		<value>none</value>
 	</variable>
 
@@ -69,6 +64,7 @@
 	     the entrance Home's menu bar uses; alpha only, so the tabs can still take focus from the rails -->
 	<include name="blk_infoscreen_page">
 		<param name="addon" default="false" /><!-- add-on info: the add-on's icon on the plate, and its own tabs and Manage rows -->
+		<param name="window" /><!-- the dialog, for the details page's bar (blk_details); add-on info has none -->
 		<definition>
 			<control type="group">
 				<include content="ani_conditional_fade0x"><!-- the open: nothing until the floor is down and the logo sized; the blocks then stagger in (blk_details) -->
@@ -83,6 +79,7 @@
 					<param name="art_top" value="$PARAM[art_top]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="grid_height" value="$PARAM[grid_height]" />
+					<param name="window" value="$PARAM[window]" />
 				</include>
 				<include content="blk_infoscreen_manage" condition="!$PARAM[addon]">
 					<param name="items" value="infoscreen_manage_items" />
@@ -117,9 +114,9 @@
 			<param name="delay_zoom_slide" value="1x" />
 		</include>
 	</include>
-	<include name="efx_infoscreen_step3">
+	<include name="efx_infoscreen_step3"><!-- the grid's left column: a show's waits for 9000, as its Created by may take two lines and move the rows under it -->
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + [!String.IsEqual(ListItem.DBType,tvshow) | $EXP[infoscreen_metadata_current]]" />
 			<param name="delay_fade" value="1.125x" />
 			<param name="delay_zoom_slide" value="1.375x" />
 		</include>
@@ -132,7 +129,7 @@
 		</include>
 	</include>
 
-	<include name="img_details_art"><!-- the details art frame, the progress bar's anchor (id_details_art) -->
+	<include name="img_details_art"><!-- the details art frame -->
 		<control type="image" id="$PARAM[id]">
 			<visible>$PARAM[visible]</visible>
 			<left>1200</left>
@@ -146,6 +143,7 @@
 				<param name="condition" value="$EXP[infoscreen_page_in]" />
 				<param name="time" value="0.75x" />
 			</include>
+			<nested />
 		</control>
 	</include>
 
@@ -189,7 +187,8 @@
 		<param name="art_height" default="900" />
 		<param name="art_top" default="150" />
 		<param name="diffuse" default="diffuses/infoscreen_poster" />
-		<param name="grid_height" default="435" /><!-- five slate rows; add-on info has three -->
+		<param name="grid_height" default="435" /><!-- the dialog's tallest grid, five slate rows; music info's 473 also holds an album's two-line artist, add-on info's 255 three rows. Each type's worst case fits the 900 stack -->
+		<param name="window" /><!-- the dialog the bar's expressions are built for (mappings_windows.json) -->
 		<definition>
 			<include content="img_details_addon" condition="$PARAM[addon]" />
 			<include content="img_details_art" condition="!$PARAM[addon]">
@@ -199,13 +198,28 @@
 				<param name="id" value="4046" />
 				<param name="visible" value="!String.IsEqual(ListItem.DBType,episode)" />
 			</include>
-			<include content="img_details_art" condition="!$PARAM[addon]"><!-- an episode: its thumb 16:9, centred where the 2:3 poster sits -->
+			<include content="img_details_art" condition="!$PARAM[addon]"><!-- an episode: its thumb 16:9 under its show's logo, the two centred where the 2:3 poster sits; with no logo the thumb alone -->
 				<param name="art_height" value="338" />
-				<param name="art_top" value="431" />
+				<param name="art_top" value="517" />
 				<param name="diffuse" value="diffuses/grid_fanart_small" /><!-- nearest 16:9 corners to infoscreen_poster's at 600 wide -->
 				<param name="id" value="4047" />
 				<param name="visible" value="String.IsEqual(ListItem.DBType,episode)" />
+				<animation effect="slide" end="0,-86" time="0" condition="!$EXP[art_clearlogo_present_details]">Conditional</animation><!-- centred alone: 431 -->
 			</include>
+			<control type="image"><!-- an episode's show logo, 60 over its thumb: its title leads the stack -->
+				<visible>String.IsEqual(ListItem.DBType,episode) + $EXP[art_clearlogo_present_details]</visible>
+				<left>1200</left>
+				<top>277</top>
+				<width>600</width>
+				<height>180</height>
+				<aspectratio align="center" aligny="bottom">keep</aspectratio>
+				<texture>$VAR[texture_clearlogo_details]</texture>
+				<fadetime>transition_0.5x</fadetime>
+				<include content="efx_widget_conditional">
+					<param name="condition" value="$EXP[infoscreen_page_in]" />
+					<param name="time" value="0.75x" />
+				</include>
+			</control>
 			<include content="grp_stack">
 				<param name="height" value="900" />
 				<param name="left" value="120" />
@@ -213,28 +227,28 @@
 				<param name="visible" value="true" />
 				<param name="width" value="960" /><!-- 120 to 1080: the art's 120 gap, then the art 120 in from the right edge -->
 				<itemgap>45</itemgap>
-				<usecontrolcoords>$PARAM[addon]</usecontrolcoords><!-- add-on info's summary and description close their gaps to the grid's 15 with a negative top -->
+				<usecontrolcoords>true</usecontrolcoords><!-- the tops below count: the grid's spacer and add-on info's 15 gaps under its summary -->
+				<control type="label"><!-- a season with a logo: Season 3 over its show's logo; with none the identity names both -->
+					<visible>String.IsEqual(ListItem.DBType,season) + $EXP[art_clearlogo_present_details]</visible>
+					<height>60</height><!-- one line of title_wide_l, as the identity's -->
+					<label>$INFO[ListItem.Label]</label>
+					<font>title_wide_l</font>
+					<textcolor>ghosted</textcolor>
+					<include content="efx_infoscreen_step1" />
+				</control>
 				<include content="blk_identity">
 					<param name="clearlogo" value="true" />
 					<param name="clearlogo_height" value="240" /><!-- 9300's serve sets the logo's own height, up to this -->
 					<param name="clearlogo_id" value="4045" />
-					<param name="clearlogo_present" value="$EXP[art_clearlogo_present_details]" />
+					<param name="clearlogo_present" value="$EXP[art_clearlogo_present_details] + !String.IsEqual(ListItem.DBType,episode)" /><!-- an episode's logo sits over its thumb -->
 					<param name="clearlogo_texture" value="$VAR[texture_clearlogo_details]" />
 					<param name="entrance" value="efx_infoscreen_step1" />
 					<param name="height_max" value="120" /><!-- two lines of title_wide_l -->
-					<param name="identity_label" value="$VAR[label_identity_show_details]" />
+					<param name="identity_label" value="$VAR[label_identity_stack]" />
 					<param name="text_width" value="960" /><!-- the stack's width -->
 					<param name="textcolor" value="ghosted" /><!-- the title with no logo -->
-					<param name="width" value="640" /><!-- the logo's max width -->
+					<param name="width" value="840" /><!-- the logo's box, 840 x 240 -->
 				</include>
-				<control type="label"><!-- a season or episode: the item itself under its show's identity (Ash, 17 Nov: the dialog named the show, not the item) -->
-					<visible>[String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.TVShowTitle)</visible><!-- with no show, the identity is the item already -->
-					<height>44</height><!-- title_wide_s's line, one line: 240 + 44 + 45 + 435 and three 45 gaps fill the 900 stack (899) -->
-					<label>$VAR[label_line_details]</label>
-					<font>title_wide_s</font>
-					<textcolor>ibis</textcolor>
-					<include content="efx_infoscreen_step1" />
-				</control>
 				<control type="grouplist"><!-- meta row: stars, then the label; with no rating the label closes up -->
 					<height>45</height>
 					<orientation>horizontal</orientation>
@@ -250,35 +264,47 @@
 						<textcolor>ghosted</textcolor>
 					</control>
 				</control>
-				<control type="grouplist"><!-- grid: two columns of slates; the left is wider for names, the right fits the stream rows at description_l.
+				<control type="group"><!-- progress row, 30 for every type so the grid never moves: the bar, else the divider -->
+					<height>30</height>
+					<include content="efx_infoscreen_step2" />
+					<include content="blk_progressbar" condition="!$PARAM[addon]"><!-- the item's own bar; 4010, the rails', stays under their cells (windows.xml) -->
+						<param name="ids" value="405" />
+						<param name="textcolor" value="ghosted75" />
+						<param name="visible" value="$EXP[infoscreen_page_in] + Control.IsVisible(9010) + $EXP[infoscreen_bar]" /><!-- not while 9010 is hidden, as it still holds the last rail row (it fires its serve as it shows) -->
+						<param name="window" value="$PARAM[window]" />
+					</include>
+					<include content="grp_details_divider" />
+				</control>
+				<control type="grouplist"><!-- grid: two columns of slates; the left is wider for names, the right holds the chips.
 				     With the left column empty, the right closes up to the stack's edge -->
 					<height>$PARAM[grid_height]</height>
 					<orientation>horizontal</orientation>
 					<itemgap>30</itemgap>
 					<control type="grouplist">
 						<visible>$EXP[slate_visible_l1] | $EXP[slate_visible_l2] | $EXP[slate_visible_l3] | $EXP[slate_visible_l4] | $EXP[slate_visible_l5] | String.IsEqual(ListItem.DBType,set)</visible><!-- a set keeps it: a library set's only left slate, Studio, waits on 9000 and may end empty -->
-						<width>500</width>
+						<width>570</width>
 						<orientation>vertical</orientation>
 						<itemgap>15</itemgap>
+						<usecontrolcoords>true</usecontrolcoords><!-- each value's -15 sits it under its caption -->
 						<include content="efx_infoscreen_step3" />
-						<include content="blk_infoscreen_slate">
+						<include content="blk_infoscreen_slate_text">
 							<param name="slot" value="l1" />
 						</include>
-						<include content="blk_infoscreen_slate">
+						<include content="blk_infoscreen_slate_text">
 							<param name="slot" value="l2" />
 						</include>
-						<include content="blk_infoscreen_slate">
+						<include content="blk_infoscreen_slate_text">
 							<param name="slot" value="l3" />
 						</include>
-						<include content="blk_infoscreen_slate">
+						<include content="blk_infoscreen_slate_text">
 							<param name="slot" value="l4" />
 						</include>
-						<include content="blk_infoscreen_slate">
+						<include content="blk_infoscreen_slate_text">
 							<param name="slot" value="l5" />
 						</include>
 					</control>
 					<control type="grouplist">
-						<width>430</width>
+						<width>360</width>
 						<orientation>vertical</orientation>
 						<itemgap>15</itemgap>
 						<include content="efx_infoscreen_step4" />
@@ -299,40 +325,153 @@
 						</include>
 					</control>
 				</control>
+				<include content="grp_details_grid_spacer"><!-- video info's grid holds five rows (435): a show's and a music video's have four, a season's three, a set's one -->
+					<param name="condition" value="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,musicvideo)" />
+					<param name="top" value="-136" /><!-- 90 less, -90 - 45 - 1 -->
+				</include>
+				<include content="grp_details_grid_spacer">
+					<param name="condition" value="String.IsEqual(ListItem.DBType,season)" />
+					<param name="top" value="-226" /><!-- 180 less, -180 - 45 - 1 -->
+				</include>
+				<include content="grp_details_grid_spacer">
+					<param name="condition" value="String.IsEqual(ListItem.DBType,set)" />
+					<param name="top" value="-406" /><!-- 360 less, -360 - 45 - 1 -->
+				</include>
+				<include content="grp_details_grid_spacer"><!-- music info's holds an album's (473): an artist's five rows, a song's four with three two-line values -->
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist)" />
+					<param name="top" value="-84" /><!-- 38 less, -38 - 45 - 1 -->
+				</include>
+				<include content="grp_details_grid_spacer"><!-- an artist's three left rows: the right's fifth and fourth only with every cell, or four (Kodi's, there at the open) -->
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]" />
+					<param name="top" value="-136" />
+				</include>
+				<include content="grp_details_grid_spacer">
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![[$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]]" />
+					<param name="top" value="-136" />
+				</include>
+				<include content="grp_details_grid_spacer">
+					<param name="condition" value="String.IsEqual(ListItem.DBType,song)" />
+					<param name="top" value="-60" /><!-- 14 less, -14 - 45 - 1 -->
+				</include>
+				<include content="txt_details_wide"><!-- an artist's disambiguation, under both columns -->
+					<param name="caption" value="$LOCALIZE[39026]" />
+					<param name="value" value="$INFO[ListItem.Property(artist_disambiguation)]" />
+					<param name="visible" value="String.IsEqual(ListItem.DBType,artist) + !String.IsEmpty(ListItem.Property(artist_disambiguation))" />
+				</include>
 				<include content="blk_details_addon_text" condition="$PARAM[addon]" />
 			</include>
 		</definition>
 	</include>
 
-	<!-- add-on info: the summary and the description across both columns under the grid, 15 apart as its rows (the stack's
-	     45 gap less a negative top). The description shows four lines, then scrolls (the textbox default) -->
-	<include name="blk_details_addon_text">
-		<control type="group">
-			<visible>!String.IsEmpty(ListItem.AddonSummary)</visible>
-			<top>-30</top>
-			<height>75</height>
-			<include content="efx_infoscreen_step4" />
-			<control type="label">
-				<height>37</height>
-				<label>$LOCALIZE[20037]</label>
-				<font>description_s</font>
-				<textcolor>ghosted50</textcolor>
+	<!-- the grid's height for a type with fewer rows than the dialog's grid holds: the stack closes up by the rows it lacks, so it centres on
+	     the rows the type has. A visible control's top counts in the stack (usecontrolcoords), here less the 45 gap it adds and its 1 height -->
+	<include name="grp_details_grid_spacer">
+		<param name="condition" />
+		<param name="top" /><!-- minus the height the type lacks, the 45 gap and the 1 height -->
+		<definition>
+			<control type="group">
+				<visible>$PARAM[condition]</visible>
+				<top>$PARAM[top]</top>
+				<height>1</height>
 			</control>
-			<control type="label">
-				<top>37</top>
-				<height>38</height>
-				<label>$INFO[ListItem.AddonSummary]</label>
-				<font>description_l</font>
-				<textcolor>ibis</textcolor>
+		</definition>
+	</include>
+
+	<!-- the progress row with no bar (an artist, song, add-on or music video): a 2 px ghosted10 line across the stack; an artist's or song's
+	     popularity word in the bar's pill at its start, the line 20 after it -->
+	<expression name="infoscreen_popularity_pill">[String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + $EXP[infoscreen_popularity_word]</expression>
+	<include name="grp_details_divider">
+		<control type="group">
+			<visible>!$EXP[infoscreen_bar]</visible>
+			<control type="grouplist">
+				<width>960</width>
+				<height>30</height>
+				<orientation>horizontal</orientation>
+				<itemgap>20</itemgap>
+				<control type="button"><!-- the pill's width, never drawn: its label and 15 caps (auto width is text + 2 x offset) -->
+					<enable>false</enable>
+					<width>auto</width>
+					<height>30</height>
+					<textoffsetx>15</textoffsetx>
+					<label>$VAR[label_popularity_word]</label>
+					<font>scroll_letter</font>
+					<disabledcolor>transparent</disabledcolor>
+				</control>
+				<control type="group"><!-- 1 wide, so the grouplist draws it; the line runs on to its clip at 960. It and the full line
+				     below cross-fade, so the line never jumps when the word arrives -->
+					<width>1</width>
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[infoscreen_popularity_pill]" />
+					</include>
+					<include content="img_divider_horizontal">
+						<top>14</top>
+						<width>960</width>
+					</include>
+				</control>
+			</control>
+			<control type="group"><!-- no word: the line from the row's start -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[infoscreen_popularity_pill]" />
+				</include>
+				<include content="img_divider_horizontal">
+					<top>14</top>
+					<width>960</width>
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[infoscreen_popularity_pill]</visible>
+				<width>400</width>
+				<height>30</height>
+				<include content="ani_visible_fade1x" />
+				<include content="grp_progressbar_pill">
+					<param name="align" value="left" />
+					<param name="label" value="$VAR[label_popularity_word]" />
+					<param name="label_left" value="15" />
+					<param name="label_width" value="385" />
+				</include>
 			</control>
 		</control>
+	</include>
+
+	<!-- a caption over a one-line value across the stack's width: an artist's disambiguation, add-on info's summary -->
+	<include name="txt_details_wide">
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<height>75</height>
+				<include content="efx_infoscreen_step4" />
+				<control type="label">
+					<height>37</height>
+					<label>$PARAM[caption]</label>
+					<font>description_s</font>
+					<textcolor>ibis</textcolor>
+				</control>
+				<control type="label">
+					<top>37</top>
+					<height>38</height>
+					<label>$PARAM[value]</label>
+					<font>description_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- add-on info: the summary under the grid, 45 apart as the stack's blocks; the description 15 under it, as the grid's rows (a negative top
+	     takes 30 off the stack's gap). The description shows four lines, then scrolls (the textbox default) -->
+	<include name="blk_details_addon_text">
+		<include content="txt_details_wide">
+			<param name="caption" value="$LOCALIZE[20037]" />
+			<param name="value" value="$INFO[ListItem.AddonSummary]" />
+			<param name="visible" value="!String.IsEmpty(ListItem.AddonSummary)" />
+		</include>
 		<control type="label">
 			<visible>!String.IsEmpty(ListItem.AddonDescription)</visible>
 			<top>-30</top>
 			<height>37</height>
 			<label>$LOCALIZE[21821]</label>
 			<font>description_s</font>
-			<textcolor>ghosted50</textcolor>
+			<textcolor>ibis</textcolor>
 			<include content="efx_infoscreen_step4" />
 		</control>
 		<control type="textbox">
@@ -342,7 +481,7 @@
 			<height min="0" max="143">auto</height><!-- four lines of description_l, as billboard's body (notes: Line caps): the centred stack ends nearer the icon -->
 			<label>$INFO[ListItem.AddonDescription]</label>
 			<font>description_l</font>
-			<textcolor>ibis</textcolor>
+			<textcolor>ghosted</textcolor>
 			<include content="efx_infoscreen_step4" />
 		</control>
 	</include>
@@ -358,21 +497,48 @@
 		<value>$LOCALIZE[305]</value>
 	</variable>
 
-	<!-- the info dialogs' slate cell: txt_slate fed by the slot's caption, value and visibility; a Video, Audio or
-	     Subtitles cell draws its value as chips (Ash, 17 Nov) -->
+	<!-- the info dialogs' slate cells. Right column: txt_slate fed by the slot's caption and visibility, its value as chips (Ash, 25 Nov):
+	     Video, Audio, Subtitles, Genre and Format draw their parts, any other cell its value as one chip -->
 	<include name="blk_infoscreen_slate">
 		<definition>
 			<include content="txt_slate">
 				<param name="caption" value="$VAR[label_caption_slate_$PARAM[slot]]" />
 				<param name="chips" value="true" />
 				<param name="slot" value="$PARAM[slot]" />
-				<param name="value" value="$VAR[label_value_slate_$PARAM[slot]]" />
-				<param name="value_visible" value="!$EXP[slate_chips_$PARAM[slot]]" />
+				<param name="value" value="" />
+				<param name="value_visible" value="false" />
 				<param name="visible" value="$EXP[slate_visible_$PARAM[slot]]" />
 			</include>
 		</definition>
 	</include>
-	<include name="txt_slate"><!-- a grid cell: caption over value; hidden, its column closes up. The info dialogs and PVR info -->
+	<!-- left column: caption and value as the column's own controls, so a value of two lines (slate_wrap) grows its column. The column uses
+	     its controls' tops: a value's -15 takes the column's gap off, sitting it under its caption -->
+	<include name="blk_infoscreen_slate_text">
+		<control type="label">
+			<visible>$EXP[slate_visible_$PARAM[slot]]</visible>
+			<height>37</height>
+			<label>$VAR[label_caption_slate_$PARAM[slot]]</label>
+			<font>description_s</font>
+			<textcolor>ibis</textcolor>
+		</control>
+		<control type="label">
+			<visible>$EXP[slate_visible_$PARAM[slot]] + !$EXP[slate_wrap_$PARAM[slot]]</visible>
+			<top>-15</top>
+			<height>38</height>
+			<label>$VAR[label_value_slate_$PARAM[slot]]</label>
+			<font>description_l</font>
+			<textcolor>ghosted</textcolor>
+		</control>
+		<control type="textbox"><!-- one line, or two then cut (Kodi's textbox height is its text's, clamped: GUITextBox.cpp UpdateInfo) -->
+			<visible>$EXP[slate_visible_$PARAM[slot]] + $EXP[slate_wrap_$PARAM[slot]]</visible>
+			<top>-15</top>
+			<height min="38" max="76">auto</height>
+			<label>$VAR[label_value_slate_$PARAM[slot]]</label>
+			<font>description_l</font>
+			<textcolor>ghosted</textcolor>
+		</control>
+	</include>
+	<include name="txt_slate"><!-- a grid cell: caption over value; hidden, its column closes up. The info dialogs' right column and PVR info -->
 		<param name="caption" />
 		<param name="chips" default="false" />
 		<param name="slot" default="" />
@@ -387,7 +553,7 @@
 					<height>37</height>
 					<label>$PARAM[caption]</label>
 					<font>description_s</font>
-					<textcolor>ghosted50</textcolor>
+					<textcolor>ibis</textcolor>
 				</control>
 				<control type="label">
 					<visible>$PARAM[value_visible]</visible>
@@ -395,7 +561,7 @@
 					<height>38</height>
 					<label>$PARAM[value]</label>
 					<font>description_l</font>
-					<textcolor>ibis</textcolor>
+					<textcolor>ghosted</textcolor>
 				</control>
 				<include content="grp_slate_chips_$PARAM[chips]"><!-- keyed, so the PVR cells register no include condition -->
 					<param name="slot" value="$PARAM[slot]" />
@@ -404,13 +570,16 @@
 		</definition>
 	</include>
 	<include name="grp_slate_chips_false"><!-- nothing: the cell keeps its text value. Keep this comment: an include with no child node isn't registered --></include>
-	<include name="grp_slate_chips_true"><!-- the stream parts, one chip each; an empty part's chip hides and the row closes up -->
+	<include name="grp_slate_chips_true"><!-- the cell's parts, one chip each; an empty part's chip hides and the row closes up -->
 		<control type="grouplist">
-			<visible>$EXP[slate_chips_$PARAM[slot]]</visible>
 			<top>37</top>
 			<height>38</height>
 			<orientation>horizontal</orientation>
 			<itemgap>12</itemgap>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_value_slate_$PARAM[slot]]" />
+				<param name="visible" value="!$EXP[slate_chips_$PARAM[slot]]" /><!-- any other cell: its value -->
+			</include>
 			<include content="btn_chip">
 				<param name="label" value="$VAR[label_resolution_listitem]" />
 				<param name="visible" value="$EXP[slate_chips_video_$PARAM[slot]]" /><!-- the slot's own test is VideoResolution -->
@@ -435,16 +604,32 @@
 				<param name="label" value="$VAR[label_language_subtitle]$VAR[label_subtitles_more, ]" />
 				<param name="visible" value="$EXP[slate_chips_subtitles_$PARAM[slot]]" /><!-- the slot's own test is SubtitleLanguage -->
 			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_genre_chip_first]" />
+				<param name="visible" value="$EXP[slate_chips_genre_$PARAM[slot]] + $EXP[infoscreen_metadata_current]" /><!-- none while 9000 loads (it holds the last item's): the cell keeps its caption -->
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_second)]$INFO[Container(9000).ListItem.Property(genre_more), +]" />
+				<param name="visible" value="$EXP[slate_chips_genre_$PARAM[slot]] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(genre_second))" />
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_format_codec]" />
+				<param name="visible" value="$EXP[slate_chips_format_$PARAM[slot]] + [String.IsEqual(ListItem.DBType,song) | $EXP[infoscreen_metadata_current]]" /><!-- an album's from 9000, once it is this album's -->
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$VAR[label_format_detail]" />
+				<param name="visible" value="$EXP[slate_chips_format_$PARAM[slot]] + [[String.IsEqual(ListItem.DBType,song) + $EXP[format_detail_song]] | $EXP[infoscreen_metadata_current]]" /><!-- an album's codec comes with its detail -->
+			</include>
 		</control>
 	</include>
-	<include name="btn_chip"><!-- a stream detail in a 2 px ghosted20 outline, as wide as its text: the 1× texture's 9 px caps keep their corners -->
+	<include name="btn_chip"><!-- a detail in a 2 px ghosted20 outline, as wide as its text: the 1× texture's 9 px caps keep their corners -->
 		<param name="label" />
 		<param name="visible" />
 		<definition>
 			<control type="button">
 				<visible>$PARAM[visible]</visible>
 				<enable>false</enable><!-- never focusable; a disabled button still draws its nofocus texture -->
-				<width max="209">auto</width><!-- two chips and their gap fill the 430 column at most; a longer text truncates inside its outline -->
+				<width max="360">auto</width><!-- the column: a longer text truncates inside its outline -->
 				<height>38</height>
 				<aligny>center</aligny>
 				<textoffsetx>12</textoffsetx>
@@ -455,6 +640,32 @@
 			</control>
 		</definition>
 	</include>
+
+	<!-- the Genre chips (9000's genre_first, genre_second, genre_more: the helper folds two that don't fit the column into one, FIRST +N) -->
+	<variable name="label_genre_chip_first">
+		<value condition="String.IsEmpty(Container(9000).ListItem.Property(genre_second))">$INFO[Container(9000).ListItem.Property(genre_first)]$INFO[Container(9000).ListItem.Property(genre_more), +]</value>
+		<value>$INFO[Container(9000).ListItem.Property(genre_first)]</value>
+	</variable>
+	<!-- the Format chips: the codec, then a lossless file's sample rate or a lossy one's bitrate (an .m4a lossless above 320 kbps, as the
+	     helper's album_format). A song's from Kodi's labels; an album's its songs' most common, from 9000 -->
+	<expression name="format_lossless_song">String.IsEqual(ListItem.FileExtension,flac) | String.IsEqual(ListItem.FileExtension,alac) | String.IsEqual(ListItem.FileExtension,wav) | String.IsEqual(ListItem.FileExtension,aif) | String.IsEqual(ListItem.FileExtension,aiff) | String.IsEqual(ListItem.FileExtension,ape) | String.IsEqual(ListItem.FileExtension,wv) | String.IsEqual(ListItem.FileExtension,dsf) | String.IsEqual(ListItem.FileExtension,dff) | String.IsEqual(ListItem.FileExtension,tta) | [String.IsEqual(ListItem.FileExtension,m4a) + Integer.IsGreater(ListItem.BitRate,320)]</expression>
+	<expression name="format_detail_song">[$EXP[format_lossless_song] + !String.IsEmpty(ListItem.SampleRate)] | [!$EXP[format_lossless_song] + !String.IsEmpty(ListItem.BitRate)]</expression>
+	<variable name="label_format_codec">
+		<value condition="String.IsEqual(ListItem.DBType,song)">$INFO[ListItem.FileExtension]</value>
+		<value>$INFO[Container(9000).ListItem.Property(format_codec)]</value>
+	</variable>
+	<variable name="label_format_detail">
+		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[Container(9000).ListItem.Property(format_samplerate),, $LOCALIZE[31129]]$INFO[Container(9000).ListItem.Property(format_bitrate),, $LOCALIZE[31128]]</value>
+		<value condition="$EXP[format_lossless_song]">$INFO[ListItem.SampleRate,, $LOCALIZE[31129]]</value>
+		<value>$INFO[ListItem.BitRate,, $LOCALIZE[31128]]</value>
+	</variable>
+
+	<!-- a show's Status chip: never for one that has ended -->
+	<expression name="infoscreen_status_running">!String.IsEmpty(ListItem.Status) + !String.IsEqual(ListItem.Status,Ended) + !String.StartsWith(ListItem.Status,Cancel)</expression><!-- TMDb's Canceled, or Cancelled -->
+	<variable name="label_status_details">
+		<value condition="String.IsEqual(ListItem.Status,Returning Series)">$LOCALIZE[31999]</value>
+		<value>$INFO[ListItem.Status]</value>
+	</variable>
 
 	<!-- rating stars in the artwork's star colour. 240x48, the 2x strips' (480x96) own size,
 	     so keep draws them unscaled; 1.5 over the 45 row each side -->
@@ -1058,8 +1269,7 @@
 		<value>plugin://script.copacetic.helper/?info=similar_music&amp;type=album&amp;id=$INFO[ListItem.DBID]&amp;seed=album&amp;limit=20&amp;randomise=$INFO[Window(home).Property(random_seed)]&amp;label=$INFO[ListItem.Genre]&amp;exclude_value=$INFO[ListItem.Album]</value>
 	</variable>
 
-	<variable name="label_line_details"><!-- the line under a season's or episode's show identity: Season 1; 2x05 • Title, as the views' season x episode (label_episode_{region}); the title alone with no episode number -->
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label]</value>
+	<variable name="label_line_details"><!-- an episode's title: 2x05 • Title, as the views' season x episode (label_episode_{region}); the title alone with no episode number -->
 		<value condition="String.IsEmpty(ListItem.Season) | String.IsEmpty(ListItem.Episode)">$INFO[ListItem.Title]</value><!-- Kodi leaves Season empty below 0 (a plugin episode) -->
 		<value condition="Integer.IsLess(ListItem.Episode,10)">$INFO[ListItem.Season]$INFO[ListItem.Episode,x0]$INFO[ListItem.Title, • ]</value>
 		<value>$INFO[ListItem.Season]$INFO[ListItem.Episode,x]$INFO[ListItem.Title, • ]</value>
@@ -1069,25 +1279,21 @@
 		<value condition="Integer.IsGreater(ListItem.PercentPlayed,0) + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31100] $INFO[ListItem.EndTimeResume]</value>
 	</variable>
 
-	<variable name="label_artist_date"><!-- one date: born for a person, formed for anyone else, each falling back to the other; the grid names both -->
-		<value condition="!String.IsEmpty(ListItem.Property(artist_formed)) + [!String.IsEqual(ListItem.Property(artist_type),Person) | String.IsEmpty(ListItem.Property(artist_born))]">$INFO[ListItem.Property(artist_formed)]</value>
-		<value>$INFO[ListItem.Property(artist_born)]</value>
-	</variable>
-
 	<variable name="label_set_years"><!-- a set: 1999–2003, or one year, once 9000 holds this set; empty until then, or when its films have no year -->
 		<value condition="$EXP[infoscreen_metadata_ready]">$INFO[Container(9000).ListItem.Property(set_first_year)]$INFO[Container(9000).ListItem.Property(set_last_year),–]</value>
 	</variable>
 
-	<variable name="label_identity_show_details"><!-- the Play tab's identity: a season or episode is its show's, with the item on the line under it (label_line_details) -->
-		<value condition="[String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
-		<value>$VAR[label_identity_details]</value>
+	<variable name="label_identity_stack"><!-- the Play tab's title with no logo: Season 3 • Show (a season with a logo puts Season 3 over it), an episode's 1x01 • Title, a song's 1. Title, as the Listings view's -->
+		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.Label]$INFO[ListItem.TVShowTitle, • ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.TrackNumber) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TrackNumber,,. ]$INFO[ListItem.Title]</value>
+		<value>$VAR[label_identity_plot]</value>
 	</variable>
 	<variable name="label_identity_details">
 		<value condition="Window.Is(addoninformation)">$INFO[ListItem.AddonName]</value><!-- an add-on picked from Dependencies has no label, only its add-on info -->
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-	<variable name="label_identity_plot"><!-- the Plot tab's title: an episode's with its number, as the line under its show's identity -->
+	<variable name="label_identity_plot"><!-- the Plot tab's title, and the Play tab's (label_identity_stack): an episode's with its number -->
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Title)">$VAR[label_line_details]</value><!-- an add-on episode with a label only keeps it -->
 		<value>$VAR[label_identity_details]</value>
 	</variable>
