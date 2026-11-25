@@ -118,25 +118,25 @@
       ]
     },
     "content_artwork_{region}": {
-      "note": "Served in the windows (probe 6930, read when 9300's turn comes, after the bar): params with no plugin prefix, visit or held count; wait while the focused rail reloads (served_rail_wait: rail_reloading), a focused favourite's 9040 hasn't answered, the primary's artist or set waits for its rail (label_wait: label_settled), or Kodi hasn't filled a video library item's art yet (libraryartfilled); none for no art, last of all so a mounted 9300 always answers. Each art is read whole by its source: the logo and icon by their infolabels, the background by probe 6934 (served_art), so a served row carries no URL copy. The info dialogs' rails are served too, from content_artwork_item (probe 6930 in the dialog), with no last none: that variable ends in its own. The music OSD's rails are served alike (probe 6930 in the dialog, content_artwork_musicosd), their family turned on its 9400.",
+      "note": "Served in the windows (probe 6930, read when 9300's turn comes, after the bar): params with no plugin prefix, visit or held count; wait while the focused rail reloads (served_rail_wait: rail_reloading), a focused favourite's 9040 hasn't answered, the primary's artist or set waits for its rail (label_wait: label_settled), or Kodi hasn't filled a video library item's art yet (libraryartfilled); none for no art, last of all so a mounted 9300 always answers. Each art is read whole by its source: the logo and icon by their infolabels, the background by probe 6934 (background_source), so a served row carries no URL copy. The info dialogs' rails are served too, from content_artwork_item (probe 6930 in the dialog), with no last none: that variable ends in its own. The music OSD's rails are served alike (probe 6930 in the dialog, content_artwork_musicosd), their family turned on its 9400.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + !$EXP[favourite_ready]",
             "value": "wait" },
           { "filter": "{label_wait}", "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + !{label_settled}",
             "value": "wait" },
-          { "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + {label_settled} + {served_rest}",
-            "value": "{served_prefix}info=artwork&$VAR[params_focus_{region}]&clearlogo_crop=true$VAR[params_clearlogo_fit]&clearlogo_fit_key=$INFO[{listitem}.DBType]:$INFO[{listitem}.DBID]&$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_icon_darken_{scope}]{multiart_params}{served_visit}&cursor_key={cursor}&prop_key=9300&clearlogo_source=$VAR[art_clearlogo_source_{region}]&$VAR[params_icon_source_{region}]{served_art}$VAR[params_icon_label_{scope}]" },
-          { "filter": "{served}", "condition": "{guard} + $EXP[active_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,musicvideo)]",
+          { "condition": "{guard} + $EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}] + {label_settled}",
+            "value": "info=artwork&$VAR[params_focus_{region}]&clearlogo_crop=true$VAR[params_clearlogo_fit]&clearlogo_fit_key=$INFO[{listitem}.DBType]:$INFO[{listitem}.DBID]&$VAR[params_background_blur]&$VAR[params_background_darken_{scope}]&$VAR[params_icon_darken_{scope}]{multiart_params}&cursor_key={cursor}&prop_key=9300&clearlogo_source=$VAR[art_clearlogo_source_{region}]&$VAR[params_icon_source_{region}]&background_source=Control.GetLabel(6934)$VAR[params_icon_label_{scope}]" },
+          { "condition": "{guard} + $EXP[active_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode) | String.IsEqual({listitem}.DBType,musicvideo)]",
             "value": "wait" },
           { "condition": "{guard} + !$EXP[ready_artwork_{texture_prefix}] + $EXP[active_{texture_prefix}]",
-            "value": "{served_none}" }
+            "value": "none" }
         ],
-        { "filter": "{served} + not equals({region}, infoscreen)", "value": "none" }
+        { "filter": "not equals({region}, infoscreen)", "value": "none" }
       ]
     },
     "content_artwork_clearlogo_{region}": {
@@ -147,7 +147,7 @@
       "values": [
         { "condition": "!$EXP[vue_list_small_active] + [Container.Content(seasons) | Container.Content(episodes)]", "value": "" },
         [
-          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[active_{region}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.Art(tvshow.clearlogo))",
             "value": "info=artwork&clearlogo_crop=true&prop_key=9301&clearlogo_source={listitem}.Art(tvshow.clearlogo)" },
@@ -165,7 +165,7 @@
       "index": { "start": 3200 },
       "filter": "{favourite_filter}",
       "values": [ [
-          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index))",
             "value": "info=favourite&$VAR[params_focus_{region}]&path=$INFO[{listitem}.FileNameAndPath]" },
@@ -181,33 +181,33 @@
       ]
     },
     "content_metadata_{region}": {
-      "note": "Served in the windows (probes 6900 and 6901, read when 9000's or 9100's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 has not answered or the focused rail reloads (served_rail_wait: rail_reloading), none for nothing, last of all so a mounted list always answers; a run lost under an info dialog is served again by its close's move); the info dialogs' rails too (probe 6901 in the dialog), with no last none, so the dialog's 9100 binds nothing off its rails; the music OSD's rails as the info dialogs'. Tokens served_*: per mapping. Pictures (primary only, while the helper's Wikidata setting is on): every file and folder serves art_details, which answers a picture in a marked folder with its painting and a folder with its mark state (pictures.xml).",
+      "note": "Served in the windows (probes 6900 and 6901, read when 9000's or 9100's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 has not answered or the focused rail reloads (served_rail_wait: rail_reloading), none for nothing, last of all so a mounted list always answers; a run lost under an info dialog is served again by its close's move); the info dialogs' rails too (probe 6901 in the dialog), with no last none, so the dialog's 9100 binds nothing off its rails; the music OSD's rails as the info dialogs'. served_rail_wait: per mapping. Pictures (primary only, while the helper's Wikidata setting is on): every file and folder serves art_details, which answers a picture in a marked folder with its painting and a folder with its mark state (pictures.xml).",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + [String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)] + !String.IsEmpty({listitem}.DBID)",
-            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}{truncate_season}&label=$INFO[{listitem}.Label]" },
+            "value": "info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&tvshowid=$INFO[{listitem}.TvShowDBID]&season=$INFO[{listitem}.Season]&enrich_with_tmdb=true$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}{truncate_season}&label=$INFO[{listitem}.Label]" },
           { "condition": "{guard} + $EXP[ready_metadata_video_{texture_prefix}] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.DBID)",
-            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&label=$INFO[{listitem}.Label]" },
+            "value": "info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&label=$INFO[{listitem}.Label]" },
           { "condition": "{guard} + $EXP[ready_metadata_music_{texture_prefix}] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.DBID)",
-            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&label=$INFO[{listitem}.Label]" },
+            "value": "info=metadata&$VAR[params_focus_{region}]&id=$INFO[{listitem}.DBID]&type=$INFO[{listitem}.DBType]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&label=$INFO[{listitem}.Label]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}] + String.IsEmpty({listitem}.DBID) + !String.IsEmpty({listitem}.UniqueID(tmdb))",
-            "value": "{served_prefix}info=metadata&$VAR[params_focus_{region}]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&label=$INFO[{listitem}.Label]" },
+            "value": "info=metadata&$VAR[params_focus_{region}]&type=$INFO[{listitem}.DBType]&enrich_with_tmdb=true{tmdb_art_params}$VAR[params_trailer_tmdb]&tmdb_id=$INFO[{listitem}.UniqueID(tmdb)]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&label=$INFO[{listitem}.Label]" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + !$EXP[favourite_ready]",
             "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + $EXP[favourite_current_{texture_prefix}]",
-            "value": "{served_prefix}info=metadata&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]&target=9040&id=$INFO[Container(9040).ListItem.DBID]&type=$INFO[Container(9040).ListItem.DBType]&enrich_with_tmdb=true$VAR[params_tmdb_art_favourite]$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&truncate_probe=false&label=$INFO[Container(9040).ListItem.Label]" },
+            "value": "info=metadata&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]&target=9040&id=$INFO[Container(9040).ListItem.DBID]&type=$INFO[Container(9040).ListItem.DBType]&enrich_with_tmdb=true$VAR[params_tmdb_art_favourite]$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&truncate_probe=false&label=$INFO[Container(9040).ListItem.Label]" },
           { "filter": "equals({region}, primary)", "condition": "{guard} + $EXP[active_{texture_prefix}] + Window.Is(videos) + Container.Content(files) + String.IsEmpty({listitem}.DBID) + !{listitem}.IsFolder + !String.StartsWith({listitem}.FileNameAndPath,plugin://)",
-            "value": "{served_prefix}info=clean_name&path=$INFO[{listitem}.FileNameAndPath]&label=$INFO[{listitem}.Label]" },
+            "value": "info=clean_name&path=$INFO[{listitem}.FileNameAndPath]&label=$INFO[{listitem}.Label]" },
           { "filter": "equals({region}, primary)", "condition": "{guard} + $EXP[active_{texture_prefix}] + Window.Is(pictures) + Addon.SettingBool(script.copacetic.helper,wikidata) + !{listitem}.IsParentFolder + !String.StartsWith({listitem}.FileNameAndPath,plugin://) + !String.StartsWith({listitem}.FileNameAndPath,addons://)",
-            "value": "{served_prefix}info=art_details&$VAR[params_art_details]&folder=$INFO[Container.FolderPath]&path=$INFO[{listitem}.FileNameAndPath]" },
+            "value": "info=art_details&$VAR[params_art_details]&folder=$INFO[Container.FolderPath]&path=$INFO[{listitem}.FileNameAndPath]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}]",
-            "value": "{served_none}" }
+            "value": "none" }
         ],
-        { "filter": "{served} + not equals({region}, infoscreen)", "value": "none" }
+        { "filter": "not equals({region}, infoscreen)", "value": "none" }
       ]
     },
     "content_metadata_media": {
@@ -226,23 +226,23 @@
         ] ]
     },
     "content_progressbar_{region}": {
-      "note": "Served in the windows (probe 6910, read when 9010's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 is resolving or the focused rail reloads (served_rail_wait: rail_reloading), none for nothing, last of all so a mounted 9010 always answers); the info dialogs' rails too, through content_progressbar_item (probe 6910 in the dialog), which ends in its own none. Tokens served_* (shared by the served lists) and bar_refresh: per mapping. album_days: how far back a song's play counts towards an album's bar.",
+      "note": "Served in the windows (probe 6910, read when 9010's turn comes: params with no plugin prefix, wait while a focused favourite's 9040 is resolving or the focused rail reloads (served_rail_wait: rail_reloading), none for nothing, last of all so a mounted 9010 always answers); the info dialogs' rails too, through content_progressbar_item (probe 6910 in the dialog), which ends in its own none. served_rail_wait and bar_refresh: per mapping. album_days: how far back a song's play counts towards an album's bar.",
       "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
       "index": { "start": 3200 },
       "filter": "{region_filter}",
       "values": [ [
-          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
           { "condition": "{guard} + $EXP[ready_progressbar_{texture_prefix}] + $EXP[active_{texture_prefix}]",
-            "value": "{served_prefix}info=progressbar&$VAR[params_focus_{region}]&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}" },
+            "value": "info=progressbar&$VAR[params_focus_{region}]&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Property(favourite.index)) + !$EXP[favourite_current_{texture_prefix}] + !$EXP[favourite_ready]",
             "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{guard} + $EXP[active_{texture_prefix}] + $EXP[favourite_current_{texture_prefix}] + $EXP[ready_progressbar_favourite]",
-            "value": "{served_prefix}info=progressbar&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]&target=9040&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}&resume=$INFO[Container(9040).ListItem.PercentPlayed]&playcount=$INFO[Container(9040).ListItem.PlayCount]" },
+            "value": "info=progressbar&identity_labels={container}.CurrentItem&$VAR[params_focus_{region}]&target=9040&$VAR[params_progressbar_{scope}]&target_id=4010&img_h=2&album_days=14{bar_refresh}&resume=$INFO[Container(9040).ListItem.PercentPlayed]&playcount=$INFO[Container(9040).ListItem.PlayCount]" },
           { "condition": "{guard} + $EXP[active_{texture_prefix}]",
-            "value": "{served_none}" }
+            "value": "none" }
         ],
-        { "filter": "{served} + not equals({region}, infoscreen)", "value": "none" }
+        { "filter": "not equals({region}, infoscreen)", "value": "none" }
       ]
     },
     "content_songs_{region}": {
@@ -264,21 +264,21 @@
       "filter": "{region_filter}",
       "values": [
         [
-          { "filter": "{served} + {served_rail_wait}", "condition": "{guard} + {rail_reloading}",
+          { "filter": "{served_rail_wait}", "condition": "{guard} + {rail_reloading}",
             "value": "wait" },
-          { "filter": "{served} + not equals({window}, addoninformation)", "condition": "{guard} + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Label) + [!{reel_spotlight_ready} | $EXP[container_switchingto_{texture_prefix}] | [!$EXP[ready_artwork_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)]]]",
+          { "filter": "not equals({window}, addoninformation)", "condition": "{guard} + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Label) + [!{reel_spotlight_ready} | $EXP[container_switchingto_{texture_prefix}] | [!$EXP[ready_artwork_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)]]]",
             "value": "wait" },
-          { "filter": "{served} + {label_wait}", "condition": "{guard} + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Label) + !{label_settled}",
+          { "filter": "{label_wait}", "condition": "{guard} + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Label) + !{label_settled}",
             "value": "wait" },
-          { "filter": "{served} + not equals({window}, addoninformation)", "condition": "{guard} + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Label)",
+          { "filter": "not equals({window}, addoninformation)", "condition": "{guard} + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Label)",
             "value": "info=typewriter&$VAR[params_focus_{region}]&$VAR[params_typewriter_{scope}]&target_id=4020{typewriter_focus}&label=$VAR[label_typewriter_{texture_prefix}]" },
-          { "filter": "{served} + equals({window}, addoninformation)", "condition": "{guard} + Window.Is(addoninformation) + String.IsEmpty({listitem}.Label) + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Art(thumb)) + [!{reel_spotlight_ready} | $EXP[container_switchingto_{texture_prefix}] | [!$EXP[ready_artwork_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)]]]",
+          { "filter": "equals({window}, addoninformation)", "condition": "{guard} + Window.Is(addoninformation) + String.IsEmpty({listitem}.Label) + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Art(thumb)) + [!{reel_spotlight_ready} | $EXP[container_switchingto_{texture_prefix}] | [!$EXP[ready_artwork_{texture_prefix}] + String.IsEmpty({listitem}.Property(libraryartfilled)) + Integer.IsGreater({listitem}.DBID,0) + [String.IsEqual({listitem}.DBType,movie) | String.IsEqual({listitem}.DBType,set) | String.IsEqual({listitem}.DBType,tvshow) | String.IsEqual({listitem}.DBType,season) | String.IsEqual({listitem}.DBType,episode)]]]",
             "value": "wait" },
-          { "filter": "{served} + equals({window}, addoninformation)", "condition": "{guard} + Window.Is(addoninformation) + String.IsEmpty({listitem}.Label) + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Art(thumb))",
+          { "filter": "equals({window}, addoninformation)", "condition": "{guard} + Window.Is(addoninformation) + String.IsEmpty({listitem}.Label) + {typewriter_views} + $EXP[ready_typewriter_{texture_prefix}_0] + $EXP[active_{texture_prefix}] + !String.IsEmpty({listitem}.Art(thumb))",
             "value": "info=typewriter&$VAR[params_focus_{region}]&anchor_id=6300&outside=below&valign=top&vpad=30&track_h=41&max_lines=3&target_id=4020{typewriter_focus}&file=$INFO[{listitem}.Art(thumb)]" },
-          { "filter": "{served}", "condition": "{guard} + String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)",
+          { "condition": "{guard} + String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)",
             "value": "none" },
-          { "filter": "{served}", "condition": "{guard}",
+          { "condition": "{guard}",
             "value": "info=typewriter&reset=true&target_id=4020" }
         ],
         { "condition": "String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)", "value": "" },
