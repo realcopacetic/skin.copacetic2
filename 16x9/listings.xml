@@ -50,6 +50,7 @@
 				<param name="art" value="fanart" />
 				<param name="art_height" value="243" />
 				<param name="art_width" value="432" />
+				<param name="chips_top" value="205" /><!-- a matched picture's chips, ending at the art's foot -->
 				<param name="condition" value="$EXP[art_fanart_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_fanart_large" />
 				<param name="height" value="303" />
@@ -67,6 +68,7 @@
 				<param name="art" value="square" />
 				<param name="art_height" value="330" />
 				<param name="art_width" value="330" />
+				<param name="chips_top" value="292" />
 				<param name="condition" value="$EXP[art_square_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_square_small" />
 				<param name="height" value="390" />
@@ -84,6 +86,7 @@
 				<param name="art" value="poster" />
 				<param name="art_height" value="330" />
 				<param name="art_width" value="220" />
+				<param name="chips_top" value="292" />
 				<param name="condition" value="$EXP[art_poster_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_poster_small" />
 				<param name="height" value="390" />
@@ -116,6 +119,7 @@
 			<param name="art_height" value="$PARAM[art_height]" />
 			<param name="art_left" value="210" />
 			<param name="art_width" value="$PARAM[art_width]" />
+			<param name="chips_top" value="$PARAM[chips_top]" />
 			<param name="condition" value="[$PARAM[condition]] + Container.Content(episodes)" />
 			<param name="diffuse" value="$PARAM[diffuse]" />
 			<param name="height" value="$PARAM[height]" />
@@ -134,6 +138,7 @@
 			<param name="art_height" value="$PARAM[art_height]" />
 			<param name="art_left" value="60" />
 			<param name="art_width" value="$PARAM[art_width]" />
+			<param name="chips_top" value="$PARAM[chips_top]" />
 			<param name="condition" value="[$PARAM[condition]] + !Container.Content(episodes)" />
 			<param name="diffuse" value="$PARAM[diffuse]" />
 			<param name="height" value="$PARAM[height]" />
@@ -169,11 +174,11 @@
 						<param name="window" value="$PARAM[window]" />
 					</include>
 					<include content="grp_listings_text">
+						<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]]" />
 						<param name="plot_color" value="ghosted50" />
 						<param name="plot_height" value="$PARAM[plot_height]" />
 						<param name="text_left" value="$PARAM[text_left]" />
 						<param name="title_color" value="ibis" /><!-- the focused title is the ghosted one: among several, ghosted stands out more than ibis -->
-						<param name="window" value="$PARAM[window]" />
 					</include>
 				</control>
 			</itemlayout>
@@ -203,10 +208,16 @@
 						<param name="zoom" value="$PARAM[zoom]" />
 					</include>
 					<include content="grp_listings_text">
+						<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]] + !$EXP[pictures_api] + !$EXP[pictures_api_hold]" /><!-- a matched picture's text takes its place -->
 						<param name="plot_color" value="ghosted" />
 						<param name="plot_height" value="$PARAM[plot_height]" />
 						<param name="text_left" value="$PARAM[text_left]" />
 						<param name="title_color" value="ghosted" />
+					</include>
+					<include content="grp_listings_api">
+						<param name="chips_top" value="$PARAM[chips_top]" />
+						<param name="plot_height" value="$PARAM[plot_height]" />
+						<param name="text_left" value="$PARAM[text_left]" />
 						<param name="window" value="$PARAM[window]" />
 					</include>
 				</control>
@@ -287,7 +298,7 @@
 			<left>$PARAM[text_left]</left>
 			<width>960</width>
 			<include content="ani_conditional_fade1x"><!-- text only: it hides under a dialog, as the marquee's rows do -->
-				<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]]" />
+				<param name="condition" value="$PARAM[condition]" />
 			</include>
 			<control type="label">
 				<width>960</width>
@@ -314,6 +325,43 @@
 				<font>description_s</font>
 				<textcolor>$PARAM[plot_color]</textcolor>
 			</control>
+		</control>
+	</include>
+
+	<include name="grp_listings_api"><!-- a matched picture's, the focused row only (pictures.xml): artist and year, title, the summary, and the chips where the picture bar sits -->
+		<control type="group">
+			<left>$PARAM[text_left]</left>
+			<width>960</width>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]] + $EXP[pictures_api]" />
+			</include>
+			<control type="label">
+				<height>30</height>
+				<label>$VAR[label_pictures_api_eyebrow]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+			<control type="label">
+				<top>36</top>
+				<height>54</height>
+				<label>$INFO[Container(9000).ListItem.Property(art_title)]</label>
+				<font>title_wide_s</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<control type="textbox"><!-- the helper cuts the summary at a sentence that fits (params_art_details) -->
+				<top>98</top>
+				<height>$PARAM[plot_height]</height>
+				<aligny>top</aligny>
+				<autoscroll>false</autoscroll>
+				<label>$INFO[Container(9000).ListItem.Property(art_summary)]</label>
+				<font>description_s</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<include content="grp_pictures_chips">
+				<param name="left" value="0" />
+				<param name="top" value="$PARAM[chips_top]" />
+				<param name="width" value="960" />
+			</include>
 		</control>
 	</include>
 
