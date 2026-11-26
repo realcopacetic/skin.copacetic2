@@ -1667,6 +1667,8 @@
 		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=468&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
 		<value>none</value>
 	</variable>
+	<expression name="infoscreen_plot_lines">$EXP[infoscreen_story] + [!String.IsEmpty(ListItem.Tagline) | $EXP[infoscreen_wikidata_story]]</expression><!-- a tagline or a story line shows: the title takes one line, so the
+	     largest stack fits the Plot tab's 840 -->
 	<variable name="label_tagline_plot"><!-- a show's tagline is TMDb's from 9000 while Kodi's own is empty -->
 		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[Container(9000).ListItem.Property(tagline)]</value>
@@ -1701,25 +1703,36 @@
 			<itemlayout />
 			<focusedlayout />
 		</control>
-		<include content="grp_stack"><!-- 90-990, centred on the screen and tall enough for the largest stack (title 200, tagline 15 + 44, gap 60, text 468, gap 60, story line 38):
-		     a grouplist skips a control that overflows it. Conditional entrances: a delayed Visible animation holds its
-		     control out of the grouplist's size, so the stack would centre on the title, then jump when the plot joins -->
+		<include content="grp_stack"><!-- 120-960 (Figma's), centred on the screen and tall enough for the largest stack (title 119, tagline 15 + 44, gap 60, text 468, gap 60, story
+		     line 38: 804; a two-line title, 200 + 60 + 468, only with neither): a grouplist skips a control that overflows it. Conditional entrances: a
+		     delayed Visible animation holds its control out of the grouplist's size, so the stack would centre on the title, then jump when the plot joins -->
 			<param name="entrance" value="efx_none" />
-			<param name="height" value="900" />
+			<param name="height" value="840" />
 			<param name="left" value="320" />
-			<param name="top" value="90" />
+			<param name="top" value="120" />
 			<param name="visible" value="true" />
 			<param name="width" value="1280" />
 			<itemgap>60</itemgap>
 			<usecontrolcoords>true</usecontrolcoords><!-- the tagline's top counts in the stack -->
 			<control type="textbox"><!-- the title -->
-				<visible>$EXP[infoscreen_plot_shown]</visible>
+				<visible>$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_plot_lines]</visible>
 				<width>1280</width>
 				<height min="0" max="200">auto</height><!-- two lines -->
 				<autoscroll>false</autoscroll>
 				<label>$VAR[label_identity_plot]</label>
 				<font>title_wide_xl</font>
 				<textcolor>$VAR[color_plot]</textcolor><!-- left and in the plot's base colour: the text image draws from its left edge -->
+				<include content="efx_txt_entrance_conditional">
+					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
+				</include>
+			</control>
+			<control type="label"><!-- the title in one line, cut with an ellipsis, over a tagline or story line: as tall as the textbox's one line (a 119 cell) -->
+				<visible>$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_lines]</visible>
+				<width>1280</width>
+				<height>119</height>
+				<label>$VAR[label_identity_plot]</label>
+				<font>title_wide_xl</font>
+				<textcolor>$VAR[color_plot]</textcolor>
 				<include content="efx_txt_entrance_conditional">
 					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 				</include>
