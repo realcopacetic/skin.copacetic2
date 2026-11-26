@@ -99,12 +99,14 @@
 	</include>
 
 	<!-- Wikidata's late answer: with none kept (or a stale one), 9000's first serve is pending and the helper serves it again when the
-	     details land (a show's TMDb tagline too). On that frame the blocks showing them go out at once and replay their entrance, so the new values never swap in view -->
-	<expression name="infoscreen_wikidata_landed">[Control.IsVisible(6055) + String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending))] | [Control.IsVisible(6058) + String.IsEmpty(Container(9000).ListItem.Property(tagline_pending))]</expression><!-- the re-serve's frame: 6055 and 6058 still hold the last frame's
+	     details land (a show's TMDb details too). On that frame the blocks showing them go out at once and replay their entrance, so the new values never swap in view -->
+	<expression name="infoscreen_tmdb_landed">Control.IsVisible(6058) + String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</expression><!-- a show's TMDb answer: its tagline, Created by, Genre and Network -->
+	<expression name="infoscreen_wikidata_landed">[Control.IsVisible(6055) + String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending))] | $EXP[infoscreen_tmdb_landed]</expression><!-- the re-serve's frame: 6055 and 6058 still hold the last frame's
 	     marks, each on its own as the two answers land apart -->
 	<expression name="infoscreen_wikidata_grid">[String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_music_by))] | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_labels)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_place)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_producer))</expression><!-- Music by: a film's cell alone (a show's grid has none) -->
 	<expression name="infoscreen_wikidata_story">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in)) | [String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))]</expression><!-- the Plot tab's values from 9000: the story line, a show's tagline -->
-	<expression name="infoscreen_grid_landing">$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_grid] | Control.IsVisible(6056)]</expression><!-- the grid shows a Wikidata value now or did a frame ago: it changes -->
+	<expression name="infoscreen_grid_landing">[$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_grid] | Control.IsVisible(6056)]] | [$EXP[infoscreen_tmdb_landed] + String.IsEqual(ListItem.DBType,tvshow)]</expression><!-- the grid shows a Wikidata value now or did a frame ago,
+	     or a show's TMDb answer lands: it changes -->
 	<expression name="infoscreen_stack_landing">$EXP[infoscreen_grid_landing] + String.IsEqual(ListItem.DBType,artist)</expression><!-- an artist's Labels may change its grid's rows, moving the centred stack: all of it goes -->
 	<expression name="infoscreen_story_landing">$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]</expression><!-- the Plot tab's story line and a show's tagline, as the grid -->
 	<include name="prb_wikidata_landing"><!-- last frame's state, for the tests above: mounted after every block that reads them (blk_infoscreen_plot's end), so on the re-serve's frame those still read the old one -->
@@ -118,7 +120,7 @@
 			<visible>$EXP[infoscreen_wikidata_story]</visible>
 		</control>
 		<control type="group" id="6058">
-			<visible>!String.IsEmpty(Container(9000).ListItem.Property(tagline_pending))</visible>
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</visible>
 		</control>
 	</include>
 
