@@ -98,19 +98,39 @@
 		</definition>
 	</include>
 
+	<!-- Wikidata's late answer: with none kept (or a stale one), 9000's first serve is pending and the helper serves it again when the
+	     details land. On that frame the blocks showing them go out at once and replay their entrance, so the new values never swap in view -->
+	<expression name="infoscreen_wikidata_landed">Control.IsVisible(6055) + String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending))</expression><!-- the re-serve's frame: 6055 still holds the last frame's pending -->
+	<expression name="infoscreen_wikidata_grid">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_music_by)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_labels)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_place)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_producer))</expression>
+	<expression name="infoscreen_wikidata_story">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))</expression>
+	<expression name="infoscreen_grid_landing">$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_grid] | Control.IsVisible(6056)]</expression><!-- the grid shows a Wikidata value now or did a frame ago: it changes -->
+	<expression name="infoscreen_stack_landing">$EXP[infoscreen_grid_landing] + String.IsEqual(ListItem.DBType,artist)</expression><!-- an artist's Labels may change its grid's rows, moving the centred stack: all of it goes -->
+	<expression name="infoscreen_story_landing">$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]</expression><!-- the Plot tab's story line, as the grid -->
+	<include name="prb_wikidata_landing"><!-- last frame's state, for the tests above: mounted after every block that reads them (blk_infoscreen_plot's end), so on the re-serve's frame those still read the old one -->
+		<control type="group" id="6055">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending))</visible>
+		</control>
+		<control type="group" id="6056">
+			<visible>$EXP[infoscreen_wikidata_grid]</visible>
+		</control>
+		<control type="group" id="6057">
+			<visible>$EXP[infoscreen_wikidata_story]</visible>
+		</control>
+	</include>
+
 	<!-- details page: art on the right, the identity, meta row, progress row and grid centred on it in a grouplist -->
 	<!-- the details page's stagger: the art leads with the widget entrance, then the logo, the meta and progress rows and the
 	     grid's two columns take the text entrance a 0.375x step apart -->
 	<include name="efx_infoscreen_step1">
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + !$EXP[infoscreen_stack_landing]" />
 			<param name="delay_fade" value="0.375x" />
 			<param name="delay_zoom_slide" value="0.625x" />
 		</include>
 	</include>
 	<include name="efx_infoscreen_step2">
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + !$EXP[infoscreen_stack_landing]" />
 			<param name="delay_fade" value="0.75x" />
 			<param name="delay_zoom_slide" value="1x" />
 		</include>
@@ -121,14 +141,14 @@
 	     9000 serves its Wikidata details, Music by and the Plot tab's story line -->
 	<include name="efx_infoscreen_step3"><!-- the grid's left column: a film's or show's waits for 9000 too, as Music by may close up and Created by take two lines, moving the rows under them -->
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served] + [!$EXP[infoscreen_story] | $EXP[infoscreen_metadata_current]]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served] + [!$EXP[infoscreen_story] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_grid_landing]" />
 			<param name="delay_fade" value="1.125x" />
 			<param name="delay_zoom_slide" value="1.375x" />
 		</include>
 	</include>
 	<include name="efx_infoscreen_step4"><!-- the grid's right column, and what sits under the grid -->
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served] + !$EXP[infoscreen_grid_landing]" />
 			<param name="delay_fade" value="1.5x" />
 			<param name="delay_zoom_slide" value="1.75x" />
 		</include>
@@ -1696,7 +1716,7 @@
 				<font>title_wide_xl</font>
 				<textcolor>$VAR[color_plot]</textcolor><!-- left and in the plot's base colour: the text image draws from its left edge -->
 				<include content="efx_txt_entrance_conditional">
-					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
+					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 				</include>
 			</control>
 			<control type="label"><!-- a film's or show's tagline, 15 under the title: its top takes 45 off the stack's gap -->
@@ -1708,7 +1728,7 @@
 				<font>title_wide_s</font>
 				<textcolor>ghosted75</textcolor>
 				<include content="efx_txt_entrance_conditional">
-					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
+					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 				</include>
 			</control>
 			<control type="group" id="4360">
@@ -1716,7 +1736,7 @@
 				<width>1280</width>
 				<height>468</height><!-- nine lines: the text serve sets the rendered height -->
 				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the title, as the spotlight's phases step -->
-					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
+					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 				</include>
 				<control type="image">
 					<aspectratio align="center" aligny="top">keep</aspectratio>
@@ -1735,7 +1755,7 @@
 				<orientation>horizontal</orientation>
 				<itemgap>15</itemgap>
 				<include content="efx_txt_entrance_conditional_delay1x"><!-- after the plot -->
-					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
+					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 				</include>
 				<control type="label">
 					<width max="905">auto</width><!-- the stack less the gap and the widest chip -->
@@ -1750,6 +1770,7 @@
 				</include>
 			</control>
 		</include>
+		<include content="prb_wikidata_landing" /><!-- after the details page and this stack, the blocks that read it -->
 	</include>
 
 	<!-- Tracks tab (album info): the album's art on the left and its songs on the right, as the list view's square
