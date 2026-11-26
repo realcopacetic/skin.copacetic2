@@ -33,13 +33,13 @@
 		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=840,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_source=Control.GetLabel(6935)</value><!-- each art read whole by its source: the logo's infolabel, the background's probe 6935 -->
 	</variable>
 	<variable name="content_metadata_item"><!-- random_pick=genre: one genre for Similar, every director for More from. No genre_aliases: the rails pass the picked genre to genre_credits. TV shows ask TMDb: Kodi stores no writer for a show, TMDb's created_by fills it; a season takes its show's alone (show_creators, the show's cached entry). Movies ask for the trailer alone, with Also in info.
-	     genre_chips: the Genre chips' names in 22 characters, the 360 column less two chips' 24 padding and their 12 gap at meta's 13.2 advance (DM Mono); album_format: an album's Format chips; compilation_artists: a compilation's Artist cell; most_played: an album's or artist's Most played row; wikidata: Music by, Labels, Producer, the place and the Plot tab's story line; place_chips: the place cut to fit beside an artist's date, in the same 22 -->
+	     genre_chips: the Genre chips' names in 22 characters, the 360 column less two chips' 24 padding and their 12 gap at meta's 13.2 advance (DM Mono); album_format: an album's Format chips; compilation_artists: a compilation's Artist cell; most_played: an album's or artist's Most played row; wikidata: Music by, Labels, Producer, the place and the Plot tab's story line; place_chips: the place cut to fit beside an artist's date, in the same 22; story_*: the story line's rows (params_story_plot) -->
 		<value condition="Window.Is(addoninformation)">none</value><!-- an add-on has no library entry: the page reads its own ListItem.Addon* labels. Window.Is: 9000's own $VAR takes
 		     the dialog's context, so movie info over add-on info still serves (as 9300's add-on row; nested rows can't) -->
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22&amp;wikidata=true</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22&amp;wikidata=true</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22&amp;wikidata=true$VAR[params_story_plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22&amp;wikidata=true$VAR[params_story_plot]</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
 		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22</value><!-- Created by (season_l3) -->
-		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22&amp;album_format=true&amp;compilation_artists=true&amp;most_played=true&amp;wikidata=true&amp;place_chips=22</value><!-- the helper reads each opt-in only for the types it serves; the rest ignore it -->
+		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22&amp;album_format=true&amp;compilation_artists=true&amp;most_played=true&amp;wikidata=true&amp;place_chips=22$VAR[params_story_plot]</value><!-- the helper reads each opt-in only for the types it serves; the rest ignore it -->
 	</variable>
 	<variable name="content_popularity_label_item"><!-- music info: the item's popularity word (9030) for its pill (an album's progress row, an artist's or song's divider row), Deezer's ("Charting", "#2 song"); with Deezer off in the helper's settings by your plays ("Your #3 artist", "Your #2 song").
 	     The helper answers from its cache and asks the network aside, serving 9030 again if the word changes -->
@@ -1662,19 +1662,23 @@
 		</definition>
 	</include>
 
-	<!-- Plot tab: the title (a film's or show's tagline under it), then the plot as a rendered text image tinted in the item's colours, with an
-	     accent spotlight pulsing over it, then a film's or show's story line, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
+	<!-- Plot tab: the heading (a film's or show's tagline, else the title), then the plot as a rendered text image tinted in the item's colours,
+	     with an accent spotlight pulsing over it, centred as a stack; a film's or show's story line in the bottom band. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
 	<variable name="content_textrenderer_item"><!-- 9360's served params (probe 6936), after the floor's in the open's ring, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
 	     An item carries only one of the three texts (an artist's or album's are music database properties). The text last: the helper cuts a value at the next &KEY= -->
 		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=468&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
 		<value>none</value>
 	</variable>
-	<expression name="infoscreen_plot_lines">$EXP[infoscreen_story] + [!String.IsEmpty(ListItem.Tagline) | $EXP[infoscreen_wikidata_story]]</expression><!-- a tagline or a story line shows: the title takes one line, so the
-	     largest stack fits the Plot tab's 840 -->
-	<variable name="label_tagline_plot"><!-- a show's tagline is TMDb's from 9000 while Kodi's own is empty -->
-		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[Container(9000).ListItem.Property(tagline)]</value>
+	<variable name="label_heading_plot"><!-- a film's or show's tagline in the title's place; a show's is TMDb's from 9000 while Kodi's own is empty -->
+		<value condition="$EXP[infoscreen_story] + !String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))">$INFO[Container(9000).ListItem.Property(tagline)]</value>
+		<value>$VAR[label_identity_plot]</value>
 	</variable>
+	<variable name="params_story_plot"><!-- 9000 measures the story line in its fonts, row and words (story_set_in as label_set_in_plot's one row) and btn_chip's
+	     font, offset and widest; wikidata_story_rows says when Set in and its chip take a second row -->
+		<value>&amp;story_based_on=$LOCALIZE[31183]&amp;story_chip_font=meta&amp;story_chip_max=360&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_font=description_l&amp;story_gap=15&amp;story_set_in=•  $LOCALIZE[31184]&amp;story_width=1280</value>
+	</variable>
+	<expression name="infoscreen_story_rows">String.IsEqual(Container(9000).ListItem.Property(wikidata_story_rows),2)</expression><!-- Set in and its chip under what it is based on -->
 	<variable name="label_set_in_plot"><!-- "•  Set in" after what it is based on (the story line's 15 gap before it for the old two spaces), else "Set in" alone -->
 		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on))">•  $LOCALIZE[31184]</value>
 		<value>$LOCALIZE[31184]</value>
@@ -1704,48 +1708,24 @@
 			<itemlayout />
 			<focusedlayout />
 		</control>
-		<include content="grp_stack"><!-- 120-960 (Figma's), centred on the screen and tall enough for the largest stack (title 119, tagline 15 + 44, gap 60, text 468, gap 60, story
-		     line 38: 804; a two-line title, 200 + 60 + 468, only with neither): a grouplist skips a control that overflows it. Conditional entrances: a
-		     delayed Visible animation holds its control out of the grouplist's size, so the stack would centre on the title, then jump when the plot joins -->
+		<include content="grp_stack"><!-- the text band, 150-930 as the other screens', centred: the largest stack, a two-line heading, 206 + 60 + text 468, is 734
+		     (a grouplist skips a control that overflows it). Conditional entrances: a delayed Visible animation holds its control out of the grouplist's
+		     size, so the stack would centre on the heading, then jump when the plot joins -->
 			<param name="entrance" value="efx_none" />
-			<param name="height" value="840" />
+			<param name="height" value="780" />
 			<param name="left" value="320" />
-			<param name="top" value="120" />
+			<param name="top" value="150" />
 			<param name="visible" value="true" />
 			<param name="width" value="1280" />
 			<itemgap>60</itemgap>
-			<usecontrolcoords>true</usecontrolcoords><!-- the tagline's top counts in the stack -->
-			<control type="textbox"><!-- the title -->
-				<visible>$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_plot_lines]</visible>
+			<control type="textbox"><!-- the heading: a film's or show's tagline, else the title, in two lines at most, never cut with an ellipsis -->
+				<visible>$EXP[infoscreen_plot_shown]</visible>
 				<width>1280</width>
-				<height min="0" max="200">auto</height><!-- two lines -->
+				<height min="0" max="206">auto</height><!-- title_wide_xl's 92 px lines with the baseline 91 down: line 2's descenders end at 205.0, line 3's letters start at 207.4 (notes: Line caps) -->
 				<autoscroll>false</autoscroll>
-				<label>$VAR[label_identity_plot]</label>
+				<label>$VAR[label_heading_plot]</label>
 				<font>title_wide_xl</font>
 				<textcolor>$VAR[color_plot]</textcolor><!-- left and in the plot's base colour: the text image draws from its left edge -->
-				<include content="efx_txt_entrance_conditional">
-					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
-				</include>
-			</control>
-			<control type="label"><!-- the title in one line, cut with an ellipsis, over a tagline or story line: as tall as the textbox's one line (a 119 cell) -->
-				<visible>$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_lines]</visible>
-				<width>1280</width>
-				<height>119</height>
-				<label>$VAR[label_identity_plot]</label>
-				<font>title_wide_xl</font>
-				<textcolor>$VAR[color_plot]</textcolor>
-				<include content="efx_txt_entrance_conditional">
-					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
-				</include>
-			</control>
-			<control type="label"><!-- a film's or show's tagline, 15 under the title: its top takes 45 off the stack's gap -->
-				<visible>$EXP[infoscreen_plot_shown] + $EXP[infoscreen_story] + [!String.IsEmpty(ListItem.Tagline) | [String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))]]</visible>
-				<top>-45</top>
-				<width>1280</width>
-				<height>44</height>
-				<label>$VAR[label_tagline_plot]</label>
-				<font>title_wide_s</font>
-				<textcolor>ghosted75</textcolor>
 				<include content="efx_txt_entrance_conditional">
 					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 				</include>
@@ -1754,7 +1734,7 @@
 				<visible>$EXP[infoscreen_plot_shown]</visible>
 				<width>1280</width>
 				<height>468</height><!-- nine lines: the text serve sets the rendered height -->
-				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the title, as the spotlight's phases step -->
+				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the heading, as the spotlight's phases step -->
 					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 				</include>
 				<control type="image">
@@ -1767,25 +1747,26 @@
 					<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
 				</control>
 			</control>
-			<control type="grouplist"><!-- a film's or show's story line, 60 under the plot: what it is based on, then Set in and the place as a chip -->
-				<visible>$EXP[infoscreen_plot_shown] + $EXP[infoscreen_story] + [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))]</visible>
+		</include>
+		<include content="grp_stack"><!-- a film's or show's story line in the bottom band, 930-1080, left with the text: what it is based on, then Set in and the place
+		     as a chip; when 9000 measures them too wide for 1280, Set in and its chip on a second row, the rows centred together (38 + 15 + 38) -->
+			<param name="entrance" value="efx_none" />
+			<param name="height" value="150" />
+			<param name="left" value="320" />
+			<param name="top" value="930" />
+			<param name="visible" value="$EXP[infoscreen_plot_shown] + $EXP[infoscreen_story] + [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))]" />
+			<param name="width" value="1280" />
+			<itemgap>15</itemgap>
+			<include content="efx_txt_entrance_conditional_delay1x"><!-- after the plot -->
+				<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
+			</include>
+			<control type="grouplist"><!-- the first row: what it is based on (9000 cuts it only past this row), then Set in and its chip when they fit -->
 				<width>1280</width>
 				<height>38</height>
 				<orientation>horizontal</orientation>
 				<itemgap>15</itemgap>
-				<include content="efx_txt_entrance_conditional_delay1x"><!-- after the plot -->
-					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
-				</include>
-				<control type="label"><!-- what it is based on: a long source ends cut, so Set in and its chip keep their place -->
-					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))</visible>
-					<width max="780">auto</width><!-- the stack less the widest chip, the Set in label (109 in English) and two 15 gaps -->
-					<height>38</height>
-					<label>$LOCALIZE[31183] $INFO[Container(9000).ListItem.Property(wikidata_based_on)]</label>
-					<font>description_l</font>
-					<textcolor>ghosted75</textcolor>
-				</control>
-				<control type="label"><!-- its twin with no Set in: the stack's whole width -->
-					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) + String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))</visible>
+				<control type="label">
+					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on))</visible>
 					<width max="1280">auto</width>
 					<height>38</height>
 					<label>$LOCALIZE[31183] $INFO[Container(9000).ListItem.Property(wikidata_based_on)]</label>
@@ -1793,7 +1774,7 @@
 					<textcolor>ghosted75</textcolor>
 				</control>
 				<control type="label"><!-- Set in, never cut -->
-					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))</visible>
+					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in)) + !$EXP[infoscreen_story_rows]</visible>
 					<width>auto</width>
 					<height>38</height>
 					<label>$VAR[label_set_in_plot]</label>
@@ -1802,11 +1783,29 @@
 				</control>
 				<include content="btn_chip">
 					<param name="label" value="$INFO[Container(9000).ListItem.Property(wikidata_set_in)]" />
-					<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))" />
+					<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in)) + !$EXP[infoscreen_story_rows]" />
+				</include>
+			</control>
+			<control type="grouplist"><!-- the second row: Set in and its chip -->
+				<visible>$EXP[infoscreen_story_rows]</visible>
+				<width>1280</width>
+				<height>38</height>
+				<orientation>horizontal</orientation>
+				<itemgap>15</itemgap>
+				<control type="label">
+					<width>auto</width>
+					<height>38</height>
+					<label>$LOCALIZE[31184]</label>
+					<font>description_l</font>
+					<textcolor>ghosted75</textcolor>
+				</control>
+				<include content="btn_chip">
+					<param name="label" value="$INFO[Container(9000).ListItem.Property(wikidata_set_in)]" />
+					<param name="visible" value="true" />
 				</include>
 			</control>
 		</include>
-		<include content="prb_wikidata_landing" /><!-- after the details page and this stack, the blocks that read it -->
+		<include content="prb_wikidata_landing" /><!-- after the details page and these stacks, the blocks that read it -->
 	</include>
 
 	<!-- Tracks tab (album info): the album's art on the left and its songs on the right, as the list view's square
