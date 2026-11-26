@@ -225,6 +225,7 @@
 					<param name="time" value="0.75x" />
 				</include>
 			</control>
+			<include content="prb_details_grid" />
 			<include content="grp_stack">
 				<param name="height" value="900" />
 				<param name="left" value="120" />
@@ -333,6 +334,9 @@
 						<include content="blk_infoscreen_slate">
 							<param name="slot" value="r5" />
 						</include>
+						<include content="blk_infoscreen_slate"><!-- only while r1-r5 aren't all up (an artist's Mood): five rows at most -->
+							<param name="slot" value="r6" />
+						</include>
 					</control>
 				</control>
 				<include content="grp_details_grid_spacer"><!-- video info's grid holds five rows (435): a show's and a music video's have four, a season's three, a set's one -->
@@ -347,18 +351,26 @@
 					<param name="condition" value="String.IsEqual(ListItem.DBType,set)" />
 					<param name="top" value="-406" /><!-- 360 less, -360 - 45 - 1 -->
 				</include>
-				<include content="grp_details_grid_spacer"><!-- music info's holds an album's (473): an artist's five rows, a song's four with three two-line values -->
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist)" />
+				<include content="grp_details_grid_spacer"><!-- music info's holds an album's (473): an artist's five rows, a song's four with three two-line values.
+				     An artist keeps the 38 while Labels (l3, a wrap cell) takes two lines in the left column, the longer or as long -->
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![$EXP[slate_wrap_l3] + Container(6054).HasNext + Integer.IsGreaterOrEqual(Container(6052).NumItems,Container(6053).NumItems)]" />
 					<param name="top" value="-84" /><!-- 38 less, -38 - 45 - 1 -->
 				</include>
-				<include content="grp_details_grid_spacer"><!-- an artist's three left rows: the fifth row only with every right cell, the fourth with four (Kodi's, there at the open).
-				     Most played, from 9000, takes a fourth left row only where the right already holds one (artist_l1), so it never grows the grid.
-				     It may be the left column's only row: the grid waits for 9000 (infoscreen_grid_served), so the right column's place is settled first -->
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]" />
+				<include content="grp_details_grid_spacer"><!-- an artist's rows are its longer column's (prb_details_grid counts them): a row less for each of five to two that neither holds.
+				     Most played and Labels come from 9000: the grid waits for it (infoscreen_grid_served), so the rows are settled before it shows -->
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,5) + Integer.IsLess(Container(6053).NumItems,5)" />
+					<param name="top" value="-136" /><!-- 90 less, -90 - 45 - 1 -->
+				</include>
+				<include content="grp_details_grid_spacer">
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,4) + Integer.IsLess(Container(6053).NumItems,4)" />
 					<param name="top" value="-136" />
 				</include>
 				<include content="grp_details_grid_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + !$EXP[infoscreen_slates_r4]" />
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,3) + Integer.IsLess(Container(6053).NumItems,3)" />
+					<param name="top" value="-136" />
+				</include>
+				<include content="grp_details_grid_spacer">
+					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,2) + Integer.IsLess(Container(6053).NumItems,2)" />
 					<param name="top" value="-136" />
 				</include>
 				<include content="grp_details_grid_spacer">
@@ -377,7 +389,42 @@
 
 	<!-- the grid's height for a type with fewer rows than the dialog's grid holds: the stack closes up by the rows it lacks, so it centres on
 	     the rows the type has. A visible control's top counts in the stack (usecontrolcoords), here less the 45 gap it adds and its 1 height -->
-	<expression name="infoscreen_slates_r4">[$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r2] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r1] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]] | [$EXP[slate_visible_r2] + $EXP[slate_visible_r3] + $EXP[slate_visible_r4] + $EXP[slate_visible_r5]]</expression><!-- four right cells or five: an artist's grid holds a fourth row -->
+	<!-- an artist's grid, measured off-screen: one static item per showing slate, so each list's NumItems is its column's row count (a static
+	     item's visibility is updated every frame), and Labels' lines. Mounted before the stack, so its spacers read this frame's values -->
+	<include name="prb_details_grid">
+		<include content="grp_wrapper">
+			<param name="visible" value="String.IsEqual(ListItem.DBType,artist)" />
+			<include content="atr_offscreen" />
+			<control type="list" id="6052"><!-- the left column -->
+				<content>
+					<item><visible>$EXP[slate_visible_l1]</visible></item>
+					<item><visible>$EXP[slate_visible_l2]</visible></item>
+					<item><visible>$EXP[slate_visible_l3]</visible></item>
+					<item><visible>$EXP[slate_visible_l4]</visible></item>
+				</content>
+				<itemlayout />
+				<focusedlayout />
+			</control>
+			<control type="list" id="6053"><!-- the right column -->
+				<content>
+					<item><visible>$EXP[slate_visible_r1]</visible></item>
+					<item><visible>$EXP[slate_visible_r2]</visible></item>
+					<item><visible>$EXP[slate_visible_r3]</visible></item>
+					<item><visible>$EXP[slate_visible_r4]</visible></item>
+					<item><visible>$EXP[slate_visible_r5]</visible></item>
+					<item><visible>$EXP[slate_visible_r6]</visible></item>
+				</content>
+				<itemlayout />
+				<focusedlayout />
+			</control>
+			<control type="textbox" id="6054"><!-- Labels as the left column wraps it: HasNext on a second line -->
+				<width>570</width>
+				<height>38</height>
+				<label>$INFO[Container(9000).ListItem.Property(wikidata_labels)]</label>
+				<font>description_l</font>
+			</control>
+		</include>
+	</include>
 	<include name="grp_details_grid_spacer">
 		<param name="condition" />
 		<param name="top" /><!-- minus the height the type lacks, the 45 gap and the 1 height -->
@@ -596,6 +643,10 @@
 			<include content="btn_chip">
 				<param name="label" value="$VAR[label_value_slate_$PARAM[slot]]" />
 				<param name="visible" value="!$EXP[slate_chips_$PARAM[slot]]" /><!-- any other cell: its value -->
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$INFO[Container(9000).ListItem.Property(wikidata_place)]" />
+				<param name="visible" value="$EXP[slate_place_$PARAM[slot]] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_place))" /><!-- after an artist's date: where it was born or formed -->
 			</include>
 			<include content="btn_chip">
 				<param name="label" value="$VAR[label_resolution_listitem]" />
