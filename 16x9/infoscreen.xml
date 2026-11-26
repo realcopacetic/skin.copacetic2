@@ -753,11 +753,13 @@
 		<value>$INFO[ListItem.BitRate,, $LOCALIZE[31128]]</value>
 	</variable>
 
-	<!-- a show's Status chip: never for one that has ended -->
-	<expression name="infoscreen_status_running">!String.IsEmpty(ListItem.Status) + !String.IsEqual(ListItem.Status,Ended) + !String.StartsWith(ListItem.Status,Cancel)</expression><!-- TMDb's Canceled, or Cancelled -->
+	<!-- a show's Status chip: never for one that has ended. With none in the library, TMDb's, which 9000 carries once it is this open's (tmdb_status) -->
+	<expression name="infoscreen_status_running">[!String.IsEmpty(ListItem.Status) + !String.IsEqual(ListItem.Status,Ended) + !String.StartsWith(ListItem.Status,Cancel)] | [String.IsEmpty(ListItem.Status) + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(tmdb_status)) + !String.IsEqual(Container(9000).ListItem.Property(tmdb_status),Ended) + !String.StartsWith(Container(9000).ListItem.Property(tmdb_status),Cancel)]</expression><!-- TMDb's Canceled, or Cancelled -->
 	<variable name="label_status_details">
 		<value condition="String.IsEqual(ListItem.Status,Returning Series)">$LOCALIZE[31999]</value>
-		<value>$INFO[ListItem.Status]</value>
+		<value condition="!String.IsEmpty(ListItem.Status)">$INFO[ListItem.Status]</value>
+		<value condition="String.IsEqual(Container(9000).ListItem.Property(tmdb_status),Returning Series)">$LOCALIZE[31999]</value>
+		<value>$INFO[Container(9000).ListItem.Property(tmdb_status)]</value>
 	</variable>
 
 	<!-- rating stars in the artwork's star colour: the public rating, else the user's (texture_stars). 240x48, the 2x
