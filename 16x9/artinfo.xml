@@ -9,13 +9,14 @@
 	     so a slide that moves on under the dialog reads unanswered until the net serves it again -->
 	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
 	<expression name="pictureinfo_matched">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
-	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath) + !$EXP[pictureinfo_answered]</expression><!-- a marked folder's picture: neither layout until 9000 answers, so a match never shows the modal first -->
+	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + !$EXP[pictureinfo_answered]</expression><!-- neither layout until 9000 answers (a picture outside a marked folder at once), so a match never shows the modal first.
+	     Not by the listing: Container.FolderPath is empty over the slideshow -->
 	<expression name="pictureinfo_information">$EXP[pictureinfo_matched] + Container(4611).HasFocus(1)</expression>
 	<expression name="pictureinfo_about">$EXP[pictureinfo_matched] + Container(4611).HasFocus(2) + Control.HasFocus(4611) + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="pictureinfo_manage">$EXP[pictureinfo_matched] + Container(4611).HasFocus(3)</expression>
 	<expression name="serve_net_pictureinfo">[!String.IsEmpty(Control.GetLabel(6900)) + !String.IsEqual(Control.GetLabel(6900),wait) + !String.IsEqual(Control.GetLabel(6900),none) + !String.IsEqual(Control.GetLabel(6900),Container(9000).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6936)) + !String.IsEqual(Control.GetLabel(6936),wait) + !String.IsEqual(Control.GetLabel(6936),none) + !String.IsEqual(Control.GetLabel(6936),Container(9360).ListItem.Property(params))]</expression>
-	<variable name="content_art_details_picture"><!-- 9000's params (probe 6900): the listing's folder as the views pass it, and the path last, raw -->
-		<value condition="Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Slideshow.Filename) + !Slideshow.IsVideo">info=art_details&amp;folder=$INFO[Container.FolderPath]&amp;path=$VAR[texture_slideshow_picture]</value>
+	<variable name="content_art_details_picture"><!-- 9000's params (probe 6900): the path, raw. No folder: the listing's state stays the views' to publish -->
+		<value condition="Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Slideshow.Filename) + !Slideshow.IsVideo">info=art_details&amp;path=$VAR[texture_slideshow_picture]</value>
 		<value>none</value>
 	</variable>
 	<variable name="content_textrenderer_picture"><!-- 9360's params (probe 6936): the About page's text, after 9000 in the ring; the text last -->
@@ -64,8 +65,9 @@
 		<value condition="!String.IsEmpty(ListItem.Label) + !String.IsEmpty(ListItem.Label2)">$INFO[ListItem.Label]. $INFO[ListItem.Label2]</value>
 		<value>$INFO[ListItem.Label]$INFO[ListItem.Label2]</value>
 	</variable>
-	<variable name="ring_artist"><!-- art_artist's ring, for the page it moves; with no is: the helper adds a new token -->
-		<value>serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;window=1192</value>
+	<variable name="ring_artist"><!-- art_artist's ring, for the page it moves; with no is: the helper adds a new token. 11192: a custom window's id
+		 is its file's plus 10000 (ApplicationSkinHandling.cpp:317), which the helper reads; builtins translate 1192 -->
+		<value>serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;window=11192</value>
 	</variable>
 
 	<!-- both pages -->
@@ -393,6 +395,7 @@
 				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_title)]" />
 			</include>
 			<control type="group">
+				<visible>$EXP[pictureinfo_matched]</visible><!-- for focus, not looks: the rows keep hidden focus, and 4604's search for a control to focus skips a hidden group -->
 				<include content="efx_widget_conditional">
 					<param name="condition" value="$EXP[pictureinfo_manage]" />
 					<param name="time" value="0.75x" />
@@ -506,9 +509,11 @@
 			<onup>4611</onup>
 			<ondown condition="$EXP[artist_rail_similar]">3202</ondown>
 			<ondown condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
-			<onclick>ShowPicture($ESCINFO[Container(3201).ListItem.Property(full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp GUI_MSG_SHOW_PICTURE); then the dialogs go -->
-			<onclick>Dialog.Close(1192)</onclick>
-			<onclick>Dialog.Close(pictureinfo)</onclick>
+			<onclick>SetProperty(art_work_full,$ESCINFO[Container(3201).ListItem.Property(full)],home)</onclick><!-- the work's URL kept, then the dialogs closed at once: each action reads its labels as it runs (Application.cpp:3103-3106) -->
+			<onclick>Dialog.Close(1192,true)</onclick>
+			<onclick>Dialog.Close(pictureinfo,true)</onclick>
+			<onclick>ShowPicture($ESCINFO[Window(home).Property(art_work_full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp:1022-1029) -->
+			<onclick>ClearProperty(art_work_full,home)</onclick>
 		</include>
 		<include content="grp_artist_rail">
 			<param name="heading" value="$LOCALIZE[31214]" />
