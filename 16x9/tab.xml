@@ -97,6 +97,7 @@
 
 	<!-- Season tabs on a library show's episodes: list 3610 (helper info=seasons) holds focus, as a media window's bare ListItem.*
 	     reads its view whatever has focus. Notes: coding-notes/copacetic/features/season-tabs.md -->
+	<expression name="season_tabs_shown">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</expression><!-- a library show's episodes: 3610 lists its seasons and the tab row holds the left breadcrumb's place, collapsed while unfocused -->
 	<expression name="season_tabs_ready">Control.IsVisible(3610) + Integer.IsGreater(Container(3610).NumItems,1) + !Container(3610).IsUpdating</expression>
 	<expression name="season_tabs_pending">!String.IsEqual(Container(3610).ListItem.FileNameAndPath,Window(home).Property(season_tabs_item)) + !String.IsEmpty(Container(3610).ListItem.FileNameAndPath)</expression><!-- the row's season isn't the one last listed from it (stamped on entry and by each settle). Not empty: posted rows read the topmost modal first, which has no 3610 -->
 	<expression name="season_tabs_stepping">Control.HasFocus(3610) + [$EXP[season_tabs_pending] | Window.IsActive(busydialog)]</expression><!-- a step settling or loading: the views drop out (tpl_vues), held 1x past it by 5003 -->
@@ -138,7 +139,7 @@
 
 	<include name="blk_season_tabs">
 		<control type="list" id="3610"><!-- the show's seasons, and the tab row's focus: draws nothing, blk_tab reads it. Down and OK apply a step still settling; Back, Up and Menu drop it -->
-			<visible>Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</visible>
+			<visible>$EXP[season_tabs_shown]</visible>
 			<left>0</left>
 			<top>0</top>
 			<width>100</width>
@@ -166,13 +167,15 @@
 			<onclick condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</onclick>
 			<onclick>SetFocus(4103)</onclick><!-- unconditional: a click with no row meeting its condition goes to the provider (GUIBaseContainer OnClick) -->
 		</control>
-		<control type="group">
-			<visible>Control.HasFocus(3610)</visible>
+		<control type="group"><!-- the tab row is the left breadcrumb here, as a dual widget's: collapsed to the season and its count, expanded while 3610 has focus -->
+			<visible>$EXP[season_tabs_shown]</visible>
 			<include content="blk_tab">
+				<param name="expanded" value="Control.HasFocus(3610)" />
 				<param name="icon_texture" value="icons/TelevisionSimple.png" />
-				<param name="left" value="0" /><!-- the breadcrumb's icon at 60, its label at 120 -->
+				<param name="label_compact" value="$VAR[label_breadcrumb_left_$PARAM[window]]" /><!-- the breadcrumb's own label: the season and its episode count -->
+				<param name="left" value="0" /><!-- the breadcrumb's icon at 60, its label at 120, so collapsing needs no slide -->
 				<param name="target_id" value="3610" />
-				<param name="visible" value="Control.HasFocus(3610)" />
+				<param name="visible" value="Control.HasFocus(3610) | [[$PARAM[visible]] + $EXP[breadcrumb_visible_left_$PARAM[window]]]" /><!-- as the left breadcrumb it replaces (blk_breadcrumb_label) -->
 			</include>
 		</control>
 	</include>
