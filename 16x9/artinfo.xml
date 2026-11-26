@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+
+	<!-- Art details' pages, from the helper's Wikidata serves: picture info's layout for a matched painting
+	     (DialogPictureInfo.xml: Information, About, Manage) and the artist page (custom_artist.xml: Information,
+	     Biography, then three rails). Built from the info screen's parts, as PVR info is: neither dialog has an item -->
+
+	<!-- picture info: 9000 answers this open's ring (moved_picture) for the picture on screen, its probe 6900 naming the path,
+	     so a slide that moves on under the dialog reads unanswered until the net serves it again -->
+	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
+	<expression name="pictureinfo_matched">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
+	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath) + !$EXP[pictureinfo_answered]</expression><!-- a marked folder's picture: neither layout until 9000 answers, so a match never shows the modal first -->
+	<expression name="pictureinfo_information">$EXP[pictureinfo_matched] + Container(4611).HasFocus(1)</expression>
+	<expression name="pictureinfo_about">$EXP[pictureinfo_matched] + Container(4611).HasFocus(2) + Control.HasFocus(4611) + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
+	<expression name="pictureinfo_manage">$EXP[pictureinfo_matched] + Container(4611).HasFocus(3)</expression>
+	<expression name="serve_net_pictureinfo">[!String.IsEmpty(Control.GetLabel(6900)) + !String.IsEqual(Control.GetLabel(6900),wait) + !String.IsEqual(Control.GetLabel(6900),none) + !String.IsEqual(Control.GetLabel(6900),Container(9000).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6936)) + !String.IsEqual(Control.GetLabel(6936),wait) + !String.IsEqual(Control.GetLabel(6936),none) + !String.IsEqual(Control.GetLabel(6936),Container(9360).ListItem.Property(params))]</expression>
+	<variable name="content_art_details_picture"><!-- 9000's params (probe 6900): the listing's folder as the views pass it, and the path last, raw -->
+		<value condition="Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Slideshow.Filename) + !Slideshow.IsVideo">info=art_details&amp;folder=$INFO[Container.FolderPath]&amp;path=$VAR[texture_slideshow_picture]</value>
+		<value>none</value>
+	</variable>
+	<variable name="content_textrenderer_picture"><!-- 9360's params (probe 6936): the About page's text, after 9000 in the ring; the text last -->
+		<value condition="$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(art_summary))">$VAR[params_textrenderer_artinfo]&amp;text=$INFO[Container(9000).ListItem.Property(art_summary)]</value>
+		<value condition="$EXP[pictureinfo_answered]">none</value>
+		<value>wait</value>
+	</variable>
+	<variable name="content_artwork_picture"><!-- the matched picture blurred and darkened for the page, with its palette for the About page's text -->
+		<value condition="$EXP[pictureinfo_matched]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+	<variable name="label_pictureinfo_meta"><!-- Oil on canvas  •  1839 -->
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_medium))">$INFO[Container(9000).ListItem.Property(art_medium)]$INFO[Container(9000).ListItem.Property(art_year),  •  ]</value>
+		<value>$INFO[Container(9000).ListItem.Property(art_year)]</value>
+	</variable>
+
+	<!-- the artist page: 9000 and the rails answer its ring (art_artist_moved), rung at each open and by art_artist's hops, so a
+	     new artist's page dips out until its details land -->
+	<expression name="artist_ready">!String.IsEmpty(Window(home).Property(art_artist_moved)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9000).ListItem.Property(art_name))</expression>
+	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + Control.HasFocus(4611)</expression>
+	<expression name="artist_biography">$EXP[artist_ready] + Container(4611).HasFocus(2) + Control.HasFocus(4611) + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
+	<expression name="artist_rail_gallery">String.IsEqual(Container(3201).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(3201).ListItemAbsolute(0).Property(qid))</expression><!-- the rail holds this artist's items: a rail with none binds one blank item -->
+	<expression name="artist_rail_similar">String.IsEqual(Container(3202).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(3202).ListItemAbsolute(0).Property(qid))</expression>
+	<expression name="artist_rail_influenced">String.IsEqual(Container(3203).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(3203).ListItemAbsolute(0).Property(qid))</expression>
+	<expression name="serve_net_artist">[!String.IsEmpty(Control.GetLabel(6900)) + !String.IsEqual(Control.GetLabel(6900),wait) + !String.IsEqual(Control.GetLabel(6900),none) + !String.IsEqual(Control.GetLabel(6900),Container(9000).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6941)) + !String.IsEqual(Control.GetLabel(6941),wait) + !String.IsEqual(Control.GetLabel(6941),none) + !String.IsEqual(Control.GetLabel(6941),Container(3201).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6942)) + !String.IsEqual(Control.GetLabel(6942),wait) + !String.IsEqual(Control.GetLabel(6942),none) + !String.IsEqual(Control.GetLabel(6942),Container(3202).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6943)) + !String.IsEqual(Control.GetLabel(6943),wait) + !String.IsEqual(Control.GetLabel(6943),none) + !String.IsEqual(Control.GetLabel(6943),Container(3203).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6936)) + !String.IsEqual(Control.GetLabel(6936),wait) + !String.IsEqual(Control.GetLabel(6936),none) + !String.IsEqual(Control.GetLabel(6936),Container(9360).ListItem.Property(params))]</expression><!-- the rails' first items: the bind names the arrival there -->
+	<variable name="serve_lists_artist"><!-- the details first (the text reads them), the text last as it waits for them -->
+		<value>9000:6900.3201:6941.3202:6942.3203:6943.9360:6936</value>
+	</variable>
+	<variable name="content_textrenderer_artist"><!-- 9360's params (probe 6936): the Biography page's text; the text last -->
+		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(art_biography))">$VAR[params_textrenderer_artinfo]&amp;text=$INFO[Container(9000).ListItem.Property(art_biography)]</value>
+		<value condition="$EXP[artist_ready]">none</value>
+		<value>wait</value>
+	</variable>
+	<variable name="content_artwork_artist"><!-- the portrait blurred and darkened for the page, with its palette for the Biography page's text -->
+		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Art(thumb))">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_var=texture_artist_portrait&amp;background_url=$VAR[texture_artist_portrait]</value>
+		<value>special://skin/extras/empty/</value>
+	</variable>
+	<variable name="texture_artist_portrait">
+		<value>$INFO[Container(9000).ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="label_artist_meta"><!-- Painter  •  1775–1851 -->
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_occupation))">$INFO[Container(9000).ListItem.Property(art_occupation)]$INFO[Container(9000).ListItem.Property(art_life),  •  ]</value>
+		<value>$INFO[Container(9000).ListItem.Property(art_life)]</value>
+	</variable>
+	<variable name="label_artist_rail"><!-- a work's caption, Title. Year; an artist's name -->
+		<value condition="!String.IsEmpty(ListItem.Label) + !String.IsEmpty(ListItem.Label2)">$INFO[ListItem.Label]. $INFO[ListItem.Label2]</value>
+		<value>$INFO[ListItem.Label]$INFO[ListItem.Label2]</value>
+	</variable>
+	<variable name="ring_artist"><!-- art_artist's ring, for the page it moves; with no is: the helper adds a new token -->
+		<value>serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;window=1192</value>
+	</variable>
+
+	<!-- both pages -->
+	<variable name="params_textrenderer_artinfo"><!-- as the Plot tab's text (content_textrenderer_item), at its size -->
+		<value>info=text&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	</variable>
+	<variable name="color_artinfo"><!-- the art's accent, its palette's primary (9300, the page's own art); ibis until it lands -->
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value>
+		<value>ibis</value>
+	</variable>
+	<variable name="color_artinfo_spotlight"><!-- the accent's softer secondary, the text's pulse -->
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_secondary))">$INFO[Container(9300).ListItem.Art(background_palette_secondary)]</value>
+		<value>lemon_meringue</value>
+	</variable>
+
+	<include name="blk_artinfo_served"><!-- the served lists the pages read, each beside its probe; 9360 the text image -->
+		<param name="artwork" />
+		<param name="details" />
+		<param name="text" />
+		<definition>
+			<control type="label" id="6900">
+				<visible>false</visible>
+				<label>$PARAM[details]</label>
+			</control>
+			<control type="list" id="9000">
+				<itemlayout />
+				<focusedlayout />
+			</control>
+			<control type="label" id="6936">
+				<visible>false</visible>
+				<label>$PARAM[text]</label>
+			</control>
+			<control type="list" id="9360">
+				<itemlayout />
+				<focusedlayout />
+			</control>
+			<include content="ctn_helper">
+				<param name="content" value="$PARAM[artwork]" />
+				<param name="id" value="9300" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_artinfo_backdrop"><!-- the page's floor: black, then its art blurred and darkened (9300), as an info dialog's -->
+		<control type="image">
+			<texture colordiffuse="ff000000">common/white.png</texture>
+		</control>
+		<control type="image">
+			<aspectratio scalediffuse="false">scale</aspectratio>
+			<texture background="true">$INFO[Container(9300).ListItem.Art(background)]</texture>
+			<fadetime>transition_1x</fadetime>
+			<include content="efx_art_darken" />
+		</control>
+	</include>
+
+	<include name="blk_artinfo_tabs"><!-- a hidden tab list (4611) drives blk_tab, as PVR info's; Back with nothing of the page's own to do closes the dialog -->
+		<param name="items" />
+		<param name="visible" default="true" /><!-- picture info's: only on a match, so the modal keeps focus otherwise -->
+		<definition>
+			<control type="group" id="4612">
+				<include content="ctn_navigator">
+					<param name="id" value="4611" />
+					<param name="orientation" value="horizontal" />
+					<param name="view" value="tab" />
+					<param name="viewtype" value="tab" />
+					<param name="visible" value="$PARAM[visible]" />
+					<content>
+						<include content="$PARAM[items]" />
+					</content>
+					<nested />
+				</include>
+			</control>
+			<include content="blk_tab">
+				<param name="expanded" value="Control.HasFocus(4611)" />
+				<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
+				<param name="label_compact" value="$INFO[Container(4611).ListItem.Label]" />
+				<param name="target_id" value="4611" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="grp_artinfo_stack"><!-- the details page's text, as the info dialogs' stack: title and meta line over a rule, then the cells, centred on the art -->
+		<param name="meta" />
+		<param name="title" />
+		<definition>
+			<include content="grp_stack">
+				<param name="entrance" value="efx_none" />
+				<param name="height" value="900" />
+				<param name="left" value="120" />
+				<param name="top" value="150" />
+				<param name="visible" value="true" />
+				<param name="width" value="960" />
+				<itemgap>45</itemgap>
+				<control type="label">
+					<height>60</height>
+					<label>$PARAM[title]</label>
+					<font>title_wide_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+				<control type="label">
+					<height>45</height>
+					<label>$PARAM[meta]</label>
+					<font>description_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+				<control type="image">
+					<height>2</height>
+					<texture colordiffuse="ghosted10">common/white.png</texture>
+				</control>
+				<nested />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_artinfo_square"><!-- the page's art cropped square, 120 in from the right, centred on the stack -->
+		<param name="texture" />
+		<definition>
+			<control type="image">
+				<left>1200</left>
+				<top>300</top>
+				<width>600</width>
+				<height>600</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/strip_square.png">$PARAM[texture]</texture>
+				<fadetime>transition_0.5x</fadetime>
+			</control>
+		</definition>
+	</include>
+
+	<include name="txt_artinfo_chip"><!-- a cell: caption over one chip, as the info dialogs' right column; hidden, its column closes up -->
+		<param name="caption" />
+		<param name="label" />
+		<param name="visible" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<height>75</height>
+				<control type="label">
+					<height>37</height>
+					<label>$PARAM[caption]</label>
+					<font>description_s</font>
+					<textcolor>ibis</textcolor>
+				</control>
+				<control type="group">
+					<top>37</top>
+					<include content="btn_chip">
+						<param name="label" value="$PARAM[label]" />
+						<param name="visible" value="true" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_artinfo_text"><!-- the About and Biography pages: the title over the helper's text image (9360) in the art's accent,
+		 as the Plot tab. Its 580 stays: the helper sizes a control only in an info dialog -->
+		<param name="condition" />
+		<param name="title" />
+		<definition>
+			<include content="grp_stack">
+				<param name="entrance" value="efx_none" />
+				<param name="height" value="840" />
+				<param name="left" value="320" />
+				<param name="top" value="120" />
+				<param name="visible" value="true" />
+				<param name="width" value="1280" />
+				<itemgap>60</itemgap>
+				<control type="textbox"><!-- the title, two lines at most -->
+					<visible>$PARAM[condition]</visible>
+					<width>1280</width>
+					<height min="0" max="200">auto</height>
+					<autoscroll>false</autoscroll>
+					<label>$PARAM[title]</label>
+					<font>title_wide_xl</font>
+					<textcolor>$VAR[color_artinfo]</textcolor>
+					<include content="efx_txt_entrance_conditional">
+						<param name="condition" value="$PARAM[condition]" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>$PARAM[condition]</visible>
+					<width>1280</width>
+					<height>580</height>
+					<include content="efx_txt_entrance_conditional_delay0.5x">
+						<param name="condition" value="$PARAM[condition]" />
+					</include>
+					<control type="image">
+						<aspectratio align="center" aligny="top">keep</aspectratio>
+						<texture colordiffuse="$VAR[color_artinfo]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+					</control>
+					<control type="image"><!-- the spotlight: the same mask through a soft diffuse, pulsing -->
+						<aspectratio align="center" aligny="top">keep</aspectratio>
+						<texture diffuse="diffuses/spotlight.png" colordiffuse="$VAR[color_artinfo_spotlight]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+						<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
+					</control>
+				</control>
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_artinfo_manage"><!-- the Manage page: rows as the info dialogs' vertical marquee -->
+		<param name="items" />
+		<definition>
+			<include content="ctn_marquee_vertical">
+				<param name="icon_color_focused" value="lemon_meringue" />
+				<param name="icon_texture" value="$INFO[ListItem.Icon]" />
+				<param name="icon_unfocused" value="true" />
+				<param name="id" value="4613" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+				<content>
+					<include content="$PARAM[items]" />
+				</content>
+				<onup>4611</onup><!-- from the first row -->
+				<onback>4611</onback>
+			</include>
+		</definition>
+	</include>
+
+	<!-- picture info -->
+	<include name="pictureinfo_tab_items">
+		<item id="1">
+			<label>$LOCALIZE[19033]</label>
+			<icon>icons/SealInfo.png</icon>
+		</item>
+		<item id="2"><!-- the Wikipedia summary: none, no tab -->
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_summary))</visible>
+			<label>$LOCALIZE[31817]</label>
+			<icon>icons/BookOpenText.png</icon>
+		</item>
+		<item id="3">
+			<label>$LOCALIZE[31165]</label>
+			<icon>icons/GearFine.png</icon>
+			<onclick>SetFocus(4613)</onclick>
+		</item>
+	</include>
+	<include name="pictureinfo_manage_items">
+		<item id="1"><!-- the artist page, from the match's artist; a fresh page has no Back history -->
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</visible>
+			<label>$LOCALIZE[557]</label>
+			<icon>icons/User.png</icon>
+			<onclick>SetProperty(art_artist,$INFO[Container(9000).ListItem.Property(art_artist_qid)],home)</onclick>
+			<onclick>ClearProperty(art_artist_back,home)</onclick>
+			<onclick>ActivateWindow(1192)</onclick>
+		</item>
+		<item id="2"><!-- looked up afresh, then served again: the page dips out and back. The path through a property, as $ESCINFO hands it over whole -->
+			<label>$LOCALIZE[184]</label>
+			<icon>icons/ArrowsClockwise.png</icon>
+			<onclick>SetProperty(art_details_refresh,$ESCINFO[Control.GetLabel(6950)],home)</onclick>
+			<onclick>RunScript(script.copacetic.helper,action=art_details_refresh,prop=art_details_refresh,ring=serve?lists=9000:6900.9360:6936&amp;mark=moved_picture&amp;window=10139)</onclick>
+		</item>
+	</include>
+
+	<include name="blk_pictureinfo_page"><!-- a matched painting: the picture's details, its Wikipedia summary, and Manage -->
+		<control type="group">
+			<include content="ani_conditional_fade1x"><!-- out at once and back on any change of picture or answer: a dip, never a swap in view -->
+				<param name="condition" value="$EXP[pictureinfo_matched]" />
+				<param name="delay" value="0.5x" />
+			</include>
+			<include content="img_artinfo_backdrop" />
+			<control type="group">
+				<include content="efx_widget_conditional">
+					<param name="condition" value="$EXP[pictureinfo_information]" />
+					<param name="time" value="0.75x" />
+				</include>
+				<include content="img_artinfo_square">
+					<param name="texture" value="$VAR[texture_slideshow_picture]" />
+				</include>
+				<include content="grp_artinfo_stack">
+					<param name="meta" value="$VAR[label_pictureinfo_meta]" />
+					<param name="title" value="$INFO[Container(9000).ListItem.Property(art_title)]" />
+					<control type="grouplist"><!-- the cells, each hidden when empty, so its column closes up -->
+						<height>255</height>
+						<orientation>horizontal</orientation>
+						<itemgap>30</itemgap>
+						<control type="grouplist">
+							<width>570</width>
+							<orientation>vertical</orientation>
+							<itemgap>15</itemgap>
+							<include content="txt_slate">
+								<param name="caption" value="$LOCALIZE[557]" />
+								<param name="value" value="$INFO[Container(9000).ListItem.Property(art_artist)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_artist))" />
+							</include>
+							<include content="txt_slate">
+								<param name="caption" value="$LOCALIZE[31827]" />
+								<param name="value" value="$INFO[Container(9000).ListItem.Property(art_collection)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_collection))" />
+							</include>
+							<include content="txt_slate">
+								<param name="caption" value="$LOCALIZE[169]" />
+								<param name="value" value="$INFO[Slideshow.Resolution]" />
+								<param name="visible" value="!String.IsEmpty(Slideshow.Resolution)" />
+							</include>
+						</control>
+						<control type="grouplist">
+							<width>360</width>
+							<orientation>vertical</orientation>
+							<itemgap>15</itemgap>
+							<include content="txt_artinfo_chip">
+								<param name="caption" value="$LOCALIZE[515]" />
+								<param name="label" value="$INFO[Container(9000).ListItem.Property(art_genre)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_genre))" />
+							</include>
+							<include content="txt_artinfo_chip">
+								<param name="caption" value="$LOCALIZE[31819]" />
+								<param name="label" value="$INFO[Container(9000).ListItem.Property(art_dimensions)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_dimensions))" />
+							</include>
+							<include content="txt_artinfo_chip">
+								<param name="caption" value="$LOCALIZE[21802]" />
+								<param name="label" value="$INFO[Slideshow.FileSize]" />
+								<param name="visible" value="!String.IsEmpty(Slideshow.FileSize)" />
+							</include>
+						</control>
+					</control>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[31818]" />
+						<param name="value" value="$INFO[Container(9000).ListItem.Property(art_depicts)]" />
+						<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_depicts))" />
+					</include>
+				</include>
+			</control>
+			<include content="blk_artinfo_text">
+				<param name="condition" value="$EXP[pictureinfo_about]" />
+				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_title)]" />
+			</include>
+			<control type="group">
+				<include content="efx_widget_conditional">
+					<param name="condition" value="$EXP[pictureinfo_manage]" />
+					<param name="time" value="0.75x" />
+				</include>
+				<include content="blk_artinfo_manage">
+					<param name="items" value="pictureinfo_manage_items" />
+				</include>
+			</control>
+			<include content="blk_artinfo_tabs">
+				<param name="items" value="pictureinfo_tab_items" />
+				<param name="visible" value="$EXP[pictureinfo_matched]" /><!-- 4604's default: while it shows, the tabs take focus from the modal's close -->
+				<ondown condition="$EXP[pictureinfo_manage]">4613</ondown>
+				<onfocus condition="Window.IsVisible(slideshow) + !Slideshow.IsPaused">Action(Pause,slideshow)</onfocus><!-- a running show would turn the page under its reader: paused, as it stays -->
+			</include>
+		</control>
+	</include>
+
+	<!-- the artist page -->
+	<include name="artist_tab_items">
+		<item id="1">
+			<label>$LOCALIZE[19033]</label>
+			<icon>icons/SealInfo.png</icon>
+		</item>
+		<item id="2"><!-- the Wikipedia biography: none, no tab -->
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_biography))</visible>
+			<label>$LOCALIZE[21887]</label>
+			<icon>icons/BookOpenText.png</icon>
+		</item>
+	</include>
+
+	<include name="blk_artist_page"><!-- the artist's details and biography; the rails take the screen while one has focus -->
+		<control type="group">
+			<include content="ani_conditional_fade1x"><!-- out at once on another artist, back once its details land: a dip -->
+				<param name="condition" value="$EXP[artist_ready]" />
+				<param name="delay" value="0.5x" />
+			</include>
+			<control type="group">
+				<include content="efx_widget_conditional">
+					<param name="condition" value="$EXP[artist_information]" />
+					<param name="time" value="0.75x" />
+				</include>
+				<include content="img_artinfo_square">
+					<param name="texture" value="$VAR[texture_artist_portrait]" />
+				</include>
+				<include content="grp_artinfo_stack">
+					<param name="meta" value="$VAR[label_artist_meta]" />
+					<param name="title" value="$INFO[Container(9000).ListItem.Property(art_name)]" />
+					<control type="grouplist">
+						<height>255</height>
+						<orientation>horizontal</orientation>
+						<itemgap>30</itemgap>
+						<control type="grouplist">
+							<width>570</width>
+							<orientation>vertical</orientation>
+							<itemgap>15</itemgap>
+							<include content="txt_slate">
+								<param name="caption" value="$LOCALIZE[21893]" />
+								<param name="value" value="$INFO[Container(9000).ListItem.Property(art_born)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_born))" />
+							</include>
+							<include content="txt_slate">
+								<param name="caption" value="$LOCALIZE[21897]" />
+								<param name="value" value="$INFO[Container(9000).ListItem.Property(art_died)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_died))" />
+							</include>
+							<include content="txt_slate">
+								<param name="caption" value="$LOCALIZE[31823]" />
+								<param name="value" value="$INFO[Container(9000).ListItem.Property(art_teacher)]$INFO[Container(9000).ListItem.Property(art_teacher_more), +]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_teacher))" />
+							</include>
+						</control>
+						<control type="grouplist">
+							<width>360</width>
+							<orientation>vertical</orientation>
+							<itemgap>15</itemgap>
+							<include content="txt_artinfo_chip">
+								<param name="caption" value="$LOCALIZE[31820]" />
+								<param name="label" value="$INFO[Container(9000).ListItem.Property(art_movement)]$INFO[Container(9000).ListItem.Property(art_movement_more), +]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_movement))" />
+							</include>
+							<include content="txt_artinfo_chip">
+								<param name="caption" value="$LOCALIZE[31821]" />
+								<param name="label" value="$INFO[Container(9000).ListItem.Property(art_nationality)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_nationality))" />
+							</include>
+							<include content="txt_artinfo_chip">
+								<param name="caption" value="$LOCALIZE[31822]" />
+								<param name="label" value="$INFO[Container(9000).ListItem.Property(art_paintings)]" />
+								<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_paintings))" />
+							</include>
+						</control>
+					</control>
+					<include content="txt_slate">
+						<param name="caption" value="$LOCALIZE[31824]" />
+						<param name="value" value="$INFO[Container(9000).ListItem.Property(art_influence)]$INFO[Container(9000).ListItem.Property(art_influence_more), +]" />
+						<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_influence))" />
+					</include>
+				</include>
+			</control>
+			<include content="blk_artinfo_text">
+				<param name="condition" value="$EXP[artist_biography]" />
+				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_name)]" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_artist_rails"><!-- the three rails, one on screen at a time while it has focus; Down and Up skip an empty one -->
+		<include content="grp_artist_rail">
+			<param name="heading" value="$LOCALIZE[31826] $INFO[Container(9000).ListItem.Property(art_name)]" />
+			<param name="id" value="3201" />
+			<onup>4611</onup>
+			<ondown condition="$EXP[artist_rail_similar]">3202</ondown>
+			<ondown condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
+			<onclick>ShowPicture($ESCINFO[Container(3201).ListItem.Property(full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp GUI_MSG_SHOW_PICTURE); then the dialogs go -->
+			<onclick>Dialog.Close(1192)</onclick>
+			<onclick>Dialog.Close(pictureinfo)</onclick>
+		</include>
+		<include content="grp_artist_rail">
+			<param name="heading" value="$LOCALIZE[31214]" />
+			<param name="id" value="3202" />
+			<onup condition="$EXP[artist_rail_gallery]">3201</onup>
+			<onup condition="!$EXP[artist_rail_gallery]">4611</onup>
+			<ondown condition="$EXP[artist_rail_influenced]">3203</ondown>
+			<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container(3202).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick><!-- the page moves to that artist; this one joins its Back history -->
+			<onclick>SetFocus(4611,0,absolute)</onclick>
+		</include>
+		<include content="grp_artist_rail">
+			<param name="heading" value="$LOCALIZE[31825]" />
+			<param name="id" value="3203" />
+			<onup condition="$EXP[artist_rail_similar]">3202</onup>
+			<onup condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_gallery]">3201</onup>
+			<onup condition="!$EXP[artist_rail_similar] + !$EXP[artist_rail_gallery]">4611</onup>
+			<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container(3203).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick>
+			<onclick>SetFocus(4611,0,absolute)</onclick>
+		</include>
+	</include>
+	<include name="grp_artist_rail"><!-- a rail laid out as Strip: art only, the focused square 600 with its caption, the others 480 -->
+		<param name="heading" />
+		<param name="id" />
+		<definition>
+			<control type="group">
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="Control.HasFocus($PARAM[id])" />
+				</include>
+				<control type="label">
+					<left>120</left>
+					<top>120</top>
+					<width>1680</width>
+					<height>36</height>
+					<aligny>center</aligny>
+					<label>$PARAM[heading]</label>
+					<font>description_l</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+				<control type="fixedlist" id="$PARAM[id]">
+					<left>165</left>
+					<top>240</top>
+					<width>1755</width>
+					<height>600</height>
+					<orientation>horizontal</orientation>
+					<focusposition>1</focusposition>
+					<itemlayout width="495" height="600">
+						<control type="image">
+							<top>60</top>
+							<width>480</width>
+							<height>480</height>
+							<aspectratio scalediffuse="false">scale</aspectratio>
+							<texture background="true" diffuse="diffuses/strip_square.png">$INFO[ListItem.Art(thumb)]</texture>
+						</control>
+					</itemlayout>
+					<focusedlayout width="615" height="600">
+						<control type="image">
+							<width>600</width>
+							<height>600</height>
+							<aspectratio scalediffuse="false">scale</aspectratio>
+							<texture background="true" diffuse="diffuses/strip_square.png">$INFO[ListItem.Art(thumb)]</texture>
+						</control>
+						<control type="label">
+							<left>24</left>
+							<top>540</top>
+							<width>552</width>
+							<height>36</height>
+							<aligny>center</aligny>
+							<label>$VAR[label_artist_rail]</label>
+							<font>description_l</font>
+							<textcolor>ghosted</textcolor>
+							<shadowcolor>letterbox50</shadowcolor>
+						</control>
+					</focusedlayout>
+					<onback>4611</onback>
+					<include content="atr_scrolltime_default" />
+					<nested />
+				</control>
+			</control>
+		</definition>
+	</include>
+
+</includes>
