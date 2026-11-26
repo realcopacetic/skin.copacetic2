@@ -717,7 +717,8 @@
 	<variable name="trailer_viewport_infoscreen"><!-- the panorama berth is 16:9: the helper zooms past burned-in bars -->
 		<value>16x9</value>
 	</variable>
-	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression><!-- the Plot tab's page is up with this item's text; 9360 sized 4360 before its item landed -->
+	<expression name="infoscreen_plot_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text)) + [!$EXP[infoscreen_story] | $EXP[infoscreen_metadata_current]]</expression><!-- the Plot tab's page is up with this item's text; 9360 sized 4360 before its item landed.
+	     A film or show waits for 9000 too, so its tagline and story line come in with the page and the stack centres once -->
 	<include name="blk_infoscreen_tabs">
 		<param name="buttons" default="blk_infoscreen_kodi_buttons" /><!-- Kodi's own buttons the tabs and Manage rows read -->
 		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !$EXP[infoscreen_gallery_focus]" /><!-- at the breadcrumb position while the Manage or Tracks list or a Gallery tile has focus -->
@@ -1586,12 +1587,21 @@
 		</definition>
 	</include>
 
-	<!-- Plot tab: the title, then the plot as a rendered text image tinted in the item's colours, with an accent
-	     spotlight pulsing over it, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
+	<!-- Plot tab: the title (a film's or show's tagline under it), then the plot as a rendered text image tinted in the item's colours, with an
+	     accent spotlight pulsing over it, then a film's or show's story line, centred as a stack. Each piece carries the gate in its own <visible>, so it gets its own entrance -->
 	<variable name="content_textrenderer_item"><!-- 9360's served params (probe 6936), after the floor's in the open's ring, so the tab opens on a cached image; $INFO, as $ESCINFO wraps the plot in quotes.
 	     An item carries only one of the three texts (an artist's or album's are music database properties). The text last: the helper cuts a value at the next &KEY= -->
-		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
+		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=468&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
 		<value>none</value>
+	</variable>
+	<variable name="label_tagline_plot"><!-- a show's tagline is TMDb's from 9000 while Kodi's own is empty -->
+		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[Container(9000).ListItem.Property(tagline)]</value>
+	</variable>
+	<variable name="label_story_plot"><!-- "Based on the novel by Mick Herron  •  Set in", before the place's chip; either half alone -->
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))">$LOCALIZE[31183] $INFO[Container(9000).ListItem.Property(wikidata_based_on)]  •  $LOCALIZE[31184]</value>
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on))">$LOCALIZE[31183] $INFO[Container(9000).ListItem.Property(wikidata_based_on)]</value>
+		<value>$LOCALIZE[31184]</value>
 	</variable>
 	<variable name="label_infoscreen_plot_tab"><!-- Kodi's own strings: Biography, Review, Plot -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
@@ -1618,16 +1628,17 @@
 			<itemlayout />
 			<focusedlayout />
 		</control>
-		<include content="grp_stack"><!-- 120-960, centred on the screen and tall enough for the largest stack (title 200, gap 60, text 580):
+		<include content="grp_stack"><!-- 90-990, centred on the screen and tall enough for the largest stack (title 200, tagline 15 + 44, gap 60, text 468, gap 60, story line 38):
 		     a grouplist skips a control that overflows it. Conditional entrances: a delayed Visible animation holds its
 		     control out of the grouplist's size, so the stack would centre on the title, then jump when the plot joins -->
 			<param name="entrance" value="efx_none" />
-			<param name="height" value="840" />
+			<param name="height" value="900" />
 			<param name="left" value="320" />
-			<param name="top" value="120" />
+			<param name="top" value="90" />
 			<param name="visible" value="true" />
 			<param name="width" value="1280" />
 			<itemgap>60</itemgap>
+			<usecontrolcoords>true</usecontrolcoords><!-- the tagline's top counts in the stack -->
 			<control type="textbox"><!-- the title -->
 				<visible>$EXP[infoscreen_plot_shown]</visible>
 				<width>1280</width>
@@ -1640,10 +1651,22 @@
 					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
 				</include>
 			</control>
+			<control type="label"><!-- a film's or show's tagline, 15 under the title: its top takes 45 off the stack's gap -->
+				<visible>$EXP[infoscreen_plot_shown] + $EXP[infoscreen_story] + [!String.IsEmpty(ListItem.Tagline) | [String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))]]</visible>
+				<top>-45</top>
+				<width>1280</width>
+				<height>44</height>
+				<label>$VAR[label_tagline_plot]</label>
+				<font>title_wide_s</font>
+				<textcolor>ghosted75</textcolor>
+				<include content="efx_txt_entrance_conditional">
+					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
+				</include>
+			</control>
 			<control type="group" id="4360">
 				<visible>$EXP[infoscreen_plot_shown]</visible>
 				<width>1280</width>
-				<height>580</height>
+				<height>468</height><!-- nine lines: the text serve sets the rendered height -->
 				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the title, as the spotlight's phases step -->
 					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
 				</include>
@@ -1656,6 +1679,27 @@
 					<texture diffuse="diffuses/spotlight.png" colordiffuse="$VAR[color_plot_spotlight]">$INFO[Container(9360).ListItem.Art(text)]</texture>
 					<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
 				</control>
+			</control>
+			<control type="grouplist"><!-- a film's or show's story line, 60 under the plot: what it is based on, then Set in and the place as a chip -->
+				<visible>$EXP[infoscreen_plot_shown] + $EXP[infoscreen_story] + [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))]</visible>
+				<width>1280</width>
+				<height>38</height>
+				<orientation>horizontal</orientation>
+				<itemgap>15</itemgap>
+				<include content="efx_txt_entrance_conditional_delay1x"><!-- after the plot -->
+					<param name="condition" value="$EXP[infoscreen_plot_shown]" />
+				</include>
+				<control type="label">
+					<width max="905">auto</width><!-- the stack less the gap and the widest chip -->
+					<height>38</height>
+					<label>$VAR[label_story_plot]</label>
+					<font>description_l</font>
+					<textcolor>ghosted75</textcolor>
+				</control>
+				<include content="btn_chip">
+					<param name="label" value="$INFO[Container(9000).ListItem.Property(wikidata_set_in)]" />
+					<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in))" />
+				</include>
 			</control>
 		</include>
 	</include>
