@@ -9,8 +9,8 @@
 	     so a slide that moves on under the dialog reads unanswered until the net serves it again -->
 	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
 	<expression name="pictureinfo_matched">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
-	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + !$EXP[pictureinfo_answered]</expression><!-- neither layout until 9000 answers (a picture outside a marked folder at once), so a match never shows the modal first.
-	     Not by the listing: Container.FolderPath is empty over the slideshow -->
+	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Window(home).Property(helper_active)) + !$EXP[pictureinfo_answered]</expression><!-- neither layout until 9000 answers (a picture outside a marked folder at once), so a match
+	     never shows the modal first; only while the helper's service runs to answer. Not by the listing: Container.FolderPath is empty over the slideshow -->
 	<expression name="pictureinfo_information">$EXP[pictureinfo_matched] + Container(4611).HasFocus(1)</expression>
 	<expression name="pictureinfo_about">$EXP[pictureinfo_matched] + Container(4611).HasFocus(2) + Control.HasFocus(4611) + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="pictureinfo_manage">$EXP[pictureinfo_matched] + Container(4611).HasFocus(3)</expression>
@@ -268,24 +268,6 @@
 		</definition>
 	</include>
 
-	<include name="blk_artinfo_manage"><!-- the Manage page: rows as the info dialogs' vertical marquee -->
-		<param name="items" />
-		<definition>
-			<include content="ctn_marquee_vertical">
-				<param name="icon_color_focused" value="lemon_meringue" />
-				<param name="icon_texture" value="$INFO[ListItem.Icon]" />
-				<param name="icon_unfocused" value="true" />
-				<param name="id" value="4613" />
-				<param name="label" value="$INFO[ListItem.Label]" />
-				<content>
-					<include content="$PARAM[items]" />
-				</content>
-				<onup>4611</onup><!-- from the first row -->
-				<onback>4611</onback>
-			</include>
-		</definition>
-	</include>
-
 	<!-- picture info -->
 	<include name="pictureinfo_tab_items">
 		<item id="1">
@@ -395,13 +377,22 @@
 				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_title)]" />
 			</include>
 			<control type="group">
-				<visible>$EXP[pictureinfo_matched]</visible><!-- for focus, not looks: the rows keep hidden focus, and 4604's search for a control to focus skips a hidden group -->
 				<include content="efx_widget_conditional">
 					<param name="condition" value="$EXP[pictureinfo_manage]" />
 					<param name="time" value="0.75x" />
 				</include>
-				<include content="blk_artinfo_manage">
-					<param name="items" value="pictureinfo_manage_items" />
+				<include content="ctn_marquee_vertical"><!-- the rows as the info dialogs' Manage page -->
+					<param name="icon_color_focused" value="lemon_meringue" />
+					<param name="icon_texture" value="$INFO[ListItem.Icon]" />
+					<param name="icon_unfocused" value="true" />
+					<param name="id" value="4613" />
+					<param name="label" value="$INFO[ListItem.Label]" />
+					<enable>$EXP[pictureinfo_matched]</enable><!-- the marquee keeps hidden focus: disabled, it can't take focus (GUIControl.cpp:410-411) and loses it -->
+					<content>
+						<include content="pictureinfo_manage_items" />
+					</content>
+					<onup>4611</onup><!-- from the first row -->
+					<onback>4611</onback>
 				</include>
 			</control>
 			<include content="blk_artinfo_tabs">
@@ -509,11 +500,12 @@
 			<onup>4611</onup>
 			<ondown condition="$EXP[artist_rail_similar]">3202</ondown>
 			<ondown condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
-			<onclick>SetProperty(art_work_full,$ESCINFO[Container(3201).ListItem.Property(full)],home)</onclick><!-- the work's URL kept, then the dialogs closed at once: each action reads its labels as it runs (Application.cpp:3103-3106) -->
-			<onclick>Dialog.Close(1192,true)</onclick>
-			<onclick>Dialog.Close(pictureinfo,true)</onclick>
-			<onclick>ShowPicture($ESCINFO[Window(home).Property(art_work_full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp:1022-1029) -->
-			<onclick>ClearProperty(art_work_full,home)</onclick>
+			<onclick condition="!Window.IsVisible(slideshow)">SetProperty(art_work_full,$ESCINFO[Container(3201).ListItem.Property(full)],home)</onclick><!-- the work's URL kept, then the dialogs closed at once: each action reads its labels as it runs (Application.cpp:3103-3106).
+			     Not over a slideshow, which a slideshow of one would replace, place and all (GUIWindowSlideShow.cpp:250): the rail is for browsing there -->
+			<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(1192,true)</onclick>
+			<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(pictureinfo,true)</onclick>
+			<onclick condition="!Window.IsVisible(slideshow)">ShowPicture($ESCINFO[Window(home).Property(art_work_full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp:1022-1029) -->
+			<onclick condition="!Window.IsVisible(slideshow)">ClearProperty(art_work_full,home)</onclick>
 		</include>
 		<include content="grp_artist_rail">
 			<param name="heading" value="$LOCALIZE[31214]" />
