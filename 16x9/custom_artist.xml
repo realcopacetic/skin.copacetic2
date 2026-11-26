@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- artist page -->
+<window type="dialog" id="1192">
+	<!-- A matched painting's artist (artinfo.xml), opened from picture info's Manage › Artist with the artist's Q-id in
+	     Window(home).Property(art_artist). A Similar artists or Influenced tile moves the page to that artist, and Back
+	     steps through the helper's short history (art_artist_back) before it closes the page -->
+	<defaultcontrol always="true">4611</defaultcontrol>
+	<zorder>3</zorder><!-- over picture info (2) -->
+	<onload>SetProperty(art_artist_moved,m$INFO[System.Time(hh:mm:ss)]Artist,home)</onload><!-- this open's token, then its ring -->
+	<onload>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;is=$INFO[Window(home).Property(art_artist_moved)]&amp;window=1192)</onload>
+	<onunload>ClearProperty(art_artist_moved,home)</onunload><!-- no token: this dialog's last lists never read as the next open's -->
+	<include content="ani_windowopen/close_fade1x" />
+	<controls>
+		<include content="blk_artinfo_served">
+			<param name="artwork" value="$VAR[content_artwork_artist]" />
+			<param name="details" value="info=art_artist&amp;qid=$INFO[Window(home).Property(art_artist)]" />
+			<param name="text" value="$VAR[content_textrenderer_artist]" />
+		</include>
+		<control type="label" id="6941">
+			<visible>false</visible>
+			<label>info=art_rail&amp;kind=gallery&amp;qid=$INFO[Window(home).Property(art_artist)]</label>
+		</control>
+		<control type="label" id="6942">
+			<visible>false</visible>
+			<label>info=art_rail&amp;kind=similar&amp;qid=$INFO[Window(home).Property(art_artist)]</label>
+		</control>
+		<control type="label" id="6943">
+			<visible>false</visible>
+			<label>info=art_rail&amp;kind=influenced&amp;qid=$INFO[Window(home).Property(art_artist)]</label>
+		</control>
+		<include content="prb_serve_net">
+			<param name="scope" value="artist" />
+		</include>
+		<include content="img_artinfo_backdrop" />
+		<include content="blk_artist_page" />
+		<include content="blk_artist_rails" />
+		<control type="group"><!-- the tab row gives the screen to a rail -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="Control.HasFocus(4611)" />
+			</include>
+			<include content="blk_artinfo_tabs">
+				<param name="items" value="artist_tab_items" />
+				<ondown condition="$EXP[artist_rail_gallery]">3201</ondown>
+				<ondown condition="!$EXP[artist_rail_gallery] + $EXP[artist_rail_similar]">3202</ondown>
+				<ondown condition="!$EXP[artist_rail_gallery] + !$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
+				<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,ring=$VAR[ring_artist])</onback><!-- the artist before; with none Kodi closes the page -->
+				<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback><!-- a bare id consumes the press, as the info dialogs' tabs -->
+			</include>
+		</control>
+	</controls>
+</window>
