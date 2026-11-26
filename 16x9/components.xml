@@ -40,7 +40,7 @@
 	</include>
 
 	<include name="blk_progressbar">
-		<param name="ids" default="401" /><!-- the control ids' stem: {ids}0 the group (the helper's target_id), 1 progress, 2 count, 3 track, 4 trailer; an info screen's own bar is 405 -->
+		<param name="ids" default="401" /><!-- the control ids' stem: {ids}0 the group (the helper's target_id), 1 progress, 2 count, 3 track, 4 trailer, 5 the Trailer label; an info screen's own bar is 405 -->
 		<param name="textcolor" /><!-- the labels': no default, each caller passes its own (color_progressbar_label_{window}) -->
 		<param name="visible" />
 		<param name="window" />
@@ -63,7 +63,7 @@
 						<param name="condition" value="Integer.IsGreater(Container(9010).ListItem.PercentPlayed,0) + !$EXP[trailer_playing] + !$EXP[progressbar_picture]" />
 					</include>
 				</control>
-				<control type="grouplist"><!-- trailer track, then the context label, arrow, second label and the pill after them: the helper sizes {ids}4 to the bar, so the label always starts 20 after the bar's end; the labels and arrow collapse when hidden, so the pill follows the last one shown -->
+				<control type="grouplist"><!-- trailer track, then Trailer or the context label, arrow, second label and the pill after them: the helper sizes {ids}4 to the bar, so the label always starts 20 after the bar's end; the labels and arrow collapse when hidden, so the pill follows the last one shown -->
 					<top>-13</top><!-- the 30 row centred on the 4 px track -->
 					<width>1060</width><!-- from an info screen's x 120 to 20 short of its art (1200): room for a Most popular album pill after 59M LEFT, the arrow and TRACK 12 NEXT (an info screen's own bar drops the DISC n ·) -->
 					<height>30</height>
@@ -79,8 +79,27 @@
 						<texturebg colordiffuse="transparent">common/white.png</texturebg>
 						<include content="efx_trailer_playing_show" />
 					</control>
+					<control type="label" id="$PARAM[ids]5"><!-- Trailer, alone in the first slot while one plays. A dip, so nothing moves while seen: it waits 1x, out of the row,
+					     while the row's labels fade out and leave; when the trailer stops they wait until it has faded out and left (Control.IsVisible holds through its fade) -->
+						<visible>$EXP[progressbar_trailer_visible_$PARAM[window]]</visible>
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<label>$LOCALIZE[20410]</label>
+						<font>meta</font>
+						<textcolor>$PARAM[textcolor]</textcolor>
+						<include content="ani_{type}_fade"><!-- reversible both ways: a trailer that stops before it shows takes it back unseen -->
+							<param name="delay" value="1x" />
+							<param name="reversible" value="true" />
+							<param name="time" value="1x" />
+							<param name="type" value="Visible" />
+						</include>
+						<include content="ani_hidden_fade">
+							<param name="reversible" value="true" />
+						</include>
+					</control>
 					<control type="label">
-						<visible>$EXP[progressbar_context_visible_$PARAM[window]]</visible>
+						<visible>$EXP[progressbar_context_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)</visible>
 						<width>auto</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -88,17 +107,25 @@
 						<font>meta</font>
 						<textcolor>$PARAM[textcolor]</textcolor>
 						<include content="ani_visible_fade1x" />
+						<include content="ani_hidden_fade"><!-- a trailer's start: fades out in its slot while Trailer waits (any other hide is at once); a quick stop fades it back -->
+							<param name="condition" value="$EXP[trailer_playing]" />
+							<param name="reversible" value="true" />
+						</include>
 					</control>
 					<control type="image"><!-- drawn 90x12 (keep), centred in the row -->
-						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]]</visible>
+						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)</visible>
 						<width>90</width>
 						<height>30</height>
 						<aspectratio>keep</aspectratio>
 						<texture colordiffuse="ghosted10">controls/ArrowLine.png</texture>
 						<include content="ani_visible_fade1x" />
+						<include content="ani_hidden_fade">
+							<param name="condition" value="$EXP[trailer_playing]" />
+							<param name="reversible" value="true" />
+						</include>
 					</control>
 					<control type="label">
-						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]]</visible>
+						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)</visible>
 						<width>auto</width><!-- codes and times, the longest an album's DISC 2 · TRACK 12 NEXT (287): no free text -->
 						<height>30</height>
 						<aligny>center</aligny>
@@ -106,12 +133,16 @@
 						<font>meta</font>
 						<textcolor>$PARAM[textcolor]</textcolor>
 						<include content="ani_visible_fade1x" />
+						<include content="ani_hidden_fade">
+							<param name="condition" value="$EXP[trailer_playing]" />
+							<param name="reversible" value="true" />
+						</include>
 					</control>
-					<control type="group"><!-- the pill after the labels (Listings, a grid's first column, an info screen's own bar), 20 after the last -->
+					<control type="group"><!-- the pill after the labels (Listings, a grid's first column, an info screen's own bar), 20 after the last; back after a trailer only once Trailer has left -->
 						<width>400</width>
 						<height>30</height>
 						<include content="ani_conditional_fade1x">
-							<param name="condition" value="$EXP[progressbar_pill_after_visible_$PARAM[window]]" />
+							<param name="condition" value="$EXP[progressbar_pill_after_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)" />
 						</include>
 						<include content="grp_progressbar_pill">
 							<param name="align" value="left" />
