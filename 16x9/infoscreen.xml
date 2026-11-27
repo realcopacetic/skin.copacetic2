@@ -1808,39 +1808,42 @@
 			<include content="grp_story_column"><!-- two places, then a period -->
 				<param name="caption" value="$LOCALIZE[31184]" />
 				<param name="chips" value="blk_story_chips_set_in" />
-				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in_1))" />
+				<param name="column" value="set_in" />
 			</include>
 			<include content="grp_story_column">
 				<param name="caption" value="$LOCALIZE[31237]" />
 				<param name="chips" value="blk_story_chips_about" />
-				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_about_1))" />
+				<param name="column" value="about" />
 			</include>
 			<include content="grp_story_column">
 				<param name="caption" value="$LOCALIZE[31238]" />
 				<param name="chips" value="blk_story_chips_universe" />
-				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_universe_1))" />
+				<param name="column" value="universe" />
 			</include>
 			<include content="grp_story_column"><!-- a film's collection, on a band of one chip or none -->
 				<param name="caption" value="$LOCALIZE[31239]" />
 				<param name="chips" value="blk_story_chips_part_of" />
-				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_part_of_1))" />
+				<param name="column" value="part_of" />
 			</include>
 		</control>
 		<include content="prb_wikidata_landing" /><!-- after the details page and these stacks, the blocks that read it -->
 	</include>
-	<include name="grp_story_column"><!-- a story band column: its caption over its chips, as wide as its chips (a horizontal grouplist's width is its children's) -->
+	<include name="grp_story_column"><!-- a story band column: its caption over its chips, as wide as the wider, as 9000 fitted it. A horizontal grouplist's width is only
+	     its shown children's sum, so by 9000's {column}_caption_wide one of two pairs shows: the narrower piece in a zero-width group, the wider beside it -->
 		<param name="caption" />
 		<param name="chips" /><!-- an include of the column's chips (btn_chip_story). Not nested content: Kodi fills a <nested/> only at an include's top level or one below, and the chips' row is two down -->
-		<param name="visible" />
+		<param name="column" /><!-- 9000's column key: set_in, about, universe, part_of -->
 		<definition>
 			<control type="grouplist">
-				<visible>$PARAM[visible]</visible>
+				<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_1))</visible>
 				<width>1480</width>
 				<height>68</height>
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords><!-- the chips' top counts -->
-				<control type="group"><!-- the caption, taking no width of the column; left and width both given, so Kodi doesn't fill the parent -->
+				<control type="group"><!-- chips wider: the caption, taking no width of the column; left and width both given, so Kodi doesn't fill the parent.
+				     <visible>, not a fade: only a hidden child leaves the sum. The flag lands with the chips, so the band's landing dip masks the swap -->
+					<visible>String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
 					<left>0</left>
 					<width>0</width>
 					<control type="label">
@@ -1852,12 +1855,34 @@
 					</control>
 				</control>
 				<control type="grouplist">
+					<visible>String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
 					<top>30</top>
 					<width>1480</width>
 					<height>38</height>
 					<orientation>horizontal</orientation>
 					<itemgap>15</itemgap>
 					<include content="$PARAM[chips]" />
+				</control>
+				<control type="group"><!-- caption wider: the chips under it, taking no width; then the caption, as wide as its text -->
+					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
+					<left>0</left>
+					<width>0</width>
+					<control type="grouplist">
+						<top>30</top>
+						<width>1480</width>
+						<height>38</height>
+						<orientation>horizontal</orientation>
+						<itemgap>15</itemgap>
+						<include content="$PARAM[chips]" />
+					</control>
+				</control>
+				<control type="label">
+					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
+					<width max="360">auto</width>
+					<height>30</height>
+					<label>$PARAM[caption]</label>
+					<font>description_s</font>
+					<textcolor>ibis</textcolor>
 				</control>
 			</control>
 		</definition>
