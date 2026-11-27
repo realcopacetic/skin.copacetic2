@@ -507,38 +507,48 @@
 
 	<include name="blk_artist_rails"><!-- the three rails, one on screen at a time while it has focus; Down and Up skip an empty one -->
 		<include content="grp_artist_rail">
+			<param name="actions" value="atr_artist_rail_gallery_actions" />
 			<param name="heading" value="$LOCALIZE[31826] $INFO[Container(9000).ListItem.Property(art_name)]" />
 			<param name="id" value="3201" />
-			<onup>4611</onup>
-			<ondown condition="$EXP[artist_rail_similar]">3202</ondown>
-			<ondown condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
-			<onclick condition="!Window.IsVisible(slideshow)">SetProperty(art_work_full,$ESCINFO[Container(3201).ListItem.Property(full)],home)</onclick><!-- the work's URL kept, then the dialogs closed at once: each action reads its labels as it runs (Application.cpp:3103-3106).
-			     Not over a slideshow, which a slideshow of one would replace, place and all (GUIWindowSlideShow.cpp:250): the rail is for browsing there -->
-			<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(1192,true)</onclick>
-			<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(pictureinfo,true)</onclick>
-			<onclick condition="!Window.IsVisible(slideshow)">ShowPicture($ESCINFO[Window(home).Property(art_work_full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp:1022-1029) -->
-			<onclick condition="!Window.IsVisible(slideshow)">ClearProperty(art_work_full,home)</onclick>
 		</include>
 		<include content="grp_artist_rail">
+			<param name="actions" value="atr_artist_rail_similar_actions" />
 			<param name="heading" value="$LOCALIZE[31214]" />
 			<param name="id" value="3202" />
-			<onup condition="$EXP[artist_rail_gallery]">3201</onup>
-			<onup condition="!$EXP[artist_rail_gallery]">4611</onup>
-			<ondown condition="$EXP[artist_rail_influenced]">3203</ondown>
-			<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container(3202).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick><!-- the page moves to that artist; this one joins its Back history -->
-			<onclick>SetFocus(4611,0,absolute)</onclick>
 		</include>
 		<include content="grp_artist_rail">
+			<param name="actions" value="atr_artist_rail_influenced_actions" />
 			<param name="heading" value="$LOCALIZE[31825]" />
 			<param name="id" value="3203" />
-			<onup condition="$EXP[artist_rail_similar]">3202</onup>
-			<onup condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_gallery]">3201</onup>
-			<onup condition="!$EXP[artist_rail_similar] + !$EXP[artist_rail_gallery]">4611</onup>
-			<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container(3203).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick>
-			<onclick>SetFocus(4611,0,absolute)</onclick>
 		</include>
 	</include>
+	<include name="atr_artist_rail_gallery_actions"><!-- the works rail's (3201), through grp_artist_rail's actions -->
+		<onup>4611</onup>
+		<ondown condition="$EXP[artist_rail_similar]">3202</ondown>
+		<ondown condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
+		<onclick condition="!Window.IsVisible(slideshow)">SetProperty(art_work_full,$ESCINFO[Container(3201).ListItem.Property(full)],home)</onclick><!-- the work's URL kept, then the dialogs closed at once: each action reads its labels as it runs (Application.cpp:3103-3106).
+		     Not over a slideshow, which a slideshow of one would replace, place and all (GUIWindowSlideShow.cpp:250): the rail is for browsing there -->
+		<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(1192,true)</onclick>
+		<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(pictureinfo,true)</onclick>
+		<onclick condition="!Window.IsVisible(slideshow)">ShowPicture($ESCINFO[Window(home).Property(art_work_full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp:1022-1029) -->
+		<onclick condition="!Window.IsVisible(slideshow)">ClearProperty(art_work_full,home)</onclick>
+	</include>
+	<include name="atr_artist_rail_similar_actions"><!-- the similar artists rail's (3202) -->
+		<onup condition="$EXP[artist_rail_gallery]">3201</onup>
+		<onup condition="!$EXP[artist_rail_gallery]">4611</onup>
+		<ondown condition="$EXP[artist_rail_influenced]">3203</ondown>
+		<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container(3202).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick><!-- the page moves to that artist; this one joins its Back history -->
+		<onclick>SetFocus(4611,0,absolute)</onclick>
+	</include>
+	<include name="atr_artist_rail_influenced_actions"><!-- the influences rail's (3203) -->
+		<onup condition="$EXP[artist_rail_similar]">3202</onup>
+		<onup condition="!$EXP[artist_rail_similar] + $EXP[artist_rail_gallery]">3201</onup>
+		<onup condition="!$EXP[artist_rail_similar] + !$EXP[artist_rail_gallery]">4611</onup>
+		<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container(3203).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick>
+		<onclick>SetFocus(4611,0,absolute)</onclick>
+	</include>
 	<include name="grp_artist_rail"><!-- a rail laid out as Strip: art only, the focused square 600 with its caption, the others 480 -->
+		<param name="actions" /><!-- an include of the rail's own keys and click. Not nested content: Kodi fills a <nested/> only at an include's top level or one below, and the rail is two down -->
 		<param name="heading" />
 		<param name="id" />
 		<definition>
@@ -593,7 +603,7 @@
 					</focusedlayout>
 					<onback>4611</onback>
 					<include content="atr_scrolltime_default" />
-					<nested />
+					<include content="$PARAM[actions]" />
 				</control>
 			</control>
 		</definition>
