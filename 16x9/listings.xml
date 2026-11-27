@@ -47,12 +47,14 @@
 			<viewtype label="listings">list</viewtype>
 			<include content="atr_scrolltime_default" />
 			<include content="tpl_listings_layouts" condition="$EXP[art_fanart_include_listings_$PARAM[window]]"><!-- first: Kodi falls back to the first layout -->
+				<param name="api_plot_height" value="59" /><!-- a matched picture's summary, a line less for its file line: two lines, the second's descenders end by 58.7, the third's ascenders start from 59.6 -->
 				<param name="art" value="fanart" />
 				<param name="art_height" value="243" />
 				<param name="art_width" value="432" />
 				<param name="chips_top" value="205" /><!-- a matched picture's chips, ending at the art's foot -->
 				<param name="condition" value="$EXP[art_fanart_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_fanart_large" />
+				<param name="file_top" value="163" /><!-- a matched picture's file line, 12 over its chips -->
 				<param name="height" value="303" />
 				<param name="icon_visible" value="!$EXP[listings_thumb_own]" /><!-- else the fallback decides: empty when the row has fanart -->
 				<param name="id" value="$PARAM[id]" />
@@ -65,12 +67,14 @@
 				<param name="zoom" value="103.7" />
 			</include>
 			<include content="tpl_listings_layouts" condition="$EXP[art_square_include_listings_$PARAM[window]]">
+				<param name="api_plot_height" value="143" /><!-- five lines: the fifth's descenders end by 142.4, the sixth's ascenders start from 143.3 at the tightest (4K) -->
 				<param name="art" value="square" />
 				<param name="art_height" value="330" />
 				<param name="art_width" value="330" />
 				<param name="chips_top" value="292" />
 				<param name="condition" value="$EXP[art_square_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_square_small" />
+				<param name="file_top" value="250" /><!-- 98 + 143 + 9, so 12 over the chips -->
 				<param name="height" value="390" />
 				<param name="icon_visible" value="true" />
 				<param name="id" value="$PARAM[id]" />
@@ -83,12 +87,14 @@
 				<param name="zoom" value="104.84" />
 			</include>
 			<include content="tpl_listings_layouts" condition="$EXP[art_poster_include_listings_$PARAM[window]]">
+				<param name="api_plot_height" value="143" />
 				<param name="art" value="poster" />
 				<param name="art_height" value="330" />
 				<param name="art_width" value="220" />
 				<param name="chips_top" value="292" />
 				<param name="condition" value="$EXP[art_poster_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_poster_small" />
+				<param name="file_top" value="250" />
 				<param name="height" value="390" />
 				<param name="icon_visible" value="true" />
 				<param name="id" value="$PARAM[id]" />
@@ -115,6 +121,7 @@
 
 	<include name="tpl_listings_layouts"><!-- one art's two layout pairs, on grid's assets for that art: episodes get the number column, the rest start at the margin -->
 		<include content="tpl_listings_pair">
+			<param name="api_plot_height" value="$PARAM[api_plot_height]" />
 			<param name="art" value="$PARAM[art]" />
 			<param name="art_height" value="$PARAM[art_height]" />
 			<param name="art_left" value="210" />
@@ -122,6 +129,7 @@
 			<param name="chips_top" value="$PARAM[chips_top]" />
 			<param name="condition" value="[$PARAM[condition]] + Container.Content(episodes)" />
 			<param name="diffuse" value="$PARAM[diffuse]" />
+			<param name="file_top" value="$PARAM[file_top]" />
 			<param name="height" value="$PARAM[height]" />
 			<param name="icon_visible" value="$PARAM[icon_visible]" />
 			<param name="id" value="$PARAM[id]" />
@@ -134,6 +142,7 @@
 			<param name="zoom" value="$PARAM[zoom]" />
 		</include>
 		<include content="tpl_listings_pair">
+			<param name="api_plot_height" value="$PARAM[api_plot_height]" />
 			<param name="art" value="$PARAM[art]" />
 			<param name="art_height" value="$PARAM[art_height]" />
 			<param name="art_left" value="60" />
@@ -141,6 +150,7 @@
 			<param name="chips_top" value="$PARAM[chips_top]" />
 			<param name="condition" value="[$PARAM[condition]] + !Container.Content(episodes)" />
 			<param name="diffuse" value="$PARAM[diffuse]" />
+			<param name="file_top" value="$PARAM[file_top]" />
 			<param name="height" value="$PARAM[height]" />
 			<param name="icon_visible" value="$PARAM[icon_visible]" />
 			<param name="id" value="$PARAM[id]" />
@@ -215,8 +225,9 @@
 						<param name="title_color" value="ghosted" />
 					</include>
 					<include content="grp_listings_api">
+						<param name="api_plot_height" value="$PARAM[api_plot_height]" />
 						<param name="chips_top" value="$PARAM[chips_top]" />
-						<param name="plot_height" value="$PARAM[plot_height]" />
+						<param name="file_top" value="$PARAM[file_top]" />
 						<param name="text_left" value="$PARAM[text_left]" />
 						<param name="window" value="$PARAM[window]" />
 					</include>
@@ -327,7 +338,7 @@
 		</control>
 	</include>
 
-	<include name="grp_listings_api"><!-- a matched picture's, the focused row only (pictures.xml): artist and year, title, the summary, and the chips where the picture bar sits -->
+	<include name="grp_listings_api"><!-- a matched picture's, the focused row only (pictures.xml): artist and year, title, the summary and its file line, and the chips where the picture bar sits -->
 		<control type="group">
 			<left>$PARAM[text_left]</left>
 			<width>960</width>
@@ -350,12 +361,22 @@
 			</control>
 			<control type="textbox"><!-- the helper cuts the summary at a sentence that fits (params_art_details) -->
 				<top>98</top>
-				<height>$PARAM[plot_height]</height>
+				<height>$PARAM[api_plot_height]</height>
 				<aligny>top</aligny>
 				<autoscroll>false</autoscroll>
 				<label>$INFO[Container(9000).ListItem.Property(art_summary)]</label>
 				<font>description_s</font>
 				<textcolor>ghosted</textcolor>
+			</control>
+			<control type="label"><!-- the file line, the bar's (9010): the bar makes way for the chips. Its own fade, as the bar serves apart from 9000 -->
+				<top>$PARAM[file_top]</top>
+				<height>30</height>
+				<label>$VAR[label_pictures_file]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[progressbar_current_primary] + !String.IsEmpty(Container(9010).ListItem.Property(picture_name))" />
+				</include>
 			</control>
 			<include content="grp_pictures_chips">
 				<param name="left" value="0" />
