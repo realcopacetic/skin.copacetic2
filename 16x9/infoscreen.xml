@@ -10,7 +10,7 @@
 	<expression name="infoscreen_page_in">$EXP[infoscreen_page_ready] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2)]</expression><!-- the details page's blocks come in: floor down, logo sized, no rail focused, Play (or Browse) tab. False at every open (onload sets infoscreen_open; a hop holds 5305), as 9300 keeps a forced close's item; a rail drops it, so Up or Back to the tabs restaggers -->
 	<expression name="infoscreen_gallery_shown">[Control.HasFocus(4611) | $EXP[infoscreen_gallery_focus]] + $EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery]</expression><!-- the Gallery tab's bento is up -->
 	<expression name="infoscreen_gallery_focus">Control.HasFocus(4621) | Control.HasFocus(4622) | Control.HasFocus(4623) | Control.HasFocus(4624) | Control.HasFocus(4631) | Control.HasFocus(4632) | Control.HasFocus(4634) | Control.HasFocus(4641) | Control.HasFocus(4642)</expression><!-- a tile has focus (keyart bento 4621-4624, the other 4631-4634, artist 4641-4642) -->
-	<expression name="infoscreen_floor_ready">$EXP[infoscreen_floor_current]</expression><!-- this item's serve has landed: a kept dialog or a rail holds the last item until it does -->
+	<expression name="infoscreen_floor_ready">$EXP[infoscreen_floor_current] + $EXP[infoscreen_lyrics_answered]</expression><!-- this item's serve has landed: a kept dialog or a rail holds the last item until it does. Song info waits for its lyrics' too (lyrics.xml), so the Lyrics tab never pops in -->
 
 	<!-- served lists (blk_plugins_item; notes: coding-notes/copacetic/features/served-focus-calls.md): the open and the tabs' return ring the
 	     item's (moved_item), a rail's settle its own. 9000 is fixed on the dialog item; 9300 and 9010 follow a focused rail, else the item -->
@@ -803,7 +803,7 @@
 	     so a late answer that changes them hides the page (not the darken) until the net serves 9360 again -->
 	<include name="blk_infoscreen_tabs">
 		<param name="buttons" default="blk_infoscreen_kodi_buttons" /><!-- Kodi's own buttons the tabs and Manage rows read -->
-		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !$EXP[infoscreen_gallery_focus]" /><!-- at the breadcrumb position while the Manage or Tracks list or a Gallery tile has focus -->
+		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !Control.HasFocus(4616) + !$EXP[infoscreen_gallery_focus]" /><!-- at the breadcrumb position while the Manage, Tracks or Lyrics list or a Gallery tile has focus -->
 		<param name="items" default="infoscreen_tab_items" />
 		<definition>
 			<control type="group" id="4612"><!-- Back's target: it hands focus straight back to the tab list -->
@@ -831,6 +831,7 @@
 					</focusedlayout>
 					<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown><!-- the Manage page -->
 					<ondown condition="$EXP[infoscreen_tab_tracks]">4614</ondown><!-- the Tracks list -->
+					<ondown condition="$EXP[infoscreen_tab_lyrics]">4616</ondown><!-- song info's lyrics, stepped a line by Up and Down (blk_infoscreen_lyrics) -->
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + $EXP[infoscreen_gallery_keyart]">4621</ondown><!-- the Gallery tiles -->
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">4631</ondown>
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_artist]">4641</ondown>
@@ -849,7 +850,7 @@
 				<include content="$PARAM[buttons]" />
 			</include>
 			<include content="blk_tab">
-				<param name="ani_entrance" value="efx_tab_static" /><!-- blk_infoscreen_page carries the entrance -->
+				<param name="ani_entrance" value="efx_infoscreen_tab_landing" /><!-- blk_infoscreen_page carries the entrance; this one dips the row as a late Lyrics tab joins it -->
 				<param name="expanded" value="$PARAM[expanded]" />
 				<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
 				<param name="label_compact" value="$VAR[label_infoscreen_tab_compact]" />
@@ -906,6 +907,12 @@
 			<visible>$EXP[infoscreen_plot]</visible>
 			<label>$VAR[label_infoscreen_plot_tab]</label>
 			<icon>icons/BookOpenText.png</icon>
+		</item>
+		<item id="9"><!-- song info's lyrics, once the helper has served this song's lines (blk_infoscreen_lyrics); Select goes into them, as Down -->
+			<visible>$EXP[infoscreen_lyrics]</visible>
+			<label>$LOCALIZE[24013]</label>
+			<icon>icons/Quotes.png</icon>
+			<onclick>SetFocus(4616)</onclick>
 		</item>
 		<item id="3"><!-- Gallery: the artwork tiles, for browsing; Choose art is in Manage. Select goes into the tiles -->
 			<visible>$EXP[infoscreen_gallery]</visible>
