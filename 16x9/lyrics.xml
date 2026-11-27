@@ -563,8 +563,10 @@
 		<param name="id" default="3512" />
 		<param name="list_width" default="722" /><!-- the text's 62 + its width -->
 		<param name="onback" default="0" /><!-- no move: Kodi's own Back, which closes the music OSD -->
+		<param name="onfocus" default="SetProperty(lyrics_focus,true,musicosd)" /><!-- the music OSD's copy, the only one focusable there: as 3511's -->
 		<param name="onleft" default="noop" />
 		<param name="onup" default="noop" /><!-- from the first line -->
+		<param name="row_height" default="50" />
 		<param name="scrollbar_id" default="3514" />
 		<param name="scrollbar_left" default="690" />
 		<param name="showonepage" default="true" /><!-- a short song's one page shows its full bar -->
@@ -580,16 +582,18 @@
 				<scrolltime tween="sine" easing="inout">400</scrolltime><!-- = transition_1.333x, as the browse list -->
 				<pagecontrol>$PARAM[scrollbar_id]</pagecontrol>
 				<focusposition>0</focusposition><!-- the selected line is the top row: a step moves the view -->
-				<itemlayout height="50" width="$PARAM[list_width]">
+				<itemlayout height="$PARAM[row_height]" width="$PARAM[list_width]">
 					<include content="txt_lyrics_plain_line">
 						<param name="font" value="$PARAM[font]" />
+						<param name="height" value="$PARAM[row_height]" />
 						<param name="textcolor" value="$PARAM[textcolor]" />
 						<param name="width" value="$PARAM[width]" />
 					</include>
 				</itemlayout>
-				<focusedlayout height="50" width="$PARAM[list_width]">
+				<focusedlayout height="$PARAM[row_height]" width="$PARAM[list_width]">
 					<include content="txt_lyrics_plain_line">
 						<param name="font" value="$PARAM[font]" />
+						<param name="height" value="$PARAM[row_height]" />
 						<param name="textcolor" value="$PARAM[textcolor]" />
 						<param name="width" value="$PARAM[width]" />
 					</include>
@@ -619,21 +623,22 @@
 				<ondown condition="Container($PARAM[id]).HasNext">Control.Move($PARAM[id],1)</ondown><!-- the last row not yet in view -->
 				<onleft>$PARAM[onleft]</onleft>
 				<onback>$PARAM[onback]</onback>
-				<onfocus condition="Control.HasFocus(3513)">SetProperty(lyrics_focus,true,musicosd)</onfocus><!-- the music OSD's copy, the only one focusable there: as 3511's -->
+				<onfocus>$PARAM[onfocus]</onfocus>
 				<onunfocus>ClearProperty(lyrics_focus,musicosd)</onunfocus>
 			</control>
 		</definition>
 	</include>
 
 	<include name="txt_lyrics_plain_line">
-		<!-- One row of plain lyrics: the line at the list's text width, in its 50 px rows -->
+		<!-- One row of plain lyrics: the line at the list's text width, centred in its row -->
 		<param name="font" />
+		<param name="height" />
 		<param name="textcolor" />
 		<param name="width" />
 		<definition>
 			<include content="txt_lyrics_line">
 				<param name="font" value="$PARAM[font]" />
-				<param name="height" value="50" />
+				<param name="height" value="$PARAM[height]" />
 				<param name="label" value="$INFO[ListItem.Label]" />
 				<param name="textcolor" value="$PARAM[textcolor]" />
 				<param name="width" value="$PARAM[width]" />
@@ -662,15 +667,31 @@
 	</include>
 
 	<!-- Song info's Lyrics tab (songinformation): the song's title over its lines, the plain lyrics' list scrolled by hand. The helper
-	     serves the lines into 9361 in the item's ring; LRCLIB's late answer serves it again. Notes: coding-notes/copacetic/skin/infoscreen.md, Lyrics tab -->
+	     serves the lines in the item's ring into 9361 under a one-line title, 9362 under two; LRCLIB's late answer serves them again -->
 	<expression name="infoscreen_tab_lyrics">Container(4611).HasFocus(9)</expression>
-	<expression name="infoscreen_lyrics_answered">!Window.Is(songinformation) | [!String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9361).ListItemAbsolute(0).Property(current),Window(home).Property(moved_item))]</expression><!-- 9361 answers this open (the bind marks its first item): song info's page waits for it, so the tab is in the row as it comes in -->
-	<expression name="infoscreen_lyrics">$EXP[infoscreen_lyrics_answered] + !String.IsEmpty(Container(9361).ListItemAbsolute(0).Label)</expression><!-- this song has lines: a song with none, or LRCLIB still asked, binds one blank item -->
+	<expression name="infoscreen_lyrics_song">Skin.HasSetting(lyrics) + String.IsEqual(ListItem.DBType,song) + Integer.IsGreater(ListItem.DBID,0)</expression><!-- a library song, with the lyrics setting on (the CU LRC clash keys on it) -->
+	<expression name="infoscreen_lyrics_answered">!Window.Is(songinformation) | [!String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9361).ListItemAbsolute(0).Property(current),Window(home).Property(moved_item)) + String.IsEqual(Container(9362).ListItemAbsolute(0).Property(current),Window(home).Property(moved_item))]</expression><!-- 9361 and 9362 answer this open (the bind marks the first item):
+	     song info's page waits for them, so the tab is in the row as it comes in -->
+	<expression name="infoscreen_lyrics_one">!String.IsEmpty(Container(9361).ListItemAbsolute(0).Label)</expression><!-- the lines under a one-line title: a song with none, or LRCLIB still asked, binds one blank item -->
+	<expression name="infoscreen_lyrics_two">!String.IsEmpty(Container(9362).ListItemAbsolute(0).Label)</expression>
+	<expression name="infoscreen_lyrics">$EXP[infoscreen_lyrics_answered] + [$EXP[infoscreen_lyrics_one] | $EXP[infoscreen_lyrics_two]]</expression><!-- this song has lines -->
 	<expression name="infoscreen_lyrics_landing">Control.IsVisible(6059) + $EXP[infoscreen_lyrics]</expression><!-- LRCLIB's late lines land: 6059 still holds the last frame's lyrics_pending, so the tab row dips as the tab joins it -->
-	<expression name="infoscreen_lyrics_shown">[Control.HasFocus(4611) | Control.HasFocus(4616)] + $EXP[infoscreen_tab_lyrics] + $EXP[infoscreen_lyrics]</expression><!-- the Lyrics tab's page is up -->
-	<variable name="content_lyrics_item"><!-- 9361's served params (probe 6938): a library song's lines, wrapped as the page draws them. The helper lists none while the lyrics setting is off -->
-		<value condition="String.IsEqual(ListItem.DBType,song) + Integer.IsGreater(ListItem.DBID,0)">info=lyrics_plain&amp;type=song&amp;id=$INFO[ListItem.DBID]&amp;wrap_font=plot&amp;wrap_width=1280</value>
+	<expression name="infoscreen_lyrics_shown">[Control.HasFocus(4611) | Control.HasFocus(4616) | Control.HasFocus(4618)] + $EXP[infoscreen_tab_lyrics] + $EXP[infoscreen_lyrics]</expression><!-- the Lyrics tab's page is up; the floor's darkening reads this, as infoscreen_plot_up -->
+	<expression name="infoscreen_lyrics_one_shown">$EXP[infoscreen_lyrics_shown] + $EXP[infoscreen_lyrics_one] + String.IsEqual(Container(9361).ListItemAbsolute(0).Property(params),Control.GetLabel(6938))</expression><!-- ... and 9361 holds the lines its probe asks for now:
+	     a title whose line count 9000 changes hides the page (not the darkening) until the net serves the other list, as infoscreen_plot_shown -->
+	<expression name="infoscreen_lyrics_two_shown">$EXP[infoscreen_lyrics_shown] + $EXP[infoscreen_lyrics_two] + String.IsEqual(Container(9362).ListItemAbsolute(0).Property(params),Control.GetLabel(6902))</expression>
+	<variable name="content_lyrics_item"><!-- 9361's served params (probe 6938): under a one-line title, as 9000 measures it (heading_lines, the Plot tab's), so it waits for 9000 -->
+		<value condition="$EXP[infoscreen_lyrics_song] + !$EXP[infoscreen_metadata_current]">wait</value>
+		<value condition="$EXP[infoscreen_lyrics_song] + !$EXP[infoscreen_heading_two]">$VAR[params_lyrics_item]</value>
 		<value>none</value>
+	</variable>
+	<variable name="content_lyrics_item_two"><!-- 9362's (probe 6902): under a two-line title -->
+		<value condition="$EXP[infoscreen_lyrics_song] + !$EXP[infoscreen_metadata_current]">wait</value>
+		<value condition="$EXP[infoscreen_lyrics_song] + $EXP[infoscreen_heading_two]">$VAR[params_lyrics_item]</value>
+		<value>none</value>
+	</variable>
+	<variable name="params_lyrics_item"><!-- a library song's lines, wrapped as the page draws them -->
+		<value>info=lyrics_plain&amp;type=song&amp;id=$INFO[ListItem.DBID]&amp;wrap_font=plot&amp;wrap_width=1280</value>
 	</variable>
 
 	<include name="efx_infoscreen_tab_landing">
@@ -682,60 +703,89 @@
 	</include>
 
 	<include name="blk_infoscreen_lyrics">
-		<!-- The Lyrics page in the Plot tab's text band (150-930 at 320): the title 60 over ten 50 px rows to 930. Down from the tabs
-		     steps the lines (4616); Up from the first and Back return. Alpha only, so the served list keeps its items and place -->
+		<!-- The Lyrics page in the Plot tab's text band (150-930 at 320): the title from 150, its lines on the 30 grid 60 or more under it,
+		     one line (119) over ten 60 px rows at 330-930, two (206) over eight at 420-900. Alpha only, so the served lists keep their items -->
 		<control type="label" id="6938"><!-- 9361's params, read by the service in the item's ring -->
 			<visible>false</visible>
 			<label>$VAR[content_lyrics_item]</label>
 		</control>
-		<control type="grouplist"><!-- the title, its bottom at 370 (a vertical grouplist's right align is its bottom) -->
+		<control type="label" id="6902"><!-- 9362's -->
+			<visible>false</visible>
+			<label>$VAR[content_lyrics_item_two]</label>
+		</control>
+		<control type="textbox"><!-- the heading, as the Plot tab's: two lines at most, never cut with an ellipsis -->
 			<left>320</left>
 			<top>150</top>
 			<width>1280</width>
-			<height>220</height>
-			<orientation>vertical</orientation>
-			<align>right</align>
-			<control type="textbox"><!-- the heading, as the Plot tab's: two lines at most, never cut with an ellipsis -->
+			<height min="0" max="206">auto</height><!-- title_wide_xl's 92 px lines: line 2's letters end at 205 (notes: Line caps) -->
+			<autoscroll>false</autoscroll>
+			<label>$VAR[label_identity_plot]</label>
+			<font>title_wide_xl</font>
+			<textcolor>$VAR[color_plot]</textcolor>
+			<include content="efx_txt_entrance_conditional">
+				<param name="condition" value="$EXP[infoscreen_lyrics_one_shown] | $EXP[infoscreen_lyrics_two_shown]" />
+			</include>
+		</control>
+		<include content="grp_infoscreen_lyrics">
+			<param name="button_id" value="4616" />
+			<param name="height" value="600" />
+			<param name="id" value="9361" />
+			<param name="scrollbar_id" value="4617" />
+			<param name="shown" value="$EXP[infoscreen_lyrics_one_shown]" />
+			<param name="top" value="330" /><!-- 150 + 119 + 61 -->
+		</include>
+		<include content="grp_infoscreen_lyrics">
+			<param name="button_id" value="4618" />
+			<param name="height" value="480" />
+			<param name="id" value="9362" />
+			<param name="scrollbar_id" value="4619" />
+			<param name="shown" value="$EXP[infoscreen_lyrics_two_shown]" />
+			<param name="top" value="420" /><!-- 150 + 206 + 64 -->
+		</include>
+		<control type="group" id="6059"><!-- last frame's lyrics_pending, for infoscreen_lyrics_landing: after the tab row that reads it -->
+			<visible>!String.IsEmpty(Container(9361).ListItemAbsolute(0).Property(lyrics_pending)) | !String.IsEmpty(Container(9362).ListItemAbsolute(0).Property(lyrics_pending))</visible>
+		</control>
+	</include>
+
+	<include name="grp_infoscreen_lyrics">
+		<!-- One of the Lyrics page's two lists (blk_infoscreen_lyrics), 60 px rows: Down from the tabs steps its lines, Up from the first
+		     and Back return to them -->
+		<param name="button_id" />
+		<param name="height" />
+		<param name="id" />
+		<param name="scrollbar_id" />
+		<param name="shown" />
+		<param name="top" />
+		<definition>
+			<control type="group">
+				<left>320</left>
+				<top>$PARAM[top]</top>
 				<width>1280</width>
-				<height min="0" max="206">auto</height><!-- title_wide_xl's 92 px lines: line 2's letters end at 205 (notes: Line caps) -->
-				<autoscroll>false</autoscroll>
-				<label>$VAR[label_identity_plot]</label>
-				<font>title_wide_xl</font>
-				<textcolor>$VAR[color_plot]</textcolor>
-				<include content="efx_txt_entrance_conditional">
-					<param name="condition" value="$EXP[infoscreen_lyrics_shown]" />
+				<height>$PARAM[height]</height>
+				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the heading, as the Plot tab's text -->
+					<param name="condition" value="$PARAM[shown]" />
+				</include>
+				<include content="ctn_lyrics_plain">
+					<param name="bar_color" value="ghosted50" />
+					<param name="button_id" value="$PARAM[button_id]" />
+					<param name="dim" value="!Control.HasFocus($PARAM[button_id])" />
+					<param name="enable" value="!String.IsEmpty(Container($PARAM[id]).ListItemAbsolute(0).Label)" />
+					<param name="font" value="plot" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="list_width" value="1342" />
+					<param name="onback" value="4611" />
+					<param name="onfocus" value="noop" />
+					<param name="onup" value="4611" />
+					<param name="row_height" value="60" /><!-- plot's 62 px cell centred, -1 to 61: its glyphs stay inside -->
+					<param name="scrollbar_id" value="$PARAM[scrollbar_id]" />
+					<param name="scrollbar_left" value="-30" /><!-- 30 left of the text, as add-on info's What's new (4615) -->
+					<param name="showonepage" value="false" /><!-- only when the lines run past the page -->
+					<param name="textcolor" value="$VAR[color_plot]" /><!-- the Plot heading's palette colour, plain: no spotlight over it -->
+					<param name="width" value="1280" />
 				</include>
 			</control>
-		</control>
-		<control type="group"><!-- the lines, 430-930: ten whole rows under a title of either height -->
-			<left>320</left>
-			<top>430</top>
-			<width>1280</width>
-			<height>500</height>
-			<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the heading, as the Plot tab's text -->
-				<param name="condition" value="$EXP[infoscreen_lyrics_shown]" />
-			</include>
-			<include content="ctn_lyrics_plain">
-				<param name="bar_color" value="ghosted50" />
-				<param name="button_id" value="4616" />
-				<param name="dim" value="!Control.HasFocus(4616)" />
-				<param name="enable" value="$EXP[infoscreen_lyrics]" />
-				<param name="font" value="plot" />
-				<param name="height" value="500" />
-				<param name="id" value="9361" />
-				<param name="list_width" value="1342" />
-				<param name="onback" value="4611" />
-				<param name="onup" value="4611" />
-				<param name="scrollbar_id" value="4617" />
-				<param name="scrollbar_left" value="-30" /><!-- 30 left of the text, as add-on info's What's new (4615) -->
-				<param name="showonepage" value="false" /><!-- only when the lines run past the page -->
-				<param name="textcolor" value="$VAR[color_plot]" /><!-- the Plot heading's palette colour, plain: no spotlight over it -->
-				<param name="width" value="1280" />
-			</include>
-		</control>
-		<control type="group" id="6059"><!-- last frame's lyrics_pending, for infoscreen_lyrics_landing: after the tab row that reads it -->
-			<visible>!String.IsEmpty(Container(9361).ListItemAbsolute(0).Property(lyrics_pending))</visible>
-		</control>
+		</definition>
 	</include>
 
 </includes>
