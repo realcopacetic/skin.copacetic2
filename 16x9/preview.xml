@@ -84,7 +84,7 @@
 	</variable>
 	<variable name="content_preview"><!-- the newest (25 by default, bounded in the database for the library rows; sets, add-ons and favourites list all); ctn_preview_source draws six at random.
 	     File and playlist rows borrow their library family's: videos, video files and video playlists the movies', music files the albums' (square covers) -->
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies) | String.IsEqual(Container(100).ListItem.Property(mapping_item),videos) | String.IsEqual(Container(100).ListItem.Property(mapping_item),video_files) | String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_files)">videodb://recentlyaddedmovies/?xsp={"type":"movies","rules":{"or":[{"field":"title","operator":"isnot","value":$VAR[preview_picks_movies]},{"field":"year","operator":"lessthan","value":"2021"}]}}</value><!-- ordered and limited in SQL (titles/?xsp would build every film); drops what the picks block matches (the year rule is its negation), so a film can't show twice -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies) | String.IsEqual(Container(100).ListItem.Property(mapping_item),videos) | String.IsEqual(Container(100).ListItem.Property(mapping_item),video_files) | String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_files)">videodb://recentlyaddedmovies/?xsp={"type":"movies","rules":{"or":[{"field":"title","operator":"isnot","value":$VAR[preview_picks_movies]},{"field":"year","operator":"lessthan","value":"2021"}]}}</value><!-- ordered and limited in SQL (titles/?xsp would build every film); drops what the picks block matches (the year rule is its negation), so a film can't show twice in Movies; the rows that borrow it go without the six -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),sets)">videodb://movies/sets/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),episodes)">videodb://recentlyaddedepisodes/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),musicvideos)">videodb://recentlyaddedmusicvideos/</value>
@@ -1112,7 +1112,7 @@
 						<width>638</width>
 						<height>510</height>
 						<aspectratio align="left" aligny="bottom">keep</aspectratio>
-						<texture background="true">$VAR[texture_preview_square2]</texture>
+						<texture background="true" fallback="common/black.png">$VAR[texture_preview_square2]</texture>
 					</control>
 					<control type="label">
 						<left>-158</left>
@@ -1142,6 +1142,7 @@
 					<param name="width" value="240" />
 				</include>
 				<include content="img_preview_ring">
+					<param name="cap" value="12" />
 					<param name="height" value="252" />
 					<param name="left" value="504" />
 					<param name="ring" value="borders/focus_251" />
@@ -1179,7 +1180,7 @@
 					</control>
 					<control type="image">
 						<aspectratio scalediffuse="false">keep</aspectratio>
-						<texture background="true" diffuse="diffuses/pvr_panel.png">$VAR[texture_preview_square0]</texture>
+						<texture background="true" diffuse="diffuses/pvr_panel.png" fallback="common/black.png">$VAR[texture_preview_square0]</texture>
 					</control>
 				</control>
 				<control type="group">
@@ -1451,17 +1452,20 @@
 	</include>
 
 	<include name="img_preview_ring"><!-- the focus ring, 6 outside the art and drawn before it -->
-		<control type="group">
-			<left>$PARAM[left]</left>
-			<top>$PARAM[top]</top>
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
-			<include content="img_ring">
-				<param name="cap" value="18" />
-				<param name="color" value="lemon_meringue" />
-				<param name="ring" value="$PARAM[ring]" />
-			</include>
-		</control>
+		<param name="cap" default="18" /><!-- the ring's cap width at 1×: 18 for focus_312 and up, 12 for focus_251 -->
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<include content="img_ring">
+					<param name="cap" value="$PARAM[cap]" />
+					<param name="color" value="lemon_meringue" />
+					<param name="ring" value="$PARAM[ring]" />
+				</include>
+			</control>
+		</definition>
 	</include>
 
 	<include name="img_preview_logo"><!-- the item's clearlogo, when the row shows logos and the item has one -->
