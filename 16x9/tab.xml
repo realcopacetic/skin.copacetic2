@@ -111,6 +111,32 @@
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onup>
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onup>
 	</include>
+	<include name="blk_season_tabs_double_tap"><!-- in every primary view's focused layout: in a vertical view, a second Up within 1x of one made after a rest raises the tabs from any item.
+	     The rest (2x) outlasts a held key's first repeat, so a held Up only scrolls -->
+		<param name="id" />
+		<param name="window" />
+		<definition>
+			<control type="button"><!-- each arrival: a second Up raises the tabs as atr_season_tabs_entry does, an Up from rest arms the tap, anything else disarms it -->
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),armed) + !$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_path,$ESCINFO[Container.FolderPath],home)</onfocus>
+				<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),armed) + !$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onfocus>
+				<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),armed) + !$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onfocus>
+				<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),rest)">SetProperty(season_tabs_tap,armed,home)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(season_tabs_tap)) + ![Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),rest)]">ClearProperty(season_tabs_tap,home)</onfocus>
+			</control>
+			<control type="button"><!-- the tap's window: 1x after an arrival with no next move, it disarms -->
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="String.IsEqual(Window(home).Property(season_tabs_tap),armed)">ClearProperty(season_tabs_tap,home)</onfocus>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
+			</control>
+			<control type="button"><!-- the rest: 2x after an arrival with no next move, past a held key's first repeat -->
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="$EXP[season_tabs_shown] + $EXP[layout_vertical_$PARAM[window]] + !String.IsEqual(Window(home).Property(season_tabs_tap),rest)">SetProperty(season_tabs_tap,rest,home)</onfocus>
+				<animation effect="slide" end="0,0" time="transition_2x" reversible="false">Focus</animation>
+			</control>
+		</definition>
+	</include>
+
 	<include name="atr_season_tabs_back"><!-- Videos opened at a season, and the tabs moved it: back to that season first (Container.Update is synchronous), so Kodi's own Back leaves from its start directory -->
 		<onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">Container.Update($INFO[Window(home).Property(videos_start)],replace)</onback>
 	</include>
