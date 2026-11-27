@@ -28,6 +28,8 @@
 	<expression name="preview_listings_fanart">String.IsEqual(Container(100).ListItem.Property(layout),listings) + String.IsEqual(Container(100).ListItem.Property(art),fanart)</expression>
 	<expression name="preview_listings_square">String.IsEqual(Container(100).ListItem.Property(layout),listings) + String.IsEqual(Container(100).ListItem.Property(art),square)</expression>
 	<expression name="preview_listings_poster">String.IsEqual(Container(100).ListItem.Property(layout),listings) + String.IsEqual(Container(100).ListItem.Property(art),poster)</expression>
+	<expression name="preview_exhibition">String.IsEqual(Container(100).ListItem.Property(layout),exhibition)</expression>
+	<expression name="preview_index">String.IsEqual(Container(100).ListItem.Property(layout),index)</expression>
 	<expression name="preview_shows_clearlogo">Control.IsVisible(5370)</expression><!-- the row's art settings as the frames draw them: each trails the setting by 0.5x (dly_preview_art) -->
 	<expression name="preview_prefers_landscape">Control.IsVisible(5371)</expression>
 	<expression name="preview_prefers_keyart">Control.IsVisible(5372)</expression>
@@ -59,6 +61,8 @@
 	<expression name="preview_switching_listings_fanart">$EXP[preview_switching_landscape]</expression>
 	<expression name="preview_switching_listings_square">false</expression>
 	<expression name="preview_switching_listings_poster">$EXP[preview_switching_keyart]</expression>
+	<expression name="preview_switching_exhibition">false</expression>
+	<expression name="preview_switching_index">false</expression>
 	<expression name="preview_keyart1">$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(1).Art(keyart))</expression><!-- the poster slot draws keyart -->
 	<expression name="preview_keyart2">$EXP[preview_prefers_keyart] + !String.IsEmpty(Container(3370).ListItemAbsolute(2).Art(keyart))</expression>
 	<expression name="preview_clearlogo0">$EXP[preview_shows_clearlogo] + !String.IsEmpty(Container(3370).ListItemAbsolute(0).Art(clearlogo))</expression><!-- the logo replaces the title -->
@@ -78,20 +82,21 @@
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://movies/titles/?xsp={"type":"movies","rules":{"and":[{"field":"title","operator":"is","value":$VAR[preview_picks_movies]},{"field":"year","operator":"greaterthan","value":"2020"}]}}</value><!-- the six after 2020, so an older film of the same title isn't one -->
 		<value>special://skin/extras/playlists/empty.xsp</value>
 	</variable>
-	<variable name="content_preview"><!-- the newest (25 by default, bounded in the database for the library rows; sets, add-ons and favourites list all); ctn_preview_source draws six at random -->
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies)">videodb://recentlyaddedmovies/?xsp={"type":"movies","rules":{"or":[{"field":"title","operator":"isnot","value":$VAR[preview_picks_movies]},{"field":"year","operator":"lessthan","value":"2021"}]}}</value><!-- ordered and limited in SQL (titles/?xsp would build every film); drops what the picks block matches (the year rule is its negation), so a film can't show twice -->
+	<variable name="content_preview"><!-- the newest (25 by default, bounded in the database for the library rows; sets, add-ons and favourites list all); ctn_preview_source draws six at random.
+	     File and playlist rows borrow their library family's: videos, video files and video playlists the movies', music files the albums' (square covers) -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),movies) | String.IsEqual(Container(100).ListItem.Property(mapping_item),videos) | String.IsEqual(Container(100).ListItem.Property(mapping_item),video_files) | String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_files)">videodb://recentlyaddedmovies/?xsp={"type":"movies","rules":{"or":[{"field":"title","operator":"isnot","value":$VAR[preview_picks_movies]},{"field":"year","operator":"lessthan","value":"2021"}]}}</value><!-- ordered and limited in SQL (titles/?xsp would build every film); drops what the picks block matches (the year rule is its negation), so a film can't show twice -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),sets)">videodb://movies/sets/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),episodes)">videodb://recentlyaddedepisodes/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),musicvideos)">videodb://recentlyaddedmusicvideos/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),tvshows) | String.IsEqual(Container(100).ListItem.Property(mapping_item),seasons)">videodb://tvshows/titles/?xsp=%7B%22type%22%3A%22tvshows%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A25%7D</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),artists)">musicdb://artists/?xsp=%7B%22type%22%3A%22artists%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A25%7D</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),albums)">musicdb://albums/?xsp=%7B%22type%22%3A%22albums%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A25%7D</value>
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),albums) | String.IsEqual(Container(100).ListItem.Property(mapping_item),music_files)">musicdb://albums/?xsp=%7B%22type%22%3A%22albums%22%2C%22order%22%3A%7B%22method%22%3A%22dateadded%22%2C%22direction%22%3A%22descending%22%7D%2C%22limit%22%3A25%7D</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),songs) | String.IsEqual(Container(100).ListItem.Property(mapping_item),playlist_songs)">special://skin/extras/playlists/preview_songs.xsp</value><!-- a playlist's limit reaches SQL; a songs/?xsp limit does not -->
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),addons)">addons://user/all/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),program_addons)">addons://sources/executable/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),game_addons)">addons://sources/game/</value>
 		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),favourites)">favourites://</value>
-		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),pictures)">plugin://script.copacetic.helper/?info=art_search&amp;limit=30</value><!-- search's Pictures: every looked-up painting in a marked folder -->
+		<value condition="String.IsEqual(Container(100).ListItem.Property(mapping_item),pictures) | String.IsEqual(Container(100).ListItem.Property(mapping_item),images)">plugin://script.copacetic.helper/?info=art_search&amp;limit=30</value><!-- search's Pictures and the views' Pictures: every looked-up painting in a marked folder -->
 		<value>special://skin/extras/playlists/empty.xsp</value>
 	</variable>
 
@@ -232,6 +237,8 @@
 		<value condition="$EXP[preview_listings_fanart]">$VAR[texture_preview_fanart4]</value>
 		<value condition="$EXP[preview_listings_square]">$VAR[texture_preview_square4]</value>
 		<value condition="$EXP[preview_listings_poster]">$VAR[texture_preview_poster4]</value>
+		<value condition="$EXP[preview_exhibition]">$VAR[texture_preview_square2]</value>
+		<value condition="$EXP[preview_index]">$VAR[texture_preview_square0]</value>
 	</variable>
 	<variable name="content_preview_backdrop"><!-- 9370's served params (probe 6937): the views' own blur and default darken, so their cached blurs serve here too; wait
 	     while the row's items load. The art URL last, beside its variable's name: the editor is a modal dialog over the window the call
@@ -1095,6 +1102,135 @@
 			<param name="top_below" value="565" />
 			<param name="width" value="220" />
 		</include>
+		<control type="grouplist"><!-- exhibition: item 2 whole in its berth, run off the left over its title and artist; the first cell column on the right, item 2 ringed -->
+			<include content="grp_preview_frame">
+				<param name="frame" value="exhibition" />
+				<include content="grp_preview_overhang">
+					<control type="image"><!-- as the view's: the picture whole on the berth's foot -->
+						<left>-158</left>
+						<top>30</top>
+						<width>638</width>
+						<height>510</height>
+						<aspectratio align="left" aligny="bottom">keep</aspectratio>
+						<texture background="true">$VAR[texture_preview_square2]</texture>
+					</control>
+					<control type="label">
+						<left>-158</left>
+						<top>570</top>
+						<width>638</width>
+						<height>53</height>
+						<label>$INFO[Container(3370).ListItemAbsolute(2).Label]</label>
+						<font>title_wide_m</font>
+						<textcolor>ibis</textcolor>
+					</control>
+					<control type="label"><!-- the painting's artist and year where a picture's description goes: the helper's search serves no summary -->
+						<left>-158</left>
+						<top>639</top>
+						<width>638</width>
+						<height>38</height>
+						<label>$INFO[Container(3370).ListItemAbsolute(2).Property(art_artist)]$INFO[Container(3370).ListItemAbsolute(2).Property(art_year),  •  ]</label>
+						<font>description_l</font>
+						<textcolor>ghosted</textcolor>
+					</control>
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_square_small" />
+					<param name="height" value="240" />
+					<param name="left" value="510" />
+					<param name="texture" value="$VAR[texture_preview_square0]" />
+					<param name="top" value="30" />
+					<param name="width" value="240" />
+				</include>
+				<include content="img_preview_ring">
+					<param name="height" value="252" />
+					<param name="left" value="504" />
+					<param name="ring" value="borders/focus_251" />
+					<param name="top" value="294" />
+					<param name="width" value="252" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_square_small" />
+					<param name="height" value="240" />
+					<param name="left" value="510" />
+					<param name="texture" value="$VAR[texture_preview_square2]" />
+					<param name="top" value="300" />
+					<param name="width" value="240" />
+				</include>
+				<include content="img_preview_art">
+					<param name="diffuse" value="grid_square_small" />
+					<param name="height" value="240" />
+					<param name="left" value="510" />
+					<param name="texture" value="$VAR[texture_preview_square4]" />
+					<param name="top" value="570" />
+					<param name="width" value="240" />
+				</include>
+			</include>
+		</control>
+		<control type="grouplist"><!-- index: the view's panel at 1:1, its picture whole on the mat run off the top and right, then a painting's artist and year, title and chips -->
+			<include content="grp_preview_frame">
+				<param name="frame" value="index" />
+				<control type="group">
+					<left>60</left>
+					<top>-40</top>
+					<width>780</width>
+					<height>439</height>
+					<control type="image">
+						<texture colordiffuse="ghosted5" diffuse="diffuses/pvr_panel.png">common/white.png</texture>
+					</control>
+					<control type="image">
+						<aspectratio scalediffuse="false">keep</aspectratio>
+						<texture background="true" diffuse="diffuses/pvr_panel.png">$VAR[texture_preview_square0]</texture>
+					</control>
+				</control>
+				<control type="group">
+					<left>60</left>
+					<include content="efx_preview_text">
+						<param name="frame" value="index" />
+					</include>
+					<control type="label">
+						<top>455</top>
+						<width>780</width>
+						<height>22</height>
+						<aligny>center</aligny>
+						<label>$INFO[Container(3370).ListItemAbsolute(0).Property(art_artist)]$INFO[Container(3370).ListItemAbsolute(0).Property(art_year),  •  ]</label>
+						<font>meta</font>
+						<textcolor>ghosted50</textcolor>
+					</control>
+					<control type="label">
+						<top>482</top>
+						<width>780</width>
+						<height>66</height>
+						<aligny>center</aligny>
+						<label>$INFO[Container(3370).ListItemAbsolute(0).Label]</label>
+						<font>title_compact_s</font>
+						<textcolor>ghosted</textcolor>
+					</control>
+					<control type="grouplist"><!-- as grp_pictures_chips, reading item 0's chips; the row runs off the right -->
+						<top>638</top>
+						<width>780</width>
+						<height>38</height>
+						<orientation>horizontal</orientation>
+						<itemgap>12</itemgap>
+						<include content="btn_chip">
+							<param name="label" value="$INFO[Container(3370).ListItemAbsolute(0).Property(art_chip1)]" />
+							<param name="visible" value="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Property(art_chip1))" />
+						</include>
+						<include content="btn_chip">
+							<param name="label" value="$INFO[Container(3370).ListItemAbsolute(0).Property(art_chip2)]" />
+							<param name="visible" value="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Property(art_chip2))" />
+						</include>
+						<include content="btn_chip">
+							<param name="label" value="$INFO[Container(3370).ListItemAbsolute(0).Property(art_chip3)]" />
+							<param name="visible" value="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Property(art_chip3))" />
+						</include>
+						<include content="btn_chip">
+							<param name="label" value="$INFO[Container(3370).ListItemAbsolute(0).Property(art_chip4)]" />
+							<param name="visible" value="!String.IsEmpty(Container(3370).ListItemAbsolute(0).Property(art_chip4))" />
+						</include>
+					</control>
+				</control>
+			</include>
+		</control>
 		<include content="blk_preview_cover" />
 	</include>
 
