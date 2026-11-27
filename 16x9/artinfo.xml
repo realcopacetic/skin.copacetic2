@@ -124,6 +124,7 @@
 	</include>
 
 	<include name="blk_artinfo_tabs"><!-- a hidden tab list (4611) drives blk_tab, as PVR info's; Back with nothing of the page's own to do closes the dialog -->
+		<param name="actions" /><!-- an include of the tab list's own actions. Not nested content: Kodi fills a <nested/> only at an include's top level or one below, and the list is two down -->
 		<param name="items" />
 		<param name="visible" default="true" /><!-- picture info's: only on a match, so the modal keeps focus otherwise -->
 		<definition>
@@ -137,7 +138,7 @@
 					<content>
 						<include content="$PARAM[items]" />
 					</content>
-					<nested />
+					<include content="$PARAM[actions]" />
 				</include>
 			</control>
 			<include content="blk_tab">
@@ -285,6 +286,10 @@
 			<onclick>SetFocus(4613)</onclick>
 		</item>
 	</include>
+	<include name="atr_pictureinfo_tab_actions"><!-- the tab list's (4611), through blk_artinfo_tabs' actions -->
+		<ondown condition="$EXP[pictureinfo_manage]">4613</ondown>
+		<onfocus condition="Window.IsVisible(slideshow) + !Slideshow.IsPaused">Action(Pause,slideshow)</onfocus><!-- a running show would turn the page under its reader: paused, as it stays -->
+	</include>
 	<include name="pictureinfo_manage_items">
 		<item id="1"><!-- the artist page, from the match's artist; a fresh page has no Back history -->
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</visible>
@@ -397,10 +402,9 @@
 				</include>
 			</control>
 			<include content="blk_artinfo_tabs">
+				<param name="actions" value="atr_pictureinfo_tab_actions" />
 				<param name="items" value="pictureinfo_tab_items" />
 				<param name="visible" value="$EXP[pictureinfo_matched]" /><!-- 4604's default: while it shows, the tabs take focus from the modal's close -->
-				<ondown condition="$EXP[pictureinfo_manage]">4613</ondown>
-				<onfocus condition="Window.IsVisible(slideshow) + !Slideshow.IsPaused">Action(Pause,slideshow)</onfocus><!-- a running show would turn the page under its reader: paused, as it stays -->
 			</include>
 		</control>
 	</include>
@@ -416,6 +420,13 @@
 			<label>$LOCALIZE[21887]</label>
 			<icon>icons/BookOpenText.png</icon>
 		</item>
+	</include>
+	<include name="atr_artist_tab_actions"><!-- the tab list's (4611), through blk_artinfo_tabs' actions: Down to the first rail with items -->
+		<ondown condition="$EXP[artist_rail_gallery]">3201</ondown>
+		<ondown condition="!$EXP[artist_rail_gallery] + $EXP[artist_rail_similar]">3202</ondown>
+		<ondown condition="!$EXP[artist_rail_gallery] + !$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,ring=$VAR[ring_artist])</onback><!-- the artist before; with none Kodi closes the page -->
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback><!-- a bare id consumes the press, as the info dialogs' tabs -->
 	</include>
 
 	<include name="blk_artist_page"><!-- the artist's details and biography; the rails take the screen while one has focus -->
