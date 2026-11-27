@@ -40,7 +40,7 @@
 	</include>
 
 	<include name="blk_progressbar">
-		<param name="ids" default="401" /><!-- the control ids' stem: {ids}0 the group (the helper's target_id), 1 progress, 2 count, 3 track, 4 trailer, 5 the Trailer label, 6 the pill on a full bar (the helper's centre_id), 7 the row's row_flip latch; an info screen's own bar is 405 -->
+		<param name="ids" default="401" /><!-- the control ids' stem: {ids}0 the group (the helper's target_id), 1 progress, 2 count, 3 track, 4 trailer, 5 the Trailer label, 6 the pill on a full bar (the helper's centre_id), 7 and 8 the row's dip latches; an info screen's own bar is 405 -->
 		<param name="textcolor" /><!-- the labels': no default, each caller passes its own (color_progressbar_label_{window}) -->
 		<param name="visible" />
 		<param name="window" />
@@ -64,8 +64,8 @@
 					</include>
 				</control>
 				<control type="grouplist"><!-- trailer track, then Trailer or the context label, arrow, second label and the pill after them: the helper sizes {ids}4 to the bar, so the label always starts 20 after the bar's end; the labels and arrow collapse when hidden, so the pill follows the last one shown -->
-					<visible>[Control.IsVisible($PARAM[ids]7) + String.IsEqual(Container(9010).ListItem.Property(row_flip),true)] | [!Control.IsVisible($PARAM[ids]7) + !String.IsEqual(Container(9010).ListItem.Property(row_flip),true)]</visible><!-- out at once on the frame the helper's row_flip turns (a song heard re-serves the row
-					     changed), against {ids}7's last frame, then back in with the new text -->
+					<visible>!Control.IsVisible($PARAM[ids]8) | [Control.IsVisible($PARAM[ids]7) + String.IsEqual(Container(9010).ListItem.Property(row_flip),true)] | [!Control.IsVisible($PARAM[ids]7) + !String.IsEqual(Container(9010).ListItem.Property(row_flip),true)]</visible><!-- out at once on the frame the helper's row_flip turns (a song heard re-serves the row changed)
+					     against {ids}7's last frame, then back in with the new text; only if the labels showed last frame ({ids}8), so never over an arrival, TMDb's wait or a trailer -->
 					<top>-13</top><!-- the 30 row centred on the 4 px track -->
 					<width>1060</width><!-- from an info screen's x 120 to 20 short of its art (1200): its longest row, SPECIAL NEXT, the arrow, 2X01 AIRS 04 DEC and a New episodes pill, ends at 983; an album's #1 album pill after 59M LEFT and TRACK 12 NEXT (no DISC n · there) fits too -->
 					<height>30</height>
@@ -228,6 +228,9 @@
 				</control>
 				<control type="group" id="$PARAM[ids]7"><!-- last frame's row_flip, for the row's dip: after the row, so on a re-serve's frame the row still reads the old one -->
 					<visible>String.IsEqual(Container(9010).ListItem.Property(row_flip),true)</visible>
+				</control>
+				<control type="group" id="$PARAM[ids]8"><!-- last frame's: the bar and its context label showed (no trailer, no TMDb wait), so a row_flip there is an in-place re-serve -->
+					<visible>$EXP[progressbar_ready] + String.StartsWith(Container(9010).ListItem.FileNameAndPath,plugin://) + $PARAM[visible] + $EXP[progressbar_context_visible_$PARAM[window]]</visible>
 				</control>
 			</control>
 		</definition>
