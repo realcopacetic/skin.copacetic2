@@ -20,7 +20,7 @@
 		<value>none</value>
 	</variable>
 	<variable name="content_textrenderer_picture"><!-- 9360's params (probe 6936): the About page's text, after 9000 in the ring; the text last -->
-		<value condition="$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(art_summary))">$VAR[params_textrenderer_artinfo]&amp;text=$INFO[Container(9000).ListItem.Property(art_summary)]</value>
+		<value condition="$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(art_summary))">$VAR[params_textrenderer_artinfo]&amp;text_height=580&amp;text=$INFO[Container(9000).ListItem.Property(art_summary)]</value>
 		<value condition="$EXP[pictureinfo_answered]">none</value>
 		<value>wait</value>
 	</variable>
@@ -63,9 +63,14 @@
 		<value>special://skin/extras/empty/</value>
 	</variable>
 	<variable name="content_textrenderer_artist"><!-- 9360's params (probe 6936): the Biography page's text; the text last -->
-		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(art_biography))">$VAR[params_textrenderer_artinfo]&amp;text=$INFO[Container(9000).ListItem.Property(art_biography)]</value>
+		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(art_biography))">$VAR[params_textrenderer_artinfo]&amp;text_height=$VAR[params_text_height_artist]&amp;text=$INFO[Container(9000).ListItem.Property(art_biography)]</value>
 		<value condition="$EXP[artist_ready]">none</value>
 		<value>wait</value>
+	</variable>
+	<expression name="artist_tight">$EXP[infoscreen_heading_two] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_member_of))</expression><!-- a two-line name over Member of: the Plot tab's eight lines and 45 gaps -->
+	<variable name="params_text_height_artist"><!-- the Biography page's text, as the Plot tab's: eight lines (413) for 416, nine (463) for 468 -->
+		<value condition="$EXP[artist_tight]">416</value>
+		<value>468</value>
 	</variable>
 	<variable name="content_artwork_artist"><!-- the portrait blurred and darkened for the page, with its palette for the Biography page's text -->
 		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Art(thumb))">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_var=texture_artist_portrait&amp;background_url=$VAR[texture_artist_portrait]</value>
@@ -88,8 +93,8 @@
 	</variable>
 
 	<!-- both pages -->
-	<variable name="params_textrenderer_artinfo"><!-- the Plot tab's text style (content_textrenderer_item), but 580 high: about 11 lines to its 9 -->
-		<value>info=text&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=580</value>
+	<variable name="params_textrenderer_artinfo"><!-- the Plot tab's text style (content_textrenderer_item); each page adds its height: the About page's 580, about 11 lines to the Plot tab's 9 -->
+		<value>info=text&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280</value>
 	</variable>
 	<variable name="color_artinfo"><!-- the art's accent, its palette's primary (9300, the page's own art); ibis until it lands -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value>
@@ -241,18 +246,24 @@
 	</include>
 
 	<include name="blk_artinfo_text"><!-- the About and Biography pages: the title over the helper's text image (9360) in the art's accent,
-		 as the Plot tab. Its 580 stays: the helper sizes a control only in an info dialog -->
+		 as the Plot tab. Its height stays: the helper sizes a control only in an info dialog -->
 		<param name="condition" />
+		<param name="height" default="846" /><!-- the About page's: centred on the screen and as tall as the largest stack, 206 + 60 + 580 -->
+		<param name="line" default="false" /><!-- the Biography page's Member of under the text -->
+		<param name="text_height" default="580" />
+		<param name="tight" default="false" /><!-- a two-line title over the line: 45 gaps, as the Plot tab's -->
 		<param name="title" />
+		<param name="top" default="117" />
 		<definition>
-			<include content="grp_stack"><!-- centred on the screen and as tall as the largest stack, 206 + 60 + 580: a grouplist centres only a stack that fits, and one that overflows sits at the top, clipped -->
+			<include content="grp_stack"><!-- a grouplist centres only a stack that fits, and one that overflows sits at the top, clipped -->
 				<param name="entrance" value="efx_none" />
-				<param name="height" value="846" />
+				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="320" />
-				<param name="top" value="117" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="true" />
 				<param name="width" value="1280" />
 				<itemgap>60</itemgap>
+				<usecontrolcoords>true</usecontrolcoords><!-- the spacers' tops count -->
 				<control type="textbox"><!-- the title, two lines at most -->
 					<visible>$PARAM[condition]</visible>
 					<width>1280</width>
@@ -265,10 +276,14 @@
 						<param name="condition" value="$PARAM[condition]" />
 					</include>
 				</control>
+				<include content="grp_stack_spacer"><!-- the 60 gap less 15 -->
+					<param name="condition" value="[$PARAM[condition]] + [$PARAM[tight]]" />
+					<param name="top" value="-76" /><!-- -15 - 60 - 1 -->
+				</include>
 				<control type="group">
 					<visible>$PARAM[condition]</visible>
 					<width>1280</width>
-					<height>580</height>
+					<height>$PARAM[text_height]</height>
 					<include content="efx_txt_entrance_conditional_delay0.5x">
 						<param name="condition" value="$PARAM[condition]" />
 					</include>
@@ -282,6 +297,16 @@
 						<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
 					</control>
 				</control>
+				<include content="grp_stack_spacer"><!-- the text's fixed height less the eight lines' 416, and 15: -7 -->
+					<param name="condition" value="[$PARAM[condition]] + [$PARAM[tight]]" />
+					<param name="top" value="-128" /><!-- -52 - 15 - 60 - 1 -->
+				</include>
+				<include content="grp_story_line"><!-- as the Plot tab's Based on -->
+					<param name="caption" value="$LOCALIZE[31242]" />
+					<param name="condition" value="$PARAM[condition]" />
+					<param name="label" value="$INFO[Container(9000).ListItem.Property(wikidata_member_of)]" />
+					<param name="visible" value="[$PARAM[condition]] + [$PARAM[line]]" />
+				</include>
 			</include>
 		</definition>
 	</include>
@@ -449,8 +474,8 @@
 
 	<include name="blk_artist_page"><!-- the artist's details and biography; the rails take the screen while one has focus -->
 		<control type="group">
-			<include content="ani_conditional_fade1x"><!-- out at once on another artist, back once its details land: a dip -->
-				<param name="condition" value="$EXP[artist_ready]" />
+			<include content="ani_conditional_fade1x"><!-- out at once on another artist, back once its details land: a dip; a stale page's fresh one dips it too (prb_wikidata_landing) -->
+				<param name="condition" value="$EXP[artist_ready] + !$EXP[infoscreen_wikidata_landed]" />
 				<param name="delay" value="0.5x" />
 			</include>
 			<control type="group">
@@ -516,9 +541,19 @@
 					</include>
 				</include>
 			</control>
-			<include content="blk_artinfo_text">
+			<include content="blk_artinfo_text"><!-- the Plot tab's text band, 150-930: a one-line name 119 + 60 + 468 + 60 + Member of 68 is 775; a two-line name 206 over it takes eight lines and 45 gaps, 780 -->
 				<param name="condition" value="$EXP[artist_biography]" />
+				<param name="height" value="780" />
+				<param name="line" value="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_member_of))" />
+				<param name="text_height" value="468" />
+				<param name="tight" value="$EXP[artist_tight]" />
 				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_name)]" />
+				<param name="top" value="150" />
+			</include>
+			<include content="grp_story_band"><!-- Known for, Genre and Worked in, in the bottom band as the Plot tab's -->
+				<param name="columns" value="blk_story_columns_painter" />
+				<param name="condition" value="$EXP[artist_biography]" />
+				<param name="visible" value="$EXP[artist_biography]" />
 			</include>
 		</control>
 	</include>
