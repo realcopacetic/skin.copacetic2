@@ -1469,12 +1469,20 @@
 					<onup condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[onup]</onup>
 					<ondown condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[ondown]</ondown>
 					<onleft condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[onleft]</onleft>
+					<onleft condition="$EXP[infoscreen_zoom_steps]">SetProperty(infoscreen_art_zoom_step,true,home)</onleft><!-- zoomed: Left and Right step through the family, 9402, which wraps round (CGUIListContainer::MoveUp) -->
+					<onleft condition="$EXP[infoscreen_zoom_steps]">Control.Move(9402,-1)</onleft>
 					<onright condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">$PARAM[onright]</onright>
+					<onright condition="$EXP[infoscreen_zoom_steps]">SetProperty(infoscreen_art_zoom_step,true,home)</onright>
+					<onright condition="$EXP[infoscreen_zoom_steps]">Control.Move(9402,1)</onright>
 					<onback condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">4611</onback>
 					<onback>ClearProperty(infoscreen_art_zoom,home)</onback><!-- zoomed: Back only closes the zoom -->
+					<onback>ClearProperty(infoscreen_art_zoom_step,home)</onback>
 					<onback>$PARAM[back]</onback><!-- zoomed: a bare id consumes the press, else Kodi closes the dialog; the group hands focus back to this tile -->
 					<onclick condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">SetProperty(infoscreen_art_zoom,$PARAM[register],home)</onclick>
+					<onclick condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + Integer.IsGreater(Container(9402).CurrentItem,1)">Control.Move(9402,$INFO[Container(9402).CurrentItem,-])</onclick><!-- 9402 back to its first item before it reloads, as a reload keeps the list's place: up past the first wraps to the last, then on to the first -->
+					<onclick condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + Integer.IsGreater(Container(9402).CurrentItem,1)">Control.Move(9402,1)</onclick>
 					<onclick condition="!String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">ClearProperty(infoscreen_art_zoom,home)</onclick><!-- conditions are read before either runs (CGUIAction::ExecuteActions) -->
+					<onclick condition="!String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">ClearProperty(infoscreen_art_zoom_step,home)</onclick>
 				</control>
 			</control>
 		</definition>
@@ -2084,14 +2092,17 @@
 		</control>
 	</include>
 
-	<variable name="texture_infoscreen_art_zoom"><!-- the zoomed tile's live register -->
+	<expression name="infoscreen_zoom_steps">!String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + Integer.IsGreater(Container(9402).NumItems,1) + !Container(9402).IsUpdating</expression><!-- zoomed, with this zoom's family in 9402 and more than one image: a single image, or a press before the family lands, does nothing -->
+	<variable name="texture_infoscreen_art_zoom"><!-- the zoomed tile's live register; once Left or Right steps, 9402's image, crossfaded as the register's turns are (fadetime) -->
+		<value condition="!String.IsEmpty(Window(home).Property(infoscreen_art_zoom_step))">$INFO[Container(9402).ListItem.Art(multiart)]</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3402)">$VAR[texture_multiart_3402]</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3403)">$VAR[texture_multiart_3403]</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3404)">$VAR[texture_multiart_3404]</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3405)">$VAR[texture_multiart_3405]</value>
 	</variable>
 	<include name="blk_infoscreen_zoom"><!-- over everything, the rails included -->
-		<control type="group"><!-- Select on a tile: its live art full screen over black; the registers keep rotating -->
+		<include content="ctn_multiart_zoom" /><!-- outside the zoom's gate, so it sees its path empty between zooms -->
+		<control type="group"><!-- Select on a tile: its live art full screen over black, turning with its register until Left or Right steps -->
 			<visible>!String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + $EXP[infoscreen_gallery_focus]</visible>
 			<include content="ani_visible/hidden_fade">
 				<param name="hidden_time" value="0.5x" />
