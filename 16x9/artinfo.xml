@@ -36,6 +36,7 @@
 	<!-- the artist page: 9000 and the served rails (9410-9430) answer its ring (art_artist_moved), rung at each open and by
 	     art_artist's hops, so a new artist's page dips out until its details land -->
 	<expression name="artist_ready">!String.IsEmpty(Window(home).Property(art_artist_moved)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9000).ListItem.Property(art_name))</expression>
+	<expression name="artist_shown">$EXP[artist_ready] + [String.IsEmpty(Container(9000).ListItem.Art(thumb)) | !String.IsEmpty(Container(9300).ListItem.Art(background)) | Control.IsVisible(5314)]</expression><!-- the page and its floor show once its blur has landed (none with no portrait; 5314 if it never does): until then picture info's blur holds, with busy dots -->
 	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + Control.HasFocus(4611)</expression>
 	<expression name="artist_biography">$EXP[artist_ready] + Container(4611).HasFocus(2) + Control.HasFocus(4611) + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="artist_rail_gallery_answered">String.IsEqual(Container(9410).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9410).ListItemAbsolute(0).Property(qid))</expression><!-- the served rail (9410) holds this artist's items: a rail with none binds one blank item -->
@@ -352,12 +353,28 @@
 	</include>
 
 	<include name="blk_pictureinfo_page"><!-- a matched painting: the picture's details, its Wikipedia summary, and Manage -->
-		<control type="group">
+		<control type="group"><!-- the floor, as an info dialog's: no zoom, in at once over the window underneath -->
 			<include content="ani_conditional_fade1x"><!-- out at once and back on any change of picture or answer: a dip, never a swap in view -->
 				<param name="condition" value="$EXP[pictureinfo_matched]" />
-				<param name="delay" value="0.5x" />
+			</include>
+			<include content="ani_{type}_fade"><!-- from Pictures (over the slideshow the window fades): the floor melts as the modal leaves -->
+				<param name="condition" value="!Window.IsVisible(slideshow)" />
+				<param name="end" value="0" />
+				<param name="start" value="100" />
+				<param name="time" value="0.5x" />
+				<param name="type" value="WindowClose" />
 			</include>
 			<include content="img_artinfo_backdrop" />
+		</control>
+		<control type="group"><!-- the page: the video info screen's arrive on each answer, cut at close; out while the artist page is up, so its wait holds this blur -->
+			<include content="efx_window_arrive_conditional">
+				<param name="condition" value="$EXP[pictureinfo_matched]" />
+			</include>
+			<include content="efx_window_depart" />
+			<include content="ani_conditional_fade1x"><!-- as the views leave under an info dialog -->
+				<param name="condition" value="!Window.IsVisible(1192)" />
+				<param name="fadeout_time" value="0.5x" />
+			</include>
 			<control type="group">
 				<include content="efx_widget_conditional">
 					<param name="condition" value="$EXP[pictureinfo_information]" />
