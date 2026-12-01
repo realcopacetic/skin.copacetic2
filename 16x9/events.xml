@@ -71,109 +71,11 @@
 	</include>
 
 	<include name="blk_eventlog_panels">
-		<!-- Both columns slide left together while the events have focus, as the settings panels do from 330 -->
-		<control type="group">
-			<left>330</left>
-			<include content="efx_panel_slide">
-				<param name="condition" value="$EXP[eventlog_hasfocus_events]" />
-				<param name="left" value="330" />
-			</include>
-			<include content="ctn_panel_grouplist">
-				<param name="dim_condition" value="!ControlGroup(3001).HasFocus" />
-				<param name="id" value="3001" />
-				<param name="left" value="0" />
-				<param name="width" value="615" />
-				<onup>4610</onup>
-				<onright condition="$EXP[eventlog_has_events]">50</onright>
-				<onback>4610</onback>
-				<control type="button" id="21"><!-- Kodi labels it with the level and cycles it on a click -->
-					<include content="atr_eventlog_button" />
-				</control>
-				<control type="button" id="4"><!-- Kodi's sort direction -->
-					<label>$LOCALIZE[31013]: $INFO[Container.SortOrder]</label>
-					<include content="atr_eventlog_button" />
-				</control>
-				<control type="radiobutton" id="22"><!-- Kodi labels and selects it, and disables it at Error -->
-					<textwidth>465</textwidth>
-					<radioposx>505</radioposx><!-- the width - 110, as in the editor rows -->
-					<include content="atr_eventlog_button" />
-				</control>
-				<control type="button" id="20"><!-- Kodi disables it while the list is empty -->
-					<label>$LOCALIZE[192]</label>
-					<onclick>SetFocus(21)</onclick><!-- after Kodi's Clear: a disabled focus falls to the default control, the tabs -->
-					<include content="atr_eventlog_button" />
-				</control>
-			</include>
-		</control>
-		<control type="group"><!-- the events rest 150 further out and slide 150 more, as the settings column does -->
-			<left>330</left>
-			<include content="efx_panel_slide">
-				<param name="condition" value="$EXP[eventlog_hasfocus_events]" />
-				<param name="left" value="330" />
-			</include>
-			<control type="group">
-				<left>150</left>
-				<include content="efx_panel_slide">
-					<param name="condition" value="$EXP[eventlog_hasfocus_events]" />
-					<param name="left" value="150" />
-				</include>
-				<include content="efx_panel_enter">
-					<param name="condition" value="Control.HasFocus(4610)" />
-				</include>
-				<control type="list" id="50">
-					<left>645</left>
-					<top>180</top>
-					<width>1215</width>
-					<height>720</height>
-					<orientation>vertical</orientation>
-					<viewtype label="535">list</viewtype>
-					<itemlayout height="120" width="1215">
-						<control type="image"><!-- the rows' backing, while the list has focus; under a dialog the layout can't see the list, so it holds -->
-							<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
-							<width>1215</width>
-							<height>120</height>
-							<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_field.png</texture>
-						</control>
-						<include content="blk_eventlog_row">
-							<param name="description_color" value="ghosted50" />
-							<param name="textcolor" value="ghosted50" />
-						</include>
-					</itemlayout>
-					<focusedlayout height="120" width="1215">
-						<control type="button"><!-- runs on each focus gain and rebind: off a ".." row, to the buttons when the log is empty, else to the first event -->
-							<visible allowhiddenfocus="true">false</visible>
-							<onfocus condition="ListItem.IsParentFolder + !$EXP[eventlog_has_events]">SetFocus(3001)</onfocus>
-							<onfocus condition="ListItem.IsParentFolder + $EXP[eventlog_has_events]">Control.Move(50,1)</onfocus>
-						</control>
-						<control type="image">
-							<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
-							<width>1215</width>
-							<height>120</height>
-							<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
-						</control>
-						<control type="image"><!-- the bar alone while focus is on the buttons -->
-							<visible>!ListItem.IsParentFolder + !Control.HasFocus(50) + !System.HasVisibleModalDialog</visible>
-							<width>1215</width>
-							<height>120</height>
-							<texture border="0,0,5,0" infill="false" flipx="true" colordiffuse="ghosted">controls/Sideline_filled.png</texture>
-						</control>
-						<include content="blk_eventlog_row">
-							<param name="description_color" value="ibis" />
-							<param name="textcolor" value="ghosted" />
-						</include>
-					</focusedlayout>
-					<onup>50</onup>
-					<ondown>50</ondown>
-					<onleft>3001</onleft>
-					<onback>3001</onback>
-					<onfocus condition="!$EXP[eventlog_has_events]">SetFocus(3001)</onfocus><!-- bounces an empty list off a direct focus, before the layout's hook a frame later -->
-					<include content="atr_scrolltime_default" />
-					<include content="efx_focus_dim">
-						<param name="condition" value="!$EXP[eventlog_hasfocus_events]" />
-					</include>
-				</control>
-			</control>
-		</control>
+		<include content="blk_panel_columns">
+			<param name="buttons" value="blk_eventlog_buttons" />
+			<param name="condition" value="$EXP[eventlog_hasfocus_events]" />
+			<param name="list" value="ctn_eventlog_list" />
+		</include>
 		<include content="blk_panel_bar">
 			<param name="alt_label" value="$VAR[label_eventlog_bar]" />
 			<param name="description_visible" value="false" />
@@ -192,6 +94,82 @@
 				<param name="label" value="$LOCALIZE[31983]" />
 				<param name="left" value="990" />
 				<param name="top" value="60" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_eventlog_buttons"><!-- the Event log's button column, through blk_panel_columns' buttons: its Right, then Kodi's buttons -->
+		<onright condition="$EXP[eventlog_has_events]">50</onright>
+		<control type="button" id="21"><!-- Kodi labels it with the level and cycles it on a click -->
+			<include content="atr_eventlog_button" />
+		</control>
+		<control type="button" id="4"><!-- Kodi's sort direction -->
+			<label>$LOCALIZE[31013]: $INFO[Container.SortOrder]</label>
+			<include content="atr_eventlog_button" />
+		</control>
+		<control type="radiobutton" id="22"><!-- Kodi labels and selects it, and disables it at Error -->
+			<textwidth>465</textwidth>
+			<radioposx>505</radioposx><!-- the width - 110, as in the editor rows -->
+			<include content="atr_eventlog_button" />
+		</control>
+		<control type="button" id="20"><!-- Kodi disables it while the list is empty -->
+			<label>$LOCALIZE[192]</label>
+			<onclick>SetFocus(21)</onclick><!-- after Kodi's Clear: a disabled focus falls to the default control, the tabs -->
+			<include content="atr_eventlog_button" />
+		</control>
+	</include>
+
+	<include name="ctn_eventlog_list"><!-- the Event log's list, through blk_panel_columns' list -->
+		<control type="list" id="50">
+			<left>645</left>
+			<top>180</top>
+			<width>1215</width>
+			<height>720</height>
+			<orientation>vertical</orientation>
+			<viewtype label="535">list</viewtype>
+			<itemlayout height="120" width="1215">
+				<control type="image"><!-- the rows' backing, while the list has focus; under a dialog the layout can't see the list, so it holds -->
+					<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
+					<width>1215</width>
+					<height>120</height>
+					<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_field.png</texture>
+				</control>
+				<include content="blk_eventlog_row">
+					<param name="description_color" value="ghosted50" />
+					<param name="textcolor" value="ghosted50" />
+				</include>
+			</itemlayout>
+			<focusedlayout height="120" width="1215">
+				<control type="button"><!-- runs on each focus gain and rebind: off a ".." row, to the buttons when the log is empty, else to the first event -->
+					<visible allowhiddenfocus="true">false</visible>
+					<onfocus condition="ListItem.IsParentFolder + !$EXP[eventlog_has_events]">SetFocus(3001)</onfocus>
+					<onfocus condition="ListItem.IsParentFolder + $EXP[eventlog_has_events]">Control.Move(50,1)</onfocus>
+				</control>
+				<control type="image">
+					<visible>!ListItem.IsParentFolder + [Control.HasFocus(50) | System.HasVisibleModalDialog]</visible>
+					<width>1215</width>
+					<height>120</height>
+					<texture border="0,0,5,0" flipx="true" colordiffuse="ghosted">controls/Sideline_filled_field.png</texture>
+				</control>
+				<control type="image"><!-- the bar alone while focus is on the buttons -->
+					<visible>!ListItem.IsParentFolder + !Control.HasFocus(50) + !System.HasVisibleModalDialog</visible>
+					<width>1215</width>
+					<height>120</height>
+					<texture border="0,0,5,0" infill="false" flipx="true" colordiffuse="ghosted">controls/Sideline_filled.png</texture>
+				</control>
+				<include content="blk_eventlog_row">
+					<param name="description_color" value="ibis" />
+					<param name="textcolor" value="ghosted" />
+				</include>
+			</focusedlayout>
+			<onup>50</onup>
+			<ondown>50</ondown>
+			<onleft>3001</onleft>
+			<onback>3001</onback>
+			<onfocus condition="!$EXP[eventlog_has_events]">SetFocus(3001)</onfocus><!-- bounces an empty list off a direct focus, before the layout's hook a frame later -->
+			<include content="atr_scrolltime_default" />
+			<include content="efx_focus_dim">
+				<param name="condition" value="!$EXP[eventlog_hasfocus_events]" />
 			</include>
 		</control>
 	</include>
