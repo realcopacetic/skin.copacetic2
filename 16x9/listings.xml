@@ -34,6 +34,22 @@
 		<value>$INFO[ListItem.Plot]</value>
 	</variable>
 
+	<!-- The focused row's colours; while the season tabs have focus, the other rows', so the row reads as one of them (season_tabs_hosted) -->
+	<variable name="color_listings_numeral">
+		<value condition="Control.HasFocus(3610)">ghosted20</value>
+		<value>ghosted</value>
+	</variable>
+
+	<variable name="color_listings_plot">
+		<value condition="Control.HasFocus(3610)">ghosted50</value>
+		<value>ghosted</value>
+	</variable>
+
+	<variable name="color_listings_title">
+		<value condition="Control.HasFocus(3610)">ibis</value>
+		<value>ghosted</value>
+	</variable>
+
 	<include name="ctn_listings">
 		<control type="fixedlist" id="$PARAM[id]">
 			<visible allowhiddenfocus="true">$PARAM[visible]</visible>
@@ -178,6 +194,7 @@
 						<param name="art_height" value="$PARAM[art_height]" />
 						<param name="art_left" value="$PARAM[art_left]" />
 						<param name="art_width" value="$PARAM[art_width]" />
+						<param name="darken" value="true" />
 						<param name="diffuse" value="$PARAM[diffuse]" />
 						<param name="icon_visible" value="$PARAM[icon_visible]" />
 						<param name="texture" value="$PARAM[texture]" />
@@ -201,7 +218,7 @@
 				<control type="group"><!-- as the item layout's -->
 					<top>13</top>
 					<include content="txt_listings_numeral" condition="$PARAM[numeral]">
-						<param name="textcolor" value="ghosted" />
+						<param name="textcolor" value="$VAR[color_listings_numeral]" />
 						<param name="window" value="$PARAM[window]" />
 					</include>
 					<include content="grp_listings_art">
@@ -209,6 +226,7 @@
 						<param name="art_height" value="$PARAM[art_height]" />
 						<param name="art_left" value="$PARAM[art_left]" />
 						<param name="art_width" value="$PARAM[art_width]" />
+						<param name="darken" value="Control.HasFocus(3610)" /><!-- dims as the other rows' while the season tabs have focus -->
 						<param name="diffuse" value="$PARAM[diffuse]" />
 						<param name="focused" value="true" />
 						<param name="icon_visible" value="$PARAM[icon_visible]" />
@@ -219,10 +237,10 @@
 					</include>
 					<include content="grp_listings_text">
 						<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]] + !$EXP[pictures_api] + !$EXP[pictures_api_hold]" /><!-- a matched picture's text takes its place -->
-						<param name="plot_color" value="ghosted" />
+						<param name="plot_color" value="$VAR[color_listings_plot]" />
 						<param name="plot_height" value="$PARAM[plot_height]" />
 						<param name="text_left" value="$PARAM[text_left]" />
-						<param name="title_color" value="ghosted" />
+						<param name="title_color" value="$VAR[color_listings_title]" />
 					</include>
 					<include content="grp_listings_api">
 						<param name="api_plot_height" value="$PARAM[api_plot_height]" />
@@ -259,7 +277,7 @@
 				<left>$PARAM[art_left]</left>
 				<width>$PARAM[art_width]</width>
 				<height>$PARAM[art_height]</height>
-				<animation effect="fadediffuse" end="ff808080" time="0" condition="![$PARAM[focused]]">Conditional</animation><!-- an unfocused row's art and icon darken by half, as under a modal: a fade would show the blur through the black cell (N197) -->
+				<animation effect="fadediffuse" end="ff808080" time="0" condition="$PARAM[darken]">Conditional</animation><!-- an unfocused row's art and icon darken by half, as under a modal: a fade would show the blur through the black cell (N197) -->
 				<include content="efx_focus_bump" condition="$PARAM[focused]">
 					<param name="zoom" value="$PARAM[zoom]" /><!-- grid's for the same art: (10000 + 160000 // long side) / 100 -->
 				</include>
@@ -288,9 +306,10 @@
 		</definition>
 	</include>
 
-	<include name="grp_listings_ring"><!-- focus ring: the band outside the art, drawn first so the art covers its lip; it steps back under a dialog, as grid's -->
+	<include name="grp_listings_ring"><!-- focus ring: the band outside the art, drawn first so the art covers its lip; it steps back under a dialog, as grid's,
+	     and while the season tabs have focus, as grid's panel draws no focused cell then -->
 		<control type="group">
-			<visible>!$EXP[overlay_modal_$PARAM[window]]</visible>
+			<visible>!$EXP[overlay_modal_$PARAM[window]] + !Control.HasFocus(3610)</visible>
 			<left>-4</left>
 			<right>-4</right>
 			<top>-4</top>
