@@ -35,8 +35,11 @@
 
 	<!-- the artist page: 9000 and the served rails (9410-9430) answer its ring (art_artist_moved), rung at each open and by
 	     art_artist's hops, so a new artist's page dips out until its details land -->
-	<expression name="artist_ready">!String.IsEmpty(Window(home).Property(art_artist_moved)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9000).ListItem.Property(art_name))</expression>
-	<expression name="artist_shown">$EXP[artist_ready] + [String.IsEmpty(Container(9000).ListItem.Art(thumb)) | !String.IsEmpty(Container(9300).ListItem.Art(background)) | Control.IsVisible(5314)]</expression><!-- the page and its floor show once its blur has landed (none with no portrait; 5314 if it never does): until then picture info's blur holds, with busy dots -->
+	<expression name="artist_answered">!String.IsEmpty(Window(home).Property(art_artist_moved)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(art_artist_moved))</expression><!-- 9000 has answered this open's or move's token, with details or none -->
+	<expression name="artist_ready">$EXP[artist_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_name))</expression>
+	<expression name="artist_landed">$EXP[artist_answered] + [String.IsEmpty(Container(9000).ListItem.Art(thumb)) | [!String.IsEmpty(Container(9300).ListItem.Art(background)) + !Container(9300).IsUpdating] | Control.IsVisible(5314)]</expression><!-- the answer and its blur are in: none with no portrait or no details; 5314 if the blur never lands.
+	     Not while 9300 updates: the kept dialog's list holds the last artist's items through a new URL -->
+	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315)</expression><!-- the page and its floor show; until then picture info's blur holds, with busy dots. 5315 ends a wait with no answer -->
 	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + Control.HasFocus(4611)</expression>
 	<expression name="artist_biography">$EXP[artist_ready] + Container(4611).HasFocus(2) + Control.HasFocus(4611) + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="artist_rail_gallery_answered">String.IsEqual(Container(9410).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9410).ListItemAbsolute(0).Property(qid))</expression><!-- the served rail (9410) holds this artist's items: a rail with none binds one blank item -->
@@ -482,10 +485,10 @@
 			<icon>icons/BookOpenText.png</icon>
 		</item>
 	</include>
-	<include name="atr_artist_tab_actions"><!-- the tab list's (4611), through blk_artinfo_tabs' actions: Down to the first rail with items -->
-		<ondown condition="$EXP[artist_rail_gallery]">3201</ondown>
-		<ondown condition="!$EXP[artist_rail_gallery] + $EXP[artist_rail_similar]">3202</ondown>
-		<ondown condition="!$EXP[artist_rail_gallery] + !$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
+	<include name="atr_artist_tab_actions"><!-- the tab list's (4611), through blk_artinfo_tabs' actions: Down to the first rail with items, not while the page waits unseen -->
+		<ondown condition="$EXP[artist_shown] + $EXP[artist_rail_gallery]">3201</ondown>
+		<ondown condition="$EXP[artist_shown] + !$EXP[artist_rail_gallery] + $EXP[artist_rail_similar]">3202</ondown>
+		<ondown condition="$EXP[artist_shown] + !$EXP[artist_rail_gallery] + !$EXP[artist_rail_similar] + $EXP[artist_rail_influenced]">3203</ondown>
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,ring=$VAR[ring_artist])</onback><!-- the artist before; with none Kodi closes the page -->
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback><!-- a bare id consumes the press, as the info dialogs' tabs -->
 	</include>
