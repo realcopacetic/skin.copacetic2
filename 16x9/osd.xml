@@ -264,9 +264,12 @@
 			</include>
 			<include content="blk_osd_topbar_livetv" />
 			<include content="txt_osd_livetv" />
-			<include content="blk_osd_seekbar_livetv">
+			<include content="blk_osd_seekbar">
+				<param name="end" value="$INFO[PVR.TimeshiftProgressEndTime]" />
 				<param name="ondown" value="ActivateWindow(pvrosdchannels)" />
 				<param name="scrub" value="true" />
+				<param name="start" value="$INFO[PVR.TimeshiftProgressStartTime]" />
+				<param name="track" value="grp_osd_track_livetv" />
 			</include>
 			<control type="group">
 				<include content="ani_conditional_fade1x">
@@ -635,47 +638,13 @@
 	</include>
 
 	<include name="blk_osd_seekbar">
-		<!-- On the bottom bar: elapsed and duration in the monospaced meta font either side of the 1500 track (grp_osd_track) -->
+		<!-- On the bottom bar: elapsed and duration in the monospaced meta font either side of the 1500 track (grp_osd_track); live TV's
+		     passes Kodi's timeshift range, usually the programme's start and end, either side of grp_osd_track_livetv -->
+		<param name="end" default="$INFO[Player.Duration(hh:mm:ss)]" />
 		<param name="ondown" default="noop" /><!-- scrub: the slider's Down -->
 		<param name="scrub" default="false" />
-		<definition>
-			<control type="group">
-				<left>60</left>
-				<top>1019</top>
-				<width>1800</width>
-				<height>30</height>
-				<control type="label"><!-- the seek's target while one is pending, else the time -->
-					<width>150</width>
-					<height>30</height>
-					<aligny>center</aligny>
-					<label>$INFO[Player.SeekTime(hh:mm:ss)]</label>
-					<font>meta</font>
-					<textcolor>ghosted50_flat</textcolor>
-				</control>
-				<control type="label">
-					<left>1650</left>
-					<width>150</width>
-					<height>30</height>
-					<align>right</align>
-					<aligny>center</aligny>
-					<label>$INFO[Player.Duration(hh:mm:ss)]</label>
-					<font>meta</font>
-					<textcolor>ghosted50_flat</textcolor>
-				</control>
-				<include content="grp_osd_track">
-					<param name="left" value="150" />
-					<param name="ondown" value="$PARAM[ondown]" />
-					<param name="scrub" value="$PARAM[scrub]" />
-				</include>
-			</control>
-		</definition>
-	</include>
-
-	<include name="blk_osd_seekbar_livetv">
-		<!-- The live seek bar: Kodi's timeshift range, usually the programme's start and end, either side of the track
-		     (grp_osd_track_livetv) -->
-		<param name="ondown" default="noop" /><!-- scrub: the slider's Down -->
-		<param name="scrub" default="false" />
+		<param name="start" default="$INFO[Player.SeekTime(hh:mm:ss)]" /><!-- the seek's target while one is pending, else the time -->
+		<param name="track" default="grp_osd_track" />
 		<definition>
 			<control type="group">
 				<left>60</left>
@@ -686,7 +655,7 @@
 					<width>150</width>
 					<height>30</height>
 					<aligny>center</aligny>
-					<label>$INFO[PVR.TimeshiftProgressStartTime]</label>
+					<label>$PARAM[start]</label>
 					<font>meta</font>
 					<textcolor>ghosted50_flat</textcolor>
 				</control>
@@ -696,11 +665,12 @@
 					<height>30</height>
 					<align>right</align>
 					<aligny>center</aligny>
-					<label>$INFO[PVR.TimeshiftProgressEndTime]</label>
+					<label>$PARAM[end]</label>
 					<font>meta</font>
 					<textcolor>ghosted50_flat</textcolor>
 				</control>
-				<include content="grp_osd_track_livetv">
+				<include content="$PARAM[track]">
+					<param name="left" value="150" /><!-- grp_osd_track_livetv's is its own -->
 					<param name="ondown" value="$PARAM[ondown]" />
 					<param name="scrub" value="$PARAM[scrub]" />
 				</include>
