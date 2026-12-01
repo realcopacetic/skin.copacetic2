@@ -49,13 +49,15 @@
 	</include>
 
 	<include name="blk_breadcrumb">
-		<param name="fade" default="false" /><!-- true where a clock holds the right berth (Home): the row hint fades in after it (as it does with jumpbar) -->
+		<param name="fade" default="false" /><!-- true where a clock holds the right berth (Home), or a rail's hint waits out its fetch: the row hint fades in after it (as with jumpbar) -->
 		<param name="jumpbar" default="false" /><!-- true adds the jumpbar's hints, from the window's breadcrumb_jumpbar_* -->
 		<param name="rotate_icon" default="false" />
 		<param name="type_left" default="label" />
 		<param name="visible" default="true" />
+		<param name="visible_hint" default="$EXP[probe_breadcrumb_label_right]" /><!-- an empty label would still hold its icon's 120 -->
 		<param name="visible_left" default="true" />
 		<param name="visible_right" default="true" />
+		<param name="width" default="50%" /><!-- each side's berth from its edge; on the rails' bars, short of the centre (or its pill) -->
 		<param name="window" /><!-- read with jumpbar only -->
 		<definition>
 			<control type="group">
@@ -66,7 +68,7 @@
 				<control type="group">
 					<visible>$PARAM[visible_left]</visible>
 					<left>0</left>
-					<width>50%</width>
+					<width>$PARAM[width]</width>
 					<include content="ani_visible_fade1x_delay1x" />
 					<include content="slot_breadcrumb_$PARAM[type_left]">
 						<param name="label" value="$PARAM[label_left]" />
@@ -76,27 +78,38 @@
 				<control type="group">
 					<visible>$PARAM[visible_right] + !Window.IsVisible(volumebar) + !Control.IsVisible(5310)</visible><!-- the right HUD berth's pills: volume, and busy on its arrival (5310), as blk_clock -->
 					<right>0</right>
-					<width>50%</width>
+					<width>$PARAM[width]</width>
 					<include content="ani_visible_fade1x_delay1x" />
-					<control type="grouplist"><!-- the hint pairs side by side from the right edge, on the left breadcrumb's line; a lone pair keeps the right place -->
-						<top>45</top>
-						<height>60</height>
-						<orientation>horizontal</orientation>
-						<align>right</align>
-						<itemgap>0</itemgap>
+					<include content="grp_breadcrumb_hints">
 						<include content="blk_breadcrumb_hint">
 							<param name="fade" value="[$PARAM[fade]] | [$PARAM[jumpbar]]" /><!-- with the jumpbar's hints it fades in as they do, back from the jumpbar too -->
 							<param name="label" value="$PARAM[label_right]" />
 							<param name="rotate_icon" value="$PARAM[rotate_icon]" />
 							<param name="texture" value="$PARAM[texture_right]" />
-							<param name="visible" value="$EXP[probe_breadcrumb_label_right]" /><!-- an empty label would still hold its icon's 120 -->
+							<param name="visible" value="$PARAM[visible_hint]" />
 						</include>
 						<include content="blk_breadcrumb_jumpbar" condition="$PARAM[jumpbar]">
 							<param name="rotate_icon" value="$PARAM[rotate_icon]" />
 							<param name="window" value="$PARAM[window]" />
 						</include>
-					</control>
+					</include>
 				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_breadcrumb_hints"><!-- the hint pairs side by side from the right edge, on the left breadcrumb's line; a lone pair keeps the right place -->
+		<param name="width" default="100%" />
+		<definition>
+			<control type="grouplist">
+				<right>0</right>
+				<top>45</top>
+				<width>$PARAM[width]</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<nested />
 			</control>
 		</definition>
 	</include>
@@ -143,7 +156,7 @@
 				<param name="label" value="$PARAM[label]" />
 				<param name="textcolor" value="$PARAM[color]" />
 				<visible>$PARAM[visible]</visible>
-				<width max="530">auto</width><!-- with the widest jumpbar pair (Jump by letter 182 + 120) and its own 120, the row stays inside its 960 half and right aligned -->
+				<width max="530">auto</width><!-- with the widest jumpbar pair (Jump by letter 182 + 120) and its own 120, the row stays inside a 50% berth and right aligned -->
 				<include content="ani_conditional_fade1x_held" condition="$PARAM[fade]">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
@@ -226,6 +239,23 @@
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="Container(6006).HasNext" />
 				</include>
+			</include>
+		</definition>
+	</include>
+
+	<include name="slot_breadcrumb_rail"><!-- the label to the side's edge, short of a centre pill: the rails' bars, the lyrics' -->
+		<param name="label" />
+		<param name="texture" />
+		<definition>
+			<include content="img_breadcrumb">
+				<param name="side" value="left" />
+				<param name="texture" value="$PARAM[texture]" />
+				<centerleft>60</centerleft>
+			</include>
+			<include content="txt_breadcrumb_label">
+				<param name="label" value="$PARAM[label]" />
+				<left>120</left>
+				<right>0</right>
 			</include>
 		</definition>
 	</include>
