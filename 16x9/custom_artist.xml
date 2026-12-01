@@ -8,15 +8,31 @@
 	<zorder>3</zorder><!-- over picture info (2) -->
 	<onload>SetProperty(art_artist_moved,m$INFO[System.Time(hh:mm:ss)]Artist,home)</onload><!-- this open's token, then its ring -->
 	<onload>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;is=$INFO[Window(home).Property(art_artist_moved)]&amp;window=11192)</onload><!-- the id the helper reads: 1192 + 10000 (ring_artist) -->
+	<onload>SetProperty(infoscreen_focus_region,$INFO[Window(home).Property(focus_region)],home)</onload><!-- the window's region and cursors, before the rails write theirs (as an info dialog's fresh open,
+	     atr_infoscreen_loads: no info dialog is under this one), so its served lists read as current from the close until its move serves them -->
+	<onload>SetProperty(moved_from_primary,$INFO[Window(home).Property(artwork_cursor_primary)],home)</onload>
+	<onload>SetProperty(moved_from_secondary,$INFO[Window(home).Property(artwork_cursor_secondary)],home)</onload>
 	<onunload>ClearProperty(art_artist_moved,home)</onunload><!-- no token: this dialog's last lists never read as the next open's -->
+	<onunload>SetProperty(focus_region,$INFO[Window(home).Property(infoscreen_focus_region)],home)</onunload><!-- the window's again, as an info dialog's return to it: region, menu thumb, and its last request as a move -->
+	<onunload condition="String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">SetProperty(contextmenu_region,primary,home)</onunload>
+	<onunload condition="!String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_dbtype,home)</onunload>
+	<onunload condition="!String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_label,home)</onunload>
+	<onunload>ClearProperty(artwork_cursor_primary,home)</onunload>
+	<onunload>ClearProperty(artwork_cursor_secondary,home)</onunload>
+	<onunload>SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
+	<onunload>SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
+	<onunload>SetProperty(moved_secondary,$INFO[Window(home).Property(moved_primary)],home)</onunload>
+	<onunload>NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload><!-- no lists: the window's last request again, on this token, served once it is on top -->
+	<onunload condition="!String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
 	<include content="ani_windowopen/close_fade1x" />
 	<controls>
 		<include content="blk_artinfo_served">
+			<param name="art" value="9302" /><!-- the portrait's: the rails serve 9300 -->
 			<param name="artwork" value="$VAR[content_artwork_artist]" />
 			<param name="details" value="info=art_artist&amp;qid=$INFO[Window(home).Property(art_artist)]$VAR[params_story_plot]" /><!-- the Biography page's line and band, fitted as the Plot tab's -->
 			<param name="text" value="$VAR[content_textrenderer_artist]" />
 		</include>
-		<control type="label" id="6941"><!-- the rails' serves, which ask Wikidata; the rails on screen (3201-3203) read them back as plugin calls -->
+		<control type="label" id="6941"><!-- the rails' serves, which ask Wikidata; the rails on screen (3225-3227) read them back as plugin calls -->
 			<visible>false</visible>
 			<label>info=art_rail&amp;kind=gallery&amp;qid=$INFO[Window(home).Property(art_artist)]</label>
 		</control>
@@ -40,7 +56,8 @@
 			<itemlayout />
 			<focusedlayout />
 		</control>
-		<include content="prb_serve_net">
+		<include content="blk_artist_backstage" />
+		<include content="prb_serve_net"><!-- after the served lists: the probes against what they were served with -->
 			<param name="scope" value="artist" />
 		</include>
 		<control type="group" id="5314"><!-- the details landed 4x ago: the page shows though its blur hasn't (artist_landed) -->
@@ -61,7 +78,15 @@
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[artist_shown]" />
 			</include>
-			<include content="img_artinfo_backdrop" />
+			<include content="img_artinfo_backdrop">
+				<param name="art" value="9302" />
+			</include>
+			<control type="group"><!-- on the rails the focused item's blur (9300), once it answers this visit (5316); the portrait's again on Up -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="Control.IsVisible(5316)" />
+				</include>
+				<include content="img_artinfo_backdrop" />
+			</control>
 			<include content="blk_artist_page" />
 			<include content="prb_wikidata_landing" /><!-- last frame's pending mark, after the page that reads it: a stale page's fresh serve dips the page -->
 			<include content="blk_artist_rails" />
