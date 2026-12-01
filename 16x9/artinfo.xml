@@ -497,6 +497,10 @@
 	<include name="atr_artist_tab_actions"><!-- the tab list's (4611), through blk_artinfo_tabs' actions: Down to the rails (3600 lands on the first that can take focus) once one has
 	     loaded, not while the page waits unseen -->
 		<ondown condition="$EXP[artist_shown] + [$EXP[artist_rail_3225] | $EXP[artist_rail_3226] | $EXP[artist_rail_3227]]">3600</ondown>
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3225).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3225)</onback><!-- each rail back at its first
+		     item for the artist before, as a hop's (atr_widget_click_artist_hop) -->
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3226).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3226)</onback>
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3227).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3227)</onback>
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,ring=$VAR[ring_artist])</onback><!-- the artist before; with none Kodi closes the page -->
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback><!-- a bare id consumes the press, as the info dialogs' tabs -->
 		<onfocus condition="$EXP[artist_rails_visited] + $EXP[artist_answered]">NotifyAll(script.copacetic.helper,$VAR[ring_artist]&amp;is=$INFO[Window(home).Property(art_artist_moved)])</onfocus><!-- back from a rail: the page's ring again, as an info dialog's
@@ -661,13 +665,13 @@
 			<param name="window" value="artist" />
 		</include>
 	</include>
-	<include name="atr_widget_hide_artist"><!-- the artist page's rails (mappings_infoscreen.json hide): as hide_empty, and disabled while it holds other items than its served
-	     list's (artist_rail_*), so focus never lands on the last artist's. Empty it stays enabled, as a hidden disabled list never loads; focused, a refetch keeps it -->
+	<include name="atr_widget_hide_artist"><!-- the artist page's rails (mappings_infoscreen.json hide): as hide_empty, and disabled unless it holds its served list's items
+	     (artist_rail_*). Empty and idle it is enabled, so it starts its fetch (a hidden disabled list never does), then loads shown and disabled; focused, a refetch keeps it -->
 		<param name="id" />
 		<param name="visible" />
 		<definition>
 			<visible allowhiddenfocus="$PARAM[visible]">Integer.IsGreater(Container($PARAM[id]).NumItems,0) | Container($PARAM[id]).IsUpdating</visible>
-			<enable>$EXP[artist_rail_$PARAM[id]] | !Integer.IsGreater(Container($PARAM[id]).NumItems,0) | Control.HasFocus($PARAM[id])</enable>
+			<enable>$EXP[artist_rail_$PARAM[id]] | [!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating] | Control.HasFocus($PARAM[id])</enable>
 		</definition>
 	</include>
 	<include name="atr_widget_click_artist_work"><!-- the works rail's (mappings_infoscreen.json click) -->
@@ -690,6 +694,8 @@
 			<onclick condition="Integer.IsGreater(Container(3226).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3226)</onclick>
 			<onclick condition="Integer.IsGreater(Container(3227).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3227)</onclick>
 			<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container($PARAM[id]).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick>
+			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">ClearProperty(art_artist_moved,home)</onclick><!-- the outgoing token
+			     gone, so the tab row's focus doesn't ring the page under it; not for the artist shown, which the helper doesn't step to (no new token) -->
 			<onclick>SetFocus(4611,0,absolute)</onclick>
 		</definition>
 	</include>
