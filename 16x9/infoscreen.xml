@@ -1748,39 +1748,19 @@
 			<param name="width" value="1280" />
 			<itemgap>60</itemgap>
 			<usecontrolcoords>true</usecontrolcoords><!-- the spacers' tops count -->
-			<control type="textbox"><!-- the heading: a film's or show's tagline, else the title, in two lines at most, never cut with an ellipsis -->
-				<visible>$EXP[infoscreen_plot_shown]</visible>
-				<width>1280</width>
-				<height min="0" max="206">auto</height><!-- title_wide_xl's 92 px lines with the baseline 91 down, drawn hinted on whole pixels: line 2's letters end at 205, line 3's start at 207, at 1080p and 4K (notes: Line caps) -->
-				<autoscroll>false</autoscroll>
-				<label>$VAR[label_heading_plot]</label>
-				<font>title_wide_xl</font>
-				<textcolor>$VAR[color_plot]</textcolor><!-- left and in the plot's base colour: the text image draws from its left edge -->
-				<include content="efx_txt_entrance_conditional">
-					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
+			<include content="blk_text_page"><!-- the heading: a film's or show's tagline, else the title -->
+				<param name="color" value="$VAR[color_plot]" />
+				<param name="color_spotlight" value="$VAR[color_plot_spotlight]" />
+				<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
+				<param name="height" value="416" /><!-- eight lines, the cap: the text serve sets the rendered height -->
+				<param name="id" value="4360" />
+				<param name="label" value="$VAR[label_heading_plot]" />
+				<param name="visible" value="$EXP[infoscreen_plot_shown]" />
+				<include content="grp_stack_spacer"><!-- the 60 gap less 15 under a two-line heading over Based on -->
+					<param name="condition" value="$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_tight]" />
+					<param name="top" value="-76" /><!-- -15 - 60 - 1 -->
 				</include>
-			</control>
-			<include content="grp_stack_spacer"><!-- the 60 gap less 15 under a two-line heading over Based on -->
-				<param name="condition" value="$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_tight]" />
-				<param name="top" value="-76" /><!-- -15 - 60 - 1 -->
 			</include>
-			<control type="group" id="4360">
-				<visible>$EXP[infoscreen_plot_shown]</visible>
-				<width>1280</width>
-				<height>416</height><!-- eight lines, the cap: the text serve sets the rendered height -->
-				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the heading, as the spotlight's phases step -->
-					<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
-				</include>
-				<control type="image">
-					<aspectratio align="center" aligny="top">keep</aspectratio>
-					<texture colordiffuse="$VAR[color_plot]">$INFO[Container(9360).ListItem.Art(text)]</texture>
-				</control>
-				<control type="image"><!-- the spotlight: the same mask through a soft diffuse, pulsing -->
-					<aspectratio align="center" aligny="top">keep</aspectratio>
-					<texture diffuse="diffuses/spotlight.png" colordiffuse="$VAR[color_plot_spotlight]">$INFO[Container(9360).ListItem.Art(text)]</texture>
-					<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
-				</control>
-			</control>
 			<include content="grp_stack_spacer">
 				<param name="condition" value="$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_tight]" />
 				<param name="top" value="-76" />
@@ -1798,6 +1778,51 @@
 			<param name="visible" value="$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_wikidata]" />
 		</include>
 		<include content="prb_wikidata_landing" /><!-- after the details page and these stacks, the blocks that read it -->
+	</include>
+	<include name="blk_text_page"><!-- the Plot tab's and the artist and picture pages' text: the heading over the helper's text image (9360) and its
+	     spotlight, in a grp_stack. Nested content goes between the heading and the text: the 45 gap's spacer -->
+		<param name="color" /><!-- the heading's and the text's -->
+		<param name="color_spotlight" />
+		<param name="condition" /><!-- the entrances' -->
+		<param name="height" /><!-- the text group's: the stack counts it -->
+		<param name="id" />
+		<param name="label" />
+		<param name="text_height" default="100%" /><!-- the images': taller than the group where spacers add the rest -->
+		<param name="visible" />
+		<definition>
+			<control type="textbox"><!-- two lines at most, never cut with an ellipsis -->
+				<visible>$PARAM[visible]</visible>
+				<width>1280</width>
+				<height min="0" max="206">auto</height><!-- title_wide_xl's 92 px lines with the baseline 91 down, drawn hinted on whole pixels: line 2's letters end at 205, line 3's start at 207, at 1080p and 4K (notes: Line caps) -->
+				<autoscroll>false</autoscroll>
+				<label>$PARAM[label]</label>
+				<font>title_wide_xl</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<include content="efx_txt_entrance_conditional">
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+			</control>
+			<nested />
+			<control type="group" id="$PARAM[id]">
+				<visible>$PARAM[visible]</visible>
+				<width>1280</width>
+				<height>$PARAM[height]</height>
+				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the heading, as the spotlight's phases step -->
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+				<control type="image">
+					<height>$PARAM[text_height]</height>
+					<aspectratio align="center" aligny="top">keep</aspectratio>
+					<texture colordiffuse="$PARAM[color]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+				</control>
+				<control type="image"><!-- the spotlight: the same mask through a soft diffuse, pulsing -->
+					<height>$PARAM[text_height]</height>
+					<aspectratio align="center" aligny="top">keep</aspectratio>
+					<texture diffuse="diffuses/spotlight.png" colordiffuse="$PARAM[color_spotlight]">$INFO[Container(9360).ListItem.Art(text)]</texture>
+					<animation effect="fade" start="100" end="0" time="transition_12x" reversible="true" condition="true" pulse="true">Conditional</animation>
+				</control>
+			</control>
+		</definition>
 	</include>
 	<include name="grp_story_line"><!-- the line under the text: its caption over its value, as the details grid's cells; the helper cuts the value to one line at a word -->
 		<param name="caption" />
