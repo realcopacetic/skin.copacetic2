@@ -36,10 +36,10 @@
 	     genre_chips: the Genre chips' names in 22 characters, the 360 column less two chips' 24 padding and their 12 gap at meta's 13.2 advance (DM Mono); album_format: an album's Format chips; compilation_artists: a compilation's Artist cell; name_counts=false: it and Labels and Instruments name values with no "+N" count (Ash, 27 Nov: only genre and stream chips count); most_played: an album's or artist's Most played row; wikidata: Music by, Created by (a show, or a season's show, TMDb names no creators for), Labels, Instruments, Producer, the place, the Plot tab's Based on and story band and an album's About band Awards; place_chips: the place cut to fit beside an artist's date, in the same 22; years_present: an artist's years active on its meta row; params_story_plot: the Plot tab's and the film meta row's params -->
 		<value condition="Window.Is(addoninformation)">none</value><!-- an add-on has no library entry: the page reads its own ListItem.Addon* labels. Window.Is: 9000's own $VAR takes
 		     the dialog's context, so movie info over add-on info still serves (as 9300's add-on row; nested rows can't) -->
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22&amp;wikidata=true$VAR[params_story_plot]</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22&amp;wikidata=true$VAR[params_story_plot]</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
-		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22&amp;wikidata=true</value><!-- Created by (season_l1): the show's TMDb creators, else its Wikidata ones -->
-		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value><!-- the helper reads each opt-in only for the types it serves; the rest ignore it -->
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value><!-- the Trailer tab follows the trailer settings; the rest stays the library's -->
+		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true</value><!-- Created by (season_l1): the show's TMDb creators, else its Wikidata ones -->
+		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value><!-- the helper reads each opt-in only for the types it serves; the rest ignore it -->
 	</variable>
 	<variable name="content_popularity_label_item"><!-- music info: the item's popularity word (9030) for its pill (an album's progress row, an artist's or song's divider row), Deezer's ("Charting", "#2 song"); with Deezer off in the helper's settings by your plays ("Your #3 artist", "Your #2 song").
 	     The helper answers from its cache and asks the network aside, serving 9030 again if the word changes -->
@@ -178,6 +178,7 @@
 				<param name="condition" value="$EXP[infoscreen_page_in]" />
 				<param name="time" value="0.75x" />
 			</include>
+			<include content="efx_infoscreen_genre_dim" />
 			<nested />
 		</control>
 	</include>
@@ -254,6 +255,7 @@
 					<param name="condition" value="$EXP[infoscreen_page_in]" />
 					<param name="time" value="0.75x" />
 				</include>
+				<include content="efx_infoscreen_genre_dim" />
 			</control>
 			<include content="prb_details_grid" />
 			<include content="grp_stack">
@@ -261,11 +263,12 @@
 				<param name="left" value="120" />
 				<param name="top" value="150" />
 				<param name="visible" value="true" />
-				<param name="width" value="960" /><!-- 120 to 1080: the art's 120 gap, then the art 120 in from the right edge -->
+				<param name="width" value="1680" /><!-- 120 to 1800: the focused Genre row runs to the art's right edge (N258); every block below keeps 960, 120 to 1080 -->
 				<itemgap>45</itemgap>
 				<usecontrolcoords>true</usecontrolcoords><!-- the tops below count: the grid's spacer and add-on info's 15 gaps under its summary -->
 				<control type="label"><!-- a season with a logo: Season 3 over its show's logo; with none the identity names both -->
 					<visible>String.IsEqual(ListItem.DBType,season) + $EXP[art_clearlogo_present_details]</visible>
+					<width>960</width>
 					<height>60</height><!-- one line of title_wide_l, as the identity's -->
 					<label>$INFO[ListItem.Label]</label>
 					<font>title_wide_l</font>
@@ -288,6 +291,7 @@
 					<param name="width" value="840" /><!-- the logo's box, 840 x 240 -->
 				</include>
 				<control type="grouplist"><!-- meta row: stars, then the label; with no rating the label closes up -->
+					<width>960</width>
 					<height>45</height>
 					<orientation>horizontal</orientation>
 					<itemgap>18</itemgap><!-- the label at 378, as the mockup -->
@@ -303,6 +307,7 @@
 					</control>
 				</control>
 				<control type="group"><!-- progress row, 30 for every type so the grid never moves: the bar, else the divider -->
+					<width>960</width>
 					<height>30</height>
 					<include content="efx_infoscreen_step2" />
 					<include content="blk_progressbar" condition="!$PARAM[addon]"><!-- the item's own bar; 4010, the rails', stays under their cells (windows.xml) -->
@@ -313,18 +318,29 @@
 					</include>
 					<include content="grp_details_divider" />
 				</control>
+				<control type="group"><!-- the Genre row with focus (N258), over the grid's first right cell. Its top and height take nothing from the stack
+				     (-46 + 1 undoes the 45 gap after it), so the grid stays put. Hidden or not, the stack's flow is the same -->
+					<visible>$EXP[infoscreen_genre_row]</visible>
+					<top>-46</top>
+					<width>1680</width>
+					<height>1</height>
+					<animation effect="slide" end="-600,0" time="0" condition="!$EXP[infoscreen_grid_left]">Conditional</animation><!-- no left column: the right one starts at the stack's edge -->
+					<include content="blk_infoscreen_genre_row" />
+				</control>
 				<control type="grouplist"><!-- grid: two columns of slates; the left is wider for names, the right holds the chips.
 				     With the left column empty, the right closes up to the stack's edge -->
+					<width>960</width>
 					<height>$PARAM[grid_height]</height>
 					<orientation>horizontal</orientation>
 					<itemgap>30</itemgap>
 					<control type="grouplist">
-						<visible>$EXP[slate_visible_l1] | $EXP[slate_visible_l2] | $EXP[slate_visible_l3] | $EXP[slate_visible_l4] | $EXP[slate_visible_l5] | String.IsEqual(ListItem.DBType,set)</visible><!-- a set keeps it: a library set's only left slate, Studio, waits on 9000 and may end empty -->
+						<visible>$EXP[infoscreen_grid_left]</visible>
 						<width>570</width>
 						<orientation>vertical</orientation>
 						<itemgap>15</itemgap>
 						<usecontrolcoords>true</usecontrolcoords><!-- each value's -15 sits it under its caption -->
 						<include content="efx_infoscreen_step3" />
+						<include content="efx_infoscreen_genre_dim" />
 						<include content="blk_infoscreen_slate_text">
 							<param name="slot" value="l1" />
 						</include>
@@ -529,6 +545,7 @@
 		<definition>
 			<control type="group">
 				<visible>$PARAM[visible]</visible>
+				<width>960</width>
 				<height>75</height>
 				<include content="efx_infoscreen_step4" />
 				<control type="label">
@@ -559,6 +576,7 @@
 		<control type="label">
 			<visible>!String.IsEmpty(ListItem.AddonDescription)</visible>
 			<top>-30</top>
+			<width>960</width>
 			<height>37</height>
 			<label>$LOCALIZE[21821]</label>
 			<font>description_s</font>
@@ -595,6 +613,7 @@
 			<include content="txt_slate">
 				<param name="caption" value="$VAR[label_caption_slate_$PARAM[slot]]" />
 				<param name="chips" value="true" />
+				<param name="dim" value="$EXP[infoscreen_genre_focus] + !$EXP[slate_chips_genre_$PARAM[slot]]" /><!-- every cell but Genre's dims under the focused Genre row -->
 				<param name="slot" value="$PARAM[slot]" />
 				<param name="value" value="" />
 				<param name="value_visible" value="false" />
@@ -633,6 +652,7 @@
 	<include name="txt_slate"><!-- a grid cell: caption over value; hidden, its column closes up. The info dialogs' right column and PVR info -->
 		<param name="caption" />
 		<param name="chips" default="false" />
+		<param name="dim" default="false" /><!-- info dialogs: dims under the focused Genre row (N258) -->
 		<param name="slot" default="" />
 		<param name="value" />
 		<param name="value_visible" default="true" />
@@ -641,6 +661,7 @@
 			<control type="group">
 				<visible>$PARAM[visible]</visible>
 				<height>75</height>
+				<animation effect="fade" start="100" end="15" time="transition_1x" tween="sine" easing="inout" condition="$PARAM[dim]">Conditional</animation>
 				<control type="label">
 					<height>37</height>
 					<label>$PARAM[caption]</label>
@@ -668,6 +689,9 @@
 			<height>38</height>
 			<orientation>horizontal</orientation>
 			<itemgap>12</itemgap>
+			<include content="ani_conditional_fade1x"><!-- the Genre cell's: out at once as the focused Genre row comes in over it (the swap's dip), back over 1x -->
+				<param name="condition" value="![$EXP[infoscreen_genre_focus] + $EXP[slate_chips_genre_$PARAM[slot]]]" />
+			</include>
 			<include content="btn_chip">
 				<param name="label" value="$VAR[label_value_slate_$PARAM[slot]]" />
 				<param name="visible" value="!$EXP[slate_chips_$PARAM[slot]]" /><!-- any other cell: its value -->
@@ -701,11 +725,15 @@
 				<param name="visible" value="$EXP[slate_chips_subtitles_$PARAM[slot]]" /><!-- the slot's own test is SubtitleLanguage -->
 			</include>
 			<include content="btn_chip">
+				<param name="diffuse" value="$VAR[color_chip_genre]" />
 				<param name="label" value="$VAR[label_genre_chip_first]" />
+				<param name="texture" value="$VAR[texture_chip_genre]" />
 				<param name="visible" value="$EXP[slate_chips_genre_$PARAM[slot]] + $EXP[infoscreen_metadata_current]" /><!-- none while 9000 loads (it holds the last item's): the cell keeps its caption -->
 			</include>
 			<include content="btn_chip">
+				<param name="diffuse" value="$VAR[color_chip_genre]" />
 				<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_second)]$INFO[Container(9000).ListItem.Property(genre_more), +]" />
+				<param name="texture" value="$VAR[texture_chip_genre]" />
 				<param name="visible" value="$EXP[slate_chips_genre_$PARAM[slot]] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(genre_second))" />
 			</include>
 			<include content="btn_chip">
@@ -719,7 +747,9 @@
 		</control>
 	</include>
 	<include name="btn_chip"><!-- a detail in a 2 px ghosted20 outline, as wide as its text: the 1× texture's 9 px caps keep their corners -->
+		<param name="diffuse" default="ghosted20" />
 		<param name="label" />
+		<param name="texture" default="borders/chip.png" /><!-- the Genre chips' fill while the row can take focus (texture_chip_genre) -->
 		<param name="visible" />
 		<definition>
 			<control type="button">
@@ -732,9 +762,177 @@
 				<label>$PARAM[label]</label>
 				<font>meta</font>
 				<disabledcolor>ghosted</disabledcolor><!-- disabled, it draws only this colour and the nofocus texture -->
-				<texturenofocus border="9,0,9,0" colordiffuse="ghosted20">borders/chip.png</texturenofocus>
+				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[diffuse]">$PARAM[texture]</texturenofocus>
 			</control>
 		</definition>
+	</include>
+	<include name="btn_chip_focus"><!-- a chip that takes focus (N258, N259): btn_chip's look and size, filled ghosted with gunmetal text while focused; its own
+		 fill and outline at rest, as nofocus_texture and nofocus_diffuse say -->
+		<param name="id" />
+		<param name="label" />
+		<param name="nofocus_diffuse" />
+		<param name="nofocus_texture" />
+		<param name="visible" />
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<visible>$PARAM[visible]</visible>
+				<width max="1480">auto</width><!-- the band's width: a longer name truncates inside its fill -->
+				<height>38</height>
+				<aligny>center</aligny>
+				<textoffsetx>12</textoffsetx>
+				<label>$PARAM[label]</label>
+				<font>meta</font>
+				<textcolor>ghosted</textcolor>
+				<focusedcolor>gunmetal</focusedcolor>
+				<texturefocus border="9,0,9,0" colordiffuse="ghosted">fills/chip.png</texturefocus>
+				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">$PARAM[nofocus_texture]</texturenofocus>
+			</control>
+		</definition>
+	</include>
+
+	<!-- the Genre row (N258): while some genres don't fit the Genre cell (genre_more), Down twice from the Play tab (the tabs' gate, 4609) focuses a row of
+	     them all. Left and Right step it, the focused chip always starting where the first does, under the caption; it runs from the screen's left
+	     edge to the art's right one (the stack's clip), over the art and the rest of the page, dimmed. The helper sends each chip's start from the
+	     first's as bits (genre_row, params_genre_row): a nested group a bit slides the row by its px while the focused chip has it -->
+	<expression name="infoscreen_grid_left">$EXP[slate_visible_l1] | $EXP[slate_visible_l2] | $EXP[slate_visible_l3] | $EXP[slate_visible_l4] | $EXP[slate_visible_l5] | String.IsEqual(ListItem.DBType,set)</expression><!-- the grid's left column shows: a set keeps it, as a library set's only left slate, Studio, waits on 9000 and may end empty -->
+	<expression name="infoscreen_genre_row">$EXP[slate_chips_genre_r1] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(genre_more)) + !String.IsEmpty(Container(9000).ListItem.Property(genre_1))</expression><!-- the row can take focus: the Genre cell (always r1) hides some, and 9000 names them all -->
+	<expression name="infoscreen_genre_focus">ControlGroup(4660).HasFocus()</expression>
+	<variable name="texture_chip_genre"><!-- the Genre cell's chips: filled while the row can take focus, as the rows ↓↓ reaches are marked -->
+		<value condition="$EXP[infoscreen_genre_row]">fills/chip_35.png</value>
+		<value>borders/chip.png</value>
+	</variable>
+	<variable name="color_chip_genre"><!-- the fill in the item's accent (ghosted for neutral art) -->
+		<value condition="$EXP[infoscreen_genre_row]">$VAR[color_stars]</value>
+		<value>ghosted20</value>
+	</variable>
+	<include name="efx_infoscreen_genre_dim"><!-- what the focused Genre row runs over, to 15 %, and back -->
+		<animation effect="fade" start="100" end="15" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_focus]">Conditional</animation>
+	</include>
+	<include name="blk_infoscreen_genre_row"><!-- the slides, 1024 px down to 1: a symmetric tween (sine inout), so a bit turning off (its slide reversed) and one
+		 turning on add up to one slide over the same 1x -->
+		<control type="group">
+			<top>83</top><!-- the overlay's 46 back, then the cell's 37 caption: on its chips -->
+			<include content="ani_conditional_fade1x"><!-- in over the cell's chips as they go at once: the swap's dip -->
+				<param name="condition" value="$EXP[infoscreen_genre_focus]" />
+			</include>
+			<control type="group">
+				<animation effect="slide" end="-1024,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b10]">Conditional</animation>
+				<control type="group">
+					<animation effect="slide" end="-512,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b9]">Conditional</animation>
+					<control type="group">
+						<animation effect="slide" end="-256,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b8]">Conditional</animation>
+						<control type="group">
+							<animation effect="slide" end="-128,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b7]">Conditional</animation>
+							<control type="group">
+								<animation effect="slide" end="-64,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b6]">Conditional</animation>
+								<control type="group">
+									<animation effect="slide" end="-32,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b5]">Conditional</animation>
+									<control type="group">
+										<animation effect="slide" end="-16,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b4]">Conditional</animation>
+										<control type="group">
+											<animation effect="slide" end="-8,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b3]">Conditional</animation>
+											<control type="group">
+												<animation effect="slide" end="-4,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b2]">Conditional</animation>
+												<control type="group">
+													<animation effect="slide" end="-2,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b1]">Conditional</animation>
+													<control type="group">
+														<animation effect="slide" end="-1,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b0]">Conditional</animation>
+														<control type="grouplist" id="4660"><!-- the row: never scrolled by Kodi, as it is wider than any row (GUIControlGroupList.cpp:252-254); the slides move it -->
+															<width>4000</width>
+															<height>38</height>
+															<orientation>horizontal</orientation>
+															<itemgap>12</itemgap>
+															<onup>4611</onup>
+															<ondown>3600</ondown>
+															<onleft>noop</onleft><!-- the ends go nowhere, rather than wrap round -->
+															<onright>noop</onright>
+															<control type="group"><!-- the lead: the first chip under the Genre caption, 600 in (with the gap after it) -->
+																<width>588</width>
+																<height>38</height>
+															</control>
+															<include content="btn_chip_focus">
+																<param name="id" value="4661" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_1)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_1))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4662" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_2)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_2))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4663" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_3)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_3))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4664" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_4)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_4))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4665" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_5)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_5))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4666" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_6)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_6))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4667" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_7)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_7))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4668" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_8)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_8))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4669" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_9)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_9))" />
+															</include>
+															<include content="btn_chip_focus">
+																<param name="id" value="4670" />
+																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_10)]" />
+																<param name="nofocus_diffuse" value="gunmetal" />
+																<param name="nofocus_texture" value="fills/chip.png" />
+																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_10))" />
+															</include>
+														</control>
+													</control>
+												</control>
+											</control>
+										</control>
+									</control>
+								</control>
+							</control>
+						</control>
+					</control>
+				</control>
+			</control>
+		</control>
 	</include>
 
 	<!-- the Genre chips (9000's genre_first, genre_second, genre_more: the helper folds two that don't fit the column into one, FIRST +N) -->
@@ -798,7 +996,7 @@
 	<variable name="trailer_viewport_infoscreen"><!-- the panorama berth is 16:9: the helper zooms past burned-in bars -->
 		<value>16x9</value>
 	</variable>
-	<expression name="infoscreen_plot_up">Control.HasFocus(4611) + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text)) + [!$EXP[infoscreen_plot_wikidata] | $EXP[infoscreen_metadata_current]]</expression><!-- the Plot tab is up with this item's text;
+	<expression name="infoscreen_plot_up">[Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]] + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text)) + [!$EXP[infoscreen_plot_wikidata] | $EXP[infoscreen_metadata_current]]</expression><!-- the Plot tab is up with this item's text;
 	     9360 sized 4360 before its item landed. A film, show, artist, album or song waits for 9000 too, so its tagline, line and band come in with the page and the stack centres once. The floor's darken reads this -->
 	<expression name="infoscreen_plot_shown">$EXP[infoscreen_plot_up] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936))</expression><!-- ... and 9360 holds the text for its probe: the text's lines follow 9000,
 	     so a late answer that changes them hides the page (not the darken) until the net serves 9360 again -->
@@ -838,6 +1036,7 @@
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">4631</ondown>
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_artist]">4641</ondown>
 					<ondown condition="Container(4611).HasFocus(8) + Control.IsVisible(4615)">4615</ondown><!-- add-on info's What's new, when it runs past a page -->
+					<ondown condition="$EXP[infoscreen_chips_reachable]">4609</ondown><!-- ↓↓'s gate: Down once still reaches the rails (N258, N259) -->
 					<ondown>3600</ondown><!-- the rails grouplist -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
@@ -858,6 +1057,36 @@
 				<param name="label_compact" value="$VAR[label_infoscreen_tab_compact]" />
 				<param name="target_id" value="4611" />
 			</include>
+			<control type="button" id="4609"><!-- ↓↓'s gate (N258, N259), never drawn: Down from the Play or Plot tab lands here with the page still up. Down again inside
+			     1x takes the chips; else the Focus animation ends and onfocus goes on to the rails, as Down alone did (GUIControl.cpp:835-840) -->
+				<visible>$EXP[infoscreen_chips_reachable]</visible>
+				<width>1</width>
+				<height>1</height>
+				<texturefocus />
+				<texturenofocus />
+				<onup>4611</onup>
+				<ondown condition="$EXP[infoscreen_tab_plot]">4680</ondown>
+				<ondown>4661</ondown>
+				<onback>4611</onback>
+				<onfocus condition="Control.HasFocus(4609)">SetFocus(3600)</onfocus>
+				<animation effect="fade" start="100" end="100" time="transition_1x">Focus</animation><!-- the hold: onfocus runs as it ends -->
+			</control>
+			<control type="grouplist"><!-- ↓↓'s hint, in the right breadcrumb's place as artist info's -->
+				<right>0</right>
+				<top>45</top>
+				<width>900</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<include content="blk_breadcrumb_hint">
+					<param name="fade" value="true" />
+					<param name="label" value="$LOCALIZE[31248]" />
+					<param name="rotate_icon" value="false" />
+					<param name="texture" value="icons/CaretCircleDoubleDown.png" />
+					<param name="visible" value="$EXP[infoscreen_chips_reachable] + Control.HasFocus(4611)" />
+				</include>
+			</control>
 		</definition>
 	</include>
 
@@ -1698,9 +1927,26 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))">$INFO[Container(9000).ListItem.Property(tagline)]</value>
 		<value>$VAR[label_identity_plot]</value>
 	</variable>
-	<variable name="params_story_plot"><!-- 9000 counts the heading's lines in its font, cuts the line under the text to one line, and fits the band's chips in btn_chip's font, padding, widest and case,
-	     15 apart in columns 60 apart across 1480, a column as wide as its caption if wider (grp_story_column's); set_suffix: the film meta row's collection (label_set_name); story_bio: an artist's Biography line and band, the painter page's too, a painting's, an album's or a song's About band -->
-		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_arranger=$LOCALIZE[38037]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_bpm=$LOCALIZE[38080]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_discs=$LOCALIZE[14087]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=360&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_width=1480</value>
+	<variable name="params_story_plot"><!-- 9000 counts the heading's lines in its font, cuts the line under the text to one line, and measures the band's chips in btn_chip_focus's font, padding, widest and case,
+	     15 apart in columns 60 apart, a column as wide as its caption if wider (grp_story_column's). story_scroll: the band scrolls (N259), so nothing is cut and
+	     wikidata_band_overflow says it runs past the 1480 in view; set_suffix: the film meta row's collection (label_set_name); story_bio: an artist's Biography line and band, the painter page's too, a painting's, an album's or a song's About band -->
+		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=1480&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_scroll=true&amp;story_width=1480</value>
+	</variable>
+	<variable name="params_genre_row"><!-- the focused Genre row's (N258): the first ten genres, and each chip's start from the first's as bits, in btn_chip_focus's font, padding, gap and case -->
+		<value>&amp;chip_font=meta&amp;chip_gap=12&amp;chip_max=1480&amp;chip_padding=12&amp;chip_upper=true&amp;genre_row=10</value>
+	</variable>
+	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression><!-- the Plot tab's band runs past the screen's edge (N259): ↓↓ reaches it -->
+	<expression name="infoscreen_band_focus">ControlGroup(4680).HasFocus()</expression>
+	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_tab_plot] + $EXP[infoscreen_band_row]]</expression><!-- the Play (or Browse) tab's Genre row or the Plot tab's band can take focus: the tabs' Down goes to the gate -->
+	<variable name="texture_chip_band"><!-- the band's chips: filled gunmetal while it has focus (the focused one ghosted), else filled in the accent while it runs past the edge -->
+		<value condition="$EXP[infoscreen_band_focus]">fills/chip.png</value>
+		<value condition="$EXP[infoscreen_band_row]">fills/chip_35.png</value>
+		<value>borders/chip.png</value>
+	</variable>
+	<variable name="color_chip_band">
+		<value condition="$EXP[infoscreen_band_focus]">gunmetal</value>
+		<value condition="$EXP[infoscreen_band_row]">$VAR[color_stars]</value>
+		<value>ghosted20</value>
 	</variable>
 	<expression name="infoscreen_heading_two">String.IsEqual(Container(9000).ListItem.Property(heading_lines),2)</expression><!-- the heading takes two lines, as 9000 measures it -->
 	<expression name="infoscreen_plot_based_on">$EXP[infoscreen_story] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on))</expression>
@@ -1708,7 +1954,7 @@
 	<expression name="infoscreen_plot_line">$EXP[infoscreen_plot_based_on] | $EXP[infoscreen_plot_member]</expression><!-- the line under the text -->
 	<expression name="infoscreen_plot_tight">$EXP[infoscreen_heading_two] + $EXP[infoscreen_plot_line]</expression><!-- the stack's 45 gaps: 206 + 45 + 416 + 45 + 68 = 780 -->
 	<expression name="infoscreen_plot_wikidata">$EXP[infoscreen_story] | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)</expression><!-- the Plot tab shows 9000's Wikidata or band: a film's or show's story, an artist's Biography line and band, an album's or song's About band -->
-	<expression name="infoscreen_story_band">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_about_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_universe_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_part_of_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_lyricist_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_arranger_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_producer_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_bpm_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_date_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_discs_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_mood_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_theme_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_awards_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_influences_1))</expression><!-- a chip in the band's first slot of any column -->
+	<expression name="infoscreen_story_band">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_about_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_universe_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_part_of_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_lyricist_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_producer_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_date_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_mood_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_theme_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_awards_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_influences_1))</expression><!-- a chip in the band's first slot of any column -->
 	<variable name="label_infoscreen_plot_tab"><!-- Biography, About (an album's or song's, as picture info's tab), Plot -->
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
 		<value condition="String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)">$LOCALIZE[31817]</value>
@@ -1792,6 +2038,7 @@
 		<include content="grp_story_band"><!-- a film's or show's story band, an artist's Biography band, an album's or song's About band -->
 			<param name="columns" value="blk_story_columns_plot" />
 			<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
+			<param name="scroll" value="true" />
 			<param name="visible" value="$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_wikidata]" />
 		</include>
 		<include content="prb_wikidata_landing" /><!-- after the details page and these stacks, the blocks that read it -->
@@ -1834,9 +2081,50 @@
 		<value condition="$EXP[infoscreen_plot_based_on]">$INFO[Container(9000).ListItem.Property(wikidata_based_on)]</value>
 		<value>$INFO[Container(9000).ListItem.Property(wikidata_members)]$INFO[Container(9000).ListItem.Property(wikidata_member_of)]</value>
 	</variable>
-	<include name="grp_story_band"><!-- the bottom band, 930-1080 from the text's left to 1800: captioned columns of chips, 60 apart, as many as the helper fits -->
+	<include name="grp_story_band"><!-- the bottom band, 930-1080: captioned columns of chips, 60 apart. The Plot tab's scrolls (N259); the painter and painting pages' fit 320 to 1800 -->
 		<param name="columns" /><!-- an include of the band's grp_story_columns -->
 		<param name="condition" /><!-- the entrance's -->
+		<param name="scroll" default="false" />
+		<param name="visible" />
+		<definition>
+			<include content="grp_story_band_$PARAM[scroll]">
+				<param name="columns" value="$PARAM[columns]" />
+				<param name="condition" value="$PARAM[condition]" />
+				<param name="visible" value="$PARAM[visible]" />
+			</include>
+		</definition>
+	</include>
+	<include name="grp_story_band_true"><!-- one row across the screen, its first column at 320 and its last 120 from the edge once scrolled there, as long as its
+		 columns: Kodi scrolls it a column at a time as its chips take focus, cropped at the screen's edges -->
+		<param name="columns" />
+		<param name="condition" />
+		<param name="visible" />
+		<definition>
+			<control type="grouplist" id="4680">
+				<visible>$PARAM[visible]</visible>
+				<top>971</top><!-- the 68 columns centred in the 150 -->
+				<width>1920</width>
+				<height>68</height>
+				<orientation>horizontal</orientation>
+				<itemgap>60</itemgap>
+				<include content="efx_txt_entrance_conditional_delay1.5x"><!-- after the line under the text -->
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+				<control type="group"><!-- the lead: the first column at 320, after the gap -->
+					<width>260</width>
+					<height>68</height>
+				</control>
+				<include content="$PARAM[columns]" />
+				<control type="group"><!-- the tail: with the gap, 120 after the last column -->
+					<width>60</width>
+					<height>68</height>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="grp_story_band_false"><!-- fitted by the helper from 320 to 1800 -->
+		<param name="columns" />
+		<param name="condition" />
 		<param name="visible" />
 		<definition>
 			<control type="grouplist">
@@ -1855,76 +2143,95 @@
 		</definition>
 	</include>
 	<include name="blk_story_columns_plot"><!-- the Plot tab's: a film's or show's story, a song's, an album's, then an artist's (a column holds chips for its own types alone;
-	     Mood serves album and song, Awards album and artist) -->
+	     Mood serves album and song, Awards album and artist). Ids 4681-4691 in drawn order: a column's ends go to its neighbours, which the band's own
+	     links carry past an empty one (GUIControlGroupList.cpp:300-311, a hidden column's Left and Right) -->
 		<include content="grp_story_column"><!-- two places, then a period -->
 			<param name="caption" value="$LOCALIZE[31184]" />
 			<param name="chips" value="blk_story_chips_set_in" />
 			<param name="column" value="set_in" />
+			<param name="id" value="4681" />
+			<param name="onleft" value="noop" />
+			<param name="onright" value="4682" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[31237]" />
 			<param name="chips" value="blk_story_chips_about" />
 			<param name="column" value="about" />
+			<param name="id" value="4682" />
+			<param name="onleft" value="4681" />
+			<param name="onright" value="4683" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[31238]" />
 			<param name="chips" value="blk_story_chips_universe" />
 			<param name="column" value="universe" />
+			<param name="id" value="4683" />
+			<param name="onleft" value="4682" />
+			<param name="onright" value="4684" />
 		</include>
 		<include content="grp_story_column"><!-- a film's collection, on a band of one chip or none -->
 			<param name="caption" value="$LOCALIZE[31239]" />
 			<param name="chips" value="blk_story_chips_part_of" />
 			<param name="column" value="part_of" />
+			<param name="id" value="4684" />
+			<param name="onleft" value="4683" />
+			<param name="onright" value="4685" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[38035]" />
 			<param name="chips" value="blk_story_chips_lyricist" />
 			<param name="column" value="lyricist" />
-		</include>
-		<include content="grp_story_column">
-			<param name="caption" value="$LOCALIZE[38037]" />
-			<param name="chips" value="blk_story_chips_arranger" />
-			<param name="column" value="arranger" />
+			<param name="id" value="4685" />
+			<param name="onleft" value="4684" />
+			<param name="onright" value="4686" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[38039]" />
 			<param name="chips" value="blk_story_chips_producer" />
 			<param name="column" value="producer" />
-		</include>
-		<include content="grp_story_column">
-			<param name="caption" value="$LOCALIZE[38080]" />
-			<param name="chips" value="blk_story_chips_bpm" />
-			<param name="column" value="bpm" />
+			<param name="id" value="4686" />
+			<param name="onleft" value="4685" />
+			<param name="onright" value="4687" />
 		</include>
 		<include content="grp_story_column"><!-- only where it isn't the release date (the grid's Released) -->
 			<param name="caption" value="$LOCALIZE[38079]" />
 			<param name="chips" value="blk_story_chips_original_date" />
 			<param name="column" value="original_date" />
-		</include>
-		<include content="grp_story_column"><!-- only past one -->
-			<param name="caption" value="$LOCALIZE[14087]" />
-			<param name="chips" value="blk_story_chips_discs" />
-			<param name="column" value="discs" />
+			<param name="id" value="4687" />
+			<param name="onleft" value="4686" />
+			<param name="onright" value="4688" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[175]" />
 			<param name="chips" value="blk_story_chips_mood" />
 			<param name="column" value="mood" />
+			<param name="id" value="4688" />
+			<param name="onleft" value="4687" />
+			<param name="onright" value="4689" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[21895]" />
 			<param name="chips" value="blk_story_chips_theme" />
 			<param name="column" value="theme" />
+			<param name="id" value="4689" />
+			<param name="onleft" value="4688" />
+			<param name="onright" value="4690" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[31244]" />
 			<param name="chips" value="blk_story_chips_awards" />
 			<param name="column" value="awards" />
+			<param name="id" value="4690" />
+			<param name="onleft" value="4689" />
+			<param name="onright" value="4691" />
 		</include>
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[31824]" />
 			<param name="chips" value="blk_story_chips_influences" />
 			<param name="column" value="influences" />
+			<param name="id" value="4691" />
+			<param name="onleft" value="4690" />
+			<param name="onright" value="noop" />
 		</include>
 	</include>
 	<include name="blk_story_columns_painter"><!-- the artist page's Biography band (artinfo.xml), from its own 9000 -->
@@ -1961,9 +2268,12 @@
 		<param name="caption" />
 		<param name="chips" /><!-- an include of the column's chips (btn_chip_story). Not nested content: Kodi fills a <nested/> only at an include's top level or one below, and the chips' row is two down -->
 		<param name="column" /><!-- 9000's column key: set_in, about, universe, part_of; a Biography band's awards, influences, known_for, genre, worked_in;
-		     an About band's depicts, collection, lyricist, arranger, producer, bpm, original_date, discs, mood, theme, awards -->
+		     an About band's depicts, collection, lyricist, producer, original_date, mood, theme, awards -->
+		<param name="id" default="" /><!-- the Plot tab's scrolling band: the column's id, which its neighbours' Left and Right name; none on the painter pages -->
+		<param name="onleft" default="" />
+		<param name="onright" default="" />
 		<definition>
-			<control type="grouplist">
+			<control type="grouplist" id="$PARAM[id]">
 				<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_1))</visible>
 				<width>1480</width>
 				<height>68</height>
@@ -1990,6 +2300,10 @@
 					<height>38</height>
 					<orientation>horizontal</orientation>
 					<itemgap>15</itemgap>
+					<onup>4611</onup>
+					<ondown>3600</ondown>
+					<onleft>$PARAM[onleft]</onleft>
+					<onright>$PARAM[onright]</onright>
 					<include content="$PARAM[chips]" />
 				</control>
 				<control type="group"><!-- caption wider: the chips under it, taking no width; then the caption, as wide as its text -->
@@ -2002,6 +2316,10 @@
 						<height>38</height>
 						<orientation>horizontal</orientation>
 						<itemgap>15</itemgap>
+						<onup>4611</onup>
+						<ondown>3600</ondown>
+						<onleft>$PARAM[onleft]</onleft>
+						<onright>$PARAM[onright]</onright>
 						<include content="$PARAM[chips]" />
 					</control>
 				</control>
@@ -2017,105 +2335,108 @@
 		</definition>
 	</include>
 	<include name="blk_story_chips_set_in"><!-- the story band's columns' chips, through grp_story_column's chips -->
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4701" />
 			<param name="property" value="wikidata_set_in_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4702" />
 			<param name="property" value="wikidata_set_in_2" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4703" />
 			<param name="property" value="wikidata_set_in_3" />
 		</include>
 	</include>
 	<include name="blk_story_chips_about">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4704" />
 			<param name="property" value="wikidata_about_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4705" />
 			<param name="property" value="wikidata_about_2" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4706" />
 			<param name="property" value="wikidata_about_3" />
 		</include>
 	</include>
 	<include name="blk_story_chips_universe">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4707" />
 			<param name="property" value="wikidata_universe_1" />
 		</include>
 	</include>
 	<include name="blk_story_chips_part_of">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4708" />
 			<param name="property" value="wikidata_part_of_1" />
 		</include>
 	</include>
 	<include name="blk_story_chips_lyricist"><!-- the About bands': two chips a column (the Biography bands' BIO), no count -->
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4709" />
 			<param name="property" value="wikidata_lyricist_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4710" />
 			<param name="property" value="wikidata_lyricist_2" />
 		</include>
 	</include>
-	<include name="blk_story_chips_arranger">
-		<include content="btn_chip_story">
-			<param name="property" value="wikidata_arranger_1" />
-		</include>
-		<include content="btn_chip_story">
-			<param name="property" value="wikidata_arranger_2" />
-		</include>
-	</include>
 	<include name="blk_story_chips_producer">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4711" />
 			<param name="property" value="wikidata_producer_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4712" />
 			<param name="property" value="wikidata_producer_2" />
 		</include>
 	</include>
-	<include name="blk_story_chips_bpm">
-		<include content="btn_chip_story">
-			<param name="property" value="wikidata_bpm_1" />
-		</include>
-	</include>
 	<include name="blk_story_chips_original_date">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4713" />
 			<param name="property" value="wikidata_original_date_1" />
 		</include>
 	</include>
-	<include name="blk_story_chips_discs">
-		<include content="btn_chip_story">
-			<param name="property" value="wikidata_discs_1" />
-		</include>
-	</include>
 	<include name="blk_story_chips_mood">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4714" />
 			<param name="property" value="wikidata_mood_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4715" />
 			<param name="property" value="wikidata_mood_2" />
 		</include>
 	</include>
 	<include name="blk_story_chips_theme">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4716" />
 			<param name="property" value="wikidata_theme_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4717" />
 			<param name="property" value="wikidata_theme_2" />
 		</include>
 	</include>
 	<include name="blk_story_chips_awards"><!-- the Biography and About bands': two chips a column, no count -->
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4718" />
 			<param name="property" value="wikidata_awards_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4719" />
 			<param name="property" value="wikidata_awards_2" />
 		</include>
 	</include>
 	<include name="blk_story_chips_influences">
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4720" />
 			<param name="property" value="wikidata_influences_1" />
 		</include>
-		<include content="btn_chip_story">
+		<include content="btn_chip_band">
+			<param name="id" value="4721" />
 			<param name="property" value="wikidata_influences_2" />
 		</include>
 	</include>
@@ -2156,7 +2477,20 @@
 			<param name="property" value="wikidata_collection_1" />
 		</include>
 	</include>
-	<include name="btn_chip_story"><!-- a story band chip: 9000's property, hidden while empty -->
+	<include name="btn_chip_band"><!-- the Plot tab's band chip (N259): 9000's property, hidden while empty; it takes focus -->
+		<param name="id" />
+		<param name="property" />
+		<definition>
+			<include content="btn_chip_focus">
+				<param name="id" value="$PARAM[id]" />
+				<param name="label" value="$INFO[Container(9000).ListItem.Property($PARAM[property])]" />
+				<param name="nofocus_diffuse" value="$VAR[color_chip_band]" />
+				<param name="nofocus_texture" value="$VAR[texture_chip_band]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]))" />
+			</include>
+		</definition>
+	</include>
+	<include name="btn_chip_story"><!-- a painter or painting band's chip: 9000's property, hidden while empty -->
 		<param name="property" />
 		<definition>
 			<include content="btn_chip">
