@@ -768,26 +768,61 @@
 	</include>
 	<include name="btn_chip_focus"><!-- a chip that takes focus (N258, N259): btn_chip's look and size, filled ghosted with gunmetal text while focused; its own
 		 fill and outline at rest, as nofocus_texture and nofocus_diffuse say -->
+		<param name="click" /><!-- an include of Select's actions (atr_chip_click_genre, atr_chip_click_band), given the chip's property -->
 		<param name="id" />
-		<param name="label" />
 		<param name="nofocus_diffuse" />
 		<param name="nofocus_texture" />
-		<param name="visible" />
+		<param name="property" /><!-- 9000's property the chip shows, hidden while empty -->
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<visible>$PARAM[visible]</visible>
+				<visible>!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]))</visible>
 				<width max="1480">auto</width><!-- the band's width: a longer name truncates inside its fill -->
 				<height>38</height>
 				<aligny>center</aligny>
 				<textoffsetx>12</textoffsetx>
-				<label>$PARAM[label]</label>
+				<label>$INFO[Container(9000).ListItem.Property($PARAM[property])]</label>
 				<font>meta</font>
 				<textcolor>ghosted</textcolor>
 				<focusedcolor>gunmetal</focusedcolor>
 				<texturefocus border="9,0,9,0" colordiffuse="ghosted">fills/chip.png</texturefocus>
 				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">$PARAM[nofocus_texture]</texturenofocus>
 				<onback>4611</onback><!-- back to the tab row, as the rails and pages; a grouplist only passes its own Back down, so without it the dialog closes -->
+				<include content="$PARAM[click]">
+					<param name="property" value="$PARAM[property]" />
+				</include>
 			</control>
+		</definition>
+	</include>
+	<include name="atr_chip_click_genre"><!-- Select on a Genre row chip: the genre's listing in the item's library (9000's {property}_path), opened as the Browse
+		 tab opens a path. The dialog closes, which ends the trail, so Back leaves the listing as from any other -->
+		<param name="property" />
+		<definition>
+			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$INFO[Container(9000).ListItem.Property($PARAM[property]_path)],home)</onclick><!-- read while the dialog is up, as the Browse tab's -->
+			<include content="atr_infoscreen_browse">
+				<param name="condition" value="String.StartsWith(Container(9000).ListItem.Property($PARAM[property]_path),videodb://)" />
+				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
+			</include>
+			<include content="atr_infoscreen_browse"><!-- an album or artist: music info -->
+				<param name="condition" value="String.StartsWith(Container(9000).ListItem.Property($PARAM[property]_path),musicdb://) + !String.IsEqual(ListItem.DBType,song)" />
+				<param name="dialog" value="musicinformation" />
+				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
+				<param name="window" value="music" />
+			</include>
+			<include content="atr_infoscreen_browse"><!-- a song: song info -->
+				<param name="condition" value="String.StartsWith(Container(9000).ListItem.Property($PARAM[property]_path),musicdb://) + String.IsEqual(ListItem.DBType,song)" />
+				<param name="dialog" value="songinformation" />
+				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
+				<param name="window" value="music" />
+			</include>
+			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">ClearProperty(infoscreen_browse,home)</onclick><!-- every condition is read before the first row runs -->
+		</definition>
+	</include>
+	<include name="atr_chip_click_band"><!-- Select on a band chip: the library artist or movie set it names (9000's {property}_dbtype and _dbid), its info in
+		 the dialog's place, a step on the trail, as a rail's item opens (atr_widget_click_info). A chip naming nothing in the library does nothing -->
+		<param name="property" />
+		<definition>
+			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,forward,home)</onclick>
+			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info,"dbtype=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbtype)]","dbid=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbid)]")</onclick>
 		</definition>
 	</include>
 
@@ -852,74 +887,74 @@
 																<height>38</height>
 															</control>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4661" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_1)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_1))" />
+																<param name="property" value="genre_1" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4662" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_2)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_2))" />
+																<param name="property" value="genre_2" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4663" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_3)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_3))" />
+																<param name="property" value="genre_3" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4664" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_4)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_4))" />
+																<param name="property" value="genre_4" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4665" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_5)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_5))" />
+																<param name="property" value="genre_5" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4666" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_6)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_6))" />
+																<param name="property" value="genre_6" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4667" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_7)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_7))" />
+																<param name="property" value="genre_7" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4668" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_8)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_8))" />
+																<param name="property" value="genre_8" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4669" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_9)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_9))" />
+																<param name="property" value="genre_9" />
 															</include>
 															<include content="btn_chip_focus">
+																<param name="click" value="atr_chip_click_genre" />
 																<param name="id" value="4670" />
-																<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_10)]" />
 																<param name="nofocus_diffuse" value="gunmetal" />
 																<param name="nofocus_texture" value="fills/chip.png" />
-																<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(genre_10))" />
+																<param name="property" value="genre_10" />
 															</include>
 														</control>
 													</control>
@@ -1933,11 +1968,12 @@
 	</variable>
 	<variable name="params_story_plot"><!-- 9000 counts the heading's lines in its font, cuts the line under the text to one line, and measures the band's chips in btn_chip_focus's font, padding, widest and case,
 	     15 apart in columns 60 apart, a column as wide as its caption if wider (grp_story_column's). story_scroll: the band scrolls (N259), so nothing is cut and
-	     wikidata_band_overflow says it runs past the 1480 in view; set_suffix: the film meta row's collection (label_set_name); story_bio: an artist's Biography line and band, the painter page's too, a painting's, an album's or a song's About band -->
-		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=1480&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_scroll=true&amp;story_width=1480</value>
+	     wikidata_band_overflow says it runs past the 1480 in view; story_info: the library artist or set a chip names, for Select (atr_chip_click_band); set_suffix: the film meta row's collection (label_set_name); story_bio: an artist's Biography line and band, the painter page's too, a painting's, an album's or a song's About band -->
+		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=1480&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_info=true&amp;story_scroll=true&amp;story_width=1480</value>
 	</variable>
-	<variable name="params_genre_row"><!-- the focused Genre row's (N258): the first ten genres, and each chip's start from the first's as bits, in btn_chip_focus's font, padding, gap and case -->
-		<value>&amp;chip_font=meta&amp;chip_gap=12&amp;chip_max=1480&amp;chip_padding=12&amp;chip_upper=true&amp;genre_row=10</value>
+	<variable name="params_genre_row"><!-- the focused Genre row's (N258): the first ten genres, and each chip's start from the first's as bits, in btn_chip_focus's font, padding, gap and case;
+	     genre_paths: each one's listing in the item's library, for Select (atr_chip_click_genre) -->
+		<value>&amp;chip_font=meta&amp;chip_gap=12&amp;chip_max=1480&amp;chip_padding=12&amp;chip_upper=true&amp;genre_paths=true&amp;genre_row=10</value>
 	</variable>
 	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression><!-- the Plot tab's band runs past the screen's edge (N259): ↓↓ reaches it -->
 	<expression name="infoscreen_band_focus">ControlGroup(4680).HasFocus()</expression>
@@ -2506,16 +2542,16 @@
 			<param name="property" value="wikidata_collection_1" />
 		</include>
 	</include>
-	<include name="btn_chip_band"><!-- the Plot tab's band chip (N259): 9000's property, hidden while empty; it takes focus -->
+	<include name="btn_chip_band"><!-- the Plot tab's band chip (N259): 9000's property, hidden while empty; it takes focus, and Select opens what it names -->
 		<param name="id" />
 		<param name="property" />
 		<definition>
 			<include content="btn_chip_focus">
+				<param name="click" value="atr_chip_click_band" />
 				<param name="id" value="$PARAM[id]" />
-				<param name="label" value="$INFO[Container(9000).ListItem.Property($PARAM[property])]" />
 				<param name="nofocus_diffuse" value="$VAR[color_chip_band]" />
 				<param name="nofocus_texture" value="$VAR[texture_chip_band]" />
-				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]))" />
+				<param name="property" value="$PARAM[property]" />
 			</include>
 		</definition>
 	</include>
