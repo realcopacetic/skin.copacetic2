@@ -35,27 +35,18 @@
 	</variable>
 
 	<include name="viewmenu">
-		<include content="grp_viewmenu_panel"><!-- the icon strip's, with search focused: in with the menu's slide, 1x late over 1x, and out reversed from where it is, as the slide.
-		     The second fade hides it at rest: it lands 1x after the menu leaves, once the first has run back -->
+		<include content="grp_viewmenu_panel"><!-- the icon strip's, with search focused: in with the menu's slide, 1x late over 1x; out at once, as the icons,
+		     which 3000's <visible> drops with focus while only the empty group slides back -->
+			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" /><!-- the backstage's (tpl_window) -->
 			<param name="height" value="700" />
 			<param name="top" value="190" />
 			<param name="width" value="120" />
-			<include content="ani_{type}_fade">
+			<include content="ani_conditional_fade1x_delay1x">
 				<param name="condition" value="$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)" /><!-- the menu is up: its group's <visible> with focus in it -->
-				<param name="delay" value="1x" />
-				<param name="reversible" value="true" />
-				<param name="time" value="1x" />
-				<param name="type" value="Conditional" />
-			</include>
-			<include content="ani_{type}_fade">
-				<param name="condition" value="![$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]" />
-				<param name="delay" value="1x" />
-				<param name="end" value="0" />
-				<param name="start" value="100" />
-				<param name="type" value="Conditional" />
 			</include>
 		</include>
 		<include content="grp_viewmenu_panel"><!-- the rows': the left half, in and out with the art's dim and the view's text (ani_conditional_viewmenu) -->
+			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" />
 			<param name="height" value="1080" />
 			<param name="width" value="960" />
 			<include content="efx_focus_dim">
@@ -124,6 +115,7 @@
 
 	<include name="grp_viewmenu_panel"><!-- the menu's panel: the window's own blur, lined up with the backstage's and cut to this rect by the grouplist (GUIControlGroupList::Render
 	     sets a clip region), on the window's squidink. By alpha, not <visible>, so the blur and its darken stay current while hidden, as blk_hud_blur's -->
+		<param name="entry_condition" default="true" /><!-- the backstage's: the copy enters with it, so the two never differ in the first seconds of a window -->
 		<param name="height" />
 		<param name="top" default="0" />
 		<param name="width" />
@@ -142,7 +134,10 @@
 						<texture colordiffuse="squidink">common/white.png</texture>
 					</control>
 					<include content="img_blur_slideshow" />
-					<include content="img_blur_background" />
+					<include content="img_blur_background">
+						<param name="entry_condition" value="$PARAM[entry_condition]" />
+						<param name="window_fades" value="true" /><!-- the backstage's WindowOpen entry, which a group hands to its children (CGUIControlGroup::QueueAnimation) -->
+					</include>
 					<control type="image"><!-- 20 % squidink over the opaque blur: Figma's blur at 80 % on squidink, whatever layer of it shows -->
 						<texture colordiffuse="squidink20">common/white.png</texture>
 					</control>
@@ -162,6 +157,7 @@
 					<param name="condition" value="!$EXP[viewmenu_hasfocus]" />
 					<param name="end" value="0" />
 				</include>
+				<include content="ani_windowopen/close_fade1x_delay1x" /><!-- out with the window's content group on a close from the menu -->
 			</include>
 			<control type="group">
 				<left>-840</left>
@@ -219,7 +215,7 @@
 					<height>48</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="ghosted">icons/MagnifyingGlass.png</texture>
-					<animation effect="fade" start="100" end="50" condition="!ControlGroup(3010).HasFocus">Conditional</animation>
+					<animation effect="fade" start="100" end="75" condition="!ControlGroup(3010).HasFocus">Conditional</animation>
 				</control>
 				<control type="button" id="3013"><!-- auto-width underline tracking typed text -->
 					<visible>Control.HasFocus(19) + !String.IsEmpty(Control.GetLabel(19).Index(1))</visible>
