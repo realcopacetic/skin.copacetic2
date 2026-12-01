@@ -380,6 +380,10 @@
 		<onfocus condition="Window.IsVisible(slideshow) + Slideshow.IsActive + !Slideshow.IsPaused">Action(Pause,slideshow)</onfocus><!-- a running show would turn the page under its reader: paused, as it stays.
 		     Only a show: over one picture (ShowPicture) Pause would start one (GUIWindowSlideShow.cpp:898-910) -->
 	</include>
+	<include name="atr_pictureinfo_manage"><!-- the Manage list's (4613), through blk_infoscreen_manage's tags -->
+		<enable>$EXP[pictureinfo_matched] | [!$EXP[pictureinfo_answered] + Control.HasFocus(4613)]</enable><!-- the marquee keeps hidden focus: disabled, it can't take focus (GUIControl.cpp:410-411).
+		     Kept through Refresh's dip (a new token, no answer yet), so focus never falls to the modal's hidden close -->
+	</include>
 	<include name="pictureinfo_manage_items">
 		<item id="1"><!-- the artist page, from the match's artist; a fresh page has no Back history -->
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</visible>
@@ -492,26 +496,11 @@
 				<param name="condition" value="$EXP[pictureinfo_about]" />
 				<param name="visible" value="$EXP[pictureinfo_about]" />
 			</include>
-			<control type="group">
-				<include content="efx_widget_conditional">
-					<param name="condition" value="$EXP[pictureinfo_manage]" />
-					<param name="time" value="0.75x" />
-				</include>
-				<include content="ctn_marquee_vertical"><!-- the rows as the info dialogs' Manage page -->
-					<param name="icon_color_focused" value="lemon_meringue" />
-					<param name="icon_texture" value="$INFO[ListItem.Icon]" />
-					<param name="icon_unfocused" value="true" />
-					<param name="id" value="4613" />
-					<param name="label" value="$INFO[ListItem.Label]" />
-					<enable>$EXP[pictureinfo_matched] | [!$EXP[pictureinfo_answered] + Control.HasFocus(4613)]</enable><!-- the marquee keeps hidden focus: disabled, it can't take focus (GUIControl.cpp:410-411).
-					     Kept through Refresh's dip (a new token, no answer yet), so focus never falls to the modal's hidden close -->
-					<content>
-						<include content="pictureinfo_manage_items" />
-					</content>
-					<onup>4611</onup><!-- from the first row -->
-					<onback>4611</onback>
-				</include>
-			</control>
+			<include content="blk_infoscreen_manage"><!-- the rows as the info dialogs' Manage page -->
+				<param name="condition" value="$EXP[pictureinfo_manage]" />
+				<param name="items" value="pictureinfo_manage_items" />
+				<param name="tags" value="atr_pictureinfo_manage" />
+			</include>
 			<include content="blk_artinfo_tabs">
 				<param name="actions" value="atr_pictureinfo_tab_actions" />
 				<param name="items" value="pictureinfo_tab_items" />
