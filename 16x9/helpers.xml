@@ -119,6 +119,14 @@
 		<include content="ctn_progressbar_served">
 			<param name="scope" value="infoscreen" />
 		</include>
+		<control type="label" id="6913"><!-- the item's row after its first label (6912), for the helper to measure: the second label, then the pill -->
+			<visible>false</visible>
+			<label>$VAR[label_progress_context_second]</label>
+		</control>
+		<control type="label" id="6914">
+			<visible>false</visible>
+			<label>$VAR[label_progressbar_pill]</label>
+		</control>
 	</include>
 	<variable name="params_truncate_secondary"><!-- list small: the caption is hidden in secondary context, so 9100 clamps the plot for the 520w identity/body block; the other rows are the media copy (params_*_{scope}, variables_windows.json) -->
 		<value condition="$EXP[vue_list_small_active]">truncate_width=520&amp;truncate_lines=5&amp;truncate_font=description_l&amp;truncate_label_id=6009&amp;truncate_title_id=6036&amp;truncate_title_font=title_identity&amp;truncate_title_lines=3&amp;truncate_title_width=520</value>
@@ -202,6 +210,10 @@
 			<param name="label" value="$VAR[content_progressbar_$PARAM[scope]]" />
 			<param name="probe" value="6910" />
 		</include>
+		<control type="label" id="6912"><!-- the row's first label as 9010's item composes it, for the helper to measure (row_texts, progressbar_row_short) -->
+			<visible>false</visible>
+			<label>$VAR[label_progress_context]</label>
+		</control>
 	</include>
 	<expression name="progressbar_current_primary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- the served bar is this region's item: the cursor begins with the item it served while no move is pending (no visit, so a kept bar reads served on a re-entry); an Info close's kept item, until its move serves; or it answers the move's token -->
 	<expression name="progressbar_current_secondary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_secondary),Info) + String.StartsWith(Window(home).Property(moved_from_secondary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
@@ -214,6 +226,8 @@
 	<expression name="progressbar_pill_popularity">$EXP[progressbar_item_bar] + String.IsEqual(ListItem.DBType,album) + $EXP[infoscreen_popularity_word]</expression><!-- an album's info screen has a popularity word (9030, this item's as label_popularity_word) for the pill -->
 	<expression name="progressbar_tmdb_wait">String.IsEqual(Container(9010).ListItem.Property(tmdb_pending),true) + [$EXP[progressbar_item_bar] | !$EXP[progressbar_next_row]]</expression><!-- follow_tmdb: TMDb's airing is on its way (the helper serves again, cleared, when it ends) and can change this row: an info screen's own bar, or a show or season with no next episode up. The labels and pill wait, then fade in once -->
 	<expression name="progressbar_pill_visible">[String.IsEqual(Container(9010).ListItem.Property(new),true) | String.IsEqual(Container(9010).ListItem.Property(rewatch),true) | !String.IsEmpty(Container(9010).ListItem.Property(plays)) | $EXP[progressbar_pill_popularity]] + !$EXP[trailer_playing] + !Container.Scrolling + !$EXP[progressbar_tmdb_wait]</expression><!-- the pill is up (label_progressbar_pill); not during a held scroll, which hides 9010 rather than refreshing it -->
+	<expression name="progressbar_row_short">String.IsEqual(Window.Property(row_short),true) + String.IsEqual(Window.Property(row_fit),Container(9010).ListItem.Property(row_fit))</expression><!-- the helper measured this item's row (row_texts in its params) and it doesn't fit: an info screen's own bar drops its arrow and second label, a narrow view the word left -->
+	<expression name="progressbar_row_measured">String.IsEmpty(Container(9010).ListItem.Property(row_fit)) | String.IsEqual(Window.Property(row_fit),Container(9010).ListItem.Property(row_fit))</expression><!-- no measure asked (an older helper too), or this item's row is measured: the row's labels wait for it, so the full row never shows first -->
 	<expression name="progressbar_full">Integer.IsEqual(Container(9010).ListItem.PercentPlayed,100) + !$EXP[progressbar_count]</expression><!-- a full bar with no count on it (a watched film or episode, a fully heard album): with nothing right of it, the pill sits on it (progressbar_pill_bar_{window}) -->
 	<expression name="progressbar_pill_alone_visible">$EXP[progressbar_pill_visible] + !$EXP[progressbar_track_visible]</expression><!-- centred where the bar would be: no grid edge applies there -->
 
