@@ -9,6 +9,8 @@
 	     so a slide that moves on under the dialog reads unanswered until the net serves it again -->
 	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
 	<expression name="pictureinfo_matched">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
+	<expression name="pictureinfo_landed">$EXP[pictureinfo_matched] + [[!String.IsEmpty(Container(9300).ListItem.Art(background)) + !Container(9300).IsUpdating] | Control.IsVisible(5318)]</expression><!-- the match and its blur are in, as artist_landed:
+	     the floor and page wait for it, as an info dialog's page waits for its floor; 5318 if the blur never lands -->
 	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Window(home).Property(helper_active)) + !$EXP[pictureinfo_answered]</expression><!-- neither layout until 9000 answers (a picture outside a marked folder at once), so a match
 	     never shows the modal first; only while the helper's service runs to answer. Not by the listing: Container.FolderPath is empty over the slideshow -->
 	<expression name="pictureinfo_information">$EXP[pictureinfo_matched] + Container(4611).HasFocus(1)</expression>
@@ -154,13 +156,20 @@
 			<control type="image">
 				<texture colordiffuse="ff000000">common/white.png</texture>
 			</control>
-			<control type="image">
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true">$INFO[Container($PARAM[art]).ListItem.Art(background)]</texture>
-				<fadetime>transition_1x</fadetime>
+			<control type="group"><!-- one ladder for both copies, as img_blur_background -->
 				<include content="efx_art_darken">
 					<param name="target" value="Container($PARAM[art]).ListItem.Art(background_darken)" />
+					<param name="time" value="1x" /><!-- the fadetime: the tween rides the whole crossfade -->
 				</include>
+				<control type="image"><!-- 0x copy under the fading one: it fills the crossfade's dip, so the black never shows through (notes: image twins) -->
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture>$INFO[Container($PARAM[art]).ListItem.Art(background)]</texture>
+				</control>
+				<control type="image">
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture>$INFO[Container($PARAM[art]).ListItem.Art(background)]</texture>
+					<fadetime>transition_1x</fadetime>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -396,9 +405,9 @@
 	</include>
 
 	<include name="blk_pictureinfo_page"><!-- a matched painting: the picture's details, its Wikipedia summary, and Manage -->
-		<control type="group"><!-- the floor, as an info dialog's: no zoom, in at once over the window underneath -->
+		<control type="group"><!-- the floor, as an info dialog's: no zoom, in once its blur has landed over the window underneath -->
 			<include content="ani_conditional_fade1x"><!-- out at once and back on any change of picture or answer: a dip, never a swap in view -->
-				<param name="condition" value="$EXP[pictureinfo_matched]" />
+				<param name="condition" value="$EXP[pictureinfo_landed]" />
 			</include>
 			<include content="ani_{type}_fade"><!-- from Pictures (over the slideshow the window fades): the floor melts as the modal leaves -->
 				<param name="condition" value="!Window.IsVisible(slideshow)" />
@@ -411,7 +420,7 @@
 		</control>
 		<control type="group"><!-- the page: the video info screen's arrive on each answer, cut at close; out while the artist page is up, so its wait holds this blur -->
 			<include content="efx_window_arrive_conditional">
-				<param name="condition" value="$EXP[pictureinfo_matched]" />
+				<param name="condition" value="$EXP[pictureinfo_landed]" />
 			</include>
 			<include content="efx_window_depart" />
 			<include content="ani_conditional_fade1x"><!-- as the views leave under an info dialog -->
