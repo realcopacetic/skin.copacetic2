@@ -12,7 +12,7 @@
 		<value condition="String.IsEqual(Container(9010).ListItem.Property(new_episode_today),true)">$LOCALIZE[31187]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(new_episode))">$LOCALIZE[31186] $INFO[Container(9010).ListItem.Property(new_episode_aired)]</value>
 		<value condition="String.IsEqual(Container(9010).ListItem.Property(next_air_today),true)">$LOCALIZE[31188]</value>
-		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_air))">$LOCALIZE[31924] $INFO[Container(9010).ListItem.Property(next_air)]</value>
+		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_air))">$VAR[label_next_air]</value>
 		<value condition="String.IsEqual(Container(9010).ListItem.Property(show_status),returning)">$LOCALIZE[31999]</value>
 	</variable>
 	<variable name="label_progress_context_second"><!-- after the arrow, for the same row as label_progress_context: an album's next track (Disc 2 · Track 3 next; just Track 3 next on its info screen's own bar, whose Tracks tab shows the discs; before time_left, which it comes with), a part-watched film or episode's live end time, the next episode's runtime (on an info screen's own bar, the show's next airing in its place when known: 2x01 Airs 4 Dec), the missing episode's code, the next airing's episode code -->
@@ -20,10 +20,14 @@
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(album_next_track))">$INFO[Container(9010).ListItem.Property(album_next_disc),$LOCALIZE[427] , · ]$LOCALIZE[554] $INFO[Container(9010).ListItem.Property(album_next_track)] $LOCALIZE[31247]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(time_left))">$LOCALIZE[31100] $INFO[Container(9010).ListItem.EndTimeResume]</value>
 		<value condition="$EXP[progressbar_next_air_second] + String.IsEqual(Container(9010).ListItem.Property(next_air_today),true)">$INFO[Container(9010).ListItem.Property(next_air_episode)] $LOCALIZE[31188]</value>
-		<value condition="$EXP[progressbar_next_air_second]">$INFO[Container(9010).ListItem.Property(next_air_episode)] $LOCALIZE[31924] $INFO[Container(9010).ListItem.Property(next_air)]</value>
+		<value condition="$EXP[progressbar_next_air_second]">$INFO[Container(9010).ListItem.Property(next_air_episode)] $VAR[label_next_air]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_runtime))">$INFO[Container(9010).ListItem.Property(next_runtime)]</value>
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(new_episode)) + !$EXP[progressbar_next_row]">$INFO[Container(9010).ListItem.Property(new_episode)]</value><!-- its own row only: a rewatch is fully watched, so it can come with one -->
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(next_air_episode)) + !$EXP[progressbar_next_row]">$INFO[Container(9010).ListItem.Property(next_air_episode)]</value><!-- the next airing's own row: with episodes left the helper serves it too, for the info screen's bar alone -->
+	</variable>
+	<variable name="label_next_air"><!-- Airs and the next airing's date, for both labels: Airs 4 Dec. Italian elides its article before a day whose name starts with a vowel, 1, 8 and 11 (L'8 dic, 31251 joined to the day); Integer.IsEqual reads the date's leading day -->
+		<value condition="String.IsEqual(System.Language,Italian) + [Integer.IsEqual(Container(9010).ListItem.Property(next_air),1) | Integer.IsEqual(Container(9010).ListItem.Property(next_air),8) | Integer.IsEqual(Container(9010).ListItem.Property(next_air),11)]">$LOCALIZE[31251]$INFO[Container(9010).ListItem.Property(next_air)]</value>
+		<value>$LOCALIZE[31924] $INFO[Container(9010).ListItem.Property(next_air)]</value>
 	</variable>
 	<expression name="progressbar_next_row">!String.IsEmpty(Container(9010).ListItem.Property(next_episode)) | String.IsEqual(Container(9010).ListItem.Property(next_special),true)</expression><!-- the row heads with the next episode to watch (2x05 next, Special next; a rewatch's next too) -->
 	<expression name="progressbar_next_air_second">$EXP[progressbar_item_bar] + $EXP[progressbar_next_row] + !String.IsEmpty(Container(9010).ListItem.Property(next_air_episode))</expression><!-- an info screen's own bar trades the next episode's runtime for the show's next airing; browsing bars keep the runtime -->
