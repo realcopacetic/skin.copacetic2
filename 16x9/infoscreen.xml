@@ -800,6 +800,7 @@
 				<focusedcolor>gunmetal</focusedcolor>
 				<texturefocus border="9,0,9,0" colordiffuse="ghosted">fills/chip.png</texturefocus>
 				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">$PARAM[nofocus_texture]</texturenofocus>
+				<onback condition="$EXP[infoscreen_band_focus]">SetFocus(4680)</onback><!-- a band's: its first chip on the way out, so it scrolls back to its start -->
 				<onback>4611</onback><!-- back to the tab row, as the rails and pages; a grouplist only passes its own Back down, so without it the dialog closes -->
 				<include content="$PARAM[click]">
 					<param name="property" value="$PARAM[property]" />
@@ -1120,9 +1121,8 @@
 			</include>
 		</definition>
 	</include>
-	<include name="btn_chips_gate"><!-- ↓↓'s gate (N258, N259), never drawn: Down from the tab row lands here with the page still up. Down again inside
-		 1x takes the chips; else the Focus animation ends and onfocus goes on to the rails, as Down alone did (GUIControl.cpp:835-840).
-		 The info dialogs' and the painter page's (artinfo.xml) -->
+	<include name="btn_chips_gate"><!-- ↓↓'s gate (N258, N259; info dialogs, painter page), never drawn: Down from the tab row lands here, the page still up. Down
+		 again inside 1x takes the chips; else the Focus animation ends and onfocus goes on to the rails, as Down alone did (GUIControl.cpp:835-840) -->
 		<param name="band" /><!-- Down again goes to the band (4680) while this holds, else to the Genre row (4661) -->
 		<param name="visible" />
 		<definition>
@@ -2036,6 +2036,9 @@
 	</variable>
 	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression><!-- the Plot tab's band runs past the screen's edge (N259): ↓↓ reaches it -->
 	<expression name="infoscreen_band_focus">ControlGroup(4680).HasFocus()</expression>
+	<expression name="story_band_rails">[Control.IsVisible(3600) + !Window.IsVisible(1192)] | $EXP[artist_rails_ready]</expression><!-- Down from a band reaches the rails: the info dialogs', the painter page's
+	     once one has loaded (artinfo.xml); picture info has none. Only then does a chip focus 4680 on the way out, else Down stays a dead key -->
+
 	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_tab_plot] + $EXP[infoscreen_band_row]]</expression><!-- the Play (or Browse) tab's Genre row or the Plot tab's band can take focus: the tabs' Down goes to the gate -->
 	<variable name="texture_chip_band"><!-- the band's chips: filled gunmetal while it has focus (the focused one ghosted), else filled in the accent while it runs past the edge.
 		 The Plot tab's, the painting's About band and the painter's Biography band (artinfo.xml) -->
@@ -2223,8 +2226,7 @@
 		<value condition="$EXP[infoscreen_plot_based_on]">$INFO[Container(9000).ListItem.Property(wikidata_based_on)]</value>
 		<value>$INFO[Container(9000).ListItem.Property(wikidata_members)]$INFO[Container(9000).ListItem.Property(wikidata_member_of)]</value>
 	</variable>
-	<include name="grp_story_band"><!-- the bottom band, 930-1080: captioned columns of chips, 60 apart, in one row across the screen, its first column at 320 and its last
-		 120 from the edge once scrolled there, as long as its columns: Kodi scrolls it a column at a time as its chips take focus, cropped at the screen's edges.
+	<include name="grp_story_band"><!-- the bottom band, 930-1080, as long as its columns (60 apart), first at 320: Kodi scrolls it as its chips take focus.
 		 The Plot tab's (N259), the painting's About and the painter's Biography band (artinfo.xml, M500) -->
 		<param name="columns" /><!-- an include of the band's grp_story_columns -->
 		<param name="condition" /><!-- the entrance's -->
@@ -2237,6 +2239,8 @@
 				<height>68</height>
 				<orientation>horizontal</orientation>
 				<itemgap>60</itemgap>
+				<defaultcontrol always="true">0</defaultcontrol><!-- focused, always its first chip: the first column's focus scrolls it to 0 (GUIControlGroup.cpp:180-205,
+				     GUIControlGroupList.cpp:181-182). Leaving, a chip focuses 4680 first, so the next item's band starts there too -->
 				<include content="efx_txt_entrance_conditional_delay1.5x"><!-- after the line under the text -->
 					<param name="condition" value="$PARAM[condition]" />
 				</include>
@@ -2260,7 +2264,7 @@
 			<param name="chips" value="blk_story_chips_set_in" />
 			<param name="column" value="set_in" />
 			<param name="id" value="4681" />
-			<param name="onleft" value="noop" />
+			<param name="onleft" value="4681" />
 			<param name="onright" value="4682" />
 		</include>
 		<include content="grp_story_column">
@@ -2357,7 +2361,7 @@
 			<param name="column" value="influences" />
 			<param name="id" value="4691" />
 			<param name="onleft" value="4690" />
-			<param name="onright" value="noop" />
+			<param name="onright" value="4691" />
 		</include>
 	</include>
 	<include name="blk_story_columns_painter"><!-- the artist page's Biography band (artinfo.xml), from its own 9000. Ids 4694-4696, linked as the Plot tab's (M500) -->
@@ -2366,7 +2370,7 @@
 			<param name="chips" value="blk_story_chips_known_for" />
 			<param name="column" value="known_for" />
 			<param name="id" value="4694" />
-			<param name="onleft" value="noop" />
+			<param name="onleft" value="4694" />
 			<param name="onright" value="4695" />
 		</include>
 		<include content="grp_story_column">
@@ -2383,7 +2387,7 @@
 			<param name="column" value="worked_in" />
 			<param name="id" value="4696" />
 			<param name="onleft" value="4695" />
-			<param name="onright" value="noop" />
+			<param name="onright" value="4696" />
 		</include>
 	</include>
 	<include name="blk_story_columns_painting"><!-- picture info's About band (artinfo.xml), from its own 9000. Ids 4697 and 4698, linked as the Plot tab's (M500).
@@ -2393,7 +2397,7 @@
 			<param name="chips" value="blk_story_chips_depicts" />
 			<param name="column" value="depicts" />
 			<param name="id" value="4697" />
-			<param name="onleft" value="noop" />
+			<param name="onleft" value="4697" />
 			<param name="onright" value="4698" />
 		</include>
 		<include content="grp_story_column">
@@ -2402,17 +2406,18 @@
 			<param name="column" value="collection" />
 			<param name="id" value="4698" />
 			<param name="onleft" value="4697" />
-			<param name="onright" value="noop" />
+			<param name="onright" value="4698" />
 		</include>
 	</include>
-	<include name="grp_story_column"><!-- a story band column: its caption over its chips, as wide as the wider, as 9000 fitted it. A horizontal grouplist's width is only
-	     its shown children's sum, so by 9000's {column}_caption_wide one of two pairs shows: the narrower piece in a zero-width group, the wider beside it -->
+	<include name="grp_story_column"><!-- a story band column: its caption over its chips, as wide as the wider, as 9000 fitted it. A horizontal grouplist is as wide as its shown
+	     children, so the chips sit in a zero-width group and, by 9000's {column}_caption_wide, the caption or the chips' unseen copies give the width -->
 		<param name="caption" />
 		<param name="chips" /><!-- an include of the column's chips (btn_chip_band). Not nested content: Kodi fills a <nested/> only at an include's top level or one below, and the chips' row is two down -->
 		<param name="column" /><!-- 9000's column key: set_in, about, universe, part_of; a Biography band's awards, influences, known_for, genre, worked_in;
 		     an About band's depicts, collection, lyricist, producer, original_date, mood, theme, awards -->
 		<param name="id" /><!-- the column's id, which its neighbours' Left and Right name -->
-		<param name="onleft" />
+		<param name="onleft" /><!-- a neighbour's id; at the band's ends the column's own, which keeps the chip: an action with no id there (noop) reads to a
+		     grouplist with no id as a wrap round (GUIControlGroupList.cpp:286-288) -->
 		<param name="onright" />
 		<definition>
 			<control type="grouplist" id="$PARAM[id]">
@@ -2422,8 +2427,27 @@
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords><!-- the chips' top counts -->
-				<control type="group"><!-- chips wider: the caption, taking no width of the column; left and width both given, so Kodi doesn't fill the parent.
-				     <visible>, not a fade: only a hidden child leaves the sum. The flag lands with the chips, so the band's landing dip masks the swap -->
+				<control type="group"><!-- the chips, taking no width; left and width both given, so Kodi doesn't fill the parent. In a plain group their row keeps its
+				     own Left and Right: a grouplist's direct child has them overwritten (GUIControlGroupList.cpp:327-328), which kept Right from leaving a column -->
+					<left>0</left>
+					<width>0</width>
+					<control type="grouplist">
+						<top>30</top>
+						<width>1480</width>
+						<height>38</height>
+						<orientation>horizontal</orientation>
+						<itemgap>15</itemgap>
+						<onup>SetFocus(4680)</onup><!-- the band's first chip on the way out, so it scrolls back to its start (grp_story_band) -->
+						<onup>4611</onup>
+						<ondown condition="$EXP[story_band_rails]">SetFocus(4680)</ondown>
+						<ondown>3600</ondown>
+						<onleft>$PARAM[onleft]</onleft>
+						<onright>$PARAM[onright]</onright>
+						<include content="$PARAM[chips]" />
+					</control>
+				</control>
+				<control type="group"><!-- chips wider: the caption, taking no width of the column. <visible>, not a fade: only a hidden child leaves the sum.
+				     The flag lands with the chips, so the band's landing dip masks the swap -->
 					<visible>String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
 					<left>0</left>
 					<width>0</width>
@@ -2435,35 +2459,22 @@
 						<textcolor>ibis</textcolor>
 					</control>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist"><!-- chips wider: the chips' width, from unseen copies that can't take focus (three, the most a column holds) -->
 					<visible>String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
 					<top>30</top>
 					<width>1480</width>
 					<height>38</height>
 					<orientation>horizontal</orientation>
 					<itemgap>15</itemgap>
-					<onup>4611</onup>
-					<ondown>3600</ondown>
-					<onleft>$PARAM[onleft]</onleft>
-					<onright>$PARAM[onright]</onright>
-					<include content="$PARAM[chips]" />
-				</control>
-				<control type="group"><!-- caption wider: the chips under it, taking no width; then the caption, as wide as its text -->
-					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
-					<left>0</left>
-					<width>0</width>
-					<control type="grouplist">
-						<top>30</top>
-						<width>1480</width>
-						<height>38</height>
-						<orientation>horizontal</orientation>
-						<itemgap>15</itemgap>
-						<onup>4611</onup>
-						<ondown>3600</ondown>
-						<onleft>$PARAM[onleft]</onleft>
-						<onright>$PARAM[onright]</onright>
-						<include content="$PARAM[chips]" />
-					</control>
+					<include content="btn_chip_band_width">
+						<param name="property" value="wikidata_$PARAM[column]_1" />
+					</include>
+					<include content="btn_chip_band_width">
+						<param name="property" value="wikidata_$PARAM[column]_2" />
+					</include>
+					<include content="btn_chip_band_width">
+						<param name="property" value="wikidata_$PARAM[column]_3" />
+					</include>
 				</control>
 				<control type="label">
 					<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_$PARAM[column]_caption_wide))</visible>
@@ -2644,7 +2655,7 @@
 			<param name="property" value="wikidata_collection_1" />
 		</include>
 	</include>
-	<include name="btn_chip_band"><!-- the Plot tab's band chip (N259): 9000's property, hidden while empty; it takes focus, and Select opens what it names -->
+	<include name="btn_chip_band"><!-- a story band's chip (N259, M500): 9000's property, hidden while empty; it takes focus, and Select opens what it names -->
 		<param name="id" />
 		<param name="property" />
 		<definition>
@@ -2655,6 +2666,22 @@
 				<param name="nofocus_texture" value="$VAR[texture_chip_band]" />
 				<param name="property" value="$PARAM[property]" />
 			</include>
+		</definition>
+	</include>
+	<include name="btn_chip_band_width"><!-- a band chip's unseen copy for its column's width (grp_story_column): btn_chip_focus's width, font and padding;
+		 disabled, so it can't take focus (GUIControl.cpp:408-413) -->
+		<param name="property" />
+		<definition>
+			<control type="button">
+				<visible>!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]))</visible>
+				<enable>false</enable>
+				<width max="1480">auto</width>
+				<height>38</height>
+				<textoffsetx>12</textoffsetx>
+				<label>$INFO[Container(9000).ListItem.Property($PARAM[property])]</label>
+				<font>meta</font>
+				<disabledcolor>transparent</disabledcolor>
+			</control>
 		</definition>
 	</include>
 
