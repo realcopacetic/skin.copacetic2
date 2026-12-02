@@ -42,7 +42,8 @@
 	<expression name="artist_ready">$EXP[artist_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_name))</expression>
 	<expression name="artist_landed">$EXP[artist_answered] + [String.IsEmpty(Container(9000).ListItem.Art(thumb)) | [!String.IsEmpty(Container(9302).ListItem.Art(background)) + !Container(9302).IsUpdating] | Control.IsVisible(5314)]</expression><!-- the answer and its blur are in: none with no portrait or no details; 5314 if the blur never lands.
 	     Not while 9302 updates: the kept dialog's list holds the last artist's items through a new URL -->
-	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315)</expression><!-- the page and its floor show; until then picture info's blur holds, with busy dots. 5315 ends a wait with no answer -->
+	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315) | Control.IsVisible(5317)</expression><!-- the page and its floor show; until then picture info's blur holds, with busy dots. 5315 ends a wait
+	     with no answer, 5317 a move whose token never comes -->
 	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + Control.HasFocus(4611)</expression>
 	<expression name="artist_biography">$EXP[artist_ready] + Container(4611).HasFocus(2) + $EXP[artinfo_page_focus] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="artist_band_row">$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression><!-- the Biography band runs past the screen's edge (M500): its chips take focus, filled in the accent -->
@@ -528,6 +529,7 @@
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3227).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3227)</onback>
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">ClearProperty(art_artist_moved,home)</onback><!-- the outgoing token, before the step, as a hop's: Down waits
 		     for the artist before's answer -->
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">SetProperty(art_artist_stepping,true,home)</onback><!-- a step asked: 5317 ends the wait if no token comes -->
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,ring=$VAR[ring_artist])</onback><!-- the artist before; with none Kodi closes the page -->
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback><!-- a bare id consumes the press, as the info dialogs' tabs -->
 		<onfocus condition="$EXP[artist_rails_visited] + $EXP[artist_answered]">NotifyAll(script.copacetic.helper,$VAR[ring_artist]&amp;is=$INFO[Window(home).Property(art_artist_moved)])</onfocus><!-- back from a rail: the page's ring again, as an info dialog's
@@ -703,6 +705,7 @@
 			<onclick condition="Integer.IsGreater(Container(3227).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3227)</onclick>
 			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">ClearProperty(art_artist_moved,home)</onclick><!-- the outgoing token
 			     gone before the step writes the next, so the tab row's focus doesn't ring the page under it and 5315 starts again; not for the artist shown, which the helper doesn't step to -->
+			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">SetProperty(art_artist_stepping,true,home)</onclick><!-- a step asked: 5317 ends the wait if no token comes -->
 			<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container($PARAM[id]).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick>
 			<onclick>SetFocus(4611,0,absolute)</onclick>
 		</definition>

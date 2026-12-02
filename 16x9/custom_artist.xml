@@ -13,6 +13,7 @@
 	<onload>SetProperty(moved_from_primary,$INFO[Window(home).Property(artwork_cursor_primary)],home)</onload>
 	<onload>SetProperty(moved_from_secondary,$INFO[Window(home).Property(artwork_cursor_secondary)],home)</onload>
 	<onunload>ClearProperty(art_artist_moved,home)</onunload><!-- no token: this dialog's last lists never read as the next open's -->
+	<onunload>ClearProperty(art_artist_stepping,home)</onunload><!-- no step asked at the next open's init (5317) -->
 	<onunload condition="$EXP[artist_rails_visited]">SetProperty(focus_region,$INFO[Window(home).Property(infoscreen_focus_region)],home)</onunload><!-- after a rail's focus, the window's again, as an info dialog's return to it: region,
 	     menu thumb, cursors and a move token, whose ring picture info's close sends (DialogPictureInfo.xml), once the window is on top -->
 	<onunload condition="$EXP[artist_rails_visited] + String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">SetProperty(contextmenu_region,primary,home)</onunload>
@@ -70,6 +71,11 @@
 		<control type="group" id="5315"><!-- no answer 20x after the open's or a move's token (a Wikidata error, a helper restart): the page shows, as before the wait. Held until
 		     it lands, so a late answer doesn't bring the dots back; no token (at open, a move's clear in artinfo.xml) drops it, so each token gets its own 20x -->
 			<visible>!String.IsEmpty(Window(home).Property(art_artist_moved)) + [!$EXP[artist_answered] | [Control.IsVisible(5315) + !$EXP[artist_landed]]]</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_20x">Visible</animation>
+		</control>
+		<control type="group" id="5317"><!-- a move asked the helper for a step (artinfo.xml) and no token came in 20x (the service restarting): the page shows, as 5315.
+		     Drops when the token comes, and 5315 takes over for it -->
+			<visible>!String.IsEmpty(Window(home).Property(art_artist_stepping)) + String.IsEmpty(Window(home).Property(art_artist_moved))</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_20x">Visible</animation>
 		</control>
 		<control type="image"><!-- over a running slideshow picture info follows the show (a new slide refreshes it): the wait holds on black there -->
