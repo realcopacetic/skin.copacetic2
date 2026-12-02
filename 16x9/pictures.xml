@@ -205,7 +205,10 @@
 	<expression name="pictures_served">$EXP[progressbar_current_primary] + String.IsEqual(Container(9010).ListItem.Property(picture_path),ListItem.FileNameAndPath)</expression><!-- 9010 is the focused picture's: its file, which turns on the move's own frame,
 	     before the image would take the new texture; the cursor alone turns a frame or more later, when the onfocus writes it -->
 	<expression name="pictures_shaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + !String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression><!-- only once 9010 is this picture's, so a mask never swaps on screen -->
-	<expression name="pictures_unshaped">ListItem.IsFolder | String.IsEmpty(Window(home).Property(helper_active)) | [$EXP[pictures_served] + String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))]</expression><!-- a folder's art, a picture Kodi can't measure, or any picture while the helper's service isn't running: drawn as before -->
+	<expression name="pictures_unshaped">!ListItem.IsFolder + [String.IsEmpty(Window(home).Property(helper_active)) | [$EXP[pictures_served] + String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))]]</expression><!-- a picture Kodi can't measure, or any picture while the helper's service isn't running: drawn as before -->
+	<variable name="texture_pictures_folder"><!-- a folder's art, none on a picture: its image is never hidden, so its own crossfade fades it in and out -->
+		<value condition="ListItem.IsFolder">$VAR[texture_primary_square0]</value>
+	</variable>
 	<include name="img_pictures_band"><!-- one of img_pictures_shaped's kept bands: picture_aspect in [from, to), whole under its mask -->
 		<param name="align" />
 		<param name="aligny" />
@@ -218,15 +221,14 @@
 				<visible>$EXP[pictures_shaped] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[from]) + Integer.Is$PARAM[less](Container(9010).ListItem.Property(picture_aspect),$PARAM[to])</visible>
 				<aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
 				<texture background="true" diffuse="$PARAM[mask]">$VAR[texture_primary_square0]</texture>
-				<fadetime>transition_1x</fadetime>
-				<include content="ani_hidden_fade">
-					<param name="reversible" value="true" />
-				</include>
+				<include content="ani_visible_fade1x" />
+				<include content="ani_hidden_fade" />
 			</control>
 		</definition>
 	</include>
 	<include name="img_pictures_shaped"><!-- each image hides by its own <visible>, not a group's, so it never shows the last picture under a new mask; its hide fades the old picture
-		 out with its own mask, as Kodi keeps the texture while a control animates out -->
+		 out with its own mask (Kodi keeps the texture while a control animates out), and each reveal fades the new one in from 0. No fadetime: an image that
+		 swaps its texture while hidden would keep the old one as a fading copy and draw it again on its reveal (GUIImage.cpp:338-348) -->
 		<param name="align" />
 		<param name="aligny" />
 		<param name="mask_16x9" /><!-- Index's is its panel's own -->
@@ -242,10 +244,8 @@
 				<width>$PARAM[tall_width]</width>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_1x2.png">$VAR[texture_primary_square0]</texture>
-				<fadetime>transition_1x</fadetime>
-				<include content="ani_hidden_fade">
-					<param name="reversible" value="true" />
-				</include>
+				<include content="ani_visible_fade1x" />
+				<include content="ani_hidden_fade" />
 			</control>
 			<include content="img_pictures_band">
 				<param name="align" value="$PARAM[align]" />
@@ -324,10 +324,8 @@
 				<height>$PARAM[wide_height]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_3x1.png">$VAR[texture_primary_square0]</texture>
-				<fadetime>transition_1x</fadetime>
-				<include content="ani_hidden_fade">
-					<param name="reversible" value="true" />
-				</include>
+				<include content="ani_visible_fade1x" />
+				<include content="ani_hidden_fade" />
 			</control>
 		</definition>
 	</include>
