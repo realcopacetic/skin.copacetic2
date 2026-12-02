@@ -199,9 +199,10 @@
 	<expression name="pictures_served">$EXP[progressbar_current_primary] + String.IsEqual(Container(9010).ListItem.Property(picture_path),ListItem.FileNameAndPath)</expression><!-- 9010 is the focused picture's: its file, which turns on the move's own frame,
 	     before the image would take the new texture; the cursor alone turns a frame or more later, when the onfocus writes it -->
 	<expression name="pictures_shaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + !String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression><!-- only once 9010 is this picture's, so a mask never swaps on screen -->
-	<expression name="pictures_unshaped">!ListItem.IsFolder + [String.IsEmpty(Window(home).Property(helper_active)) | [$EXP[pictures_served] + String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))]]</expression><!-- a picture Kodi can't measure, or any picture while the helper's service isn't running: drawn as before -->
-	<variable name="texture_pictures_folder"><!-- a folder's art, none on a picture: its image is never hidden, so its own crossfade fades it in and out -->
-		<value condition="ListItem.IsFolder">$VAR[texture_primary_square0]</value>
+	<expression name="pictures_unshaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression><!-- a picture Kodi can't measure: whole, as before -->
+	<variable name="texture_pictures_unserved"><!-- what needs no serve: a folder's art, or any picture while the helper's service isn't running; else none.
+		 Its image is never hidden, so its own crossfade fades it in and out -->
+		<value condition="ListItem.IsFolder | String.IsEmpty(Window(home).Property(helper_active))">$VAR[texture_primary_square0]</value>
 	</variable>
 	<include name="img_pictures_band"><!-- one of img_pictures_shaped's kept bands: picture_aspect in [from, to), whole under its mask -->
 		<param name="align" />
@@ -215,7 +216,11 @@
 				<visible>$EXP[pictures_shaped] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[from]) + Integer.Is$PARAM[less](Container(9010).ListItem.Property(picture_aspect),$PARAM[to])</visible>
 				<aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
 				<texture background="true" diffuse="$PARAM[mask]">$VAR[texture_primary_square0]</texture>
-				<include content="ani_visible_fade1x" />
+				<include content="ani_{type}_fade"><!-- reversible: a move mid-reveal fades out from where it is -->
+					<param name="reversible" value="true" />
+					<param name="time" value="1x" />
+					<param name="type" value="Visible" />
+				</include>
 				<include content="ani_hidden_fade" />
 			</control>
 		</definition>
@@ -238,7 +243,11 @@
 				<width>$PARAM[tall_width]</width>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_1x2.png">$VAR[texture_primary_square0]</texture>
-				<include content="ani_visible_fade1x" />
+				<include content="ani_{type}_fade"><!-- reversible: a move mid-reveal fades out from where it is -->
+					<param name="reversible" value="true" />
+					<param name="time" value="1x" />
+					<param name="type" value="Visible" />
+				</include>
 				<include content="ani_hidden_fade" />
 			</control>
 			<include content="img_pictures_band">
@@ -318,7 +327,11 @@
 				<height>$PARAM[wide_height]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_3x1.png">$VAR[texture_primary_square0]</texture>
-				<include content="ani_visible_fade1x" />
+				<include content="ani_{type}_fade"><!-- reversible: a move mid-reveal fades out from where it is -->
+					<param name="reversible" value="true" />
+					<param name="time" value="1x" />
+					<param name="type" value="Visible" />
+				</include>
 				<include content="ani_hidden_fade" />
 			</control>
 		</definition>
