@@ -1469,7 +1469,7 @@
 	</include>
 
 	<!-- leave info for a library folder: in its media window the listing updates in place (no window close and re-open),
-	     elsewhere the window opens on it once the dialog is gone (ActivateWindow is refused under a modal dialog) -->
+	     elsewhere the window opens on it once the dialog, and any info dialog under it, is gone (ActivateWindow is refused under a modal dialog) -->
 	<include name="atr_infoscreen_browse">
 		<param name="condition" />
 		<param name="dialog" default="movieinformation" />
@@ -1477,6 +1477,10 @@
 		<param name="window" default="videos" />
 		<definition>
 			<onclick condition="[$PARAM[condition]] + Window.IsActive($PARAM[window])">Container.Update("$PARAM[path]")</onclick>
+			<onclick condition="[$PARAM[condition]] + Window.IsActive(movieinformation) + !Window.IsModalDialogTopmost(movieinformation)">Dialog.Close(movieinformation,true)</onclick><!-- an info dialog under this one (song info over album info, from its Tracks) closes too,
+			     and first: this one's unload would hand the visit back to it (loads.xml) -->
+			<onclick condition="[$PARAM[condition]] + Window.IsActive(musicinformation) + !Window.IsModalDialogTopmost(musicinformation)">Dialog.Close(musicinformation,true)</onclick>
+			<onclick condition="[$PARAM[condition]] + Window.IsActive(songinformation) + !Window.IsModalDialogTopmost(songinformation)">Dialog.Close(songinformation,true)</onclick>
 			<onclick condition="$PARAM[condition]">Dialog.Close($PARAM[dialog],true)</onclick>
 			<onclick condition="[$PARAM[condition]] + Window.IsActive($PARAM[window])">SetFocus(50)</onclick><!-- the list's hook records the new path -->
 			<onclick condition="[$PARAM[condition]] + !Window.IsActive($PARAM[window])">ActivateWindow($PARAM[window],"$PARAM[path]",return)</onclick>
