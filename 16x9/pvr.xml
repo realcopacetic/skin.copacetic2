@@ -137,60 +137,63 @@
 	<include name="blk_pvrguide_header"><!-- the focused programme above the grid: eyebrow, title, plot, progress, and its image or the live picture -->
 		<control type="group">
 			<top>150</top>
-			<control type="label">
-				<left>150</left>
-				<top>4</top>
-				<width>1050</width>
-				<height>50</height>
-				<label>$VAR[label_pvrguide_eyebrow]</label>
-				<font>meta</font>
-				<textcolor>ghosted50</textcolor>
-			</control>
-			<control type="label">
-				<left>150</left>
-				<top>40</top>
-				<width>1050</width>
-				<height>75</height>
-				<label>$INFO[ListItem.Label]</label>
-				<font>title_compact_m</font>
-			</control>
-			<control type="textbox"><!-- two lines as a plain textbox: no helper clamp on PVR plots (Ash, 16 Nov) -->
-				<left>150</left>
-				<top>140</top>
-				<width>1050</width>
-				<height>74</height>
-				<aligny>top</aligny>
-				<label>$INFO[ListItem.Plot]</label>
-				<font>description_l</font>
-			</control>
-			<control type="group">
-				<visible>$EXP[pvrguide_on_air]</visible>
-				<left>150</left>
-				<top>252</top>
-				<control type="image"><!-- the track, under the 4 px bar -->
-					<top>1</top>
-					<width>300</width>
-					<height>2</height>
-					<texture colordiffuse="ghosted20">common/white.png</texture>
-				</control>
-				<control type="progress">
-					<width>300</width>
-					<height>4</height>
-					<info>ListItem.Progress</info>
-					<texturebg colordiffuse="transparent">common/white.png</texturebg>
-				</control>
-				<control type="label"><!-- 20 after the bar, the 30 row centred on the track, as the views' progress row; the helper's (9310), fresh each minute while you rest -->
-					<left>320</left>
-					<top>-13</top>
-					<width>700</width>
-					<height>30</height>
-					<aligny>center</aligny>
-					<label>$INFO[Container(9310).ListItem.Property(time_left)] $LOCALIZE[31922]</label>
+			<control type="group"><!-- the text and bar fade under the view menu, as the media views' spotlight; the picture stays (Ash, N264) -->
+				<include content="ani_conditional_viewmenu" />
+				<control type="label">
+					<left>150</left>
+					<top>4</top>
+					<width>1050</width>
+					<height>50</height>
+					<label>$VAR[label_pvrguide_eyebrow]</label>
 					<font>meta</font>
 					<textcolor>ghosted50</textcolor>
-					<include content="ani_conditional_fade1x"><!-- only the focused programme's, from this visit (the helper echoes the programme's path and visit): a move hides it at once, the minute's call keeps it until the new value lands -->
-						<param name="condition" value="String.IsEqual(Container(9310).ListItem.Label,ListItem.FolderPath) + String.IsEqual(Container(9310).ListItem.Property(visit),Window(home).Property(pvrguide_visit)) + !String.IsEmpty(Container(9310).ListItem.Property(time_left))" />
-					</include>
+				</control>
+				<control type="label">
+					<left>150</left>
+					<top>40</top>
+					<width>1050</width>
+					<height>75</height>
+					<label>$INFO[ListItem.Label]</label>
+					<font>title_compact_m</font>
+				</control>
+				<control type="textbox"><!-- two lines as a plain textbox: no helper clamp on PVR plots (Ash, 16 Nov) -->
+					<left>150</left>
+					<top>140</top>
+					<width>1050</width>
+					<height>74</height>
+					<aligny>top</aligny>
+					<label>$INFO[ListItem.Plot]</label>
+					<font>description_l</font>
+				</control>
+				<control type="group">
+					<visible>$EXP[pvrguide_on_air]</visible>
+					<left>150</left>
+					<top>252</top>
+					<control type="image"><!-- the track, under the 4 px bar -->
+						<top>1</top>
+						<width>300</width>
+						<height>2</height>
+						<texture colordiffuse="ghosted20">common/white.png</texture>
+					</control>
+					<control type="progress">
+						<width>300</width>
+						<height>4</height>
+						<info>ListItem.Progress</info>
+						<texturebg colordiffuse="transparent">common/white.png</texturebg>
+					</control>
+					<control type="label"><!-- 20 after the bar, the 30 row centred on the track, as the views' progress row; the helper's (9310), fresh each minute while you rest -->
+						<left>320</left>
+						<top>-13</top>
+						<width>700</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<label>$INFO[Container(9310).ListItem.Property(time_left)] $LOCALIZE[31922]</label>
+						<font>meta</font>
+						<textcolor>ghosted50</textcolor>
+						<include content="ani_conditional_fade1x"><!-- only the focused programme's, from this visit (the helper echoes the programme's path and visit): a move hides it at once, the minute's call keeps it until the new value lands -->
+							<param name="condition" value="String.IsEqual(Container(9310).ListItem.Label,ListItem.FolderPath) + String.IsEqual(Container(9310).ListItem.Property(visit),Window(home).Property(pvrguide_visit)) + !String.IsEmpty(Container(9310).ListItem.Property(time_left))" />
+						</include>
+					</control>
 				</control>
 			</control>
 			<include content="img_art">
@@ -444,6 +447,7 @@
 					<param name="label_right" value="$PARAM[label_right]" />
 					<param name="texture_left" value="$PARAM[texture_left]" />
 					<param name="texture_right" value="icons/CaretCircleLeft.png" /><!-- Left off the list opens the view menu -->
+					<param name="visible_right" value="!$EXP[viewmenu_hasfocus]" /><!-- a next press, so it leaves under the view menu, as the media windows' right hints -->
 				</include>
 				<include content="ctn_pvrlist">
 					<param name="logos" value="$PARAM[logos]" />
@@ -462,11 +466,13 @@
 					<param name="plot" value="$INFO[ListItem.Plot]" />
 					<param name="progress" value="$PARAM[progress]" />
 					<param name="progress_visible" value="$PARAM[progress_visible]" />
+					<param name="text_viewmenu" value="true" />
 					<param name="title" value="$PARAM[title]" />
 					<param name="visible" value="$PARAM[panel_visible]" />
 				</include>
 				<include content="blk_twolist_bar">
 					<param name="left" value="120" />
+					<include content="ani_conditional_viewmenu" /><!-- as Index's bar -->
 					<include content="txt_twolist_bar">
 						<param name="label" value="$PARAM[bar_left]" />
 						<param name="left" value="150" />
@@ -492,7 +498,7 @@
 
 	<include name="ctn_pvrlist">
 		<!-- List 50, six rows of 120 from 120,180, on 2px tracks while it has rows there (as the playlist editor's). Dims whole when
-		     the view menu takes focus or a dialog opens -->
+		     focus leaves it or a dialog opens, and fades out under the view menu's panel -->
 		<param name="logos" />
 		<param name="meta" />
 		<param name="meta_focused" />
@@ -562,6 +568,7 @@
 				<include content="efx_focus_dim"><!-- on the list, not its layouts: a rebind would replay a layout's dim from 100 -->
 					<param name="condition" value="!Control.HasFocus(50) | $EXP[modal_open]" />
 				</include>
+				<include content="ani_conditional_viewmenu" /><!-- the rows are text: they go under the panel, as Index's -->
 			</control>
 		</definition>
 	</include>
@@ -694,6 +701,7 @@
 		<param name="plot" /><!-- the live TV lists' ListItem.Plot; Index's the picture's caption (a painting's summary has its own textbox) -->
 		<param name="progress" />
 		<param name="progress_visible" />
+		<param name="text_viewmenu" default="false" /><!-- true: the text fades under the view menu's panel (the PVR lists); Index fades its own text group -->
 		<param name="title" />
 		<param name="visible" />
 		<definition>
@@ -718,69 +726,72 @@
 					<param name="visible" value="$PARAM[live]" />
 					<param name="width" value="780" />
 				</include>
-				<control type="group">
-					<visible>$PARAM[progress_visible]</visible>
-					<top>467</top>
-					<control type="image"><!-- the track, under the 4 px bar -->
-						<top>1</top>
-						<width>780</width>
-						<height>2</height>
-						<texture colordiffuse="ghosted20">common/white.png</texture>
+				<control type="group"><!-- the text, bar and foot: the art above stays -->
+					<include content="ani_conditional_viewmenu" condition="$PARAM[text_viewmenu]" />
+					<control type="group">
+						<visible>$PARAM[progress_visible]</visible>
+						<top>467</top>
+						<control type="image"><!-- the track, under the 4 px bar -->
+							<top>1</top>
+							<width>780</width>
+							<height>2</height>
+							<texture colordiffuse="ghosted20">common/white.png</texture>
+						</control>
+						<control type="progress">
+							<width>780</width>
+							<height>4</height>
+							<info>$PARAM[progress]</info>
+							<texturebg colordiffuse="transparent">common/white.png</texturebg>
+						</control>
 					</control>
-					<control type="progress">
+					<control type="label">
+						<top>495</top>
 						<width>780</width>
-						<height>4</height>
-						<info>$PARAM[progress]</info>
-						<texturebg colordiffuse="transparent">common/white.png</texturebg>
+						<height>22</height>
+						<aligny>center</aligny>
+						<label>$PARAM[eyebrow]</label>
+						<font>meta</font>
+						<textcolor>ghosted50</textcolor>
 					</control>
-				</control>
-				<control type="label">
-					<top>495</top>
-					<width>780</width>
-					<height>22</height>
-					<aligny>center</aligny>
-					<label>$PARAM[eyebrow]</label>
-					<font>meta</font>
-					<textcolor>ghosted50</textcolor>
-				</control>
-				<control type="label">
-					<top>522</top>
-					<width>780</width>
-					<height>66</height>
-					<aligny>center</aligny>
-					<label>$PARAM[title]</label>
-					<font>title_compact_s</font>
-				</control>
-				<control type="textbox">
-					<top>592</top>
-					<width>780</width>
-					<height>60</height>
-					<aligny>top</aligny>
-					<label>$PARAM[plot]</label>
-					<font>description_s</font>
-				</control>
-				<control type="group">
-					<visible>$PARAM[foot_visible]</visible>
-					<include content="img_divider_horizontal">
-						<top>672</top>
+					<control type="label">
+						<top>522</top>
 						<width>780</width>
-					</include>
-					<control type="grouplist"><!-- the foot's rows, 30 apart: a hidden first row closes up -->
-						<top>686</top>
+						<height>66</height>
+						<aligny>center</aligny>
+						<label>$PARAM[title]</label>
+						<font>title_compact_s</font>
+					</control>
+					<control type="textbox">
+						<top>592</top>
 						<width>780</width>
 						<height>60</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<include content="grp_pvrlist_foot_row">
-							<param name="label" value="$PARAM[foot_label]" />
-							<param name="meta" value="$PARAM[foot_meta]" />
-							<param name="visible" value="$PARAM[foot_label_visible]" />
+						<aligny>top</aligny>
+						<label>$PARAM[plot]</label>
+						<font>description_s</font>
+					</control>
+					<control type="group">
+						<visible>$PARAM[foot_visible]</visible>
+						<include content="img_divider_horizontal">
+							<top>672</top>
+							<width>780</width>
 						</include>
-						<include content="grp_pvrlist_foot_row">
-							<param name="label" value="$PARAM[foot_second_label]" />
-							<param name="meta" value="$PARAM[foot_second_meta]" />
-							<param name="visible" value="$PARAM[foot_second_visible]" />
-						</include>
+						<control type="grouplist"><!-- the foot's rows, 30 apart: a hidden first row closes up -->
+							<top>686</top>
+							<width>780</width>
+							<height>60</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<include content="grp_pvrlist_foot_row">
+								<param name="label" value="$PARAM[foot_label]" />
+								<param name="meta" value="$PARAM[foot_meta]" />
+								<param name="visible" value="$PARAM[foot_label_visible]" />
+							</include>
+							<include content="grp_pvrlist_foot_row">
+								<param name="label" value="$PARAM[foot_second_label]" />
+								<param name="meta" value="$PARAM[foot_second_meta]" />
+								<param name="visible" value="$PARAM[foot_second_visible]" />
+							</include>
+						</control>
 					</control>
 				</control>
 			</control>
