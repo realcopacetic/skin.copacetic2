@@ -70,34 +70,49 @@
         }
       ]
     },
-    "content_scanned_{index}": {
-      "note": "Kodi refetches a rail after a library scan only if its last fetch held library items (CDirectoryProvider::Announce), so an empty rail takes the helper's scan_version in its path: the next scan's end refetches it, on Home's next open if Home is covered. Only while empty: a rail with items would fetch twice (Kodi's refresh, then the new path), so it drops the number once it fills, one fetch more. A drilldown waits on its tab, whose items its body follows. Custom and drilldown paths only from the library (?scanned= on a path with no query); favourites, add-ons, speed dial and group rails keep their own refreshes (a group's body path is its tab's, so it reads no content).",
-      "index": { "start": 3200 },
-      "filter": "not equals({widget_preset}, group)",
-      "values": [
-        {
-          "filter": "equals({widget_preset}, drilldown) + startswith({content}, library://) + not contains({content}, ?) | equals({widget_preset}, drilldown) + startswith({content}, videodb://) + not contains({content}, ?) | equals({widget_preset}, drilldown) + startswith({content}, musicdb://) + not contains({content}, ?)",
-          "condition": "Integer.IsEqual(Container({index}0).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version),?scanned=]"
-        },
-        {
-          "filter": "In({widget_preset}, [in_progress_movies, latest_albums, recent_albums]) | equals({widget_preset}, custom) + startswith({content}, library://) + not contains({content}, ?) | equals({widget_preset}, custom) + startswith({content}, videodb://) + not contains({content}, ?) | equals({widget_preset}, custom) + startswith({content}, musicdb://) + not contains({content}, ?)",
-          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version),?scanned=]"
-        },
-        {
-          "filter": "In({widget_preset}, [next_up, in_progress, in_progress_episodes, latest_movies, latest_tvshows, random_movies, random_tvshows, random_genre_movies, random_genre_tvshows, random_albums, random_genre_albums, random_genre_artists, liked_songs, rediscover, on_repeat, daily_mixes])",
-          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version),&scanned=]"
-        }
-      ]
-    },
     "content_random_genre_{runtime_id}": {
       "note": "A random-genre row's path. The slot counts the rows of its preset, so two rows of one type pick different genres; the helper wraps round when fewer genres qualify.",
       "filter": "In({widget_preset}, [random_genre_movies, random_genre_tvshows, random_genre_albums, random_genre_artists])",
       "values": [
         {
           "value": "$INFO[Window(home).Property(random_seed),plugin://script.copacetic.helper/?info=random_genre&type={genre_type}&limit={limit}&min_items=10&slot={instance}&randomise=]"
+        }
+      ]
+    },
+    "content_scanned_{index}": {
+      "note": "The end of a path (the content_scanned token). Kodi refetches a rail after a scan only if its last fetch held video items (a video scan) or music items (a music scan) (CDirectoryProvider::Announce), so an empty rail takes its library's scan_version_video or scan_version_music: the next scan's end refetches it, on Home's next open if Home is covered. Only while empty: a rail with items would fetch twice (Kodi's refresh, then the new path), so it drops the number once it fills, one fetch more. Only videodb://, musicdb:// and plugin:// paths read ? options (CURL::Parse): on library:// or special:// the number joins the node or file name and the rail never loads, so the default Genres drilldown (library://) and In progress movies (a .xsp) take none. A drilldown waits on its tab; a videodb:// or musicdb:// tab passes the option on to its items' paths, so its body may fetch once more too. Custom and drilldown paths take it only on videodb:// or musicdb:// with no query; favourites, add-ons, speed dial and group rails keep their own refreshes, and their content_scanned metadata is empty.",
+      "index": { "start": 3200 },
+      "filter": "not In({widget_preset}, [favourites, group, speed_dial, video_addons])",
+      "values": [
+        {
+          "filter": "equals({widget_preset}, drilldown) + startswith({content}, videodb://) + not contains({content}, ?)",
+          "condition": "Integer.IsEqual(Container({index}0).NumItems,0)",
+          "value": "$INFO[Window(home).Property(scan_version_video),?scanned=]"
+        },
+        {
+          "filter": "equals({widget_preset}, drilldown) + startswith({content}, musicdb://) + not contains({content}, ?)",
+          "condition": "Integer.IsEqual(Container({index}0).NumItems,0)",
+          "value": "$INFO[Window(home).Property(scan_version_music),?scanned=]"
+        },
+        {
+          "filter": "equals({widget_preset}, custom) + startswith({content}, videodb://) + not contains({content}, ?)",
+          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "$INFO[Window(home).Property(scan_version_video),?scanned=]"
+        },
+        {
+          "filter": "In({widget_preset}, [latest_albums, recent_albums]) | equals({widget_preset}, custom) + startswith({content}, musicdb://) + not contains({content}, ?)",
+          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "$INFO[Window(home).Property(scan_version_music),?scanned=]"
+        },
+        {
+          "filter": "In({widget_preset}, [next_up, in_progress, in_progress_episodes, latest_movies, latest_tvshows, random_movies, random_tvshows, random_genre_movies, random_genre_tvshows])",
+          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "$INFO[Window(home).Property(scan_version_video),&scanned=]"
+        },
+        {
+          "filter": "In({widget_preset}, [random_albums, random_genre_albums, random_genre_artists, liked_songs, rediscover, on_repeat, daily_mixes])",
+          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "$INFO[Window(home).Property(scan_version_music),&scanned=]"
         }
       ]
     },
