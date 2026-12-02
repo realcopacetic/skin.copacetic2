@@ -200,6 +200,7 @@
 					<param name="darken_condition" value="$PARAM[darken_condition]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
+					<param name="folder_backing" value="$PARAM[folder_backing]" />
 					<param name="multiart" value="$PARAM[multiart]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture_stub" value="$PARAM[texture_stub]" />
@@ -250,6 +251,26 @@
 
 	<include name="img_addon_plate_false"><!-- nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered --></include>
 
+	<include name="img_folder_backing_true"><!-- Pictures: a black plate under a folder's collage, Kodi's four pictures on a clear square, so it reads as a contact
+	     sheet. The art's twin: its rect, aspect ratio, mask and animations; black's 1x1 draws square, as the collage -->
+		<param name="align" default="center" />
+		<param name="aligny" default="center" />
+		<param name="aspectratio" default="scale" />
+		<param name="diffuse" />
+		<param name="slot" /><!-- the art's texture stub and position: folder_collage_{slot} tests the item it draws -->
+		<param name="visible" default="true" />
+		<definition>
+			<control type="image">
+				<visible>[$PARAM[visible]] + $EXP[folder_collage_$PARAM[slot]]</visible>
+				<aspectratio scalediffuse="false" align="$PARAM[align]" aligny="$PARAM[aligny]">$PARAM[aspectratio]</aspectratio>
+				<texture diffuse="$PARAM[diffuse]">common/black.png</texture>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_folder_backing_false"><!-- nothing: only Pictures lists picture folders (folder_backing). Keep this comment: an include with no child node isn't registered --></include>
+
 	<include name="img_art_base"><!-- Default base image for tpl_art_focused -->
 		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" default="false" />
@@ -257,7 +278,9 @@
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="slot" value="$PARAM[texture_stub]_0" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_4x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation><!-- Delay matches img_multiart_focused's fadetime, so the base stays opaque until the overlay is (notes: img_art_base) -->
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
@@ -280,6 +303,7 @@
 			<include content="tpl_art_unfocused">
 				<param name="addon_icon" value="$PARAM[addon_icon]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="height" value="$PARAM[height]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="left" value="$PARAM[left]" />
@@ -315,7 +339,9 @@
 				<include content="img_art$PARAM[detour]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fadetime" value="$PARAM[fadetime]" />
+					<param name="folder_backing" value="$PARAM[folder_backing]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="slot" value="$PARAM[texture_stub]_$PARAM[position]" />
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
 					<include content="$PARAM[ani_dim]"><!-- Dim hook on the image only: on grp_icon a fadediffuse would also tint the nested layers and berth -->
 						<param name="condition" value="$PARAM[ani_dim_condition]" />
@@ -358,7 +384,9 @@
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="slot" value="$PARAM[texture_stub]_0" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
@@ -390,7 +418,9 @@
 			</include>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="slot" value="$PARAM[texture_stub]_0" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
 				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
@@ -783,9 +813,16 @@
 		<param name="fadetime" default="0" />
 		<param name="flipx" default="false" />
 		<param name="flipy" default="false" />
+		<param name="folder_backing" default="false" /><!-- true in Pictures: a black plate under a folder's collage, as tpl_window -->
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
 		<definition>
+			<include content="img_folder_backing_$PARAM[folder_backing]"><!-- its twin takes the caller's animations too -->
+				<param name="diffuse" value="$PARAM[diffuse].png" />
+				<param name="slot" value="$PARAM[slot]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<nested />
+			</include>
 			<control type="image">
 				<visible>$PARAM[visible]</visible>
 				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
