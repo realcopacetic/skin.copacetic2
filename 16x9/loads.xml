@@ -156,10 +156,9 @@
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(infoscreen_open,home)</onunload>
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_current,home)</onunload><!-- leaving info, not a hop: the trail ends -->
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_trail,home)</onunload>
-		<onunload condition="$EXP[infoscreen_returning]">SetProperty(focus_region,$INFO[Window(home).Property(infoscreen_focus_region)],home)</onunload><!-- the window's region again: its next focus hooks see no region change -->
-		<onunload condition="$EXP[infoscreen_returning] + String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">SetProperty(contextmenu_region,primary,home)</onunload><!-- the context menu's thumb: the window's view item, read live, not the last rail item's stash -->
-		<onunload condition="$EXP[infoscreen_returning] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_dbtype,home)</onunload><!-- any other region: no thumb until its next focus writes the stash -->
-		<onunload condition="$EXP[infoscreen_returning] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_label,home)</onunload><!-- nor breadcrumb -->
+		<include content="atr_window_return">
+			<param name="condition" value="$EXP[infoscreen_returning]" />
+		</include>
 		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">SetProperty(info_current,$INFO[Window.Property(info_key)],home)</onunload><!-- closing over another info dialog: the visit is that dialog's again (bare Window.Property reads the topmost modal dialog, which it now is). Topmost, not visible: with two left under this one, only the top one takes it back -->
 		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + Window.IsModalDialogTopmost(addoninformation)">ClearProperty(info_trail,home)</onunload><!-- back to add-on info: it has no key, so its Back walks no trail the dialogs over it left -->
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(moved_item,home)</onunload><!-- served lists: no token, so a kept dialog's last lists never read as this open's from its next init -->
@@ -167,16 +166,37 @@
 		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window.Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onunload>
 		<onunload>ClearProperty(infoscreen_art_zoom,home)</onunload>
 		<include content="atr_trailer_window_stop" /><!-- the Trailer tab's; full screen (trailer_state fullscreen) carries on -->
-		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">ClearProperty(artwork_cursor_primary,home)</onunload><!-- back in the window: a new arrival on its item, as from the secondary rail, so multiart restarts on the main image -->
-		<onunload condition="$EXP[infoscreen_returning]">ClearProperty(artwork_cursor_secondary,home)</onunload>
-		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
-		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Info,home)</onunload><!-- and the window's last request again, as a move (atr_serve_move): either region's -->
-		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">SetProperty(moved_secondary,$INFO[Window(home).Property(moved_primary)],home)</onunload>
+		<include content="atr_window_return_visit">
+			<param name="condition" value="$EXP[infoscreen_returning]" />
+			<param name="window" value="!Window.IsVisible(musicosd)" /><!-- not back on a music OSD rail, whose cursor stands (below) -->
+		</include>
 		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload><!-- no lists: the window's last request again, on this token -->
 		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">SetProperty(artwork_cursor_primary,$INFO[Window(home).Property(moved_from_primary)],home)</onunload><!-- back on a music OSD rail (Information from its menu), whose focus never moved: the rail's cursor again, stashed at the open or by its layout rebuilt under the dialog (atr_artwork_cursor) -->
 		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_musicosd]&amp;mark=artwork_cursor_primary&amp;is=$INFO[Window(home).Property(artwork_cursor_primary)]&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)])</onunload><!-- and its settle again: what it holds stands, its slides turn again -->
 		<onunload condition="$EXP[infoscreen_returning] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload><!-- a blur hold the window had not let go of: the new visit above would bring the last window's blur back -->
 		<onunload>ClearProperty(addoninfo_launch,home)</onunload>
+	</include>
+	<include name="atr_window_return"><!-- an info screen's close back to the window under it: its region and context-menu stash again.
+		 atr_infoscreen_loads' and the artist page's; atr_window_return_visit then brings its item back -->
+		<param name="condition" /><!-- one term, here and in atr_window_return_visit: the rows AND it unbracketed -->
+		<definition>
+			<onunload condition="$PARAM[condition]">SetProperty(focus_region,$INFO[Window(home).Property(infoscreen_focus_region)],home)</onunload><!-- the window's region again: its next focus hooks see no region change -->
+			<onunload condition="$PARAM[condition] + String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">SetProperty(contextmenu_region,primary,home)</onunload><!-- the context menu's thumb: the window's view item, read live, not the last rail item's stash -->
+			<onunload condition="$PARAM[condition] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_dbtype,home)</onunload><!-- any other region: no thumb until its next focus writes the stash -->
+			<onunload condition="$PARAM[condition] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_label,home)</onunload><!-- nor breadcrumb -->
+		</definition>
+	</include>
+	<include name="atr_window_return_visit"><!-- and its item: a new arrival and the window's last request again, as a move. Rows apart from
+		 atr_window_return's, as atr_infoscreen_loads runs its own between them -->
+		<param name="condition" />
+		<param name="window" /><!-- the window underneath takes the arrival (not a music OSD rail, whose cursor stands) -->
+		<definition>
+			<onunload condition="$PARAM[condition] + $PARAM[window]">ClearProperty(artwork_cursor_primary,home)</onunload><!-- back in the window: a new arrival on its item, as from the secondary rail, so multiart restarts on the main image -->
+			<onunload condition="$PARAM[condition]">ClearProperty(artwork_cursor_secondary,home)</onunload>
+			<onunload condition="$PARAM[condition] + $PARAM[window]">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
+			<onunload condition="$PARAM[condition] + $PARAM[window]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Info,home)</onunload><!-- and the window's last request again, as a move (atr_serve_move): either region's -->
+			<onunload condition="$PARAM[condition] + $PARAM[window]">SetProperty(moved_secondary,$INFO[Window(home).Property(moved_primary)],home)</onunload>
+		</definition>
 	</include>
 	<expression name="infoscreen_leaving">String.IsEmpty(Window(home).Property(info_hop)) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation) + !Window.IsVisible(movieinformation) + !Window.IsVisible(addoninformation)</expression><!-- this close ends the visit: no hop in flight, and no info dialog left under it (they stack on each other; an actor search's album pick opens music info before video info's close ends). A closing dialog leaves the visible list before its unload runs -->
 	<expression name="infoscreen_returning">$EXP[infoscreen_leaving] + String.IsEmpty(Window(home).Property(addoninfo_launch))</expression><!-- ... back to the window underneath: add-on info's Open leaves for the plugin's window while the dialog closes -->
