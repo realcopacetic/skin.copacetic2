@@ -30,6 +30,7 @@
 	<expression name="preview_listings_poster">String.IsEqual(Container(100).ListItem.Property(layout),listings) + String.IsEqual(Container(100).ListItem.Property(art),poster)</expression>
 	<expression name="preview_exhibition">String.IsEqual(Container(100).ListItem.Property(layout),exhibition)</expression>
 	<expression name="preview_index">String.IsEqual(Container(100).ListItem.Property(layout),index)</expression>
+	<expression name="preview_backdrop_stub">[[$EXP[preview_list_poster] | $EXP[preview_list_square] | $EXP[preview_list_fanart_small] | $EXP[preview_list_fanart_large] | $EXP[preview_grid_poster_large] | $EXP[preview_grid_poster_small] | $EXP[preview_grid_square_large] | $EXP[preview_grid_square_small] | $EXP[preview_grid_fanart_large] | $EXP[preview_grid_fanart_small] | $EXP[preview_marquee] | $EXP[preview_index]] + String.IsEqual(Container(3370).ListItemAbsolute(0).Property(stub),true)] | [[$EXP[preview_reel_poster] | $EXP[preview_reel_poster_zoom] | $EXP[preview_reel_square] | $EXP[preview_reel_square_zoom]] + String.IsEqual(Container(3370).ListItemAbsolute(1).Property(stub),true)] | [[$EXP[preview_strip_poster] | $EXP[preview_strip_square] | $EXP[preview_strip_fanart] | $EXP[preview_exhibition]] + String.IsEqual(Container(3370).ListItemAbsolute(2).Property(stub),true)] | [$EXP[preview_panorama] + String.IsEqual(Container(3370).ListItemAbsolute(3).Property(stub),true)] | [[$EXP[preview_showcase] | $EXP[preview_listings_fanart] | $EXP[preview_listings_square] | $EXP[preview_listings_poster]] + String.IsEqual(Container(3370).ListItemAbsolute(4).Property(stub),true)] | [[$EXP[preview_billboard] | $EXP[preview_billboard_bare]] + String.IsEqual(Container(3370).ListItemAbsolute(5).Property(stub),true)]</expression><!-- the slot art_preview_background reads is a stub (its frame-to-slot map): its art is the authored blur, a skin file the helper can't copy -->
 	<expression name="preview_shows_clearlogo">Control.IsVisible(5370)</expression><!-- the row's art settings as the frames draw them: each trails the setting by 0.5x (dly_preview_art) -->
 	<expression name="preview_prefers_landscape">Control.IsVisible(5371)</expression>
 	<expression name="preview_prefers_keyart">Control.IsVisible(5372)</expression>
@@ -244,7 +245,7 @@
 	     while the row's items load. The art URL last, beside its variable's name: the editor is a modal dialog over the window the call
 	     reads as its own, so only a read its URL copy vouches for stands -->
 		<value condition="!$EXP[preview_ready]">wait</value>
-		<value condition="String.IsEqual(Container(3370).ListItemAbsolute(0).Property(stub),true)">none</value><!-- stubs only: a blank item, so the last row's blur goes and the backdrop's authored one shows; no bare media name to blur -->
+		<value condition="$EXP[preview_backdrop_stub]">none</value><!-- the focus art is a stub's: a blank item, so the last row's blur goes and the backdrop's authored one shows; no bare media name to blur -->
 		<value>info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=9370&amp;background_var=art_preview_background&amp;background_url=$VAR[art_preview_background]</value>
 	</variable>
 
@@ -1395,10 +1396,21 @@
 			<control type="image">
 				<texture diffuse="$PARAM[diffuse]">common/black.png</texture>
 			</control>
-			<control type="image"><!-- a row of stubs only (they come last, so one first means all): the floor's authored blur at 50 %; 9370 holds a blank item -->
-				<visible>String.IsEqual(Container(3370).ListItemAbsolute(0).Property(stub),true)</visible>
+			<control type="image"><!-- the focus art is a stub's, already the authored blur: it at 50 %, as the floor shows it with no slideshow, while 9370 holds a blank item.
+			     Only the authored file, unlike img_splash_blur, whose helper copy over it would differ from the stubs' art. Waits for the row's items, as the frames do -->
+				<visible>$EXP[preview_backdrop_stub] + $EXP[preview_ready]</visible>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture colordiffuse="ff808080" diffuse="$PARAM[diffuse]">backgrounds/splash_blur.jpg</texture>
+				<include content="ani_{type}_fade"><!-- out with the frames, over 0.5x -->
+					<param name="end" value="0" />
+					<param name="start" value="100" />
+					<param name="time" value="0.5x" />
+					<param name="type" value="Hidden" />
+				</include>
+				<include content="ani_{type}_fade"><!-- in as the served blur crossfades, over 3x -->
+					<param name="time" value="3x" />
+					<param name="type" value="Visible" />
+				</include>
 			</control>
 			<control type="image">
 				<aspectratio scalediffuse="false">scale</aspectratio>
