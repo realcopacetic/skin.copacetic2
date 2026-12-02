@@ -39,44 +39,50 @@
 	<expression name="serve_net_item">[!String.IsEmpty(Control.GetLabel(6900)) + !String.IsEqual(Control.GetLabel(6900),wait) + !String.IsEqual(Control.GetLabel(6900),none) + !String.IsEqual(Control.GetLabel(6900),Container(9000).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6901)) + !String.IsEqual(Control.GetLabel(6901),wait) + !String.IsEqual(Control.GetLabel(6901),none) + !String.IsEqual(Control.GetLabel(6901),Container(9100).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6910)) + !String.IsEqual(Control.GetLabel(6910),wait) + !String.IsEqual(Control.GetLabel(6910),none) + !String.IsEqual(Control.GetLabel(6910),Container(9010).ListItem.Property(params))] | [!$EXP[container_hasfocus_infoscreen] + !String.IsEmpty(Control.GetLabel(6911)) + !String.IsEqual(Control.GetLabel(6911),wait) + !String.IsEqual(Control.GetLabel(6911),none) + !String.IsEqual(Control.GetLabel(6911),Container(9010).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6930)) + !String.IsEqual(Control.GetLabel(6930),wait) + !String.IsEqual(Control.GetLabel(6930),none) + !String.IsEqual(Control.GetLabel(6930),Container(9300).ListItem.Property(params))] | [!$EXP[infoscreen_rail_art] + !String.IsEmpty(Control.GetLabel(6933)) + !String.IsEqual(Control.GetLabel(6933),wait) + !String.IsEqual(Control.GetLabel(6933),none) + !String.IsEqual(Control.GetLabel(6933),Container(9300).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6903)) + !String.IsEqual(Control.GetLabel(6903),wait) + !String.IsEqual(Control.GetLabel(6903),none) + !String.IsEqual(Control.GetLabel(6903),Container(9030).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6936)) + !String.IsEqual(Control.GetLabel(6936),wait) + !String.IsEqual(Control.GetLabel(6936),none) + !String.IsEqual(Control.GetLabel(6936),Container(9360).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6938)) + !String.IsEqual(Control.GetLabel(6938),wait) + !String.IsEqual(Control.GetLabel(6938),none) + !String.IsEqual(Control.GetLabel(6938),Container(9361).ListItemAbsolute(0).Property(params))] | [$EXP[container_hasfocus_infoscreen] + !String.IsEmpty(Control.GetLabel(6920)) + !String.IsEqual(Control.GetLabel(6920),wait) + !String.IsEqual(Control.GetLabel(6920),none) + !String.IsEqual(Control.GetLabel(6920),Container(9020).ListItem.Property(params))]</expression><!-- the info dialogs: 9010 and 9300 answer the item's probe off the rails (as their readiness), the rails' on one; the line is only the rails'; song info's lyrics (9361) by its first item, as the list scrolls -->
 	<expression name="serve_net_musicosd">$EXP[musicosd_rails] + [[!String.IsEmpty(Control.GetLabel(6901)) + !String.IsEqual(Control.GetLabel(6901),wait) + !String.IsEqual(Control.GetLabel(6901),none) + !String.IsEqual(Control.GetLabel(6901),Container(9100).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6930)) + !String.IsEqual(Control.GetLabel(6930),wait) + !String.IsEqual(Control.GetLabel(6930),none) + !String.IsEqual(Control.GetLabel(6930),Container(9300).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6920)) + !String.IsEqual(Control.GetLabel(6920),wait) + !String.IsEqual(Control.GetLabel(6920),none) + !String.IsEqual(Control.GetLabel(6920),Container(9020).ListItem.Property(params))]]</expression><!-- the music OSD: its lists are only its rails' (off them 6920 reads the reset row) -->
 	<expression name="serve_net_preview">!String.IsEmpty(Control.GetLabel(6937)) + !String.IsEqual(Control.GetLabel(6937),wait) + !String.IsEqual(Control.GetLabel(6937),none) + !String.IsEqual(Control.GetLabel(6937),Container(9370).ListItem.Property(params))</expression>
+	<include name="ctn_served"><!-- a served list beside its probe: the hidden label the helper reads, then the list it binds (no <content>) -->
+		<param name="id" />
+		<param name="label" />
+		<param name="probe" />
+		<definition>
+			<control type="label" id="$PARAM[probe]">
+				<visible>false</visible>
+				<label>$PARAM[label]</label>
+			</control>
+			<control type="list" id="$PARAM[id]">
+				<itemlayout />
+				<focusedlayout />
+			</control>
+		</definition>
+	</include>
 
 	<!-- the focused favourite's library item (favourite_current_*), served first of the lists from probe 6904 into a list with no
 	     <content>; its readers wait for favourite_ready (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
 	<include name="ctn_favourite">
-		<control type="label" id="6904">
-			<visible>false</visible>
-			<label>$VAR[content_favourite_$PARAM[scope]]</label>
-		</control>
-		<control type="list" id="9040">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+		<include content="ctn_served">
+			<param name="id" value="9040" />
+			<param name="label" value="$VAR[content_favourite_$PARAM[scope]]" />
+			<param name="probe" value="6904" />
+		</include>
 	</include>
 	<expression name="favourite_ready">!Control.IsVisible(9040) | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9040).ListItem.Property(item))] | [!String.IsEmpty(Container(9040).ListItem.Property(current)) + String.IsEqual(Container(9040).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- 9040 has answered the primary's arrival (as progressbar_current_primary), or this window has none (Home and Favourites only) -->
 
 	<!-- details: the primary's (9000) and the rail's (9100), served from probes 6900 and 6901 (lists with no <content>) in the
 	     windows, the info dialogs and the music OSD (notes: served-focus-calls.md) -->
 	<include name="ctn_metadata_primary_served">
-		<control type="label" id="6900">
-			<visible>false</visible>
-			<label>$VAR[content_metadata_$PARAM[scope]]</label>
-		</control>
-		<control type="list" id="9000">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+		<include content="ctn_served">
+			<param name="id" value="9000" />
+			<param name="label" value="$VAR[content_metadata_$PARAM[scope]]" />
+			<param name="probe" value="6900" />
+		</include>
 	</include>
 	<include name="ctn_metadata_secondary_served"><!-- the secondary rail's, or the rails' of an info dialog or the music OSD -->
 		<param name="region" default="secondary" />
 		<definition>
-			<control type="label" id="6901">
-				<visible>false</visible>
-				<label>$VAR[content_metadata_$PARAM[region]]</label>
-			</control>
-			<control type="list" id="9100">
-				<itemlayout />
-				<focusedlayout />
-			</control>
+			<include content="ctn_served">
+				<param name="id" value="9100" />
+				<param name="label" value="$VAR[content_metadata_$PARAM[region]]" />
+				<param name="probe" value="6901" />
+			</include>
 		</definition>
 	</include>
 	<expression name="metadata_current_primary">[!String.IsEmpty(Container(9000).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9000).ListItem.Property(item))] | [!String.IsEmpty(Container(9000).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9000).ListItem.Property(item))] | [!String.IsEmpty(Container(9000).ListItem.Property(current)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- the served details are the primary's arrival, as progressbar_current_primary -->
@@ -145,41 +151,32 @@
 			<visible>false</visible>
 			<label>$VAR[content_artwork_$PARAM[scope]]</label>
 		</control>
-		<control type="label" id="6934"><!-- 9300's background, which 6930's rows name (background_source): the helper reads it whole, an add-on's art headers too -->
-			<visible>false</visible>
-			<label>$VAR[art_background_$PARAM[scope]]</label>
-		</control>
-		<control type="list" id="9300">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+		<include content="ctn_served"><!-- 9300's background, which 6930's rows name (background_source): the helper reads it whole, an add-on's art headers too -->
+			<param name="id" value="9300" />
+			<param name="label" value="$VAR[art_background_$PARAM[scope]]" />
+			<param name="probe" value="6934" />
+		</include>
 	</include>
 
 	<!-- the show logo of a season or episode row (9301), served after 9300 from probe 6931: its only reader is list, fanart,
 	     small (vue_list_fanart), so a seasons or episodes listing in another view skips it; other items bind the blank item,
 	     which clears the last show's logo -->
 	<include name="ctn_artwork_clearlogo">
-		<control type="label" id="6931">
-			<visible>false</visible>
-			<label>$VAR[content_artwork_clearlogo_media]</label>
-		</control>
-		<control type="list" id="9301">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+		<include content="ctn_served">
+			<param name="id" value="9301" />
+			<param name="label" value="$VAR[content_artwork_clearlogo_media]" />
+			<param name="probe" value="6931" />
+		</include>
 	</include>
 
 	<!-- multiart: the slide (9400), its picture, blur, darkens and band in one item -->
 	<include name="ctn_multiart_served"><!-- the windows' and the music OSD's: the service turns 9300's family, binding 9400 a slide a beat with the params in probe 6932
 		     (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
-		<control type="label" id="6932">
-			<visible>false</visible>
-			<label>$VAR[content_multiart_$PARAM[scope]]</label>
-		</control>
-		<control type="list" id="9400">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+		<include content="ctn_served">
+			<param name="id" value="9400" />
+			<param name="label" value="$VAR[content_multiart_$PARAM[scope]]" />
+			<param name="probe" value="6932" />
+		</include>
 	</include>
 	<include name="ctn_multiart_tiles">
 		<include content="ctn_helper">
@@ -200,14 +197,11 @@
 	<expression name="ready_progressbar_favourite">[String.IsEqual(Container(9040).ListItem.DBType,movie) | String.IsEqual(Container(9040).ListItem.DBType,set) | String.IsEqual(Container(9040).ListItem.DBType,tvshow) | String.IsEqual(Container(9040).ListItem.DBType,season) | String.IsEqual(Container(9040).ListItem.DBType,episode)]</expression><!-- as ready_progressbar_*, for the resolved favourite -->
 	<include name="ctn_progressbar_served"><!-- the windows' and the info dialogs': the service reads probe 6910 when 9010's turn comes and binds 9010, a list with no <content>
 		     (an empty one still makes a provider, which ignores the bind). Notes: coding-notes/copacetic/features/served-focus-calls.md -->
-		<control type="label" id="6910">
-			<visible>false</visible>
-			<label>$VAR[content_progressbar_$PARAM[scope]]</label>
-		</control>
-		<control type="list" id="9010">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+		<include content="ctn_served">
+			<param name="id" value="9010" />
+			<param name="label" value="$VAR[content_progressbar_$PARAM[scope]]" />
+			<param name="probe" value="6910" />
+		</include>
 	</include>
 	<expression name="progressbar_current_primary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_primary),Info) + String.StartsWith(Window(home).Property(moved_from_primary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_primary))]</expression><!-- the served bar is this region's item: the cursor begins with the item it served while no move is pending (no visit, so a kept bar reads served on a re-entry); an Info close's kept item, until its move serves; or it answers the move's token -->
 	<expression name="progressbar_current_secondary">[!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_secondary),Info) + String.StartsWith(Window(home).Property(moved_from_secondary),Container(9010).ListItem.Property(item))] | [!String.IsEmpty(Container(9010).ListItem.Property(current)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
@@ -226,14 +220,11 @@
 	<!-- typewriter: the focused item's line, typed into 4020 -->
 	<include name="ctn_typewriter_served"><!-- the windows', the info dialogs' and the music OSD's: the service reads probe 6920 last, after artwork, and starts the line on a thread
 		     of its own; 9020 (no <content>) names the arrival typed (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
-		<control type="label" id="6920">
-			<visible>false</visible>
-			<label>$VAR[content_typewriter_$PARAM[scope]]</label>
-		</control>
-		<control type="list" id="9020">
-			<itemlayout />
-			<focusedlayout />
-		</control>
+		<include content="ctn_served">
+			<param name="id" value="9020" />
+			<param name="label" value="$VAR[content_typewriter_$PARAM[scope]]" />
+			<param name="probe" value="6920" />
+		</include>
 	</include>
 
 </includes>
