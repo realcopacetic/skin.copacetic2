@@ -842,7 +842,7 @@
 		</definition>
 	</include>
 
-	<!-- the Genre row (N258): while some genres don't fit the Genre cell (genre_more), Down twice from the Play tab (the tabs' gate, 4609) focuses a row of
+	<!-- the Genre row (N258): while some genres don't fit the Genre cell (genre_more), Down twice from the Play tab (the tabs' gate, 4609; once with no rail) focuses a row of
 	     them all. Left and Right step it, the focused chip always starting where the first does, under the caption; it runs from the screen's left
 	     edge to the art's right one (the stack's clip), over the art and the rest of the page, dimmed. The helper sends each chip's start from the
 	     first's as bits (genre_row, params_genre_row): a nested group a bit slides the row by its px while the focused chip has it -->
@@ -1092,7 +1092,10 @@
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">4631</ondown>
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_artist]">4641</ondown>
 					<ondown condition="Container(4611).HasFocus(8) + Control.IsVisible(4615)">4615</ondown><!-- add-on info's What's new, when it runs past a page -->
-					<ondown condition="$EXP[infoscreen_chips_reachable]">4609</ondown><!-- ↓↓'s gate: Down once still reaches the rails (N258, N259) -->
+					<ondown condition="$EXP[infoscreen_chips_reachable] + $EXP[story_band_rails]">4609</ondown><!-- ↓↓'s gate: Down once still reaches the rails (N258, N259) -->
+					<ondown condition="$EXP[infoscreen_chips_reachable] + $EXP[infoscreen_tab_plot]">4680</ondown><!-- no rail can take focus: Down alone reaches the band or the Genre row,
+					     as the gate's Down would; the gate's hold would focus 3600, which refuses, and focus would drop (M501) -->
+					<ondown condition="$EXP[infoscreen_chips_reachable]">4661</ondown>
 					<ondown>3600</ondown><!-- the rails grouplist -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback><!-- Back walks the trail; with none Kodi closes the dialog -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
@@ -1118,6 +1121,7 @@
 				<param name="visible" value="$EXP[infoscreen_chips_reachable]" />
 			</include>
 			<include content="blk_chips_hint">
+				<param name="texture" value="$VAR[texture_chips_hint_infoscreen]" />
 				<param name="visible" value="$EXP[infoscreen_chips_reachable] + Control.HasFocus(4611)" />
 			</include>
 		</definition>
@@ -1143,7 +1147,7 @@
 		</definition>
 	</include>
 	<include name="blk_chips_hint"><!-- the chips' hint ("More details"), in the right breadcrumb's place as artist info's -->
-		<param name="texture" default="icons/CaretCircleDoubleDown.png" /><!-- ↓↓; a single caret where Down alone reaches the band (artinfo.xml) -->
+		<param name="texture" /><!-- ↓↓ (CaretCircleDoubleDown) through the gate, else a single caret where Down alone reaches the chips -->
 		<param name="visible" />
 		<definition>
 			<control type="grouplist">
@@ -2039,7 +2043,11 @@
 	<expression name="infoscreen_band_focus">ControlGroup(4680).HasFocus()</expression>
 	<expression name="story_band_rails">Integer.IsGreater(Container(3600).NumItems,0)</expression><!-- Down from a band reaches a rail: 3600 counts its shown children that can take focus (GUIControlGroupList.cpp:487-491;
 	     the painter page's rails are disabled until loaded, picture info has none). Only then does a chip focus 4680 on the way out, else Down stays a dead key -->
-	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row]]</expression><!-- the Play (or Browse) tab's Genre row or the Plot tab's band, once its page is up, can take focus: the tabs' Down goes to the gate -->
+	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row]]</expression><!-- the Play (or Browse) tab's Genre row or the Plot tab's band, once its page is up, can take focus: the tabs' Down goes to the gate, or straight to it while no rail can take focus -->
+	<variable name="texture_chips_hint_infoscreen"><!-- the chips' hint (blk_chips_hint): the presses that reach them -->
+		<value condition="$EXP[story_band_rails]">icons/CaretCircleDoubleDown.png</value>
+		<value>icons/CaretCircleDown.png</value>
+	</variable>
 	<variable name="texture_chip_band"><!-- the band's chips: filled gunmetal while it has focus (the focused one ghosted), else filled in the accent while it runs past the edge.
 		 The Plot tab's, the painting's About band and the painter's Biography band (artinfo.xml) -->
 		<value condition="$EXP[infoscreen_band_focus]">fills/chip.png</value>
