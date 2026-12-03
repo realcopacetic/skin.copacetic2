@@ -130,6 +130,11 @@
 		<control type="group" id="6044">
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1))</visible>
 		</control>
+		<control type="group" id="6047"><!-- not last frame's: this open's tmdb_pending, shown only once up 32x (a Visible animation's delay holds IsVisible false,
+		     GUIControl.cpp UpdateStates). A fetch that dies, or a helper restart, never clears the flag: past this the band stops waiting for it -->
+			<visible>$EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_32x">Visible</animation>
+		</control>
 	</include>
 
 	<!-- details page: art on the right, the identity, meta row, progress row and grid centred on it in a grouplist -->
@@ -2084,8 +2089,8 @@
 	<expression name="infoscreen_band_focus">ControlGroup(4680).HasFocus()</expression>
 	<expression name="story_band_rails">Integer.IsGreater(Container(3600).NumItems,0)</expression><!-- Down from a band reaches a rail: 3600 counts its shown children that can take focus (GUIControlGroupList.cpp:487-491;
 	     the painter page's rails are disabled until loaded, picture info has none). Only then does a chip focus 4680 on the way out, else Down stays a dead key -->
-	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row] + String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))]</expression><!-- the Play (or Browse) tab's Genre row or the Plot tab's band, once its page is up, can take focus: the tabs' Down goes to the gate, or straight to the row or band while no rail can take focus.
-	     The band once TMDb has answered (the helper clears tmdb_pending, news or not): an original language landing later would push the focused chip off, as the grouplist scrolls only on focus -->
+	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row] + [String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) | Control.IsVisible(6047)]]</expression><!-- the Play (or Browse) tab's Genre row or the Plot tab's band, once its page is up, can take focus: the tabs' Down goes to the gate, or straight to the row or band while no rail can take focus.
+	     The band once TMDb has answered (tmdb_pending cleared, news or not), or 32x on (6047): an original language landing later would push the focused chip off, as the grouplist scrolls only on focus -->
 	<variable name="texture_chips_hint_infoscreen"><!-- the chips' hint (blk_chips_hint): the presses that reach them -->
 		<value condition="$EXP[story_band_rails]">icons/CaretCircleDoubleDown.png</value>
 		<value>icons/CaretCircleDown.png</value>
