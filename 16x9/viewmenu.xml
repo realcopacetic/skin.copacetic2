@@ -4,6 +4,7 @@
 	<expression name="viewmenu_hasfocus">ControlGroup(3000).HasFocus</expression>
 	<expression name="viewmenu_hasfocus_search">ControlGroup(3010).HasFocus | Control.HasFocus(3002)</expression><!-- 3002: the frame the menu's way in holds focus reads as the search row it hands on to -->
 	<expression name="viewmenu_hasfocus_items">$EXP[viewmenu_hasfocus] + !$EXP[viewmenu_hasfocus_search]</expression>
+	<expression name="viewmenu_icons_full">$EXP[viewmenu_hasfocus_search] | !Control.IsVisible(5007)</expression><!-- the icons at full strength: with search focused, and as the menu leaves from it -->
 	<expression name="viewmenu_library_scanning">[Window.Is(videos) + Library.IsScanningVideo] | [Window.Is(music) + Library.IsScanningMusic]</expression>
 	<variable name="label_viewmenu_library">
 		<value condition="$EXP[viewmenu_library_scanning]">$LOCALIZE[13353]</value>
@@ -35,31 +36,41 @@
 	</variable>
 
 	<include name="viewmenu">
-		<include content="grp_viewmenu_panel"><!-- the icon strip's, with search focused: in with the menu's slide, 1x late over 1x; out at once, as the icons,
-		     which 3000's <visible> drops with focus while only the empty group slides back -->
+		<control type="group" id="5007"><!-- the rows have focus, or had it under 1x ago: their icons keep the rows' look while the menu leaves (viewmenu_icons_full) -->
+			<visible>$EXP[viewmenu_hasfocus_items]</visible>
+			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+		</control>
+		<include content="grp_viewmenu_panel"><!-- the icon strip's: slides in from the screen's edge growing from its left edge, the icons 0.25x behind, and back out.
+		     No fade: Kodi fades each image alone, so the squidink floor would show through the blur mid-fade -->
 			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" /><!-- the backstage's (tpl_window) -->
 			<param name="height" value="720" /><!-- 180-900: 10 of panel round the rows' 190-890, as at the sides; the band most views' art keeps (Ash, 1A) -->
 			<param name="top" value="180" />
 			<param name="width" value="120" />
-			<include content="ani_conditional_fade1x_delay1x">
-				<param name="condition" value="$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)" /><!-- the menu is up: its group's <visible> with focus in it -->
-			</include>
+			<animation type="Conditional" condition="![$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]"><!-- shut: at x -120 and 85 %, off screen -->
+				<effect type="slide" start="0,0" end="-120,0" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="zoom" start="100" end="85" center="0,540" time="transition_1x" tween="sine" easing="inout" />
+			</animation>
 		</include>
-		<include content="grp_viewmenu_panel"><!-- the rows': the left half, in and out with the view's text (ani_conditional_viewmenu) -->
+		<include content="grp_viewmenu_panel"><!-- the rows': the left half, grown out of the strip's panel from its left edge as the rows take focus; shrunk back
+		     into it after, or to the screen's edge as the menu shuts, then cut where nothing shows. No fade, as the strip's -->
 			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" />
 			<param name="height" value="1080" />
 			<param name="width" value="960" />
-			<include content="efx_focus_dim">
+			<animation effect="zoom" start="100" end="12.5,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180) + !$EXP[viewmenu_hasfocus_items]">Conditional</animation><!-- search: the strip's 120 × 720 -->
+			<animation effect="zoom" start="100" end="0,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="![$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">Conditional</animation><!-- shut: to the edge -->
+			<include content="ani_{type}_fade"><!-- the cut once a shrink lands: a zero-length fade would ignore its delay (CAnimation::Calculate) -->
 				<param name="condition" value="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]" />
+				<param name="delay" value="1x" />
 				<param name="end" value="0" />
+				<param name="start" value="100" />
+				<param name="time" value="0.1x" />
+				<param name="type" value="Conditional" />
 			</include>
 		</include>
 		<control type="group">
 			<visible>$EXP[window_active_$PARAM[window]] | [$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]</visible><!-- stays up through a level switch it started -->
-			<left>-840</left>
 			<width>840</width><!-- 3000 takes this width and clips to it: the rows reach 730 before their own slide, which carries the clip along -->
 			<height>1080</height>
-			<animation effect="slide" start="0,0" end="840,0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation>
 			<include content="ani_visible_fade1x_delay1x" />
 			<control type="grouplist" id="3000">
 				<visible allowhiddenfocus="true">$EXP[viewmenu_hasfocus]</visible>
@@ -72,7 +83,14 @@
 				<onright>50</onright>
 				<onback>50</onback><!-- a bare id, so Back is always consumed and never falls through to the parent folder -->
 				<defaultcontrol always="true">3002</defaultcontrol>
-				<include content="ani_visible_fade1x" />
+				<animation type="Visible"><!-- in 0.25x behind the strip's panel. The fade starts at once: a delayed Visible leg would hold 3000 hidden -->
+					<effect type="fade" start="0" end="100" time="transition_1.25x" tween="sine" easing="inout" />
+					<effect type="slide" start="-60,0" end="0,0" time="transition_1x" delay="transition_0.25x" tween="sine" easing="inout" />
+				</animation>
+				<animation type="Hidden"><!-- out with the panel: Kodi keeps 3000 drawn until this ends -->
+					<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
+					<effect type="slide" start="0,0" end="-60,0" time="transition_1x" tween="sine" easing="inout" />
+				</animation>
 				<control type="button" id="3002"><!-- the way in. Menu on the rail goes back to the view first (4102 scrolls the art back, 50 runs its region reset),
 				     then presses Menu again there: the menu only ever opens from the view, and Kodi's Menu toggle returns to 50.
 				     The entry hold counts as the rail: 3100's onunfocus clear of secondary_held is still queued when these are read -->
@@ -95,7 +113,7 @@
 					<align>center</align>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<animation effect="slide" start="0,0" end="110,0" time="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus_items]">Conditional</animation><!-- out to x 120 on the half panel as the rows take focus, the icons with them -->
+					<animation effect="slide" start="0,0" end="110,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus_items]">Conditional</animation><!-- out to x 120 on the half panel as the rows take focus, the icons with them -->
 					<include content="viewmenu_shortcuts" />
 					<include content="viewmenu_items">
 						<param name="window" value="$PARAM[window]" />
@@ -105,20 +123,21 @@
 		</control>
 	</include>
 
-	<include name="ani_conditional_viewmenu"><!-- a view's text fades with the panel while the menu's rows have focus, the art undimmed (Ash, N248, N264); not under search alone. The PVR
-	     windows' too (no search row). Not on Home, whose 3000 is its main menu: its billboard and showcase widgets share these bodies -->
-		<include content="efx_focus_dim">
-			<param name="condition" value="$EXP[viewmenu_hasfocus_items] + !Window.Is(home)" />
-			<param name="end" value="0" />
+	<include name="ani_conditional_viewmenu"><!-- a view's text out as the panel grows under the rows' focus, the art undimmed (Ash, N248, N264); back 1x after, once it has gone
+	     (Ash, 3 Dec). Not under search alone; the PVR windows' too. Not on Home, whose 3000 is its main menu: its widgets share these bodies -->
+		<include content="ani_conditional_fade1x">
+			<param name="condition" value="!$EXP[viewmenu_hasfocus_items] | Window.Is(home)" />
+			<param name="delay" value="1x" />
+			<param name="fadeout_time" value="1x" />
 		</include>
 	</include>
 
-	<include name="ani_conditional_viewmenu_strip"><!-- a view with text under the icon strip steps right while the strip shows, on the menu's slide (Ash, N248):
-	     the strip's condition and clock, back over 1x from where it is -->
+	<include name="ani_conditional_viewmenu_strip"><!-- a view with text under the icon strip steps right while the strip shows, on the strip panel's slide (Ash, N248):
+	     its condition and clock, back over 1x from where it is -->
 		<param name="left" /><!-- the step: just enough to clear the strip's 120 -->
 		<param name="window" />
 		<definition>
-			<animation effect="slide" start="0,0" end="$PARAM[left],0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="$PARAM[left],0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)">Conditional</animation>
 		</definition>
 	</include>
 
@@ -162,12 +181,22 @@
 		<param name="view" /><!-- the window's view: the guide's grid 10, the lists' 50 -->
 		<param name="window" /><!-- pvrguide | pvrchannels | pvrrecordings: picks viewmenu_items_{window} -->
 		<definition>
-			<include content="grp_viewmenu_panel"><!-- the media menu's expanded panel, in and out with the slide -->
+			<control type="group" id="5007"><!-- as the media menu's: the shortcut icon keeps the rows' look while the menu leaves (viewmenu_icons_full) -->
+				<visible>$EXP[viewmenu_hasfocus_items]</visible>
+				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+			</control>
+			<include content="grp_viewmenu_panel"><!-- the media menu's expanded panel, grown from the screen's left edge with the rows' slide and back to it,
+			     then cut; no fade, as the media menu's -->
 				<param name="height" value="1080" />
 				<param name="width" value="960" />
-				<include content="efx_focus_dim">
+				<animation effect="zoom" start="100" end="0,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="!$EXP[viewmenu_hasfocus]">Conditional</animation>
+				<include content="ani_{type}_fade">
 					<param name="condition" value="!$EXP[viewmenu_hasfocus]" />
+					<param name="delay" value="1x" />
 					<param name="end" value="0" />
+					<param name="start" value="100" />
+					<param name="time" value="0.1x" />
+					<param name="type" value="Conditional" />
 				</include>
 				<include content="ani_windowopen/close_fade1x_delay1x" /><!-- out with the window's content group on a close from the menu -->
 			</include>
@@ -190,7 +219,7 @@
 				<left>-840</left>
 				<width>840</width>
 				<height>1080</height>
-				<animation effect="slide" start="0,0" end="840,0" time="transition_1x" tween="circle" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="840,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation><!-- inside the panel's grow both ways -->
 				<include content="ani_windowopen/close_fade1x_delay1x" /><!-- out with the panel and the window's content group on a close from the menu -->
 				<control type="grouplist" id="3000"><!-- the rows as the views' 3001 with focus: x 120, 7 in view, y 190-890 centred on 540; no rail, so every exit is the view -->
 					<visible allowhiddenfocus="true">$EXP[viewmenu_hasfocus]</visible>
@@ -208,7 +237,7 @@
 					<onright>$PARAM[view]</onright>
 					<onback>$PARAM[view]</onback><!-- bare id so Back is consumed and never leaves the window or folder -->
 					<defaultcontrol always="true">3020</defaultcontrol><!-- the top row, as the views' search -->
-					<include content="ani_visible_fade1x" />
+					<include content="ani_visible/hidden_fade1x" /><!-- out with the slide back: Kodi keeps 3000 drawn until the fade ends -->
 					<include content="viewmenu_shortcuts">
 						<param name="media" value="false" />
 					</include>
@@ -243,7 +272,7 @@
 					<height>48</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="ghosted">icons/MagnifyingGlass.png</texture>
-					<animation effect="fade" start="100" end="50" condition="!ControlGroup(3010).HasFocus">Conditional</animation>
+					<animation effect="fade" start="100" end="50" condition="!ControlGroup(3010).HasFocus + !$EXP[viewmenu_icons_full]">Conditional</animation><!-- as the rows' icons: no step as the menu leaves -->
 				</control>
 				<include content="btn_typed_underline">
 					<param name="edit" value="19" />
@@ -299,7 +328,9 @@
 				</focusedlayout>
 				<onfocus condition="$PARAM[media]">SetProperty(from_interlude,true,home)</onfocus>
 				<include content="efx_label_retract">
-					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+					<param name="condition" value="!$EXP[viewmenu_hasfocus_items]" />
+					<param name="slide" value="20" />
+					<param name="slide_tween" value="sine" />
 				</include>
 			</control>
 			<control type="image" id="3021">
@@ -309,12 +340,12 @@
 				<height>100</height>
 				<aspectratio>keep</aspectratio>
 				<texture fallback="DefaultShortcut.png" colordiffuse="ghosted">$INFO[Container(3020).ListItem.Icon]</texture>
-				<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_hasfocus_search]">Conditional</animation><!-- full strength with search focused: only the icons show -->
+				<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_icons_full]">Conditional</animation><!-- full strength with search focused: only the icons show -->
 			</control>
 		</definition>
 	</include>
 
-	<include name="viewmenu_shortcuts_layout"><!-- the other rows' fill, track and bar as images; with search focused the list's retract hides them -->
+	<include name="viewmenu_shortcuts_layout"><!-- the other rows' fill, track and bar as images; while the rows lack focus the list's retract hides them -->
 		<control type="image">
 			<texture colordiffuse="ghosted5">common/white.png</texture>
 		</control>
@@ -340,7 +371,7 @@
 			<width>48</width>
 			<height>100</height>
 			<aspectratio>keep</aspectratio>
-			<texture colordiffuse="ghosted">icons/CaretCircleLeftRight.png</texture>
+			<texture colordiffuse="ghosted">icons/CaretCircleLeftRight_filled.png</texture><!-- filled, as the other in-row glyphs on a focused row -->
 		</control>
 	</include>
 
@@ -586,7 +617,7 @@
 		<param name="textwidth" default="590" /><!-- 520 on a radio row, so a long label stops 30 short of the glyph (610 + 40.5, less the 100 offset) -->
 		<definition>
 			<include content="btn_icon">
-				<param name="focus" value="$EXP[viewmenu_hasfocus_search]" /><!-- full strength with search focused: only the icons show -->
+				<param name="focus" value="$EXP[viewmenu_icons_full]" /><!-- full strength with search focused: only the icons show -->
 				<param name="height" value="100" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="img" value="$PARAM[img]" />
@@ -600,11 +631,13 @@
 				<param name="type" value="$PARAM[type]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="720" />
-				<texturefocus colordiffuse="ghosted5">common/white.png</texturefocus><!-- the row fill on the panel, hidden with the label by the retract while search has focus; 96/97 draw the bar and track over it -->
+				<texturefocus colordiffuse="ghosted5">common/white.png</texturefocus><!-- the row fill on the panel, hidden with the label by the retract while the rows lack focus; 96/97 draw the bar and track over it -->
 				<texturenofocus colordiffuse="ghosted5">common/white.png</texturenofocus>
 				<nested />
 				<include content="efx_label_retract">
-					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+					<param name="condition" value="!$EXP[viewmenu_hasfocus_items]" />
+					<param name="slide" value="20" /><!-- from 80, clear of the icon at 26-74 -->
+					<param name="slide_tween" value="sine" />
 				</include>
 			</include>
 			<control type="image" id="97$PARAM[id]"><!-- the 2px track; an id like 98's, so the grouplist's up/down chain runs past it -->
@@ -614,7 +647,9 @@
 				<height>100</height>
 				<texture border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texture>
 				<include content="efx_label_retract">
-					<param name="condition" value="$EXP[viewmenu_hasfocus_search]" />
+					<param name="condition" value="!$EXP[viewmenu_hasfocus_items]" />
+					<param name="slide" value="20" />
+					<param name="slide_tween" value="sine" />
 				</include>
 			</control>
 			<control type="image" id="96$PARAM[id]"><!-- the 4px focus bar, as the shortcuts list's -->
