@@ -110,7 +110,8 @@
 	<expression name="infoscreen_wikidata_story">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) | $EXP[infoscreen_plot_member] | $EXP[infoscreen_story_band] | [String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))]</expression><!-- the Plot tab's values from 9000: Based on or an artist's line, the band, a show's tagline -->
 	<expression name="infoscreen_grid_landing">[$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_grid] | Control.IsVisible(6056)]] | [$EXP[infoscreen_tmdb_landed] + [String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)]]</expression><!-- the grid shows a Wikidata value now or did a frame ago,
 	     or a show's TMDb answer lands (a season's Created by too): it changes -->
-	<expression name="infoscreen_stack_landing">$EXP[infoscreen_grid_landing] + String.IsEqual(ListItem.DBType,artist)</expression><!-- an artist's Labels may change its grid's rows, moving the centred stack: all of it goes -->
+	<expression name="infoscreen_stack_landing">$EXP[infoscreen_grid_landing] + [String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,season)]</expression><!-- an artist's Labels may change its grid's rows, a season's Created by its lines (its spacers),
+	     moving the centred stack: all of it goes -->
 	<expression name="infoscreen_story_landing">[$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]] | [$EXP[infoscreen_tmdb_landed] + [[String.IsEqual(ListItem.DBType,tvshow) + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]] | [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1)) + !Control.IsVisible(6044)]]]</expression><!-- the Plot tab's story line and a show's tagline, as the grid;
 	     TMDb's answer replays a show's page, another's only when it brings the band's original language (6044: none last frame): an English film's, or a refresh of one already shown, changes nothing -->
 	<include name="prb_wikidata_landing"><!-- last frame's state, for the tests above: mounted after every block that reads them (blk_infoscreen_plot's end), so on the re-serve's frame those still read the old one -->
@@ -134,16 +135,17 @@
 	<!-- details page: art on the right, the identity, meta row, progress row and grid centred on it in a grouplist -->
 	<!-- the details page's stagger: the art leads with the widget entrance, then the logo, the meta and progress rows and the
 	     grid's two columns take the text entrance a 0.375x step apart -->
-	<include name="efx_infoscreen_step1"><!-- an artist's waits for 9000: Most played and Labels add grid rows, moving the centred stack, so it settles first -->
+	<include name="efx_infoscreen_step1"><!-- an artist's and a season's wait for 9000: an artist's Most played and Labels add grid rows, a season's Created by and Studio
+		 take lines (its spacers), moving the centred stack, so it settles first -->
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in] + [!String.IsEqual(ListItem.DBType,artist) | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
 			<param name="delay_fade" value="0.375x" />
 			<param name="delay_zoom_slide" value="0.625x" />
 		</include>
 	</include>
-	<include name="efx_infoscreen_step2"><!-- a film in a collection waits for 9000 too: its meta row ends with 9000's short collection name -->
+	<include name="efx_infoscreen_step2"><!-- an artist and a season as step1; a film in a collection waits for 9000 too: its meta row ends with 9000's short collection name -->
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + String.IsEmpty(ListItem.Set)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season) + String.IsEmpty(ListItem.Set)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
 			<param name="delay_fade" value="0.75x" />
 			<param name="delay_zoom_slide" value="1x" />
 		</include>
