@@ -4,7 +4,8 @@
 	<expression name="viewmenu_hasfocus">ControlGroup(3000).HasFocus</expression>
 	<expression name="viewmenu_hasfocus_search">ControlGroup(3010).HasFocus | Control.HasFocus(3002)</expression><!-- 3002: the frame the menu's way in holds focus reads as the search row it hands on to -->
 	<expression name="viewmenu_hasfocus_items">$EXP[viewmenu_hasfocus] + !$EXP[viewmenu_hasfocus_search]</expression>
-	<expression name="viewmenu_icons_full">$EXP[viewmenu_hasfocus_search] | !Control.IsVisible(5007)</expression><!-- the icons at full strength: with search focused, and as the menu leaves from it -->
+	<expression name="viewmenu_rows_latched">Control.IsVisible(5007)</expression><!-- the rows have focus, or had it under 1x ago: false at rest, so keying on it plays nothing in a new item layout -->
+	<expression name="viewmenu_icons_only">$EXP[viewmenu_hasfocus_search] | !$EXP[viewmenu_rows_latched]</expression><!-- the rows' labels retracted, their icons at full strength: with search focused, and as the menu leaves from it -->
 	<expression name="viewmenu_library_scanning">[Window.Is(videos) + Library.IsScanningVideo] | [Window.Is(music) + Library.IsScanningMusic]</expression>
 	<variable name="label_viewmenu_library">
 		<value condition="$EXP[viewmenu_library_scanning]">$LOCALIZE[13353]</value>
@@ -36,7 +37,7 @@
 	</variable>
 
 	<include name="viewmenu">
-		<control type="group" id="5007"><!-- the rows have focus, or had it under 1x ago: their icons keep the rows' look while the menu leaves (viewmenu_icons_full) -->
+		<control type="group" id="5007"><!-- the rows have focus, or had it under 1x ago (viewmenu_rows_latched): the rows keep their look as the menu leaves, and the view's text waits for it -->
 			<visible>$EXP[viewmenu_hasfocus_items]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
@@ -123,12 +124,11 @@
 		</control>
 	</include>
 
-	<include name="ani_conditional_viewmenu"><!-- a view's text out as the panel grows under the rows' focus, the art undimmed (Ash, N248, N264); back 1x after, once it has gone
-	     (Ash, 3 Dec). Not under search alone; the PVR windows' too. Not on Home, whose 3000 is its main menu: its widgets share these bodies -->
-		<include content="ani_conditional_fade1x">
-			<param name="condition" value="!$EXP[viewmenu_hasfocus_items] | Window.Is(home)" />
-			<param name="delay" value="1x" />
-			<param name="fadeout_time" value="1x" />
+	<include name="ani_conditional_viewmenu"><!-- a view's text out as the panel grows under the rows' focus, the art undimmed (Ash, N248, N264); back once it has gone, the latch's 1x
+	     after (Ash, 3 Dec). Not under search alone; the PVR windows' too. Home and the dialogs that share these bodies have no 5007 -->
+		<include content="efx_focus_dim">
+			<param name="condition" value="$EXP[viewmenu_rows_latched]" />
+			<param name="end" value="0" />
 		</include>
 	</include>
 
@@ -181,7 +181,7 @@
 		<param name="view" /><!-- the window's view: the guide's grid 10, the lists' 50 -->
 		<param name="window" /><!-- pvrguide | pvrchannels | pvrrecordings: picks viewmenu_items_{window} -->
 		<definition>
-			<control type="group" id="5007"><!-- as the media menu's: the shortcut icon keeps the rows' look while the menu leaves (viewmenu_icons_full) -->
+			<control type="group" id="5007"><!-- as the media menu's (viewmenu_rows_latched) -->
 				<visible>$EXP[viewmenu_hasfocus_items]</visible>
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
@@ -204,7 +204,7 @@
 				<width>960</width>
 				<height>150</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include content="efx_focus_dim"><!-- the panel's fades -->
+				<include content="efx_focus_dim"><!-- in and out with the menu over the panel's grow: text doesn't scale -->
 					<param name="condition" value="!$EXP[viewmenu_hasfocus]" />
 					<param name="end" value="0" />
 				</include>
@@ -272,7 +272,7 @@
 					<height>48</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="ghosted">icons/MagnifyingGlass.png</texture>
-					<animation effect="fade" start="100" end="50" condition="!ControlGroup(3010).HasFocus + !$EXP[viewmenu_icons_full]">Conditional</animation><!-- as the rows' icons: no step as the menu leaves -->
+					<animation effect="fade" start="100" end="50" condition="!ControlGroup(3010).HasFocus + !$EXP[viewmenu_icons_only]">Conditional</animation><!-- as the rows' icons: no step as the menu leaves -->
 				</control>
 				<include content="btn_typed_underline">
 					<param name="edit" value="19" />
@@ -328,7 +328,7 @@
 				</focusedlayout>
 				<onfocus condition="$PARAM[media]">SetProperty(from_interlude,true,home)</onfocus>
 				<include content="efx_label_retract">
-					<param name="condition" value="!$EXP[viewmenu_hasfocus_items]" />
+					<param name="condition" value="$EXP[viewmenu_icons_only]" />
 					<param name="slide" value="20" />
 					<param name="slide_tween" value="sine" />
 				</include>
@@ -340,7 +340,7 @@
 				<height>100</height>
 				<aspectratio>keep</aspectratio>
 				<texture fallback="DefaultShortcut.png" colordiffuse="ghosted">$INFO[Container(3020).ListItem.Icon]</texture>
-				<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_icons_full]">Conditional</animation><!-- full strength with search focused: only the icons show -->
+				<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_icons_only]">Conditional</animation><!-- full strength with search focused: only the icons show -->
 			</control>
 		</definition>
 	</include>
@@ -617,7 +617,7 @@
 		<param name="textwidth" default="590" /><!-- 520 on a radio row, so a long label stops 30 short of the glyph (610 + 40.5, less the 100 offset) -->
 		<definition>
 			<include content="btn_icon">
-				<param name="focus" value="$EXP[viewmenu_icons_full]" /><!-- full strength with search focused: only the icons show -->
+				<param name="focus" value="$EXP[viewmenu_icons_only]" /><!-- full strength with search focused: only the icons show -->
 				<param name="height" value="100" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="img" value="$PARAM[img]" />
@@ -635,7 +635,7 @@
 				<texturenofocus colordiffuse="ghosted5">common/white.png</texturenofocus>
 				<nested />
 				<include content="efx_label_retract">
-					<param name="condition" value="!$EXP[viewmenu_hasfocus_items]" />
+					<param name="condition" value="$EXP[viewmenu_icons_only]" />
 					<param name="slide" value="20" /><!-- from 80, clear of the icon at 26-74 -->
 					<param name="slide_tween" value="sine" />
 				</include>
@@ -647,7 +647,7 @@
 				<height>100</height>
 				<texture border="5,0,0,0" infill="false" colordiffuse="ghosted10">controls/Sideline.png</texture>
 				<include content="efx_label_retract">
-					<param name="condition" value="!$EXP[viewmenu_hasfocus_items]" />
+					<param name="condition" value="$EXP[viewmenu_icons_only]" />
 					<param name="slide" value="20" />
 					<param name="slide_tween" value="sine" />
 				</include>
