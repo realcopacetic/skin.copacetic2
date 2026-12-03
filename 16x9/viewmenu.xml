@@ -47,19 +47,20 @@
 			<param name="height" value="720" /><!-- 180-900: 10 of panel round the rows' 190-890, as at the sides; the band most views' art keeps (Ash, 1A) -->
 			<param name="top" value="180" />
 			<param name="width" value="120" />
-			<animation type="Conditional" condition="![$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]"><!-- shut: at x -120 and 85 %, off screen -->
-				<effect type="slide" start="0,0" end="-120,0" time="transition_1x" tween="sine" easing="inout" />
-				<effect type="zoom" start="100" end="85" center="0,540" time="transition_1x" tween="sine" easing="inout" />
-			</animation>
+			<include content="ani_conditional_viewmenu_shut">
+				<param name="window" value="$PARAM[window]" />
+			</include>
 		</include>
-		<include content="grp_viewmenu_panel"><!-- the rows': the left half, grown out of the strip's panel from its left edge as the rows take focus; shrunk back
-		     into it after, or to the screen's edge as the menu shuts, then cut where nothing shows. No fade, as the strip's -->
+		<include content="grp_viewmenu_panel"><!-- the rows': the left half, grown out of the strip's panel from its left edge as the rows take focus and shrunk back
+		     into it after, riding the strip's own motion, then cut once it lands. No fade, as the strip's -->
 			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" />
 			<param name="height" value="1080" />
 			<param name="width" value="960" />
-			<animation effect="zoom" start="100" end="12.5,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180) + !$EXP[viewmenu_hasfocus_items]">Conditional</animation><!-- search: the strip's 120 × 720 -->
-			<animation effect="zoom" start="100" end="0,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="![$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">Conditional</animation><!-- shut: to the edge -->
-			<include content="ani_{type}_fade"><!-- the cut once a shrink lands: a zero-length fade would ignore its delay (CAnimation::Calculate) -->
+			<include content="ani_conditional_viewmenu_shut"><!-- first: Kodi applies a control's later animations to it first (matrix *= each), so this moves the shrunk panel with the strip -->
+				<param name="window" value="$PARAM[window]" />
+			</include>
+			<animation effect="zoom" start="100" end="12.5,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">Conditional</animation><!-- the strip's 120 × 720 -->
+			<include content="ani_{type}_fade"><!-- the cut once the shrink lands: a zero-length fade would ignore its delay (CAnimation::Calculate) -->
 				<param name="condition" value="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]" />
 				<param name="delay" value="1x" />
 				<param name="end" value="0" />
@@ -69,7 +70,7 @@
 			</include>
 		</include>
 		<control type="group">
-			<visible>$EXP[window_active_$PARAM[window]] | [$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]</visible><!-- stays up through a level switch it started -->
+			<visible>$EXP[window_active_$PARAM[window]] | [$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)] | Control.IsVisible(3000)</visible><!-- stays up through a level switch it started, and through 3000's Hidden leg -->
 			<width>840</width><!-- 3000 takes this width and clips to it: the rows reach 730 before their own slide, which carries the clip along -->
 			<height>1080</height>
 			<include content="ani_visible_fade1x_delay1x" />
@@ -84,13 +85,13 @@
 				<onright>50</onright>
 				<onback>50</onback><!-- a bare id, so Back is always consumed and never falls through to the parent folder -->
 				<defaultcontrol always="true">3002</defaultcontrol>
-				<animation type="Visible"><!-- in 0.25x behind the strip's panel. The fade starts at once: a delayed Visible leg would hold 3000 hidden -->
+				<animation type="Visible"><!-- in 0.25x behind the strip's panel, as far, so the icons never pass its edge. The fade starts at once: a delayed Visible leg would hold 3000 hidden -->
 					<effect type="fade" start="0" end="100" time="transition_1.25x" tween="sine" easing="inout" />
-					<effect type="slide" start="-60,0" end="0,0" time="transition_1x" delay="transition_0.25x" tween="sine" easing="inout" />
+					<effect type="slide" start="-120,0" end="0,0" time="transition_1x" delay="transition_0.25x" tween="sine" easing="inout" />
 				</animation>
 				<animation type="Hidden"><!-- out with the panel: Kodi keeps 3000 drawn until this ends -->
 					<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
-					<effect type="slide" start="0,0" end="-60,0" time="transition_1x" tween="sine" easing="inout" />
+					<effect type="slide" start="0,0" end="-120,0" time="transition_1x" tween="sine" easing="inout" />
 				</animation>
 				<control type="button" id="3002"><!-- the way in. Menu on the rail goes back to the view first (4102 scrolls the art back, 50 runs its region reset),
 				     then presses Menu again there: the menu only ever opens from the view, and Kodi's Menu toggle returns to 50.
@@ -130,6 +131,17 @@
 			<param name="condition" value="$EXP[viewmenu_rows_latched]" />
 			<param name="end" value="0" />
 		</include>
+	</include>
+
+	<include name="ani_conditional_viewmenu_shut"><!-- the panels' while the menu is shut: the strip's at x -120 and 85 % from its left edge, off screen;
+	     in and out over 1x from where they are -->
+		<param name="window" />
+		<definition>
+			<animation type="Conditional" condition="![$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">
+				<effect type="slide" start="0,0" end="-120,0" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="zoom" start="100" end="85" center="0,540" time="transition_1x" tween="sine" easing="inout" />
+			</animation>
+		</definition>
 	</include>
 
 	<include name="ani_conditional_viewmenu_strip"><!-- a view with text under the icon strip steps right while the strip shows, on the strip panel's slide (Ash, N248):
