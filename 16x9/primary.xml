@@ -1,30 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- Primary views: the media windows' view container, its focus hooks, navigation and item layouts. -->
 
 	<include name="atr_folderwatch">
-		<!-- folder change latch: a new listing rebuilds and refocuses this layout. Mounted only in media windows.
-		     onfocus is thread-messaged, so the path lands next frame whatever the processing order (notes: Levels) -->
-		<onfocus condition="$EXP[folder_changed] + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus><!-- a trailer never outlives its listing: pause and hide it -->
+		<!-- onfocus is thread-messaged, so the path lands next frame whatever the processing order. -->
+		<onfocus condition="$EXP[folder_changed] + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus>
 		<onfocus condition="$EXP[folder_changed] + $EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onfocus>
-		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus><!-- a new listing is a new visit: the item's trailer may play again -->
-		<onfocus condition="$EXP[folder_changed]">SetProperty(typewriter_current_4020,scroll,home)</onfocus><!-- a new listing moves no selection, so atr_typewriter_reset never runs: retire the old line here, with no helper run -->
+		<!-- A new listing is a new visit, so the item's trailer may play again. -->
+		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
+		<!-- A new listing moves no selection, so atr_typewriter_reset never runs: retire the old line here. -->
+		<onfocus condition="$EXP[folder_changed]">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
 		<onfocus condition="$EXP[folder_changed]">Control.SetHidden(4020)</onfocus>
-		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(folder_path)) + !String.IsEmpty(Window(home).Property(videos_start))">ClearProperty(videos_start,home)</onfocus><!-- a move off a season start: Back is Kodi's again (atr_season_tabs_back). A tab step records its listing first (btn_season_tabs_settle, 3610's Down and OK), so it never reads as one -->
-		<onfocus condition="$EXP[folder_changed]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onfocus><!-- quoted: a plugin path's comma would split the builtin's params -->
-		<include content="atr_window_landing" /><!-- not folder_path: the "" root (sources) writes an empty path -->
+		<!-- A tab step records its listing first (btn_season_tabs_settle), so it never reads as a move off a season start. -->
+		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(folder_path)) + !String.IsEmpty(Window(home).Property(videos_start))">ClearProperty(videos_start,home)</onfocus>
+		<!-- Quoted: a plugin path's comma would split the builtin's params. -->
+		<onfocus condition="$EXP[folder_changed]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onfocus>
+		<!-- Not folder_path: the root (sources) writes an empty path. -->
+		<include content="atr_window_landing" />
 	</include>
 
 	<include name="tpl_vues">
-		<param name="jumpbar_blank" /><!-- false for strip: a jump rides its ladders like a key press; the other views blank and fade back -->
+		<param name="jumpbar_blank" />
 		<definition>
 			<include content="grp_wrapper">
 				<include content="ani_conditional_fade1x_delay1x">
-					<param name="condition" value="!$EXP[level_switching] + [!$EXP[contextmenu_thumbnail] | $EXP[hud_art_fullscreen_$PARAM[window]]]" /><!-- fullscreen art stays under the context menu thumb, dimmed -->
+					<param name="condition" value="!$EXP[level_switching] + [!$EXP[contextmenu_thumbnail] | $EXP[hud_art_fullscreen_$PARAM[window]]]" />
 				</include>
-				<include content="efx_widget_conditional"><!-- a season tab step: out at once, back with the dual widgets' entrance once the new season is in (5003) -->
+				<include content="efx_widget_conditional">
 					<param name="condition" value="!$EXP[season_tabs_stepping] + !Control.IsVisible(5003)" />
 				</include>
-				<control type="group"><!-- the view's art only: the container (and the list's rows) stay up through a jump -->
+				<control type="group">
 					<include content="efx_jumpbar_blank" condition="$PARAM[jumpbar_blank]" />
 					<include content="vue_$PARAM[layout]">
 						<param name="addon_icon" value="$PARAM[addon_icon]" />
@@ -52,7 +57,8 @@
 		<param name="layout_height" default="320" />
 		<param name="layout_width" default="640" />
 		<param name="parallax" default="false" />
-		<param name="unwrapped" default="false" /><!-- true for list and for showcase (mappings_views): a lone item takes Up and Down without wrapping. A vertical view must pass it: there's no wrapping vertical variant -->
+		<!-- A vertical view must pass it: there's no wrapping vertical variant. -->
+		<param name="unwrapped" default="false" />
 		<definition>
 			<control type="fixedlist" id="$PARAM[id]">
 				<visible>$PARAM[visible]</visible>
@@ -78,7 +84,7 @@
 				</include>
 				<include content="atr_navigation_primary_vertical_unwrapped" condition="$PARAM[unwrapped]">
 					<param name="id" value="$PARAM[id]" />
-					<param name="wrap_from" value="2" /><!-- a fixedlist: one item a step -->
+					<param name="wrap_from" value="2" />
 				</include>
 				<include content="atr_region_reset">
 					<param name="region" value="primary" />
@@ -95,8 +101,8 @@
 		</definition>
 	</include>
 
-	<include name="blk_focus_hooks_primary"><!-- per-item focus hooks for every primary view container's focusedlayout -->
-		<param name="constructed" default="true" /><!-- false for grid/marquee: no slot hooks, parallax or secondary rail -->
+	<include name="blk_focus_hooks_primary">
+		<param name="constructed" default="true" />
 		<param name="parallax" default="false" />
 		<definition>
 			<include content="btn_hidden_focus">
@@ -116,7 +122,8 @@
 				<param name="enabled" value="$EXP[trailer_visible_$PARAM[window]]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
-			<include content="blk_season_tabs_double_tap"><!-- last: its SetFocus(3610) runs after the arrival's own hooks -->
+			<!-- Last: its SetFocus(3610) runs after the arrival's own hooks. -->
+			<include content="blk_season_tabs_double_tap">
 				<param name="id" value="$PARAM[id]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
@@ -127,9 +134,9 @@
 		<onup condition="!$EXP[trailer_playing] + !$EXP[season_tabs_ready]">SetFocus(3000,0,absolute)</onup>
 		<onup condition="$EXP[trailer_playing]">PlayerControl(Stop)</onup>
 		<ondown condition="$EXP[trailer_playing]">PlayerControl(Stop)</ondown>
-		<ondown condition="!$EXP[trailer_playing] + $EXP[secondary_hold]">SetProperty(secondary_held,true,home)</ondown><!-- entry hold: with a jumpbar to double-tap to, focus moves to the rail at once and the region scroll waits 1x (secondary.xml) -->
+		<ondown condition="!$EXP[trailer_playing] + $EXP[secondary_hold]">SetProperty(secondary_held,true,home)</ondown>
 		<ondown condition="!$EXP[trailer_playing] + $EXP[secondary_hold]">SetFocus(3100,0)</ondown>
-		<ondown condition="!$EXP[trailer_playing] + $EXP[secondary_route] + !$EXP[secondary_hold]">SetFocus(4101)</ondown><!-- no double tap to wait for: 4101 scrolls the region at once -->
+		<ondown condition="!$EXP[trailer_playing] + $EXP[secondary_route] + !$EXP[secondary_hold]">SetFocus(4101)</ondown>
 		<ondown condition="!$EXP[trailer_playing] + !$EXP[secondary_present] + $EXP[jumpbutton_visible]">62</ondown>
 		<ondown condition="!$EXP[trailer_playing] + !$EXP[secondary_present] + $EXP[jumpbar_entry_bar]">63</ondown>
 		<onleft>$PARAM[id]</onleft>
@@ -139,8 +146,8 @@
 		<include content="atr_season_tabs_back" />
 	</include>
 
-	<include name="atr_navigation_primary_vertical_unwrapped"><!-- Up from the top row: the season tabs, else wrap. Below wrap_from items (Kodi's ".." included)
-	     Up and Down hold a noop and no id, so Kodi doesn't wrap a lone row onto itself, which still pulses OnNext -->
+	<!-- Below wrap_from items Up and Down hold a noop and no id, so Kodi doesn't wrap a lone row onto itself. -->
+	<include name="atr_navigation_primary_vertical_unwrapped">
 		<onup condition="Integer.IsLess(Container($PARAM[id]).NumAllItems,$PARAM[wrap_from])">noop</onup>
 		<onup condition="[$EXP[trailer_playing] | !$EXP[season_tabs_ready]] + !Integer.IsLess(Container($PARAM[id]).NumAllItems,$PARAM[wrap_from])">$PARAM[id]</onup>
 		<ondown condition="Integer.IsLess(Container($PARAM[id]).NumAllItems,$PARAM[wrap_from])">noop</ondown>
@@ -148,11 +155,11 @@
 		<include content="atr_navigation_primary_vertical_sides" />
 	</include>
 
-	<include name="atr_navigation_primary_vertical_sides"><!-- Left and Right, and the season tabs' and trailer's keys, for the vertical views -->
+	<include name="atr_navigation_primary_vertical_sides">
 		<onleft condition="!$EXP[trailer_playing]">SetFocus(3000,0,absolute)</onleft>
 		<onleft condition="$EXP[trailer_playing]">PlayerControl(Stop)</onleft>
 		<onright condition="$EXP[trailer_playing]">PlayerControl(Stop)</onright>
-		<onright condition="!$EXP[trailer_playing] + $EXP[secondary_hold]">SetProperty(secondary_held,true,home)</onright><!-- as horizontal -->
+		<onright condition="!$EXP[trailer_playing] + $EXP[secondary_hold]">SetProperty(secondary_held,true,home)</onright>
 		<onright condition="!$EXP[trailer_playing] + $EXP[secondary_hold]">SetFocus(3100,0)</onright>
 		<onright condition="!$EXP[trailer_playing] + $EXP[secondary_route] + !$EXP[secondary_hold]">SetFocus(4101)</onright>
 		<onright condition="!$EXP[trailer_playing] + !$EXP[secondary_present] + $EXP[jumpbutton_visible]">62</onright>
@@ -175,8 +182,8 @@
 	</include>
 
 	<include name="blk_layouts">
-		<param name="height" default="360" />  <!-- N = 1080/height (vertical views)  -->
-		<param name="width" default="640" />   <!-- N = 1920/width  (horizontal views) -->
+		<param name="height" default="360" />
+		<param name="width" default="640" />
 		<param name="window" default="videos" />
 		<definition>
 			<itemlayout width="$PARAM[width]" height="$PARAM[height]" condition="$EXP[art_fanart_visible_$PARAM[window]]">
@@ -189,7 +196,7 @@
 					<param name="texture" value="$VAR[texture_primary_poster0]" />
 				</include>
 			</itemlayout>
-			<itemlayout width="$PARAM[width]" height="$PARAM[height]"><!-- square fallback -->
+			<itemlayout width="$PARAM[width]" height="$PARAM[height]">
 				<include content="img_layout_preload">
 					<param name="texture" value="$VAR[texture_primary_square0]" />
 				</include>

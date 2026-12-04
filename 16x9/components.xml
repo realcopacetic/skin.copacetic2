@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-
-	<!-- Notes: coding-notes/copacetic/skin/components.md -->
+	<!-- Shared components: the progress bar row and its pill, rings, dividers, wrappers and text pieces. -->
 
 	<include name="atr_offscreen">
 		<param name="height" default="10" />
@@ -36,21 +35,24 @@
 	</include>
 
 	<include name="atr_scrolltime_default">
-		<scrolltime tween="sine" easing="out">300</scrolltime><!-- = transition_1x; scrolltime cannot resolve constants -->
+		<!-- Equals transition_1x: scrolltime can't resolve constants. -->
+		<scrolltime tween="sine" easing="out">300</scrolltime>
 	</include>
 
 	<include name="blk_progressbar">
-		<param name="ids" default="401" /><!-- the control ids' stem: {ids}0 the group (the helper's target_id), 1 progress, 2 count, 3 track, 4 trailer, 5 the Trailer label, 6 the pill on a full bar (the helper's centre_id), 7 and 8 the row's dip latches; an info screen's own bar is 405 -->
-		<param name="textcolor" /><!-- the labels': no default, each caller passes its own (color_progressbar_label_{window}) -->
+		<!-- Id stem: {ids}0 group (helper's target_id), 1 progress, 2 count, 3 track, 4 trailer, 5 Trailer, 6 full-bar pill (centre_id), 7-8 dip latches. -->
+		<param name="ids" default="401" />
+		<param name="textcolor" />
 		<param name="visible" />
 		<param name="window" />
 		<definition>
 			<control type="group" id="$PARAM[ids]0">
 				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[progressbar_ready] + String.StartsWith(Container(9010).ListItem.FileNameAndPath,plugin://) + $PARAM[visible]" /><!-- a progress serve, not the blank item a none answer binds (cast, items with no progress) -->
+					<!-- Only for a progress serve, not the blank item a none answer binds. -->
+					<param name="condition" value="$EXP[progressbar_ready] + String.StartsWith(Container(9010).ListItem.FileNameAndPath,plugin://) + $PARAM[visible]" />
 				</include>
 				<include content="ani_visible_fade1x" />
-				<control type="image" id="$PARAM[ids]3"><!-- the backing track: only under progress, an unwatched count or a trailer, so an unwatched film draws no bar, but on its info screen (progressbar_item_bar) -->
+				<control type="image" id="$PARAM[ids]3">
 					<texture colordiffuse="ghosted10">common/white.png</texture>
 					<include content="ani_conditional_fade1x">
 						<param name="condition" value="$EXP[progressbar_track_visible]" />
@@ -59,22 +61,25 @@
 				<control type="progress" id="$PARAM[ids]1">
 					<info>Container(9010).ListItem.PercentPlayed</info>
 					<texturebg colordiffuse="transparent">common/white.png</texturebg>
-					<include content="ani_conditional_fade1x"><!-- not a picture's: the helper still fills its long edge, which the bar doesn't draw -->
+					<!-- Not for a picture: the helper still fills its long edge, which the bar doesn't draw. -->
+					<include content="ani_conditional_fade1x">
 						<param name="condition" value="Integer.IsGreater(Container(9010).ListItem.PercentPlayed,0) + !$EXP[trailer_playing] + !$EXP[progressbar_picture]" />
 					</include>
 				</control>
-				<control type="grouplist"><!-- trailer track, then Trailer or the context label, arrow, second label and the pill after them: the helper sizes {ids}4 to the bar, so the label always starts 20 after the bar's end; the labels and arrow collapse when hidden, so the pill follows the last one shown -->
-					<visible>!Control.IsVisible($PARAM[ids]8) | [Control.IsVisible($PARAM[ids]7) + String.IsEqual(Container(9010).ListItem.Property(row_flip),true)] | [!Control.IsVisible($PARAM[ids]7) + !String.IsEqual(Container(9010).ListItem.Property(row_flip),true)]</visible><!-- out at once on the frame the helper's row_flip turns (a song heard re-serves the row changed)
-					     against {ids}7's last frame, then back in with the new text; only if its labels or pill showed last frame ({ids}8), so never over an arrival, TMDb's wait or a trailer -->
-					<top>-13</top><!-- the 30 row centred on the 4 px track -->
-					<width>1060</width><!-- from an info screen's x 120 to 20 short of its art (1200): its longest English row, SPECIAL NEXT, the arrow, 12X01 AIRS 28 DEC and a New episodes pill, ends at 997 (an album's #1 album pill after 1H 23M LEFT and TRACK 12 NEXT fits too); a row a translation makes wider drops its arrow and second label (progressbar_row_short) -->
+				<!-- The helper sizes {ids}4 to the bar, so the labels always start 20 after its end. -->
+				<control type="grouplist">
+					<!-- Dips out on the frame the helper's row_flip turns, then back with the new text; only if the row showed last frame ({ids}8). -->
+					<visible>!Control.IsVisible($PARAM[ids]8) | [Control.IsVisible($PARAM[ids]7) + String.IsEqual(Container(9010).ListItem.Property(row_flip),true)] | [!Control.IsVisible($PARAM[ids]7) + !String.IsEqual(Container(9010).ListItem.Property(row_flip),true)]</visible>
+					<top>-13</top>
+					<!-- Ends 20 short of an info screen's art; a row too wide in translation drops its arrow and second label (progressbar_row_short). -->
+					<width>1060</width>
 					<height>30</height>
 					<orientation>horizontal</orientation>
 					<itemgap>20</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="ani_visible_fade1x" />
-					<control type="progress" id="$PARAM[ids]4"><!-- trailer playback; swaps in for {ids}1 on the same track -->
-						<visible>$EXP[progressbar_track_visible] | !$EXP[progressbar_picture]</visible><!-- out of the row for a picture, which has no track: its labels then start at the bar's left -->
+					<control type="progress" id="$PARAM[ids]4">
+						<visible>$EXP[progressbar_track_visible] | !$EXP[progressbar_picture]</visible>
 						<top>13</top>
 						<width>300</width>
 						<height>4</height>
@@ -82,8 +87,8 @@
 						<texturebg colordiffuse="transparent">common/white.png</texturebg>
 						<include content="efx_trailer_playing_show" />
 					</control>
-					<control type="label" id="$PARAM[ids]5"><!-- Trailer, alone in the first slot while one plays. A dip, so nothing moves while seen: it waits 1x, out of the row,
-					     while the row's labels fade out and leave; when the trailer stops they wait until it has faded out and left (Control.IsVisible holds through its fade) -->
+					<!-- A dip: it waits 1x while the row's labels leave; Control.IsVisible holds through a fade, so the row waits for it in turn. -->
+					<control type="label" id="$PARAM[ids]5">
 						<visible>$EXP[progressbar_trailer_visible_$PARAM[window]]</visible>
 						<width>auto</width>
 						<height>30</height>
@@ -91,19 +96,19 @@
 						<label>$LOCALIZE[20410]</label>
 						<font>meta</font>
 						<textcolor>$PARAM[textcolor]</textcolor>
-						<include content="ani_{type}_fade"><!-- reversible both ways: a trailer that stops before it shows takes it back unseen -->
+						<include content="ani_{type}_fade">
 							<param name="delay" value="1x" />
 							<param name="reversible" value="true" />
 							<param name="time" value="1x" />
 							<param name="type" value="Visible" />
 						</include>
-						<include content="ani_hidden_fade"><!-- the trailer's stop; a bar being replaced (a focus move) hides it at once -->
+						<include content="ani_hidden_fade">
 							<param name="condition" value="$EXP[progressbar_ready]" />
 							<param name="reversible" value="true" />
 						</include>
 					</control>
 					<control type="label">
-						<visible>$EXP[progressbar_context_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5) + $EXP[progressbar_row_measured]</visible><!-- a row the helper measures: the labels, arrow and pill after them wait for it (a frame or two after a new item's bind), so the row never shows whole, then short -->
+						<visible>$EXP[progressbar_context_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5) + $EXP[progressbar_row_measured]</visible>
 						<width>auto</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -111,12 +116,12 @@
 						<font>meta</font>
 						<textcolor>$PARAM[textcolor]</textcolor>
 						<include content="ani_visible_fade1x" />
-						<include content="ani_hidden_fade"><!-- a trailer's start: fades out in its slot while Trailer waits (any other hide is at once); a quick stop fades it back -->
+						<include content="ani_hidden_fade">
 							<param name="condition" value="$EXP[trailer_playing]" />
 							<param name="reversible" value="true" />
 						</include>
 					</control>
-					<control type="image"><!-- drawn 90x12 (keep), centred in the row -->
+					<control type="image">
 						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5) + $EXP[progressbar_row_measured]</visible>
 						<width>90</width>
 						<height>30</height>
@@ -130,7 +135,7 @@
 					</control>
 					<control type="label">
 						<visible>$EXP[progressbar_context_second_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5) + $EXP[progressbar_row_measured]</visible>
-						<width>auto</width><!-- codes and times, the longest an album's DISC 2 · TRACK 12 NEXT (287): no free text -->
+						<width>auto</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<label>$VAR[label_progress_context_second]</label>
@@ -142,7 +147,7 @@
 							<param name="reversible" value="true" />
 						</include>
 					</control>
-					<control type="group"><!-- the pill after the labels (Listings, a grid's first column, an info screen's own bar), 20 after the last; back after a trailer only once Trailer has left -->
+					<control type="group">
 						<width>400</width>
 						<height>30</height>
 						<include content="ani_conditional_fade1x">
@@ -156,7 +161,7 @@
 						</include>
 					</control>
 				</control>
-				<control type="group" id="$PARAM[ids]2"><!-- the helper centres it in the bar's unwatched part, so with no progress on the bar's middle -->
+				<control type="group" id="$PARAM[ids]2">
 					<width>45</width>
 					<height>30</height>
 					<control type="button">
@@ -172,9 +177,9 @@
 							<param name="condition" value="$EXP[progressbar_count] + !$EXP[trailer_playing] + !Container.Scrolling" />
 						</include>
 					</control>
-					<control type="group"><!-- New with no bar (unwatched): the pill alone, centred on this group's centre, where the bar would be -->
+					<control type="group">
 						<visible>$EXP[progressbar_pill_alone_visible] + !$EXP[progressbar_pill_start_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)</visible>
-						<left>-177.5</left><!-- 400 centred on the 45 group -->
+						<left>-177.5</left>
 						<width>400</width>
 						<height>30</height>
 						<include content="ani_visible_fade1x" />
@@ -185,13 +190,13 @@
 						</include>
 					</control>
 				</control>
-				<control type="group"><!-- New pill beside the bar, ending 20 before it at any width; built as blk_modal_pill, at 30 -->
+				<control type="group">
 					<left>-420</left>
-					<top>-13</top><!-- the 30 row centred on the 4 px track -->
+					<top>-13</top>
 					<width>400</width>
 					<height>30</height>
 					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[progressbar_pill_beside_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)" /><!-- back after a trailer with the labels -->
+						<param name="condition" value="$EXP[progressbar_pill_beside_visible_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)" />
 					</include>
 					<include content="grp_progressbar_pill">
 						<param name="align" value="right" />
@@ -199,9 +204,10 @@
 						<param name="label_width" value="385" />
 					</include>
 				</control>
-				<control type="group" id="$PARAM[ids]6"><!-- a full bar with nothing right of it (no count, no label): the pill centred on the bar, over its track, as the count sits on a part-filled one -->
-					<left>-50</left><!-- 400 centred on a 300 bar; the helper centres it on the bar's own width (centre_id), a grid's narrower too -->
-					<top>-13</top><!-- the 30 row centred on the 4 px track -->
+				<control type="group" id="$PARAM[ids]6">
+					<!-- The helper centres it on the bar's own width (centre_id). -->
+					<left>-50</left>
+					<top>-13</top>
 					<width>400</width>
 					<height>30</height>
 					<include content="ani_conditional_fade1x">
@@ -213,9 +219,9 @@
 						<param name="label_width" value="400" />
 					</include>
 				</control>
-				<control type="group"><!-- Listings' New with no bar: the pill alone at the bar's start, on the text column -->
+				<control type="group">
 					<visible>$EXP[progressbar_pill_alone_visible] + $EXP[progressbar_pill_start_$PARAM[window]] + !Control.IsVisible($PARAM[ids]5)</visible>
-					<top>-13</top><!-- the 30 row centred on the 4 px track -->
+					<top>-13</top>
 					<width>400</width>
 					<height>30</height>
 					<include content="ani_visible_fade1x" />
@@ -226,23 +232,25 @@
 						<param name="label_width" value="385" />
 					</include>
 				</control>
-				<control type="group" id="$PARAM[ids]7"><!-- last frame's row_flip, for the row's dip: after the row, so on a re-serve's frame the row still reads the old one -->
+				<!-- Last frame's row_flip: after the row, so on a re-serve's frame the row still reads the old one. -->
+				<control type="group" id="$PARAM[ids]7">
 					<visible>String.IsEqual(Container(9010).ListItem.Property(row_flip),true)</visible>
 				</control>
-				<control type="group" id="$PARAM[ids]8"><!-- last frame's: the bar and its context label or pill after it showed (no trailer, Trailer gone, no TMDb wait), so a row_flip there is an in-place re-serve -->
+				<control type="group" id="$PARAM[ids]8">
 					<visible>$EXP[progressbar_ready] + String.StartsWith(Container(9010).ListItem.FileNameAndPath,plugin://) + $PARAM[visible] + [$EXP[progressbar_context_visible_$PARAM[window]] | $EXP[progressbar_pill_after_visible_$PARAM[window]]] + !Control.IsVisible($PARAM[ids]5)</visible>
 				</control>
 			</control>
 		</definition>
 	</include>
 
-	<include name="grp_progressbar_pill"><!-- the progress row's pill (New, plays, a popularity word), in a 400 group: right-aligned, the label's grouplist stops 15 short to sit inside the right cap; left-aligned, it starts 15 in; centred, it stays 400, or it would sit 7.5 left -->
+	<include name="grp_progressbar_pill">
 		<param name="align" />
-		<param name="label" default="$LOCALIZE[31921]" /><!-- New, as the TV guide's -->
+		<param name="label" default="$LOCALIZE[31921]" />
 		<param name="label_left" default="0" />
 		<param name="label_width" />
 		<definition>
-			<control type="grouplist"><!-- backing: 15 caps around a middle sized by an invisible copy of the label -->
+			<!-- Backing: 15 px caps around a middle sized by an invisible copy of the label. -->
+			<control type="grouplist">
 				<width>400</width>
 				<height>30</height>
 				<orientation>horizontal</orientation>
@@ -257,9 +265,10 @@
 					<enable>false</enable>
 					<width>auto</width>
 					<height>30</height>
-					<textoffsetx>0</textoffsetx><!-- auto width is text + 2 x offset, so the label keeps the caps' 15 (half the pill) -->
+					<!-- Auto width is the text plus twice textoffsetx, so 0 keeps the label within the caps' 15. -->
+					<textoffsetx>0</textoffsetx>
 					<label>$PARAM[label]</label>
-					<font>scroll_letter</font><!-- as the count pill beside it -->
+					<font>scroll_letter</font>
 					<disabledcolor>transparent</disabledcolor>
 					<texturenofocus colordiffuse="squidink">common/white.png</texturenofocus>
 				</control>
@@ -269,7 +278,8 @@
 					<texture flipx="true" colordiffuse="squidink">fills/pill_cap.png</texture>
 				</control>
 			</control>
-			<control type="grouplist"><!-- the label, over the backing so the right cap can't cover it -->
+			<!-- Over the backing, so the right cap can't cover it. -->
+			<control type="grouplist">
 				<left>$PARAM[label_left]</left>
 				<width>$PARAM[label_width]</width>
 				<height>30</height>
@@ -334,10 +344,12 @@
 		</definition>
 	</include>
 
-	<include name="img_ring"><!-- a ring in three slices, filling its parent group: cap, stretched middle, mirrored cap (notes: Ring slices) -->
-		<param name="cap" /><!-- cap width: the ring's outer corner radius -->
+	<include name="img_ring">
+		<!-- Cap width: the ring's outer corner radius. -->
+		<param name="cap" />
 		<param name="color" />
-		<param name="ring" /><!-- texture stem, keyed by the ring's height: {ring}_cap.png, {ring}_mid.png -->
+		<!-- Texture stem keyed by the ring's height: {ring}_cap.png, {ring}_mid.png. -->
+		<param name="ring" />
 		<definition>
 			<control type="image">
 				<width>$PARAM[cap]</width>
@@ -399,7 +411,7 @@
 	</include>
 
 	<include name="ctn_navigator">
-		<param name="region" default="none" /><!-- picks blk_focus_hooks_{region} for the focusedlayout -->
+		<param name="region" default="none" />
 		<param name="visible" default="true" />
 		<definition>
 			<control type="list" id="$PARAM[id]">
