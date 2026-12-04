@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- View menu: the media and PVR windows' side menu of search, shortcuts, view options and the window's own buttons. -->
 
 	<expression name="viewmenu_hasfocus">ControlGroup(3000).HasFocus</expression>
-	<expression name="viewmenu_hasfocus_search">ControlGroup(3010).HasFocus | Control.HasFocus(3002)</expression><!-- 3002: the frame the menu's way in holds focus reads as the search row it hands on to -->
+	<!-- 3002, the menu's way in, counts as search, the row it hands focus on to. -->
+	<expression name="viewmenu_hasfocus_search">ControlGroup(3010).HasFocus | Control.HasFocus(3002)</expression>
 	<expression name="viewmenu_hasfocus_items">$EXP[viewmenu_hasfocus] + !$EXP[viewmenu_hasfocus_search]</expression>
-	<expression name="viewmenu_rows_latched">Control.IsVisible(5007)</expression><!-- the rows have focus, or had it under 1x ago: false at rest, so keying on it plays nothing in a new item layout -->
-	<expression name="viewmenu_icons_only">$EXP[viewmenu_hasfocus_search] | !$EXP[viewmenu_rows_latched]</expression><!-- the rows' labels retracted, their icons at full strength: with search focused, and as the menu leaves from it -->
+	<!-- Visible while the rows have focus or had it under 1x ago, so it is false at rest. -->
+	<expression name="viewmenu_rows_latched">Control.IsVisible(5007)</expression>
+	<expression name="viewmenu_icons_only">$EXP[viewmenu_hasfocus_search] | !$EXP[viewmenu_rows_latched]</expression>
 	<expression name="viewmenu_library_scanning">[Window.Is(videos) + Library.IsScanningVideo] | [Window.Is(music) + Library.IsScanningMusic]</expression>
 	<variable name="label_viewmenu_library">
 		<value condition="$EXP[viewmenu_library_scanning]">$LOCALIZE[13353]</value>
@@ -31,36 +34,38 @@
 		<value condition="$EXP[viewmenu_library_scanning]">icons/XCircle.png</value>
 		<value>icons/ArrowClockwise.png</value>
 	</variable>
-	<variable name="texture_viewmenu_unwatched"><!-- radiobutton GetDescription() appends " (*)" when selected -->
+	<!-- A radiobutton's GetDescription() appends " (*)" when selected. -->
+	<variable name="texture_viewmenu_unwatched">
 		<value condition="String.EndsWith(Control.GetLabel(14),(*))">icons/EyeClosed.png</value>
 		<value>icons/Eye.png</value>
 	</variable>
 
 	<include name="viewmenu">
-		<control type="group" id="5007"><!-- the rows have focus, or had it under 1x ago (viewmenu_rows_latched): the rows keep their look as the menu leaves, and the view's text waits for it -->
+		<control type="group" id="5007">
 			<visible>$EXP[viewmenu_hasfocus_items]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
-		<include content="grp_viewmenu_panel"><!-- the icon strip's: slides in from the screen's edge growing from its left edge, the icons 0.25x behind, and back out.
-		     No fade: Kodi fades each image alone, so the squidink floor would show through the blur mid-fade -->
-			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" /><!-- the backstage's (tpl_window) -->
-			<param name="height" value="720" /><!-- 180-900: 10 of panel round the rows' 190-890, as at the sides; the band most views' art keeps (Ash, 1A) -->
+		<!-- No fade: Kodi fades each image alone, so the floor would show through the blur mid-fade. -->
+		<include content="grp_viewmenu_panel">
+			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" />
+			<param name="height" value="720" />
 			<param name="top" value="180" />
 			<param name="width" value="120" />
 			<include content="ani_conditional_viewmenu_shut">
 				<param name="window" value="$PARAM[window]" />
 			</include>
 		</include>
-		<include content="grp_viewmenu_panel"><!-- the rows': the left half, grown out of the strip's panel from its left edge as the rows take focus and shrunk back
-		     into it after, riding the strip's own motion, then cut once it lands. No fade, as the strip's -->
+		<include content="grp_viewmenu_panel">
 			<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" />
 			<param name="height" value="1080" />
 			<param name="width" value="960" />
-			<include content="ani_conditional_viewmenu_shut"><!-- first: Kodi applies a control's later animations to it first (matrix *= each), so this moves the shrunk panel with the strip -->
+			<!-- First: Kodi applies later animations first, so this moves the shrunk panel with the strip. -->
+			<include content="ani_conditional_viewmenu_shut">
 				<param name="window" value="$PARAM[window]" />
 			</include>
-			<animation effect="zoom" start="100" end="12.5,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">Conditional</animation><!-- the strip's 120 × 720 -->
-			<include content="ani_{type}_fade"><!-- the cut once the shrink lands: a zero-length fade would ignore its delay (CAnimation::Calculate) -->
+			<animation effect="zoom" start="100" end="12.5,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">Conditional</animation>
+			<!-- Cut once the shrink lands: a zero-length fade would ignore its delay (CAnimation::Calculate). -->
+			<include content="ani_{type}_fade">
 				<param name="condition" value="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]" />
 				<param name="delay" value="1x" />
 				<param name="end" value="0" />
@@ -70,8 +75,8 @@
 			</include>
 		</include>
 		<control type="group">
-			<visible>$EXP[window_active_$PARAM[window]] | [$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)] | [Control.IsVisible(3000) + !$EXP[viewmenu_hasfocus]]</visible><!-- stays up through a level switch it started, and through 3000's Hidden leg (not under a dialog, where 3000 keeps focus) -->
-			<width>840</width><!-- 3000 takes this width and clips to it: the rows reach 730 before their own slide, which carries the clip along -->
+			<visible>$EXP[window_active_$PARAM[window]] | [$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)] | [Control.IsVisible(3000) + !$EXP[viewmenu_hasfocus]]</visible>
+			<width>840</width>
 			<height>1080</height>
 			<include content="ani_visible_fade1x_delay1x" />
 			<control type="grouplist" id="3000">
@@ -79,43 +84,46 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<onup>50</onup><!-- every exit is the view: the menu only opens from it (3002) -->
+				<onup>50</onup>
 				<ondown>50</ondown>
 				<onleft>50</onleft>
 				<onright>50</onright>
-				<onback>50</onback><!-- a bare id, so Back is always consumed and never falls through to the parent folder -->
+				<!-- A bare id, so Back is always consumed and never falls through to the parent folder. -->
+				<onback>50</onback>
 				<defaultcontrol always="true">3002</defaultcontrol>
-				<animation type="Visible"><!-- in 0.25x behind the strip's panel, as far, so the icons never pass its edge. The fade starts at once: a delayed Visible leg would hold 3000 hidden -->
+				<!-- The fade starts at once: a delayed Visible leg would hold 3000 hidden. -->
+				<animation type="Visible">
 					<effect type="fade" start="0" end="100" time="transition_1.25x" tween="sine" easing="inout" />
 					<effect type="slide" start="-120,0" end="0,0" time="transition_1x" delay="transition_0.25x" tween="sine" easing="inout" />
 				</animation>
-				<animation type="Hidden"><!-- out with the panel: Kodi keeps 3000 drawn until this ends -->
+				<!-- Kodi keeps 3000 drawn until this ends. -->
+				<animation type="Hidden">
 					<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
 					<effect type="slide" start="0,0" end="-120,0" time="transition_1x" tween="sine" easing="inout" />
 				</animation>
-				<control type="button" id="3002"><!-- the way in. Menu on the rail goes back to the view first (4102 scrolls the art back, 50 runs its region reset),
-				     then presses Menu again there: the menu only ever opens from the view, and Kodi's Menu toggle returns to 50.
-				     The entry hold counts as the rail: 3100's onunfocus clear of secondary_held is still queued when these are read -->
+				<!-- The menu only opens from the view, so Menu on the rail returns there first and presses Menu again. -->
+				<control type="button" id="3002">
 					<visible allowhiddenfocus="true">false</visible>
 					<onfocus condition="String.IsEqual(Window(home).Property(focus_region),secondary) | $EXP[secondary_holding]">SetFocus(4102)</onfocus>
 					<onfocus condition="String.IsEqual(Window(home).Property(focus_region),secondary) | $EXP[secondary_holding]">SetFocus(50)</onfocus>
-					<onfocus condition="String.IsEqual(Window(home).Property(focus_region),secondary) | $EXP[secondary_holding]">SetProperty(focus_region,primary,home)</onfocus><!-- 50's own write is queued behind the Menu press: write it first, so the second pass opens the menu -->
-					<onfocus condition="String.IsEqual(Window(home).Property(focus_region),secondary) | $EXP[secondary_holding]">ClearProperty(secondary_held,home)</onfocus><!-- and the hold: one left set when 3100 couldn't take focus would loop the second pass -->
+					<!-- 50's own write is queued behind the Menu press, so write it first. -->
+					<onfocus condition="String.IsEqual(Window(home).Property(focus_region),secondary) | $EXP[secondary_holding]">SetProperty(focus_region,primary,home)</onfocus>
+					<!-- Clear the hold too: one left set when 3100 couldn't take focus would loop the second pass. -->
+					<onfocus condition="String.IsEqual(Window(home).Property(focus_region),secondary) | $EXP[secondary_holding]">ClearProperty(secondary_held,home)</onfocus>
 					<onfocus condition="String.IsEqual(Window(home).Property(focus_region),secondary) | $EXP[secondary_holding]">Action(Menu)</onfocus>
 					<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),secondary) + !$EXP[secondary_holding]">SetFocus(3010)</onfocus>
 				</control>
 				<include content="viewmenu_search" />
-				<control type="grouplist" id="3001"><!-- the rows: 7 in view, y 190-890 centred on 540, so a scroll moves whole rows. 3000 gives it
-				     Up 3010 and its own Down, Left, Right and Back as it adds it, before its rows load, and the rows take them from it -->
-					<left>10</left><!-- the icons centred on the strip's 120 (Figma) -->
-					<top>55</top><!-- below search's 120 slot at 15 (3010) -->
+				<control type="grouplist" id="3001">
+					<left>10</left>
+					<top>55</top>
 					<width>720</width>
 					<height>700</height>
 					<orientation>vertical</orientation>
 					<align>center</align>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<animation effect="slide" start="0,0" end="110,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus_items]">Conditional</animation><!-- out to x 120 on the half panel as the rows take focus, the icons with them -->
+					<animation effect="slide" start="0,0" end="110,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus_items]">Conditional</animation>
 					<include content="viewmenu_shortcuts" />
 					<include content="viewmenu_items">
 						<param name="window" value="$PARAM[window]" />
@@ -125,16 +133,14 @@
 		</control>
 	</include>
 
-	<include name="ani_conditional_viewmenu"><!-- a view's text out as the panel grows under the rows' focus, the art undimmed (Ash, N248, N264); back once it has gone, the latch's 1x
-	     after (Ash, 3 Dec). Not under search alone; the PVR windows' too. Home and the dialogs that share these bodies have no 5007 -->
+	<include name="ani_conditional_viewmenu">
 		<include content="efx_focus_dim">
 			<param name="condition" value="$EXP[viewmenu_rows_latched]" />
 			<param name="end" value="0" />
 		</include>
 	</include>
 
-	<include name="ani_conditional_viewmenu_shut"><!-- the panels' while the menu is shut: the strip's at x -120 and 85 % from its left edge, off screen;
-	     in and out over 1x from where they are -->
+	<include name="ani_conditional_viewmenu_shut">
 		<param name="window" />
 		<definition>
 			<animation type="Conditional" condition="![$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">
@@ -144,18 +150,17 @@
 		</definition>
 	</include>
 
-	<include name="ani_conditional_viewmenu_strip"><!-- a view with text under the icon strip steps right while the strip shows, on the strip panel's slide (Ash, N248):
-	     its condition and clock, back over 1x from where it is -->
-		<param name="left" /><!-- the step: just enough to clear the strip's 120 -->
+	<include name="ani_conditional_viewmenu_strip">
+		<param name="left" />
 		<param name="window" />
 		<definition>
 			<animation effect="slide" start="0,0" end="$PARAM[left],0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)">Conditional</animation>
 		</definition>
 	</include>
 
-	<include name="grp_viewmenu_panel"><!-- the menu's panel: the window's own blur, lined up with the backstage's and cut to this rect by the grouplist (GUIControlGroupList::Render
-	     sets a clip region), on the window's squidink. By alpha, not <visible>, so the blur and its darken stay current while hidden, as blk_hud_blur's -->
-		<param name="entry_condition" default="true" /><!-- the backstage's: the copy enters with it, so the two never differ in the first seconds of a window -->
+	<!-- The grouplist clips the blur to this rect (GUIControlGroupList::Render). -->
+	<include name="grp_viewmenu_panel">
+		<param name="entry_condition" default="true" />
 		<param name="height" />
 		<param name="top" default="0" />
 		<param name="width" />
@@ -166,20 +171,22 @@
 				<height>$PARAM[height]</height>
 				<usecontrolcoords>true</usecontrolcoords>
 				<nested />
-				<control type="group"><!-- screen-sized at the screen's origin, as the backstage's mount -->
+				<control type="group">
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
 					<height>1080</height>
-					<control type="image"><!-- the window's own floor (backgroundcolor), under a blur that hasn't landed -->
+					<control type="image">
 						<texture colordiffuse="squidink">common/white.png</texture>
 					</control>
 					<include content="img_blur_slideshow" />
 					<include content="img_blur_background">
-						<param name="close_condition" value="false" /><!-- no melt of its own: the content group cuts at close, and a melt would hold the close 1x -->
+						<!-- No melt of its own: the content group cuts at close, and a melt would hold the close 1x. -->
+						<param name="close_condition" value="false" />
 						<param name="entry_condition" value="$PARAM[entry_condition]" />
-						<param name="window_fades" value="true" /><!-- the backstage's WindowOpen entry, which a group hands to its children (CGUIControlGroup::QueueAnimation) -->
+						<!-- A group hands WindowOpen to its children (CGUIControlGroup::QueueAnimation). -->
+						<param name="window_fades" value="true" />
 					</include>
-					<control type="image"><!-- 20 % squidink over the opaque blur: Figma's blur at 80 % on squidink, whatever layer of it shows -->
+					<control type="image">
 						<texture colordiffuse="squidink20">common/white.png</texture>
 					</control>
 				</control>
@@ -187,18 +194,17 @@
 		</definition>
 	</include>
 
-	<include name="viewmenu_pvr"><!-- the PVR windows' menu: shortcuts, their own rows and PVR settings in place of View options, on the views' slide and rows; no search (notes: pvr-guide.md) -->
-		<param name="label_left" /><!-- the window's left breadcrumb, drawn again on the panel -->
+	<include name="viewmenu_pvr">
+		<param name="label_left" />
 		<param name="texture_left" />
-		<param name="view" /><!-- the window's view: the guide's grid 10, the lists' 50 -->
-		<param name="window" /><!-- pvrguide | pvrchannels | pvrrecordings: picks viewmenu_items_{window} -->
+		<param name="view" />
+		<param name="window" />
 		<definition>
-			<control type="group" id="5007"><!-- as the media menu's (viewmenu_rows_latched) -->
+			<control type="group" id="5007">
 				<visible>$EXP[viewmenu_hasfocus_items]</visible>
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
-			<include content="grp_viewmenu_panel"><!-- the media menu's expanded panel, grown from the screen's left edge with the rows' slide and back to it,
-			     then cut; no fade, as the media menu's -->
+			<include content="grp_viewmenu_panel">
 				<param name="height" value="1080" />
 				<param name="width" value="960" />
 				<animation effect="zoom" start="100" end="0,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="!$EXP[viewmenu_hasfocus]">Conditional</animation>
@@ -210,13 +216,13 @@
 					<param name="time" value="0.1x" />
 					<param name="type" value="Conditional" />
 				</include>
-				<include content="ani_windowopen/close_fade1x_delay1x" /><!-- out with the window's content group on a close from the menu -->
+				<include content="ani_windowopen/close_fade1x_delay1x" />
 			</include>
-			<control type="grouplist"><!-- the left breadcrumb again, over the panel (Ash, 2B): y 0-150, clear of the rows from 190; cut at 960, as the panel, where the window's own carries on -->
+			<control type="grouplist">
 				<width>960</width>
 				<height>150</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include content="efx_focus_dim"><!-- in and out with the menu over the panel's grow: text doesn't scale -->
+				<include content="efx_focus_dim">
 					<param name="condition" value="!$EXP[viewmenu_hasfocus]" />
 					<param name="end" value="0" />
 				</include>
@@ -231,9 +237,9 @@
 				<left>-840</left>
 				<width>840</width>
 				<height>1080</height>
-				<animation effect="slide" start="0,0" end="840,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation><!-- inside the panel's grow both ways -->
-				<include content="ani_windowopen/close_fade1x_delay1x" /><!-- out with the panel and the window's content group on a close from the menu -->
-				<control type="grouplist" id="3000"><!-- the rows as the views' 3001 with focus: x 120, 7 in view, y 190-890 centred on 540; no rail, so every exit is the view -->
+				<animation effect="slide" start="0,0" end="840,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[viewmenu_hasfocus]">Conditional</animation>
+				<include content="ani_windowopen/close_fade1x_delay1x" />
+				<control type="grouplist" id="3000">
 					<visible allowhiddenfocus="true">$EXP[viewmenu_hasfocus]</visible>
 					<left>120</left>
 					<top>190</top>
@@ -247,16 +253,18 @@
 					<ondown>$PARAM[view]</ondown>
 					<onleft>$PARAM[view]</onleft>
 					<onright>$PARAM[view]</onright>
-					<onback>$PARAM[view]</onback><!-- bare id so Back is consumed and never leaves the window or folder -->
-					<defaultcontrol always="true">3020</defaultcontrol><!-- the top row, as the views' search -->
-					<include content="ani_visible/hidden_fade1x" /><!-- out with the slide back: Kodi keeps 3000 drawn until the fade ends -->
+					<!-- A bare id, so Back is consumed and never leaves the window or folder. -->
+					<onback>$PARAM[view]</onback>
+					<defaultcontrol always="true">3020</defaultcontrol>
+					<!-- Kodi keeps 3000 drawn until the fade ends. -->
+					<include content="ani_visible/hidden_fade1x" />
 					<include content="viewmenu_shortcuts">
 						<param name="media" value="false" />
 					</include>
 					<include content="viewmenu_items_$PARAM[window]" />
 					<include content="btn_viewmenu">
 						<param name="id" value="4652" />
-						<param name="img" value="icons/CellTower.png" /><!-- as Settings' PVR tab (mappings_settings_tabs.json) -->
+						<param name="img" value="icons/CellTower.png" />
 						<param name="label" value="$LOCALIZE[14205]" />
 						<description>PVR settings</description>
 						<onclick>ActivateWindow(pvrsettings)</onclick>
@@ -268,14 +276,14 @@
 
 	<include name="viewmenu_search">
 		<control type="grouplist" id="3010">
-			<top>15</top><!-- centred on 75, as the 150 breadcrumb it replaces; 3000 places its next row after this -->
+			<top>15</top>
 			<width>720</width>
 			<height>120</height>
 			<orientation>horizontal</orientation>
 			<itemgap>0</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
-			<defaultcontrol always="true">19</defaultcontrol><!-- Back, Left and Right are 3000's: it hands them on as it adds this, before 19 and 3012 load and take them from here -->
-			<control type="group" id="3011"><!-- non-focusable: image + disabled button; fixed 120 layout slot -->
+			<defaultcontrol always="true">19</defaultcontrol>
+			<control type="group" id="3011">
 				<width>120</width>
 				<height>120</height>
 				<control type="image">
@@ -284,7 +292,7 @@
 					<height>48</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="ghosted">icons/MagnifyingGlass.png</texture>
-					<animation effect="fade" start="100" end="50" condition="!ControlGroup(3010).HasFocus + !$EXP[viewmenu_icons_only]">Conditional</animation><!-- as the rows' icons: no step as the menu leaves -->
+					<animation effect="fade" start="100" end="50" condition="!ControlGroup(3010).HasFocus + !$EXP[viewmenu_icons_only]">Conditional</animation>
 				</control>
 				<include content="btn_typed_underline">
 					<param name="edit" value="19" />
@@ -298,9 +306,9 @@
 				<textoffsetx>120</textoffsetx>
 				<hinttext>$LOCALIZE[31640]</hinttext>
 				<texturefocus />
-				<onup>50</onup><!-- its own, as 3012's: 3000 chains 3010's Up to 3002 -->
+				<onup>50</onup>
 				<ondown>3020</ondown>
-				<onfocus>SetProperty(from_interlude,true,home)</onfocus><!-- same-window interlude latch  -->
+				<onfocus>SetProperty(from_interlude,true,home)</onfocus>
 			</control>
 			<control type="button" id="3012">
 				<visible>$EXP[viewmenu_hasfocus_search] + !String.IsEmpty(Control.GetLabel(19).Index(1))</visible>
@@ -318,7 +326,7 @@
 	</include>
 
 	<include name="viewmenu_shortcuts">
-		<param name="media" default="true" /><!-- the media windows' listing hooks; the PVR windows have no atr_window_loads to clear them on exit -->
+		<param name="media" default="true" />
 		<definition>
 			<control type="wraplist" id="3020">
 				<width>720</width>
@@ -333,7 +341,8 @@
 				</itemlayout>
 				<focusedlayout width="720" height="100">
 					<include content="viewmenu_shortcuts_layout" />
-					<control type="button"><!-- a same-window shortcut swaps the focused item, so this records the new listing like the list's own hook -->
+					<!-- A same-window shortcut swaps the focused item, so record the new listing here. -->
+					<control type="button">
 						<visible allowhiddenfocus="true">false</visible>
 						<include content="atr_folderwatch" condition="$PARAM[media]" />
 					</control>
@@ -352,12 +361,12 @@
 				<height>100</height>
 				<aspectratio>keep</aspectratio>
 				<texture fallback="DefaultShortcut.png" colordiffuse="ghosted">$INFO[Container(3020).ListItem.Icon]</texture>
-				<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_icons_only]">Conditional</animation><!-- full strength with search focused: only the icons show -->
+				<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020) + !$EXP[viewmenu_icons_only]">Conditional</animation>
 			</control>
 		</definition>
 	</include>
 
-	<include name="viewmenu_shortcuts_layout"><!-- the other rows' fill, track and bar as images; while the rows lack focus the list's retract hides them -->
+	<include name="viewmenu_shortcuts_layout">
 		<control type="image">
 			<texture colordiffuse="ghosted5">common/white.png</texture>
 		</control>
@@ -373,9 +382,9 @@
 		<control type="label">
 			<height>100</height>
 			<textoffsetx>100</textoffsetx>
-			<label>$INFO[ListItem.Label,$LOCALIZE[31010] ]</label><!-- "Go to Movies": the row navigates (N162) -->
+			<label>$INFO[ListItem.Label,$LOCALIZE[31010] ]</label>
 			<textcolor>ghosted</textcolor>
-			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation><!-- the label only, so the backing matches the other rows' -->
+			<animation effect="fade" start="100" end="50" condition="!Control.HasFocus(3020)">Conditional</animation>
 		</control>
 		<control type="image">
 			<visible>Control.HasFocus(3020)</visible>
@@ -383,7 +392,7 @@
 			<width>48</width>
 			<height>100</height>
 			<aspectratio>keep</aspectratio>
-			<texture colordiffuse="ghosted">icons/CaretCircleLeftRight_filled.png</texture><!-- filled, as the other in-row glyphs on a focused row -->
+			<texture colordiffuse="ghosted">icons/CaretCircleLeftRight_filled.png</texture>
 		</control>
 	</include>
 
@@ -393,7 +402,8 @@
 			<param name="img" value="icons/Scribble.png" />
 			<param name="label" value="$LOCALIZE[14018]" />
 			<description>View options</description>
-			<onclick condition="$EXP[trailer_playing] | $EXP[trailer_zombie]">PlayerControl(Stop)</onclick><!-- the editor is a dialog with no floor: no trailer under the preview -->
+			<!-- The editor is a dialog with no floor, so no trailer may play under the preview. -->
+			<onclick condition="$EXP[trailer_playing] | $EXP[trailer_zombie]">PlayerControl(Stop)</onclick>
 			<onclick>SetFocus(50)</onclick>
 			<onclick>RunScript(script.copacetic.helper,action=dynamic_settings_window,name=viewsettings,mapping=content_types,focus_item=$VAR[label_viewmenu_focus_item],ring=serve?lists=9370:6937&amp;mark=moved_preview&amp;wait=225)</onclick>
 		</include>
@@ -406,7 +416,8 @@
 			<description>Filter</description>
 			<onclick>Filter</onclick>
 		</include>
-		<include content="viewmenu_items_$PARAM[window]" /><!-- the window's own engine buttons; ids differ per window (20 is library update in music, shuffle in the playlist) -->
+		<!-- Ids differ per window: 20 is library update in music, shuffle in the playlist. -->
+		<include content="viewmenu_items_$PARAM[window]" />
 	</include>
 
 	<include name="viewmenu_items_addonbrowser">
@@ -415,7 +426,7 @@
 			<param name="img" value="$VAR[texture_viewmenu_addon_filter]" />
 			<param name="label" value="$LOCALIZE[24999]" />
 			<param name="visible" value="Control.IsEnabled(8)" />
-			<description>Hide incompatible</description><!-- enabled by the engine in repository listings only -->
+			<description>Hide incompatible</description>
 		</include>
 		<include content="btn_viewmenu">
 			<param name="id" value="5" />
@@ -427,12 +438,12 @@
 			<param name="id" value="9" />
 			<param name="img" value="icons/ArrowClockwise.png" />
 			<param name="label" value="$LOCALIZE[24034]" />
-			<description>Check for updates</description><!-- last, where Music and Videos put library update -->
+			<description>Check for updates</description>
 		</include>
 	</include>
 
 	<include name="viewmenu_items_favourites">
-		<!-- no favourites buttons -->
+		<!-- No favourites buttons. -->
 	</include>
 
 	<include name="viewmenu_items_music">
@@ -458,11 +469,12 @@
 			<param name="id" value="9" />
 			<param name="img" value="icons/Shuffle.png" />
 			<param name="label" value="$VAR[label_viewmenu_slideshow_shuffle]" />
-			<description>Slideshow shuffle</description><!-- plain button: no radiobutton " (*)" suffix to work around -->
+			<description>Slideshow shuffle</description>
 		</include>
 	</include>
 
-	<include name="viewmenu_items_playlist"><!-- engine buttons 20-26; the engine disables them all in party mode or on an empty list -->
+	<!-- The engine disables buttons 20 to 26 in party mode or on an empty list. -->
+	<include name="viewmenu_items_playlist">
 		<include content="btn_viewmenu">
 			<param name="id" value="23" />
 			<param name="img" value="icons/Play.png" />
@@ -475,7 +487,7 @@
 			<param name="img" value="icons/SkipForward.png" />
 			<param name="label" value="$LOCALIZE[209]" />
 			<param name="visible" value="Control.IsEnabled(24)" />
-			<description>Next item</description><!-- enabled only while this playlist plays -->
+			<description>Next item</description>
 		</include>
 		<include content="btn_viewmenu">
 			<param name="id" value="25" />
@@ -495,7 +507,8 @@
 			<param name="id" value="26" />
 			<param name="img" value="$VAR[texture_viewmenu_playlist_repeat]" />
 			<param name="visible" value="Control.IsEnabled(26)" />
-			<description>Repeat</description><!-- no label: the engine writes "Repeat: Off/One/All" into it -->
+			<!-- No label: the engine writes "Repeat: Off/One/All" into it. -->
+			<description>Repeat</description>
 		</include>
 		<include content="btn_viewmenu">
 			<param name="id" value="21" />
@@ -513,14 +526,15 @@
 		</include>
 	</include>
 
-	<include name="viewmenu_items_pvrguide"><!-- each hands focus back to the grid first, so the guide has it when the dialog closes -->
+	<!-- Each hands focus back to the grid first, so the guide has it when the dialog closes. -->
+	<include name="viewmenu_items_pvrguide">
 		<include content="btn_viewmenu">
 			<param name="id" value="4650" />
 			<param name="img" value="icons/ClockClockwise.png" />
 			<param name="label" value="$LOCALIZE[31650]" />
 			<description>Jump to</description>
 			<onclick>SetFocus(10)</onclick>
-			<onclick>ActivateWindow(pvrguidecontrols)</onclick><!-- Kodi maps only the keyboard's n to it -->
+			<onclick>ActivateWindow(pvrguidecontrols)</onclick>
 		</include>
 		<include content="btn_viewmenu">
 			<param name="id" value="4651" />
@@ -528,18 +542,20 @@
 			<param name="label" value="$LOCALIZE[31655]  •  $INFO[Control.GetLabel(30)]" />
 			<description>Channel group</description>
 			<onclick>SetFocus(10)</onclick>
-			<onclick>PVR.EpgGridControl(SelectGroup)</onclick><!-- not Kodi's 28: it writes "Group: …" over the label -->
+			<!-- Not Kodi's 28, which writes "Group: …" over the label. -->
+			<onclick>PVR.EpgGridControl(SelectGroup)</onclick>
 		</include>
 	</include>
 
-	<include name="viewmenu_items_pvrchannels"><!-- Kodi hides 6 while no channel is hidden (its All channels group) and selects it while they show -->
+	<!-- Kodi hides 6 while no channel is hidden and selects it while they show. -->
+	<include name="viewmenu_items_pvrchannels">
 		<include content="btn_viewmenu">
 			<param name="id" value="4651" />
 			<param name="img" value="icons/Television.png" />
 			<param name="label" value="$LOCALIZE[31655]  •  $INFO[Control.GetLabel(29)]" />
 			<description>Channel group</description>
 			<onclick>SetFocus(50)</onclick>
-			<onclick>SendClick(28)</onclick><!-- Kodi's group picker; no button 28, which Kodi would label "Group: …" -->
+			<onclick>SendClick(28)</onclick>
 		</include>
 		<include content="btn_viewmenu_sort" />
 		<include content="btn_viewmenu">
@@ -552,7 +568,8 @@
 		</include>
 	</include>
 
-	<include name="viewmenu_items_pvrrecordings"><!-- Kodi labels 10 with the watched filter, selects 5 and 7, and hides 7 while nothing is deleted -->
+	<!-- Kodi labels 10 with the watched filter, selects 5 and 7, and hides 7 while nothing is deleted. -->
+	<include name="viewmenu_items_pvrrecordings">
 		<include content="btn_viewmenu">
 			<param name="id" value="10" />
 			<param name="img" value="icons/Eye.png" />
@@ -578,11 +595,11 @@
 	</include>
 
 	<include name="viewmenu_items_programs">
-		<!-- no programs buttons: the engine has none beyond the view -->
+		<!-- No programs buttons: the engine has none beyond the view. -->
 	</include>
 
 	<include name="viewmenu_items_games">
-		<!-- no games buttons: the engine has none beyond the view -->
+		<!-- No games buttons: the engine has none beyond the view. -->
 	</include>
 
 	<include name="viewmenu_items_videos">
@@ -597,7 +614,7 @@
 		<include content="btn_viewmenu_library" />
 	</include>
 
-	<include name="btn_viewmenu_sort"><!-- the media windows' and the PVR lists' sort rows -->
+	<include name="btn_viewmenu_sort">
 		<include content="btn_viewmenu">
 			<param name="id" value="3031" />
 			<param name="img" value="icons/FunnelSimple.png" />
@@ -626,33 +643,34 @@
 	</include>
 
 	<include name="btn_viewmenu">
-		<param name="textwidth" default="590" /><!-- 520 on a radio row, so a long label stops 30 short of the glyph (610 + 40.5, less the 100 offset) -->
+		<param name="textwidth" default="590" />
 		<definition>
 			<include content="btn_icon">
-				<param name="focus" value="$EXP[viewmenu_icons_only]" /><!-- full strength with search focused: only the icons show -->
+				<param name="focus" value="$EXP[viewmenu_icons_only]" />
 				<param name="height" value="100" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="img" value="$PARAM[img]" />
 				<param name="img_left" value="26" />
 				<param name="img_top" value="-100" />
 				<param name="label" value="$PARAM[label]" />
-				<param name="radioposx" value="610" /><!-- the glyph centred 50 in, as the settings rows' -->
+				<param name="radioposx" value="610" />
 				<param name="rotate_icon" value="$PARAM[rotate_icon]" />
 				<param name="textoffsetx" value="100" />
 				<param name="textwidth" value="$PARAM[textwidth]" />
 				<param name="type" value="$PARAM[type]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="720" />
-				<texturefocus colordiffuse="ghosted5">common/white.png</texturefocus><!-- the row fill on the panel, hidden with the label by the retract while the rows lack focus; 96/97 draw the bar and track over it -->
+				<texturefocus colordiffuse="ghosted5">common/white.png</texturefocus>
 				<texturenofocus colordiffuse="ghosted5">common/white.png</texturenofocus>
 				<nested />
 				<include content="efx_label_retract">
 					<param name="condition" value="$EXP[viewmenu_icons_only]" />
-					<param name="slide" value="20" /><!-- from 80, clear of the icon at 26-74 -->
+					<param name="slide" value="20" />
 					<param name="slide_tween" value="sine" />
 				</include>
 			</include>
-			<control type="image" id="97$PARAM[id]"><!-- the 2px track; an id like 98's, so the grouplist's up/down chain runs past it -->
+			<!-- An id like 98's, so the grouplist's up/down chain runs past it. -->
+			<control type="image" id="97$PARAM[id]">
 				<visible>Control.IsVisible($PARAM[id]) + !Control.HasFocus($PARAM[id])</visible>
 				<top>-100</top>
 				<width>720</width>
@@ -664,7 +682,7 @@
 					<param name="slide_tween" value="sine" />
 				</include>
 			</control>
-			<control type="image" id="96$PARAM[id]"><!-- the 4px focus bar, as the shortcuts list's -->
+			<control type="image" id="96$PARAM[id]">
 				<visible>Control.IsVisible($PARAM[id]) + Control.HasFocus($PARAM[id])</visible>
 				<top>-100</top>
 				<width>4</width>

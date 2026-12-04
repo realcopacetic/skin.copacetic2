@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- Multiart: the slides list 9400 turns for the item 9300 holds, and the info dialogs' Gallery tiles. -->
 
-	<!-- Notes: coding-notes/copacetic/skin/multiart.md -->
 
 	<expression name="blur_band_source_multiart">$EXP[multiart_visible] + $EXP[multiart_band_current]</expression>
-	<expression name="blur_band_source_backstage">$EXP[blur_band_source_multiart] + [!System.HasActiveModalDialog | $EXP[dialog_passthrough] | $EXP[infoscreen_context] | Window.IsModalDialogTopmost(musicosd)]</expression><!-- every blur copy of the backstage (backstage, view masks, HUD glass): under a modal it eases back to the base blur, which a dialog can match through the helper's properties; the art keeps its slide, an info dialog its own slides, the music OSD the window's; active, so it returns as the modal closes -->
-	<expression name="multiart_band_current">String.IsEqual(Container(9400).ListItem.Property(identity),Container(9300).ListItem.Property(identity)) + String.IsEqual(Container(9400).ListItem.Property(current),Container(9300).ListItem.Property(current))</expression><!-- 9400 has turned for the item 9300 holds: the identity carries the visit, so a revisit's kept 9400 never matches until its first slide; current, the arrival, parts two moves on one identity (a held visit, no DBID) (notes: multiart_band_current) -->
+	<expression name="blur_band_source_backstage">$EXP[blur_band_source_multiart] + [!System.HasActiveModalDialog | $EXP[dialog_passthrough] | $EXP[infoscreen_context] | Window.IsModalDialogTopmost(musicosd)]</expression>
+	<!-- The identity carries the visit, so a revisit's kept 9400 never matches until its first slide. -->
+	<expression name="multiart_band_current">String.IsEqual(Container(9400).ListItem.Property(identity),Container(9300).ListItem.Property(identity)) + String.IsEqual(Container(9400).ListItem.Property(current),Container(9300).ListItem.Property(current))</expression>
 	<expression name="multiart_current_primary">$EXP[artwork_current_primary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
 	<expression name="multiart_current_secondary">$EXP[artwork_current_secondary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
-	<expression name="multiart_tiles_current">!String.IsEmpty(Window(home).Property(infoscreen_gallery_visit)) + String.IsEqual(Container(9401).ListItem.Property(visit),Window(home).Property(infoscreen_gallery_visit))</expression><!-- 9401 seeded the tiles for this visit to the Gallery tab -->
-	<expression name="multiart_visible">!String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression><!-- the item 9300 holds has a family to turn, whichever region it serves: the backstage follows the payload -->
+	<expression name="multiart_tiles_current">!String.IsEmpty(Window(home).Property(infoscreen_gallery_visit)) + String.IsEqual(Container(9401).ListItem.Property(visit),Window(home).Property(infoscreen_gallery_visit))</expression>
+	<expression name="multiart_visible">!String.IsEmpty(Container(9300).ListItem.Art(multiart))</expression>
 
 	<include name="atr_artwork_interrupt">
-		<!-- in atr_region_reset (opt-in): interrupt for regions with no atr_artwork_cursor writer; clears
-		     the artwork cursor. (notes: atr_artwork_interrupt) -->
+		<!-- Used in atr_region_reset for regions with no atr_artwork_cursor writer. -->
 		<param name="hold" />
 		<definition>
 			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),$PARAM[region]) + ![$PARAM[hold]]">ClearProperty(artwork_cursor_primary,home)</onfocus>
@@ -21,8 +21,6 @@
 	</include>
 
 	<include name="atr_artwork_tab_interrupt">
-		<!-- in the dual navigator's focusedlayout: tab scroll rebinds the content
-		     container — identity changes with no cursor writer, nothing survives -->
 		<definition>
 			<onfocus condition="Container($PARAM[tab]).OnPrevious | Container($PARAM[tab]).OnNext">ClearProperty(artwork_cursor_primary,home)</onfocus>
 		</definition>
@@ -41,8 +39,7 @@
 		</definition>
 	</include>
 
-	<!-- infoscreen Gallery tiles: four registers on one 2 s beat (artist info uses 3402-3403), seeded in step by 9401; mount outside
-	     any tab group so they keep processing (notes: features/infoscreen-artwork-rotation.md) -->
+	<!-- Mounted outside any tab group so the tiles keep processing. -->
 	<include name="txt_multiart_tiles">
 		<include content="tpl_multiart_register">
 			<param name="pauseatend" value="transition_6x" />
@@ -64,9 +61,6 @@
 	</include>
 
 	<include name="atr_multiart_tiles_stamp">
-		<!-- on the info dialogs' tab list hook (4611's focusedlayout): a stamp when the Gallery tab shows, cleared on any other
-		     tab (Choose art runs from Manage, so the next showing stamps the new art). Kept while focus is on the tiles, a zoom
-		     or the rails, and back on the tab, so the rotation keeps going -->
 		<onfocus condition="$EXP[infoscreen_tab_gallery] + String.IsEmpty(Window(home).Property(infoscreen_gallery_visit))">SetProperty(infoscreen_gallery_visit,$INFO[System.Time(hh:mm:ss)],home)</onfocus>
 		<onfocus condition="!$EXP[infoscreen_tab_gallery]">ClearProperty(infoscreen_gallery_visit,home)</onfocus>
 	</include>
@@ -75,14 +69,15 @@
 		<value condition="!String.IsEmpty(Window(home).Property(infoscreen_gallery_visit)) + $EXP[infoscreen_gallery_bento]">plugin://script.copacetic.helper/?info=multiart_tiles&amp;tiles=3402:poster,3403:$VAR[label_multiart_tiles_fanart],3404:keyart,3405:square&amp;multiart_max=15&amp;visit=$INFO[Window(home).Property(infoscreen_gallery_visit)]</value>
 		<value condition="!String.IsEmpty(Window(home).Property(infoscreen_gallery_visit)) + $EXP[infoscreen_gallery_artist]">plugin://script.copacetic.helper/?info=multiart_tiles&amp;tiles=3402:thumb,3403:fanart&amp;multiart_max=15&amp;visit=$INFO[Window(home).Property(infoscreen_gallery_visit)]</value>
 	</variable>
-	<variable name="content_multiart_zoom"><!-- the zoomed tile's family, opened on the image its register shows; empty once the zoom closes, so the next zoom reloads (CDirectoryProvider::UpdateURL) -->
+	<!-- Empty once the zoom closes, so the next zoom reloads (CDirectoryProvider::UpdateURL). -->
+	<variable name="content_multiart_zoom">
 		<value condition="!String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">plugin://script.copacetic.helper/?info=multiart_family&amp;art=$VAR[label_multiart_zoom]&amp;multiart_max=15&amp;register=$INFO[Window(home).Property(infoscreen_art_zoom)]</value>
 	</variable>
 	<variable name="label_multiart_tiles_fanart">
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">fanart</value>
 		<value>landscape</value>
 	</variable>
-	<variable name="label_multiart_zoom"><!-- the zoomed register's art type, as content_multiart_tiles gives it -->
+	<variable name="label_multiart_zoom">
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3402) + String.IsEqual(ListItem.DBType,artist)">thumb</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3402) + !String.IsEqual(ListItem.DBType,artist)">poster</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3403) + String.IsEqual(ListItem.DBType,artist)">fanart</value>
@@ -91,18 +86,17 @@
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3405)">square</value>
 	</variable>
 
-	<!-- 9300's family params, by region: the service turns what 9300 returns on 9400, each slide made from probe 6932 (slides) -->
-	<variable name="params_multiart_primary"><!-- not for an episode or add-on row in listings: its backdrop is the row's own thumbnail -->
+	<variable name="params_multiart_primary">
 		<value condition="$EXP[multiart_window] + ![$EXP[layout_listings_active] + $EXP[listings_thumb_own]]">&amp;multiart=$VAR[label_multiart]&amp;multiart_max=15&amp;slides=9400:6932</value>
 	</variable>
 	<variable name="params_multiart_secondary">
 		<value condition="$EXP[multiart_window]">&amp;multiart=$VAR[label_multiart]&amp;multiart_max=15&amp;slides=9400:6932</value>
 	</variable>
-	<variable name="params_multiart_musicosd"><!-- the music OSD's rails -->
+	<variable name="params_multiart_musicosd">
 		<value>&amp;multiart=$VAR[label_multiart]&amp;multiart_max=15&amp;slides=9400:6932</value>
 	</variable>
 
-	<variable name="texture_multiart_band"><!-- the slide's band; the base's until 9400 turns for 9300's item: 9300 measured slide 0 with the same params, so the handover is the same file (notes: texture_multiart_band) -->
+	<variable name="texture_multiart_band">
 		<value condition="$EXP[blur_band_source_multiart]">$INFO[Container(9400).ListItem.Art(icon_band)]</value>
 		<value>$INFO[Container(9300).ListItem.Art(icon_band)]</value>
 	</variable>
@@ -113,13 +107,13 @@
 		<value>$INFO[Container(9300).ListItem.Art(icon_band)]</value>
 	</variable>
 
-	<variable name="texture_multiart"><!-- the slide on screen: 9400's once it has turned for 9300's item, else slide 0, 9300's own; 9400 keeps its slide when the turn stops -->
+	<variable name="texture_multiart">
 		<value condition="$EXP[multiart_band_current] + !String.IsEmpty(Container(9400).ListItem.Art(slide))">$INFO[Container(9400).ListItem.Art(slide)]</value>
 		<value>$INFO[Container(9300).ListItem.Art(multiart)]</value>
 	</variable>
 	<variable name="texture_multiart_3402">
 		<value condition="$EXP[multiart_tiles_current]">$INFO[Control.GetLabel(3402)]</value>
-		<value condition="String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Art(thumb)]</value><!-- artist info's thumb tile -->
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Art(poster)]</value>
 	</variable>
 	<variable name="texture_multiart_3403">

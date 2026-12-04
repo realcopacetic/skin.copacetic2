@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/spotlight.md -->
+	<!-- Spotlight: reusable blocks for the text slots (the typewriter lives in typewriter.xml). -->
 
-	<!-- Reusable blocks for the text slots (the typewriter lives in typewriter.xml). Bindings come in as
-	     params; geometry is parameterised where berths vary (notes: File purpose). -->
-	<expression name="spotlight_phase_body">Skin.TimerIsRunning(spotlight_dwell) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(spotlight_dwell),4) + [Integer.IsLess(Skin.TimerElapsedSecs(spotlight_dwell),12) | !$EXP[probe_meta_spotlight]] + String.IsEmpty(Window(home).Property(autoscroll_id))</expression><!-- no meta page: the body holds to 16 s -->
+	<expression name="spotlight_phase_body">Skin.TimerIsRunning(spotlight_dwell) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(spotlight_dwell),4) + [Integer.IsLess(Skin.TimerElapsedSecs(spotlight_dwell),12) | !$EXP[probe_meta_spotlight]] + String.IsEmpty(Window(home).Property(autoscroll_id))</expression>
 	<expression name="spotlight_phase_meta">Skin.TimerIsRunning(spotlight_dwell) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(spotlight_dwell),12) + $EXP[probe_meta_spotlight] + String.IsEmpty(Window(home).Property(autoscroll_id))</expression>
 
 	<include name="grp_spotlight">
-		<param name="gate" /><!-- no defaults: every caller passes its own window's gate and hold conditions -->
+		<param name="gate" />
 		<param name="hold" />
 		<definition>
 			<control type="group">
@@ -23,7 +21,8 @@
 		</definition>
 	</include>
 
-	<include name="grp_spotlight_window"><!-- the usual pair: this window's gate and hold. The gate already starts with window_active, so the hold doesn't repeat it -->
+	<!-- The gate already starts with window_active, so the hold doesn't repeat it. -->
+	<include name="grp_spotlight_window">
 		<include content="grp_spotlight">
 			<param name="gate" value="$EXP[spotlight_gate_$PARAM[window]]" />
 			<param name="hold" value="$EXP[spotlight_hold_$PARAM[window]]" />
@@ -58,11 +57,12 @@
 		<param name="clearlogo_height" default="174" />
 		<param name="clearlogo_id" default="" />
 		<param name="clearlogo_texture" default="$VAR[texture_clearlogo]" />
-		<param name="entrance" default="efx_none" /><!-- an animation include for both the logo and the title; entrance_on is an efx_txt_entrance_conditional condition -->
-		<param name="height_max" default="181" /><!-- three title_identity lines: 58 x 2 + 69 less the cell's empty foot, so a fourth line's ink (182) stays clipped until the helper's ellipsis lands -->
-		<param name="text_width" /><!-- no default: every caller passes its title column (width is the logo's box) -->
+		<param name="entrance" default="efx_none" />
+		<!-- Three title_identity lines, so a fourth line's ink (182) stays clipped until the helper's ellipsis lands. -->
+		<param name="height_max" default="181" />
+		<param name="text_width" />
 		<param name="textcolor" default="ibis" />
-		<param name="title_font" default="title_identity" /><!-- the identity stacks' set, with height_max and title_line; the info screen passes title_wide_l and efx_none -->
+		<param name="title_font" default="title_identity" />
 		<param name="title_line" default="atr_title_identity_line" />
 		<param name="visible" default="true" />
 		<definition>
@@ -94,34 +94,35 @@
 		</definition>
 	</include>
 
-	<include name="atr_title_identity_line"><!-- title_identity in Figma's 58 px line box, cap top 10 below it; the stack needs usecontrolcoords (notes: identity title) -->
-		<top>-11</top><!-- the stack advances 58 a line: -11 + 58 x (lines - 1) + the font's 69 cell; three lines stop at height_max 181, so 170 and a gap of 26 under them -->
-		<animation effect="slide" end="0,6" time="0" condition="true">Conditional</animation><!-- the lines draw from 5 above the box; the clip moves with them -->
+	<include name="atr_title_identity_line">
+		<top>-11</top>
+		<!-- The lines draw from 5 above the box; the clip moves with them. -->
+		<animation effect="slide" end="0,6" time="0" condition="true">Conditional</animation>
 	</include>
 
-	<include name="grp_identity_meta"><!-- the eyebrow over the identity: first in a stack with itemgap 30, hidden while label_meta_inline and the ♥ are empty -->
-		<param name="align" default="left" /><!-- center over a centred bare logo -->
-		<param name="entrance" default="efx_none" /><!-- billboard's stagger passes its step, with entrance_on its condition -->
-		<param name="heart" default="$VAR[label_liked]" /><!-- as label_meta_inline, which the other callers pass; the visualisation passes the playing song's, with its liked and meta_present -->
+	<include name="grp_identity_meta">
+		<param name="align" default="left" />
+		<param name="entrance" default="efx_none" />
+		<param name="heart" default="$VAR[label_liked]" />
 		<param name="liked" default="$EXP[probe_liked]" />
 		<param name="meta_present" default="$EXP[probe_meta_inline]" />
-		<param name="textcolor" default="ghosted50" /><!-- billboard passes ghosted75, to read over its fanart -->
+		<param name="textcolor" default="ghosted50" />
 		<param name="visible" default="true" />
 		<definition>
 			<control type="group">
 				<visible>[$PARAM[meta_present] | $PARAM[liked]] + [$PARAM[visible]]</visible>
-				<height>2</height><!-- 22 + 10 to the identity - itemgap 30: the label overhangs its group -->
+				<height>2</height>
 				<include content="$PARAM[entrance]">
 					<param name="condition" value="$PARAM[entrance_on]" />
 				</include>
-				<control type="grouplist"><!-- the eyebrow, then a liked song's ♥, kept out of its truncation -->
+				<control type="grouplist">
 					<top>-4</top>
 					<width>$PARAM[width]</width>
-					<height>30</height><!-- meta's 29 px cell, centred where the 22 box centred it: a grouplist clips -->
+					<height>30</height>
 					<orientation>horizontal</orientation>
 					<align>$PARAM[align]</align>
-					<itemgap>13</itemgap><!-- a meta space -->
-					<control type="label"><!-- not liked: up to the whole box -->
+					<itemgap>13</itemgap>
+					<control type="label">
 						<visible>!$PARAM[liked]</visible>
 						<width max="$PARAM[width]">auto</width>
 						<height>100%</height>
@@ -130,7 +131,8 @@
 						<font>meta</font>
 						<textcolor>$PARAM[textcolor]</textcolor>
 					</control>
-					<control type="label"><!-- liked: width_liked, the box less the gap and ♥ (19.3), not "33r" (-33 in a horizontal grouplist); none when empty, so the ♥ sits flush -->
+					<!-- Not "33r", which reads as -33 in a horizontal grouplist. -->
+					<control type="label">
 						<visible>$PARAM[liked] + $PARAM[meta_present]</visible>
 						<width max="$PARAM[width_liked]">auto</width>
 						<height>100%</height>
@@ -154,7 +156,7 @@
 	</include>
 
 	<include name="blk_quote">
-		<param name="left" default="1020" /><!-- the poster berth's text edge, as the body and meta pages; the open quote hangs 40 left of it -->
+		<param name="left" default="1020" />
 		<param name="quote_id" default="4030" />
 		<param name="visible" />
 		<param name="width" default="720" />
@@ -198,13 +200,14 @@
 		<param name="clearlogo_aligny" default="bottom" />
 		<param name="clearlogo_id" default="4040" />
 		<param name="entrance" default="efx_txt_entrance_delay0.5x" />
-		<param name="headroom" default="false" /><!-- a top-anchored stack starts 30 early, so a title that leads it keeps its accents -->
+		<!-- A top-anchored stack starts 30 early, so a title that leads it keeps its accents. -->
+		<param name="headroom" default="false" />
 		<param name="height" default="600" />
 		<param name="left" default="1060" />
 		<param name="top" default="240" />
 		<param name="visible" />
 		<param name="width" default="520" />
-		<param name="width_liked" default="487" /><!-- width - 33: the eyebrow beside a liked song's ♥ (grp_identity_meta) -->
+		<param name="width_liked" default="487" />
 		<definition>
 			<include content="grp_stack">
 				<param name="align" value="$PARAM[align]" />
@@ -215,8 +218,9 @@
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
 				<itemgap>30</itemgap>
-				<usecontrolcoords>true</usecontrolcoords><!-- keeps the title's top -11 (atr_title_identity_line) -->
-				<control type="group"><!-- headroom: 0 tall, so the stack's first real child starts one itemgap (30) down -->
+				<!-- Keeps the title's top -11 (atr_title_identity_line). -->
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="group">
 					<visible>$PARAM[headroom]</visible>
 					<height>0</height>
 				</control>
@@ -238,16 +242,15 @@
 					<param name="height_max" value="280" />
 					<param name="height_min" value="60" />
 					<param name="label" value="$PARAM[body_label]" />
-					<param name="visible" value="$EXP[probe_plot_only]" /><!-- an empty body takes no height or gap -->
+					<param name="visible" value="$EXP[probe_plot_only]" />
 				</include>
 				<nested />
 			</include>
 		</definition>
 	</include>
 
-	<include name="blk_identity_body_bottom"><!-- the stack is as wide as the logo's box; eyebrow, title and plot keep the text column, left-aligned with the logo.
-	     visible is no row's <visible>, so the stack never reflows with it (N153): the rows step in on Conditional animations keyed on it, top to bottom, as the eye reads (Ash, 24 Nov): the eyebrow fades in with the logo or title at 1x, without its movement, so they arrive as one, then the plot 1.5x,
-	     and the grouplist has no <visible> either, so its rows are processed while it's false and see each edge -->
+	<!-- No row has a <visible>, so the stack never reflows: the rows step in on Conditional animations keyed on visible. -->
+	<include name="blk_identity_body_bottom">
 		<param name="body_visible" />
 		<param name="clearlogo" />
 		<param name="visible" />
@@ -255,24 +258,25 @@
 		<definition>
 			<control type="grouplist">
 				<centerleft>50%</centerleft>
-				<bottom>90</bottom><!-- 30 clear of the 60 progress zone (row 1033-1063); the autoscroll lift adds 60 -->
+				<bottom>90</bottom>
 				<width>$PARAM[width]</width>
 				<height>600</height>
 				<orientation>vertical</orientation>
 				<align>right</align>
 				<itemgap>30</itemgap>
-				<usecontrolcoords>true</usecontrolcoords><!-- keeps the title's top -11 (atr_title_identity_line) -->
-				<animation effect="slide" end="-420,0" time="0" condition="$PARAM[slid]">Conditional</animation><!-- centred 540-1380 to 120-960 -->
-				<include content="grp_identity_meta"><!-- with the identity block, flush with the box's left edge -->
+				<!-- Keeps the title's top -11 (atr_title_identity_line). -->
+				<usecontrolcoords>true</usecontrolcoords>
+				<animation effect="slide" end="-420,0" time="0" condition="$PARAM[slid]">Conditional</animation>
+				<include content="grp_identity_meta">
 					<param name="entrance" value="ani_conditional_fade1x_delay1x" />
 					<param name="entrance_on" value="$PARAM[visible]" />
 					<param name="label" value="$PARAM[meta_label]" />
 					<param name="textcolor" value="ghosted75" />
 					<param name="visible" value="$PARAM[slid]" />
 					<param name="width" value="720" />
-					<param name="width_liked" value="687" /><!-- each width - 33 for a liked song's ♥ (grp_identity_meta) -->
+					<param name="width_liked" value="687" />
 				</include>
-				<include content="grp_identity_meta"><!-- over the bare logo, centred with it (Ash, 17 Nov: a narrow logo left the block lopsided) -->
+				<include content="grp_identity_meta">
 					<param name="align" value="center" />
 					<param name="entrance" value="ani_conditional_fade1x_delay1x" />
 					<param name="entrance_on" value="$PARAM[visible]" />
@@ -282,7 +286,7 @@
 					<param name="width" value="$PARAM[width]" />
 					<param name="width_liked" value="807" />
 				</include>
-				<include content="img_clearlogo"><!-- bare clearlogo, logo-only mode: centred in the centred box; 9300's serve sets its height (params_clearlogo_fit), so the eyebrow sits 10 over the logo itself -->
+				<include content="img_clearlogo">
 					<param name="align" value="center" />
 					<param name="height" value="200" />
 					<param name="id" value="4044" />
@@ -294,7 +298,7 @@
 				</include>
 				<include content="blk_identity">
 					<param name="clearlogo" value="$PARAM[clearlogo]" />
-					<param name="clearlogo_height" value="200" /><!-- 9300's serve sets the logo's own height, up to this (params_clearlogo_fit) -->
+					<param name="clearlogo_height" value="200" />
 					<param name="clearlogo_id" value="4043" />
 					<param name="clearlogo_present" value="$PARAM[clearlogo_present]" />
 					<param name="entrance" value="efx_txt_entrance_conditional_delay1x" />
@@ -306,7 +310,7 @@
 					<param name="width" value="$PARAM[width]" />
 				</include>
 				<include content="txt_textbox">
-					<param name="height_max" value="143" /><!-- four description_l lines (34.2 x 3 + 40), the clamp's 4 -->
+					<param name="height_max" value="143" />
 					<param name="height_min" value="30" />
 					<param name="label" value="$PARAM[body_label]" />
 					<param name="visible" value="$PARAM[body_visible] + $EXP[probe_plot_only]" />
@@ -350,11 +354,11 @@
 					<param name="condition" value="!$EXP[spotlight_phase_body] + !$EXP[spotlight_phase_meta] + $EXP[metadata_quiet]" />
 				</include>
 				<include content="efx_trailer_playing_hide" />
-				<include content="blk_quote"><!-- phase: quote→identity · poster berth -->
+				<include content="blk_quote">
 					<param name="entrance" value="efx_txt_entrance_delay1x" />
 					<param name="visible" value="$EXP[spotlight_phased_visible_$PARAM[window]] + !$EXP[spotlight_narrow_$PARAM[window]]" />
 				</include>
-				<include content="blk_quote" condition="$EXP[layout_reel_include_$PARAM[window]]"><!-- phase: quote→identity · square berth: 1920-1080 art = 840, minus 2x120 margins -->
+				<include content="blk_quote" condition="$EXP[layout_reel_include_$PARAM[window]]">
 					<param name="entrance" value="efx_txt_entrance_delay1x" />
 					<param name="left" value="1200" />
 					<param name="quote_id" value="4031" />
@@ -362,7 +366,7 @@
 					<param name="width" value="600" />
 				</include>
 			</control>
-			<include content="blk_identity_body"><!-- phase: body · 600w shared berth, centred on the poster berth (1320); slides 180 to the square berth (1200-1800) -->
+			<include content="blk_identity_body">
 				<param name="body_label" value="$VAR[label_plot_only]" />
 				<param name="clearlogo" value="$EXP[art_clearlogo_visible_$PARAM[window]]" />
 				<param name="clearlogo_present" value="$EXP[art_clearlogo_present_probe_$PARAM[window]]" />
@@ -376,7 +380,7 @@
 				<include content="efx_trailer_playing_hide" />
 				<animation effect="slide" end="180,0" time="0" condition="$EXP[spotlight_narrow_$PARAM[window]]">Conditional</animation>
 			</include>
-			<include content="blk_meta_spotlight"><!-- phase: meta · 600w shared berth, slides for square -->
+			<include content="blk_meta_spotlight">
 				<param name="entrance" value="efx_txt_entrance_delay1x" />
 				<param name="visible" value="$EXP[spotlight_phased_visible_$PARAM[window]] + $EXP[spotlight_phase_meta] + $EXP[metadata_quiet]" />
 				<include content="efx_trailer_playing_hide" />
@@ -392,7 +396,8 @@
 		<value>$VAR[art_clearlogo_primary]</value>
 	</variable>
 
-	<variable name="label_quote_close"><!-- blk_quote's closing mark, with its hanging open mark: none on a title. A tagline's own double quotes come single (clean_tagline) -->
+	<!-- A tagline's own double quotes come single (clean_tagline). -->
+	<variable name="label_quote_close">
 		<value condition="$EXP[probe_tagline]">”</value>
 	</variable>
 
