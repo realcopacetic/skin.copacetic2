@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/art.md -->
+	<!-- Art: the artwork handshake with list 9300, the art ladders, now-playing marks, blur bands and view masks. -->
 
-	<!-- Handshake: does the artwork payload (list 9300) match the focused item? Served in the windows: the bind's current names
-	     the arrival (a move's token), the serve's identity the item and visit, scope/pos/dbid/visit (notes: served-focus-calls.md) -->
-	<expression name="artwork_current_primary">[[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_primary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]] + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression><!-- 9300 holds this arrival's art: its identity is the cursor, visit and all, while no move is pending (a revisit wants the visit: multiart restarts), or it answers the move's token; on the jumpbar, also the view's item, for the frames before the move's token. An Info close is a new visit (loads.xml), so its kept item waits for the close's move. A cleared cursor or an empty 9300 matches nothing -->
+	<expression name="artwork_current_primary">[[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_primary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]] + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression>
 	<expression name="artwork_current_secondary">[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_secondary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
 	<expression name="artwork_current_focused">[$EXP[secondary_onscreen] + $EXP[artwork_current_secondary]] | [!$EXP[secondary_onscreen] + $EXP[artwork_current_primary]]</expression>
-	<expression name="artwork_answered_primary">$EXP[artwork_current_primary] | [String.IsEmpty(Container(9300).ListItem.Property(identity)) + [[!String.IsEmpty(Container(9300).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9300).ListItem.Property(item))] | [!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]]]</expression><!-- 9300 has answered this arrival: its art, or the blank item (no art: no identity) for the item the cursor names or the move's token -->
+	<expression name="artwork_answered_primary">$EXP[artwork_current_primary] | [String.IsEmpty(Container(9300).ListItem.Property(identity)) + [[!String.IsEmpty(Container(9300).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9300).ListItem.Property(item))] | [!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]]]</expression>
 	<expression name="artwork_answered_secondary">$EXP[artwork_current_secondary] | [String.IsEmpty(Container(9300).ListItem.Property(identity)) + [[!String.IsEmpty(Container(9300).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.StartsWith(Window(home).Property(artwork_cursor_secondary),Container(9300).ListItem.Property(item))] | [!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_secondary))]]]</expression>
-	<expression name="artwork_updating">[$EXP[infoscreen_context] + !$EXP[infoscreen_floor_current]] | [!$EXP[infoscreen_context] + !Control.IsEnabled(6930) + Container(9300).IsUpdating + !$EXP[artwork_current_focused]] | [!$EXP[infoscreen_context] + Control.IsEnabled(6930) + [[$EXP[secondary_onscreen] + !$EXP[artwork_answered_secondary]] | [!$EXP[secondary_onscreen] + !$EXP[artwork_answered_primary]]]]</expression><!-- in an info dialog, 9300 hasn't answered what its floor shows; where else 9300 is served (its probe 6930 is mounted: Control.IsEnabled is false for no such control), it hasn't answered the focused region's arrival (a TMDb re-serve keeps the arrival, so it never reads as updating); elsewhere a plugin list (PVR, the slideshow) runs for an item not yet current, a re-serve of the item on screen keeping its art, so bands, glass and logo hold through it; with no 9300, never -->
-	<expression name="art_serve_secondary">String.StartsWith(Container(9300).ListItem.Property(identity),3100/)</expression><!-- 9300 last served the secondary row: a darken_condition term, behind the view's own secondary test -->
+	<!-- Control.IsEnabled is false for a missing control; a TMDb re-serve never reads as updating. -->
+	<expression name="artwork_updating">[$EXP[infoscreen_context] + !$EXP[infoscreen_floor_current]] | [!$EXP[infoscreen_context] + !Control.IsEnabled(6930) + Container(9300).IsUpdating + !$EXP[artwork_current_focused]] | [!$EXP[infoscreen_context] + Control.IsEnabled(6930) + [[$EXP[secondary_onscreen] + !$EXP[artwork_answered_secondary]] | [!$EXP[secondary_onscreen] + !$EXP[artwork_answered_primary]]]]</expression>
+	<expression name="art_serve_secondary">String.StartsWith(Container(9300).ListItem.Property(identity),3100/)</expression>
 
-	<expression name="games_launcher_path">String.StartsWith(Container.FolderPath,plugin://plugin.program.akl) | String.StartsWith(Container.FolderPath,plugin://plugin.program.advanced.emulator.launcher) | String.StartsWith(Container.FolderPath,plugin://plugin.program.AEL)</expression><!-- AKL, AEL as released, and AEL's dev build: game listings opened from Programs. The games content type's Programs test reads it too -->
-	<expression name="art_games">[Window.Is(games) + !Container.Content(addons)] | [Window.Is(programs) + $EXP[games_launcher_path]]</expression><!-- game items: the Games window but for its add-ons node, and AKL or AEL in Programs. The square chain's games rows (tile: boxfront, poster, thumb, icon; background: fanart, snap, title) -->
+	<expression name="games_launcher_path">String.StartsWith(Container.FolderPath,plugin://plugin.program.akl) | String.StartsWith(Container.FolderPath,plugin://plugin.program.advanced.emulator.launcher) | String.StartsWith(Container.FolderPath,plugin://plugin.program.AEL)</expression>
+	<expression name="art_games">[Window.Is(games) + !Container.Content(addons)] | [Window.Is(programs) + $EXP[games_launcher_path]]</expression>
 
-	<!-- A rail's own cell art (grid cells, preload layouts): item context, with keyart and landscape fixed per rail by the
-	     builder's texture_item field. The texture_{prefix}_{art} families ask the focused rail instead -->
 	<variable name="texture_item_poster">
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(boxfront))">$INFO[ListItem.Art(boxfront)]</value>
@@ -51,42 +48,46 @@
 		<value condition="!String.IsEmpty(ListItem.Art(artist.landscape))">$INFO[ListItem.Art(artist.landscape)]</value>
 		<value>$VAR[texture_item_fanart]</value>
 	</variable>
-	<variable name="texture_item_square"><!-- square has no per-rail option -->
+	<variable name="texture_item_square">
 		<value>$VAR[texture_primary_square0]</value>
 	</variable>
 
 	<include name="atr_artwork_cursor">
-		<param name="covered" /><!-- the music OSD's rails: an info dialog is over them, whose own rails read the cursor -->
+		<param name="covered" />
 		<param name="cursor" />
 		<definition>
 			<onfocus condition="![$PARAM[covered]]">SetProperty(artwork_cursor_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
-			<onfocus condition="$PARAM[covered]">SetProperty(moved_from_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus><!-- a layout rebuilt under it (a rail reloading for a new song): the cursor its close restores (atr_infoscreen_loads) -->
-			<onfocus condition="![$PARAM[covered]]">ClearProperty(moved_$PARAM[cursor],home)</onfocus><!-- an arrival ends the last move's token: a served list bound for it no longer reads as current -->
+			<!-- A layout rebuilt under the info dialog writes the cursor its close restores (atr_infoscreen_loads). -->
+			<onfocus condition="$PARAM[covered]">SetProperty(moved_from_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
+			<!-- An arrival ends the last move's token, so a served list bound for it no longer reads as current. -->
+			<onfocus condition="![$PARAM[covered]]">ClearProperty(moved_$PARAM[cursor],home)</onfocus>
 		</definition>
 	</include>
 
 	<include name="atr_artwork_cursor_exit">
-		<onunload condition="!$EXP[trailer_detour]">ClearProperty(artwork_cursor_$PARAM[cursor],home)</onunload><!-- Back on Home over a trailer keeps it: 9300 matches on the first frame back -->
+		<!-- Back on Home over a trailer keeps it, so 9300 matches on the first frame back. -->
+		<onunload condition="!$EXP[trailer_detour]">ClearProperty(artwork_cursor_$PARAM[cursor],home)</onunload>
 	</include>
 
-	<include name="atr_artwork_visit_stamp"><!-- Visit stamp: changes on every focus, so revisiting an item restarts multiart (notes: atr_artwork_visit_stamp) -->
+	<include name="atr_artwork_visit_stamp">
 		<param name="hold" />
 		<param name="id" />
 		<definition>
 			<include content="atr_blur_hold_release" />
-			<onfocus condition="[String.IsEmpty(Window(home).Property(from_tab_$PARAM[id])) + String.IsEmpty(Window(home).Property(from_search_edit)) + String.IsEmpty(Window(home).Property(from_interlude)) + ![$PARAM[hold]]] | String.IsEmpty(Window(home).Property(artwork_visit))">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)]$INFO[Window(home).Property(artwork_holds)],home)</onfocus><!-- an empty visit (cleared at a window exit) always stamps: 9400, the typewriter and the info dialogs' 9300 serve only with one, and a served 9300's identity carries it. artwork_holds is the helper's count of held plugin serves: a quick return to an item whose serve was held never repeats that serve's URL -->
+			<!-- An empty visit always stamps, as 9400, the typewriter and the info dialogs' 9300 serve only with one. -->
+			<onfocus condition="[String.IsEmpty(Window(home).Property(from_tab_$PARAM[id])) + String.IsEmpty(Window(home).Property(from_search_edit)) + String.IsEmpty(Window(home).Property(from_interlude)) + ![$PARAM[hold]]] | String.IsEmpty(Window(home).Property(artwork_visit))">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)]$INFO[Window(home).Property(artwork_holds)],home)</onfocus>
 		</definition>
 	</include>
 
-	<!-- Now playing in the constructed views: an icon; instant on scroll, fading on play start/stop (notes: Now playing) -->
-	<expression name="nowplaying_landing_suppressed">$EXP[layout_list_active]</expression><!-- Off on the list views' landing art; the row carries the indicator -->
+	<expression name="nowplaying_landing_suppressed">$EXP[layout_list_active]</expression>
 
 	<variable name="texture_nowplaying">
 		<value condition="Player.Paused">icons/Waveform.png</value>
 		<value>icons/Waveform.apng</value>
 	</variable>
 
-	<variable name="texture_nowplaying_moving"><!-- Through a variable, not a constant: a layout's constant image loads when the layout builds, even hidden -->
+	<!-- Through a variable, not a constant: a layout's constant image loads when the layout builds, even hidden. -->
+	<variable name="texture_nowplaying_moving">
 		<value>icons/Waveform.apng</value>
 	</variable>
 
@@ -96,15 +97,14 @@
 		</definition>
 	</include>
 
-	<include name="ani_nowplaying_entrance"><!-- Item layouts: a control built on an item already playing starts visible, so this plays only on a real
-	     edge, and only in a file's first seconds; past them the mark snaps (notes: Now playing) -->
+	<!-- A control built on an item already playing starts visible, so this plays only on a real edge. -->
+	<include name="ani_nowplaying_entrance">
 		<animation effect="fade" time="transition_1x" condition="Integer.IsLess(Player.Time,3) + !Player.Paused">Visible</animation>
 	</include>
 
-	<include name="blk_nowplaying_berth"><!-- The fallback icon when not playing or the now-playing icon when playing;
-	     each fades at rest -->
+	<include name="blk_nowplaying_berth">
 		<param name="addon_icon" />
-		<param name="nowplaying" /><!-- false where nothing listed is music: no icon is built, and the tests read false -->
+		<param name="nowplaying" />
 		<definition>
 			<include content="img_icon">
 				<param name="colordiffuse" value="lemon_meringue" />
@@ -136,7 +136,7 @@
 
 	<include name="img_nowplaying_icon_true">
 		<definition>
-			<include content="img_icon"><!-- steps back with the art (overlay_dim) -->
+			<include content="img_icon">
 				<param name="colordiffuse" value="ghosted" />
 				<param name="texture" value="$VAR[texture_nowplaying]" />
 				<visible>$EXP[nowplaying_shown_true_$PARAM[texture_stub]_$PARAM[position]] + ![$PARAM[overlay_dim]] + ![$PARAM[hold]]</visible>
@@ -149,12 +149,11 @@
 		</definition>
 	</include>
 
-	<include name="img_nowplaying_icon_false"><!-- nothing: a rail or window that never lists music builds no now-playing marks (nowplaying false). Keep this comment: an include with no child node isn't registered --></include>
+	<include name="img_nowplaying_icon_false"><!-- Nothing: a rail or window that never lists music builds no now-playing marks. Keep this comment: an include with no child node isn't registered. --></include>
 
-	<expression name="addon_art_own">String.IsEqual(ListItem.Property(Addon.ID),skin.copacetic2) | String.IsEqual(ListItem.Property(Addon.ID),script.copacetic.helper)</expression><!-- Copacetic 2 and its helper: their icons are full artwork, drawn as art with no plate.
-	     The slot rows (variables_slots.json) test each item the same way -->
-	<include name="img_nowplaying_addon_true"><!-- add-on listings: the add-on's own icon, untinted at half the berth on the black plate; it stays up
-	     under a transition, which carries the next icon over it -->
+	<!-- Their icons are full artwork; the slot rows (variables_slots.json) test each item the same way. -->
+	<expression name="addon_art_own">String.IsEqual(ListItem.Property(Addon.ID),skin.copacetic2) | String.IsEqual(ListItem.Property(Addon.ID),script.copacetic.helper)</expression>
+	<include name="img_nowplaying_addon_true">
 		<definition>
 			<include content="img_icon">
 				<param name="background" value="true" />
@@ -173,18 +172,17 @@
 		</definition>
 	</include>
 
-	<include name="img_nowplaying_addon_false"><!-- nothing: off a media window a bare Container.Content is never addons, and the info dialogs read
-	     their own content. Keep this comment: an include with no child node isn't registered --></include>
+	<include name="img_nowplaying_addon_false"><!-- Nothing: off a media window a bare Container.Content is never addons. Keep this comment: an include with no child node isn't registered. --></include>
 
 	<include name="tpl_art_focused">
-		<param name="addon_plate_fade" default="false" /><!-- img_addon_plate_true's fade -->
+		<param name="addon_plate_fade" default="false" />
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
 		<param name="blur_bands" default="false" />
-		<param name="darken_condition" default="true" /><!-- when the ladder reads 9300: billboard and list's large fanart wait for their own art slot's serve -->
-		<param name="diffuse" default="common/white" /><!-- billboard passes none: its full-screen art has no corners -->
+		<param name="darken_condition" default="true" />
+		<param name="diffuse" default="common/white" />
 		<param name="efx_art_darken" default="false" />
-		<param name="nowplaying_hold" default="false" /><!-- true holds the waveform back: the reel's label is over the slot -->
+		<param name="nowplaying_hold" default="false" />
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
 		<definition>
@@ -208,11 +206,12 @@
 				<include content="img_multiart_focused" condition="$EXP[multiart_window]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-					<param name="visible" value="[$PARAM[multiart]] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" /><!-- as the bands: a switch's first frame would draw the old container's slide -->
+					<!-- As the bands: a switch's first frame would draw the old container's slide. -->
+					<param name="visible" value="[$PARAM[multiart]] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
-				<include content="blk_blur_bands" condition="$PARAM[blur_bands]"><!-- 9300's art must be this container's: on a switch the cursor is a frame late, and a hidden
-				     view's band keeps its last state, so the old band would show here and fade out (notes: blk_blur_bands) -->
+				<!-- On a switch the cursor is a frame late, so the old band would show here. -->
+				<include content="blk_blur_bands" condition="$PARAM[blur_bands]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fade" value="String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
 					<param name="id" value="$PARAM[blur_bands_id]" />
@@ -238,21 +237,20 @@
 	</include>
 
 	<include name="img_addon_plate_true">
-		<param name="fade" /><!-- true only on a lagging square base, whose plated add-on is black: elsewhere it's that add-on's own art, so the plate stays instant -->
+		<param name="fade" />
 		<definition>
-			<control type="image"><!-- add-on listings: the berth's shape with a hole at the add-on icon's inset, so a transition's zoom
-			     stays inside the icon's rounded edge as art does inside the view mask -->
+			<control type="image">
 				<visible>Container.Content(addons) + !$EXP[addon_art_own]</visible>
 				<texture colordiffuse="ff000000" diffuse="diffuses/addon_icon_plate.png">$PARAM[diffuse].png</texture>
-				<include content="ani_visible_fade1x" condition="$PARAM[fade]" /><!-- off one of ours, it fades in with the transition over our art, which the base still holds -->
+				<include content="ani_visible_fade1x" condition="$PARAM[fade]" />
 			</control>
 		</definition>
 	</include>
 
-	<include name="img_addon_plate_false"><!-- nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered --></include>
+	<include name="img_addon_plate_false"><!-- Nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered. --></include>
 
-	<include name="img_folder_backing"><!-- The plate's switch: the art includes call it, so its include-name dispatch has one call site -->
-		<param name="folder_backing" default="false" /><!-- true in Pictures, as tpl_window -->
+	<include name="img_folder_backing">
+		<param name="folder_backing" default="false" />
 		<definition>
 			<include content="img_folder_backing_$PARAM[folder_backing]">
 				<param name="align" value="$PARAM[align]" />
@@ -266,13 +264,12 @@
 		</definition>
 	</include>
 
-	<include name="img_folder_backing_true"><!-- Pictures: a black plate under a folder's collage, Kodi's four pictures on a clear square, so it reads as a contact
-	     sheet. The art's twin: its rect, aspect ratio, mask and animations; black's 1x1 draws square, as the collage -->
+	<include name="img_folder_backing_true">
 		<param name="align" default="center" />
 		<param name="aligny" default="center" />
 		<param name="aspectratio" default="scale" />
 		<param name="diffuse" />
-		<param name="slot" /><!-- the art's texture stub and position: folder_collage_{slot} tests the item it draws -->
+		<param name="slot" />
 		<param name="visible" default="true" />
 		<definition>
 			<control type="image">
@@ -284,9 +281,9 @@
 		</definition>
 	</include>
 
-	<include name="img_folder_backing_false"><!-- nothing: only Pictures lists picture folders (folder_backing). Keep this comment: an include with no child node isn't registered --></include>
+	<include name="img_folder_backing_false"><!-- Nothing: only Pictures lists picture folders. Keep this comment: an include with no child node isn't registered. --></include>
 
-	<include name="img_art_base"><!-- Default base image for tpl_art_focused -->
+	<include name="img_art_base">
 		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" default="false" />
 		<param name="multiart" default="false" />
@@ -297,12 +294,14 @@
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="slot" value="$PARAM[texture_stub]_0" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]0]" />
-				<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_4x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation><!-- Delay matches img_multiart_focused's fadetime, so the base stays opaque until the overlay is (notes: img_art_base) -->
+				<!-- Delay matches img_multiart_focused's fadetime, so the base stays opaque until the overlay is. -->
+				<animation effect="fadediffuse" end="80000000" time="transition_1x" delay="transition_4x" condition="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]]" reversible="false">Conditional</animation>
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 					<param name="condition" value="$PARAM[darken_condition]" />
 					<param name="time" value="1x" />
 				</include>
-				<include content="$PARAM[ani_dim]"><!-- Dim hook on the image only: on grp_icon a fadediffuse would also tint the overlay, bands and berth -->
+				<!-- On the image only: on grp_icon a fadediffuse would also tint the overlay, bands and berth. -->
+				<include content="$PARAM[ani_dim]">
 					<param name="condition" value="$PARAM[ani_dim_condition]" />
 				</include>
 			</include>
@@ -338,7 +337,7 @@
 	<include name="tpl_art_unfocused">
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
-		<param name="detour" default="" /><!-- _detour where the art has a fadetime: img_art_detour, a no-fadetime twin under it on the detour's return -->
+		<param name="detour" default="" />
 		<param name="nowplaying_hold" default="false" />
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
@@ -358,7 +357,7 @@
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="slot" value="$PARAM[texture_stub]_$PARAM[position]" />
 					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]$PARAM[position]]" />
-					<include content="$PARAM[ani_dim]"><!-- Dim hook on the image only: on grp_icon a fadediffuse would also tint the nested layers and berth -->
+					<include content="$PARAM[ani_dim]">
 						<param name="condition" value="$PARAM[ani_dim_condition]" />
 					</include>
 				</include>
@@ -376,23 +375,23 @@
 		</definition>
 	</include>
 
-	<include name="efx_ladder_prev"><!-- Prev transition ladder shows unless scrolling next; the LastScroll guard stops a
-	     fast direction reversal flashing it -->
+	<!-- The LastScroll guard stops a fast direction reversal flashing it. -->
+	<include name="efx_ladder_prev">
 		<include content="ani_conditional_fade0x">
 			<param name="condition" value="Container($PARAM[id]).OnPrevious | [!Container($PARAM[id]).OnNext + [!$EXP[container_scrolling_$PARAM[region]_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]" />
 		</include>
 	</include>
 
-	<include name="efx_ladder_next"><!-- Mirror of efx_ladder_prev -->
+	<include name="efx_ladder_next">
 		<include content="ani_conditional_fade0x">
 			<param name="condition" value="Container($PARAM[id]).OnNext | [!Container($PARAM[id]).OnPrevious + [!$EXP[container_scrolling_$PARAM[region]_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]" />
 		</include>
 	</include>
 
 	<include name="tpl_art_transition">
-		<param name="darken_condition" default="true" /><!-- as tpl_art_focused -->
+		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" />
-		<param name="landing_suppressed" default="$EXP[nowplaying_landing_suppressed]" /><!-- false on a rail with no row to carry the mark -->
+		<param name="landing_suppressed" default="$EXP[nowplaying_landing_suppressed]" />
 		<param name="overlay_dim" default="false" />
 		<param name="texture_probe_destination" default="6301" />
 		<param name="texture_probe_source" default="6302" />
@@ -468,8 +467,7 @@
 		</definition>
 	</include>
 
-	<include name="blk_art_transition_icons"><!-- The landing item's fallback icon on a transition layer: same visibility, ladder and zoom as its art,
-	     so it rides the transition over the base's (lagged) icon instead of popping in at landing -->
+	<include name="blk_art_transition_icons">
 		<param name="addon_icon" />
 		<param name="landing_suppressed" />
 		<param name="nowplaying" />
@@ -484,7 +482,7 @@
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="zoom_start" value="$PARAM[zoom_start]" />
 			</include>
-			<include content="img_icon"><!-- elsewhere: the glyph, as the berth's -->
+			<include content="img_icon">
 				<param name="colordiffuse" value="lemon_meringue" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback0]" />
 				<visible>!Container.Content(addons) + ![$EXP[nowplaying_live_$PARAM[nowplaying]_$PARAM[texture_prefix]] + ![$PARAM[landing_suppressed]]] + [$PARAM[visible]]</visible>
@@ -507,7 +505,7 @@
 
 	<include name="grp_art_transition_addon_true">
 		<definition>
-			<control type="group"><!-- add-on listings: the plate's hole. The icon zooms from the hole's own edge, as the art from the berth's -->
+			<control type="group">
 				<left>25%</left>
 				<top>25%</top>
 				<width>50%</width>
@@ -535,10 +533,10 @@
 		</definition>
 	</include>
 
-	<include name="grp_art_transition_addon_false"><!-- nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered --></include>
+	<include name="grp_art_transition_addon_false"><!-- Nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered. --></include>
 
-	<include name="ani_hole_zoom"><!-- The transition layer's art and fallback icon: a fade, and a zoom about center. The add-on icon's zooms from the hole's
-	     leading edge: a zoom centre's % is of the icon's own size, so the icon sits at its group's origin -->
+	<!-- A zoom centre's % is of the icon's own size, so the add-on icon sits at its group's origin. -->
+	<include name="ani_hole_zoom">
 		<param name="center" />
 		<param name="zoom_start" />
 		<definition>
@@ -574,12 +572,12 @@
 	</include>
 
 	<include name="blk_blur_bands">
-		<param name="id" /><!-- The gate's id: 8, container id, art (1 fanart, 2 poster, 3 square), then 0 focused, 3 secondary.
-		     Unique per art and view: Control.IsVisible takes the first visible match, and a gate in a hidden view keeps its last state -->
+		<!-- Unique per art and view: Control.IsVisible takes the first visible match. -->
+		<param name="id" />
 		<param name="visible" />
 		<definition>
-			<control type="group" id="$PARAM[id]"><!-- Band gate: both bands read visible through it, so Kodi parses it once, not twice.
-			     Keep it first and unanimated: it then flips in the same frame, before the bands read it -->
+			<!-- Kept first and unanimated, so the gate flips before both bands read it. -->
+			<control type="group" id="$PARAM[id]">
 				<visible>$PARAM[visible]</visible>
 			</control>
 			<include content="img_blur_band">
@@ -591,8 +589,9 @@
 		</definition>
 	</include>
 
-	<include name="grp_art_anchor"><!-- Focused art anchor; the helper reads its rect (notes: grp_art_anchor) -->
-		<param name="ani_visible" /><!-- Alpha-only or undelayed Visible animations only: a delayed one breaks the 6300 lookup -->
+	<include name="grp_art_anchor">
+		<!-- Alpha-only or undelayed Visible animations only: a delayed one breaks the 6300 lookup. -->
+		<param name="ani_visible" />
 		<definition>
 			<control type="group" id="6300">
 				<visible>$PARAM[visible]</visible>
@@ -604,17 +603,17 @@
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
 				<include content="efx_trailer_playing_hide" />
-				<animation effect="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" condition="$EXP[trailer_detour_return]">WindowOpen</animation><!-- Back over a trailer: the art resolves out of its own blur in the hole, as the video leaves -->
+				<animation effect="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" condition="$EXP[trailer_detour_return]">WindowOpen</animation>
 				<nested />
 			</control>
 		</definition>
 	</include>
 
 	<include name="img_icon">
-		<param name="background" default="false" /><!-- true: load through Kodi's background loader, as the add-on icons do: their texture is an art URL -->
-		<param name="diffuse" default="" /><!-- a mask over the drawn icon itself, e.g. rounded corners -->
+		<param name="background" default="false" />
+		<param name="diffuse" default="" />
 		<param name="fadetime" default="0" />
-		<param name="fallback" default="" /><!-- drawn when the texture is empty or a skin file that is missing -->
+		<param name="fallback" default="" />
 		<param name="height" default="20%" />
 		<param name="width" default="20%" />
 		<definition>
@@ -633,7 +632,7 @@
 		<param name="ani" default="ani_hidden_fade1x" />
 		<param name="flipx" default="false" />
 		<param name="flipy" default="false" />
-		<param name="overlay_dim" default="false" /><!-- parallax leaves it: its group dims every layer -->
+		<param name="overlay_dim" default="false" />
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
@@ -649,25 +648,26 @@
 		</definition>
 	</include>
 
-	<expression name="mask_transit">[$EXP[container_switchingto_primary] + Control.IsVisible(3100)] | $EXP[container_switchingto_secondary] | $EXP[container_scrolling_secondary]</expression><!-- the moves a view mask covers, shared by its alpha and residency gates; the return to primary counts only with a secondary row up, the rail's return -->
+	<expression name="mask_transit">[$EXP[container_switchingto_primary] + Control.IsVisible(3100)] | $EXP[container_switchingto_secondary] | $EXP[container_scrolling_secondary]</expression>
 
 	<include name="blk_view_mask">
-		<!-- A view's inverse mask: a full-screen copy of the backstage (floor and blur) clipped to the hole plus a band,
-		     so it matches the layer below at any alpha (notes: blk_view_mask) -->
-		<param name="ani_visible" default="ani_mask_primary" /><!-- Instant once the backstage has settled, so it never pops over a blur still fading in; the list views pass ani_mask_{region} -->
-		<param name="diffuse" /><!-- Full-screen mask image, masks/<view>_<art>.png -->
+		<!-- Instant once the backstage has settled, so it never pops over a blur still fading in. -->
+		<param name="ani_visible" default="ani_mask_primary" />
+		<param name="diffuse" />
 		<param name="hide_on_trailer_playing" default="true" />
-		<param name="mask_height" /><!-- Hole plus band, written out per call site: position tags take no arithmetic -->
+		<param name="mask_height" />
 		<param name="mask_left" />
 		<param name="mask_top" />
 		<param name="mask_width" />
-		<param name="raise" default="false" /><!-- What else raises the mask besides the transitions and an inset trailer; the list views pass true -->
-		<param name="resident" default="false" /><!-- Keeps the textures loaded while the view is away too; panorama passes its container's visibility (notes: resident) -->
-		<param name="select" default="true" /><!-- ANDed into the draw gate only, never residency: showcase passes the item parity, so both cuts stay loaded across a scroll -->
+		<param name="raise" default="false" />
+		<param name="resident" default="false" />
+		<!-- ANDed into the draw gate only, never residency, so both of showcase's cuts stay loaded across a scroll. -->
+		<param name="select" default="true" />
 		<param name="visible" />
 		<definition>
-			<control type="image"><!-- warm probe: draws the mask at alpha 0, so the GPU upload lands on the pre-warm frame, not the raise -->
-				<visible>[[$PARAM[visible]] + [$EXP[mask_transit] | Control.IsVisible(3100) | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_armed]] | [$PARAM[raise]]]] | [$PARAM[resident]]</visible><!-- residency: the raise below plus its pre-warm, or the view's own resident term, so a drawn mask is always loaded -->
+			<!-- Draws the mask at alpha 0, so the GPU upload lands on the pre-warm frame, not the raise. -->
+			<control type="image">
+				<visible>[[$PARAM[visible]] + [$EXP[mask_transit] | Control.IsVisible(3100) | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_armed]] | [$PARAM[raise]]]] | [$PARAM[resident]]</visible>
 				<width>1</width>
 				<height>1</height>
 				<texture colordiffuse="00ffffff" diffuse="$PARAM[diffuse]">common/white.png</texture>
@@ -736,7 +736,8 @@
 	<include name="grp_icon">
 		<control type="group">
 			<visible>$PARAM[visible]</visible>
-			<visible>!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Label) | !String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(thumb))</visible><!-- a slot with no item stays hidden; add-on info's screenshots have a thumb and no label -->
+			<!-- Add-on info's screenshots have a thumb and no label. -->
+			<visible>!String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Label) | !String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(thumb))</visible>
 			<left>$PARAM[left]</left>
 			<top>$PARAM[top]</top>
 			<width>$PARAM[width]</width>
@@ -745,38 +746,39 @@
 		</control>
 	</include>
 
-	<include name="img_blur_band"><!-- The helper's band carries its own alpha: at the art's size, through the art's diffuse, it lines up with the art on any screen -->
+	<include name="img_blur_band">
 		<definition>
-			<include content="img_art"><!-- Base band: pairs with the base art transition (1x tempo) -->
+			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="transition_1x" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon_band)]" /><!-- the helper's band: the blur, or its tinted copy; empty when the label reads on the art -->
+				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon_band)]" />
 				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !$EXP[artwork_updating] + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
 				<include content="ani_visible_fade1x">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
-				<include content="ani_hidden_fade1x"><!-- a new item hides it at once: a serve landing inside a fade-out would crossfade the last item's band out in view -->
+				<!-- A new item hides it at once, so a late serve never crossfades the old band in view. -->
+				<include content="ani_hidden_fade1x">
 					<param name="condition" value="[$PARAM[fade]] + !$EXP[artwork_updating]" />
 				</include>
 			</include>
-			<include content="img_art"><!-- Multiart band: pairs with img_multiart_focused (4x tempo) -->
+			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="transition_4x" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<param name="texture" value="$VAR[texture_multiart_band]" /><!-- the slide's own band; the base's until 9400 turns for 9300's item, as slide 0 shares its file (notes: texture_multiart_band) -->
+				<param name="texture" value="$VAR[texture_multiart_band]" />
 				<param name="visible" value="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !$EXP[artwork_updating] + [[$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9400).ListItem.Art(icon_band))] | [!$EXP[blur_band_source_multiart] + !String.IsEmpty(Container(9300).ListItem.Art(icon_band))]] + Control.IsVisible($PARAM[id])" />
 				<include content="ani_visible_fade1x">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
-				<include content="ani_hidden_fade1x"><!-- a new item hides it at once: a serve landing inside a fade-out would crossfade the last item's band out in view -->
+				<include content="ani_hidden_fade1x">
 					<param name="condition" value="[$PARAM[fade]] + !$EXP[artwork_updating]" />
 				</include>
 			</include>
 		</definition>
 	</include>
 
-	<include name="img_blur_band_transit"><!-- A transition rung's band: no fadetime, so one image serves both sources -->
+	<include name="img_blur_band_transit">
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
@@ -789,7 +791,7 @@
 
 	<include name="img_multiart_focused">
 		<definition>
-			<include content="img_art_detour"><!-- the slide fades 4x, so its detour twin is always on -->
+			<include content="img_art_detour">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="transition_4x" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
@@ -801,11 +803,11 @@
 		</definition>
 	</include>
 
-	<include name="img_art_detour"><!-- img_art over a no-fadetime twin, up while Back's Home detour lands: Home freed the texture, so the fade restarts; the twin shows it on the first frame.
-	     Opaque textures only: a translucent twin doubles the image under its fade -->
+	<!-- Home freed the texture on the detour, so a no-fadetime twin shows it at once; opaque only. -->
+	<include name="img_art_detour">
 		<param name="visible" default="true" />
 		<definition>
-			<include content="img_art"><!-- the twin takes the caller's nested dim and darken too -->
+			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$PARAM[texture]" />
@@ -831,7 +833,7 @@
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
 		<definition>
-			<include content="img_folder_backing"><!-- its twin takes the caller's animations too -->
+			<include content="img_folder_backing">
 				<param name="diffuse" value="$PARAM[diffuse].png" />
 				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="slot" value="$PARAM[slot]" />

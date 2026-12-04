@@ -1,40 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- listings: a reading view for items that are a picture plus words (episodes, add-on feeds, pictures), id 58, media windows only.
-	     Real item layouts as grid and marquee: no slots or secondary rail. Focus rests on the second row, so the progress bar has fixed coordinates.
-	     The backdrop is an episode's or add-on row's own thumbnail at fanart, so multiart is off for those rows only (params_multiart_primary) -->
+	<!-- Listings view (id 58): a reading view for items that are a picture plus words, media windows only. -->
 
-	<expression name="listings_thumb_own">!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default) + [String.IsEqual(ListItem.DBType,episode) | String.IsEmpty(ListItem.DBID)]</expression><!-- an episode's or add-on row's thumbnail (add-on rows carry no DBID); a library movie's or music video's is Kodi's extracted frame -->
+	<!-- A library movie's or music video's thumbnail is Kodi's extracted frame. -->
+	<expression name="listings_thumb_own">!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default) + [String.IsEqual(ListItem.DBType,episode) | String.IsEmpty(ListItem.DBID)]</expression>
 
-	<variable name="texture_listings"><!-- the row's own thumbnail first: an add-on's videos rarely carry fanart of their own -->
+	<variable name="texture_listings">
 		<value condition="$EXP[listings_thumb_own]">$INFO[ListItem.Art(thumb)]</value>
 		<value>$VAR[texture_primary_fanart0]</value>
 	</variable>
 
-	<variable name="label_listings_numeral"><!-- the episode number, two digits as the mockup's 05 -->
+	<variable name="label_listings_numeral">
 		<value condition="Integer.IsLess(ListItem.Episode,10)">$INFO[ListItem.Episode,0]</value>
 		<value>$INFO[ListItem.Episode]</value>
 	</variable>
 
-	<variable name="label_listings_title"><!-- the title alone, as the number column carries an episode's place; the show's name too where a library listing mixes shows (library rows only: an add-on's carry no DBID) -->
+	<variable name="label_listings_title">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.DBID) + String.IsEmpty(Container.ShowTitle) + !String.IsEmpty(ListItem.TVShowTitle) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Title, • ]</value>
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
-		<value condition="!String.IsEmpty(ListItem.PictureHeadline)">$INFO[ListItem.PictureHeadline]</value><!-- a picture's own title, from its tags -->
+		<value condition="!String.IsEmpty(ListItem.PictureHeadline)">$INFO[ListItem.PictureHeadline]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
-	<variable name="label_listings_meta"><!-- runtime, then the date it aired; each row needs its lead field. A clip under 30 s reads 0 minutes: the date alone. A picture: its artist, else its file's date -->
+	<!-- A clip under 30 s reads 0 minutes, so it shows the date alone. -->
+	<variable name="label_listings_meta">
 		<value condition="Container.Content(images)">$VAR[label_pictures_eyebrow]</value>
 		<value condition="Integer.IsGreaterOrEqual(ListItem.Duration(mins),1)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]$INFO[ListItem.Premiered, • ]</value>
 		<value>$INFO[ListItem.Premiered]</value>
 	</variable>
 
-	<variable name="label_listings_plot"><!-- a picture's caption from its tags; the rest their plot -->
+	<variable name="label_listings_plot">
 		<value condition="Container.Content(images)">$VAR[label_pictures_description]</value>
 		<value>$INFO[ListItem.Plot]</value>
 	</variable>
 
-	<!-- The focused row's colours; while the season tabs have focus, the other rows', so the row reads as one of them (season_tabs_hosted) -->
 	<variable name="color_listings_numeral">
 		<value condition="Control.HasFocus(3610)">ghosted20</value>
 		<value>ghosted</value>
@@ -53,28 +52,32 @@
 	<include name="ctn_listings">
 		<control type="fixedlist" id="$PARAM[id]">
 			<visible allowhiddenfocus="true">$PARAM[visible]</visible>
-			<top>167</top><!-- 13 above the rows' 180: room for the episode number, whose label starts 12 above the row. Kodi clips controls before their animations, so the focus bump needs none -->
+			<!-- Room for the episode number; Kodi clips before animating, so the focus bump needs none. -->
+			<top>167</top>
 			<width>1920</width>
-			<height>913</height><!-- focus on the second row: the third runs off the bottom -->
+			<height>913</height>
 			<orientation>vertical</orientation>
 			<pagecontrol>60</pagecontrol>
 			<preloaditems>2</preloaditems>
 			<focusposition>1</focusposition>
 			<viewtype label="listings">list</viewtype>
 			<include content="atr_scrolltime_default" />
-			<include content="tpl_listings_layouts" condition="$EXP[art_fanart_include_listings_$PARAM[window]]"><!-- first: Kodi falls back to the first layout -->
-				<param name="api_plot_height" value="59" /><!-- a matched picture's summary, a line less for its file line: two lines, the second's descenders end by 58.7, the third's ascenders start from 59.6 -->
+			<!-- First: Kodi falls back to the first layout. -->
+			<include content="tpl_listings_layouts" condition="$EXP[art_fanart_include_listings_$PARAM[window]]">
+				<!-- Two lines: the second's descenders end by 58.7, the third's ascenders start from 59.6. -->
+				<param name="api_plot_height" value="59" />
 				<param name="art" value="fanart" />
 				<param name="art_height" value="243" />
 				<param name="art_width" value="432" />
-				<param name="chips_top" value="205" /><!-- a matched picture's chips, ending at the art's foot -->
+				<param name="chips_top" value="205" />
 				<param name="condition" value="$EXP[art_fanart_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_fanart_large" />
-				<param name="file_top" value="163" /><!-- a matched picture's file line, 12 over its chips -->
+				<param name="file_top" value="163" />
 				<param name="height" value="303" />
-				<param name="icon_visible" value="!$EXP[listings_thumb_own]" /><!-- else the fallback decides: empty when the row has fanart -->
+				<param name="icon_visible" value="!$EXP[listings_thumb_own]" />
 				<param name="id" value="$PARAM[id]" />
-				<param name="plot_height" value="87" /><!-- three lines: the third's descenders end by 86.6, the fourth's ascenders start from 88.9 at the tightest (4K) (notes: Line caps) -->
+				<!-- Three lines: the third's descenders end by 86.6, the fourth's ascenders start from 88.9 at 4K. -->
+				<param name="plot_height" value="87" />
 				<param name="ring" value="borders/focus_251" />
 				<param name="text_left" value="612" />
 				<param name="text_left_numeral" value="762" />
@@ -83,19 +86,21 @@
 				<param name="zoom" value="103.7" />
 			</include>
 			<include content="tpl_listings_layouts" condition="$EXP[art_square_include_listings_$PARAM[window]]">
-				<param name="api_plot_height" value="143" /><!-- five lines: the fifth's descenders end by 142.4, the sixth's ascenders start from 143.3 at the tightest (4K) -->
+				<!-- Five lines: the fifth's descenders end by 142.4, the sixth's ascenders start from 143.3 at 4K. -->
+				<param name="api_plot_height" value="143" />
 				<param name="art" value="square" />
 				<param name="art_height" value="330" />
 				<param name="art_width" value="330" />
 				<param name="chips_top" value="292" />
 				<param name="condition" value="$EXP[art_square_visible_$PARAM[window]]" />
 				<param name="diffuse" value="grid_square_small" />
-				<param name="file_top" value="250" /><!-- 98 + 143 + 9, so 12 over the chips -->
-				<param name="folder_backing" value="$PARAM[folder_backing]" /><!-- square only: Pictures offers no other art (folder_collage_*) -->
+				<param name="file_top" value="250" />
+				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="height" value="390" />
 				<param name="icon_visible" value="true" />
 				<param name="id" value="$PARAM[id]" />
-				<param name="plot_height" value="170.6" /><!-- six lines: the sixth's descenders end by 170.28, the seventh's ascenders start from 171.2 at the tightest (4K) -->
+				<!-- Six lines: the sixth's descenders end by 170.28, the seventh's ascenders start from 171.2 at 4K. -->
+				<param name="plot_height" value="170.6" />
 				<param name="ring" value="borders/focus_338" />
 				<param name="slot" value="primary_square_0" />
 				<param name="text_left" value="510" />
@@ -135,9 +140,9 @@
 		</control>
 	</include>
 
-	<include name="vue_listings"><!-- the rows draw everything. Keep this comment: an include with no child node isn't registered --></include>
+	<include name="vue_listings"><!-- The rows draw everything. Keep this comment: an include with no child node isn't registered. --></include>
 
-	<include name="tpl_listings_layouts"><!-- one art's two layout pairs, on grid's assets for that art: episodes get the number column, the rest start at 120, the view menu strip's edge -->
+	<include name="tpl_listings_layouts">
 		<include content="tpl_listings_pair">
 			<param name="api_plot_height" value="$PARAM[api_plot_height]" />
 			<param name="art" value="$PARAM[art]" />
@@ -165,7 +170,7 @@
 			<param name="api_plot_height" value="$PARAM[api_plot_height]" />
 			<param name="art" value="$PARAM[art]" />
 			<param name="art_height" value="$PARAM[art_height]" />
-			<param name="art_left" value="120" /><!-- clear of the view menu's strip (0-120), as Index's rows (Ash, N248) -->
+			<param name="art_left" value="120" />
 			<param name="art_width" value="$PARAM[art_width]" />
 			<param name="chips_top" value="$PARAM[chips_top]" />
 			<param name="condition" value="[$PARAM[condition]] + !Container.Content(episodes)" />
@@ -186,10 +191,10 @@
 		</include>
 	</include>
 
-	<include name="tpl_listings_pair"><!-- one item and focused layout pair: the art, then the text column 60 right of it -->
+	<include name="tpl_listings_pair">
 		<definition>
 			<itemlayout width="1920" height="$PARAM[height]" condition="$PARAM[condition]">
-				<control type="group"><!-- the container's 13 above, so the row draws at its top -->
+				<control type="group">
 					<top>13</top>
 					<include content="txt_listings_numeral" condition="$PARAM[numeral]">
 						<param name="textcolor" value="ghosted20" />
@@ -213,17 +218,18 @@
 						<param name="plot_color" value="ghosted50" />
 						<param name="plot_height" value="$PARAM[plot_height]" />
 						<param name="text_left" value="$PARAM[text_left]" />
-						<param name="title_color" value="ibis" /><!-- the focused title is the ghosted one: among several, ghosted stands out more than ibis -->
+						<param name="title_color" value="ibis" />
 					</include>
 				</control>
 			</itemlayout>
 			<focusedlayout width="1920" height="$PARAM[height]" condition="$PARAM[condition]">
-				<include content="blk_focus_hooks_primary"><!-- keep it a direct child of focusedlayout (notes: Focus hooks) -->
+				<!-- Keep it a direct child of focusedlayout. -->
+				<include content="blk_focus_hooks_primary">
 					<param name="constructed" value="false" />
 					<param name="id" value="$PARAM[id]" />
 					<param name="window" value="$PARAM[window]" />
 				</include>
-				<control type="group"><!-- as the item layout's -->
+				<control type="group">
 					<top>13</top>
 					<include content="txt_listings_numeral" condition="$PARAM[numeral]">
 						<param name="textcolor" value="$VAR[color_listings_numeral]" />
@@ -234,7 +240,7 @@
 						<param name="art_height" value="$PARAM[art_height]" />
 						<param name="art_left" value="$PARAM[art_left]" />
 						<param name="art_width" value="$PARAM[art_width]" />
-						<param name="darken" value="Control.HasFocus(3610)" /><!-- dims as the other rows' while the season tabs have focus -->
+						<param name="darken" value="Control.HasFocus(3610)" />
 						<param name="diffuse" value="$PARAM[diffuse]" />
 						<param name="focused" value="true" />
 						<param name="folder_backing" value="$PARAM[folder_backing]" />
@@ -246,13 +252,13 @@
 						<param name="zoom" value="$PARAM[zoom]" />
 					</include>
 					<include content="grp_listings_text">
-						<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]] + !$EXP[pictures_api] + !$EXP[pictures_api_hold]" /><!-- a matched picture's text takes its place -->
+						<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]] + !$EXP[pictures_api] + !$EXP[pictures_api_hold]" />
 						<param name="plot_color" value="$VAR[color_listings_plot]" />
 						<param name="plot_height" value="$PARAM[plot_height]" />
 						<param name="text_left" value="$PARAM[text_left]" />
 						<param name="title_color" value="$VAR[color_listings_title]" />
 					</include>
-					<include content="grp_listings_api" condition="$EXP[pictures_api_include_$PARAM[window]] + ![$PARAM[numeral]]"><!-- Pictures only, not the episodes pair: elsewhere it never shows (M498) -->
+					<include content="grp_listings_api" condition="$EXP[pictures_api_include_$PARAM[window]] + ![$PARAM[numeral]]">
 						<param name="api_plot_height" value="$PARAM[api_plot_height]" />
 						<param name="chips_top" value="$PARAM[chips_top]" />
 						<param name="file_top" value="$PARAM[file_top]" />
@@ -266,10 +272,11 @@
 
 	<include name="txt_listings_numeral">
 		<control type="label">
-			<visible>!$EXP[overlay_modal_$PARAM[window]]</visible><!-- text only: it hides under a dialog. <visible>, not a Conditional fade: a row's layout is built on its first draw with every Conditional's last state false, so a fade keyed on showing replays then (VisibleEffect.cpp UpdateCondition); <visible> starts shown (GUIControl.cpp m_visibleFromSkinCondition) -->
+			<!-- <visible>, not a fade: a new row starts with every Conditional false (VisibleEffect.cpp). -->
+			<visible>!$EXP[overlay_modal_$PARAM[window]]</visible>
 			<left>60</left>
 			<top>-12</top>
-			<width>180</width><!-- right-aligned to 240: room for four digits -->
+			<width>180</width>
 			<height>132</height>
 			<align>right</align>
 			<aligny>top</aligny>
@@ -277,7 +284,8 @@
 			<font>title_compact_l</font>
 			<textcolor>$PARAM[textcolor]</textcolor>
 			<include content="ani_visible_fade1x" />
-			<include content="ani_conditional_viewmenu" /><!-- keyed on hiding, so a first draw with the menu shut plays nothing -->
+			<!-- Keyed on hiding, so a first draw with the menu shut plays nothing. -->
+			<include content="ani_conditional_viewmenu" />
 		</control>
 	</include>
 
@@ -288,9 +296,10 @@
 				<left>$PARAM[art_left]</left>
 				<width>$PARAM[art_width]</width>
 				<height>$PARAM[art_height]</height>
-				<animation effect="fadediffuse" end="ff808080" time="0" condition="$PARAM[darken]">Conditional</animation><!-- an unfocused row's art and icon darken by half, as under a modal: a fade would show the blur through the black cell (N197) -->
+				<!-- Fadediffuse, as a fade would show the blur through the black cell. -->
+				<animation effect="fadediffuse" end="ff808080" time="0" condition="$PARAM[darken]">Conditional</animation>
 				<include content="efx_focus_bump" condition="$PARAM[focused]">
-					<param name="zoom" value="$PARAM[zoom]" /><!-- grid's for the same art: (10000 + 160000 // long side) / 100 -->
+					<param name="zoom" value="$PARAM[zoom]" />
 				</include>
 				<include content="grp_listings_ring" condition="$PARAM[focused]">
 					<param name="ring" value="$PARAM[ring]" />
@@ -303,7 +312,7 @@
 					<param name="slot" value="$PARAM[slot]" />
 					<param name="texture" value="$PARAM[texture]" />
 				</include>
-				<include content="img_icon"><!-- no art: the type's glyph on the black cell, as grid -->
+				<include content="img_icon">
 					<param name="colordiffuse" value="lemon_meringue" />
 					<param name="texture" value="$VAR[texture_primary_$PARAM[art]_fallback0]" />
 					<visible>$PARAM[icon_visible]</visible>
@@ -317,8 +326,8 @@
 		</definition>
 	</include>
 
-	<include name="grp_listings_ring"><!-- focus ring: the band outside the art, drawn first so the art covers its lip; it steps back under a dialog, as grid's,
-	     and while the season tabs have focus, as grid's panel draws no focused cell then -->
+	<!-- Drawn first, so the art covers its lip. -->
+	<include name="grp_listings_ring">
 		<control type="group">
 			<visible>!$EXP[overlay_modal_$PARAM[window]] + !Control.HasFocus(3610)</visible>
 			<left>-4</left>
@@ -333,10 +342,10 @@
 		</control>
 	</include>
 
-	<include name="grp_listings_text"><!-- runtime and date, title, the plot; the progress bar sits under them at the art's foot (params_progressbar) -->
+	<include name="grp_listings_text">
 		<control type="group">
-			<visible>[$PARAM[condition]] + !$EXP[viewmenu_rows_latched]</visible><!-- text only: it hides under a dialog, as the marquee's rows do, and under the view menu's panel, back once the panel has gone;
-			     the art stays (overlay_modal: under a dialog only). <visible>, not a fade: a refresh under the menu rebuilds every row, and a fade keyed on hiding would replay from 100 there -->
+			<!-- <visible>, not a fade: a refresh rebuilds every row, so a fade would replay. -->
+			<visible>[$PARAM[condition]] + !$EXP[viewmenu_rows_latched]</visible>
 			<left>$PARAM[text_left]</left>
 			<width>960</width>
 			<include content="ani_visible_fade1x" />
@@ -350,16 +359,17 @@
 			<control type="label">
 				<top>36</top>
 				<width>960</width>
-				<height>54</height><!-- title_wide_s's cell -->
+				<height>54</height>
 				<label>$VAR[label_listings_title]</label>
 				<font>title_wide_s</font>
 				<textcolor>$PARAM[title_color]</textcolor>
 			</control>
-			<control type="textbox"><!-- Kodi cuts a textbox at its height, with no ellipsis -->
-				<top>98</top><!-- 8 under the title's cell, as at description_l -->
+			<!-- Kodi cuts a textbox at its height, with no ellipsis. -->
+			<control type="textbox">
+				<top>98</top>
 				<width>960</width>
 				<height>$PARAM[plot_height]</height>
-				<aligny>top</aligny><!-- the skin's textbox defaults centre and scroll -->
+				<aligny>top</aligny>
 				<autoscroll>false</autoscroll>
 				<label>$VAR[label_listings_plot]</label>
 				<font>description_s</font>
@@ -368,11 +378,12 @@
 		</control>
 	</include>
 
-	<include name="grp_listings_api"><!-- a matched picture's, the focused row only (pictures.xml): artist and year, title, the summary and its file line, and the chips where the picture bar sits -->
+	<include name="grp_listings_api">
 		<control type="group">
 			<left>$PARAM[text_left]</left>
 			<width>960</width>
-			<include content="ani_conditional_fade1x"><!-- hidden by default, so a first draw hides it at once and plays no fade; out at once under the view menu's panel, as the text -->
+			<!-- Hidden by default, so a first draw hides it at once and plays no fade. -->
+			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]] + $EXP[pictures_api] + !$EXP[viewmenu_rows_latched]" />
 			</include>
 			<control type="label">
@@ -388,7 +399,8 @@
 				<font>title_wide_s</font>
 				<textcolor>ghosted</textcolor>
 			</control>
-			<control type="textbox"><!-- the helper cuts the summary at a sentence that fits (params_art_details) -->
+			<!-- The helper cuts the summary at a sentence that fits (params_art_details). -->
+			<control type="textbox">
 				<top>98</top>
 				<height>$PARAM[api_plot_height]</height>
 				<aligny>top</aligny>
@@ -397,7 +409,7 @@
 				<font>description_s</font>
 				<textcolor>ghosted</textcolor>
 			</control>
-			<control type="label"><!-- the file line, the bar's (9010): the bar makes way for the chips. Its own fade, as the bar serves apart from 9000 -->
+			<control type="label">
 				<top>$PARAM[file_top]</top>
 				<height>30</height>
 				<label>$VAR[label_pictures_file]</label>
