@@ -1,0 +1,14 @@
+# Comments removed or rewritten in `16x9/MyPics.xml`
+
+Verbatim originals, by the definition they sat in; line numbers from main `eb23941`.
+
+## file
+
+- L3: pictures
+
+- L6: catalogue for the sources and add-ons; showcase, reel, strip, grid for picture folders; then the three picture views: listings, exhibition, index
+
+- L13: Kodi's collage for a folder with four or more pictures and no folder.jpg: on a black plate
+  - kept as: Kodi's collage for a folder of four or more pictures with no folder.jpg sits on a black plate.
+
+- L15: Listings' picture bar: the picture's size

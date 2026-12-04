@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/windows.md -->
 
-	<expression name="backstage_slideshow">Window.Is(home) + [$EXP[home_nav_hasfocus] | $EXP[screensaver_hasfocus]]</expression><!-- The backstage blur is the slideshow blur, not 9300/9400; the backstage mount and the HUD glass both key on this (notes: backstage_slideshow) -->
-	<expression name="dialog_passthrough">Window.IsModalDialogTopmost(busydialog) | Window.IsModalDialogTopmost(busydialognocancel)</expression><!-- the modals content stays up for (notes: dialog_passthrough) -->
-	<expression name="dialog_settings_topmost">Window.IsModalDialogTopmost(copaceticsettings.xml) | Window.IsModalDialogTopmost(viewsettings.xml) | Window.IsModalDialogTopmost(widgetsettings.xml) | Window.IsModalDialogTopmost(menusettings.xml) | Window.IsModalDialogTopmost(searchsettings.xml) | Window.IsModalDialogTopmost(keyboardsettings.xml) | Window.IsModalDialogTopmost(DialogAddonSettings.xml)</expression><!-- the helper's settings editors and add-on settings: modal, with glass for the HUD berths (blk_settings_top), so the music player pill sits on them -->
+	<!-- Window scaffolding: tpl_window, window transitions and the shared window expressions. -->
+
+	<expression name="backstage_slideshow">Window.Is(home) + [$EXP[home_nav_hasfocus] | $EXP[screensaver_hasfocus]]</expression>
+	<expression name="dialog_passthrough">Window.IsModalDialogTopmost(busydialog) | Window.IsModalDialogTopmost(busydialognocancel)</expression>
+	<expression name="dialog_settings_topmost">Window.IsModalDialogTopmost(copaceticsettings.xml) | Window.IsModalDialogTopmost(viewsettings.xml) | Window.IsModalDialogTopmost(widgetsettings.xml) | Window.IsModalDialogTopmost(menusettings.xml) | Window.IsModalDialogTopmost(searchsettings.xml) | Window.IsModalDialogTopmost(keyboardsettings.xml) | Window.IsModalDialogTopmost(DialogAddonSettings.xml)</expression>
 	<expression name="home_nav_hasfocus">$EXP[mainmenu_hasfocus] | $EXP[widgetswitcher_hasfocus]</expression>
-	<expression name="mainmenu_hasfocus">Control.HasFocus(3000) | Control.HasFocus(4105)</expression><!-- 4105: the Menu key's frame-long hop back to 3000 when the switcher is empty (home_switcher) -->
-	<expression name="screensaver_hasfocus">Control.HasFocus(4300)</expression><!-- Home's idle mode: the menu hides, the slideshow carries on (blk_screensaver) -->
-	<expression name="slideshow_fanart_hasfocus">$EXP[mainmenu_hasfocus] | $EXP[screensaver_hasfocus]</expression><!-- where Home shows the sharp slideshow fanart -->
+	<expression name="mainmenu_hasfocus">Control.HasFocus(3000) | Control.HasFocus(4105)</expression>
+	<expression name="screensaver_hasfocus">Control.HasFocus(4300)</expression>
+	<expression name="slideshow_fanart_hasfocus">$EXP[mainmenu_hasfocus] | $EXP[screensaver_hasfocus]</expression>
 	<expression name="widgetswitcher_hasfocus">Control.HasFocus(3299)</expression>
 
 	<include name="efx_window_arrive">
-		<!-- Window transition: content rises over the persistent blur after a beat.
-		     Follows efx_txt_entrance: fade leads, zoom settles 0.25x later. -->
-		<param name="condition" /><!-- read when the open is queued, before onload -->
+		<!-- Read when the open is queued, before onload. -->
+		<param name="condition" />
 		<param name="reversible" default="true" />
-		<param name="type" default="WindowOpen" /><!-- Conditional: efx_window_arrive_conditional (the landing arrive, a path hop) -->
+		<param name="type" default="WindowOpen" />
 		<definition>
 			<animation type="$PARAM[type]" condition="$PARAM[condition]" reversible="$PARAM[reversible]">
 				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" tween="quadratic" easing="out" />
@@ -26,15 +26,14 @@
 	</include>
 
 	<include name="efx_window_depart">
-		<!-- window transition: content cuts at close; backgrounds carry the melt -->
 		<include content="ani_windowopen/close_fade1x">
 			<param name="close_time" value="0x" />
 			<param name="fadein" value="false" />
 		</include>
 	</include>
 
-	<include name="efx_window_arrive_conditional"><!-- the arrive played from an edge seen after the open: out while the condition is false,
-	     then in from its start pose (at window open a Conditional is only applied or reset, so the condition must be false there) -->
+	<!-- At window open a Conditional is only applied or reset, so the condition must be false there. -->
+	<include name="efx_window_arrive_conditional">
 		<param name="condition" />
 		<definition>
 			<include content="ani_conditional_fade0x">
@@ -49,7 +48,6 @@
 	</include>
 
 	<include name="efx_window_transition">
-		<!-- One mount for the window open/close animations; the arrive can be switched off per call site -->
 		<param name="arrive" />
 		<param name="arrive_condition" />
 		<definition>
@@ -60,29 +58,29 @@
 		</definition>
 	</include>
 
-	<include name="atr_addoninfo_rest"><!-- add-on info under movie, music or song info (JSON-RPC or a keymap) rests as a window under an info dialog does,
-	     holding through a hop or Play's call (infoscreen_covering); on top, over one of them, it stays live, but rests under a spinner, which can't tell which dialog it covers -->
+	<include name="atr_addoninfo_rest">
 		<visible>[Window.IsModalDialogTopmost(addoninformation) | [!Window.IsVisible(movieinformation) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation)]] + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEmpty(Window(home).Property(infoscreen_play))</visible>
 	</include>
 
-	<include name="atr_infoscreen_rest"><!-- a window under an info dialog stops processing: its nested $VAR conditions would answer for the dialog's (engine law: nested variables share their conditions) -->
+	<!-- Nested variables share their conditions, so a window under an info dialog stops processing. -->
+	<include name="atr_infoscreen_rest">
 		<visible>!$EXP[infoscreen_covering]</visible>
 		<nested />
 	</include>
 
-	<include name="atr_window_landing"><!-- in focused layouts: the window's first focus writes a frame after the open's stall, so the arrive plays (tpl_window). Not from an info dialog's
-	     or the music OSD's rails, which nothing clears. Window.IsActive: onfocus has no window (Window.Is reads a spinner on top), and a closing dialog drops out -->
+	<!-- Window.IsActive: onfocus has no window, and Window.Is would read a spinner on top. -->
+	<include name="atr_window_landing">
 		<onfocus condition="String.IsEmpty(Window(home).Property(window_landed)) + ![Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation) | Window.IsActive(addoninformation)] + !Window.IsActive(musicosd)">SetProperty(window_landed,1,home)</onfocus>
 	</include>
 
-	<include name="btn_window_landing"><!-- the hook for a focused layout without btn_hidden_focus -->
+	<include name="btn_window_landing">
 		<control type="button">
 			<visible allowhiddenfocus="true">false</visible>
 			<include content="atr_window_landing" />
 		</control>
 	</include>
 
-	<include name="ctn_songs"><!-- 6051, the focused album's songs for the eyebrow's count (label_songs_*): hidden while the debouncer holds, so a fast scroll fetches only where it rests -->
+	<include name="ctn_songs">
 		<include content="ctn_hidden">
 			<param name="content" value="$VAR[content_songs_$PARAM[scope]]" />
 			<param name="id" value="6051" />
@@ -91,42 +89,42 @@
 	</include>
 
 	<include name="tpl_window">
-		<param name="addon_icon" default="true" /><!-- false where the view never lists add-ons (favourites, playlists): the art berths build no add-on icon or plate -->
+		<param name="addon_icon" default="true" />
 		<param name="breadcrumb" default="label" />
-		<param name="clock" default="false" /><!-- the clock in the right breadcrumb's place, while it holds no hint -->
-		<param name="dual" default="false" /><!-- dual-container presets (drilldown/group) exist in this hub -->
-		<param name="favourites" default="false" /><!-- the window lists favourites: 9040 resolves the focused one -->
+		<param name="clock" default="false" />
+		<param name="dual" default="false" />
+		<param name="favourites" default="false" />
 		<param name="flags" default="false" />
-		<param name="folder_backing" default="false" /><!-- true in Pictures: a black plate under a folder's collage in every view (img_folder_backing_true) -->
-		<param name="item" default="false" /><!-- the window shows its own item (info dialogs): blk_plugins_item's served lists replace 9000 and 9300 -->
-		<param name="jump_hints" default="true" /><!-- the jumpbar's right breadcrumb hints: off where there is no jumpbar (the hubs, the playlist) or no right breadcrumb -->
-		<param name="jumpbar" default="true" /><!-- off where items are in play order (playlist); the hubs have none -->
-		<param name="landing" default="true" /><!-- the content arrives from the default focus's write (atr_window_landing); false where
-		     that focus can't run onfocus (an edit control) or the window arrives its own way (info dialogs: the hop) -->
+		<param name="folder_backing" default="false" />
+		<param name="item" default="false" />
+		<param name="jump_hints" default="true" />
+		<param name="jumpbar" default="true" />
+		<param name="landing" default="true" />
 		<param name="mode" default="media" />
 		<param name="multiart" default="false" />
-		<param name="nowplaying" default="true" /><!-- false where nothing listed is music (Videos, Pictures, Programs, Games, the add-on browser): no now-playing marks or probes are built -->
-		<param name="progressbar" default="false" /><!-- true only in the windows whose progressbar is true in mappings_windows.json, which builds the bar's
-		     expressions and params: another needs setting there too -->
-		<param name="scope" default="media" /><!-- content-provider family owning this window's plugin cascade -->
-		<param name="season_tabs" default="false" /><!-- a library show's episodes get season tabs (blk_season_tabs) -->
+		<param name="nowplaying" default="true" />
+		<!-- Must match progressbar in mappings_windows.json, which builds the bar's expressions. -->
+		<param name="progressbar" default="false" />
+		<param name="scope" default="media" />
+		<param name="season_tabs" default="false" />
 		<param name="secondary" default="false" />
 		<param name="sets" default="false" />
-		<param name="songs" default="false" /><!-- the window shows albums: 6051 lists the focused one's songs for its eyebrow -->
+		<param name="songs" default="false" />
 		<param name="trailer" default="false" />
 		<param name="window" />
 		<definition>
-			<!-- backstage -->
 			<include content="dly_transitions_$PARAM[mode]">
 				<param name="landing" value="$PARAM[landing]" />
 				<param name="scope" value="$PARAM[scope]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="dly_latch_infoscreen_hop" condition="$PARAM[item]" />
-			<control type="group"><!-- probes and plugins: rest under an info dialog (atr_infoscreen_rest) -->
+			<control type="group">
 			<include content="atr_infoscreen_rest" condition="!$PARAM[item]" />
-			<include content="atr_addoninfo_rest" condition="$PARAM[item] + Window.Is(addoninformation)" /><!-- Window.Is reads the dialog loading: it's registered before its init (GUIDialog.cpp:165-170) -->
-			<include content="ctn_songs" condition="$PARAM[songs]"><!-- before the probes, so the eyebrow's probe 6031 reads its count in the same frame -->
+			<!-- Window.Is reads the loading dialog: it is registered before its init (GUIDialog.cpp). -->
+			<include content="atr_addoninfo_rest" condition="$PARAM[item] + Window.Is(addoninformation)" />
+			<!-- Before the probes, so the eyebrow's probe 6031 reads its count in the same frame. -->
+			<include content="ctn_songs" condition="$PARAM[songs]">
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
 			<include content="blk_probes">
@@ -136,7 +134,8 @@
 				<param name="progressbar" value="$PARAM[progressbar]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
-			<include content="ctn_favourite" condition="$PARAM[favourites]"><!-- before its readers and waiters (9000, 9010, 9020, 9300), so they see its state in the same frame -->
+			<!-- Before its readers (9000, 9010, 9020, 9300), so they see its state in the same frame. -->
+			<include content="ctn_favourite" condition="$PARAM[favourites]">
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
 			<include content="ctn_metadata_primary_served" condition="!$PARAM[item]">
@@ -153,7 +152,7 @@
 			<include content="ctn_progressbar_served" condition="$PARAM[progressbar] + !$PARAM[item]">
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
-			<include content="ctn_progressbar_dialog" condition="$PARAM[progressbar] + $PARAM[item]" /><!-- the dialog's own item, else its focused rail's -->
+			<include content="ctn_progressbar_dialog" condition="$PARAM[progressbar] + $PARAM[item]" />
 			<include content="ctn_typewriter_served">
 				<param name="scope" value="$PARAM[scope]" />
 			</include>
@@ -163,26 +162,29 @@
 				<param name="visible" value="!String.IsEmpty(ListItem.Set)" />
 			</include>
 			</control>
-			<include content="prb_serve_net" condition="!$PARAM[item]"><!-- after the served lists, outside the rest group: a hidden group's children keep their last visibility -->
+			<!-- Outside the rest group: a hidden group's children keep their last visibility. -->
+			<include content="prb_serve_net" condition="!$PARAM[item]">
 				<param name="scope" value="window" />
 			</include>
 			<include content="prb_serve_net" condition="$PARAM[item]">
 				<param name="scope" value="item" />
 			</include>
-			<include content="dly_latch_payload" /><!-- after 9300 has updated and before every reader of its payload, so all of them see one frame's value (notes: 5307) -->
-			<include content="img_blur_slideshow" condition="!$PARAM[item]" /><!-- info dialogs have none: the window underneath shows until their own blur lands -->
+			<!-- After 9300 updates and before every payload reader, so all see one frame's value. -->
+			<include content="dly_latch_payload" />
+			<include content="img_blur_slideshow" condition="!$PARAM[item]" />
 			<include content="img_blur_background" condition="!$PARAM[item]">
-				<param name="close_condition" value="!$EXP[blur_hold_next]" /><!-- the melt, unless the next window takes the blur on (notes: Blur hold) -->
-				<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" /><!-- the detour's return, a blur hold: the blur is already up -->
+				<param name="close_condition" value="!$EXP[blur_hold_next]" />
+				<param name="entry_condition" value="!$EXP[trailer_detour_return] + !$EXP[blur_hold]" />
 				<param name="visible" value="!$EXP[backstage_slideshow]" />
-				<param name="window_fades" value="true" /><!-- the melt -->
+				<param name="window_fades" value="true" />
 			</include>
 			<include content="img_blur_background" condition="$PARAM[item]">
-				<param name="cold_entry" value="false" /><!-- the Visible entry below is this fade already -->
-				<param name="darken_condition_multiart" value="[$EXP[infoscreen_plot_up] | $EXP[infoscreen_lyrics_shown]] + !String.IsEmpty(Container(9300).ListItem.Art(background_palette_darken))" /><!-- the Plot tab's and song info's Lyrics tab's palette text: the floor darkens for it on the same ladder; a rail item's serve has no palette -->
-				<param name="darken_target" value="Window(home).Property(background_darken_9300)" /><!-- holds the window's darken at init, so the blur opens at the view's level, not white (notes: darken_target) -->
+				<param name="cold_entry" value="false" />
+				<param name="darken_condition_multiart" value="[$EXP[infoscreen_plot_up] | $EXP[infoscreen_lyrics_shown]] + !String.IsEmpty(Container(9300).ListItem.Art(background_palette_darken))" />
+				<!-- Holds the window's darken at init, so the blur opens at the view's level, not white. -->
+				<param name="darken_target" value="Window(home).Property(background_darken_9300)" />
 				<param name="darken_target_multiart" value="Container(9300).ListItem.Art(background_palette_darken)" />
-				<param name="entry" value="Visible" /><!-- fades in over the window underneath when the dialog's first serve lands -->
+				<param name="entry" value="Visible" />
 				<param name="entry_delay" value="0x" />
 				<param name="window_fades" value="true" />
 			</include>
@@ -192,28 +194,26 @@
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<control type="group">
-				<include content="efx_window_arrive_conditional" condition="$PARAM[landing]"><!-- from the default focus's write, not the open: the open's clock is
-				     stamped before the window loads and lists, so a first open's WindowOpen arrive has run out by its first frame (notes: efx_window_arrive) -->
+				<!-- The open's clock is stamped before the window loads, so a first open's arrive would be spent. -->
+				<include content="efx_window_arrive_conditional" condition="$PARAM[landing]">
 					<param name="condition" value="!String.IsEmpty(Window(home).Property(window_landed))" />
 				</include>
 				<include content="efx_window_transition">
 					<param name="arrive" value="!$PARAM[landing]" />
-					<param name="arrive_condition" value="String.IsEmpty(Window(home).Property(info_hop))" /><!-- a path hop's reopen: the hop latch brings the content in instead -->
+					<param name="arrive_condition" value="String.IsEmpty(Window(home).Property(info_hop))" />
 				</include>
-				<include content="atr_infoscreen_rest" condition="!$PARAM[item]"><!-- under an info dialog: the views leave, the window's blur stays as the dialog's floor -->
+				<include content="atr_infoscreen_rest" condition="!$PARAM[item]">
 					<animation effect="fade" start="100" end="0" time="transition_0.5x" reversible="false">Hidden</animation>
 					<animation effect="fade" start="0" end="100" time="transition_1x" reversible="false">Visible</animation>
 				</include>
-				<include content="ani_conditional_fade1x" condition="!$PARAM[item]"><!-- under picture info, as under an info dialog: its probes stay live (its modal's glass is the window's) -->
+				<include content="ani_conditional_fade1x" condition="!$PARAM[item]">
 					<param name="condition" value="!Window.IsVisible(pictureinfo)" />
 					<param name="fadeout_time" value="0.5x" />
 				</include>
-				<include content="efx_window_arrive_conditional" condition="$PARAM[item]"><!-- path hop: out from the click until the new item's details land,
-				     then in as an open, so the page staggers the same way -->
+				<include content="efx_window_arrive_conditional" condition="$PARAM[item]">
 					<param name="condition" value="!$EXP[infoscreen_hopping]" />
 				</include>
-				<include content="ani_conditional_fade1x_delay1x" condition="$PARAM[item]"><!-- a modal over the dialog (context or shutdown menu, Select,
-				     Confirm, keyboard) takes over: the page steps back as views do; busy spinners and the modeless HUD dialogs don't count -->
+				<include content="ani_conditional_fade1x_delay1x" condition="$PARAM[item]">
 					<param name="condition" value="$EXP[content_visible_$PARAM[window]]" />
 				</include>
 				<include content="blk_mode_$PARAM[mode]">
@@ -227,11 +227,10 @@
 					<param name="secondary" value="$PARAM[secondary]" />
 					<param name="window" value="$PARAM[window]" />
 				</include>
-				<include content="grp_spotlight" condition="$PARAM[progressbar] + $PARAM[item]"><!-- a focused rail's bar, with the spotlight: gate + hold, so a rail fades as the spotlight does.
-				     Before the spotlight, so still under its flags (the dialog mounts no phased block) -->
+				<include content="grp_spotlight" condition="$PARAM[progressbar] + $PARAM[item]">
 					<param name="gate" value="$EXP[spotlight_gate_$PARAM[window]]" />
 					<param name="hold" value="$EXP[spotlight_hold_$PARAM[window]]" />
-					<include content="blk_progressbar"><!-- the dialog item's own bar is its details page's (blk_details, 4050) -->
+					<include content="blk_progressbar">
 						<param name="textcolor" value="ghosted50" />
 						<param name="visible" value="$EXP[container_hasfocus_infoscreen]" />
 						<param name="window" value="$PARAM[window]" />
@@ -239,7 +238,7 @@
 				</include>
 				<include content="grp_spotlight_window">
 					<param name="window" value="$PARAM[window]" />
-					<include content="ani_conditional_viewmenu" /><!-- the text, bar and flags fade under the view menu's panel -->
+					<include content="ani_conditional_viewmenu" />
 					<include content="blk_spotlight_phased" condition="$EXP[spotlight_phased_include_$PARAM[window]]">
 						<param name="window" value="$PARAM[window]" />
 					</include>
@@ -252,7 +251,7 @@
 						<param name="billboard" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
 						<param name="scope" value="$PARAM[scope]" />
 						<param name="split_flags" value="[[$EXP[layout_billboard_visible_$PARAM[window]] + !$EXP[billboard_slide_$PARAM[window]] + $EXP[art_clearlogo_present_probe_$PARAM[window]]] | $EXP[layout_panorama_visible_$PARAM[window]]]" />
-						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + !$EXP[layout_listings_visible_$PARAM[window]] + !$EXP[container_hasfocus_widgets_dual_tab_hosted] + !$EXP[season_tabs_hosted] + !$EXP[jumpbar_hosted_$PARAM[window]]" /><!-- listings: its rows' text runs under the flags' line -->
+						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + !$EXP[layout_listings_visible_$PARAM[window]] + !$EXP[container_hasfocus_widgets_dual_tab_hosted] + !$EXP[season_tabs_hosted] + !$EXP[jumpbar_hosted_$PARAM[window]]" />
 					</include>
 				</include>
 				<include content="txt_typewriter">
@@ -260,33 +259,33 @@
 					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] + $EXP[window_current_$PARAM[window]] + !$EXP[spotlight_phase_body] + !$EXP[spotlight_phase_meta]" />
 					<include content="efx_trailer_playing_hide" />
 					<include content="ani_conditional_viewmenu" />
-					<include content="ani_conditional_fade0x" condition="!$PARAM[item]"><!-- a retired line (scroll) is out at once and back as a run claims the lease, as SetHidden and setVisible: under a closing dialog SetHidden reaches the dialog.
-					     Not in the info dialogs: the token is shared, so one closing over another without a move would leave the lower one's line hidden -->
+					<!-- Under a closing dialog SetHidden reaches the dialog; info dialogs share the token, so not there. -->
+					<include content="ani_conditional_fade0x" condition="!$PARAM[item]">
 						<param name="condition" value="!String.IsEqual(Window(home).Property(typewriter_current_4020),scroll)" />
 					</include>
 				</include>
-				<include content="blk_breadcrumb_$PARAM[breadcrumb]"><!-- in the content group, so it leaves and arrives with the window -->
-					<param name="fade" value="$PARAM[clock]" /><!-- the right hint fades in 1x late: the clock cuts at once, so the berth is empty for that beat -->
+				<include content="blk_breadcrumb_$PARAM[breadcrumb]">
+					<param name="fade" value="$PARAM[clock]" />
 					<param name="jumpbar" value="$PARAM[jump_hints]" />
 					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] | [$EXP[window_active_$PARAM[window]] + $EXP[home_nav_hasfocus] + !Control.IsVisible(5300)]" />
 					<param name="window" value="$PARAM[window]" />
 				</include>
 				<include content="blk_season_tabs" condition="$PARAM[season_tabs]">
-					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] | [$EXP[window_active_$PARAM[window]] + $EXP[home_nav_hasfocus] + !Control.IsVisible(5300)]" /><!-- the breadcrumb's -->
+					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] | [$EXP[window_active_$PARAM[window]] + $EXP[home_nav_hasfocus] + !Control.IsVisible(5300)]" />
 					<param name="window" value="$PARAM[window]" />
 				</include>
-				<include content="blk_clock" condition="$PARAM[clock]"><!-- ambient: a right hint, the volume pill, the busy pill (5310) and the splash each hide it at once and it
-				     fades back 1x later (blk_clock); under the shutdown menu only the pills do, and the menu draws its own only where this one can't -->
+				<include content="blk_clock" condition="$PARAM[clock]">
 					<param name="visible" value="[[$EXP[content_visible_$PARAM[window]] + $EXP[breadcrumb_visible_right_$PARAM[window]] + !$EXP[probe_breadcrumb_label_right] + $EXP[splash_settled] + !$EXP[screensaver_hasfocus]] | Window.IsVisible(shutdownmenu)] + !Window.IsVisible(volumebar) + !Control.IsVisible(5310)" />
 				</include>
-				<include content="blk_viewmenu_$PARAM[mode]"><!-- last: a group draws its children in order, so the media windows' view menu covers everything above -->
+				<!-- Last: a group draws its children in order, so the view menu covers everything above. -->
+				<include content="blk_viewmenu_$PARAM[mode]">
 					<param name="window" value="$PARAM[window]" />
 				</include>
 			</control>
-			<include content="img_blur_hop" condition="!$PARAM[item]" /><!-- over the window's content during a path hop, under the HUD the dialog draws too -->
-			<control type="group"><!-- the dialog draws its own HUD -->
+			<include content="img_blur_hop" condition="!$PARAM[item]" />
+			<control type="group">
 				<include content="atr_infoscreen_rest" condition="!$PARAM[item]" />
-				<include content="ani_windowopen/close_fade1x" condition="$PARAM[item]"><!-- the dialog's glass melts with its floor -->
+				<include content="ani_windowopen/close_fade1x" condition="$PARAM[item]">
 					<param name="close_time" value="1x" />
 					<param name="fadein" value="false" />
 				</include>
@@ -296,16 +295,15 @@
 					<param name="glass_centre" value="$EXP[hud_glass_centre_$PARAM[window]]" />
 					<param name="slideshow" value="$EXP[backstage_slideshow]" />
 				</include>
-				<include content="blk_hud_berths" condition="$PARAM[item]"><!-- the dialog's glass darkens as its backstage does: the window's level at init, the palette level on the Plot tab -->
+				<include content="blk_hud_berths" condition="$PARAM[item]">
 					<param name="darken_condition_multiart" value="[$EXP[infoscreen_plot_up] | $EXP[infoscreen_lyrics_shown]] + !String.IsEmpty(Container(9300).ListItem.Art(background_palette_darken))" />
 					<param name="darken_target" value="Window(home).Property(background_darken_9300)" />
 					<param name="darken_target_multiart" value="Container(9300).ListItem.Art(background_palette_darken)" />
-					<param name="dialog" value="true" /><!-- as its backstage: no slideshow floor, the same entry, so the pill sits on what the backstage shows through the open -->
-					<param name="flat" value="[$EXP[hud_glass_$PARAM[window]] + String.IsEmpty(Container(9300).ListItem.Art(background))] | [!String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + $EXP[infoscreen_gallery_focus]]" /><!-- an item with no background: with no floor, the glass would be clear over the tab row. A Gallery tile's
-					     full-screen zoom (blk_infoscreen_zoom): no blur of the art, so no blur that won't match it -->
+					<param name="dialog" value="true" />
+					<param name="flat" value="[$EXP[hud_glass_$PARAM[window]] + String.IsEmpty(Container(9300).ListItem.Art(background))] | [!String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + $EXP[infoscreen_gallery_focus]]" />
 					<param name="glass" value="$EXP[hud_glass_$PARAM[window]]" />
 					<param name="glass_centre" value="$EXP[hud_glass_centre_$PARAM[window]]" />
-					<param name="modal_berth" value="false" /><!-- the dialog's content steps back under a modal -->
+					<param name="modal_berth" value="false" />
 					<param name="slideshow" value="$EXP[backstage_slideshow]" />
 				</include>
 			</control>

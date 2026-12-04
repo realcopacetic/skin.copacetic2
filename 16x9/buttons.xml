@@ -1,21 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/buttons.md -->
+
+	<!-- Buttons: hidden focus hooks, served-list rings, modal buttons and the button pill. -->
 
 	<include name="btn_hidden_focus">
-		<param name="constructed" default="true" /><!-- false for grid and marquee: their real itemlayouts need none of these hooks (notes: constructed) -->
+		<param name="constructed" default="true" />
 		<param name="cursor" default="primary" />
-		<param name="cursor_covered" default="false" /><!-- the cursor goes to moved_from_<cursor> (atr_artwork_cursor's covered) -->
+		<param name="cursor_covered" default="false" />
 		<param name="folderwatch" default="false" />
 		<param name="parallax" default="false" />
-		<param name="ready_artwork" /><!-- this region's ready_artwork expression; false means no artwork will come, so drop the 9300 bridge -->
-		<param name="region" default="other" /><!-- primary: the context menu reads this item live rather than from its stash -->
-		<param name="typewriter_hold" default="false" /><!-- true skips the typewriter reset and the spotlight clock stop on a move (the rail's entry hold) -->
-		<param name="visit_hold" default="false" /><!-- true keeps the visit stamp on a layout rebuild of the same item (widgets: trailer refresh), or holds it off through the rail's entry hold -->
+		<!-- False means no artwork will come, so the 9300 bridge is dropped. -->
+		<param name="ready_artwork" />
+		<param name="region" default="other" />
+		<param name="typewriter_hold" default="false" />
+		<param name="visit_hold" default="false" />
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<!-- prevent race conditions on container scrolling -->
 				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnPrevious">SetProperty(LastScroll,Prev,home)</onfocus>
 				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnNext">SetProperty(LastScroll,Next,home)</onfocus>
 				<include content="atr_folderwatch" condition="$PARAM[folderwatch]" />
@@ -44,93 +45,100 @@
 					<param name="id" value="$PARAM[id]" />
 					<param name="region" value="$PARAM[region]" />
 				</include>
-				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onfocus><!-- no artwork means no plugin call to retire the bridge (notes: ready_artwork) -->
+				<!-- No artwork means no plugin call to retire the bridge. -->
+				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onfocus>
 				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(background_darken_9300))">ClearProperty(background_darken_9300,home)</onfocus>
-				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog]">ClearProperty(blur_hold,home)</onfocus><!-- nor will a serve end a blur hold: it melts to the floor now. Not an info dialog's rail: the hold is its window's -->
+				<!-- Nor will a serve end a blur hold, so it melts to the floor now. -->
+				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog]">ClearProperty(blur_hold,home)</onfocus>
 			</control>
 		</definition>
 	</include>
 
-	<!-- served lists by region, <list>:<probe> in serving order, for the rings (helper resources/docs/service/serve.md) -->
-	<variable name="serve_lists_primary"><!-- the favourite's library item first (the others' favourite rows read it), the typewriter last (its label reads the details) -->
+	<!-- The favourite's library item first, as the others read it; the typewriter last, as it reads the details. -->
+	<variable name="serve_lists_primary">
 		<value>9040:6904.9000:6900.9010:6910.9300:6930.9301:6931.9020:6920</value>
 	</variable>
 	<variable name="serve_lists_secondary">
 		<value>9100:6901.9010:6910.9300:6930.9301:6931.9020:6920</value>
 	</variable>
-	<variable name="serve_lists_infoscreen"><!-- an info dialog's rails -->
+	<variable name="serve_lists_infoscreen">
 		<value>9100:6901.9010:6910.9300:6930.9020:6920</value>
 	</variable>
-	<variable name="serve_lists_item"><!-- an info dialog's own item: its bar last, as it waits for the laid-out page; song info's lyrics (9361) before it, as its page waits for them -->
+	<!-- The bar last, as it waits for the laid-out page; song info's lyrics just before it. -->
+	<variable name="serve_lists_item">
 		<value>9000:6900.9300:6933.9030:6903.9360:6936.9361:6938.9010:6911</value>
 	</variable>
-	<variable name="serve_windows_info"><!-- the dialogs an info ring's lists are in -->
+	<variable name="serve_windows_info">
 		<value>12003.10135.12001.10146</value>
 	</variable>
-	<variable name="serve_lists_musicosd"><!-- the music OSD's rails: no bar; its 9300 names 9400, whose slides the helper turns -->
+	<variable name="serve_lists_musicosd">
 		<value>9100:6901.9300:6930.9020:6920</value>
 	</variable>
-	<variable name="serve_lists_artist_rails"><!-- the artist page's rails: their Wikidata items have no details (9100) or bar -->
+	<variable name="serve_lists_artist_rails">
 		<value>9300:6930.9020:6920</value>
 	</variable>
 
-	<include name="btn_serve_settle"><!-- served focus calls: one ring a settle after the last move, answering the region's cursor; the service fills the
-		     lists named, in order, from their probes (notes: coding-notes/copacetic/features/served-focus-calls.md) -->
-		<param name="condition" default="true" /><!-- the rail's: not inside its entry hold, which lands it again -->
-		<param name="context" default="!$EXP[infoscreen_context]" /><!-- a window's: not under an info dialog, read against the topmost modal, whose own rails pass true -->
+	<include name="btn_serve_settle">
+		<!-- Not inside the rail's entry hold, which lands it again. -->
+		<param name="condition" default="true" />
+		<!-- Not under an info dialog: the action is read against the topmost modal. -->
+		<param name="context" default="!$EXP[infoscreen_context]" />
 		<param name="cursor" default="primary" />
-		<param name="fields" default="" /><!-- the ring's other fields: an info dialog's rails name its dialogs and echo its open -->
-		<param name="lists" default="$VAR[serve_lists_primary]" /><!-- the region's served lists: the primary's; the rails pass their own -->
+		<param name="fields" default="" />
+		<param name="lists" default="$VAR[serve_lists_primary]" />
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,serve?lists=$PARAM[lists]&amp;mark=artwork_cursor_$PARAM[cursor]&amp;is=$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])]$PARAM[fields])</onfocus><!-- the mark is the cursor this arrival wrote. A menu opening on the settle still rings, and is waited out -->
+				<!-- A menu opening on the settle still rings, and is waited out. -->
+				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,serve?lists=$PARAM[lists]&amp;mark=artwork_cursor_$PARAM[cursor]&amp;is=$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])]$PARAM[fields])</onfocus>
 				<animation effect="slide" end="0,0" time="transition_0.75x" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
-	<include name="btn_serve_settle_rail"><!-- Home's and Search's rails (blk_focus_hooks_widgets) -->
+	<include name="btn_serve_settle_rail">
 		<include content="btn_serve_settle" />
 	</include>
-	<include name="btn_serve_settle_infoscreen"><!-- an info dialog's rails: served in the dialog, on the primary's cursor -->
+	<include name="btn_serve_settle_infoscreen">
 		<include content="btn_serve_settle">
 			<param name="context" value="true" />
-			<param name="fields" value="&amp;window=$VAR[serve_windows_info]&amp;echo=$INFO[Window(home).Property(moved_item)]" /><!-- echo: this open's token, which the rails' readiness compares -->
+			<param name="fields" value="&amp;window=$VAR[serve_windows_info]&amp;echo=$INFO[Window(home).Property(moved_item)]" />
 			<param name="lists" value="$VAR[serve_lists_infoscreen]" />
 		</include>
 	</include>
 	<expression name="serve_covered_artist">false</expression>
 	<expression name="serve_covered_infoscreen">false</expression>
-	<expression name="serve_covered_musicosd">Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(addoninformation)</expression><!-- an info dialog over the music OSD (from a rail's menu), closing ones too: an action reads no window, and the OSD's layouts still rebuild under it -->
+	<!-- An action reads no window, and the OSD's layouts still rebuild under the dialog. -->
+	<expression name="serve_covered_musicosd">Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(addoninformation)</expression>
 	<expression name="serve_covered_rail">false</expression>
-	<include name="btn_serve_settle_artist"><!-- the artist page's rails: served in its custom dialog, 1192 + 10000 (ring_artist), on the primary's cursor -->
+	<include name="btn_serve_settle_artist">
 		<include content="btn_serve_settle">
 			<param name="fields" value="&amp;window=11192" />
 			<param name="lists" value="$VAR[serve_lists_artist_rails]" />
 		</include>
 	</include>
-	<include name="btn_serve_settle_musicosd"><!-- the music OSD's rails: served in the dialog (WINDOW_DIALOG_MUSIC_OSD), on the primary's cursor -->
+	<include name="btn_serve_settle_musicosd">
 		<include content="btn_serve_settle">
-			<param name="fields" value="&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)]" /><!-- echo: this open's token, which 9100's readiness compares -->
+			<param name="fields" value="&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)]" />
 			<param name="lists" value="$VAR[serve_lists_musicosd]" />
 		</include>
 	</include>
-	<include name="atr_serve_move"><!-- a selection that changed with no focused-layout arrival: the token first, which the served items answer
-		     (moved_<region>, cleared by the next arrival's cursor), then the ring; the service waits a settle for another
-		     (notes: coding-notes/copacetic/features/served-focus-calls.md, Events that are not a focus move) -->
+	<!-- The token first, which the served items answer, then the ring. -->
+	<include name="atr_serve_move">
 		<param name="condition" />
-		<param name="container" /><!-- the list that moved, whose item the served lists name: an id, or the cursor's value (the view: its list) -->
-		<param name="position" /><!-- the moved container's position, so the same second's moves differ -->
+		<param name="container" />
+		<!-- The moved container's position, so moves in the same second differ. -->
+		<param name="position" />
 		<definition>
 			<onfocus condition="$PARAM[condition]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]$PARAM[position],home)</onfocus>
-			<onfocus condition="$PARAM[condition]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225&amp;item=$PARAM[container])</onfocus><!-- the token above, resolved as it runs; wait: a settle (transition_0.75x) for the next move -->
+			<!-- The token above is resolved as the row runs. -->
+			<onfocus condition="$PARAM[condition]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225&amp;item=$PARAM[container])</onfocus>
 		</definition>
 	</include>
 
 	<include name="btn_icon">
 		<param name="focus" />
-		<param name="height" default="120" /><!-- the row: the button and the icon's berth -->
-		<param name="img_left" default="36" /><!-- the 48 icon centred in the label's offset -->
+		<param name="height" default="120" />
+		<param name="img_left" default="36" />
 		<param name="img_top" />
 		<param name="radioposx" default="1080" />
 		<param name="rotate_icon" default="false" />
@@ -150,7 +158,8 @@
 				<label>$PARAM[label]</label>
 				<nested />
 			</control>
-			<control type="image" id="98$PARAM[id]"><!-- grouplists chain up/down through every child id and stop at an id-less one; prefix 98 keeps engine buttons 5-9 off the views (50-59) and jumpbar (60-63) -->
+			<!-- Grouplists chain through every child id; prefix 98 keeps engine buttons off the view and jumpbar ids. -->
+			<control type="image" id="98$PARAM[id]">
 				<visible>[$PARAM[visible]] + Control.IsVisible($PARAM[id])</visible>
 				<left>$PARAM[img_left]</left>
 				<top>$PARAM[img_top]</top>
@@ -167,8 +176,6 @@
 	</include>
 
 	<include name="grp_button_strip">
-		<!-- The modal button strip, either way round: 64 buttons at itemgap 36 (a 100 pitch), hidden ones
-		     reflow the rest; icons ride grp_button_icons. (notes: grp_button_strip) -->
 		<param name="align" default="center" />
 		<param name="height" />
 		<param name="left" default="0" />
@@ -198,8 +205,6 @@
 	</include>
 
 	<include name="grp_button_icons">
-		<!-- The icons for grp_button_strip, pitch 100 so they reflow with the buttons: 48 icons at itemgap 52 on
-		     the strip's rect inset 8 -->
 		<param name="align" default="center" />
 		<param name="height" />
 		<param name="left" />
@@ -221,13 +226,13 @@
 	</include>
 
 	<include name="btn_modal">
-		<!-- The 64x64 button: a 48 x 3 underline when focused, as wide as its icon; its label is real
-		     but transparent, for System.CurrentControl. (notes: btn_modal) -->
+		<!-- Its label is real but transparent, for System.CurrentControl. -->
 		<param name="id" />
-		<param name="label" default="" /><!-- Select's are set by the engine (222 for 7, the caller's for 5/8); FileBrowser's are not -->
-		<param name="left" default="0" /><!-- position only for pinned buttons; grouplists place their own -->
+		<!-- Select's are set by the engine (222 for 7, the caller's for 5/8); FileBrowser's are not. -->
+		<param name="label" default="" />
+		<param name="left" default="0" />
 		<param name="top" default="0" />
-		<param name="type" default="button" /><!-- radiobutton: its radio textures as nested content -->
+		<param name="type" default="button" />
 		<param name="visible" default="true" />
 		<definition>
 			<control type="$PARAM[type]" id="$PARAM[id]">
@@ -240,15 +245,14 @@
 				<textcolor>transparent</textcolor>
 				<focusedcolor>transparent</focusedcolor>
 				<disabledcolor>transparent</disabledcolor>
-				<texturefocus border="0,0,0,3" infill="false" colordiffuse="ghosted">controls/UnderlineModal.png</texturefocus><!-- only the bottom 3 is drawn: the 48 line, centred -->
+				<texturefocus border="0,0,0,3" infill="false" colordiffuse="ghosted">controls/UnderlineModal.png</texturefocus>
 				<texturenofocus />
-				<nested /><!-- navigation, for buttons outside the 4000 grouplist -->
+				<nested />
 			</control>
 		</definition>
 	</include>
 
 	<include name="img_modal_button">
-		<!-- the 48 icon for btn_modal $PARAM[id], in grp_button_icons -->
 		<param name="icon" />
 		<param name="id" />
 		<definition>
@@ -264,7 +268,7 @@
 					<param name="time" value="0x" />
 					<param name="type" value="Conditional" />
 				</include>
-				<include content="ani_{type}_fade"><!-- disabled (FileBrowser's OK on a folder): ghosted20 -->
+				<include content="ani_{type}_fade">
 					<param name="condition" value="!Control.IsEnabled($PARAM[id])" />
 					<param name="end" value="20" />
 					<param name="start" value="100" />
@@ -276,17 +280,16 @@
 	</include>
 
 	<include name="blk_modal_pill">
-		<!-- The pill itself: squidink backing sized to the focused control's label -->
-		<param name="align" default="left" /><!-- center: the pill centres in its 358 box -->
+		<param name="align" default="left" />
 		<definition>
-			<control type="grouplist"><!-- backing: 2x caps scale cleanly as plain images. A grouplist centres on its children's widths before they
-			     process, and only a label has its new text by then, so an invisible label sets the width; the middle hangs off a 0-wide group -->
+			<!-- A grouplist centres on its children's widths before they process, so an invisible label sets the width. -->
+			<control type="grouplist">
 				<width>358</width>
 				<height>42</height>
 				<orientation>horizontal</orientation>
 				<align>$PARAM[align]</align>
 				<itemgap>0</itemgap>
-				<control type="group"><!-- 16 of the cap's 21 count, so the label keeps 16 padding -->
+				<control type="group">
 					<width>16</width>
 					<height>42</height>
 					<control type="image">
@@ -295,7 +298,8 @@
 						<texture colordiffuse="squidink">fills/pill_cap.png</texture>
 					</control>
 				</control>
-				<control type="group"><!-- adds no width: the middle runs from cap to cap, meeting each at its 21 radius (any overlap shows as square shoulders) -->
+				<!-- Adds no width: the middle meets each cap at its 21 radius, as any overlap shows square shoulders. -->
+				<control type="group">
 					<width>0</width>
 					<height>42</height>
 					<control type="button">
@@ -303,8 +307,10 @@
 						<left>5</left>
 						<width>auto</width>
 						<height>42</height>
-						<textoffsetx>-5</textoffsetx><!-- auto width is text + 2 x offset: 10 short of the label -->
-						<textwidth>358</textwidth><!-- the whole box, as wider text is clipped anyway: the text box follows the text, so the fill resizes on the frame the label grows -->
+						<!-- Auto width is text + 2 x offset. -->
+						<textoffsetx>-5</textoffsetx>
+						<!-- The text box follows the text, so the fill resizes on the frame the label grows. -->
+						<textwidth>358</textwidth>
 						<label>$INFO[System.CurrentControl]</label>
 						<font>button_s</font>
 						<disabledcolor>transparent</disabledcolor>
@@ -317,7 +323,8 @@
 					<height>42</height>
 					<label>$INFO[System.CurrentControl]</label>
 					<font>button_s</font>
-					<disabledcolor>transparent</disabledcolor><!-- disabled draws every [COLOR] run in disabledcolor too -->
+					<!-- Disabled draws every [COLOR] run in disabledcolor too. -->
+					<disabledcolor>transparent</disabledcolor>
 				</control>
 				<control type="group">
 					<width>16</width>
@@ -330,7 +337,8 @@
 					</control>
 				</control>
 			</control>
-			<control type="grouplist"><!-- the label, drawn over the backing so the right cap's overlap can't cover it; 16 in from each side, so it centres with the backing -->
+			<!-- Drawn over the backing so the right cap's overlap can't cover it. -->
+			<control type="grouplist">
 				<left>16</left>
 				<width>326</width>
 				<height>42</height>

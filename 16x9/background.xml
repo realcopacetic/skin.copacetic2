@@ -1,49 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- Notes: coding-notes/copacetic/skin/background.md -->
+	<!-- Backgrounds: blur, darken ladders, the blur hold and the slideshow floor. -->
 
 	<variable name="texture_blur">
-		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold)]</value><!-- the last window's blur, ahead of a 9300 and 9400 still holding the last visit's items until this visit's first serve lands (notes: Blur hold) -->
-		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value><!-- slide blur: same radius as the base, so slide 0 resolves to the base's cache path -->
+		<!-- Ahead of 9300 and 9400, which hold the last visit's items until this visit's first serve. -->
+		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold)]</value>
+		<!-- Same radius as the base, so slide 0 resolves to the base's cache path. -->
+		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value>
 		<value condition="$EXP[blur_payload]">$INFO[Container(9300).ListItem.Art(background)]</value>
-		<value condition="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value><!-- bridge, info dialogs only: the last blur while a hop's reopen serves. In a window a stopped serve binds nothing, so 9300 keeps its blur, and an item with no art melts to the floor -->
+		<!-- In a window a stopped serve binds nothing, so 9300 keeps its blur. -->
+		<value condition="$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300))">$INFO[Window(home).Property(background_blur_9300)]</value>
 	</variable>
-	<variable name="darken_blur"><!-- the darken the backstage's ladder is on, row for row as texture_blur: what a window hands on with its blur -->
+	<variable name="darken_blur">
 		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold_darken)]</value>
 		<value condition="$EXP[blur_band_source_backstage]">$INFO[Container(9400).ListItem.Art(background_darken)]</value>
 		<value>$INFO[Container(9300).ListItem.Art(background_darken)]</value>
 	</variable>
-	<expression name="blur_payload">!String.IsEmpty(Container(9300).ListItem.Art(background)) + [!$EXP[infoscreen_context] | $EXP[infoscreen_floor_current]]</expression><!-- 9300 has a blur to show: in an info dialog, only what the floor shows now (a kept dialog holds the last item's); the bridge, the last blur served, stands in meanwhile -->
-	<expression name="blur_held">$EXP[blur_hold] + ![!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))]</expression><!-- the hold stands in: 9300 holds no serve of this visit (an identity ends with its visit), so not the last visit's kept item -->
-	<expression name="blur_hold">!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(musicosd)</expression><!-- the blur the last window showed, written by its exit (atr_blur_hold_exit) for a window that takes it on. Window.Is reads the window the condition runs in, so a window's own mounts only, not a dialog's backstage or glass over it (notes: Blur hold) -->
-	<expression name="blur_hold_next">[[Window.Next(home) + String.IsEmpty(Window(home).Property(home_slideshow))] | Window.Next(videos) | Window.Next(music) | Window.Next(pictures) | Window.Next(programs) | Window.Next(games) | Window.Next(addonbrowser) | Window.Next(favouritesbrowser) | Window.Next(musicplaylist) | Window.Next(videoplaylist) | Window.Next(visualisation)] + String.IsEmpty(Window(home).Property(addoninfo_exit))</expression><!-- the window being opened takes the hold on: one that lands on an item of its own (not search, whose landing serves nothing; not Home left on its menu). Read only as a window closes and in its unload: Kodi names the next window before both.
-	     Not add-on info's Open (addoninfo_exit): the unload would read the closing dialog, the close the window, so the close melts and nothing is handed on (notes: Blur hold) -->
-	<expression name="blur_hold_dialog">Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(addoninformation) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(musicosd)</expression><!-- an info dialog or the music OSD is up, closing ones too: an action's Container(9300) reads the topmost modal dialog's, so its rails' hooks and serves must not end the window's hold. Not Window.Is: that reads the same dialog. Spelled out in Timers.xml -->
-	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression><!-- this window shows a blur as it closes (not Home's menu; the visualisation's by its latch), and the next one takes it on -->
+	<expression name="blur_payload">!String.IsEmpty(Container(9300).ListItem.Art(background)) + [!$EXP[infoscreen_context] | $EXP[infoscreen_floor_current]]</expression>
+	<expression name="blur_held">$EXP[blur_hold] + ![!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))]</expression>
+	<!-- Window.Is reads the window the condition runs in, so only a window's own mounts. -->
+	<expression name="blur_hold">!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(musicosd)</expression>
+	<!-- Read only as a window closes and in its unload: Kodi names the next window before both. -->
+	<expression name="blur_hold_next">[[Window.Next(home) + String.IsEmpty(Window(home).Property(home_slideshow))] | Window.Next(videos) | Window.Next(music) | Window.Next(pictures) | Window.Next(programs) | Window.Next(games) | Window.Next(addonbrowser) | Window.Next(favouritesbrowser) | Window.Next(musicplaylist) | Window.Next(videoplaylist) | Window.Next(visualisation)] + String.IsEmpty(Window(home).Property(addoninfo_exit))</expression>
+	<!-- An action's Container(9300) reads the topmost modal dialog's; Window.Is reads the same dialog. -->
+	<expression name="blur_hold_dialog">Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(addoninformation) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(musicosd)</expression>
+	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression>
 
-	<include name="atr_blur_hold_exit"><!-- window level, before any unload row that changes what texture_blur reads (the visit): the blur on
-	     screen goes to the next window, or the hold ends here. Quoted whole: a path may carry a comma -->
-		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold_darken,"$VAR[darken_blur]",home)</onunload><!-- the darken first: darken_blur reads blur_hold, which the row below rewrites -->
+	<!-- Before any unload row that changes the visit; quoted whole, as a path may carry a comma. -->
+	<include name="atr_blur_hold_exit">
+		<!-- The darken first: darken_blur reads blur_hold, which the row below rewrites. -->
+		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold_darken,"$VAR[darken_blur]",home)</onunload>
 		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold,"$VAR[texture_blur]",home)</onunload>
 		<onunload condition="!$EXP[blur_handover] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
 		<onunload condition="!$EXP[blur_handover] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onunload>
-		<onunload condition="!String.IsEmpty(Window(home).Property(addoninfo_exit))">ClearProperty(addoninfo_exit,home)</onunload><!-- last: add-on info's Open is spent once this exit has read it (Kodi reads every row's condition before it runs any) -->
+		<!-- Last: Kodi reads every row's condition before it runs any. -->
+		<onunload condition="!String.IsEmpty(Window(home).Property(addoninfo_exit))">ClearProperty(addoninfo_exit,home)</onunload>
 	</include>
 
-	<include name="atr_blur_hold_release"><!-- with every visit stamp: a hold this visit's serve has replaced ends before the stamp moves the visit on, or it
-	     would come back until the next serve; the timer's tick can be 500 ms behind. Not under an info dialog (blur_hold_dialog) (notes: Blur hold) -->
+	<!-- Ends a replaced hold before the stamp moves the visit on, or it would come back until the next serve. -->
+	<include name="atr_blur_hold_release">
 		<onfocus condition="!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog] + !String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))">ClearProperty(blur_hold,home)</onfocus>
 	</include>
 
-	<variable name="texture_splash_blur"><!-- the helper's blur under the splash (img_splash_blur): with the login screen on, the profile's own
-	     from its picture, else the slideshow's from the last session (notes: Splash blur) -->
+	<variable name="texture_splash_blur">
 		<value condition="System.HasLoginScreen">$INFO[System.ProfileName,special://masterprofile/addon_data/script.copacetic.helper/login/,.jpg]</value>
 		<value>special://masterprofile/addon_data/script.copacetic.helper/splash.jpg</value>
 	</variable>
 
-	<include name="img_splash_blur"><!-- the splash's picture: Ash's authored blur, the helper's over it. A missing file draws nothing, so a profile with no
-	     baked blur falls back to the slideshow's, and with neither (a first start) the authored one shows (notes: Splash blur) -->
+	<!-- A missing file draws nothing, so the authored blur shows when no other exists. -->
+	<include name="img_splash_blur">
 		<param name="colordiffuse" default="FFFFFFFF" />
 		<param name="diffuse" default="common/white.png" />
 		<param name="fadetime" default="0" />
@@ -61,24 +67,25 @@
 		</definition>
 	</include>
 
-	<variable name="slideshow_artwork_params_menu"><!-- the slideshow's darken for Home's menu: measured on the sharp fanart, where the menu's labels sit, against ghosted -->
-		<value condition="String.IsEqual(Skin.String(menu_style),vertical)">background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=240,140,960,800&amp;background_ratio=5</value><!-- the marquee's label column: eight 100 rows from top 140, labels from 240 to the 1200 row's end -->
-		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,480,1920,120&amp;background_ratio=5</value><!-- the bar: its 120 row centred on the screen, labels across the width -->
+	<variable name="slideshow_artwork_params_menu">
+		<value condition="String.IsEqual(Skin.String(menu_style),vertical)">background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=240,140,960,800&amp;background_ratio=5</value>
+		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,480,1920,120&amp;background_ratio=5</value>
 	</variable>
 
-	<variable name="slideshow_artwork_params_screensaver"><!-- Home's idle mode: the slot's 840 x 200 logo box above bottom 90 (blk_screensaver_slot), against the logo's colour at 1.5:1
-	     as the billboard's large logo (params_billboard_darken_source); with no logo, ghosted at ratio 5, the title's colour -->
+	<variable name="slideshow_artwork_params_screensaver">
 		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=120,790,840,200&amp;background_darken_source=clearlogo:1.5&amp;background_ratio=5</value>
 	</variable>
 
 	<include name="efx_art_darken">
 		<param name="condition" default="true" />
 		<param name="condition_alt" default="false" />
-		<param name="condition_bridge" default="false" /><!-- third source: the blur hold's darken, while it stands in for 9300 -->
+		<param name="condition_bridge" default="false" />
 		<param name="target" default="Container(9300).ListItem.Art(background_darken)" />
-		<param name="target_alt" default="Container(9300).ListItem.Art(background_darken)" /><!-- second source on the same band table, so a source flip never cross-fades two ladders (notes: target_alt) -->
+		<!-- On the same band table, so a source flip never cross-fades two ladders. -->
+		<param name="target_alt" default="Container(9300).ListItem.Art(background_darken)" />
 		<param name="time" default="0.5x" />
-		<definition><!-- targets hold the helper's exact % black, in 10 % bands; each row takes its darker end's grey, 255 x (1 - %), so the ratio holds -->
+		<!-- Each row takes its darker end's grey, 255 x (1 - %), so the ratio holds. -->
+		<definition>
 			<animation effect="fadediffuse" end="ffe6e6e6" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],0) + Integer.IsLessOrEqual($PARAM[target],10)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],0) + Integer.IsLessOrEqual($PARAM[target_alt],10)] | [[$PARAM[condition_bridge]] + Integer.IsGreater(Window(home).Property(blur_hold_darken),0) + Integer.IsLessOrEqual(Window(home).Property(blur_hold_darken),10)]">Conditional</animation>
 			<animation effect="fadediffuse" end="ffcccccc" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],10) + Integer.IsLessOrEqual($PARAM[target],20)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],10) + Integer.IsLessOrEqual($PARAM[target_alt],20)] | [[$PARAM[condition_bridge]] + Integer.IsGreater(Window(home).Property(blur_hold_darken),10) + Integer.IsLessOrEqual(Window(home).Property(blur_hold_darken),20)]">Conditional</animation>
 			<animation effect="fadediffuse" end="ffb3b3b3" time="transition_$PARAM[time]" condition="[[$PARAM[condition]] + Integer.IsGreater($PARAM[target],20) + Integer.IsLessOrEqual($PARAM[target],30)] | [[$PARAM[condition_alt]] + Integer.IsGreater($PARAM[target_alt],20) + Integer.IsLessOrEqual($PARAM[target_alt],30)] | [[$PARAM[condition_bridge]] + Integer.IsGreater(Window(home).Property(blur_hold_darken),20) + Integer.IsLessOrEqual(Window(home).Property(blur_hold_darken),30)]">Conditional</animation>
@@ -92,14 +99,15 @@
 
 	<include name="efx_multiart_darken">
 		<param name="condition_bridge" default="false" />
-		<param name="condition_multiart" default="$EXP[blur_band_source_multiart]" /><!-- when target_multiart rules: the multiart slide in views, the Plot tab on the info dialogs' floor -->
+		<param name="condition_multiart" default="$EXP[blur_band_source_multiart]" />
 		<param name="target" default="Window(home).Property(background_darken_9300)" />
-		<param name="target_multiart" default="Container(9400).ListItem.Art(icon_darken)" /><!-- the slide's, on its item: it lands with the picture -->
+		<param name="target_multiart" default="Container(9400).ListItem.Art(icon_darken)" />
 		<param name="time" default="0.5x" />
 		<definition>
 			<include content="efx_art_darken">
 				<param name="condition" value="![$PARAM[condition_multiart]] + ![$PARAM[condition_bridge]]" />
-				<param name="condition_alt" value="[$PARAM[condition_multiart]] + ![$PARAM[condition_bridge]]" /><!-- the hold first, as texture_blur: a kept window's 9400 can still match its 9300 from the last visit -->
+				<!-- The hold first: a kept window's 9400 can still match its 9300 from the last visit. -->
+				<param name="condition_alt" value="[$PARAM[condition_multiart]] + ![$PARAM[condition_bridge]]" />
 				<param name="condition_bridge" value="$PARAM[condition_bridge]" />
 				<param name="target" value="$PARAM[target]" />
 				<param name="target_alt" value="$PARAM[target_multiart]" />
@@ -109,15 +117,14 @@
 	</include>
 
 	<include name="img_blur_slideshow">
-		<!-- floor layer: base darkness + persistent slideshow blur; deliberately NO
-		     window animations — it rides every window melt in both directions -->
+		<!-- No window animations: the floor rides every window melt in both directions. -->
 		<param name="diffuse" default="common/white.png" />
-		<param name="hold" default="true" /><!-- the first slide crossfades in over the authored blur; view masks pass the splash only, as their raise must snap -->
-		<param name="resident" default="true" /><!-- when the textures are held; view masks pass their raise plus its pre-warm (notes: resident) -->
+		<!-- View masks pass the splash only, as their raise must snap. -->
+		<param name="hold" default="true" />
+		<param name="resident" default="true" />
 		<definition>
 			<control type="group">
-				<include content="ani_{type}_fadediffuse"><!-- the splash's fixed 50 % until the first slide publishes, then lifted as the slide's own darken lands: eased
-				     out, so the lift starts slow while the slide's ladder starts from white, and the two meet with no rise (notes: Floor layer) -->
+				<include content="ani_{type}_fadediffuse">
 					<param name="condition" value="String.IsEmpty(Window(home).Property(slideshow_blur))" />
 					<param name="easing" value="out" />
 					<param name="end" value="ff808080" />
@@ -125,9 +132,9 @@
 					<param name="time" value="3x" />
 					<param name="type" value="Conditional" />
 				</include>
-				<control type="group"><!-- the splash's picture until the first slide publishes, so the splash leaves over the same picture; under an opaque 0x copy it draws for nothing (notes: Floor layer) -->
+				<control type="group">
 					<visible>String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
-					<include content="ani_{type}_fade"><!-- the first slide: held while the 0x copy fades in over it -->
+					<include content="ani_{type}_fade">
 						<param name="condition" value="$PARAM[hold]" />
 						<param name="start" value="100" />
 						<param name="time" value="3x" />
@@ -137,7 +144,8 @@
 						<param name="diffuse" value="$PARAM[diffuse]" />
 					</include>
 				</control>
-				<control type="group"><!-- one ladder for both slide copies: a group's fadediffuse tints its children; the splash blur under them takes only the floor's 50 % -->
+				<!-- A group's fadediffuse tints its children, so one ladder covers both slide copies. -->
+				<control type="group">
 					<include content="efx_art_darken">
 						<param name="target" value="Window(home).Property(slideshow_darken)" />
 						<param name="time" value="3x" />
@@ -145,8 +153,8 @@
 					<control type="image">
 						<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
 						<aspectratio scalediffuse="false">scale</aspectratio>
-						<texture diffuse="$PARAM[diffuse]">$INFO[Window(home).Property(slideshow_blur)]</texture><!-- 0x copy: snap-populates at window open; the fading copy below handles slideshow crossfades -->
-						<include content="ani_{type}_fade"><!-- the first slide: fades in over the authored blur on the animation clock (this copy loads at once), this copy loads synchronously, so the slide fades in on the animation clock -->
+						<texture diffuse="$PARAM[diffuse]">$INFO[Window(home).Property(slideshow_blur)]</texture>
+						<include content="ani_{type}_fade">
 							<param name="condition" value="$PARAM[hold]" />
 							<param name="time" value="3x" />
 							<param name="type" value="Visible" />
@@ -165,20 +173,23 @@
 	</include>
 
 	<include name="img_blur_background">
-		<param name="close_condition" default="true" /><!-- when the close melt plays (window_fades); read as the close starts -->
-		<param name="cold_entry" default="true" /><!-- the live layer fades in 3x when its payload lands after init; a mount whose entry is Visible passes false, as the first Visible animation wins (notes: Cold entry) -->
-		<param name="colordiffuse" default="ffffffff" /><!-- the music floor's veil passes veil95 -->
-		<param name="copy_0x" default="true" /><!-- false for a veil: Kodi fades each image in a group on its own, so a second copy at 95 % would let 0.25 % through -->
-		<param name="darken_condition_multiart" default="$EXP[blur_band_source_backstage]" /><!-- when darken_target_multiart rules (efx_multiart_darken) -->
-		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" /><!-- a ladder, not a colour variable (notes: darken_target) -->
+		<param name="close_condition" default="true" />
+		<!-- A mount whose entry is Visible passes false, as the first Visible animation wins. -->
+		<param name="cold_entry" default="true" />
+		<param name="colordiffuse" default="ffffffff" />
+		<!-- Kodi fades each image in a group on its own, so a second copy at 95 % would let light through. -->
+		<param name="copy_0x" default="true" />
+		<param name="darken_condition_multiart" default="$EXP[blur_band_source_backstage]" />
+		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" />
 		<param name="darken_target_multiart" default="Container(9400).ListItem.Art(background_darken)" />
 		<param name="diffuse" default="common/white.png" />
-		<param name="entry" default="WindowOpen" /><!-- the live layer's entrance with window_fades: Visible where the payload lands after the open (info dialogs) -->
-		<param name="entry_condition" default="true" /><!-- when the WindowOpen entry plays; read at init -->
+		<param name="entry" default="WindowOpen" />
+		<param name="entry_condition" default="true" />
 		<param name="entry_delay" default="2x" />
-		<param name="resident" default="true" /><!-- when the textures are held: ANDed into every image, whose own visible frees them (notes: resident) -->
+		<!-- ANDed into every image, whose own visible frees the textures. -->
+		<param name="resident" default="true" />
 		<param name="visible" default="true" />
-		<param name="window_fades" default="false" /><!-- close melt; backstage mount only -->
+		<param name="window_fades" default="false" />
 		<definition>
 			<control type="group">
 				<include content="ani_windowopen/close_fade1x" condition="$PARAM[window_fades]">
@@ -189,37 +200,41 @@
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
-				<nested /><!-- under the live layer: img_blur_floored's floor twin -->
+				<nested />
 				<control type="group">
-					<visible>$EXP[blur_payload] | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))] | $EXP[blur_hold]</visible><!-- two stand-ins for an empty 9300: in an info dialog, the 9300 bridge on a hop's reopen (a fresh open's init reads it before onload clears it); in a window, the blur hold (notes: bridge, Blur hold) -->
-					<include content="ani_{type}_fade" condition="$PARAM[window_fades]"><!-- warm entry: payload already true at init, so no Visible edge (notes: Warm entry) -->
+					<!-- A fresh open's init reads the bridge before onload clears it. -->
+					<visible>$EXP[blur_payload] | [$EXP[infoscreen_context] + !String.IsEmpty(Window(home).Property(background_blur_9300)) + !String.IsEmpty(Window(home).Property(infoscreen_open))] | $EXP[blur_hold]</visible>
+					<include content="ani_{type}_fade" condition="$PARAM[window_fades]">
 						<param name="condition" value="$PARAM[entry_condition]" />
 						<param name="delay" value="$PARAM[entry_delay]" />
 						<param name="reversible" value="true" />
 						<param name="time" value="3x" />
 						<param name="type" value="$PARAM[entry]" />
 					</include>
-					<include content="ani_{type}_fade" condition="$PARAM[cold_entry]"><!-- cold entry: the payload lands after init, so the live layer fades in over the floor, eased in
-					     because its darken starts from white; skipped when 5307 already shows, a stale edge after a freeze (notes: Cold entry) -->
+					<!-- Skipped when 5307 already shows: a stale edge after a freeze. -->
+					<include content="ani_{type}_fade" condition="$PARAM[cold_entry]">
 						<param name="condition" value="!Control.IsVisible(5307)" />
 						<param name="easing" value="in" />
 						<param name="reversible" value="true" />
 						<param name="time" value="3x" />
 						<param name="type" value="Visible" />
 					</include>
-					<include content="ani_hidden_fade"><!-- payload retired (focused item has no artwork): melt back to the floor instead of cutting; a quick return reverses it -->
+					<include content="ani_hidden_fade">
 						<param name="reversible" value="true" />
 						<param name="time" value="3x" />
 					</include>
-					<control type="group"><!-- one ladder for both copies: a group's fadediffuse tints its children; inside the gated group, so it runs only when they do -->
+					<!-- A group's fadediffuse tints its children, so one ladder covers both copies. -->
+					<control type="group">
 						<include content="efx_multiart_darken">
 							<param name="condition_bridge" value="$EXP[blur_held]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
 							<param name="target" value="$PARAM[darken_target]" />
 							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
-							<param name="time" value="3x" /><!-- multiplier of fadetime; the tween must ride the whole crossfade (notes: darken_time) -->
+							<!-- A multiplier of fadetime: the tween must ride the whole crossfade. -->
+							<param name="time" value="3x" />
 						</include>
-						<control type="image"><!-- 0x copy, always under the fading copy: fills the fadetime dip, so every stack crossfades alike (notes: 0x copy) -->
+						<!-- Always under the fading copy, filling the fadetime dip. -->
+						<control type="image">
 							<visible>$PARAM[resident] + $PARAM[copy_0x]</visible>
 							<aspectratio scalediffuse="false">scale</aspectratio>
 							<texture diffuse="$PARAM[diffuse]">$VAR[texture_blur]</texture>
@@ -237,16 +252,15 @@
 	</include>
 
 	<include name="img_blur_floored">
-		<!-- img_blur_background over its own floor twin, so a cold 9300 reads as the backstage and a retire melts to the
-		     same base: the view masks' copy; a backstage mounts its floor itself and the HUD glass has one (notes: base) -->
 		<definition>
 			<include content="img_blur_background">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="resident" value="$PARAM[resident]" />
 				<param name="visible" value="$PARAM[visible]" />
-				<control type="group"><!-- floor twin: up while there is no payload and under the live layer's cold fade-in, gone on the frame
-				     5307 shows; alpha, not visible, so its images stay processed and free on resident (notes: base) -->
-					<include content="ani_{type}_fade"><!-- instant both ways on 5307's clock, never its own: a hold timed here would replay under an opaque live layer after a freeze -->
+				<!-- Alpha, not visible, so its images stay processed and free on resident. -->
+				<control type="group">
+					<!-- On 5307's clock: a hold timed here would replay under an opaque live layer after a freeze. -->
+					<include content="ani_{type}_fade">
 						<param name="condition" value="Control.IsVisible(5307)" />
 						<param name="end" value="0" />
 						<param name="start" value="100" />
@@ -254,7 +268,7 @@
 					</include>
 					<include content="img_blur_slideshow">
 						<param name="diffuse" value="$PARAM[diffuse]" />
-						<param name="hold" value="!String.IsEmpty(Window(home).Property(splash))" /><!-- under the splash only: a raise (resident) must snap -->
+						<param name="hold" value="!String.IsEmpty(Window(home).Property(splash))" />
 						<param name="resident" value="$PARAM[resident]" />
 					</include>
 				</control>
@@ -262,13 +276,11 @@
 		</definition>
 	</include>
 
-	<!-- a window under an info dialog during a path hop: the dialog's last blur covers the window, so the frames with no
-	     dialog between the close and the reopen show the same backdrop -->
 	<include name="img_blur_hop">
 		<control type="image">
 			<visible>!String.IsEmpty(Window(home).Property(info_hop)) + !String.IsEmpty(Window(home).Property(background_blur_9300))</visible>
 			<aspectratio scalediffuse="false">scale</aspectratio>
-			<texture>$INFO[Window(home).Property(background_blur_9300)]</texture><!-- no background loading: up from the click, so it is drawn by the close -->
+			<texture>$INFO[Window(home).Property(background_blur_9300)]</texture>
 			<include content="efx_art_darken">
 				<param name="target" value="Window(home).Property(background_darken_9300)" />
 				<param name="time" value="0x" />
@@ -285,7 +297,7 @@
 				<fadetime>transition_3x</fadetime>
 				<include content="ani_windowopen/close_fade1x">
 					<param name="close_time" value="1x" />
-					<param name="delay" value="0.5x" /><!-- align with content arrive; was delay1x -->
+					<param name="delay" value="0.5x" />
 				</include>
 				<include content="ani_visible_fade1x_delay1x" />
 				<include content="ani_hidden_fade1x">
@@ -296,7 +308,7 @@
 				</include>
 				<include content="efx_art_darken">
 					<param name="target" value="Window(home).Property(slideshow_darken)" />
-					<param name="time" value="3x" /><!-- the fadetime: both slides take the new darken, so it rides the whole crossfade, as the blur's (notes: darken_time) -->
+					<param name="time" value="3x" />
 				</include>
 			</control>
 		</definition>

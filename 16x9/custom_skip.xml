@@ -1,27 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- skip -->
 <window type="dialog" id="1191">
-	<!-- The skip button over full-screen video: the skip timer (Timers.xml) opens it when the playhead enters the intro,
-	     recap or credits the helper publishes, and closes it when the segment ends (skip.xml). It takes focus: OK skips to
-	     the segment's end, any other key dismisses it for that segment. No window-level <visible>, or the
-	     dialog is modeless and gets no input (coding-notes/copacetic/skin/custom_playnext.md: Modal, not modeless). -->
+
+	<!-- Skip button over full-screen video for the helper's intro, recap and credits segments. -->
+
+	<!-- No window-level visible condition, or the dialog would be modeless and get no input. -->
 	<defaultcontrol always="true">4001</defaultcontrol>
-	<zorder>4</zorder><!-- as Play next's card: over the video OSD (3) -->
-	<onload>SetProperty(skip_start,$INFO[Window(home).Property(player_skip_start)],1191)</onload><!-- the segment it opened on, held: the helper moves on as it ends (skip_live) -->
+	<zorder>4</zorder>
+	<!-- Held, since the helper moves on to the next segment as this one ends. -->
+	<onload>SetProperty(skip_start,$INFO[Window(home).Property(player_skip_start)],1191)</onload>
 	<onload>SetProperty(skip_file,$ESCINFO[Player.Filenameandpath],1191)</onload>
-	<onload>SetProperty(skip_kind,$INFO[Window(home).Property(player_skip_kind)],1191)</onload><!-- its side, held: the next segment's kind can land while it fades out -->
-	<onunload condition="$EXP[skip_live] + !Player.Paused + String.IsEqual(Player.Filenameandpath,Window(1191).Property(skip_file))">SetProperty(player_skip_dismissed,$INFO[Window(1191).Property(skip_start)],home)</onunload><!-- closed inside its segment (a stop reads time 0), in this file and not for a pause: any key, Esc too (it skips onback), OK, or a dialog over it; the button doesn't return for it until the playhead leaves it or seeks back (the helper clears this) -->
+	<!-- Held, since the next segment's kind can land while it fades out. -->
+	<onload>SetProperty(skip_kind,$INFO[Window(home).Property(player_skip_kind)],1191)</onload>
+	<!-- Once dismissed, the button doesn't return until the playhead leaves the segment or seeks back. -->
+	<onunload condition="$EXP[skip_live] + !Player.Paused + String.IsEqual(Player.Filenameandpath,Window(1191).Property(skip_file))">SetProperty(player_skip_dismissed,$INFO[Window(1191).Property(skip_start)],home)</onunload>
 	<include content="ani_windowopen/close_fade1x" />
 	<controls>
 
-		<control type="group"><!-- the 358 pill box centred on the button, 122 in: "Skip intro" lands 60 in and 60 up. Credits and
-		     a preview sit mirrored bottom right, where Play next's card sits: the two never show together (the skip timer) -->
+		<control type="group">
 			<left>-57</left>
 			<top>904</top>
 			<width>358</width>
 			<height>116</height>
 			<animation effect="slide" end="1676,0" time="0" condition="String.IsEqual(Window(1191).Property(skip_kind),credits) | String.IsEqual(Window(1191).Property(skip_kind),preview)">Conditional</animation>
-			<include content="btn_modal"><!-- OK seeks by time: PlayerControl(Next) goes to the playlist first, so with Play next's episode queued it plays that -->
+			<!-- Seeks by time: PlayerControl(Next) would go to the playlist and play Play next's queued episode. -->
+			<include content="btn_modal">
 				<param name="id" value="4001" />
 				<param name="label" value="$VAR[label_skip]" />
 				<param name="left" value="147" />
@@ -33,14 +35,14 @@
 				<onclick condition="$EXP[skip_live]">RunScript(script.copacetic.helper,action=skip_segment,seek=$INFO[Window(home).Property(player_skip_seek)])</onclick>
 				<onclick>Dialog.Close(1191)</onclick>
 			</include>
-			<control type="image"><!-- the 48 icon, as img_modal_button draws it in a strip: ArrowLineLeft turned to face right -->
+			<control type="image">
 				<left>155</left>
 				<top>8</top>
 				<width>48</width>
 				<height>48</height>
 				<texture colordiffuse="ghosted" flipx="true">icons/ArrowLineLeft.png</texture>
 			</control>
-			<control type="group"><!-- the pill, 10 under the button, naming what it skips -->
+			<control type="group">
 				<top>74</top>
 				<width>358</width>
 				<height>42</height>

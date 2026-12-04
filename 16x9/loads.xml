@@ -1,37 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- Notes: coding-notes/copacetic/skin/loads.md -->
+	<!-- Window load and unload actions: path tracing, served-list moves and each window's own loads. -->
 
 	<include name="atr_window_loads">
-		<param name="refresh_root" default="false" /><!-- videos and music: their bare musicdb:// / videodb:// start paths have no parent -->
+		<param name="refresh_root" default="false" />
 		<param name="secondary" default="false" />
 		<param name="trailer" default="false" />
 		<param name="window" />
 		<definition>
 			<include content="atr_loads_$PARAM[window]" />
-			<onload condition="$PARAM[refresh_root] + String.EndsWith(Container.FolderPath,://)">Container.Refresh</onload><!-- start path with no parent (a bare protocol root): re-list so Back from a child doesn't fall to the "" root (notes: atr_window_loads) -->
-			<onunload condition="!String.IsEmpty(Window(home).Property(folder_path))">ClearProperty(folder_path,home)</onunload><!-- every entry is warm: the next window's first focus records its path without a level switch -->
-			<onunload condition="!String.IsEmpty(Window(home).Property(window_landed)) + !$EXP[trailer_detour]">ClearProperty(window_landed,home)</onunload><!-- the next window's first focus brings its content in (atr_window_landing). Back on Home over a trailer keeps it: the content stays put -->
-			<onload condition="!String.IsEmpty(Window(home).Property(info_hop))">SetProperty(window_landed,1,home)</onload><!-- reopened under a path hop (the Trailer tab's full screen): the content is hidden and can't take focus; it returns with the rest fade -->
-			<onload condition="!$EXP[trailer_detour_return]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Load,home)</onload><!-- a move for the served lists (atr_serve_move): a landing's focus clears it and rings its settle, which wins; with none (Search's keys and edit, the menu, jumpbar or tabs a skin reload refocuses) this serves the window -->
-			<onload>SetProperty(serve_load,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;wait=225,home)</onload><!-- the load ring, kept for the helper's start, which serves it under a token of its own -->
-			<onload condition="!$EXP[trailer_detour_return]">NotifyAll(script.copacetic.helper,$INFO[Window(home).Property(serve_load)]&amp;is=$INFO[Window(home).Property(moved_primary)])</onload><!-- not Back on Home over a trailer: its kept 9300 matches its kept cursor on the first frame back -->
+			<!-- A bare protocol root has no parent, so re-list it or Back from a child falls to the empty root. -->
+			<onload condition="$PARAM[refresh_root] + String.EndsWith(Container.FolderPath,://)">Container.Refresh</onload>
+			<onunload condition="!String.IsEmpty(Window(home).Property(folder_path))">ClearProperty(folder_path,home)</onunload>
+			<!-- Back on Home over a trailer keeps it, so the content stays put. -->
+			<onunload condition="!String.IsEmpty(Window(home).Property(window_landed)) + !$EXP[trailer_detour]">ClearProperty(window_landed,home)</onunload>
+			<onload condition="!String.IsEmpty(Window(home).Property(info_hop))">SetProperty(window_landed,1,home)</onload>
+			<!-- A landing's focus clears this move; without one (a skin reload's refocus) this serves the window. -->
+			<onload condition="!$EXP[trailer_detour_return]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Load,home)</onload>
+			<onload>SetProperty(serve_load,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;wait=225,home)</onload>
+			<!-- Not Back on Home over a trailer: its kept 9300 matches its kept cursor on the first frame back. -->
+			<onload condition="!$EXP[trailer_detour_return]">NotifyAll(script.copacetic.helper,$INFO[Window(home).Property(serve_load)]&amp;is=$INFO[Window(home).Property(moved_primary)])</onload>
 			<onunload condition="!String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onunload>
-			<include content="atr_blur_hold_exit" /><!-- before the visit goes: it decides what texture_blur reads -->
+			<!-- Before the visit is cleared: it decides what texture_blur reads. -->
+			<include content="atr_blur_hold_exit" />
 			<onunload condition="!String.IsEmpty(Window(home).Property(background_darken_9300))">ClearProperty(background_darken_9300,home)</onunload>
-			<onunload condition="!String.IsEmpty(Window(home).Property(artwork_visit)) + !$EXP[trailer_detour]">ClearProperty(artwork_visit,home)</onunload><!-- the next window's 9300 waits for its landing focus to stamp, so it serves once per entry. Back on Home over a trailer keeps it: the visit goes on (notes: Window exit) -->
-			<onunload condition="!$EXP[trailer_detour]">SetProperty(typewriter_current_4020,scroll,home)</onunload><!-- the next window's 9020 rests on its empty row until its item is ready: no reset run on entry, and a kept window comes back with its old line hidden. Back on Home over a trailer keeps the line -->
+			<!-- The next window's 9300 waits for its landing focus, so it serves once per entry. -->
+			<onunload condition="!String.IsEmpty(Window(home).Property(artwork_visit)) + !$EXP[trailer_detour]">ClearProperty(artwork_visit,home)</onunload>
+			<onunload condition="!$EXP[trailer_detour]">SetProperty(typewriter_current_4020,scroll,home)</onunload>
 			<onunload condition="!$EXP[trailer_detour]">Control.SetHidden(4020)</onunload>
-			<onunload condition="!String.IsEmpty(Window(home).Property(from_interlude))">ClearProperty(from_interlude,home)</onunload><!-- an exit is never a same-window interlude; left set, the landing item skips its visit stamp -->
-			<onunload condition="!String.IsEmpty(Window(home).Property(secondary_held))">ClearProperty(secondary_held,home)</onunload><!-- the rail's entry hold, left set when the rail was left inside it -->
-			<onunload condition="!String.IsEmpty(Window(home).Property(jumpbar_pending))">ClearProperty(jumpbar_pending,home)</onunload><!-- set by 4605, cleared only when 50 takes focus; left set, the next primary focus in any window jumps to the jumpbar -->
+			<!-- Left set, the landing item would skip its visit stamp. -->
+			<onunload condition="!String.IsEmpty(Window(home).Property(from_interlude))">ClearProperty(from_interlude,home)</onunload>
+			<onunload condition="!String.IsEmpty(Window(home).Property(secondary_held))">ClearProperty(secondary_held,home)</onunload>
+			<!-- Left set, the next primary focus in any window would jump to the jumpbar. -->
+			<onunload condition="!String.IsEmpty(Window(home).Property(jumpbar_pending))">ClearProperty(jumpbar_pending,home)</onunload>
 			<onunload condition="!String.IsEmpty(Window(home).Property(contextmenu_dbtype))">ClearProperty(contextmenu_dbtype,home)</onunload>
-			<onunload condition="!String.IsEmpty(Window(home).Property(contextmenu_label))">ClearProperty(contextmenu_label,home)</onunload><!-- the breadcrumb's: the song and album rows key on the type -->
-			<onunload condition="!String.IsEmpty(Window(home).Property(contextmenu_region))">ClearProperty(contextmenu_region,home)</onunload><!-- the stash is written only by focus hooks; left set, a menu in a hookless window shows the last window's item -->
-			<onunload condition="!String.IsEmpty(Window(home).Property(videos_start)) + !Window.Next(fullscreenvideo)">ClearProperty(videos_start,home)</onunload><!-- kept over playback: Videos comes back with no start path -->
+			<onunload condition="!String.IsEmpty(Window(home).Property(contextmenu_label))">ClearProperty(contextmenu_label,home)</onunload>
+			<!-- Only focus hooks write the stash; left set, a menu in a hookless window shows the last item. -->
+			<onunload condition="!String.IsEmpty(Window(home).Property(contextmenu_region))">ClearProperty(contextmenu_region,home)</onunload>
+			<onunload condition="!String.IsEmpty(Window(home).Property(videos_start)) + !Window.Next(fullscreenvideo)">ClearProperty(videos_start,home)</onunload>
 			<include content="atr_parallax_unload" condition="$EXP[parallax_enabled_$PARAM[window]]" />
-			<include content="atr_artwork_cursor_exit"><!-- every window: a kept cursor can match 9300's kept current on the first frame back -->
+			<include content="atr_artwork_cursor_exit">
 				<param name="cursor" value="primary" />
 			</include>
 			<include content="atr_artwork_cursor_exit" condition="$PARAM[secondary]">
@@ -44,67 +53,71 @@
 
 	<include name="atr_loads_addonbrowser">
 		<definition>
-			<!-- no add-on browser loads yet -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
 	<include name="atr_loads_favourites">
 		<definition>
-			<!-- no favourites loads yet -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
 	<include name="atr_loads_home">
 		<definition>
-			<onload>SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_menu]",home)</onload><!-- measured on the sharp fanart (the default surface): one slideshow_darken darkens the sharp slide and its blur -->
-			<onload condition="!$EXP[trailer_detour_return]">SetProperty(random_seed_prev,$INFO[Window(home).Property(random_seed)],home)</onload><!-- set now, as RunScript runs later: genre rows hide the last visit's genre until it changes -->
-			<onload condition="!$EXP[trailer_detour_return]">RunScript(script.copacetic.helper,action=roll_seed,prop=random_seed)</onload><!-- not on the detour's return: a new seed reshuffles the random rails -->
-			<onload condition="Control.HasFocus(4300)">SetFocus(3000)</onload><!-- Home reopens on its last control: left in screensaver mode, it comes back to the menu -->
-			<onload condition="$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onload><!-- a hold, yet Home lands on its menu (a skin reload forgets its last control; a rail since hidden): no serve would end it before the first rail -->
+			<!-- Measured on the sharp fanart, so one slideshow_darken darkens the sharp slide and its blur. -->
+			<onload>SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_menu]",home)</onload>
+			<!-- Set now, as RunScript runs later. -->
+			<onload condition="!$EXP[trailer_detour_return]">SetProperty(random_seed_prev,$INFO[Window(home).Property(random_seed)],home)</onload>
+			<!-- Not on the detour's return, where a new seed would reshuffle the random rails. -->
+			<onload condition="!$EXP[trailer_detour_return]">RunScript(script.copacetic.helper,action=roll_seed,prop=random_seed)</onload>
+			<!-- Home reopens on its last control: left in screensaver mode, it comes back to the menu. -->
+			<onload condition="Control.HasFocus(4300)">SetFocus(3000)</onload>
+			<!-- Home can land on its menu with a hold set, and no serve would end it before the first rail. -->
+			<onload condition="$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onload>
 			<onload condition="$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onload>
-			<onunload>ClearProperty(autoscroll_id,home)</onunload><!-- the widget's onunfocus only runs on the next Home entry: a window exit sends no lost focus -->
-			<onunload condition="$EXP[backstage_slideshow]">SetProperty(home_slideshow,1,home)</onunload><!-- Home reopens on its last control: left on the menu, its blur is the slideshow's, so the window coming back melts its own (blur_hold_next) -->
+			<!-- The widget's onunfocus only runs on the next Home entry, as a window exit sends no lost focus. -->
+			<onunload>ClearProperty(autoscroll_id,home)</onunload>
+			<onunload condition="$EXP[backstage_slideshow]">SetProperty(home_slideshow,1,home)</onunload>
 			<onunload condition="!$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(home_slideshow))">ClearProperty(home_slideshow,home)</onunload>
-			<onunload>SetProperty(slideshow_artwork_params,"background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_ratio=5",home)</onunload><!-- whole frame for the other windows' floors (no menu or logo there); onload writes the menu's set on return -->
+			<onunload>SetProperty(slideshow_artwork_params,"background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_ratio=5",home)</onunload>
 			<include content="atr_trailer_home_detour" />
 		</definition>
 	</include>
 
 	<include name="atr_loads_music">
 		<definition>
-			<!-- no music loads yet; every migrated window needs an atr_loads_
-			     entry (even empty) so the window dispatch always resolves -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
 	<include name="atr_loads_videos">
 		<definition>
-			<!-- no videos loads yet; every migrated window needs an atr_loads_
-			     entry (even empty) so the window dispatch always resolves -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
 	<include name="atr_loads_pictures">
 		<definition>
-			<!-- no pictures loads yet -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
 	<include name="atr_loads_playlist">
 		<definition>
-			<!-- no playlist loads yet -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
 	<include name="atr_loads_programs">
 		<definition>
-			<!-- no programs loads yet -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
 	<include name="atr_loads_games">
 		<definition>
-			<!-- no games loads yet -->
+			<!-- Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves. -->
 		</definition>
 	</include>
 
@@ -112,95 +125,102 @@
 		<definition>
 			<include content="atr_search_defaultcontrol" />
 			<include content="atr_search_rail_reset" />
-			<onload condition="Control.HasFocus(4200) + String.IsEmpty(Window(home).Property(artwork_visit))">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Edit,home)</onload><!-- keyboard mode lands on the edit, which runs no onfocus (Kodi builds edits without focus actions): stamp here so the preview's typewriter serves and 9300's identity has a visit; 215 stamps itself -->
+			<!-- Kodi builds edits without focus actions, so keyboard mode's edit is stamped here. -->
+			<onload condition="Control.HasFocus(4200) + String.IsEmpty(Window(home).Property(artwork_visit))">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Edit,home)</onload>
 			<onload>ClearProperty(search_recall,home)</onload>
-			<onload condition="!$EXP[search_landing] + String.IsEmpty(Control.GetLabel(4200).index(1)) + !String.IsEmpty(Window(home).Property(search_query))">ClearProperty(search_query,home)</onload><!-- keyboard mode: a skin reload empties the field but keeps the Home property -->
-			<onload condition="!$EXP[search_landing]">ClearProperty(search_log,home)</onload><!-- keyboard mode writes no key log -->
-			<onload condition="$EXP[search_landing] + String.IsEmpty(Window(home).Property(search_log)) + !String.IsEmpty(Window(home).Property(search_query))">ClearProperty(search_query,home)</onload><!-- remote mode: a query the keys didn't type (keyboard mode's, encoded) has no log to replay -->
-			<onload>SetProperty(search_opened_query,"$INFO[Window(home).Property(search_query)]",home)</onload><!-- last: the query as the rows above left it, quoted so a trailing space survives. The first open after a skin reload, Kodi start or profile switch has empty rails (custom windows are kept in memory otherwise), so No results found waits for this query's first fetch; a key press clears it, or hands it on while the rails are still empty and fetching (kb_search_items) -->
+			<!-- A skin reload empties the field but keeps the Home property. -->
+			<onload condition="!$EXP[search_landing] + String.IsEmpty(Control.GetLabel(4200).index(1)) + !String.IsEmpty(Window(home).Property(search_query))">ClearProperty(search_query,home)</onload>
+			<onload condition="!$EXP[search_landing]">ClearProperty(search_log,home)</onload>
+			<onload condition="$EXP[search_landing] + String.IsEmpty(Window(home).Property(search_log)) + !String.IsEmpty(Window(home).Property(search_query))">ClearProperty(search_query,home)</onload>
+			<!-- Last, and quoted so a trailing space survives. -->
+			<onload>SetProperty(search_opened_query,"$INFO[Window(home).Property(search_query)]",home)</onload>
 			<onunload>ClearProperty(from_search_edit,home)</onunload>
-			<onunload>SetProperty(search_opened_query,"$INFO[Window(home).Property(search_query)]",home)</onunload><!-- also on the way out, so the next open's first frame reads it: Kodi sets its visibility before the onload actions run -->
+			<!-- Also on the way out, as Kodi sets the next open's visibility before its onload runs. -->
+			<onunload>SetProperty(search_opened_query,"$INFO[Window(home).Property(search_query)]",home)</onunload>
 		</definition>
 	</include>
 
-	<!-- Path tracing, window level in the three info dialogs (Kodi reads <onload> only there). Each open records its item: the
-	     push row must run first, as each row's labels read the writes before it (resolved as it runs, Application.cpp:3106),
-	     while every condition reads the properties from before the list ran (all checked first, GUIAction.cpp). A Back step
-	     (info_hop back) and the return from the Trailer tab's full screen (fullscreen, the same item) don't push -->
+	<!-- Each row's labels read the writes before it, while every condition reads the state before the list ran. -->
 	<include name="atr_infoscreen_loads">
 		<onload condition="!String.IsEmpty(Window(home).Property(info_current)) + [String.IsEmpty(Window(home).Property(info_hop)) | String.IsEqual(Window(home).Property(info_hop),forward)]">SetProperty(info_trail,$INFO[Window(home).Property(info_current)]$INFO[Window(home).Property(info_trail),|,],home)</onload>
 		<onload>SetProperty(info_current,$VAR[info_key],home)</onload>
-		<onload>SetProperty(info_dbid,$INFO[ListItem.DBID])</onload><!-- on the dialog itself: what infoscreen_reopening compares (String.IsEqual takes one infolabel, not the key) -->
+		<!-- String.IsEqual takes one infolabel, not the key, so the key is kept on the dialog. -->
+		<onload>SetProperty(info_dbid,$INFO[ListItem.DBID])</onload>
 		<onload>SetProperty(info_key,$VAR[info_key])</onload>
 		<onload>ClearProperty(info_hop,home)</onload>
 		<onload>ClearProperty(infoscreen_gallery_visit,home)</onload>
-		<onload condition="!$EXP[infoscreen_trailer_resume]">SetFocus(4611,0,absolute)</onload><!-- the first tab: Kodi restores a kept-in-memory dialog's last selected tab -->
-		<onload condition="$EXP[infoscreen_trailer_resume]">SetFocus(4611,1,absolute)</onload><!-- back from full screen: the Trailer tab, next to Play or Browse; the trailer carries on in its berth -->
+		<!-- Kodi restores a kept-in-memory dialog's last selected tab. -->
+		<onload condition="!$EXP[infoscreen_trailer_resume]">SetFocus(4611,0,absolute)</onload>
+		<onload condition="$EXP[infoscreen_trailer_resume]">SetFocus(4611,1,absolute)</onload>
 		<onload condition="$EXP[infoscreen_trailer_resume]">SetProperty(trailer_state,playing,home)</onload>
-		<onload condition="!$EXP[infoscreen_trailer_return] + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onload><!-- a new visit: the window's stamp would hold the Trailer tab -->
-		<onload>ClearProperty(rail_ids)</onload><!-- the dialog's: the rows below collect this item's rails -->
+		<onload condition="!$EXP[infoscreen_trailer_return] + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onload>
+		<onload>ClearProperty(rail_ids)</onload>
 		<include content="atr_infoscreen_rail_reset" />
-		<onload condition="!Window.Is(addoninformation)">RunScript(script.copacetic.helper,action=rails_reset,ids=$INFO[Window.Property(rail_ids)])</onload><!-- and the rails' last items: each back at its first as its items land. Kodi keeps a list's place through an empty list and follows its selected item into new items -->
-		<onload condition="Integer.IsGreater(Container(4613).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4613)</onload><!-- and Manage's: Kodi restores its last row -->
-		<onload condition="String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(Container(4614).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4614)</onload><!-- and the Tracks list's (an album's: other items keep it hidden) -->
-		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">ClearProperty(background_blur_9300,home)</onload><!-- a fresh open: the bridge holds the window's blur, so the backstage waits for the dialog's own serve -->
-		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(infoscreen_focus_region,$INFO[Window(home).Property(focus_region)],home)</onload><!-- a fresh open: the window's region, before the dialog's rails write theirs -->
-		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(moved_from_primary,$INFO[Window(home).Property(artwork_cursor_primary)],home)</onload><!-- a fresh open: the window's cursors, before the dialog's rails write theirs, so its served lists read as current from the close until its move serves them -->
+		<!-- Kodi keeps a list's place through an empty list, so each rail is set back to its first item. -->
+		<onload condition="!Window.Is(addoninformation)">RunScript(script.copacetic.helper,action=rails_reset,ids=$INFO[Window.Property(rail_ids)])</onload>
+		<!-- Kodi restores Manage's last row. -->
+		<onload condition="Integer.IsGreater(Container(4613).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4613)</onload>
+		<onload condition="String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(Container(4614).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4614)</onload>
+		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">ClearProperty(background_blur_9300,home)</onload>
+		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(infoscreen_focus_region,$INFO[Window(home).Property(focus_region)],home)</onload>
+		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(moved_from_primary,$INFO[Window(home).Property(artwork_cursor_primary)],home)</onload>
 		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(moved_from_secondary,$INFO[Window(home).Property(artwork_cursor_secondary)],home)</onload>
 		<onload>SetProperty(infoscreen_open,1,home)</onload>
-		<onload condition="!String.IsEqual(Window(home).Property(info_hop),fullscreen)">SetProperty(moved_item,m$INFO[System.Time(hh:mm:ss)]$VAR[info_key])</onload><!-- served lists: this open's token, on the dialog for a close over it to hand back, and on home, which the lists' readiness and the ring read.
-		     Not back from the Trailer tab's full screen: the same item keeps its token, so its ring serves only what a late answer may change -->
+		<onload condition="!String.IsEqual(Window(home).Property(info_hop),fullscreen)">SetProperty(moved_item,m$INFO[System.Time(hh:mm:ss)]$VAR[info_key])</onload>
 		<onload condition="!String.IsEqual(Window(home).Property(info_hop),fullscreen)">SetProperty(moved_item,$INFO[Window.Property(moved_item)],home)</onload>
-		<onload>SetProperty(serve_load_dialog,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;window=$VAR[serve_windows_info],home)</onload><!-- the ring below, kept for the helper's start while the dialog is open -->
-		<onload>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window(home).Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onload><!-- the dialog's own lists, on this open's token: no wait, its item moves nothing -->
+		<onload>SetProperty(serve_load_dialog,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;window=$VAR[serve_windows_info],home)</onload>
+		<onload>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window(home).Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onload>
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(infoscreen_open,home)</onunload>
-		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_current,home)</onunload><!-- leaving info, not a hop: the trail ends -->
+		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_current,home)</onunload>
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_trail,home)</onunload>
 		<include content="atr_window_return">
 			<param name="condition" value="$EXP[infoscreen_returning]" />
 		</include>
-		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">SetProperty(info_current,$INFO[Window.Property(info_key)],home)</onunload><!-- closing over another info dialog: the visit is that dialog's again (bare Window.Property reads the topmost modal dialog, which it now is). Topmost, not visible: with two left under this one, only the top one takes it back -->
-		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + Window.IsModalDialogTopmost(addoninformation)">ClearProperty(info_trail,home)</onunload><!-- back to add-on info: it has no key, so its Back walks no trail the dialogs over it left -->
-		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(moved_item,home)</onunload><!-- served lists: no token, so a kept dialog's last lists never read as this open's from its next init -->
-		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">SetProperty(moved_item,$INFO[Window.Property(moved_item)],home)</onunload><!-- closing over another info dialog: its lists' token again, as info_current above, and its ring, for what was cut or answered late -->
+		<!-- Bare Window.Property reads the topmost modal dialog, which the one underneath now is. -->
+		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">SetProperty(info_current,$INFO[Window.Property(info_key)],home)</onunload>
+		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + Window.IsModalDialogTopmost(addoninformation)">ClearProperty(info_trail,home)</onunload>
+		<!-- No token, so a kept dialog's last lists never read as this open's on its next init. -->
+		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(moved_item,home)</onunload>
+		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">SetProperty(moved_item,$INFO[Window.Property(moved_item)],home)</onunload>
 		<onunload condition="String.IsEmpty(Window(home).Property(info_hop)) + [Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(addoninformation)]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window.Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onunload>
 		<onunload>ClearProperty(infoscreen_art_zoom,home)</onunload>
-		<include content="atr_trailer_window_stop" /><!-- the Trailer tab's; full screen (trailer_state fullscreen) carries on -->
+		<include content="atr_trailer_window_stop" />
 		<include content="atr_window_return_visit">
 			<param name="condition" value="$EXP[infoscreen_returning]" />
-			<param name="window" value="!Window.IsVisible(musicosd)" /><!-- not back on a music OSD rail, whose cursor stands (below) -->
+			<param name="window" value="!Window.IsVisible(musicosd)" />
 		</include>
-		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload><!-- no lists: the window's last request again, on this token -->
-		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">SetProperty(artwork_cursor_primary,$INFO[Window(home).Property(moved_from_primary)],home)</onunload><!-- back on a music OSD rail (Information from its menu), whose focus never moved: the rail's cursor again, stashed at the open or by its layout rebuilt under the dialog (atr_artwork_cursor) -->
-		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_musicosd]&amp;mark=artwork_cursor_primary&amp;is=$INFO[Window(home).Property(artwork_cursor_primary)]&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)])</onunload><!-- and its settle again: what it holds stands, its slides turn again -->
-		<onunload condition="$EXP[infoscreen_returning] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload><!-- a blur hold the window had not let go of: the new visit above would bring the last window's blur back -->
+		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload>
+		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">SetProperty(artwork_cursor_primary,$INFO[Window(home).Property(moved_from_primary)],home)</onunload>
+		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_musicosd]&amp;mark=artwork_cursor_primary&amp;is=$INFO[Window(home).Property(artwork_cursor_primary)]&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)])</onunload>
+		<onunload condition="$EXP[infoscreen_returning] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
 		<onunload>ClearProperty(addoninfo_launch,home)</onunload>
 	</include>
-	<include name="atr_window_return"><!-- an info screen's close back to the window under it: its region and context-menu stash again.
-		 atr_infoscreen_loads' and the artist page's; atr_window_return_visit then brings its item back -->
-		<param name="condition" /><!-- one term, here and in atr_window_return_visit: the rows AND it unbracketed -->
+	<include name="atr_window_return">
+		<!-- One term, here and in atr_window_return_visit: the rows AND it unbracketed. -->
+		<param name="condition" />
 		<definition>
-			<onunload condition="$PARAM[condition]">SetProperty(focus_region,$INFO[Window(home).Property(infoscreen_focus_region)],home)</onunload><!-- the window's region again: its next focus hooks see no region change -->
-			<onunload condition="$PARAM[condition] + String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">SetProperty(contextmenu_region,primary,home)</onunload><!-- the context menu's thumb: the window's view item, read live, not the last rail item's stash -->
-			<onunload condition="$PARAM[condition] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_dbtype,home)</onunload><!-- any other region: no thumb until its next focus writes the stash -->
-			<onunload condition="$PARAM[condition] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_label,home)</onunload><!-- nor breadcrumb -->
+			<onunload condition="$PARAM[condition]">SetProperty(focus_region,$INFO[Window(home).Property(infoscreen_focus_region)],home)</onunload>
+			<onunload condition="$PARAM[condition] + String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">SetProperty(contextmenu_region,primary,home)</onunload>
+			<onunload condition="$PARAM[condition] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_dbtype,home)</onunload>
+			<onunload condition="$PARAM[condition] + !String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_label,home)</onunload>
 		</definition>
 	</include>
-	<include name="atr_window_return_visit"><!-- and its item: a new arrival and the window's last request again, as a move. Rows apart from
-		 atr_window_return's, as atr_infoscreen_loads runs its own between them -->
+	<!-- Rows apart from atr_window_return's, as atr_infoscreen_loads runs its own between them. -->
+	<include name="atr_window_return_visit">
 		<param name="condition" />
-		<param name="window" default="true" /><!-- the window underneath takes the arrival (not a music OSD rail, whose cursor stands) -->
+		<param name="window" default="true" />
 		<definition>
-			<onunload condition="$PARAM[condition] + $PARAM[window]">ClearProperty(artwork_cursor_primary,home)</onunload><!-- back in the window: a new arrival on its item, as from the secondary rail, so multiart restarts on the main image -->
+			<onunload condition="$PARAM[condition] + $PARAM[window]">ClearProperty(artwork_cursor_primary,home)</onunload>
 			<onunload condition="$PARAM[condition]">ClearProperty(artwork_cursor_secondary,home)</onunload>
 			<onunload condition="$PARAM[condition] + $PARAM[window]">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
-			<onunload condition="$PARAM[condition] + $PARAM[window]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Info,home)</onunload><!-- and the window's last request again, as a move (atr_serve_move): either region's -->
+			<onunload condition="$PARAM[condition] + $PARAM[window]">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Info,home)</onunload>
 			<onunload condition="$PARAM[condition] + $PARAM[window]">SetProperty(moved_secondary,$INFO[Window(home).Property(moved_primary)],home)</onunload>
 		</definition>
 	</include>
-	<expression name="infoscreen_leaving">String.IsEmpty(Window(home).Property(info_hop)) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation) + !Window.IsVisible(movieinformation) + !Window.IsVisible(addoninformation)</expression><!-- this close ends the visit: no hop in flight, and no info dialog left under it (they stack on each other; an actor search's album pick opens music info before video info's close ends). A closing dialog leaves the visible list before its unload runs -->
-	<expression name="infoscreen_returning">$EXP[infoscreen_leaving] + String.IsEmpty(Window(home).Property(addoninfo_launch))</expression><!-- ... back to the window underneath: add-on info's Open leaves for the plugin's window while the dialog closes -->
-	<variable name="info_key"><!-- the dialog item's trail key, dbtype:dbid; an item outside the library has none -->
+	<!-- A closing dialog leaves the visible list before its unload runs. -->
+	<expression name="infoscreen_leaving">String.IsEmpty(Window(home).Property(info_hop)) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation) + !Window.IsVisible(movieinformation) + !Window.IsVisible(addoninformation)</expression>
+	<expression name="infoscreen_returning">$EXP[infoscreen_leaving] + String.IsEmpty(Window(home).Property(addoninfo_launch))</expression>
+	<variable name="info_key">
 		<value condition="Integer.IsGreater(ListItem.DBID,0)">$INFO[ListItem.DBType]:$INFO[ListItem.DBID]</value>
 	</variable>
 
