@@ -1,51 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- The music visualisation (MusicVisualisation.xml): the user's visualiser under an opaque info layer, or with
-	     Waveform on background, Waveform over the blur. Notes: coding-notes/copacetic/skin/visualisation.md -->
+	<!-- Music visualisation window (visualisation) and music OSD (musicosd) includes. -->
 
-	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression><!-- the floor mode: picking another visualiser in Kodi's settings falls back to the default layers -->
-	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression><!-- the music OSD's rails floor has covered the window: no slides are made under it, and the art and text re-enter as it lifts -->
-	<expression name="visualisation_info">Player.ShowInfo | [!Visualisation.Enabled + ![$EXP[lyrics_shown] + !$EXP[lyrics_plain]]] | Window.IsVisible(musicosd)</expression><!-- Kodi's Info toggle (mymusic.songthumbinvis; each new song shows it for songinfoduration); with no visualiser always, or the screen goes black, but for lyrics that can take the stage (its blur covers); under the music OSD, whose grid sits on the art -->
-	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression><!-- the veil over Waveform is up: not while the blur enters or lands (the lines can't fade), nor with no blur; the close is the control's own -->
-	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression><!-- the lyrics stage covers the visualiser as the info layer does -->
-	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression><!-- the last 15 s; also on the Waveform floor with the info off. Repeat one's next is this song -->
-	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression><!-- the square shows 3400's slide, under the OSD too; the cover while 9300 serves a new song, as 3400 still holds the last one's -->
-	<expression name="visualisation_cover_current">String.IsEqual(Window(home).Property(cover_file_visualisation),Player.Filenameandpath)</expression><!-- the helper's cover size (9300's icon_shape serve) is the playing song's -->
-	<expression name="visualisation_cover_switching">[Control.IsVisible(5323) + !Control.IsVisible(5324)] | [!Control.IsVisible(5323) + Control.IsVisible(5324)]</expression><!-- a new song's cover changed size: the art and the column are out until 5324 moves them -->
-	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression><!-- MusicPlayer.Codec is the decoder's ffmpeg name -->
+	<!-- Picking another visualiser in Kodi's settings falls back to the default layers. -->
+	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression>
+	<!-- Once the music OSD's rails floor covers the window, no slides are made under it. -->
+	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression>
+	<!-- Shown with Info, always with no visualiser (or the screen goes black) unless lyrics take the stage, and under the music OSD. -->
+	<expression name="visualisation_info">Player.ShowInfo | [!Visualisation.Enabled + ![$EXP[lyrics_shown] + !$EXP[lyrics_plain]]] | Window.IsVisible(musicosd)</expression>
+	<!-- The veil waits for the blur to enter and land, because Waveform's lines can't fade. -->
+	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression>
+	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression>
+	<!-- Repeat one is left out because its next song is the same song. -->
+	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression>
+	<!-- While 9300 serves a new song the cover shows, as 3400 still holds the last song's slide. -->
+	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression>
+	<expression name="visualisation_cover_current">String.IsEqual(Window(home).Property(cover_file_visualisation),Player.Filenameandpath)</expression>
+	<!-- When a new song's cover changes size, the art and column stay out until 5324 moves them. -->
+	<expression name="visualisation_cover_switching">[Control.IsVisible(5323) + !Control.IsVisible(5324)] | [!Control.IsVisible(5323) + Control.IsVisible(5324)]</expression>
+	<!-- MusicPlayer.Codec reports the decoder's ffmpeg codec name. -->
+	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression>
 
-	<!-- plugins: 9300 serves the playing song (cover blur, the cover's shape, the multiart family into 3400), 9400 the
-	     slide 3400 shows, once 9300 has reseeded it (else the last song's slide, stamped with this song). The art URLs come
-	     last: a "|" in one ends a plugin URL's options; song= reruns each song -->
+	<!-- The art URLs come last, because a | in one ends a plugin URL's options. -->
 	<variable name="content_artwork_visualisation">
 		<value condition="Player.HasAudio">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;icon_shape=true&amp;multiart=thumb,artist.thumb&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;prop_key=visualisation&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_source=Player.Art(thumb)&amp;background_source=Player.Art(thumb)&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<variable name="content_multiart_visualisation">
 		<value condition="$EXP[visualisation_blur] + !Container(9300).IsUpdating + Player.HasAudio + !String.IsEmpty(Control.GetLabel(3400)) + !$EXP[visualisation_covered]">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;prop_key=visualisation_slide&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_source=Control.GetLabel(3400)&amp;background_url=$INFO[Control.GetLabel(3400)]</value>
 	</variable>
-	<variable name="params_visualisation_darken"><!-- 9300's and 9400's: measured on the blur over all the content can sit in (the art, either column, the stage,
-	     their lines to 930; plain lyrics have no stage) and the up-next pill. One value in every mode, so no stage flip or cover size reruns a plugin -->
+	<!-- One darken value in every mode, so no stage flip or cover size change reruns a plugin. -->
+	<variable name="params_visualisation_darken">
 		<value>background_darken=true&amp;background_darken_rects=(150,150,1620,780),(1185,945,720,120)&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 	</variable>
 
-	<variable name="texture_visualisation_art"><!-- the multiart slide (the album and artist thumbs); the cover with no family -->
+	<variable name="texture_visualisation_art">
 		<value condition="$EXP[visualisation_slide_shown]">$INFO[Control.GetLabel(3400)]</value>
-		<value>$INFO[MusicPlayer.Cover]</value><!-- the cover, else Kodi's default one -->
+		<value>$INFO[MusicPlayer.Cover]</value>
 	</variable>
 
-	<variable name="label_visualisation_eyebrow"><!-- year · duration · format: fixed-length pieces only; each row needs its lead field.
-	     A song the endless queue added says why instead (the helper's added_from: the artists of the song playing when it was added; a long list cuts off) -->
+	<!-- Fixed-length pieces only; a song the endless queue added says why it was added instead. -->
+	<variable name="label_visualisation_eyebrow">
 		<value condition="!String.IsEmpty(MusicPlayer.Property(added_from))">$LOCALIZE[31981] $INFO[MusicPlayer.Property(added_from)]</value>
 		<value condition="!String.IsEmpty(MusicPlayer.Year)">$INFO[MusicPlayer.Year]$INFO[MusicPlayer.Duration, · ]$VAR[label_visualisation_format, · ]</value>
 		<value condition="!String.IsEmpty(MusicPlayer.Duration)">$INFO[MusicPlayer.Duration]$VAR[label_visualisation_format, · ]</value>
 		<value>$VAR[label_visualisation_format]</value>
 	</variable>
-	<variable name="label_visualisation_artist"><!-- artist • album; the album alone with no artist -->
+	<variable name="label_visualisation_artist">
 		<value condition="!String.IsEmpty(MusicPlayer.Artist)">$INFO[MusicPlayer.Artist]$INFO[MusicPlayer.Album, • ]</value>
 		<value>$INFO[MusicPlayer.Album]</value>
 	</variable>
-	<variable name="label_visualisation_format"><!-- FLAC 16/44.1 when lossless, MP3 320 when lossy (meta uppercases) -->
+	<variable name="label_visualisation_format">
 		<value condition="$EXP[visualisation_lossless]">$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitsPerSample, ]$INFO[MusicPlayer.SampleRate,/]</value>
 		<value>$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitRate, ]</value>
 	</variable>
@@ -62,75 +67,81 @@
 			<param name="visible" value="!Window.IsVisible(busydialog)" />
 		</include>
 		<include content="tpl_multiart_register">
-			<param name="pauseatend" value="transition_32x" /><!-- twice Home's: the screen is watched, not browsed -->
+			<!-- Twice Home's pause, as this screen is watched rather than browsed. -->
+			<param name="pauseatend" value="transition_32x" />
 			<param name="register" value="3400" />
 		</include>
-		<control type="visualisation" id="2"><!-- the user's visualiser, full screen, kept running under the opaque info layer (hidden, Kodi frees it), but not with the info pinned on -->
+		<!-- Kept running under the opaque info layer, because Kodi frees a hidden visualiser. -->
+		<control type="visualisation" id="2">
 			<visible>!$EXP[visualisation_waveform] + ![Player.ShowInfo + System.GetBool(mymusic.songthumbinvis)]</visible>
 			<width>1920</width>
 			<height>1080</height>
 		</control>
-		<control type="group"><!-- the blur and the progress: the info layer's background over the visualiser, or the Waveform floor under it -->
+		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_blur]" />
 			</include>
-			<include content="img_blur_slideshow" /><!-- under the live blur: a song with no art (a stream) -->
+			<include content="img_blur_slideshow" />
 			<include content="img_blur_background">
-				<param name="close_condition" value="!$EXP[blur_hold_next]" /><!-- the next window takes the blur on: no melt between (notes: Blur hold) -->
-				<param name="entry_condition" value="!$EXP[blur_hold]" /><!-- the last window's blur is already up -->
+				<!-- The next window takes the blur on, so it doesn't melt between windows. -->
+				<param name="close_condition" value="!$EXP[blur_hold_next]" />
+				<!-- No entry fade when the last window's blur is already up. -->
+				<param name="entry_condition" value="!$EXP[blur_hold]" />
 				<param name="window_fades" value="true" />
 			</include>
 		</control>
-		<control type="group" id="5320"><!-- window arrival: hidden until the live blur's warm fade-in (2x delay + 3x) ends, as 5302 -->
-			<animation effect="fade" start="100" end="100" time="0" delay="transition_5x" condition="!$EXP[blur_hold]">WindowOpen</animation><!-- not under a blur hold, as 5302 and the blur's own entry above: the blur is already up -->
+		<control type="group" id="5320">
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_5x" condition="!$EXP[blur_hold]">WindowOpen</animation>
 		</control>
-		<control type="group" id="5321"><!-- payload arrival: hidden while 9300 has no blur, and for 3x after one lands, its cold fade-in, as 5307 -->
+		<control type="group" id="5321">
 			<visible>!String.IsEmpty(Container(9300).ListItem.Art(background))</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_3x">Visible</animation>
 		</control>
-		<control type="group" id="5322"><!-- the blur shows: held 1x past, the length of its fade-out, so a close inside that beat still hands the blur on
-		     (blur_handover): the Queue slot closes the OSD, the info layer's last reason with the info off, then the window -->
+		<!-- Held 1x past the blur's fade-out, so a close inside that beat still hands the blur on. -->
+		<control type="group" id="5322">
 			<visible>$EXP[visualisation_blur]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<include content="dly_visualisation_cover" />
-		<control type="group" id="5325"><!-- the cover's size has been this song's since the window opened: until then the art and the column wait, as Kodi
-		     keeps this window and the size may be another song's. Or 9300 is at rest without writing it (a serve cut short): shown as it is,
-		     not stuck. Its hold starts once the onload's cover_open reads (a frame in) -->
+		<!-- The art and column wait for this song's cover size, as Kodi keeps this window and the size may be another song's. -->
+		<control type="group" id="5325">
 			<visible>$EXP[visualisation_cover_current] | [!String.IsEmpty(Window.Property(cover_open)) + [!Container(9300).IsUpdating | Control.IsVisible(5325)]]</visible>
 		</control>
-		<control type="group" id="5510"><!-- lyrics not found, or an instrumental: up 5 s after the helper says so, when the details come back until the next song (lyrics_shown) -->
+		<control type="group" id="5510">
 			<visible>$EXP[lyrics_on] + [$EXP[lyrics_missing] | $EXP[lyrics_instrumental]]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
 		</control>
-		<control type="group" id="5511"><!-- the lyrics stage, 0.5x late both ways (a delayed Visible, a held Hidden): the lines change place while out (lyrics_stage_switching) -->
+		<!-- Late both ways, so the lines change place while out of view. -->
+		<control type="group" id="5511">
 			<visible>$EXP[lyrics_stage]</visible>
 			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
 			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
 		</control>
-		<control type="group" id="5512"><!-- 5511 a further 1.333x late both ways, the rebuilt rows' fade: the lines come back once it has settled -->
+		<control type="group" id="5512">
 			<visible>Control.IsVisible(5511)</visible>
-			<animation effect="slide" end="0,0" time="0" delay="transition_1.333x" reversible="false">Visible</animation><!-- not reversible: a switch inside the hold replays it in full -->
+			<!-- Not reversible, so a switch inside the hold replays it in full. -->
+			<animation effect="slide" end="0,0" time="0" delay="transition_1.333x" reversible="false">Visible</animation>
 			<animation effect="slide" end="0,0" time="transition_1.333x" reversible="false">Hidden</animation>
 		</control>
-		<control type="group" id="5513"><!-- the music OSD is up, 1.75x late: the follow list stays under it while the OSD's copy loads, then fades out, and fades back as its close
-		     starts (IsActive), so the lines don't blink. From the stage 5512 drops ~25 ms after it lands, so the follow list's fade also keys on 5512 -->
+		<!-- Fades out once the OSD's copy loads and back as its close starts, so the lines don't blink. -->
+		<control type="group" id="5513">
 			<visible>Window.IsActive(musicosd)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_1.75x">Visible</animation>
 		</control>
-		<control type="visualisation" id="2"><!-- Waveform on the floor: its two channels at 25 % and 75 % of the band. Drawn only under its veil: at alpha 0
-		     Kodi culls it (no draw) but keeps it running, so it doesn't restart -->
+		<!-- At alpha 0 Kodi skips drawing Waveform but keeps it running, so it doesn't restart. -->
+		<control type="visualisation" id="2">
 			<visible>$EXP[visualisation_waveform]</visible>
 			<include content="ani_conditional_fade0x">
 				<param name="condition" value="$EXP[visualisation_veiled]" />
 			</include>
-			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation><!-- the window stays active through its close, while the veil melts -->
+			<!-- The window stays active through its close while the veil melts. -->
+			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
 			<top>270</top>
 			<width>1920</width>
 			<height>540</height>
 		</control>
-		<control type="group"><!-- the veil: one copy of the blur at 95 % over Waveform's opaque lines (helper WAVEFORM_LOOK, ghosted), so they read as ghosted5
-		     and take the art's colour; over the blur itself it changes nothing. Waveform only draws while it is up (visualisation_veiled) -->
+		<!-- One blur copy at 95% over Waveform's opaque lines, so they read ghosted and take the art's colour. -->
+		<control type="group">
 			<visible>$EXP[visualisation_waveform]</visible>
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_blur]" />
@@ -149,28 +160,28 @@
 			</include>
 			<include content="blk_visualisation_progress" />
 		</control>
-		<control type="group"><!-- the info layer: art and text, fading with the blur under them, and stepping back under a modal but the music OSD -->
+		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_info]" />
 			</include>
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
 			</include>
-			<control type="group"><!-- the art and the column: out while a song change moves them, and on opening until this song's size is known (5325) -->
+			<control type="group">
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="Control.IsVisible(5325)" />
 				</include>
 				<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation>
 				<include content="img_visualisation_art" />
-				<control type="grouplist"><!-- the art's place and the column, 180 apart and centred: 780 from 150, the column at 1110, or a small cover's 390
-				     from 345, the column at 915 (Figma "musicvisualisation - info - small cover"). Back from the music OSD's rails: the art enters, then the text -->
+				<control type="grouplist">
 					<width>1920</width>
 					<height>1080</height>
 					<orientation>horizontal</orientation>
 					<align>center</align>
 					<itemgap>180</itemgap>
-					<usecontrolcoords>true</usecontrolcoords><!-- keeps the column's top; each child's x is 0 -->
-					<control type="group"><!-- the art's place: no Visible or Hidden animation, as a grouplist keeps a hiding child's width until it ends -->
+					<usecontrolcoords>true</usecontrolcoords>
+					<!-- No Visible or Hidden animation, as a grouplist keeps a hiding child's width until it ends. -->
+					<control type="group">
 						<visible>Control.IsVisible(5324)</visible>
 						<width>780</width>
 					</control>
@@ -183,12 +194,13 @@
 						<width>660</width>
 						<height>780</height>
 						<include content="efx_txt_entrance_conditional">
-							<param name="center" value="330,540" /><!-- the column's middle: a grouplist child's zoom centre is in its slot -->
+							<!-- A grouplist child's zoom centre is measured within its slot. -->
+							<param name="center" value="330,540" />
 							<param name="condition" value="!$EXP[visualisation_covered]" />
 							<param name="delay_fade" value="0.5x" />
 							<param name="delay_zoom_slide" value="0.75x" />
 						</include>
-						<control type="group"><!-- the details, or with lyrics on, the lyrics column -->
+						<control type="group">
 							<include content="ani_conditional_fade1x">
 								<param name="condition" value="!$EXP[lyrics_shown]" />
 							</include>
@@ -204,7 +216,7 @@
 				</control>
 			</control>
 		</control>
-		<control type="group"><!-- the lyrics stage: with the info layer off, the lyrics take the screen -->
+		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[lyrics_stage] + !$EXP[modal_open]" />
 			</include>
@@ -215,21 +227,21 @@
 	</include>
 
 	<include name="dly_visualisation_cover">
-		<!-- The cover's size, in the visualisation and the music OSD, from one source: the helper writes cover_small_visualisation as
-		     the visualisation's 9300 measures a song's cover, so both windows switch together, once per song. 5323: a large cover -->
+		<!-- The visualisation and music OSD read one cover size from the helper, so both switch together once per song. -->
 		<control type="group" id="5323">
 			<visible>String.IsEmpty(Window(home).Property(cover_small_visualisation))</visible>
 		</control>
-		<control type="group" id="5324"><!-- 5323 0.5x late both ways (a delayed Visible, a held Hidden): the art and the column change place while out -->
+		<!-- Late both ways, so the art and column change place while out of view. -->
+		<control type="group" id="5324">
 			<visible>Control.IsVisible(5323)</visible>
 			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
 			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
 		</control>
 	</include>
 
-	<include name="blk_visualisation_progress"><!-- the whole screen is the progress bar: the played part lighter, a line on its edge -->
-		<control type="progress"><!-- reveal: the fill keeps its size and is clipped, as the pills' blk_hud_fill -->
-			<visible>Player.HasDuration</visible><!-- a stream has none -->
+	<include name="blk_visualisation_progress">
+		<control type="progress">
+			<visible>Player.HasDuration</visible>
 			<width>1920</width>
 			<height>1080</height>
 			<reveal>true</reveal>
@@ -237,8 +249,10 @@
 			<texturebg colordiffuse="transparent">common/white.png</texturebg>
 			<midtexture colordiffuse="ghosted5">common/white.png</midtexture>
 		</control>
-		<control type="progress"><!-- the edge: the fill stretched to the progress, drawing only its 2 right border px -->
-			<visible>Player.HasDuration + Integer.IsGreater(Player.Progress,0)</visible><!-- at 0 Kodi still draws the 2 border px, at the left edge -->
+		<!-- The edge is the fill stretched to the progress, drawing only its 2 px right border. -->
+		<control type="progress">
+			<!-- At 0 Kodi still draws the 2 border px at the left edge, so it hides until there is progress. -->
+			<visible>Player.HasDuration + Integer.IsGreater(Player.Progress,0)</visible>
 			<width>1920</width>
 			<height>1080</height>
 			<info>Player.Progress</info>
@@ -248,11 +262,10 @@
 	</include>
 
 	<include name="img_visualisation_art">
-		<!-- The art square: the multiart slide, artist thumbs too, at 780 from 150, or zoomed to 390 at 345,345 for a small cover (5324).
-		     One image in either size, always drawn, so it crossfades from this song's art; the grouplist keeps its place -->
+		<!-- One image in either size, always drawn, so it crossfades from this song's art. -->
 		<control type="group">
 			<include content="efx_txt_entrance_conditional">
-				<param name="center" value="540,540" /><!-- the art's middle in either size -->
+				<param name="center" value="540,540" />
 				<param name="condition" value="!$EXP[visualisation_covered]" />
 			</include>
 			<control type="image">
@@ -262,11 +275,12 @@
 				<height>780</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/square_720.png">$VAR[texture_visualisation_art]</texture>
-				<fadetime>transition_4x</fadetime><!-- slide to slide, as img_multiart_focused -->
-				<animation effect="zoom" end="50" center="540,540" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- the diffuse's corners scale with it, as on a 390 control -->
-				<animation effect="fadediffuse" end="ff666666" time="transition_1x" tween="sine" easing="inout" condition="Window.IsActive(musicosd) + String.IsEmpty(Window(musicosd).Property(lyrics_focus))">Conditional</animation><!-- under the music OSD's grid it darkens to 40%, out and back with it (a fade would show the floor through it, N197); full while its lyrics have focus (lyrics_focus: this window can't read the dialog's) -->
+				<fadetime>transition_4x</fadetime>
+				<animation effect="zoom" end="50" center="540,540" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
+				<!-- Darkens to 40% under the music OSD's grid, as a fade would show the floor through it. -->
+				<animation effect="fadediffuse" end="ff666666" time="transition_1x" tween="sine" easing="inout" condition="Window.IsActive(musicosd) + String.IsEmpty(Window(musicosd).Property(lyrics_focus))">Conditional</animation>
 			</control>
-			<control type="image"><!-- the pause glyph centred on the art, as the seek bar's on video, at its size in either; not under the music OSD, which darkens the art -->
+			<control type="image">
 				<visible>Player.Paused + !Window.IsVisible(musicosd)</visible>
 				<left>476</left>
 				<top>476</top>
@@ -278,7 +292,7 @@
 		</control>
 	</include>
 
-	<include name="blk_visualisation_text"><!-- the text column right of the art, centred on it: eyebrow, title in ibis, artist • album -->
+	<include name="blk_visualisation_text">
 		<include content="grp_stack">
 			<param name="height" value="780" />
 			<param name="left" value="0" />
@@ -286,18 +300,18 @@
 			<param name="visible" value="true" />
 			<param name="width" value="660" />
 			<itemgap>30</itemgap>
-			<usecontrolcoords>true</usecontrolcoords><!-- keeps the title's top -11 (atr_title_identity_line) -->
-			<include content="grp_identity_meta"><!-- the playing song's; meta_present true: its group always shows, with the eyebrow or not -->
+			<usecontrolcoords>true</usecontrolcoords>
+			<include content="grp_identity_meta">
 				<param name="heart" value="$VAR[label_nowplaying_liked]" />
 				<param name="label" value="$VAR[label_visualisation_eyebrow]" />
 				<param name="liked" value="$EXP[musicosd_liked]" />
 				<param name="meta_present" value="true" />
 				<param name="width" value="660" />
-				<param name="width_liked" value="627" /><!-- width - 33 -->
+				<param name="width_liked" value="627" />
 			</include>
 			<include content="txt_textbox">
 				<param name="font" value="title_identity" />
-				<param name="height_max" value="181" /><!-- three title_identity lines (blk_identity) -->
+				<param name="height_max" value="181" />
 				<param name="height_min" value="60" />
 				<param name="label" value="$INFO[MusicPlayer.Title]" />
 				<param name="textcolor" value="ibis" />
@@ -305,7 +319,7 @@
 				<include content="atr_title_identity_line" />
 			</include>
 			<include content="txt_textbox">
-				<param name="height_max" value="74" /><!-- two description_l lines -->
+				<param name="height_max" value="74" />
 				<param name="height_min" value="37" />
 				<param name="label" value="$VAR[label_visualisation_artist]" />
 				<width>660</width>
@@ -313,15 +327,16 @@
 		</include>
 	</include>
 
-	<expression name="upnext_artist_long">Container(6043).HasNext + !Container(6042).HasNext</expression><!-- the up next pill's lines, as the music pill's (nowplaying_artist_long) -->
+	<expression name="upnext_artist_long">Container(6043).HasNext + !Container(6042).HasNext</expression>
 	<expression name="upnext_title_long">Container(6042).HasNext</expression>
 
-	<include name="blk_visualisation_upnext"><!-- the next song, in the bottom-right berth as the busy/volume pill: flat, its ring only (no glass, no fill) -->
+	<include name="blk_visualisation_upnext">
 		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_upnext]" />
 			</include>
-			<control type="group"><!-- probes, ahead of the lines that read them -->
+			<!-- The probes come ahead of the lines that read them. -->
+			<control type="group">
 				<include content="atr_offscreen" />
 				<include content="prb_hud_line_fit">
 					<param name="font" value="description_s" />
@@ -344,11 +359,11 @@
 					<param name="icon_visible" value="false" />
 					<param name="label_bottom_visible" value="false" />
 					<param name="label_top_visible" value="false" />
-					<param name="label_width" value="563" /><!-- 127 in, to 30 short of the pill's right edge -->
+					<param name="label_width" value="563" />
 					<param name="lines" value="blk_visualisation_upnext_lines" />
 					<param name="thumb" value="$INFO[MusicPlayer.offset(1).Cover]" />
 				</include>
-				<control type="label"><!-- right aligned 30 in from the pill's right edge -->
+				<control type="label">
 					<width>690</width>
 					<height>120</height>
 					<align>right</align>
@@ -365,13 +380,13 @@
 		</control>
 	</include>
 
-	<include name="blk_visualisation_upnext_lines"><!-- the up next pill's lines, in blk_hud_content's label column -->
+	<include name="blk_visualisation_upnext_lines">
 		<include content="blk_hud_lines">
 			<param name="artist_visible" value="!$EXP[upnext_artist_long]" />
 			<param name="label_bottom" value="$INFO[MusicPlayer.offset(1).Title]" />
 			<param name="label_top" value="$INFO[MusicPlayer.offset(1).Artist]" />
 			<param name="title_visible" value="!$EXP[upnext_title_long]" />
-			<param name="width" value="450" /><!-- to 20 before UP NEXT -->
+			<param name="width" value="450" />
 		</include>
 		<include content="blk_hud_lines">
 			<param name="artist_visible" value="$EXP[upnext_artist_long]" />
@@ -382,20 +397,21 @@
 		</include>
 	</include>
 
-	<!-- The music OSD (MusicOSD.xml) on the art square: the art darkens (img_visualisation_art), a 2 x 6 grid of 48 slots centred on it, the focused one named
-	     under the grid, and the seek bar at its foot. Every slot stays; a button that would do nothing dims and does nothing -->
-	<expression name="musicosd_liked">Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(MusicPlayer.UserRating,Skin.String(like_threshold))</expression><!-- as the player pill's heart (label_nowplaying_liked) -->
+	<!-- Every music OSD slot stays; a button that would do nothing dims and does nothing. -->
+	<expression name="musicosd_liked">Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(MusicPlayer.UserRating,Skin.String(like_threshold))</expression>
 	<expression name="musicosd_album">Integer.IsGreater(Window(home).Property(player_albumid),0) + $EXP[musicosd_song_ready]</expression>
-	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression><!-- Shuffle and Repeat act on the playing queue: none for a song played on its own (PlayerControl's current playlist), and party mode keeps its own order -->
-	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression><!-- past the queue's end Kodi stops and resets it (CPlayListPlayer::PlayNext); repeat one restarts the song -->
-	<expression name="musicosd_info_fixed">!Visualisation.Enabled + ![$EXP[lyrics_on] + [$EXP[lyrics_synced] | $EXP[lyrics_searching]]]</expression><!-- no visualiser and no lyrics stage: the info is up for good (visualisation_info). Its lyrics term without 5510,
-	     which the OSD can't see: lyrics not found, or an instrumental, count as no stage the whole song -->
+	<!-- Shuffle and Repeat need a playing queue, and party mode keeps its own order. -->
+	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression>
+	<!-- Past the queue's end Kodi stops and resets it; repeat one restarts the song. -->
+	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression>
+	<!-- The OSD can't see 5510, so lyrics not found or an instrumental count as no stage all song. -->
+	<expression name="musicosd_info_fixed">!Visualisation.Enabled + ![$EXP[lyrics_on] + [$EXP[lyrics_synced] | $EXP[lyrics_searching]]]</expression>
 
-	<variable name="label_musicosd_info"><!-- the info layer over the visualiser, or not: Info toggles it (Kodi's Player.ShowInfo) -->
+	<variable name="label_musicosd_info">
 		<value condition="Player.ShowInfo | $EXP[musicosd_info_fixed]">$LOCALIZE[31959]</value>
 		<value>$LOCALIZE[31960]</value>
 	</variable>
-	<variable name="texture_musicosd_info"><!-- the layer's state, as Shuffle and Repeat show theirs (up for good with no visualiser and no lyrics stage); the label says what OK does -->
+	<variable name="texture_musicosd_info">
 		<value condition="Player.ShowInfo | $EXP[musicosd_info_fixed]">icons/Eye.png</value>
 		<value>icons/EyeSlash.png</value>
 	</variable>
@@ -415,7 +431,7 @@
 		<value condition="Playlist.IsRandom">$LOCALIZE[31952]</value>
 		<value>$LOCALIZE[31953]</value>
 	</variable>
-	<variable name="texture_musicosd_rate"><!-- a like threshold makes Rate a like toggle -->
+	<variable name="texture_musicosd_rate">
 		<value condition="$EXP[musicosd_liked]">icons/Heart_filled.png</value>
 		<value condition="Integer.IsGreater(Skin.String(like_threshold),0)">icons/Heart.png</value>
 		<value>icons/Star.png</value>
@@ -426,22 +442,19 @@
 	</variable>
 
 	<include name="blk_musicosd">
-		<!-- On the 780 square at 150,150, or with a small cover (5324, the OSD's own) on the 390 art at 345,345: the same grid, and the
-		     seek bar 390 wide from 30 under the art (Figma "musicvisualisation - osd - small cover"). Both squares centre on 540,540 -->
 		<control type="group">
 			<left>150</left>
 			<top>150</top>
 			<width>780</width>
 			<height>780</height>
-			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation><!-- out while a song change moves it -->
-			<control type="group" id="4000"><!-- the grid, 288 x 96 centred on the art (at 396,492 on either: both centre on 540,540): Up and Down keep the
-			     column, Down from the second row to the seek bar -->
+			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation>
+			<control type="group" id="4000">
 				<left>246</left>
 				<top>342</top>
 				<width>288</width>
 				<height>96</height>
 				<include content="grp_musicosd_slot">
-					<param name="dim" value="!$EXP[musicosd_queue]" /><!-- disabled, not hidden -->
+					<param name="dim" value="!$EXP[musicosd_queue]" />
 					<param name="icon" value="icons/Shuffle.png" />
 					<param name="id" value="4730" />
 					<param name="label" value="$VAR[label_musicosd_shuffle]" />
@@ -506,12 +519,13 @@
 					<param name="off" value="!Playlist.IsRepeat + !Playlist.IsRepeatOne + $EXP[musicosd_queue]" />
 					<param name="ondown" value="4745" />
 					<param name="onleft" value="4734" />
-					<param name="onright" value="4510" /><!-- the lyrics, when there are any to focus (blk_musicosd_lyrics) -->
+					<param name="onright" value="4510" />
 					<param name="top" value="0" />
-					<onclick condition="$EXP[musicosd_queue]">PlayerControl(Repeat)</onclick><!-- off, all, one -->
+					<onclick condition="$EXP[musicosd_queue]">PlayerControl(Repeat)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" /><!-- a mix seeds from a library song -->
+					<!-- Dimmed outside the library, as a mix seeds from a library song. -->
+					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" />
 					<param name="icon" value="icons/MagicWand.png" />
 					<param name="id" value="4740" />
 					<param name="label" value="$ADDON[script.copacetic.helper 32821]" />
@@ -522,7 +536,8 @@
 					<onclick condition="!String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=start_mix,type=song,id=$INFO[MusicPlayer.DBID])</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" /><!-- a rating is the library's -->
+					<!-- Dimmed outside the library, as a rating is the library's. -->
+					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" />
 					<param name="icon" value="$VAR[texture_musicosd_rate]" />
 					<param name="id" value="4741" />
 					<param name="label" value="$VAR[label_musicosd_rate]" />
@@ -531,10 +546,10 @@
 					<param name="onright" value="4742" />
 					<param name="onup" value="4731" />
 					<param name="top" value="48" />
-					<onclick condition="$EXP[musicosd_liked] + !String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=rate_song,id=$INFO[MusicPlayer.DBID],rating=0)</onclick><!-- with a like threshold, a quick like and unlike -->
+					<onclick condition="$EXP[musicosd_liked] + !String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=rate_song,id=$INFO[MusicPlayer.DBID],rating=0)</onclick>
 					<onclick condition="!$EXP[musicosd_liked] + Integer.IsGreater(Skin.String(like_threshold),0) + !String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=rate_song,id=$INFO[MusicPlayer.DBID])</onclick>
-					<onclick condition="!Integer.IsGreater(Skin.String(like_threshold),0) + !String.IsEmpty(MusicPlayer.DBID)">Dialog.Close(musicosd,true)</onclick><!-- at once, as Rate leaves the OSD -->
-					<onclick condition="!Integer.IsGreater(Skin.String(like_threshold),0) + !String.IsEmpty(MusicPlayer.DBID)">Action(SetRating)</onclick><!-- Kodi's rating dialog for the playing song (CApplication::OnAction) -->
+					<onclick condition="!Integer.IsGreater(Skin.String(like_threshold),0) + !String.IsEmpty(MusicPlayer.DBID)">Dialog.Close(musicosd,true)</onclick>
+					<onclick condition="!Integer.IsGreater(Skin.String(like_threshold),0) + !String.IsEmpty(MusicPlayer.DBID)">Action(SetRating)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
 					<param name="icon" value="icons/Queue.png" />
@@ -545,11 +560,13 @@
 					<param name="onright" value="4743" />
 					<param name="onup" value="4732" />
 					<param name="top" value="48" />
-					<onclick>Dialog.Close(musicosd,true)</onclick><!-- at once: its unload clears the artwork visit, which the playlist's landing then stamps -->
+					<!-- Closes at once, as its unload clears the artwork visit that the playlist's landing then stamps. -->
+					<onclick>Dialog.Close(musicosd,true)</onclick>
 					<onclick>ActivateWindow(musicplaylist)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<param name="dim" value="!$EXP[musicosd_album]" /><!-- a song outside the library has no album -->
+					<!-- A song outside the library has no album. -->
+					<param name="dim" value="!$EXP[musicosd_album]" />
 					<param name="icon" value="icons/CassetteTape.png" />
 					<param name="id" value="4743" />
 					<param name="label" value="$LOCALIZE[20397]" />
@@ -562,7 +579,7 @@
 					<onclick condition="$EXP[musicosd_album]">ActivateWindow(music,"musicdb://albums/$INFO[Window(home).Property(player_albumid)]/",return)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<param name="dim" value="$EXP[musicosd_info_fixed]" /><!-- no visualiser and no lyrics stage: the info is always up -->
+					<param name="dim" value="$EXP[musicosd_info_fixed]" />
 					<param name="icon" value="$VAR[texture_musicosd_info]" />
 					<param name="id" value="4744" />
 					<param name="label" value="$VAR[label_musicosd_info]" />
@@ -572,7 +589,8 @@
 					<param name="onup" value="4734" />
 					<param name="top" value="48" />
 					<onclick condition="!$EXP[musicosd_info_fixed]">Dialog.Close(musicosd)</onclick>
-					<onclick condition="!$EXP[musicosd_info_fixed]">Action(Info,visualisation)</onclick><!-- the window's own toggle: the OSD, a modal dialog, would swallow it -->
+					<!-- The window's own toggle, as the OSD, a modal dialog, would swallow the Info action. -->
+					<onclick condition="!$EXP[musicosd_info_fixed]">Action(Info,visualisation)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
 					<param name="icon" value="icons/Quotes.png" />
@@ -584,12 +602,13 @@
 					<param name="onright" value="4510" />
 					<param name="onup" value="4735" />
 					<param name="top" value="48" />
-					<onclick condition="!Skin.HasSetting(lyrics)">Skin.SetBool(lyrics)</onclick><!-- the helper's lyrics service, on from the first use and never off here: its CU LRC clash keys on it -->
-					<onclick condition="!$EXP[lyrics_on]">SetProperty(lyrics,true,visualisation)</onclick><!-- the lyrics in place of the details, kept from song to song until the window closes -->
+					<!-- Never switched off here, as the helper's CU LRC clash check keys on it. -->
+					<onclick condition="!Skin.HasSetting(lyrics)">Skin.SetBool(lyrics)</onclick>
+					<onclick condition="!$EXP[lyrics_on]">SetProperty(lyrics,true,visualisation)</onclick>
 					<onclick condition="$EXP[lyrics_on]">ClearProperty(lyrics,visualisation)</onclick>
 				</include>
 			</control>
-			<control type="group"><!-- the label line: the focused slot's name, 10 under the grid (as under other rows) and centred on its column -->
+			<control type="group">
 				<visible>ControlGroup(4000).HasFocus()</visible>
 				<left>91</left>
 				<top>448</top>
@@ -614,13 +633,14 @@
 			<include content="blk_musicosd_seekbar">
 				<param name="half" value="195" />
 				<param name="left" value="195" />
-				<param name="top" value="615" /><!-- 765, 30 under the art: the jump row's 22 + 14 (kept while empty), the times at 801, the bar 833 to 863 -->
+				<param name="top" value="615" />
 				<param name="visible" value="!Control.IsVisible(5324)" />
 				<param name="width" value="390" />
 			</include>
-			<control type="button" id="64"><!-- the seek: Kodi's step seeks sum the presses, then seek once (the video OSD's slider seeks per press). One
-			     for both seek bars (draws nothing); Up goes back to the slot it came from -->
-				<enable>Player.HasDuration</enable><!-- a stream has nothing to seek: Down from the grid passes on to the rails -->
+			<!-- Kodi's step seeks sum the presses then seek once, unlike the video OSD's slider, which seeks per press. -->
+			<control type="button" id="64">
+				<!-- A stream has nothing to seek, so Down from the grid passes on to the rails. -->
+				<enable>Player.HasDuration</enable>
 				<left>30</left>
 				<top>720</top>
 				<width>720</width>
@@ -631,17 +651,16 @@
 				<ondown>3600</ondown>
 				<onleft>Action(StepBack)</onleft>
 				<onright>Action(StepForward)</onright>
-				<animation effect="zoom" end="195,720,390,30" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- the small bar's 390 (centre x 390), so the mouse
-				     area matches it: a mouse point is inverse-transformed before the hit test (CGUIControl::SendMouseEvent) -->
-				<animation effect="slide" end="0,-37" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- onto its track, 345,833: a zoom with an unchanged height can't move y -->
+				<!-- Zoomed so the mouse area matches, as Kodi inverse-transforms a mouse point before the hit test. -->
+				<animation effect="zoom" end="195,720,390,30" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
+				<!-- A zoom with an unchanged height can't move y, so a slide puts it onto its track. -->
+				<animation effect="slide" end="0,-37" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
 			</control>
 		</control>
 	</include>
 
 	<include name="blk_musicosd_seekbar">
-		<!-- What the seek shows: the times over the track (elapsed left, duration right), and above them the jump Left and Right add up
-		     (Kodi's step seeks, as full-screen video) or buffering. At the 780 art's foot, its width less 30 each side, or 30 under the
-		     small art, its width, from 765. The jump row keeps its place while empty, so nothing moves. The seek itself is 64, in blk_musicosd -->
+		<!-- The jump row keeps its place while empty, so nothing moves. -->
 		<param name="half" />
 		<param name="left" />
 		<param name="top" />
@@ -654,7 +673,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>98</height>
-				<control type="label"><!-- the jumps over the times, as the video seek bar's (DialogSeekBar.xml) -->
+				<control type="label">
 					<visible>$EXP[osd_skip_back]</visible>
 					<width>$PARAM[half]</width>
 					<height>22</height>
@@ -677,7 +696,8 @@
 					<include content="ani_visible/hidden_fade1x" />
 				</control>
 				<control type="label">
-					<visible>Player.Caching + !$EXP[osd_skip_back]</visible><!-- the jump back's spot; waits 3x, so a seek's short cache doesn't flash it -->
+					<!-- Waits 3x, so a seek's short cache doesn't flash it. -->
+					<visible>Player.Caching + !$EXP[osd_skip_back]</visible>
 					<width>$PARAM[half]</width>
 					<height>22</height>
 					<aligny>center</aligny>
@@ -712,8 +732,7 @@
 					<param name="top" value="68" />
 					<param name="width" value="$PARAM[width]" />
 				</include>
-				<control type="slider"><!-- the nib at the seek's target while 64 has focus, the video slider's (btn_osd_scrub): unfocusable, it draws
-				     its plain nib; the bar is 60 tall, so the 8 x 60 nib draws at 4 x 30 -->
+				<control type="slider">
 					<visible>Control.HasFocus(64)</visible>
 					<top>68</top>
 					<width>$PARAM[width]</width>
@@ -727,15 +746,14 @@
 	</include>
 
 	<include name="grp_musicosd_slot">
-		<!-- One 48 slot of the grid: btn_osd and its icon (img_osd_button), and its double-tap latch. Left stops at the row's start,
-		     Right at its end goes to the lyrics (4510), if any; a second Right within 1x of the first, from any slot, goes there too -->
-		<param name="dim" default="false" /><!-- true: ghosted20, the button would do nothing -->
-		<param name="off" default="false" /><!-- true: ghosted50, a toggle that's off -->
-		<param name="ondown" default="64" /><!-- the seek bar -->
+		<param name="dim" default="false" />
+		<param name="off" default="false" />
+		<param name="ondown" default="64" />
 		<param name="onleft" default="noop" />
 		<param name="onright" />
 		<param name="onup" default="noop" />
-		<definition><!-- three top-level controls, as Kodi only fills a <nested /> one level into the definition -->
+		<!-- Three top-level controls, as Kodi only fills a nested include one level into the definition. -->
+		<definition>
 			<include content="btn_osd">
 				<param name="id" value="$PARAM[id]" />
 				<param name="label" value="$PARAM[label]" />
@@ -744,8 +762,8 @@
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<onleft>$PARAM[onleft]</onleft>
-				<onright condition="Control.IsVisible($PARAM[onleft]0) + $EXP[musicosd_lyrics_ready]">4510</onright><!-- a double Right: the slot to the left, whose Right
-				     leads here, lost focus under 1x ago (its latch). The first column's noop0 names no control, so reads false -->
+				<!-- The first column's noop0 names no control, so its check reads false. -->
+				<onright condition="Control.IsVisible($PARAM[onleft]0) + $EXP[musicosd_lyrics_ready]">4510</onright>
 				<onright condition="!Control.IsVisible($PARAM[onleft]0) | !$EXP[musicosd_lyrics_ready]">$PARAM[onright]</onright>
 				<nested />
 			</include>
@@ -761,59 +779,59 @@
 					<param name="off" value="$PARAM[off]" />
 				</include>
 			</control>
-			<control type="group" id="$PARAM[id]0"><!-- the double-tap latch: up while the slot has focus and 1x after it leaves -->
+			<control type="group" id="$PARAM[id]0">
 				<visible>Control.HasFocus($PARAM[id])</visible>
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
 		</definition>
 	</include>
 
-	<!-- Rails mode: Down from the seek bar enters 3600, the rails in Home's views (window musicosd, mappings_infoscreen.json); the grid steps
-	     out for a floor of the focused item's blur, the rail's name, the pill and the next rail. Up from the first rail: the seek bar -->
-	<expression name="musicosd_floor_current">!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression><!-- 9300 answers the rail's arrival, visit and all: a rail entry stamps a new one, so the last entry's rarely matches (the visit is to the second) -->
-	<expression name="musicosd_hint">[Control.HasFocus(3220) + [$EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3221) + [$EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3222) + [$EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3223) + $EXP[musicosd_rail_3224]]</expression><!-- a rail below with items: Down skips an empty one too -->
+	<!-- A rail entry stamps a new visit, so an earlier entry's answer rarely matches. -->
+	<expression name="musicosd_floor_current">!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression>
+	<expression name="musicosd_hint">[Control.HasFocus(3220) + [$EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3221) + [$EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3222) + [$EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]]] | [Control.HasFocus(3223) + $EXP[musicosd_rail_3224]]</expression>
 	<expression name="musicosd_rail_3220">Integer.IsGreater(Container(3220).NumItems,0)</expression>
 	<expression name="musicosd_rail_3221">Integer.IsGreater(Container(3221).NumItems,0)</expression>
 	<expression name="musicosd_rail_3222">Integer.IsGreater(Container(3222).NumItems,0)</expression>
 	<expression name="musicosd_rail_3223">Integer.IsGreater(Container(3223).NumItems,0)</expression>
 	<expression name="musicosd_rail_3224">Integer.IsGreater(Container(3224).NumItems,0)</expression>
-	<expression name="musicosd_rail_metadata_current">!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9100).ListItem.Property(item)) + String.IsEqual(Container(9100).ListItem.Property(echo),Window(home).Property(musicosd_open))</expression><!-- 9100 answers the focused rail's settle, in this open: a playlist song with no id (3220/4//) names no other -->
+	<expression name="musicosd_rail_metadata_current">!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9100).ListItem.Property(item)) + String.IsEqual(Container(9100).ListItem.Property(echo),Window(home).Property(musicosd_open))</expression>
 	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
-	<expression name="musicosd_rails_ready">$EXP[musicosd_rail_3220] | $EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]</expression><!-- Down from the seek bar has a rail to land on (the grid's breadcrumb) -->
-	<expression name="musicosd_ready">!String.IsEmpty(Window(musicosd).Property(ready))</expression><!-- in MusicOSD: false through its first frame, the one a first open's load leaves on a stale clock -->
-	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression><!-- the helper's music properties are the playing song's: they hold the last song's until the new one starts -->
+	<expression name="musicosd_rails_ready">$EXP[musicosd_rail_3220] | $EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]</expression>
+	<!-- False through MusicOSD's first frame, which a first open's load leaves on a stale clock. -->
+	<expression name="musicosd_ready">!String.IsEmpty(Window(musicosd).Property(ready))</expression>
+	<!-- The helper's music properties hold the last song's values until the new one starts. -->
+	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression>
 
-	<variable name="art_background_musicosd"><!-- 9300's background in the music OSD (probe 6934): the focused rail item's -->
+	<variable name="art_background_musicosd">
 		<value condition="$EXP[musicosd_rails]">$VAR[art_background_infoscreen]</value>
 	</variable>
-	<variable name="content_artwork_musicosd"><!-- 9300's params in the music OSD (probe 6930, the rails' settle): the focused rail item, as the info dialogs' rails -->
+	<variable name="content_artwork_musicosd">
 		<value condition="$EXP[musicosd_rails]">$VAR[content_artwork_infoscreen]</value>
 	</variable>
-	<variable name="content_floor_musicosd"><!-- 9302, a plugin list: the playing song, so the floor enters on its blur, darkened as the rails' -->
+	<variable name="content_floor_musicosd">
 		<value condition="!Player.HasAudio">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_background_darken_infoscreen]&amp;prop_key=musicosd&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_source=Player.Art(thumb)&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
-	<variable name="label_musicosd_hint"><!-- the next rail with items, by the rails' own labels (label_musicosd_rail_*, variables_infoscreen.json) -->
+	<variable name="label_musicosd_hint">
 		<value condition="Control.HasFocus(3220) + $EXP[musicosd_rail_3221]">$VAR[label_musicosd_rail_3221]</value>
 		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221)] + $EXP[musicosd_rail_3222]">$VAR[label_musicosd_rail_3222]</value>
 		<value condition="[Control.HasFocus(3220) | Control.HasFocus(3221) | Control.HasFocus(3222)] + $EXP[musicosd_rail_3223]">$VAR[label_musicosd_rail_3223]</value>
 		<value condition="!Control.HasFocus(3224) + $EXP[musicosd_rail_3224]">$VAR[label_musicosd_rail_3224]</value>
 	</variable>
-	<variable name="label_musicosd_rails"><!-- the first rail with items, as label_musicosd_hint: the grid's breadcrumb names where Down from the seek bar goes -->
+	<variable name="label_musicosd_rails">
 		<value condition="$EXP[musicosd_rail_3220]">$VAR[label_musicosd_rail_3220]</value>
 		<value condition="$EXP[musicosd_rail_3221]">$VAR[label_musicosd_rail_3221]</value>
 		<value condition="$EXP[musicosd_rail_3222]">$VAR[label_musicosd_rail_3222]</value>
 		<value condition="$EXP[musicosd_rail_3223]">$VAR[label_musicosd_rail_3223]</value>
 		<value>$VAR[label_musicosd_rail_3224]</value>
 	</variable>
-	<variable name="path_musicosd_albums"><!-- the playing song's first artist's albums, as the album info's discography by its folder -->
+	<variable name="path_musicosd_albums">
 		<value condition="!System.GetBool(musiclibrary.showcompilationartists)">musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]&amp;albumartistsonly=true</value>
 		<value>musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]</value>
 	</variable>
 
 	<include name="blk_musicosd_backstage">
-		<!-- First in MusicOSD.xml: the latches and served lists the rails' views read (as tpl_window's, without an item of its own) and
-		     the floor, opaque over the visualisation window while a rail has focus -->
+		<!-- Goes first in MusicOSD.xml: the rails' latches and served lists, and the floor over the visualisation. -->
 		<include content="dly_transitions_hub">
 			<param name="landing" value="false" />
 			<param name="scope" value="infoscreen" />
@@ -824,43 +842,46 @@
 			<param name="mode" value="hub" />
 			<param name="window" value="musicosd" />
 		</include>
-		<include content="ctn_metadata_secondary_served"><!-- the rails' served lists, rung by their settle (btn_serve_settle_musicosd) -->
+		<include content="ctn_metadata_secondary_served">
 			<param name="region" value="infoscreen" />
 		</include>
 		<include content="ctn_artwork_served">
 			<param name="scope" value="musicosd" />
 		</include>
-		<include content="ctn_multiart_served"><!-- the focused item's slides (an artist's fanart), turned by the helper, as on Home -->
+		<include content="ctn_multiart_served">
 			<param name="scope" value="infoscreen" />
 		</include>
-		<include content="ctn_typewriter_served"><!-- the focused item's name, as on Home: the strips draw none -->
+		<include content="ctn_typewriter_served">
 			<param name="scope" value="infoscreen" />
 		</include>
-		<include content="ctn_helper"><!-- the floor's entry: the playing song follows the player, so a plugin list -->
+		<!-- The playing song follows the player, so the floor's entry is a plugin list. -->
+		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_floor_musicosd]" />
 			<param name="id" value="9302" />
 			<param name="visible" value="!Window.IsVisible(busydialog)" />
 		</include>
-		<include content="prb_serve_net"><!-- after the served lists: the rails' probes against what they were served with -->
+		<!-- After the served lists, as the rails' probes check against what they were served with. -->
+		<include content="prb_serve_net">
 			<param name="scope" value="musicosd" />
 		</include>
 		<include content="dly_latch_payload" />
-		<include content="dly_visualisation_cover" /><!-- the OSD's own: the grid, the seek bar and the lyrics follow the visualisation's 9300 -->
-		<control type="group" id="5326"><!-- the floor: 9300 has answered this visit to the rails, held 1x past it (the floor's fade-out), so the
-		     rail's blur stays up through a move -->
+		<include content="dly_visualisation_cover" />
+		<!-- Held 1x past 9300's answer, the floor's fade-out, so the rail's blur stays up through a move. -->
+		<control type="group" id="5326">
 			<visible>$EXP[musicosd_rails] + [$EXP[musicosd_floor_current] | Control.IsVisible(5326)]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group">
-			<include content="ani_windowopen/close_fade1x" /><!-- Back from a rail closes with the rail still focused -->
+			<!-- Back from a rail closes with the rail still focused. -->
+			<include content="ani_windowopen/close_fade1x" />
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[musicosd_rails]" />
-				<param name="fadeout_time" value="1x" /><!-- Up lifts it as Back does -->
+				<param name="fadeout_time" value="1x" />
 			</include>
-			<control type="image"><!-- under the blurs: a rail item with no art melts to it -->
+			<control type="image">
 				<texture colordiffuse="squidink">common/white.png</texture>
 			</control>
-			<control type="group"><!-- the playing song's blur (9302), the floor's entry: out once the rail's has faded in over it -->
+			<control type="group">
 				<include content="ani_{type}_fade">
 					<param name="condition" value="Control.IsVisible(5326)" />
 					<param name="delay" value="3x" />
@@ -878,7 +899,7 @@
 					<fadetime>transition_3x</fadetime>
 				</control>
 			</control>
-			<control type="group"><!-- the focused rail item's (9300), once it answers this visit (5326) -->
+			<control type="group">
 				<include content="ani_{type}_fade">
 					<param name="condition" value="!Control.IsVisible(5326)" />
 					<param name="end" value="0" />
@@ -904,8 +925,8 @@
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[musicosd_rails]" />
 			</include>
-			<include content="blk_breadcrumb"><!-- the bar: each side stops 30 short of the pill's berth (600-1320) -->
-				<param name="fade" value="true" /><!-- Down to the next rail fades in, as it waits out a rail's fetch -->
+			<include content="blk_breadcrumb">
+				<param name="fade" value="true" />
 				<param name="label_left" value="$VAR[label_breadcrumb_left_musicosd]" />
 				<param name="label_right" value="$VAR[label_musicosd_hint]" />
 				<param name="texture_left" value="$VAR[texture_breadcrumb_left_musicosd]" />
@@ -913,7 +934,7 @@
 				<param name="type_left" value="rail" />
 				<param name="visible_hint" value="$EXP[musicosd_hint]" />
 				<param name="width" value="570" />
-				<param name="width_hint" value="450" /><!-- the Playlist rail's hint is the album name -->
+				<param name="width_hint" value="450" />
 			</include>
 			<include content="blk_nowplaying_pill" />
 		</control>
@@ -922,7 +943,8 @@
 			<param name="onup" value="64" />
 			<param name="window" value="musicosd" />
 		</include>
-		<control type="group"><!-- after the rails: Similar artists' fanart strip types its line inside its art, which would cover it -->
+		<!-- After the rails, as Similar artists' fanart strip would otherwise cover it. -->
+		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[musicosd_rails]" />
 			</include>
