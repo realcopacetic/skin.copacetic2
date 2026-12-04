@@ -1,64 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- Lyrics on the visualisation and in the music OSD, from the helper's lyrics service: Home's lyrics_* properties and its
-	     info=lyrics listing. The OSD's Lyrics slot toggles them (lyrics_on). Notes: coding-notes/copacetic/skin/visualisation.md, Lyrics -->
+	<!-- Lyrics on the visualisation and in the music OSD, from the helper's lyrics service. -->
 
-	<expression name="lyrics_far">!String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p3)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p4)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p5))</expression><!-- a row outside the window around the playing line: out of sight, so a one-line step brings it in already faded -->
-	<expression name="lyrics_instrumental">String.IsEqual(Window(home).Property(lyrics_instrumental),true)</expression><!-- LRCLIB marks the track instrumental: the dots, whatever the state -->
-	<expression name="lyrics_lines">$EXP[lyrics_shown] + $EXP[lyrics_synced] + !Container(3510).IsUpdating + ![Window.IsVisible(musicosd) + Control.IsVisible(5512)]</expression><!-- the follow list shows: not while it lists a new song, nor back from the stage under the music OSD (the follow group's eased fade on 5513 or 5512 hands over) -->
+	<!-- Out of sight, so a one-line step brings it in already faded. -->
+	<expression name="lyrics_far">!String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p3)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p4)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p5))</expression>
+	<expression name="lyrics_instrumental">String.IsEqual(Window(home).Property(lyrics_instrumental),true)</expression>
+	<expression name="lyrics_lines">$EXP[lyrics_shown] + $EXP[lyrics_synced] + !Container(3510).IsUpdating + ![Window.IsVisible(musicosd) + Control.IsVisible(5512)]</expression>
 	<expression name="lyrics_missing">String.IsEqual(Window(home).Property(lyrics_state),none) + !$EXP[lyrics_instrumental]</expression>
-	<expression name="lyrics_on">!String.IsEmpty(Window(visualisation).Property(lyrics))</expression><!-- the OSD's Lyrics slot, off again on leaving the window. Not the setting, the helper's lyrics service: its CU LRC clash keys on it -->
+	<!-- Keys on the helper's lyrics service, not the setting: its CU LRC clash keys on it. -->
+	<expression name="lyrics_on">!String.IsEmpty(Window(visualisation).Property(lyrics))</expression>
 	<expression name="lyrics_plain">String.IsEqual(Window(home).Property(lyrics_state),plain) + !$EXP[lyrics_instrumental]</expression>
 	<expression name="lyrics_searching">String.IsEqual(Window(home).Property(lyrics_state),searching) + !$EXP[lyrics_instrumental]</expression>
-	<expression name="lyrics_shown">$EXP[lyrics_on] + !String.IsEmpty(Window(home).Property(lyrics_state)) + !Control.IsVisible(5510)</expression><!-- the visualisation window's only (5510): a song without lyrics, or an instrumental, gets its details back after 5 s -->
-	<expression name="lyrics_stage">$EXP[lyrics_shown] + !$EXP[lyrics_plain] + !$EXP[visualisation_info]</expression><!-- the info layer is off: the lyrics take the screen, on the blur. Not plain lyrics, which only scroll by hand: those show in the column -->
-	<expression name="lyrics_stage_switching">[$EXP[lyrics_stage] + ![Control.IsVisible(5511) + Control.IsVisible(5512)]] | [!$EXP[lyrics_stage] + [Control.IsVisible(5511) | Control.IsVisible(5512)]]</expression><!-- column to stage or back: the lines are out until both latches agree, 5511 swapping their layouts, 5512 once the new rows' fades settle -->
+	<expression name="lyrics_shown">$EXP[lyrics_on] + !String.IsEmpty(Window(home).Property(lyrics_state)) + !Control.IsVisible(5510)</expression>
+	<expression name="lyrics_stage">$EXP[lyrics_shown] + !$EXP[lyrics_plain] + !$EXP[visualisation_info]</expression>
+	<expression name="lyrics_stage_switching">[$EXP[lyrics_stage] + ![Control.IsVisible(5511) + Control.IsVisible(5512)]] | [!$EXP[lyrics_stage] + [Control.IsVisible(5511) | Control.IsVisible(5512)]]</expression>
 	<expression name="lyrics_synced">String.IsEqual(Window(home).Property(lyrics_state),synced) + !$EXP[lyrics_instrumental]</expression>
 
-	<!-- In the music OSD: its own copies over the column, as the helper steps the topmost modal dialog's list. Right from the
-	     grid's last column browses them, as the rails do: the grid and seek bar step out -->
+	<!-- The helper steps the topmost modal dialog's list, so the OSD has its own copies. -->
 	<expression name="musicosd_lyrics">Control.HasFocus(3511) | Control.HasFocus(3513)</expression>
-	<expression name="musicosd_lyrics_ready">$EXP[lyrics_on] + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression><!-- Right from the grid has somewhere to go -->
-	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression><!-- as lyrics_far; while browsing, around the browsed line by its own neighbour indexes (ani_musicosd_lyrics_near) -->
+	<expression name="musicosd_lyrics_ready">$EXP[lyrics_on] + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression>
+	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression>
 	<expression name="musicosd_lyrics_playing">String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index))</expression>
 
-	<variable name="content_lyrics"><!-- the song's lines, one item each, refetched when the revision moves on; the empty folder clears the list (an empty URL wouldn't) -->
+	<!-- The empty folder clears the list, as an empty URL wouldn't. -->
+	<variable name="content_lyrics">
 		<value condition="$EXP[lyrics_on] + $EXP[lyrics_synced]">plugin://script.copacetic.helper/?info=lyrics&amp;revision=$INFO[Window(home).Property(lyrics_revision)]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
-	<variable name="content_lyrics_plain"><!-- plain lyrics as content_lyrics, a line the column's 660 would wrap split into rows (the helper measures lyrics_embedded) -->
+	<variable name="content_lyrics_plain">
 		<value condition="$EXP[lyrics_on] + $EXP[lyrics_plain]">plugin://script.copacetic.helper/?info=lyrics_plain&amp;wrap_width=660&amp;wrap_font=lyrics_embedded&amp;revision=$INFO[Window(home).Property(lyrics_revision)]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
-	<variable name="label_lyrics_eyebrow"><!-- LYRICS · SYNCED: what the column shows (meta uppercases); plain lyrics read LYRICS alone -->
+	<variable name="label_lyrics_eyebrow">
 		<value condition="$EXP[lyrics_instrumental]">$LOCALIZE[24013] · $LOCALIZE[31989]</value>
 		<value condition="$EXP[lyrics_searching]">$LOCALIZE[24013] · $LOCALIZE[31902]</value>
 		<value condition="$EXP[lyrics_missing]">$LOCALIZE[24013] · $LOCALIZE[31986]</value>
 		<value condition="$EXP[lyrics_synced]">$LOCALIZE[24013] · $LOCALIZE[31901]</value>
 		<value>$LOCALIZE[24013]</value>
 	</variable>
-	<variable name="label_lyrics_current"><!-- the playing line; before the first, the dots of an intro, as the lists wait on line 0 (lyrics_index -1) -->
+	<variable name="label_lyrics_current">
 		<value condition="String.IsEqual(Window(home).Property(lyrics_index),-1)">•   •   •</value>
 		<value>$VAR[label_lyrics_line]</value>
 	</variable>
-	<variable name="label_lyrics_line"><!-- a gap, an empty LRC line, as three dots -->
+	<variable name="label_lyrics_line">
 		<value condition="String.IsEqual(ListItem.Property(gap),true)">•   •   •</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-	<variable name="label_lyrics"><!-- Copacetic settings › Player › Music: the helper's lyrics service, which the row turns over (helper toggle_skin_bool) -->
+	<variable name="label_lyrics">
 		<value condition="Skin.HasSetting(lyrics)">$LOCALIZE[16041]</value>
 		<value>$LOCALIZE[351]</value>
 	</variable>
-	<variable name="label_lrclib"><!-- Copacetic settings › API: the helper's LRCLIB setting, which the row turns over (helper toggle_setting) -->
+	<variable name="label_lrclib">
 		<value condition="Addon.SettingBool(script.copacetic.helper,lrclib)">$LOCALIZE[16041]</value>
 		<value>$LOCALIZE[351]</value>
 	</variable>
 
 	<include name="atr_lyrics_fade">
-		<!-- A lyric row's opacity by its distance from the playing line (the helper's lyrics_m2 … lyrics_p5), rows further away
-		     out of sight. The defaults are the column's steps, the follow list's and the unfocused browse list's; near names the
-		     include of one step -->
 		<param name="far" default="$EXP[lyrics_far]" />
 		<param name="m1" default="35" />
 		<param name="m2" default="20" />
@@ -102,10 +100,7 @@
 	</include>
 
 	<include name="atr_musicosd_lyrics_fade">
-		<!-- A browse list row's opacity by its distance from the selected line: the playing one, at the follow list's steps, until
-		     it has focus, then the browsed one, a step brighter ahead. The browse steps hold in both states; unfocused, a second
-		     fade of follow ÷ browse brings the row down to the follow step, so only that one moves when focus comes or goes (two
-		     opposite fades would multiply into a bump). The playing line, when not selected, stays full -->
+		<!-- Two opposite fades would multiply into a bump, so only the follow factor moves on focus. -->
 		<include content="atr_lyrics_fade">
 			<param name="far" value="$EXP[musicosd_lyrics_far]" />
 			<param name="near" value="ani_musicosd_lyrics_near" />
@@ -116,20 +111,19 @@
 			<param name="p5" value="10" />
 		</include>
 		<include content="atr_lyrics_fade">
-			<param name="far" value="false" /><!-- the first's far covers both -->
-			<param name="m1" value="100" /><!-- above, the steps are the same -->
+			<param name="far" value="false" />
+			<param name="m1" value="100" />
 			<param name="m2" value="100" />
 			<param name="near" value="ani_musicosd_lyrics_follow" />
-			<param name="p1" value="66.67" /><!-- 50 -->
-			<param name="p2" value="70" /><!-- 35 -->
-			<param name="p3" value="57.14" /><!-- 20 -->
-			<param name="p4" value="50" /><!-- 10 -->
-			<param name="p5" value="50" /><!-- 5 -->
+			<param name="p1" value="66.67" />
+			<param name="p2" value="70" />
+			<param name="p3" value="57.14" />
+			<param name="p4" value="50" />
+			<param name="p5" value="50" />
 		</include>
 	</include>
 
 	<include name="ani_lyrics_near">
-		<!-- One step of atr_lyrics_fade: the row at the helper's neighbour index key (m2 … p5) of the playing line -->
 		<param name="end" />
 		<param name="key" />
 		<definition>
@@ -138,8 +132,7 @@
 	</include>
 
 	<include name="ani_musicosd_lyrics_near">
-		<!-- One browse step of atr_musicosd_lyrics_fade. Browsing, a row compares with the selected item's own neighbour index (the
-		     helper's m2 … p5): inside a layout Kodi reads Container(3511).ListItemNoWrap(n) from the selected item whatever n is -->
+		<!-- Inside a layout Kodi reads ListItemNoWrap(n) from the selected item whatever n is. -->
 		<param name="end" />
 		<param name="key" />
 		<definition>
@@ -148,7 +141,6 @@
 	</include>
 
 	<include name="ani_musicosd_lyrics_follow">
-		<!-- One unfocused factor of atr_musicosd_lyrics_fade, around the playing line: the browse step times it is the follow step -->
 		<param name="end" />
 		<param name="key" />
 		<definition>
@@ -157,19 +149,17 @@
 	</include>
 
 	<include name="blk_lyrics">
-		<!-- The lyrics column, in place of the details right of the art: the header, then the state under it (none for no lyrics:
-		     the eyebrow says so). The lines and the plain text are blk_lyrics_lines, mounted on their own -->
-		<control type="group"><!-- in the info layer's column, at 1110,150, or 915,150 for a small cover -->
+		<control type="group">
 			<width>660</width>
 			<height>780</height>
 			<include content="grp_lyrics_header" />
 			<include content="blk_lyrics_states">
-				<param name="top" value="300" /><!-- the playing line's slot, centred on the art -->
+				<param name="top" value="300" />
 			</include>
 		</control>
 	</include>
 
-	<include name="blk_lyrics_states"><!-- the column's two states, an instrumental's dots and "Finding lyrics…", at one top -->
+	<include name="blk_lyrics_states">
 		<param name="top" />
 		<definition>
 			<include content="txt_lyrics_state">
@@ -188,8 +178,6 @@
 	</include>
 
 	<include name="blk_lyrics_stage">
-		<!-- The stage, with lyrics on (not plain) and the info layer off: a 180 thumb with the header beside it, and the state under
-		     them. The lines are blk_lyrics_lines, moved to 150,390 -->
 		<control type="group">
 			<left>150</left>
 			<top>150</top>
@@ -200,30 +188,28 @@
 				<height>180</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/lyrics_thumb.png">$VAR[texture_visualisation_art]</texture>
-				<fadetime>transition_4x</fadetime><!-- slide to slide, as the art square -->
+				<fadetime>transition_4x</fadetime>
 			</control>
 			<control type="group">
-				<left>210</left><!-- 30 right of the thumb -->
-				<top>35</top><!-- the 110 header centred on it -->
+				<left>210</left>
+				<top>35</top>
 				<include content="grp_lyrics_header" />
 			</control>
 			<include content="blk_lyrics_states">
-				<param name="top" value="285" /><!-- the playing line's 90 row, centred -->
+				<param name="top" value="285" />
 			</include>
 		</control>
 	</include>
 
 	<include name="blk_lyrics_lines">
-		<!-- The lines and the plain text, apart from the column and the stage, which share the lines (the helper steps one id): out
-		     while they change place, and under the music OSD, which draws its own -->
 		<control type="group">
 			<include content="ani_conditional_fade1x">
-				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" /><!-- the OSD is modal: its hand-overs are the eased fades below -->
+				<!-- The OSD is modal: its hand-overs are the eased fades below. -->
+				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
 			</include>
-			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[lyrics_stage_switching] | [[$EXP[visualisation_cover_switching] | !Control.IsVisible(5325)] + !Control.IsVisible(5511)]">Conditional</animation><!-- out with the column too as it moves, or waits for the song's size (5325) -->
+			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[lyrics_stage_switching] | [[$EXP[visualisation_cover_switching] | !Control.IsVisible(5325)] + !Control.IsVisible(5511)]">Conditional</animation>
 			<control type="group">
-				<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="Control.IsVisible(5513) | [Window.IsVisible(musicosd) + Control.IsVisible(5512)]">Conditional</animation><!-- under the music OSD once its browse list has had time to load, and back as its close starts; from the
-				     stage at once, as 5512 drops (~550 ms) after 5513 lands -->
+				<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="Control.IsVisible(5513) | [Window.IsVisible(musicosd) + Control.IsVisible(5512)]">Conditional</animation>
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$EXP[lyrics_lines]" />
 				</include>
@@ -232,32 +218,35 @@
 			<control type="group">
 				<left>1110</left>
 				<top>330</top>
-				<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="Window.IsActive(musicosd)">Conditional</animation><!-- across to the OSD's copy, the same lines from the top (MusicOSD.xml's onload resets 3512): a cross-fade, no hold -->
+				<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="Window.IsActive(musicosd)">Conditional</animation>
 				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[lyrics_shown] + $EXP[lyrics_plain] + [Player.ShowInfo | !Visualisation.Enabled]" /><!-- the column only: plain lyrics have no stage. Not visualisation_info, whose music OSD term would fade this copy in under the OSD -->
+					<!-- Not visualisation_info, whose music OSD term would fade this copy in under the OSD. -->
+					<param name="condition" value="$EXP[lyrics_shown] + $EXP[lyrics_plain] + [Player.ShowInfo | !Visualisation.Enabled]" />
 				</include>
-				<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- a small cover's column, at 915 -->
+				<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
 				<include content="ctn_lyrics_plain">
-					<content sortby="userpreference">$VAR[content_lyrics_plain]</content><!-- as the follow list's -->
+					<content sortby="userpreference">$VAR[content_lyrics_plain]</content>
 				</include>
 			</control>
 		</control>
 	</include>
 
 	<include name="ctn_lyrics_follow">
-		<!-- The follow list: unfocusable, stepped by the helper so the playing line is the selected one, in slot 2. The column's
-		     and the stage's in one, as the helper steps one id: the stage's layouts follow 5511 -->
+		<!-- Unfocusable, stepped by the helper so the playing line is the selected one. -->
 		<control type="fixedlist" id="3510">
 			<enable>false</enable>
-			<left>1048</left><!-- 62 left of the column, where the browse list draws its marks -->
+			<left>1048</left>
 			<top>330</top>
-			<width>1682</width><!-- the stage's 62 + 1620; the column's rows are 722 -->
-			<height>630</height><!-- the stage's seven 90 rows; the column's eight rows end at 600, then out of sight -->
+			<width>1682</width>
+			<height>630</height>
 			<orientation>vertical</orientation>
-			<scrolltime tween="sine" easing="inout">400</scrolltime><!-- = transition_1.333x, the rows' fade; scrolltime takes raw ms -->
-			<preloaditems>2</preloaditems><!-- the row a step brings in is laid out off screen first, its fade already applied -->
+			<!-- = transition_1.333x; scrolltime takes raw ms. -->
+			<scrolltime tween="sine" easing="inout">400</scrolltime>
+			<!-- The row a step brings in is laid out off screen first, its fade already applied. -->
+			<preloaditems>2</preloaditems>
 			<focusposition>2</focusposition>
-			<content sortby="userpreference">$VAR[content_lyrics]</content><!-- keeps the helper's order; a sort of none re-fetches on every play, resume and stop -->
+			<!-- Keeps the helper's order; a sort of none re-fetches on every play, resume and stop. -->
+			<content sortby="userpreference">$VAR[content_lyrics]</content>
 			<itemlayout condition="!Control.IsVisible(5511)" height="60" width="722">
 				<include content="txt_lyrics_line">
 					<include content="atr_lyrics_fade" />
@@ -268,10 +257,10 @@
 					<param name="font" value="title_identity" />
 					<param name="height" value="90" />
 					<param name="width" value="1620" />
-					<include content="atr_lyrics_fade"><!-- slot 0, two above, sits by the stage's header: out of sight -->
+					<include content="atr_lyrics_fade">
 						<param name="m1" value="20" />
 						<param name="m2" value="0" />
-						<param name="p5" value="0" /><!-- the rest are the column's -->
+						<param name="p5" value="0" />
 					</include>
 				</include>
 			</itemlayout>
@@ -286,20 +275,18 @@
 					<param name="width" value="1620" />
 				</include>
 			</focusedlayout>
-			<animation effect="slide" end="-960,-30" time="0" condition="Control.IsVisible(5511)">Conditional</animation><!-- the stage: slot 1, the line before the playing one, at 150,390 -->
-			<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324) + !Control.IsVisible(5511)">Conditional</animation><!-- a small cover's column, at 915 -->
+			<animation effect="slide" end="-960,-30" time="0" condition="Control.IsVisible(5511)">Conditional</animation>
+			<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324) + !Control.IsVisible(5511)">Conditional</animation>
 		</control>
 	</include>
 
 	<include name="blk_musicosd_lyrics">
-		<!-- MusicOSD.xml's lyrics over the visualisation's column (which hides its own under the OSD): the browse list 3511, a
-		     copy of the follow list the helper steps until it has focus, or the plain lines, stepped from 3513. Not in rails mode -->
 		<control type="group" id="4510">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!$EXP[musicosd_rails]" />
 			</include>
-			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation><!-- out while a song change moves the column -->
-			<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324)">Conditional</animation><!-- a small cover's column, at 915 (5324, the OSD's own) -->
+			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation>
+			<animation effect="slide" end="-195,0" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
 			<control type="group">
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$EXP[lyrics_on] + $EXP[lyrics_synced] + !Container(3511).IsUpdating" />
@@ -315,7 +302,7 @@
 				<include content="ctn_lyrics_plain">
 					<param name="dim" value="!Control.HasFocus(3513)" />
 					<param name="enable" value="$EXP[lyrics_on] + $EXP[lyrics_plain]" />
-					<param name="onleft" value="4000" /><!-- back to the slot it came from -->
+					<param name="onleft" value="4000" />
 					<content sortby="userpreference">$VAR[content_lyrics_plain]</content>
 				</include>
 			</control>
@@ -323,17 +310,15 @@
 	</include>
 
 	<include name="blk_musicosd_lyrics_bar">
-		<!-- The breadcrumb: on the grid and the seek bar, the hints that Down reaches the rails and, from the grid, Right the lyrics;
-		     browsing them, Lyrics left and the way back right -->
 		<control type="group">
 			<height>150</height>
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="ControlGroup(4000).HasFocus() | Control.HasFocus(64)" />
 			</include>
-			<control type="group"><!-- the volume pill's berth, as the rails' and lyrics' bars (blk_breadcrumb) -->
+			<control type="group">
 				<visible>!Window.IsVisible(volumebar)</visible>
 				<include content="ani_visible_fade1x_delay1x" />
-				<include content="grp_breadcrumb_hints"><!-- two pairs: the first rail's name, then Lyrics; wider than the lyrics' own, as no now-playing pill shows on the grid -->
+				<include content="grp_breadcrumb_hints">
 					<param name="width" value="900" />
 					<include content="blk_breadcrumb_hint">
 						<param name="label" value="$VAR[label_musicosd_rails]" />
@@ -354,7 +339,7 @@
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[musicosd_lyrics]" />
 			</include>
-			<include content="blk_breadcrumb"><!-- as the rails' bar -->
+			<include content="blk_breadcrumb">
 				<param name="label_left" value="$LOCALIZE[24013]" />
 				<param name="label_right" value="$LOCALIZE[31992]" />
 				<param name="texture_left" value="icons/Quotes.png" />
@@ -368,19 +353,18 @@
 	</include>
 
 	<include name="ctn_musicosd_lyrics">
-		<!-- The browse list, the follow list's column copy: the browsed line white with the focus bar, the playing
-		     line, when not browsed, full with the Waveform glyph 62 left of the text. OK jumps the song to the browsed line -->
 		<control type="fixedlist" id="3511">
-			<enable>$EXP[lyrics_on] + $EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0) + !Container(3511).IsUpdating</enable><!-- not while it lists a new song (sorted, so play and resume don't refetch): focus leaves the old song's lines -->
+			<enable>$EXP[lyrics_on] + $EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0) + !Container(3511).IsUpdating</enable>
 			<left>1048</left>
 			<top>330</top>
 			<width>722</width>
 			<height>600</height>
 			<orientation>vertical</orientation>
-			<scrolltime tween="sine" easing="inout">400</scrolltime><!-- = transition_1.333x, as the follow list -->
-			<preloaditems>2</preloaditems><!-- as the follow list -->
+			<!-- = transition_1.333x; scrolltime takes raw ms. -->
+			<scrolltime tween="sine" easing="inout">400</scrolltime>
+			<preloaditems>2</preloaditems>
 			<focusposition>2</focusposition>
-			<content sortby="userpreference">$VAR[content_lyrics]</content><!-- as the follow list's -->
+			<content sortby="userpreference">$VAR[content_lyrics]</content>
 			<itemlayout height="60" width="722">
 				<control type="image">
 					<visible>$EXP[musicosd_lyrics_playing]</visible>
@@ -398,7 +382,7 @@
 				</include>
 			</itemlayout>
 			<focusedlayout height="180" width="722">
-				<control type="image"><!-- the focus bar, 26 left of the text, over two lines' height (2 x 58) -->
+				<control type="image">
 					<visible>Control.HasFocus(3511)</visible>
 					<left>32</left>
 					<top>32</top>
@@ -414,19 +398,20 @@
 					<visible>Control.HasFocus(3511)</visible>
 				</include>
 			</focusedlayout>
-			<onup>noop</onup><!-- the ends stop there: a fixedlist would wrap -->
+			<!-- The ends stop there: a fixedlist would wrap. -->
+			<onup>noop</onup>
 			<ondown>noop</ondown>
-			<onleft>4000</onleft><!-- back to the slot it came from -->
+			<onleft>4000</onleft>
 			<onright>noop</onright>
 			<onclick>RunScript(script.copacetic.helper,action=lyrics_seek,time=$INFO[Container(3511).ListItem.Property(time)])</onclick>
-			<onfocus>RunScript(script.copacetic.helper,action=container_reset,id=3511,item=$INFO[Window(home).Property(lyrics_p1)])</onfocus><!-- on the playing line (lyrics_p1 is its position from 1), as the helper stops stepping a focused list -->
-			<onfocus>SetProperty(lyrics_focus,true,musicosd)</onfocus><!-- the art under it shows full (img_visualisation_art) -->
+			<!-- On the playing line, as the helper stops stepping a focused list. -->
+			<onfocus>RunScript(script.copacetic.helper,action=container_reset,id=3511,item=$INFO[Window(home).Property(lyrics_p1)])</onfocus>
+			<onfocus>SetProperty(lyrics_focus,true,musicosd)</onfocus>
 			<onunfocus>ClearProperty(lyrics_focus,musicosd)</onunfocus>
 		</control>
 	</include>
 
 	<include name="grp_lyrics_header">
-		<!-- Eyebrow, title, artist • album, in the caller's group -->
 		<control type="label">
 			<width>660</width>
 			<height>22</height>
@@ -456,8 +441,6 @@
 	</include>
 
 	<include name="txt_lyrics_current">
-		<!-- The playing line, in a 180 row: title size, up to two lines, centred on the row; a line the helper marks long (more
-		     than two lines at this size) a size down, three lines in the same box -->
 		<param name="label" default="$VAR[label_lyrics_current]" />
 		<definition>
 			<control type="group">
@@ -486,7 +469,8 @@
 				<left>62</left>
 				<top>22</top>
 				<width>660</width>
-				<height>136</height><!-- centred on the 180 row: two title_identity lines (129) or three title_wide_s (136: two 41 lines and a 54 cell), so Kodi centres either -->
+				<!-- Two title_identity lines or three title_wide_s fit the same box, so Kodi centres either. -->
+				<height>136</height>
 				<aligny>center</aligny>
 				<autoscroll>false</autoscroll>
 				<label>$PARAM[label]</label>
@@ -497,8 +481,6 @@
 	</include>
 
 	<include name="txt_lyrics_line">
-		<!-- One line on one line, centred in its row: in the column a line that isn't playing (60, the artist size), on the
-		     stage every line (90, the title size) -->
 		<param name="font" default="description_l" />
 		<param name="height" default="60" />
 		<param name="label" default="$VAR[label_lyrics_line]" />
@@ -519,11 +501,7 @@
 	</include>
 
 	<include name="ctn_lyrics_plain">
-		<!-- Plain lyrics: the helper's lines, wrapped by it and one list item each (N178), so the 600 holds twelve whole 50 px rows,
-		     at 75 % while dimmed; the scrollbar 3514 shows the place, at 20 %. Up and Down on the button
-		     3513 step the list a line, to its first and last twelve: the music OSD's copy takes focus there (a focused list would scroll
-		     on until its last line is the top row). The list and scrollbar are disabled, so focus into 4510 lands on 3513. The
-		     list's <content> is the caller's: song info's served list has none (blk_infoscreen_lyrics) -->
+		<!-- A focused list would scroll on until its last line is the top row, so button 3513 steps it. -->
 		<param name="bar_color" default="ghosted" />
 		<param name="button_id" default="3513" />
 		<param name="dim" default="true" />
@@ -531,27 +509,29 @@
 		<param name="font" default="lyrics_embedded" />
 		<param name="height" default="600" />
 		<param name="id" default="3512" />
-		<param name="list_width" default="722" /><!-- the text's 62 + its width -->
-		<param name="onback" default="0" /><!-- no move: Kodi's own Back, which closes the music OSD -->
-		<param name="onfocus" default="SetProperty(lyrics_focus,true,musicosd)" /><!-- the music OSD's copy, the only one focusable there: as 3511's -->
+		<param name="list_width" default="722" />
+		<!-- No move: Kodi's own Back closes the music OSD. -->
+		<param name="onback" default="0" />
+		<param name="onfocus" default="SetProperty(lyrics_focus,true,musicosd)" />
 		<param name="onleft" default="noop" />
-		<param name="onup" default="noop" /><!-- from the first line -->
+		<param name="onup" default="noop" />
 		<param name="row_height" default="50" />
 		<param name="scrollbar_id" default="3514" />
 		<param name="scrollbar_left" default="690" />
-		<param name="showonepage" default="true" /><!-- a short song's one page shows its full bar -->
+		<param name="showonepage" default="true" />
 		<param name="textcolor" default="ghosted" />
-		<param name="width" default="660" /><!-- the text's, as the helper wraps it -->
+		<param name="width" default="660" />
 		<definition>
 			<control type="fixedlist" id="$PARAM[id]">
 				<enable>false</enable>
-				<left>-62</left><!-- the rows' text at 62, as the browse list's -->
+				<left>-62</left>
 				<width>$PARAM[list_width]</width>
 				<height>$PARAM[height]</height>
 				<orientation>vertical</orientation>
-				<scrolltime tween="sine" easing="inout">400</scrolltime><!-- = transition_1.333x, as the browse list -->
+				<!-- = transition_1.333x; scrolltime takes raw ms. -->
+				<scrolltime tween="sine" easing="inout">400</scrolltime>
 				<pagecontrol>$PARAM[scrollbar_id]</pagecontrol>
-				<focusposition>0</focusposition><!-- the selected line is the top row: a step moves the view -->
+				<focusposition>0</focusposition>
 				<itemlayout height="$PARAM[row_height]" width="$PARAM[list_width]">
 					<include content="txt_lyrics_plain_line">
 						<param name="font" value="$PARAM[font]" />
@@ -588,9 +568,9 @@
 				<height>$PARAM[height]</height>
 				<texturefocus />
 				<texturenofocus />
-				<onup condition="Container($PARAM[id]).HasPrevious">Control.Move($PARAM[id],-1)</onup><!-- the list's offset above 0 -->
+				<onup condition="Container($PARAM[id]).HasPrevious">Control.Move($PARAM[id],-1)</onup>
 				<onup condition="!Container($PARAM[id]).HasPrevious">$PARAM[onup]</onup>
-				<ondown condition="Container($PARAM[id]).HasNext">Control.Move($PARAM[id],1)</ondown><!-- the last row not yet in view -->
+				<ondown condition="Container($PARAM[id]).HasNext">Control.Move($PARAM[id],1)</ondown>
 				<onleft>$PARAM[onleft]</onleft>
 				<onback>$PARAM[onback]</onback>
 				<onfocus>$PARAM[onfocus]</onfocus>
@@ -600,7 +580,6 @@
 	</include>
 
 	<include name="txt_lyrics_plain_line">
-		<!-- One row of plain lyrics: the line at the list's text width, centred in its row -->
 		<param name="font" />
 		<param name="height" />
 		<param name="textcolor" />
@@ -617,7 +596,6 @@
 	</include>
 
 	<include name="txt_lyrics_state">
-		<!-- One state of the column, centred in a 180 band: searching or an instrumental's dots -->
 		<param name="font" default="title_identity" />
 		<param name="textcolor" default="ghosted" />
 		<definition>
@@ -636,49 +614,47 @@
 		</definition>
 	</include>
 
-	<!-- Song info's Lyrics tab (songinformation): the song's title over its lines, the plain lyrics' list scrolled by hand. The helper
-	     serves the lines in the item's ring into 9361; LRCLIB's late answer serves them again -->
 	<expression name="infoscreen_tab_lyrics">Container(4611).HasFocus(9)</expression>
-	<expression name="infoscreen_lyrics_song">Skin.HasSetting(lyrics) + String.IsEqual(ListItem.DBType,song) + Integer.IsGreater(ListItem.DBID,0)</expression><!-- a library song, with the lyrics setting on (the CU LRC clash keys on it) -->
-	<expression name="infoscreen_lyrics_answered">!Window.Is(songinformation) | [!String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9361).ListItemAbsolute(0).Property(current),Window(home).Property(moved_item))]</expression><!-- 9361 answers this open (the bind marks the first item):
-	     song info's page waits for them, so the tab is in the row as it comes in -->
-	<expression name="infoscreen_lyrics_lines">!String.IsEmpty(Container(9361).ListItemAbsolute(0).Label)</expression><!-- the song's lines: a song with none, or LRCLIB still asked, binds one blank item -->
-	<expression name="infoscreen_lyrics">$EXP[infoscreen_lyrics_answered] + $EXP[infoscreen_lyrics_lines]</expression><!-- this song has lines -->
-	<expression name="infoscreen_lyrics_landing">Control.IsVisible(6059) + $EXP[infoscreen_lyrics]</expression><!-- LRCLIB's late lines land: 6059 still holds the last frame's lyrics_pending, so the tab row dips as the tab joins it -->
-	<expression name="infoscreen_lyrics_shown">[Control.HasFocus(4611) | Control.HasFocus(4616)] + $EXP[infoscreen_tab_lyrics] + $EXP[infoscreen_lyrics]</expression><!-- the Lyrics tab's page is up; the floor's darkening reads this, as infoscreen_plot_up -->
-	<expression name="infoscreen_lyrics_page_shown">$EXP[infoscreen_lyrics_shown] + $EXP[infoscreen_lyrics_lines] + String.IsEqual(Container(9361).ListItemAbsolute(0).Property(params),Control.GetLabel(6938))</expression><!-- ... and 9361 holds the lines its probe asks for now, as infoscreen_plot_shown -->
-	<variable name="content_lyrics_item"><!-- 9361's served params (probe 6938) -->
+	<!-- The CU LRC clash keys on the lyrics setting. -->
+	<expression name="infoscreen_lyrics_song">Skin.HasSetting(lyrics) + String.IsEqual(ListItem.DBType,song) + Integer.IsGreater(ListItem.DBID,0)</expression>
+	<expression name="infoscreen_lyrics_answered">!Window.Is(songinformation) | [!String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9361).ListItemAbsolute(0).Property(current),Window(home).Property(moved_item))]</expression>
+	<expression name="infoscreen_lyrics_lines">!String.IsEmpty(Container(9361).ListItemAbsolute(0).Label)</expression>
+	<expression name="infoscreen_lyrics">$EXP[infoscreen_lyrics_answered] + $EXP[infoscreen_lyrics_lines]</expression>
+	<!-- 6059 still holds the last frame's lyrics_pending, so the tab row dips as the tab joins. -->
+	<expression name="infoscreen_lyrics_landing">Control.IsVisible(6059) + $EXP[infoscreen_lyrics]</expression>
+	<expression name="infoscreen_lyrics_shown">[Control.HasFocus(4611) | Control.HasFocus(4616)] + $EXP[infoscreen_tab_lyrics] + $EXP[infoscreen_lyrics]</expression>
+	<expression name="infoscreen_lyrics_page_shown">$EXP[infoscreen_lyrics_shown] + $EXP[infoscreen_lyrics_lines] + String.IsEqual(Container(9361).ListItemAbsolute(0).Property(params),Control.GetLabel(6938))</expression>
+	<variable name="content_lyrics_item">
 		<value condition="$EXP[infoscreen_lyrics_song]">$VAR[params_lyrics_item]</value>
 		<value>none</value>
 	</variable>
-	<variable name="params_lyrics_item"><!-- a library song's lines, wrapped as the page draws them -->
+	<variable name="params_lyrics_item">
 		<value>info=lyrics_plain&amp;type=song&amp;id=$INFO[ListItem.DBID]&amp;wrap_font=plot&amp;wrap_width=1280</value>
 	</variable>
 
 	<include name="efx_infoscreen_tab_landing">
-		<!-- The info dialogs' tab row (blk_tab's ani_entrance): out at once and back in with the text entrance on the frame song info's
-		     Lyrics tab joins it late, so the row never reflows in view. Its own condition is unused: blk_infoscreen_page carries the entrance -->
+		<!-- Its own condition is unused: blk_infoscreen_page carries the entrance. -->
 		<include content="efx_txt_entrance_conditional">
 			<param name="condition" value="!$EXP[infoscreen_lyrics_landing]" />
 		</include>
 	</include>
 
 	<include name="blk_infoscreen_lyrics">
-		<!-- The Lyrics page, centred in the Plot tab's text band (150-930 at 320) as the Plot tab's text: the title, then eight 60 px rows that
-		     Down from the tabs steps, Up from the first and Back return to them. Alpha only, so the served list keeps its items -->
-		<control type="label" id="6938"><!-- 9361's params, read by the service in the item's ring -->
+		<!-- Alpha only, so the served list keeps its items. -->
+		<control type="label" id="6938">
 			<visible>false</visible>
 			<label>$VAR[content_lyrics_item]</label>
 		</control>
-		<include content="grp_stack"><!-- from 290, so the scrollbar 30 left of the text stays inside the grouplist's clip -->
+		<!-- From 290, so the scrollbar 30 left of the text stays inside the grouplist's clip. -->
+		<include content="grp_stack">
 			<param name="entrance" value="efx_none" />
 			<param name="height" value="780" />
 			<param name="left" value="290" />
 			<param name="top" value="150" />
 			<param name="visible" value="true" />
 			<param name="width" value="1400" />
-			<itemgap>60</itemgap><!-- the Plot tab's heading gap -->
-			<usecontrolcoords>true</usecontrolcoords><!-- the children's left counts -->
+			<itemgap>60</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
 			<include content="txt_text_page_heading">
 				<param name="color" value="$VAR[color_plot]" />
 				<param name="condition" value="$EXP[infoscreen_lyrics_page_shown]" />
@@ -690,7 +666,7 @@
 				<left>30</left>
 				<width>1280</width>
 				<height>480</height>
-				<include content="efx_txt_entrance_conditional_delay0.5x"><!-- after the heading, as the Plot tab's text -->
+				<include content="efx_txt_entrance_conditional_delay0.5x">
 					<param name="condition" value="$EXP[infoscreen_lyrics_page_shown]" />
 				</include>
 				<include content="ctn_lyrics_plain">
@@ -705,16 +681,17 @@
 					<param name="onback" value="4611" />
 					<param name="onfocus" value="noop" />
 					<param name="onup" value="4611" />
-					<param name="row_height" value="60" /><!-- plot's 62 px cell centred, -1 to 61: its glyphs stay inside -->
+					<param name="row_height" value="60" />
 					<param name="scrollbar_id" value="4617" />
-					<param name="scrollbar_left" value="-30" /><!-- 30 left of the text, as add-on info's What's new (4615) -->
-					<param name="showonepage" value="false" /><!-- only when the lines run past the page -->
-					<param name="textcolor" value="$VAR[color_plot]" /><!-- the Plot heading's palette colour, plain: no spotlight over it -->
+					<param name="scrollbar_left" value="-30" />
+					<param name="showonepage" value="false" />
+					<param name="textcolor" value="$VAR[color_plot]" />
 					<param name="width" value="1280" />
 				</include>
 			</control>
 		</include>
-		<control type="group" id="6059"><!-- last frame's lyrics_pending, for infoscreen_lyrics_landing: after the tab row that reads it -->
+		<!-- After the tab row that reads it. -->
+		<control type="group" id="6059">
 			<visible>!String.IsEmpty(Container(9361).ListItemAbsolute(0).Property(lyrics_pending))</visible>
 		</control>
 	</include>

@@ -1,59 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/features/slideshow.md -->
 
-	<expression name="slideshow_paused">Slideshow.IsPaused + Slideshow.IsActive</expression><!-- a running show, paused. Not add-on screenshots: Kodi opens those paused with the show off (RunSlideShow), and nobody paused them -->
-	<expression name="slideshow_pill">$EXP[slideshow_paused] + !Window.IsActive(pictureinfo)</expression><!-- the paused pill is up; picture info tells the same story at length, and the pill is back as its close starts -->
-	<expression name="slideshow_pill_meta">Slideshow.IsVideo | !String.IsEmpty(Slideshow.EXIFDate) | $EXP[pictureinfo_camera]</expression><!-- the pill has a second line (label_slideshow_meta): without one the title centres alone -->
-	<expression name="slideshow_video_waiting">Slideshow.IsVideo + ![Player.Playing + Player.HasVideo] + [!Slideshow.IsActive | Slideshow.IsPaused]</expression><!-- a video slide showing its thumbnail (viewing, or the show paused): Play starts it. Not a running show's, which starts by itself -->
-	<expression name="slideshow_description">!String.IsEmpty(Slideshow.EXIFDescription) | [!String.IsEmpty(Slideshow.Headline) + !String.IsEmpty(Slideshow.Caption)]</expression><!-- picture info's stack has a description (label_slideshow_description) -->
+	<!-- Pictures and slideshow: the paused pill, picture labels and shaped previews. -->
 
-	<variable name="texture_slideshow_picture"><!-- the picture on screen: Kodi's Path is its folder, slash included, with any user name and password cut -->
+	<!-- Not add-on screenshots: Kodi opens those paused with the show off (RunSlideShow). -->
+	<expression name="slideshow_paused">Slideshow.IsPaused + Slideshow.IsActive</expression>
+	<expression name="slideshow_pill">$EXP[slideshow_paused] + !Window.IsActive(pictureinfo)</expression>
+	<expression name="slideshow_pill_meta">Slideshow.IsVideo | !String.IsEmpty(Slideshow.EXIFDate) | $EXP[pictureinfo_camera]</expression>
+	<expression name="slideshow_video_waiting">Slideshow.IsVideo + ![Player.Playing + Player.HasVideo] + [!Slideshow.IsActive | Slideshow.IsPaused]</expression>
+	<expression name="slideshow_description">!String.IsEmpty(Slideshow.EXIFDescription) | [!String.IsEmpty(Slideshow.Headline) + !String.IsEmpty(Slideshow.Caption)]</expression>
+
+	<!-- Kodi's Path is the picture's folder, slash included, with any user name and password cut. -->
+	<variable name="texture_slideshow_picture">
 		<value>$INFO[Slideshow.Path]$INFO[Slideshow.Filename]</value>
 	</variable>
 	<variable name="texture_slideshow_icon">
 		<value condition="Slideshow.IsVideo">icons/PlayCircle.png</value>
 		<value>icons/Pause.png</value>
 	</variable>
-	<variable name="label_slideshow_title"><!-- most cameras write no headline or caption, so this is usually the file name -->
+	<!-- Most cameras write no headline or caption, so this is usually the file name. -->
+	<variable name="label_slideshow_title">
 		<value condition="!String.IsEmpty(Slideshow.Headline)">$INFO[Slideshow.Headline]</value>
 		<value condition="!String.IsEmpty(Slideshow.Caption)">$INFO[Slideshow.Caption]</value>
 		<value>$INFO[Slideshow.Filename]</value>
 	</variable>
-	<variable name="label_slideshow_meta"><!-- the pill's second line: the day it was taken and the camera. A video has no EXIF date, so its file's date (for a picture that is often the copy date) -->
+	<!-- A video has no EXIF date, so its file's date is used. -->
+	<variable name="label_slideshow_meta">
 		<value condition="Slideshow.IsVideo">$INFO[Slideshow.FileDate]</value>
 		<value condition="!String.IsEmpty(Slideshow.EXIFDate)">$INFO[Slideshow.EXIFDate]$VAR[label_pictureinfo_camera, • ]</value>
 		<value>$VAR[label_pictureinfo_camera]</value>
 	</variable>
-	<variable name="label_slideshow_eyebrow"><!-- picture info's stack: when it was taken, its size, and Kodi's position, each part only when set -->
+	<variable name="label_slideshow_eyebrow">
 		<value>$INFO[Slideshow.EXIFTime,, · ]$INFO[Slideshow.Resolution,, · ]$INFO[Slideshow.SlideIndex]</value>
 	</variable>
-	<variable name="label_slideshow_description"><!-- the caption only under a headline: without one the caption is the title -->
+	<variable name="label_slideshow_description">
 		<value condition="!String.IsEmpty(Slideshow.EXIFDescription)">$INFO[Slideshow.EXIFDescription]</value>
 		<value condition="!String.IsEmpty(Slideshow.Headline)">$INFO[Slideshow.Caption]</value>
 	</variable>
-	<variable name="label_slideshow_settings"><!-- the stack's chrome line after the camera: the exposure, then where it was taken -->
+	<variable name="label_slideshow_settings">
 		<value condition="$EXP[pictureinfo_exposure]">$VAR[label_pictureinfo_exposure]$VAR[label_pictureinfo_location, • ]</value>
 		<value>$VAR[label_pictureinfo_location]</value>
 	</variable>
 
-	<!-- the paused pill's glass: the picture's blur, darkened for the pill's rect, only while paused. A "|" or "&" in a file name ends a
-	     plugin URL's options, so the art URL goes last and the helper reads the variable; the guard is the slide index, free of both -->
+	<!-- A | or & in a file name ends a plugin URL's options, so the art URL goes last. -->
 	<variable name="content_artwork_slideshow">
 		<value condition="$EXP[slideshow_paused] + !Slideshow.IsVideo + !String.IsEmpty(Slideshow.Filename)">plugin://script.copacetic.helper/?info=artwork&amp;focus_guard=$INFO[Slideshow.SlideIndex]&amp;identity_labels=Slideshow.SlideIndex&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=600,15,720,120&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=slideshow_picture&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
 
 	<include name="blk_slideshow_pill">
-		<!-- The paused slideshow's pill in the centre berth: pause icon, title, date and camera, the position where the music pill has its
-		     timer. Drawn by SlideShow.xml itself, over the picture; in and out by alpha as the HUD glass, so its blur stays current -->
+		<!-- In and out by alpha, as the HUD glass, so its blur stays current. -->
 		<control type="group">
 			<include content="ani_conditional_hud">
 				<param name="condition" value="$EXP[slideshow_pill]" />
 			</include>
-			<include content="blk_hud_shell"><!-- its flat squidink fill is the floor: all there is until the blur lands, and on a video slide -->
+			<include content="blk_hud_shell">
 				<param name="background_flat" value="true" />
-				<control type="grouplist"><!-- clips the full-screen blur to the berth, as blk_hud_blur: the pill is glass over the picture -->
+				<control type="grouplist">
 					<width>720</width>
 					<height>120</height>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -64,20 +67,22 @@
 						<height>1080</height>
 						<aspectratio scalediffuse="false">scale</aspectratio>
 						<texture background="true" diffuse="masks/modal.png">$INFO[Container(9300).ListItem.Art(background)]</texture>
-						<fadetime>transition_1x</fadetime><!-- on resume the emptied blur outlasts the pill's 0.5x exit -->
-						<include content="efx_art_darken"><!-- at once: the blur fades in already darkened, never from white -->
+						<fadetime>transition_1x</fadetime>
+						<!-- At once: the blur fades in already darkened, never from white. -->
+						<include content="efx_art_darken">
 							<param name="time" value="0x" />
 						</include>
-						<include content="ani_conditional_fade1x"><!-- a list keeps its last item while it updates: a step to another picture drops to the floor, and its blur fades in. Not on resume, as the list empties -->
+						<!-- A list keeps its last item while it updates, so a step to another picture drops to the floor. -->
+						<include content="ani_conditional_fade1x">
 							<param name="condition" value="!Container(9300).IsUpdating | !$EXP[slideshow_paused]" />
 						</include>
 					</control>
 				</control>
-				<control type="group"><!-- steps back while a slider, toast or progress pill has the berth, as the music pill's content -->
+				<control type="group">
 					<include content="ani_conditional_fade1x">
 						<param name="condition" value="$EXP[hud_centre_content_1170]" />
 					</include>
-					<include content="grp_wrapper"><!-- the label column runs from 94 to 525, 20 short of an 11-character position ("12345/12345" at 13.2: 145) -->
+					<include content="grp_wrapper">
 						<param name="visible" value="$EXP[slideshow_pill_meta]" />
 						<include content="blk_hud_content">
 							<param name="icon" value="$VAR[texture_slideshow_icon]" />
@@ -88,7 +93,7 @@
 							<param name="thumb_visible" value="false" />
 						</include>
 					</include>
-					<include content="grp_wrapper"><!-- no date and no camera (a download, a screenshot): the title alone, centred -->
+					<include content="grp_wrapper">
 						<param name="visible" value="!$EXP[slideshow_pill_meta]" />
 						<include content="blk_hud_content">
 							<param name="icon" value="$VAR[texture_slideshow_icon]" />
@@ -100,7 +105,7 @@
 							<param name="thumb_visible" value="false" />
 						</include>
 					</include>
-					<control type="label"><!-- the position, Kodi's "12/340": right aligned 30 in from the pill's right edge, as the music pill's timer -->
+					<control type="label">
 						<width>690</width>
 						<height>120</height>
 						<align>right</align>
@@ -114,20 +119,19 @@
 		</control>
 	</include>
 
-	<!-- The Pictures window's views (Exhibition, Listings, Index) read the picture's own tags, which Kodi reads before the folder
-	     is listed (GUIWindowPictures.cpp OnPrepareFileItems, setting pictures.usetags). A file without them: its name, date and size -->
-	<expression name="pictures_headline">!String.IsEmpty(ListItem.PictureHeadline)</expression><!-- the title is the tags' headline, not the file name -->
+	<!-- Kodi reads a picture's own tags before the folder is listed (setting pictures.usetags). -->
+	<expression name="pictures_headline">!String.IsEmpty(ListItem.PictureHeadline)</expression>
 	<expression name="pictures_artist">!String.IsEmpty(ListItem.PictureAuthor) | !String.IsEmpty(ListItem.PictureByline)</expression>
 
 	<variable name="label_pictures_artist">
 		<value condition="!String.IsEmpty(ListItem.PictureAuthor)">$INFO[ListItem.PictureAuthor]</value>
 		<value>$INFO[ListItem.PictureByline]</value>
 	</variable>
-	<variable name="label_pictures_eyebrow"><!-- the artist, else the file's date -->
+	<variable name="label_pictures_eyebrow">
 		<value condition="$EXP[pictures_artist]">$VAR[label_pictures_artist]</value>
 		<value>$INFO[ListItem.Date]</value>
 	</variable>
-	<variable name="label_pictures_eyebrow_exhibition"><!-- a bare file's carries its resolution and size too: Exhibition has no other place for them -->
+	<variable name="label_pictures_eyebrow_exhibition">
 		<value condition="$EXP[pictures_artist]">$VAR[label_pictures_artist]</value>
 		<value>$INFO[ListItem.Date]$INFO[ListItem.PictureResolution,  •  ]$INFO[ListItem.Size,  •  ]</value>
 	</variable>
@@ -135,42 +139,40 @@
 		<value condition="$EXP[pictures_headline]">$INFO[ListItem.PictureHeadline]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-	<variable name="label_pictures_description"><!-- none for a bare file: the line drops -->
+	<variable name="label_pictures_description">
 		<value condition="!String.IsEmpty(ListItem.PictureCaption)">$INFO[ListItem.PictureCaption]</value>
 		<value>$INFO[ListItem.PictureDesc]</value>
 	</variable>
-	<variable name="label_pictures_sub"><!-- Index's row, under the title: the artist, else the file's size -->
+	<variable name="label_pictures_sub">
 		<value condition="$EXP[pictures_artist]">$VAR[label_pictures_artist]</value>
 		<value>$INFO[ListItem.Size]</value>
 	</variable>
 
-	<!-- A picture in a folder marked for art details, matched to its painting on Wikidata: the helper's art_details, served into 9000
-	     (content_metadata_primary). The views draw it as a second text stack; the two take turns by alpha, so no label ever swaps -->
-	<expression name="pictures_api">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[metadata_current_primary] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression><!-- 9000 answers this arrival with a painting; the setting turned off at rest hides it at once -->
-	<expression name="pictures_api_hold">Window.Is(pictures) + Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Container.FolderPath) + !$EXP[metadata_current_primary] + !ListItem.IsFolder + !String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.StartsWith(ListItem.FileNameAndPath,addons://) + [!String.IsEqual(Window(home).Property(art_details_checked),Container.FolderPath) | String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath)]</expression><!-- a picture that may match waits for 9000, so its tags never show only to make way: in a marked folder, or a listing no serve has checked yet. Not an add-on's, which the probe never serves -->
+	<!-- The two text stacks take turns by alpha, so no label ever swaps. -->
+	<expression name="pictures_api">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[metadata_current_primary] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
+	<expression name="pictures_api_hold">Window.Is(pictures) + Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Container.FolderPath) + !$EXP[metadata_current_primary] + !ListItem.IsFolder + !String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.StartsWith(ListItem.FileNameAndPath,addons://) + [!String.IsEqual(Window(home).Property(art_details_checked),Container.FolderPath) | String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath)]</expression>
 
-	<variable name="label_pictures_file"><!-- the file line (Listings' bar, a matched picture's under its summary): 1920 × 1520 PX  •  1.4 MB, then the file's name where the title isn't it,
-		 which the helper cuts to the line (picture_name_chars). Kodi's own resolution reads "1920 x 1520" (PictureInfoTag.cpp:414) -->
+	<!-- Kodi's own resolution reads "1920 x 1520" (PictureInfoTag.cpp). -->
+	<variable name="label_pictures_file">
 		<value condition="$EXP[pictures_headline] | $EXP[pictures_api]">$VAR[label_pictures_file_size]$INFO[Container(9010).ListItem.Property(picture_name),  •  ]</value>
 		<value>$VAR[label_pictures_file_size]</value>
 	</variable>
-	<variable name="label_pictures_file_size"><!-- a file Kodi can't read: its size alone -->
+	<variable name="label_pictures_file_size">
 		<value condition="!String.IsEmpty(Container(9010).ListItem.Property(picture_width))">$INFO[Container(9010).ListItem.Property(picture_width)]$INFO[Container(9010).ListItem.Property(picture_height), × , $LOCALIZE[31199]]$INFO[Container(9010).ListItem.Property(picture_size),  •  ]</value>
 		<value>$INFO[Container(9010).ListItem.Property(picture_size)]</value>
 	</variable>
 	<variable name="label_pictures_api_eyebrow">
 		<value>$INFO[Container(9000).ListItem.Property(art_artist)]$INFO[Container(9000).ListItem.Property(art_year),  •  ]</value>
 	</variable>
-	<expression name="pictures_exhibition_wide">Integer.IsLessOrEqual(Container(59).NumAllItems,4)</expression><!-- Exhibition's cells hold two rows at most (four items, the parent folder's counted): its text runs the screen's width -->
-	<variable name="params_art_details"><!-- the view's chip row and summary, which the helper fits: btn_chip's text 12 in from each end, 12 apart, in meta's capitals, never cut.
-		 Exhibition's run the screen's width while its cells hold two rows at most (pictures_exhibition_wide), else stop short of the third -->
+	<expression name="pictures_exhibition_wide">Integer.IsLessOrEqual(Container(59).NumAllItems,4)</expression>
+	<variable name="params_art_details">
 		<value condition="$EXP[layout_exhibition_visible_pictures] + $EXP[pictures_exhibition_wide]">chip_font=meta&amp;chip_row=1800&amp;chip_gap=12&amp;chip_padding=12&amp;chip_upper=true&amp;summary_font=description_l&amp;summary_width=1800&amp;summary_lines=1</value>
 		<value condition="$EXP[layout_exhibition_visible_pictures]">chip_font=meta&amp;chip_row=1050&amp;chip_gap=12&amp;chip_padding=12&amp;chip_upper=true&amp;summary_font=description_l&amp;summary_width=1050&amp;summary_lines=1</value>
-		<value condition="$EXP[layout_listings_visible_pictures]">chip_font=meta&amp;chip_row=960&amp;chip_gap=12&amp;chip_padding=12&amp;chip_upper=true&amp;summary_font=description_s&amp;summary_width=960&amp;summary_lines=5</value><!-- five: the file line takes the sixth (grp_listings_api) -->
+		<value condition="$EXP[layout_listings_visible_pictures]">chip_font=meta&amp;chip_row=960&amp;chip_gap=12&amp;chip_padding=12&amp;chip_upper=true&amp;summary_font=description_s&amp;summary_width=960&amp;summary_lines=5</value>
 		<value condition="$EXP[layout_index_visible_pictures]">chip_font=meta&amp;chip_row=780&amp;chip_gap=12&amp;chip_padding=12&amp;chip_upper=true&amp;summary_font=description_s&amp;summary_width=780&amp;summary_lines=2</value>
 	</variable>
 
-	<include name="grp_pictures_chips"><!-- medium, genre, collection, dimensions: the ones that fit the row whole, from the first; one that doesn't is left out (params_art_details) -->
+	<include name="grp_pictures_chips">
 		<control type="grouplist">
 			<left>$PARAM[left]</left>
 			<top>$PARAM[top]</top>
@@ -201,21 +203,19 @@
 		</control>
 	</include>
 
-	<!-- Index's and Exhibition's picture, whole (keep) under the nearest of 10 rounded masks spanning it as drawn, by the bar serve's picture_aspect (width ÷ height × 1000),
-	     split at the midpoints 530 · 612 · 730 · 894 · 1118 · 1369 · 1633 · 1886 · 2449 of 1:2 … 3:1; under 500 or over 3000 it's cropped to exactly 1:2 or 3:1 -->
-	<expression name="pictures_served">$EXP[progressbar_current_primary] + String.IsEqual(Container(9010).ListItem.Property(picture_path),ListItem.FileNameAndPath)</expression><!-- 9010 is the focused picture's: its file, which turns on the move's own frame,
-	     before the image would take the new texture; the cursor alone turns a frame or more later, when the onfocus writes it -->
-	<expression name="pictures_shaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + !String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression><!-- only once 9010 is this picture's, so a mask never swaps on screen -->
-	<expression name="pictures_unshaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression><!-- a picture Kodi can't measure: whole, as before -->
-	<variable name="texture_pictures_unserved"><!-- what needs no serve: a folder's art, or any picture while the helper's service isn't running; else none.
-		 Its image is never hidden, so its own crossfade fades it in and out -->
+	<!-- The file turns on the move's own frame; the cursor turns a frame or more later. -->
+	<expression name="pictures_served">$EXP[progressbar_current_primary] + String.IsEqual(Container(9010).ListItem.Property(picture_path),ListItem.FileNameAndPath)</expression>
+	<!-- Only once 9010 is this picture's, so a mask never swaps on screen. -->
+	<expression name="pictures_shaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + !String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression>
+	<expression name="pictures_unshaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression>
+	<variable name="texture_pictures_unserved">
 		<value condition="ListItem.IsFolder | String.IsEmpty(Window(home).Property(helper_active))">$VAR[texture_primary_square0]</value>
 	</variable>
-	<include name="img_pictures_band"><!-- one of img_pictures_shaped's kept bands: picture_aspect in [from, to), whole under its mask -->
+	<include name="img_pictures_band">
 		<param name="align" />
 		<param name="aligny" />
 		<param name="from" />
-		<param name="less" default="Less" /><!-- LessOrEqual for the last band, which takes 3:1 itself -->
+		<param name="less" default="Less" />
 		<param name="mask" />
 		<param name="to" />
 		<definition>
@@ -223,32 +223,31 @@
 				<visible>$EXP[pictures_shaped] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[from]) + Integer.Is$PARAM[less](Container(9010).ListItem.Property(picture_aspect),$PARAM[to])</visible>
 				<aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
 				<texture background="true" diffuse="$PARAM[mask]">$VAR[texture_primary_square0]</texture>
-				<include content="ani_visible_fade1x"><!-- reversible: a move mid-reveal fades out from where it is -->
+				<include content="ani_visible_fade1x">
 					<param name="reversible" value="true" />
 				</include>
 				<include content="ani_hidden_fade" />
 			</control>
 		</definition>
 	</include>
-	<include name="img_pictures_shaped"><!-- each image hides by its own <visible>, not a group's, so it never shows the last picture under a new mask; its hide fades the old picture
-		 out with its own mask (Kodi keeps the texture while a control animates out), and each reveal fades the new one in from 0. No fadetime: an image whose
-		 texture changes as it hides (here the frame after its Hidden fade ends, as the item moves) would keep the old one as a fading copy and draw it again on its reveal (GUIImage.cpp:338-348) -->
+	<!-- No fadetime: an image whose texture changes as it hides would redraw the old one on reveal. -->
+	<include name="img_pictures_shaped">
 		<param name="align" />
 		<param name="aligny" />
-		<param name="mask_16x9" /><!-- Index's is its panel's own -->
-		<param name="tall_left" /><!-- the 1:2 crop's rect, where keep draws an exact 1:2 picture -->
+		<param name="mask_16x9" />
+		<param name="tall_left" />
 		<param name="tall_width" />
 		<param name="view" />
-		<param name="wide_height" /><!-- the 3:1 crop's rect, where keep draws an exact 3:1 picture -->
+		<param name="wide_height" />
 		<param name="wide_top" />
 		<definition>
-			<control type="image"><!-- taller than 1:2: cropped to it (scale, centred), the mask spanning the crop's rect -->
+			<control type="image">
 				<visible>$EXP[pictures_shaped] + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),500)</visible>
 				<left>$PARAM[tall_left]</left>
 				<width>$PARAM[tall_width]</width>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_1x2.png">$VAR[texture_primary_square0]</texture>
-				<include content="ani_visible_fade1x"><!-- reversible: a move mid-reveal fades out from where it is -->
+				<include content="ani_visible_fade1x">
 					<param name="reversible" value="true" />
 				</include>
 				<include content="ani_hidden_fade" />
@@ -324,13 +323,13 @@
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_3x1.png" />
 				<param name="to" value="3000" />
 			</include>
-			<control type="image"><!-- wider than 3:1: cropped to it, as the 1:2 crop -->
+			<control type="image">
 				<visible>$EXP[pictures_shaped] + Integer.IsGreater(Container(9010).ListItem.Property(picture_aspect),3000)</visible>
 				<top>$PARAM[wide_top]</top>
 				<height>$PARAM[wide_height]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_3x1.png">$VAR[texture_primary_square0]</texture>
-				<include content="ani_visible_fade1x"><!-- reversible: a move mid-reveal fades out from where it is -->
+				<include content="ani_visible_fade1x">
 					<param name="reversible" value="true" />
 				</include>
 				<include content="ani_hidden_fade" />

@@ -2,9 +2,9 @@
 <xml>
 	<mapping>infoscreen</mapping>
 	<includes>
-		<!-- Info dialog rail containers, one include per dialog, mounted in its rails grouplist 3600 (blk_infoscreen_rails).
-		     Each loads behind its dialog's gate (load), shows for its item types when the item qualifies (visible) and has
-		     items (hide: empty, or two_plus for two); Back refocuses the tab row (the music OSD's close it). -->
+
+	<!-- Info dialog rail containers, their layouts and the rails_reset list. -->
+
 		<template>
 			<index start="3200" />
 			<include name="infoscreen_containers_{window}">
@@ -39,13 +39,12 @@
 				</include>
 			</include>
 		</template>
-		<!-- Info dialog rail layouts (single layer only; marquee has no art layer), visible while the rail has focus.
-		     One include per dialog, mounted after its rails by blk_infoscreen_rails: each loads only its own rails' layouts, behind the same gate. -->
 		<template>
 			<index start="3200" />
 			<filter>not In({layout}, [marquee])</filter>
 			<include name="infoscreen_layouts_{window}">
-				<include content="grp_wrapper" condition="{load}"><!-- the rail's own visible: a layer for another item type is never processed -->
+				<!-- The rail's own visible, so a layer for another item type is never processed. -->
+				<include content="grp_wrapper" condition="{load}">
 					<param name="visible" value="{visible}" />
 					<include content="widget_layout_wrapper">
 						<param name="addon_icon" value="false" />
@@ -61,12 +60,11 @@
 				</include>
 			</include>
 		</template>
-		<!-- The rails this item shows, "|" joined on the dialog's rail_ids for the helper's rails_reset (loads.xml), which puts each
-		     back at its first item as its items land. Each row's $INFO reads the writes before it, as Kodi resolves an action's labels
-		     as it runs it (Application.cpp:3106); its condition is read before any row runs (GUIAction.cpp). Both dialogs in one include -->
+		<!-- Each row's $INFO reads the writes before it; its condition is read before any row runs. -->
 		<template>
 			<index start="3200" />
-			<filter>not In({window}, [addoninformation, musicosd, artist])</filter><!-- Kodi binds add-on info's list 50 after <onload>, at item 0; the music OSD resets its own; the artist page is no info dialog -->
+			<!-- Kodi binds add-on info's list 50 after onload, at item 0. -->
+			<filter>not In({window}, [addoninformation, musicosd, artist])</filter>
 			<include name="atr_infoscreen_rail_reset">
 				<onload condition="{visible}">SetProperty(rail_ids,{id}$INFO[Window.Property(rail_ids),|,])</onload>
 			</include>
