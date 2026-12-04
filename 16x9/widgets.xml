@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/widgets.md -->
+	<!-- Widget rails for Home, Search, info dialogs and the music OSD: containers, clicks, hooks, dual tabs. -->
 
 	<include name="atr_widget_focus_props">
-		<!-- Shared widget focus bookkeeping: region reset, the autoscroll id (inert on the default), search recall, unfocus clears. -->
 		<param name="autoscroll" default="false" />
-		<param name="click" default="none" /><!-- atr_widget_click_{click}; none keeps the list's own click -->
-		<param name="hub_props" default="true" /><!-- false for rails in a dialog: Home's and Search's props belong to the window underneath -->
+		<param name="click" default="none" />
+		<!-- False for rails in a dialog: Home's and Search's props belong to the window underneath. -->
+		<param name="hub_props" default="true" />
 		<definition>
 			<include content="atr_region_reset">
 				<param name="region" value="$PARAM[id]" />
@@ -21,50 +21,53 @@
 		</definition>
 	</include>
 
-	<include name="atr_widget_hub_props"><!-- Home's autoscroll id and Search's rail recall, kept in Window(home) props -->
+	<include name="atr_widget_hub_props">
 		<onfocus condition="$PARAM[autoscroll]">SetProperty(autoscroll_id,$PARAM[id],home)</onfocus>
 		<onfocus>SetProperty(search_recall,$PARAM[id],home)</onfocus>
 		<onunfocus>ClearProperty(autoscroll_id,home)</onunfocus>
 		<onunfocus>ClearProperty(from_search_edit,home)</onunfocus>
 	</include>
 
-	<include name="atr_widget_content"><!-- a rail's list provider; even an empty <content> makes one, which ignores Kodi's own bind -->
+	<!-- Even an empty <content> makes a provider, which ignores Kodi's own bind. -->
+	<include name="atr_widget_content">
 		<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="$PARAM[limit]" browse="never">$PARAM[content]</content>
 	</include>
 
-	<include name="atr_widget_hide_empty"><!-- an empty rail hides once loaded, so it never strands the focused rail off a grouplist page;
-	     while its item qualifies (visible) allowhiddenfocus keeps it loading, so a new URL brings it back -->
+	<!-- Hides once loaded so it never strands focus off a grouplist page; allowhiddenfocus keeps it loading for a new URL. -->
+	<include name="atr_widget_hide_empty">
 		<visible allowhiddenfocus="$PARAM[visible]">Integer.IsGreater(Container($PARAM[id]).NumItems,0) | Container($PARAM[id]).IsUpdating</visible>
 	</include>
 
-	<include name="atr_widget_hide_none"><!-- no hide: the rail keeps only its own visible. Keep this comment: an include with no child node isn't registered --></include>
+	<include name="atr_widget_hide_none"><!-- No hide: the rail keeps only its own visible; this comment keeps the include registered. --></include>
 
-	<include name="atr_widget_hide_two_plus"><!-- as hide_empty below two items, but disabled: a hidden disabled rail can't focus, so it refetches
-	     only on dialog open (allowhiddenfocus does nothing); a rail whose URL changes in the dialog takes empty -->
+	<!-- Disabled: a hidden disabled rail can't focus, so it refetches only on dialog open. -->
+	<include name="atr_widget_hide_two_plus">
 		<visible allowhiddenfocus="$PARAM[visible]">Integer.IsGreater(Container($PARAM[id]).NumItems,1) | Container($PARAM[id]).IsUpdating</visible>
 		<enable>Integer.IsGreater(Container($PARAM[id]).NumItems,1)</enable>
 	</include>
 
-	<include name="atr_widget_click_info"><!-- info dialog rails: a library item's info opens in place (path tracing), a season browses, the rest keep the list's click -->
+	<include name="atr_widget_click_info">
 		<param name="id" />
 		<definition>
-			<include content="atr_infoscreen_browse"><!-- seasons can't be opened from the helper -->
+			<!-- Seasons can't be opened from the helper. -->
+			<include content="atr_infoscreen_browse">
 				<param name="condition" value="String.IsEqual(Container($PARAM[id]).ListItem.DBType,season)" />
 				<param name="path" value="$INFO[ListItem.FolderPath]" />
 			</include>
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)">SetFocus(4611)</onclick><!-- the dialog's own item (Collection, Episodes) goes back up to the tab row, with no hop
-			     (info_dbid and info_key are the dialog's: an onclick reads the topmost dialog's properties) -->
+			<!-- An onclick reads the topmost dialog's properties, so info_dbid and info_key are the dialog's. -->
+			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)">SetFocus(4611)</onclick>
 			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)]">SetProperty(info_hop,forward,home)</onclick>
 			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)]">RunScript(script.copacetic.helper,action=info,"dbtype=$INFO[ListItem.DBType]","dbid=$INFO[ListItem.DBID]")</onclick>
-			<onclick condition="!String.IsEmpty(Window(home).Property(info_hop))">noop</onclick><!-- a click during a hop does nothing, never the list's own click -->
+			<onclick condition="!String.IsEmpty(Window(home).Property(info_hop))">noop</onclick>
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_none"><!-- no override: the list provider's own click -->
-		<definition><!-- nothing --></definition>
+	<include name="atr_widget_click_none">
+		<definition><!-- Nothing: the list keeps its own click. --></definition>
 	</include>
 
-	<include name="atr_widget_click_musicosd_open"><!-- the music OSD's albums and artists: Kodi opens no window over a modal dialog (ActivateWindow), so the OSD closes first -->
+	<!-- Kodi opens no window over a modal dialog (ActivateWindow), so the OSD closes first. -->
+	<include name="atr_widget_click_musicosd_open">
 		<param name="id" />
 		<definition>
 			<onclick>Dialog.Close(musicosd,true)</onclick>
@@ -73,14 +76,15 @@
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_open_album"><!-- albums open by id, so Back returns to the albums list, not the widget's node -->
+	<!-- By id, so Back returns to the albums list, not the widget's node. -->
+	<include name="atr_widget_click_open_album">
 		<param name="condition" default="true" />
 		<definition>
 			<onclick condition="$PARAM[condition]">ActivateWindow(music,"musicdb://albums/$INFO[ListItem.DBID]/",return)</onclick>
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_play_all"><!-- songs: play the whole list from the clicked song -->
+	<include name="atr_widget_click_play_all">
 		<param name="condition" default="true" />
 		<param name="id" />
 		<definition>
@@ -88,37 +92,38 @@
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_musicosd_play"><!-- the music OSD's album and Top songs rails: play on from the song, then back to the grid on the art, out of the rails
-	     while they refetch for the new queue; the helper puts the Playlist rail on its first song once it has (select) -->
+	<include name="atr_widget_click_musicosd_play">
 		<param name="id" />
 		<definition>
 			<onclick>RunScript(script.copacetic.helper,action=play_items,id=$PARAM[id],type=music,method=from_here,select=3220)</onclick>
-			<onclick>SetFocus(4732)</onclick><!-- Play/Pause, the OSD's default -->
+			<onclick>SetFocus(4732)</onclick>
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_playlist_goto"><!-- the music queue: play on from the song, keeping the queue (the list's own click plays it alone) -->
+	<!-- The list's own click would play the song alone. -->
+	<include name="atr_widget_click_playlist_goto">
 		<param name="id" />
 		<definition>
 			<onclick>RunScript(script.copacetic.helper,action=playlist_goto,position=$INFO[Container($PARAM[id]).CurrentItem])</onclick>
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_speed_dial"><!-- a song starts a mix seeded by it; albums, artists and playlists open (the list's own click) -->
+	<include name="atr_widget_click_speed_dial">
 		<param name="id" />
 		<definition>
 			<onclick condition="String.IsEqual(Container($PARAM[id]).ListItem.DBType,song)">RunScript(script.copacetic.helper,action=start_mix,type=song,id=$INFO[ListItem.DBID])</onclick>
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_daily_mix"><!-- a daily mix card plays the mix it names (start_mix type=daily: the helper's list, kept until midnight); this replaces the card's own click, which would open the genre -->
+	<!-- Replaces the card's own click, which would open the genre. -->
+	<include name="atr_widget_click_daily_mix">
 		<param name="id" />
 		<definition>
 			<onclick>RunScript(script.copacetic.helper,action=start_mix,type=daily,id=$INFO[Container($PARAM[id]).ListItem.Property(mix_genreid)])</onclick>
 		</definition>
 	</include>
 
-	<include name="atr_widget_click_tabs"><!-- group bodies: the focused tab's own click (tab item property); no match keeps the list's own click -->
+	<include name="atr_widget_click_tabs">
 		<param name="id" />
 		<definition>
 			<include content="atr_widget_click_open_album">
@@ -132,11 +137,10 @@
 	</include>
 
 	<include name="atr_hosted_exits">
-		<!-- Exit navigation for hosted widget bodies. Up: previous unit, else the menu (3000). Down: next unit.
-		     Fallback rows must be bare ids, not builtins (notes: atr_hosted_exits). -->
+		<!-- Fallback rows must be bare ids, not builtins. -->
 		<param name="bar_fallback" default="false" />
 		<param name="next" default="0" />
-		<param name="prev" default="0" /><!-- solo-hosted fallback: previous rail; duals only reach it when the tab is hidden -->
+		<param name="prev" default="0" />
 		<param name="up_target" default="0" />
 		<definition>
 			<onup condition="Control.IsVisible($PARAM[up_target])">$PARAM[up_target]</onup>
@@ -159,7 +163,7 @@
 		<param name="time" default="0.5x" />
 		<definition>
 			<animation type="Conditional" condition="![$PARAM[condition]]" reversible="false">
-				<effect type="slide" start="0,660" end="0,0" time="0" /><!-- layout = resting position; entrance travel matches efx_widget_visible -->
+				<effect type="slide" start="0,660" end="0,0" time="0" />
 				<effect type="fade" start="100" end="0" time="0" />
 			</animation>
 			<animation type="Conditional" condition="$PARAM[condition]" reversible="false">
@@ -169,27 +173,29 @@
 		</definition>
 	</include>
 
-	<include name="blk_focus_hooks_widgets"><!-- per-item focus hooks for every widget / search rail's focusedlayout -->
+	<include name="blk_focus_hooks_widgets">
 		<param name="autoplay" />
-		<param name="constructed" default="true" /><!-- false for grid/marquee rails: no slot hooks or parallax -->
+		<param name="constructed" default="true" />
 		<param name="parallax" default="false" />
-		<param name="serve" default="rail" /><!-- btn_serve_settle_{serve}: rail (Home's, Search's), infoscreen (an info dialog's), musicosd (the music OSD's), artist (the artist page's) -->
+		<param name="serve" default="rail" />
 		<definition>
 			<include content="btn_hidden_focus">
 				<param name="constructed" value="$PARAM[constructed]" />
 				<param name="cursor_covered" value="$EXP[serve_covered_$PARAM[serve]]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="parallax" value="$PARAM[parallax]" />
-				<param name="ready_artwork" value="$EXP[ready_artwork_$PARAM[window]]" /><!-- Home, search and info rails share these hooks and rail ids, but judge art by their own window's art types (Search's is its region's own name) -->
-				<param name="visit_hold" value="[$PARAM[autoplay]] + Control.HasFocus($PARAM[id]) + String.IsEqual(Window(home).Property(focus_region),$PARAM[id]) + String.IsEqual(Window(home).Property(trailer_played_item),Container($PARAM[id]).ListItem.Label)" /><!-- inline, not $EXP[trailer_refresh_widgets_N]: search rails share this block and have no such expression -->
+				<!-- Home, search and info rails share these hooks but judge art by their own window's art types. -->
+				<param name="ready_artwork" value="$EXP[ready_artwork_$PARAM[window]]" />
+				<!-- Inline, not $EXP[trailer_refresh_widgets_N]: search rails share this block and have no such expression. -->
+				<param name="visit_hold" value="[$PARAM[autoplay]] + Control.HasFocus($PARAM[id]) + String.IsEqual(Window(home).Property(focus_region),$PARAM[id]) + String.IsEqual(Window(home).Property(trailer_played_item),Container($PARAM[id]).ListItem.Label)" />
 			</include>
 			<include content="btn_serve_settle_$PARAM[serve]" />
-			<include content="btn_window_landing" /><!-- Home reopens on the rail it was left on -->
+			<include content="btn_window_landing" />
 			<include content="blk_parallax_buttons" condition="$PARAM[parallax]">
 				<param name="id" value="$PARAM[id]" />
 			</include>
 			<include content="btn_trailer" condition="$PARAM[autoplay]">
-				<param name="focus_ids" value="$PARAM[id],$PARAM[id]0" /><!-- the widget and its dual tab -->
+				<param name="focus_ids" value="$PARAM[id],$PARAM[id]0" />
 				<param name="source_prefix" value="$PARAM[id]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
@@ -197,17 +203,18 @@
 	</include>
 
 	<include name="ctn_widget">
-		<param name="hide" default="none" /><!-- atr_widget_hide_{hide}: empty hides the rail below one item, two_plus below two -->
+		<param name="hide" default="none" />
 		<param name="layout_height" default="320" />
 		<param name="layout_width" default="640" />
 		<param name="limit" />
-		<param name="onleft_vertical" default="SetFocus(3000)" /><!-- Left with the vertical menu style: Home's menu; windows without it pass their own -->
-		<param name="onleft_when" default="true" /><!-- when Left runs onleft; otherwise Left at the first item wraps to the last. Info rails pass the counts too small to wrap -->
+		<param name="onleft_vertical" default="SetFocus(3000)" />
+		<param name="onleft_when" default="true" />
 		<param name="parallax" default="false" />
-		<param name="provider" default="true" /><!-- false for an info dialog's list 50: no <content>, so Kodi binds its own items and runs its own click -->
+		<!-- False for an info dialog's list 50: no <content>, so Kodi binds its own items and runs its own click. -->
+		<param name="provider" default="true" />
 		<param name="sortby" />
 		<param name="sortorder" default="descending" />
-		<param name="wrap_from" default="2" /><!-- the item count Right first wraps at -->
+		<param name="wrap_from" default="2" />
 		<definition>
 			<control type="fixedlist" id="$PARAM[id]">
 				<visible>$PARAM[visible]</visible>
@@ -219,7 +226,7 @@
 				<viewtype label="$PARAM[view]">$PARAM[viewtype]</viewtype>
 				<itemlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
 					<include content="img_layout_preload">
-						<param name="texture" value="$PARAM[texture_item]" /><!-- the cell's own item, at the rail's own art setting -->
+						<param name="texture" value="$PARAM[texture_item]" />
 					</include>
 				</itemlayout>
 				<focusedlayout width="$PARAM[layout_width]" height="$PARAM[layout_height]">
@@ -233,7 +240,8 @@
 				</focusedlayout>
 				<onleft condition="[$PARAM[onleft_when]] + !String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft]</onleft>
 				<onleft condition="[$PARAM[onleft_when]] + String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft_vertical]</onleft>
-				<onright condition="Integer.IsLess(Container($PARAM[id]).NumItems,$PARAM[wrap_from])">noop</onright><!-- no wrap onto itself, which still pulses OnNext -->
+				<!-- No wrap onto itself, which still pulses OnNext. -->
+				<onright condition="Integer.IsLess(Container($PARAM[id]).NumItems,$PARAM[wrap_from])">noop</onright>
 				<onback>$PARAM[onback]</onback>
 				<include content="atr_widget_content" condition="$PARAM[provider]">
 					<param name="content" value="$PARAM[content]" />
@@ -261,7 +269,7 @@
 		</definition>
 	</include>
 
-	<include name="atr_dual_tab_nav"><!-- Dual-widget tab: region reset, exits and the hidden button that resets the body on refresh -->
+	<include name="atr_dual_tab_nav">
 		<include content="atr_region_reset">
 			<param name="artwork_interrupt" value="true" />
 			<param name="region" value="$PARAM[id]" />
@@ -273,7 +281,7 @@
 		<focusedlayout>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<!-- reset dualwidget position on container refresh; a grid body (a panel: Control.Move steps a column) is selected by index -->
+				<!-- A grid body is a panel, where Control.Move steps a column, so it is selected by index. -->
 				<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + String.IsEmpty(Container($PARAM[id]).Row) + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],$INFO[Container($PARAM[id]).CurrentItem,-])</onfocus>
 				<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + String.IsEmpty(Container($PARAM[id]).Row) + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],1)</onfocus>
 				<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEmpty(Container($PARAM[id]).Row) + Integer.IsGreater(Container($PARAM[id]).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=$PARAM[id])</onfocus>
@@ -284,10 +292,11 @@
 					<param name="id" value="$PARAM[id]0" />
 				</include>
 				<include content="atr_blur_hold_release" />
-				<onfocus condition="String.IsEmpty(Window(home).Property(artwork_visit)) | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Tab,home)</onfocus><!-- a tab scroll rebinds the body with no body hook, and an entry landing on the tab finds no visit: stamp here, so the body's typewriter row is live and 9300's identity has a visit -->
-				<include content="atr_serve_move"><!-- and serve its bar: the body's item changed under the tab -->
+				<!-- A tab scroll rebinds the body with no body hook, so the visit is stamped here. -->
+				<onfocus condition="String.IsEmpty(Window(home).Property(artwork_visit)) | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Tab,home)</onfocus>
+				<include content="atr_serve_move">
 					<param name="condition" value="String.IsEmpty(Window(home).Property(artwork_visit)) | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext" />
-					<param name="container" value="$PARAM[id]" /><!-- the body -->
+					<param name="container" value="$PARAM[id]" />
 					<param name="position" value="$INFO[Container($PARAM[id]0).CurrentItem]" />
 				</include>
 			</control>
@@ -300,7 +309,8 @@
 			<include content="ctn_navigator">
 				<param name="id" value="$PARAM[id]0" />
 				<param name="orientation" value="horizontal" />
-				<param name="region" value="landing" /><!-- a trailer detour can bring Home back on a tab -->
+				<!-- A trailer detour can bring Home back on a tab. -->
+				<param name="region" value="landing" />
 				<param name="view" value="tab" />
 				<param name="viewtype" value="tab" />
 				<param name="visible" value="$PARAM[visible]" />
@@ -314,7 +324,7 @@
 			<include content="$PARAM[widget]">
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
-				<param name="click" value="$PARAM[click]" /><!-- unset (drilldown) is dropped, so the body keeps none -->
+				<param name="click" value="$PARAM[click]" />
 				<param name="content" value="$PARAM[content]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="layout_height" value="$PARAM[layout_height]" />
@@ -337,7 +347,8 @@
 	</include>
 
 	<include name="atr_dual_tab_content_path">
-		<content sortby="$VAR[sortby_$PARAM[id]0]" browse="never">$PARAM[content]</content><!-- the rail's tab sort (source order, or label for a videodb:// or musicdb:// list of groups); a sort of none re-fetches on every player event -->
+		<!-- A sort of none re-fetches on every player event. -->
+		<content sortby="$VAR[sortby_$PARAM[id]0]" browse="never">$PARAM[content]</content>
 	</include>
 
 	<include name="atr_dual_tab_content_items">
@@ -348,8 +359,7 @@
 		</content>
 	</include>
 
-	<!-- Hosted dual: grid/marquee bodies render internally, so both children sit at real layout
-	     coordinates in one viewport-sized unit (notes: Hosted dual). -->
+	<!-- Grid and marquee bodies render internally, so both children sit at real layout coordinates in one viewport-sized unit. -->
 	<include name="atr_none">
 		<control type="group" />
 	</include>
@@ -361,10 +371,11 @@
 			<include content="ctn_navigator">
 				<param name="id" value="$PARAM[id]0" />
 				<param name="orientation" value="horizontal" />
-				<param name="region" value="landing" /><!-- a trailer detour can bring Home back on a tab -->
+				<!-- A trailer detour can bring Home back on a tab. -->
+				<param name="region" value="landing" />
 				<param name="view" value="tab" />
 				<param name="viewtype" value="tab" />
-				<param name="visible" value="true" /><!-- wrapper owns hub visibility -->
+				<param name="visible" value="true" />
 				<include content="atr_dual_tab_nav">
 					<param name="id" value="$PARAM[id]" />
 					<param name="onback" value="$PARAM[onback]" />
@@ -376,7 +387,6 @@
 					<param name="limit" value="$PARAM[limit]" />
 					<param name="runtime_id" value="$PARAM[runtime_id]" />
 				</include>
-				<!-- exits: id-based rows; Up goes to prev while it is visible, else to the menu (3000) -->
 				<onup condition="Control.IsVisible($PARAM[prev])">$PARAM[prev]</onup>
 				<onup>3000</onup>
 				<ondown>$PARAM[id]</ondown>
@@ -385,12 +395,12 @@
 	</include>
 
 	<include name="ctn_widget_hosted">
-		<param name="entry" default="" /><!-- defaultcontrol: the tab ({id}0) for duals; empty for bare hosts, so focus falls to the body -->
-		<param name="navigator" default="atr_none" /><!-- blk_dual_navigator for duals; atr_none = bare (solo) host -->
-		<param name="reveal_hold" default="false" /><!-- duals: Control.IsVisible(updating latch); bare hosts never hold -->
+		<param name="entry" default="" />
+		<param name="navigator" default="atr_none" />
+		<param name="reveal_hold" default="false" />
 		<param name="runtime_id" default="" />
 		<param name="tab_content" default="atr_dual_tab_content_path" />
-		<param name="up_target" default="0" /><!-- body up: the tab ({id}0) for duals; bare hosts fall back to prev in atr_hosted_exits -->
+		<param name="up_target" default="0" />
 		<definition>
 			<control type="group" id="$PARAM[id]5">
 				<visible>$PARAM[visible]</visible>
@@ -433,7 +443,7 @@
 					<param name="target" value="$PARAM[target]" />
 					<param name="texture_item" value="$PARAM[texture_item]" />
 					<param name="up_target" value="$PARAM[up_target]" />
-					<param name="visible" value="true" /><!-- wrapper owns hub visibility -->
+					<param name="visible" value="true" />
 					<param name="window" value="$PARAM[window]" />
 					<param name="wrap_from" value="$PARAM[wrap_from]" />
 				</include>
@@ -442,7 +452,8 @@
 	</include>
 
 	<include name="ctn_widget_drilldown">
-		<param name="dual" default="ctn_widget_dual" /><!-- routed: ctn_widget_hosted for grid/marquee layouts (dual config field) -->
+		<!-- The builder swaps in ctn_widget_hosted for grid and marquee layouts (dual config field). -->
+		<param name="dual" default="ctn_widget_dual" />
 		<param name="parallax" default="false" />
 		<param name="widget" default="ctn_widget" />
 		<definition>
@@ -458,7 +469,7 @@
 				<param name="layout_height" value="$PARAM[layout_height]" />
 				<param name="layout_width" value="$PARAM[layout_width]" />
 				<param name="limit" value="$PARAM[limit]" />
-				<param name="marquee_height" value="$PARAM[marquee_height]" /><!-- hosted marquee: the rail's rows setting -->
+				<param name="marquee_height" value="$PARAM[marquee_height]" />
 				<param name="marquee_offset" value="$PARAM[marquee_offset]" />
 				<param name="marquee_top" value="$PARAM[marquee_top]" />
 				<param name="navigator" value="blk_dual_navigator" />
@@ -470,11 +481,11 @@
 				<param name="orientation" value="$PARAM[orientation]" />
 				<param name="parallax" value="$PARAM[parallax]" />
 				<param name="prev" value="$PARAM[prev]" />
-				<param name="reveal_hold" value="Control.IsVisible($PARAM[updating_latch])" /><!-- hosted path: tab rebinds wait out the updating latch -->
+				<param name="reveal_hold" value="Control.IsVisible($PARAM[updating_latch])" />
 				<param name="size" value="$PARAM[size]" />
 				<param name="sortby" value="$PARAM[sortby]" />
 				<param name="sortorder" value="$PARAM[sortorder]" />
-				<param name="tab_path" value="$PARAM[content]" /><!-- hosted path: tab browse path as param -->
+				<param name="tab_path" value="$PARAM[content]" />
 				<param name="target" value="$PARAM[target]" />
 				<param name="texture_item" value="$PARAM[texture_item]" />
 				<param name="up_target" value="$PARAM[id]0" />
@@ -484,13 +495,15 @@
 				<param name="widget" value="$PARAM[widget]" />
 				<param name="window" value="$PARAM[window]" />
 				<param name="wrap_from" value="$PARAM[wrap_from]" />
-				<content sortby="$VAR[sortby_$PARAM[id]0]" browse="never">$PARAM[content]</content><!-- plain path only; dropped when hosted (nesting is one level deep). Sort as atr_dual_tab_content_path -->
+				<!-- Plain path only: dropped when hosted, as nesting is one level deep. -->
+				<content sortby="$VAR[sortby_$PARAM[id]0]" browse="never">$PARAM[content]</content>
 			</include>
 		</definition>
 	</include>
 
 	<include name="ctn_widget_group">
-		<param name="dual" default="ctn_widget_dual" /><!-- routed: ctn_widget_hosted for grid/marquee layouts (dual config field) -->
+		<!-- The builder swaps in ctn_widget_hosted for grid and marquee layouts (dual config field). -->
+		<param name="dual" default="ctn_widget_dual" />
 		<param name="parallax" default="false" />
 		<param name="widget" default="ctn_widget" />
 		<definition>
@@ -498,7 +511,7 @@
 				<param name="art" value="$PARAM[art]" />
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
-				<param name="click" value="tabs" /><!-- atr_widget_click_tabs: each tab's own click -->
+				<param name="click" value="tabs" />
 				<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.Property(path)]" />
 				<param name="entry" value="$PARAM[id]0" />
 				<param name="grid_height" value="$PARAM[grid_height]" />
@@ -507,7 +520,7 @@
 				<param name="layout_height" value="$PARAM[layout_height]" />
 				<param name="layout_width" value="$PARAM[layout_width]" />
 				<param name="limit" value="$PARAM[limit]" />
-				<param name="marquee_height" value="$PARAM[marquee_height]" /><!-- hosted marquee: the rail's rows setting -->
+				<param name="marquee_height" value="$PARAM[marquee_height]" />
 				<param name="marquee_offset" value="$PARAM[marquee_offset]" />
 				<param name="marquee_top" value="$PARAM[marquee_top]" />
 				<param name="navigator" value="blk_dual_navigator" />
@@ -519,12 +532,12 @@
 				<param name="orientation" value="$PARAM[orientation]" />
 				<param name="parallax" value="$PARAM[parallax]" />
 				<param name="prev" value="$PARAM[prev]" />
-				<param name="reveal_hold" value="Control.IsVisible($PARAM[updating_latch])" /><!-- hosted path: tab rebinds wait out the updating latch -->
+				<param name="reveal_hold" value="Control.IsVisible($PARAM[updating_latch])" />
 				<param name="runtime_id" value="$PARAM[runtime_id]" />
 				<param name="size" value="$PARAM[size]" />
 				<param name="sortby" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortby)]" />
 				<param name="sortorder" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortorder)]" />
-				<param name="tab_content" value="atr_dual_tab_content_items" /><!-- hosted path -->
+				<param name="tab_content" value="atr_dual_tab_content_items" />
 				<param name="target" value="$INFO[Container($PARAM[id]0).ListItem.Property(target)]" />
 				<param name="texture_item" value="$PARAM[texture_item]" />
 				<param name="up_target" value="$PARAM[id]0" />
@@ -536,30 +549,32 @@
 				<param name="wrap_from" value="$PARAM[wrap_from]" />
 				<content>
 					<include content="tabs_items_$PARAM[runtime_id]">
-						<param name="limit" value="$PARAM[limit]" /><!-- the group's limit, for the tabs' plugin URLs -->
+						<param name="limit" value="$PARAM[limit]" />
 					</include>
-				</content><!-- plain path only; dropped when hosted (nesting is one level deep) -->
+				<!-- Plain path only: dropped when hosted, as nesting is one level deep. -->
+				</content>
 			</include>
 		</definition>
 	</include>
 
-	<include name="prb_nowplaying_primary"><!-- no probes: a primary rail's slots read a bare ListItem, the focused rail's, so Home's window set holds them (prb_nowplaying_home).
-	     Keep this comment: an include with no child node isn't registered --></include>
+	<include name="prb_nowplaying_primary"><!-- No probes: a primary rail's slots read the focused rail's bare ListItem; this comment keeps the include registered. --></include>
 
 	<include name="widget_layout_wrapper">
-		<param name="ready" /><!-- the strips' ready_typewriter family: home, search, or an info rail's own infoscreen_{index} (a bare ListItem there is the dialog's item) -->
+		<!-- home, search, or an info rail's infoscreen_{index}: a bare ListItem there is the dialog's item. -->
+		<param name="ready" />
 		<definition>
-			<control type="group"><!-- as tpl_vues: the view makes way for a context menu thumb, unless its art is fullscreen -->
+			<control type="group">
 				<include content="ani_conditional_fade1x_delay1x">
 					<param name="condition" value="!$EXP[contextmenu_thumbnail] | $EXP[hud_art_fullscreen_$PARAM[window]]" />
 				</include>
-				<include content="prb_nowplaying_$PARAM[texture_prefix]"><!-- before the view, so its slots read this frame's tests -->
+				<!-- Before the view, so its slots read this frame's tests. -->
+				<include content="prb_nowplaying_$PARAM[texture_prefix]">
 					<param name="visible" value="$PARAM[visible]" />
 				</include>
 				<include content="vue_$PARAM[layout]$PARAM[vue_art]">
 					<param name="addon_icon" value="$PARAM[addon_icon]" />
 					<param name="ani_visible" value="efx_widget_visible" />
-					<param name="body" value="false" /><!-- hubs mount one shared body (blk_showcase_body_hub, blk_billboard_body_hub) -->
+					<param name="body" value="false" />
 					<param name="id" value="$PARAM[id]" />
 					<param name="nowplaying" value="$PARAM[nowplaying]" />
 					<param name="overlay_dim" value="$EXP[overlay_modal_$PARAM[window]]" />
@@ -567,7 +582,7 @@
 					<param name="region" value="hub" />
 					<param name="secondary" value="false" />
 					<param name="texture_prefix" value="$PARAM[texture_prefix]" />
-					<param name="transition_scope" value="$PARAM[window]_$PARAM[id]" /><!-- a reel rail's own transition (vue_reel_poster) -->
+					<param name="transition_scope" value="$PARAM[window]_$PARAM[id]" />
 					<param name="visible" value="$PARAM[visible]" />
 					<param name="window" value="$PARAM[window]" />
 				</include>
@@ -576,7 +591,6 @@
 		</definition>
 	</include>
 
-	<!-- The autoscroll dots' exit ghosts: a step on or back with a dot to ride off and one coming in (each ghost, the row's slide, the edge dot's fade) -->
 	<expression name="autoscroll_ghost_next">$EXP[container_onnext_widgets] + !String.IsEmpty(ListItemNoWrap(-3).Label) + !String.IsEmpty(ListItemNoWrap(2).Label)</expression>
 	<expression name="autoscroll_ghost_prev">$EXP[container_onprev_widgets] + !String.IsEmpty(ListItemNoWrap(3).Label) + !String.IsEmpty(ListItemNoWrap(-2).Label)</expression>
 
@@ -590,20 +604,18 @@
 				<bottom>15</bottom>
 				<width>104</width>
 				<height>30</height>
-				<animation effect="slide" end="930,-510" time="0" condition="$PARAM[vertical]">Conditional</animation><!-- vertical views: turned clockwise in place, then moved to the right edge, 15 in, centred -->
-				<include content="ani_conditional_rotate270"><!-- Kodi angles run anticlockwise, so 270 turns the dots a quarter clockwise (previous up, next down); listed before the entrances, so they still zoom and slide about the dots themselves -->
+				<animation effect="slide" end="930,-510" time="0" condition="$PARAM[vertical]">Conditional</animation>
+				<!-- Kodi angles run anticlockwise, so 270 turns the dots a quarter clockwise; before the entrances, so they zoom about the dots. -->
+				<include content="ani_conditional_rotate270">
 					<param name="condition" value="$PARAM[vertical]" />
 				</include>
 				<include content="efx_txt_entrance" />
-				<!-- background -->
 				<control type="image">
 					<texture colordiffuse="squidink">controls/DotBackground.png</texture>
 				</control>
-				<!-- exit ghosts: absolute, outside the grouplist -->
-				<!-- on next: departed dot rides off the left edge -->
 				<include content="tpl_dot">
 					<param name="visible" value="$EXP[autoscroll_ghost_next]" />
-					<visible>$EXP[container_onnext_widgets] | [!$EXP[container_onprev_widgets] + [!$EXP[container_scrolling_hub_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]</visible><!-- next-ghost guard -->
+					<visible>$EXP[container_onnext_widgets] | [!$EXP[container_onprev_widgets] + [!$EXP[container_scrolling_hub_prev] | !String.IsEqual(Window(home).Property(LastScroll),Prev)]]</visible>
 					<left>12</left>
 					<centertop>50%</centertop>
 					<animation type="Hidden" reversible="false">
@@ -611,10 +623,9 @@
 						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
 					</animation>
 				</include>
-				<!-- on prev: mirror, off the right edge -->
 				<include content="tpl_dot">
 					<param name="visible" value="$EXP[autoscroll_ghost_prev]" />
-					<visible>$EXP[container_onprev_widgets] | [!$EXP[container_onnext_widgets] + [!$EXP[container_scrolling_hub_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]</visible><!-- prev-ghost guard -->
+					<visible>$EXP[container_onprev_widgets] | [!$EXP[container_onnext_widgets] + [!$EXP[container_scrolling_hub_next] | !String.IsEqual(Window(home).Property(LastScroll),Next)]]</visible>
 					<left>84</left>
 					<centertop>50%</centertop>
 					<animation type="Hidden" reversible="false">
@@ -622,7 +633,6 @@
 						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
 					</animation>
 				</include>
-				<!-- main row: a grouplist, up to four dots either side of the focused one -->
 				<control type="grouplist">
 					<left>12</left>
 					<right>12</right>

@@ -1,42 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- The video OSD and the player states under it: black bars, top bar, button row and seek bar on a fixed grid.
-	     Notes: coding-notes/copacetic/skin/osd.md -->
+	<!-- Video OSD and the player states under it: black bars, top bar, button row and seek bar. -->
 
-	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.ChapterCount,0) + !Window.IsActive(videobookmarks) + !$EXP[osd_skip_pending] + [Control.HasFocus(60) | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression><!-- the chapter over the elapsed
-	     time, the bookmarks rail down: scrubbing the OSD's slider, or a chapter jump just made (the helper's player_seek_chapter), whose offset Kodi doesn't report reliably -->
+	<!-- After a chapter jump it reads the helper's player_seek_chapter: Kodi doesn't report that offset reliably. -->
+	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.ChapterCount,0) + !Window.IsActive(videobookmarks) + !$EXP[osd_skip_pending] + [Control.HasFocus(60) | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression>
 	<expression name="osd_clearlogo_present">!String.IsEmpty(VideoPlayer.Art(clearlogo)) | !String.IsEmpty(VideoPlayer.Art(tvshow.clearlogo))</expression>
-	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression><!-- a dialog the OSD opens or leads to: at zorder 2, or a rail item's info (1), Kodi draws it under VideoOSD (3); the keyboard and file browser (3) tie and draw over it in open order. The whole OSD steps back either way -->
-	<expression name="osd_identity_episode">[!String.IsEmpty(VideoPlayer.TVShowTitle) + !String.IsEmpty(VideoPlayer.Episode)] | !String.IsEmpty(Window(home).Property(player_clean_episode))</expression><!-- an episode, the library's or a file named like one: the lockup's label takes two lines -->
-	<expression name="osd_info_screen">Window.IsVisible(fullscreeninfo) + !Player.Seeking + !Player.HasPerformedSeek(3) + !Player.Forwarding + !Player.Rewinding</expression><!-- the info screen is up and no seek is running: the seek bar's lockup and bar make way for its own identity and chrome line -->
-	<expression name="osd_livetv">VideoPlayer.Content(livetv)</expression><!-- a TV channel plays: the OSD loads its live branch (an include condition) -->
-	<expression name="osd_livetv_flag">!String.IsEqual(Control.GetLabel(6341),flags/blank.png)</expression><!-- the programme's age rating has a flag in the rating system (label_mpaa_player):
-	     the live title moves to 150 for it, in the OSD and the seek bar alike -->
-	<expression name="osd_livetv_rail_up">[Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide)] + Window.IsActive(videoosd)</expression><!-- over the OSD they are its rails (pvr-live.md); not the panel the Channels button opens as the OSD closes -->
-	<expression name="osd_livetv_unobstructed">$EXP[osd_unobstructed] + !Window.IsVisible(pvrguideinfo) + !Window.IsVisible(pvrtimersetting)</expression><!-- a rail's programme info (1), or the timer settings (2) a rail's Add timer or Edit timer opens, draws under the OSD: it steps back -->
-	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression><!-- the context menu (3) draws over the seek bar and info screen (2), and over VideoOSD (3) in open order, a tie; they still step aside, as for the shutdown menu -->
-	<expression name="osd_next_chapter">Integer.IsGreater(Player.ChapterCount,1) + Integer.IsLess(Player.Chapter,Player.ChapterCount)</expression><!-- a chapter after this one: Next skips to it first, as Previous goes back a chapter first. No Chapter > 0 test:
-	     Kodi reads chapter 0 for up to 200 ms after a seek, and a quick second Next then went to the next file; now it's a big step -->
-	<expression name="osd_next_item">$EXP[osd_playlist_playing] + [Integer.IsLess(Playlist.Position(video),Playlist.Length(video)) | Playlist.IsRepeat(video)]</expression><!-- the video playlist has an item after this one, or wraps -->
-	<expression name="osd_playlist_playing">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsGreater(Playlist.Position(video),0)</expression><!-- this file plays from a video playlist of two or more: a file started elsewhere reads no position -->
-	<expression name="osd_playstart">Skin.TimerIsRunning(video_start) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_start),1)</expression><!-- a video's first seconds full screen (video_start, Timers.xml): the identity with its rating flag -->
-	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression><!-- a rail has focus, or the bookmarks rail is over the OSD: the bar rises, the button row makes way -->
+	<!-- Kodi draws these under VideoOSD (zorder 1-2) or tied with it in open order, so the OSD steps back either way. -->
+	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression>
+	<expression name="osd_identity_episode">[!String.IsEmpty(VideoPlayer.TVShowTitle) + !String.IsEmpty(VideoPlayer.Episode)] | !String.IsEmpty(Window(home).Property(player_clean_episode))</expression>
+	<expression name="osd_info_screen">Window.IsVisible(fullscreeninfo) + !Player.Seeking + !Player.HasPerformedSeek(3) + !Player.Forwarding + !Player.Rewinding</expression>
+	<expression name="osd_livetv">VideoPlayer.Content(livetv)</expression>
+	<expression name="osd_livetv_flag">!String.IsEqual(Control.GetLabel(6341),flags/blank.png)</expression>
+	<expression name="osd_livetv_rail_up">[Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide)] + Window.IsActive(videoosd)</expression>
+	<!-- A rail's programme info (zorder 1) or timer settings (2) draw under the OSD, so it steps back. -->
+	<expression name="osd_livetv_unobstructed">$EXP[osd_unobstructed] + !Window.IsVisible(pvrguideinfo) + !Window.IsVisible(pvrtimersetting)</expression>
+	<!-- The context menu (zorder 3) ties with VideoOSD in open order; the OSD still steps aside, as for the shutdown menu. -->
+	<expression name="osd_menu_over">Window.IsActive(contextmenu) | Window.IsActive(shutdownmenu)</expression>
+	<!-- No Chapter > 0 test: Kodi reads chapter 0 for up to 200 ms after a seek. -->
+	<expression name="osd_next_chapter">Integer.IsGreater(Player.ChapterCount,1) + Integer.IsLess(Player.Chapter,Player.ChapterCount)</expression>
+	<expression name="osd_next_item">$EXP[osd_playlist_playing] + [Integer.IsLess(Playlist.Position(video),Playlist.Length(video)) | Playlist.IsRepeat(video)]</expression>
+	<expression name="osd_playlist_playing">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsGreater(Playlist.Position(video),0)</expression>
+	<expression name="osd_playstart">Skin.TimerIsRunning(video_start) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_start),1)</expression>
+	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression>
 	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
-	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + String.IsEmpty(Window(home).Property(player_seek_chapter)) + [String.StartsWith(Player.SeekOffset,-) | [String.IsEmpty(Player.SeekOffset) + String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression><!-- the jump label holds 2 s (Ash, 12 Nov), the seek bar 3 (osd_seekbar_state); a chapter jump's label is the chapter -->
+	<!-- The jump label holds 2 s, the seek bar 3 (osd_seekbar_state). -->
+	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + String.IsEmpty(Window(home).Property(player_seek_chapter)) + [String.StartsWith(Player.SeekOffset,-) | [String.IsEmpty(Player.SeekOffset) + String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression>
 	<expression name="osd_skip_forward">[$EXP[osd_skip_pending] + !String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + String.IsEmpty(Window(home).Property(player_seek_chapter)) + [[!String.IsEmpty(Player.SeekOffset) + !String.StartsWith(Player.SeekOffset,-)] | [String.IsEmpty(Player.SeekOffset) + !String.IsEmpty(Window(home).Property(player_seek_offset)) + !String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression>
-	<expression name="osd_skip_pending">!String.IsEmpty(Player.SeekStepSize)</expression><!-- presses still being summed (Kodi's seek delay): the jump to come; after it, the jump made (SeekOffset,
-	     else the helper's player_seek_offset: handling a seek message usually zeroes SeekOffset first, so a step rarely shows it) -->
-	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression><!-- Player settings: preferred languages (| between them), so Subtitles steps through them -->
+	<!-- Handling a seek message usually zeroes SeekOffset first, so the helper's player_seek_offset backs it up. -->
+	<expression name="osd_skip_pending">!String.IsEmpty(Player.SeekStepSize)</expression>
+	<expression name="osd_subtitle_preferred">!String.IsEmpty(Skin.String(subtitle_language)) + !Skin.String(subtitle_language,none)</expression>
 	<expression name="osd_subtitles_on">VideoPlayer.SubtitlesEnabled + VideoPlayer.HasSubtitles</expression>
-	<expression name="osd_unobstructed">!$EXP[osd_menu_over] + !$EXP[osd_dialog_over]</expression><!-- no menu or dialog over the OSD: its bars, seek bar and info screen show -->
+	<expression name="osd_unobstructed">!$EXP[osd_menu_over] + !$EXP[osd_dialog_over]</expression>
 
-	<variable name="label_osd_audio"><!-- the Audio button's pill: language • channels • codec, each row needing its lead field; short codec names (mappings_streams.json) -->
+	<variable name="label_osd_audio">
 		<value condition="!String.IsEmpty(VideoPlayer.AudioLanguage)">[UPPERCASE]$INFO[VideoPlayer.AudioLanguage][/UPPERCASE]$VAR[label_osd_audio_channels, • ]$VAR[label_audiocodec_short_videoplayer, • ]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">$VAR[label_osd_audio_channels]$VAR[label_audiocodec_short_videoplayer, • ]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec)">$VAR[label_audiocodec_short_videoplayer]</value>
 		<value>$LOCALIZE[292]</value>
 	</variable>
-	<variable name="label_osd_audio_channels"><!-- the channel count as a speaker layout; counts that are their own layout show as they are -->
+	<variable name="label_osd_audio_channels">
 		<value condition="Integer.IsEqual(VideoPlayer.AudioChannels,10)">9.1</value>
 		<value condition="Integer.IsEqual(VideoPlayer.AudioChannels,8)">7.1</value>
 		<value condition="Integer.IsEqual(VideoPlayer.AudioChannels,7)">6.1</value>
@@ -48,25 +50,25 @@
 	<variable name="label_osd_buffering">
 		<value>[UPPERCASE]$LOCALIZE[10213][/UPPERCASE]$INFO[Player.CacheLevel, ,%]</value>
 	</variable>
-	<variable name="label_osd_chapter"><!-- the playing chapter's name, else Chapter n; none before the first chapter, or while a seek
-	     leaves Kodi's chapter 0 (up to 200 ms: FFmpeg files have no time until the next packet) -->
+	<!-- None while a seek leaves Kodi at chapter 0 (up to 200 ms: FFmpeg files have no time until the next packet). -->
+	<variable name="label_osd_chapter">
 		<value condition="!String.IsEmpty(Player.ChapterName)">$INFO[Player.ChapterName]</value>
 		<value condition="Integer.IsGreater(Player.Chapter,0)">$LOCALIZE[21396] $INFO[Player.Chapter]</value>
 	</variable>
-	<variable name="label_osd_dbtype"><!-- the playing item's library type, for the helper's cast -->
+	<variable name="label_osd_dbtype">
 		<value condition="VideoPlayer.Content(episodes)">episode</value>
 		<value>movie</value>
 	</variable>
-	<variable name="label_osd_episode"><!-- the episodes rail's focused item: 2x05 • its title, as the views' season x episode; the title alone with no episode number -->
+	<variable name="label_osd_episode">
 		<value condition="String.IsEmpty(Container(3254).ListItem.Episode)">$INFO[Container(3254).ListItem.Title]</value>
 		<value condition="Integer.IsLess(Container(3254).ListItem.Episode,10)">$INFO[Container(3254).ListItem.Season]$INFO[Container(3254).ListItem.Episode,x0]$INFO[Container(3254).ListItem.Title, • ]</value>
 		<value>$INFO[Container(3254).ListItem.Season]$INFO[Container(3254).ListItem.Episode,x]$INFO[Container(3254).ListItem.Title, • ]</value>
 	</variable>
-	<variable name="label_osd_exclude"><!-- the title the rails leave out: an episode's show -->
+	<variable name="label_osd_exclude">
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
 	</variable>
-	<variable name="label_osd_forward"><!-- Fast forward, or the speed while it runs -->
+	<variable name="label_osd_forward">
 		<value condition="Player.Forwarding2x">2x</value>
 		<value condition="Player.Forwarding4x">4x</value>
 		<value condition="Player.Forwarding8x">8x</value>
@@ -74,20 +76,20 @@
 		<value condition="Player.Forwarding32x">32x</value>
 		<value>$LOCALIZE[31310]</value>
 	</variable>
-	<variable name="label_osd_genre_type"><!-- an episode's similar rail lists shows -->
+	<variable name="label_osd_genre_type">
 		<value condition="VideoPlayer.Content(episodes)">tvshow</value>
 		<value>movie</value>
 	</variable>
-	<variable name="label_osd_hint_up"><!-- where Up goes from the stream buttons -->
+	<variable name="label_osd_hint_up">
 		<value condition="Control.HasFocus(4710)">$LOCALIZE[24133]</value>
 		<value condition="Control.HasFocus(4711)">$LOCALIZE[13395]</value>
 		<value condition="Control.HasFocus(4712)">$LOCALIZE[13396]</value>
 	</variable>
-	<variable name="label_osd_identity"><!-- the lockup's first line: beside its show's logo, an episode's title; else the show or title (label_osd_title) -->
+	<variable name="label_osd_identity">
 		<value condition="$EXP[osd_clearlogo_present] + !String.IsEmpty(VideoPlayer.TVShowTitle) + !String.IsEmpty(VideoPlayer.Title)">$INFO[VideoPlayer.Title]</value>
 		<value>$VAR[label_osd_title]</value>
 	</variable>
-	<variable name="label_osd_identity_episode"><!-- the lockup's second line for an episode: 2x05, and its title after it when the logo isn't showing the show -->
+	<variable name="label_osd_identity_episode">
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode)) + !String.IsEmpty(Window(home).Property(player_clean_tvshowtitle))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Window(home).Property(player_clean_title), • ]</value>
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode))">$INFO[Window(home).Property(player_clean_episode)]</value>
 		<value condition="$EXP[osd_clearlogo_present] + Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]</value>
@@ -95,27 +97,27 @@
 		<value condition="Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]$INFO[VideoPlayer.Title, • ]</value>
 		<value>$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x]$INFO[VideoPlayer.Title, • ]</value>
 	</variable>
-	<variable name="label_osd_livetv_episode"><!-- S05E04, as the guide's (label_pvr_episode) -->
+	<variable name="label_osd_livetv_episode">
 		<value condition="Integer.IsLess(VideoPlayer.Season,10) + Integer.IsLess(VideoPlayer.Episode,10) + Integer.IsGreater(VideoPlayer.Season,0) + Integer.IsGreater(VideoPlayer.Episode,0)">S0$INFO[VideoPlayer.Season]E0$INFO[VideoPlayer.Episode]</value>
 		<value condition="Integer.IsLess(VideoPlayer.Season,10) + Integer.IsGreater(VideoPlayer.Season,0) + Integer.IsGreater(VideoPlayer.Episode,0)">S0$INFO[VideoPlayer.Season]E$INFO[VideoPlayer.Episode]</value>
 		<value condition="Integer.IsLess(VideoPlayer.Episode,10) + Integer.IsGreater(VideoPlayer.Season,0) + Integer.IsGreater(VideoPlayer.Episode,0)">S$INFO[VideoPlayer.Season]E0$INFO[VideoPlayer.Episode]</value>
 		<value condition="Integer.IsGreater(VideoPlayer.Season,0) + Integer.IsGreater(VideoPlayer.Episode,0)">S$INFO[VideoPlayer.Season]E$INFO[VideoPlayer.Episode]</value>
 	</variable>
-	<variable name="label_osd_livetv_eyebrow"><!-- over the seek bar's start: LIVE, and how far behind it while timeshifting -->
+	<variable name="label_osd_livetv_eyebrow">
 		<value condition="PVR.IsTimeShift">$LOCALIZE[839]$INFO[PVR.TimeshiftOffset,  •  −]</value>
 		<value>$LOCALIZE[839]</value>
 	</variable>
-	<variable name="label_osd_livetv_sub"><!-- the lockup's second line: channel • number • S05E04 -->
+	<variable name="label_osd_livetv_sub">
 		<value condition="!String.IsEmpty(PVR.ChannelNumberInput)">$LOCALIZE[31683]</value>
 		<value condition="VideoPlayer.HasEPG">$INFO[VideoPlayer.ChannelName]$INFO[VideoPlayer.ChannelNumberLabel,  •  ]$VAR[label_osd_livetv_episode,  •  ]</value>
 		<value>$INFO[VideoPlayer.ChannelNumberLabel]</value>
 	</variable>
-	<variable name="label_osd_livetv_title"><!-- the programme, or the channel without guide data; a channel number while one is typed -->
+	<variable name="label_osd_livetv_title">
 		<value condition="!String.IsEmpty(PVR.ChannelNumberInput)">$INFO[PVR.ChannelNumberInput]_</value>
 		<value condition="VideoPlayer.HasEPG">$INFO[VideoPlayer.Title]</value>
 		<value>$INFO[VideoPlayer.ChannelName]</value>
 	</variable>
-	<variable name="label_osd_meta"><!-- the info screen's eyebrow, as the views': an episode's 2x05 · title · runtime, else year · runtime (the stream chips name the rest) -->
+	<variable name="label_osd_meta">
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode)) + !String.IsEmpty(Window(home).Property(player_clean_tvshowtitle))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Window(home).Property(player_clean_title), · ]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_episode))">$INFO[Window(home).Property(player_clean_episode)]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Episode) + Integer.IsLess(VideoPlayer.Episode,10)">$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0]$INFO[VideoPlayer.Title, · ]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
@@ -123,30 +125,32 @@
 		<value condition="Integer.IsGreater(Player.Duration(h),0) + Integer.IsGreater(Player.Duration(m),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]$LOCALIZE[31919] $INFO[Player.Duration(m)]$LOCALIZE[31920]</value>
 		<value condition="Integer.IsGreater(Player.Duration(h),0)">$INFO[VideoPlayer.Year,, · ]$INFO[Player.Duration(h)]$LOCALIZE[31919]</value>
 		<value condition="String.IsEmpty(VideoPlayer.Year)">$INFO[Player.Duration(mins),,$LOCALIZE[31920]]</value>
-		<value>$INFO[VideoPlayer.Year]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value><!-- no duration (Kodi's is empty at 0): the year alone -->
+		<!-- Kodi's duration is empty at 0, so the year shows alone. -->
+		<value>$INFO[VideoPlayer.Year]$INFO[Player.Duration(mins), · ,$LOCALIZE[31920]]</value>
 	</variable>
-	<variable name="label_osd_playpause"><!-- Player.Playing is speed 1 only, so FF and rewind show Play, as PlayerControl(Play) returns them to 1 -->
+	<!-- Player.Playing is speed 1 only, so FF and rewind show Play. -->
+	<variable name="label_osd_playpause">
 		<value condition="Player.Playing">$LOCALIZE[31311]</value>
 		<value>$LOCALIZE[208]</value>
 	</variable>
-	<variable name="label_osd_preview_sub"><!-- the channel's programme and its minutes left (Kodi's for a previewed channel too) -->
+	<variable name="label_osd_preview_sub">
 		<value condition="!String.IsEmpty(PVR.ChannelNumberInput)">$LOCALIZE[31683]</value>
 		<value condition="VideoPlayer.HasEPG">$INFO[VideoPlayer.Title]$INFO[PVR.EpgEventRemainingTime(mins),  •  ,$LOCALIZE[31920] $LOCALIZE[31922]]</value>
 	</variable>
-	<variable name="label_osd_preview_title"><!-- 102  BBC Two: the playing or previewed channel (Kodi makes a preview the current item); a number being typed -->
+	<!-- Kodi makes a previewed channel the current item. -->
+	<variable name="label_osd_preview_title">
 		<value condition="!String.IsEmpty(PVR.ChannelNumberInput)">$INFO[PVR.ChannelNumberInput]_</value>
 		<value>$INFO[VideoPlayer.ChannelNumberLabel,,  ]$INFO[VideoPlayer.ChannelName]</value>
 	</variable>
-	<variable name="label_osd_rail_bookmarks"><!-- Kodi's bookmarks dialog lists the chapters too -->
+	<variable name="label_osd_rail_bookmarks">
 		<value condition="Integer.IsGreater(Player.ChapterCount,0)">$LOCALIZE[31317]</value>
 		<value>$LOCALIZE[298]</value>
 	</variable>
-	<variable name="label_osd_rail_episodes"><!-- Next up, or this season's unwatched (Copacetic settings › Player) -->
+	<variable name="label_osd_rail_episodes">
 		<value condition="Skin.HasSetting(osd_episodes_season)">$INFO[VideoPlayer.Season,$LOCALIZE[31217] ]</value>
 		<value>$LOCALIZE[31201]</value>
 	</variable>
-	<variable name="label_osd_rail_livetv"><!-- the top bar's rail name: the channel rail, or a guide's: the focused card's (the channel list's
-	     own, asked for by Down) or Kodi's of the playing channel (the Channel guide button) -->
+	<variable name="label_osd_rail_livetv">
 		<value condition="Window.IsActive(pvrosdchannels) + !String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide))">$LOCALIZE[31681] $INFO[Window(pvrosdchannels).Property(pvrosd_guide_name)]</value>
 		<value condition="Window.IsActive(pvrchannelguide)">$LOCALIZE[31681] $INFO[VideoPlayer.ChannelName]</value>
 		<value>$LOCALIZE[19019]</value>
@@ -155,7 +159,7 @@
 		<value condition="PVR.IsRecordingPlayingChannel">$LOCALIZE[19059]</value>
 		<value>$LOCALIZE[264]</value>
 	</variable>
-	<variable name="label_osd_rewind"><!-- Rewind, or the speed while it runs -->
+	<variable name="label_osd_rewind">
 		<value condition="Player.Rewinding2x">2x</value>
 		<value condition="Player.Rewinding4x">4x</value>
 		<value condition="Player.Rewinding8x">8x</value>
@@ -168,12 +172,11 @@
 		<value condition="!String.IsEmpty(Player.SeekOffset)">$INFO[Player.SeekOffset]</value>
 		<value>$INFO[Window(home).Property(player_seek_offset)]</value>
 	</variable>
-	<variable name="label_osd_stream_chips"><!-- the info screen's stream chips, raw (probe 6038): the subtitle while they are on -->
+	<variable name="label_osd_stream_chips">
 		<value condition="$EXP[osd_subtitles_on]">$INFO[VideoPlayer.VideoResolution]|$INFO[VideoPlayer.HDRType]|$INFO[VideoPlayer.VideoCodec]|$INFO[VideoPlayer.AudioCodec]|$INFO[VideoPlayer.AudioChannels]|$INFO[VideoPlayer.AudioLanguage]|$INFO[VideoPlayer.SubtitlesLanguage]</value>
 		<value>$INFO[VideoPlayer.VideoResolution]|$INFO[VideoPlayer.HDRType]|$INFO[VideoPlayer.VideoCodec]|$INFO[VideoPlayer.AudioCodec]|$INFO[VideoPlayer.AudioChannels]|$INFO[VideoPlayer.AudioLanguage]</value>
 	</variable>
-	<variable name="label_osd_subtitles"><!-- language • type from the helper's player_subtitle_kind; while off, missing (the preferred language has no
-	     stream of its type) or Off -->
+	<variable name="label_osd_subtitles">
 		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),full)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31313]</value>
 		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),forced)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31312]</value>
 		<value condition="$EXP[osd_subtitles_on] + String.IsEqual(Window(home).Property(player_subtitle_kind),impaired)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage,, • ][/UPPERCASE]$LOCALIZE[31315]</value>
@@ -182,31 +185,33 @@
 		<value condition="String.IsEqual(Window(home).Property(player_subtitle_kind),missing)">$LOCALIZE[31316]</value>
 		<value>$LOCALIZE[351]</value>
 	</variable>
-	<variable name="label_osd_time_left"><!-- the info screen's chrome line, as the views' progress row: 1h 17m, 1h or 48m left -->
+	<variable name="label_osd_time_left">
 		<value condition="Integer.IsGreater(Player.TimeRemaining(h),0) + Integer.IsGreater(Player.TimeRemaining(m),0)">$INFO[Player.TimeRemaining(h)]$LOCALIZE[31919] $INFO[Player.TimeRemaining(m)]$LOCALIZE[31920] $LOCALIZE[31922]</value>
 		<value condition="Integer.IsGreater(Player.TimeRemaining(h),0)">$INFO[Player.TimeRemaining(h)]$LOCALIZE[31919] $LOCALIZE[31922]</value>
 		<value>$INFO[Player.TimeRemaining(mins)]$LOCALIZE[31920] $LOCALIZE[31922]</value>
 	</variable>
-	<variable name="label_osd_title"><!-- an episode's show, else the item's title; a file titled by its file name has the helper's clean name -->
+	<variable name="label_osd_title">
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_tvshowtitle))">$INFO[Window(home).Property(player_clean_tvshowtitle)]</value>
 		<value condition="!String.IsEmpty(Window(home).Property(player_clean_title))">$INFO[Window(home).Property(player_clean_title)]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
 	</variable>
-	<variable name="label_osd_video"><!-- the Video button's pill: resolution • HDR • codec, each row needing its lead field -->
+	<variable name="label_osd_video">
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$VAR[label_resolution_videoplayer]$VAR[label_hdr_short_videoplayer, • ]$VAR[label_videocodec_videoplayer, • ]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">$VAR[label_hdr_short_videoplayer,, • ]$VAR[label_videocodec_videoplayer]</value>
 		<value>$LOCALIZE[291]</value>
 	</variable>
-	<variable name="path_osd_episodes_source"><!-- the helper's: the playing episode's next 20, or its season's unwatched (osd_episodes_season) -->
+	<variable name="path_osd_episodes_source">
 		<value condition="Skin.HasSetting(osd_episodes_season)">$INFO[Window(home).Property(player_season_path)]</value>
 		<value>$INFO[Window(home).Property(player_next_path)]</value>
 	</variable>
-	<variable name="texture_osd_clearlogo"><!-- an episode carries its show's logo as tvshow.clearlogo -->
+	<!-- An episode carries its show's logo as tvshow.clearlogo. -->
+	<variable name="texture_osd_clearlogo">
 		<value condition="!String.IsEmpty(VideoPlayer.Art(clearlogo))">$INFO[VideoPlayer.Art(clearlogo)]</value>
 		<value>$INFO[VideoPlayer.Art(tvshow.clearlogo)]</value>
 	</variable>
-	<variable name="texture_osd_identity"><!-- the helper's crop of the logo, so its visible edge sits on the lockup's line; the logo itself until it lands -->
+	<!-- The helper's crop, so the logo's visible edge sits on the lockup's line; the logo itself until it lands. -->
+	<variable name="texture_osd_identity">
 		<value condition="!String.IsEmpty(Window(home).Property(player_clearlogo))">$INFO[Window(home).Property(player_clearlogo)]</value>
 		<value>$VAR[texture_osd_clearlogo]</value>
 	</variable>
@@ -223,24 +228,26 @@
 		<value>icons/Television.png</value>
 	</variable>
 
-	<include name="blk_osd_videoosd"><!-- VideoOSD for films, episodes and recordings: Down from the seek slider 60 opens the bookmarks rail
-	     (VideoOSDBookmarks.xml), which leads on to the rails in 3650 -->
+	<!-- Down from seek slider 60 opens the bookmarks rail (VideoOSDBookmarks.xml), which leads on to the rails in 3650. -->
+	<include name="blk_osd_videoosd">
 		<include content="blk_osd_bars">
 			<param name="raised" value="$EXP[osd_rail_up]" />
-			<param name="visible" value="$EXP[osd_unobstructed]" /><!-- the menus draw under the OSD: the raised bar would cut one off -->
+			<!-- The menus draw under the OSD: the raised bar would cut one off. -->
+			<param name="visible" value="$EXP[osd_unobstructed]" />
 		</include>
-		<control type="group"><!-- alpha, not visible, so focus stays where it was under the menus -->
+		<!-- Alpha, not visible, so focus stays where it was under the menus. -->
+		<control type="group">
 			<include content="ani_windowopen/close_fade1x" />
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[osd_unobstructed]" />
 			</include>
 			<include content="blk_osd_topbar" />
-			<include content="txt_osd_chapter" /><!-- scrubbing, or a chapter jump from Previous or Next -->
+			<include content="txt_osd_chapter" />
 			<include content="blk_osd_seekbar">
 				<param name="ondown" value="ActivateWindow(videobookmarks)" />
 				<param name="scrub" value="true" />
 			</include>
-			<control type="group"><!-- the rails take the row's place -->
+			<control type="group">
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="!$EXP[osd_rail_up]" />
 				</include>
@@ -250,9 +257,8 @@
 		</control>
 	</include>
 
-	<include name="blk_osd_videoosd_livetv"><!-- VideoOSD while a TV channel plays: the live button row, the programme's seek bar, and Down from the
-	     seek slider the channel list as a rail (DialogPVRChannelsOSD.xml), then the focused card's guide. The title's flag reads the
-	     window's prb_osd_flag -->
+	<!-- Down from the seek slider opens the channel list as a rail (DialogPVRChannelsOSD.xml), then the focused card's guide. -->
+	<include name="blk_osd_videoosd_livetv">
 		<include content="blk_osd_bars">
 			<param name="raised" value="$EXP[osd_livetv_rail_up]" />
 			<param name="visible" value="$EXP[osd_livetv_unobstructed]" />
@@ -280,10 +286,11 @@
 		</control>
 	</include>
 
-	<include name="blk_osd_bars"><!-- pure black, so the grid holds whatever the file's own bars; no gradients. Not faded: each grows in from
-	     its edge (Ash, 10 Nov), sliding past a file's own bars, so they seem to grow -->
-		<param name="raised" /><!-- lifts the bottom bar to y795, half way up the fanart rail's art (a rail has focus): it runs 135 below the screen, so the rise leaves no gap -->
-		<param name="visible" /><!-- the bars' own show and hide: they slide to their edges rather than fade with a holder -->
+	<!-- Pure black, so the grid holds whatever the file's own bars; they slide in from their edges rather than fade. -->
+	<include name="blk_osd_bars">
+		<!-- Lifts the bottom bar to y795; it runs 135 below the screen, so the rise leaves no gap. -->
+		<param name="raised" />
+		<param name="visible" />
 		<definition>
 			<control type="image">
 				<visible>$PARAM[visible]</visible>
@@ -306,9 +313,9 @@
 		</definition>
 	</include>
 
-	<include name="ani_osd_bar_edge"><!-- a bar slides in from its screen edge as its window opens or it shows, and back out -->
-		<param name="edge" /><!-- 285 either way, the raised bottom bar's full height, so it clears the screen too; the top bar runs the same
-		     distance so both grow in step -->
+	<include name="ani_osd_bar_edge">
+		<!-- 285 either way, the raised bottom bar's full height, so it clears the screen. -->
+		<param name="edge" />
 		<definition>
 			<animation effect="slide" start="$PARAM[edge]" end="0,0" time="transition_1x" tween="cubic" easing="out">WindowOpen</animation>
 			<animation effect="slide" start="0,0" end="$PARAM[edge]" time="transition_0.5x" tween="cubic" easing="in">WindowClose</animation>
@@ -317,8 +324,7 @@
 		</definition>
 	</include>
 
-	<include name="grp_osd_chips"><!-- a group of the info screen's stream chips: its caption, as the chrome line's text, then its chips (btn_chip) 12 apart,
-	     as wide as they are -->
+	<include name="grp_osd_chips">
 		<param name="caption" />
 		<param name="visible" />
 		<definition>
@@ -342,8 +348,7 @@
 	</include>
 
 	<include name="prb_osd_flag">
-		<!-- At the window's top level, for blk_osd_identity's flag and live TV's title flag (osd_livetv_flag): 6345 feeds texture_mpaa,
-		     checked by 6341 -->
+		<!-- At the window's top level: 6345 feeds texture_mpaa, checked by 6341. -->
 		<definition>
 			<include content="prb_flags">
 				<param name="scope" value="player" />
@@ -355,11 +360,11 @@
 		</definition>
 	</include>
 
-	<include name="blk_osd_identity"><!-- the play-start lockup, and the top bar's left: rating flag (flag only, prb_osd_flag), logo, then a label;
-	     an episode's label takes two lines, its title over 1x07 beside the show's logo, the show over 1x07 • title without one -->
+	<include name="blk_osd_identity">
 		<param name="flag" />
-		<param name="flag_fade" default="!$EXP[osd_seekbar_state] + !$EXP[osd_playstart]" /><!-- when the flag's hide fades: only as the seek bar's lockup itself fades -->
-		<param name="window" /><!-- videoosd or seekbar: player_identity_<window> holds the logo the helper last sized this window's 4045 to -->
+		<param name="flag_fade" default="!$EXP[osd_seekbar_state] + !$EXP[osd_playstart]" />
+		<!-- player_identity_<window> holds the logo the helper last sized this window's 4045 to. -->
+		<param name="window" />
 		<definition>
 			<control type="grouplist">
 				<left>30</left>
@@ -369,19 +374,21 @@
 				<orientation>horizontal</orientation>
 				<itemgap>30</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<control type="image"><!-- no Visible fade: a child shown by one clips what follows for a frame (the group fades it);
-				     a Hidden one keeps its place while it runs, so the logo holds still through the play start's fade -->
+				<!-- No Visible fade: a child shown by one clips what follows for a frame; a Hidden one keeps its place. -->
+				<control type="image">
 					<visible>$PARAM[flag] + !String.IsEqual(Control.GetLabel(6341),flags/blank.png)</visible>
 					<top>15</top>
 					<width>90</width>
 					<height>60</height>
 					<aspectratio>keep</aspectratio>
 					<texture fallback="flags/blank.png" colordiffuse="$VAR[color_flag]">$VAR[texture_mpaa]</texture>
-					<include content="ani_hidden_fade1x"><!-- a hide while the group is hidden or up replays on its next show -->
+					<!-- A hide while the group is hidden or up replays on its next show. -->
+					<include content="ani_hidden_fade1x">
 						<param name="condition" value="$PARAM[flag_fade]" />
 					</include>
 				</control>
-				<include content="img_clearlogo"><!-- the helper sets its width to the cropped logo's (size_identity): no auto width on images -->
+				<!-- The helper sets its width to the cropped logo's (size_identity): images have no auto width. -->
+				<include content="img_clearlogo">
 					<param name="align" value="left" />
 					<param name="aligny" value="center" />
 					<param name="height" value="90" />
@@ -390,7 +397,8 @@
 					<param name="visible" value="$EXP[osd_clearlogo_present]" />
 					<param name="width" value="600" />
 				</include>
-				<control type="group"><!-- beside a logo, an episode's only, once 4045 is sized to it: last, so its fade clips nothing after it -->
+				<!-- Last, so its fade clips nothing after it. -->
+				<control type="group">
 					<visible>!$EXP[osd_clearlogo_present] | [$EXP[osd_identity_episode] + String.IsEqual(Window(home).Property(player_identity_$PARAM[window]),Window(home).Property(player_clearlogo))]</visible>
 					<width>900</width>
 					<include content="ani_visible_fade1x" />
@@ -427,8 +435,6 @@
 	</include>
 
 	<include name="blk_osd_topbar">
-		<!-- On the top bar: the playing item's identity lockup (blk_osd_identity) at the left, or a rail's icon and title while it is
-		     up; at the right, when the focused control leads somewhere, where it goes, then Ends, always rightmost, as breadcrumb hint pairs -->
 		<definition>
 			<control type="group">
 				<height>150</height>
@@ -436,9 +442,10 @@
 					<include content="ani_conditional_fade1x">
 						<param name="condition" value="!$EXP[osd_rail_up]" />
 					</include>
-					<include content="blk_osd_identity"><!-- the flag reads the window's prb_osd_flag -->
+					<include content="blk_osd_identity">
 						<param name="flag" value="true" />
-						<param name="flag_fade" value="false" /><!-- 6341 is empty as the OSD opens, so an unrated item's flag starts shown: it hides at once, the logo still -->
+						<!-- 6341 is empty as the OSD opens, so an unrated item's flag hides at once. -->
+						<param name="flag_fade" value="false" />
 						<param name="window" value="videoosd" />
 					</include>
 				</control>
@@ -453,26 +460,26 @@
 					</include>
 				</control>
 				<control type="group">
-					<visible>!Window.IsVisible(volumebar)</visible><!-- the volume pill's berth, as blk_breadcrumb -->
+					<visible>!Window.IsVisible(volumebar)</visible>
 					<right>0</right>
 					<width>50%</width>
 					<include content="ani_visible_fade1x_delay1x" />
 					<include content="grp_breadcrumb_hints">
-						<include content="blk_breadcrumb_hint"><!-- Up from a stream button: its settings -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$VAR[label_osd_hint_up]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleUp.png" />
 							<param name="visible" value="Control.HasFocus(4710) | Control.HasFocus(4711) | Control.HasFocus(4712)" />
 						</include>
-						<include content="blk_breadcrumb_hint"><!-- Down from the seek bar: the bookmarks rail -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$VAR[label_osd_rail_bookmarks]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleDown.png" />
 							<param name="visible" value="Control.HasFocus(60) + !Window.IsActive(videobookmarks)" />
 						</include>
-						<include content="blk_breadcrumb_hint"><!-- Down to the next rail; fades in, as it waits out a rail's fetch -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="fade" value="true" />
 							<param name="label" value="$VAR[label_osd_hint_rail]" />
@@ -494,12 +501,10 @@
 	</include>
 
 	<include name="blk_osd_livetv_title">
-		<!-- The live title over its sub-line, in a group at 60,30: at 60, or at 150 after the programme's rating flag in the film identity's
-		     slot (30, 90 wide: blk_osd_identity). Two label pairs, so each keeps its berth's right edge -->
 		<param name="sub" />
 		<param name="title" />
-		<param name="width" /><!-- the berth from 60 -->
-		<param name="width_flag" /><!-- the berth from 150: width less 90 -->
+		<param name="width" />
+		<param name="width_flag" />
 		<definition>
 			<control type="image">
 				<visible>$EXP[osd_livetv_flag]</visible>
@@ -548,22 +553,21 @@
 				<aligny>center</aligny>
 				<label>$PARAM[sub]</label>
 				<font>description_s</font>
-				<textcolor>ghosted</textcolor><!-- as the film lockup's second line -->
+				<textcolor>ghosted</textcolor>
 			</control>
 		</definition>
 	</include>
 
 	<include name="blk_osd_topbar_livetv">
-		<!-- The live top bar: the programme over channel • number • episode at the left, or the rail's name while one is up; at the
-		     right, where the focused control leads (the channel list off Left), then the programme's end -->
 		<definition>
 			<control type="group">
 				<height>150</height>
 				<control type="group">
-					<left>60</left><!-- as the seek bar's live lockup: the title holds still when the OSD opens -->
+					<!-- As the seek bar's live lockup, so the title holds still when the OSD opens. -->
+					<left>60</left>
 					<top>30</top>
 					<height>90</height>
-					<include content="ani_conditional_fade1x"><!-- a number typed over a rail shows here: the rails have no line for it -->
+					<include content="ani_conditional_fade1x">
 						<param name="condition" value="!$EXP[osd_livetv_rail_up] | !String.IsEmpty(PVR.ChannelNumberInput)" />
 					</include>
 					<include content="blk_osd_livetv_title">
@@ -584,40 +588,40 @@
 					</include>
 				</control>
 				<control type="group">
-					<visible>!Window.IsVisible(volumebar)</visible><!-- the volume pill's berth, as blk_breadcrumb -->
+					<visible>!Window.IsVisible(volumebar)</visible>
 					<right>0</right>
 					<width>50%</width>
 					<include content="ani_visible_fade1x_delay1x" />
 					<include content="grp_breadcrumb_hints">
-						<include content="blk_breadcrumb_hint"><!-- Up from a stream button: its settings -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$VAR[label_osd_hint_up]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleUp.png" />
 							<param name="visible" value="Control.HasFocus(4710) | Control.HasFocus(4711) | Control.HasFocus(4712)" />
 						</include>
-						<include content="blk_breadcrumb_hint"><!-- Left off the row's first button: the channel list -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$LOCALIZE[19019]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleLeft.png" />
 							<param name="visible" value="Control.HasFocus(4700)" />
 						</include>
-						<include content="blk_breadcrumb_hint"><!-- Down from the seek bar: the channel rail -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$LOCALIZE[19019]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleDown.png" />
 							<param name="visible" value="Control.HasFocus(60) + !$EXP[osd_livetv_rail_up]" />
 						</include>
-						<include content="blk_breadcrumb_hint"><!-- Down from the channel rail: the focused card's guide -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$LOCALIZE[31680]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/CaretCircleDown.png" />
 							<param name="visible" value="Window.IsActive(pvrosdchannels) + String.IsEmpty(Window(pvrosdchannels).Property(pvrosd_guide))" />
 						</include>
-						<include content="blk_breadcrumb_hint"><!-- Up from the guide rail: the channel rail under it -->
+						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted50_flat" />
 							<param name="label" value="$LOCALIZE[19019]" />
 							<param name="rotate_icon" value="false" />
@@ -638,12 +642,10 @@
 	</include>
 
 	<include name="blk_osd_seekbar">
-		<!-- On the bottom bar: elapsed and duration in the monospaced meta font either side of the 1500 track (grp_osd_track); live TV's
-		     passes Kodi's timeshift range, usually the programme's start and end, either side of grp_osd_track_livetv -->
 		<param name="end" default="$INFO[Player.Duration(hh:mm:ss)]" />
-		<param name="ondown" default="noop" /><!-- scrub: the slider's Down -->
+		<param name="ondown" default="noop" />
 		<param name="scrub" default="false" />
-		<param name="start" default="$INFO[Player.SeekTime(hh:mm:ss)]" /><!-- the seek's target while one is pending, else the time -->
+		<param name="start" default="$INFO[Player.SeekTime(hh:mm:ss)]" />
 		<param name="track" default="grp_osd_track" />
 		<definition>
 			<control type="group">
@@ -670,7 +672,7 @@
 					<textcolor>ghosted50_flat</textcolor>
 				</control>
 				<include content="$PARAM[track]">
-					<param name="left" value="150" /><!-- grp_osd_track_livetv's is its own -->
+					<param name="left" value="150" />
 					<param name="ondown" value="$PARAM[ondown]" />
 					<param name="scrub" value="$PARAM[scrub]" />
 				</include>
@@ -679,8 +681,6 @@
 	</include>
 
 	<include name="grp_osd_track_livetv">
-		<!-- The live track, as grp_osd_track: the 2px back, what the timeshift buffer holds, and the 4px play position. scrub adds
-		     the slider 60 on Kodi's pvr.seek -->
 		<param name="scrub" />
 		<definition>
 			<control type="group">
@@ -693,7 +693,7 @@
 					<height>2</height>
 					<texture colordiffuse="ghosted10">common/white.png</texture>
 				</control>
-				<control type="progress"><!-- the buffer's start to its end -->
+				<control type="progress">
 					<top>13</top>
 					<width>1500</width>
 					<height>4</height>
@@ -718,8 +718,7 @@
 	</include>
 
 	<include name="txt_osd_chapter">
-		<!-- The eyebrow over the elapsed time: the chapter while osd_chapter_eyebrow holds; 540 wide, so it stops short of the
-		     button row. Not while a rail is up: it stays at 983, on the rail, as the bar rises to 795 -->
+		<!-- Not while a rail is up: it would stay at 983, on the rail, as the bar rises to 795. -->
 		<control type="label">
 			<visible>$EXP[osd_chapter_eyebrow] + !$EXP[osd_rail_up]</visible>
 			<left>60</left>
@@ -730,8 +729,8 @@
 			<label>$VAR[label_osd_chapter]</label>
 			<font>meta</font>
 			<textcolor>ghosted50_flat</textcolor>
-			<include content="ani_{type}_fade"><!-- the delay rides out the helper clearing player_seek_chapter after a step; reversible, so
-			     a hide in it ends at once, not with a full-strength hidden fade -->
+			<!-- The delay rides out the helper clearing player_seek_chapter after a step. -->
+			<include content="ani_{type}_fade">
 				<param name="delay" value="0.5x" />
 				<param name="reversible" value="true" />
 				<param name="time" value="1x" />
@@ -742,8 +741,6 @@
 	</include>
 
 	<include name="txt_osd_livetv">
-		<!-- The live eyebrow over the seek bar's start, in the chapter's place: LIVE, and how far behind while timeshifting. Not while a
-		     rail is up, as the chapter's: it stays at 983, on the rail, as the bar rises to 795 -->
 		<control type="label">
 			<visible>!$EXP[osd_livetv_rail_up]</visible>
 			<left>60</left>
@@ -758,10 +755,9 @@
 	</include>
 
 	<include name="grp_osd_track">
-		<!-- The seek bar's 30-tall track: the 2 px back, the streaming cache, the chapter ticks and the 4 px progress. scrub adds Kodi's
-		     seek slider 60 (the video OSD's; the music OSD's seek is its own, button 64 in blk_musicosd) -->
+		<!-- scrub adds Kodi's seek slider 60; the music OSD's seek is its own button 64 (blk_musicosd). -->
 		<param name="left" default="0" />
-		<param name="ondown" default="noop" /><!-- scrub: the slider's Down -->
+		<param name="ondown" default="noop" />
 		<param name="scrub" default="false" />
 		<param name="top" default="0" />
 		<param name="width" default="1500" />
@@ -775,9 +771,9 @@
 					<top>14</top>
 					<width>$PARAM[width]</width>
 					<height>2</height>
-					<texture colordiffuse="ghosted10">common/white.png</texture><!-- as the progress bars' and scrollbars' track: shows on any colour -->
+					<texture colordiffuse="ghosted10">common/white.png</texture>
 				</control>
-				<control type="progress"><!-- what a stream has cached ahead, under the progress -->
+				<control type="progress">
 					<top>13</top>
 					<width>$PARAM[width]</width>
 					<height>4</height>
@@ -785,8 +781,8 @@
 					<texturebg colordiffuse="transparent">common/white.png</texturebg>
 					<midtexture colordiffuse="ghosted20_flat">common/white.png</midtexture>
 				</control>
-				<control type="ranges"><!-- a 1 px tick where each chapter after the first starts (Kodi's pairs end there), under the progress. Range
-				     textures keep their file width (white.png's 1 px); their height scales by the control's over texturebg's, also white.png -->
+				<!-- A 1 px tick where each chapter after the first starts; range textures keep their file width and scale height by texturebg's. -->
+				<control type="ranges">
 					<top>7</top>
 					<width>$PARAM[width]</width>
 					<height>16</height>
@@ -794,7 +790,7 @@
 					<texturebg colordiffuse="transparent">common/white.png</texturebg>
 					<righttexture colordiffuse="ghosted40_flat">common/white.png</righttexture>
 				</control>
-				<control type="progress"><!-- with a pending seek, its target -->
+				<control type="progress">
 					<top>13</top>
 					<width>$PARAM[width]</width>
 					<height>4</height>
@@ -810,9 +806,8 @@
 	</include>
 
 	<include name="btn_osd_scrub">
-		<!-- Kodi's seek slider over the track: Left and Right step 1% and seek there (PlayerControl(SeekPercentage)); the 4 x 30 nib
-		     shows only while it has focus. The HUD bar and nib share a height, so the nib draws at half its 8 x 60 -->
-		<param name="action" default="seek" /><!-- pvr.seek on live TV: the slider moves through the timeshift range -->
+		<!-- Kodi's seek slider: Left and Right step 1% and seek there (PlayerControl(SeekPercentage)). -->
+		<param name="action" default="seek" />
 		<param name="ondown" />
 		<param name="width" default="1500" />
 		<definition>
@@ -830,8 +825,7 @@
 	</include>
 
 	<include name="blk_osd_buttons">
-		<!-- The button row at y956, centred: transport, a 48 gap, then the streams. The buttons in 4000 draw nothing; their icons
-		     ride a twin grouplist, so both reflow when Playlist hides. The pill names the focused one (its label) 9 below it -->
+		<!-- The buttons in 4000 draw nothing; their icons ride a twin grouplist, so both reflow when Playlist hides. -->
 		<definition>
 			<control type="grouplist" id="4000">
 				<top>956</top>
@@ -868,11 +862,13 @@
 				<include content="btn_osd">
 					<param name="id" value="4705" />
 					<param name="label" value="$LOCALIZE[209]" />
-					<onclick condition="$EXP[osd_next_chapter]">Action(ChapterOrBigStepForward)</onclick><!-- the player's own chapter skip: PlayerControl(Next) goes to the playlist first -->
+					<!-- The player's own chapter skip: PlayerControl(Next) goes to the playlist first. -->
+					<onclick condition="$EXP[osd_next_chapter]">Action(ChapterOrBigStepForward)</onclick>
 					<onclick condition="!$EXP[osd_next_chapter] + $EXP[osd_next_item]">PlayerControl(Next)</onclick>
 					<onclick condition="!$EXP[osd_next_chapter] + !$EXP[osd_next_item]">PlayerControl(BigSkipForward)</onclick>
 				</include>
-				<control type="image" id="4709"><!-- the gap: an id, so Left and Right pass through it (a move to id 0 dead-ends) -->
+				<!-- An id, so Left and Right pass through the gap (a move to id 0 dead-ends). -->
+				<control type="image" id="4709">
 					<width>48</width>
 					<height>48</height>
 				</control>
@@ -916,7 +912,7 @@
 					<param name="icon" value="icons/SkipForward.png" />
 					<param name="id" value="4705" />
 				</include>
-				<control type="image"><!-- the gap -->
+				<control type="image">
 					<width>48</width>
 					<height>48</height>
 				</control>
@@ -924,12 +920,13 @@
 					<param name="icon" value="icons/Subtitles.png" />
 					<param name="id" value="4710" />
 				</include>
-				<include content="img_osd_button"><!-- one video stream: the button would do nothing (the helper's count) -->
+				<include content="img_osd_button">
 					<param name="dim" value="!Integer.IsGreater(Window(home).Property(player_video_count),1)" />
 					<param name="icon" value="icons/Monitor.png" />
 					<param name="id" value="4711" />
 				</include>
-				<include content="img_osd_button"><!-- Kodi's audio actions return early on one stream -->
+				<!-- Kodi's audio actions return early on one stream. -->
+				<include content="img_osd_button">
 					<param name="dim" value="!Integer.IsGreater(VideoPlayer.AudioStreamCount,1)" />
 					<param name="icon" value="icons/SpeakerHifi.png" />
 					<param name="id" value="4712" />
@@ -943,8 +940,8 @@
 					<param name="id" value="4714" />
 				</include>
 			</control>
-			<control type="group"><!-- the pill box centred on the row's middle (960 - 179), then on the focused button: 48 a slot from the
-			     eleventh-slot centre, and 24 left more while Playlist makes the row twelve -->
+			<!-- Centred on the focused button: 48 a slot, 24 further left while Playlist makes the row twelve. -->
+			<control type="group">
 				<visible>ControlGroup(4000).HasFocus()</visible>
 				<left>781</left>
 				<top>1013</top>
@@ -969,8 +966,7 @@
 	</include>
 
 	<include name="btn_osd_streams">
-		<!-- Subtitles, Video, Audio (Up opens their settings) and Info, shared by the film and live rows -->
-		<param name="subtitles" default="true" /><!-- live TV: only with subtitles to show -->
+		<param name="subtitles" default="true" />
 		<definition>
 			<include content="btn_osd">
 				<param name="id" value="4710" />
@@ -990,7 +986,8 @@
 				<param name="id" value="4712" />
 				<param name="label" value="$VAR[label_osd_audio]" />
 				<param name="onup" value="ActivateWindow(osdaudiosettings)" />
-				<onclick condition="$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream,type=audio,lang=$INFO[Skin.String(subtitle_language)],kind=$INFO[Skin.String(subtitle_kind)])</onclick><!-- an audio switch can swap the forced subtitle: the helper re-reads it against the preference -->
+				<!-- An audio switch can swap the forced subtitle, so the helper re-reads it against the preference. -->
+				<onclick condition="$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream,type=audio,lang=$INFO[Skin.String(subtitle_language)],kind=$INFO[Skin.String(subtitle_kind)])</onclick>
 				<onclick condition="!$EXP[osd_subtitle_preferred]">RunScript(script.copacetic.helper,action=player_stream,type=audio)</onclick>
 			</include>
 			<include content="btn_osd">
@@ -1003,8 +1000,6 @@
 	</include>
 
 	<include name="blk_osd_buttons_livetv">
-		<!-- The live row, as blk_osd_buttons: channel down, rewind, play/pause, stop, channel up, a gap, then Record and Subtitles
-		     (when they can), Video, Audio, Info, Channels, Channel guide and Teletext (when they can). Left off it: the channel list -->
 		<definition>
 			<control type="grouplist" id="4000">
 				<top>956</top>
@@ -1013,12 +1008,14 @@
 				<orientation>horizontal</orientation>
 				<align>center</align>
 				<itemgap>0</itemgap>
-				<onleft>Dialog.Close(videoosd)</onleft><!-- from the first button: the panel, which draws under the OSD -->
+				<!-- The channel list draws under the OSD, so Left closes the OSD first. -->
+				<onleft>Dialog.Close(videoosd)</onleft>
 				<onleft>ActivateWindow(pvrosdchannels)</onleft>
 				<include content="btn_osd">
 					<param name="id" value="4700" />
 					<param name="label" value="$LOCALIZE[31678]" />
-					<onclick>Action(ChannelDown)</onclick><!-- switches at once (after Settings › PVR › channel entry timeout, if set): Confirm channel switch covers only Up/Down in full screen -->
+					<!-- Switches at once: Confirm channel switch covers only Up/Down in full screen. -->
+					<onclick>Action(ChannelDown)</onclick>
 				</include>
 				<include content="btn_osd">
 					<param name="id" value="4701" />
@@ -1040,7 +1037,7 @@
 					<param name="label" value="$LOCALIZE[31679]" />
 					<onclick>Action(ChannelUp)</onclick>
 				</include>
-				<control type="image" id="4709"><!-- the gap -->
+				<control type="image" id="4709">
 					<width>48</width>
 					<height>48</height>
 				</control>
@@ -1063,7 +1060,7 @@
 					<param name="id" value="4717" />
 					<param name="label" value="$LOCALIZE[19686]" />
 					<param name="visible" value="VideoPlayer.HasEPG" />
-					<onclick>ActivateWindow(pvrchannelguide)</onclick><!-- over the OSD: its rail -->
+					<onclick>ActivateWindow(pvrchannelguide)</onclick>
 				</include>
 				<include content="btn_osd">
 					<param name="id" value="4718" />
@@ -1084,7 +1081,7 @@
 					<param name="icon" value="icons/SkipBack.png" />
 					<param name="id" value="4700" />
 				</include>
-				<include content="img_osd_button"><!-- no timeshift: Kodi can't rewind -->
+				<include content="img_osd_button">
 					<param name="dim" value="!Player.SeekEnabled" />
 					<param name="icon" value="icons/Rewind.png" />
 					<param name="id" value="4701" />
@@ -1102,11 +1099,11 @@
 					<param name="icon" value="icons/SkipForward.png" />
 					<param name="id" value="4705" />
 				</include>
-				<control type="image"><!-- the gap -->
+				<control type="image">
 					<width>48</width>
 					<height>48</height>
 				</control>
-				<include content="img_osd_button"><!-- a toggle: half while the channel isn't recording -->
+				<include content="img_osd_button">
 					<param name="icon" value="icons/Record.png" />
 					<param name="id" value="4715" />
 					<param name="off" value="!PVR.IsRecordingPlayingChannel" />
@@ -1129,7 +1126,8 @@
 					<param name="icon" value="icons/Info.png" />
 					<param name="id" value="4713" />
 				</include>
-				<include content="img_osd_button"><!-- placeholder for Television: notes, Assets -->
+				<!-- Placeholder icon for Television (notes: Assets). -->
+				<include content="img_osd_button">
 					<param name="icon" value="icons/Television.png" />
 					<param name="id" value="4716" />
 				</include>
@@ -1137,13 +1135,14 @@
 					<param name="icon" value="icons/CalendarDots.png" />
 					<param name="id" value="4717" />
 				</include>
-				<include content="img_osd_button"><!-- placeholder for Article: notes, Assets -->
+				<!-- Placeholder icon for Article (notes: Assets). -->
+				<include content="img_osd_button">
 					<param name="icon" value="icons/Article.png" />
 					<param name="id" value="4718" />
 				</include>
 			</control>
-			<control type="group"><!-- the pill on the focused button: 48 a slot from the row's middle with all fourteen shown; each hidden
-			     optional button moves those before it 24 right and those after it 24 left -->
+			<!-- 48 a slot from the middle; each hidden optional button shifts those before it 24 right, those after it 24 left. -->
+			<control type="group">
 				<visible>ControlGroup(4000).HasFocus()</visible>
 				<left>781</left>
 				<top>1013</top>
@@ -1177,15 +1176,15 @@
 	</include>
 
 	<include name="blk_osd_rails">
-		<!-- The rails after the bookmarks one (osd_rails: mappings_osd.json), each shown while it has focus. Focusing the group lands
-		     on the first rail with items; with none, the relay hands focus back to the seek bar -->
+		<!-- Rails from osd_rails (mappings_osd.json); with none holding items, the relay hands focus back to the seek bar. -->
 		<definition>
 			<control type="group" id="3650">
 				<defaultcontrol always="true">3254</defaultcontrol>
 				<include content="osd_rails" />
 				<control type="button" id="4729">
 					<visible allowhiddenfocus="true">false</visible>
-					<hitrect x="0" y="0" w="-1" h="-1" /><!-- no mouse target: unsized, it would catch the pointer (M519) -->
+					<!-- Unsized, the hitrect would catch the pointer. -->
+					<hitrect x="0" y="0" w="-1" h="-1" />
 					<onfocus>SetFocus(60)</onfocus>
 				</control>
 			</control>
@@ -1193,11 +1192,9 @@
 	</include>
 
 	<include name="btn_osd">
-		<!-- A 48 slot of the OSD row: draws nothing, its label transparent but real for the pill (System.CurrentControl). Down
-		     goes to the seek slider 60 -->
 		<param name="id" />
 		<param name="label" />
-		<param name="ondown" default="60" /><!-- the bookmarks rail's buttons lead on to the next rail -->
+		<param name="ondown" default="60" />
 		<param name="onup" default="noop" />
 		<param name="visible" default="true" />
 		<definition>
@@ -1219,8 +1216,7 @@
 	</include>
 
 	<include name="btn_osd_chapter_focus">
-		<!-- In the bookmarks list's focused layout, so it takes focus on each item: once focus has stayed 0.5x, a chapter asks the
-		     helper for its tick (player_chapter_focus). Its condition reads the list by id: a hook's bare ListItem is the window's -->
+		<!-- In the focused layout so it takes focus on each item; it reads the list by id, as a hook's bare ListItem is the window's. -->
 		<control type="button">
 			<visible allowhiddenfocus="true">false</visible>
 			<onfocus condition="!String.IsEmpty(Container(11).ListItem.Property(chapter))">RunScript(script.copacetic.helper,action=chapter_focus,chapter=$INFO[Container(11).ListItem.Property(chapter)])</onfocus>
@@ -1228,8 +1224,7 @@
 		</control>
 	</include>
 
-	<include name="blk_osd_bookmark_underlay"><!-- Under each bookmark's thumb (tpl_grid_layouts), as an art-less cell: black and the rail's icon till the thumb
-	     loads. With no thumb, the cell draws its own icon over the black, as any art-less cell -->
+	<include name="blk_osd_bookmark_underlay">
 		<definition>
 			<include content="blk_grid_art">
 				<param name="diffuse" value="grid_$PARAM[art]_$PARAM[size]" />
@@ -1247,11 +1242,10 @@
 	</include>
 
 	<include name="img_osd_button">
-		<!-- The 32 icon for btn_osd $PARAM[id], centred in its 48 slot, and the 32 x 2 line at the slot's foot while it has focus -->
-		<param name="dim" default="false" /><!-- true: ghosted20, the button would do nothing -->
+		<param name="dim" default="false" />
 		<param name="icon" />
 		<param name="id" />
-		<param name="off" default="false" /><!-- true: ghosted50, a toggle that's off (the music OSD's Shuffle, Repeat) -->
+		<param name="off" default="false" />
 		<definition>
 			<control type="group">
 				<visible>Control.IsVisible($PARAM[id])</visible>
