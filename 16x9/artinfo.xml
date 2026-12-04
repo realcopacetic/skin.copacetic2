@@ -1,110 +1,107 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- Art details' pages, from the helper's Wikidata serves: picture info's layout for a matched painting
-	     (DialogPictureInfo.xml: Information, About, Manage) and the artist page (custom_artist.xml: Information,
-	     Biography, then three rails). Built from the info screen's parts, as PVR info is: neither dialog has an item -->
+	<!-- Art details pages from the helper's Wikidata: picture info (pictureinfo) for a matched painting, and the artist page. -->
 
-	<!-- picture info: 9000 answers this open's ring (moved_picture) for the picture on screen, its probe 6900 naming the path,
-	     so a slide that moves on under the dialog reads unanswered until the net serves it again -->
+	<!-- A slide that moves on under the dialog reads as unanswered until the helper serves it again. -->
 	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
 	<expression name="pictureinfo_matched">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
-	<expression name="pictureinfo_landed">$EXP[pictureinfo_matched] + [[!String.IsEmpty(Container(9300).ListItem.Art(background)) + !Container(9300).IsUpdating] | Control.IsVisible(5318)]</expression><!-- the match and its blur are in, as artist_landed:
-	     the floor and page wait for it, as an info dialog's page waits for its floor; 5318 if the blur never lands -->
-	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Window(home).Property(helper_active)) + !$EXP[pictureinfo_answered]</expression><!-- neither layout until 9000 answers (a picture outside a marked folder at once), so a match
-	     never shows the modal first; only while the helper's service runs to answer. Not by the listing: Container.FolderPath is empty over the slideshow -->
+	<!-- Control 5318 shows the page anyway if the blur never lands. -->
+	<expression name="pictureinfo_landed">$EXP[pictureinfo_matched] + [[!String.IsEmpty(Container(9300).ListItem.Art(background)) + !Container(9300).IsUpdating] | Control.IsVisible(5318)]</expression>
+	<!-- Waits for the helper's answer so a match never shows the modal first; Container.FolderPath is empty over a slideshow. -->
+	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Window(home).Property(helper_active)) + !$EXP[pictureinfo_answered]</expression>
 	<expression name="pictureinfo_information">$EXP[pictureinfo_matched] + Container(4611).HasFocus(1)</expression>
 	<expression name="pictureinfo_about">$EXP[pictureinfo_matched] + Container(4611).HasFocus(2) + $EXP[artinfo_page_focus] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="pictureinfo_manage">$EXP[pictureinfo_matched] + Container(4611).HasFocus(3)</expression>
-	<expression name="pictureinfo_band_row">$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression><!-- the About band runs past the screen's edge (M500): its chips take focus, filled in the accent -->
-	<expression name="pictureinfo_chips_reachable">$EXP[pictureinfo_about] + $EXP[pictureinfo_band_row]</expression><!-- Down from the About page, once up, reaches it: no rails come first -->
+	<!-- When the About band runs past the screen's edge, its chips take focus. -->
+	<expression name="pictureinfo_band_row">$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
+	<expression name="pictureinfo_chips_reachable">$EXP[pictureinfo_about] + $EXP[pictureinfo_band_row]</expression>
 	<expression name="serve_net_pictureinfo">[!String.IsEmpty(Control.GetLabel(6900)) + !String.IsEqual(Control.GetLabel(6900),wait) + !String.IsEqual(Control.GetLabel(6900),none) + !String.IsEqual(Control.GetLabel(6900),Container(9000).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6936)) + !String.IsEqual(Control.GetLabel(6936),wait) + !String.IsEqual(Control.GetLabel(6936),none) + !String.IsEqual(Control.GetLabel(6936),Container(9360).ListItem.Property(params))]</expression>
-	<variable name="content_art_details_picture"><!-- 9000's params (probe 6900): the About band as the Biography's, then the path last, raw. No folder: the listing's state stays the views' to publish -->
+	<!-- No folder is passed, so publishing the listing's state stays the views' job. -->
+	<variable name="content_art_details_picture">
 		<value condition="Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Slideshow.Filename) + !Slideshow.IsVideo">info=art_details$VAR[params_story_plot]&amp;path=$VAR[texture_slideshow_picture]</value>
 		<value>none</value>
 	</variable>
-	<variable name="content_textrenderer_picture"><!-- 9360's params (probe 6936): the About page's text, nine lines (463) for 468, after 9000 in the ring; the text last -->
+	<variable name="content_textrenderer_picture">
 		<value condition="$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(art_summary))">$VAR[params_textrenderer_artinfo]&amp;text_height=468&amp;text=$INFO[Container(9000).ListItem.Property(art_summary)]</value>
 		<value condition="$EXP[pictureinfo_answered]">none</value>
 		<value>wait</value>
 	</variable>
-	<variable name="content_artwork_picture"><!-- the matched picture blurred and darkened for the page, with its palette for the About page's text -->
+	<variable name="content_artwork_picture">
 		<value condition="$EXP[pictureinfo_matched]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
-	<variable name="label_pictureinfo_meta"><!-- Oil on canvas  •  1839 -->
+	<variable name="label_pictureinfo_meta">
 		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_medium))">$INFO[Container(9000).ListItem.Property(art_medium)]$INFO[Container(9000).ListItem.Property(art_year),  •  ]</value>
 		<value>$INFO[Container(9000).ListItem.Property(art_year)]</value>
 	</variable>
 
-	<!-- the artist page: 9000 and the served rails (9410-9430) answer its ring (art_artist_moved), rung at each open and by
-	     art_artist's hops, so a new artist's page dips out until its details land. The portrait's blur is a plugin list, 9302:
-	     9300 is the rails' (window artist, mappings_infoscreen.json), served for the focused item -->
-	<expression name="artist_answered">!String.IsEmpty(Window(home).Property(art_artist_moved)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(art_artist_moved))</expression><!-- 9000 has answered this open's or move's token, with details or none -->
+	<!-- The portrait's blur uses its own list, 9302, because 9300 serves the rails' focused item. -->
+	<expression name="artist_answered">!String.IsEmpty(Window(home).Property(art_artist_moved)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(art_artist_moved))</expression>
 	<expression name="artist_ready">$EXP[artist_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_name))</expression>
-	<expression name="artist_landed">$EXP[artist_answered] + [String.IsEmpty(Container(9000).ListItem.Art(thumb)) | [!String.IsEmpty(Container(9302).ListItem.Art(background)) + !Container(9302).IsUpdating] | Control.IsVisible(5314)]</expression><!-- the answer and its blur are in: none with no portrait or no details; 5314 if the blur never lands.
-	     Not while 9302 updates: the kept dialog's list holds the last artist's items through a new URL -->
-	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315) | Control.IsVisible(5317)</expression><!-- the page and its floor show; until then picture info's blur holds, with busy dots. 5315 ends a wait
-	     with no answer, 5317 a move whose token never comes -->
+	<!-- Waits while 9302 updates, since the kept dialog's list holds the last artist's items through a new URL. -->
+	<expression name="artist_landed">$EXP[artist_answered] + [String.IsEmpty(Container(9000).ListItem.Art(thumb)) | [!String.IsEmpty(Container(9302).ListItem.Art(background)) + !Container(9302).IsUpdating] | Control.IsVisible(5314)]</expression>
+	<!-- Timers 5315 and 5317 end a wait with no answer, or a move whose token never comes. -->
+	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315) | Control.IsVisible(5317)</expression>
 	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + Control.HasFocus(4611)</expression>
 	<expression name="artist_biography">$EXP[artist_ready] + Container(4611).HasFocus(2) + $EXP[artinfo_page_focus] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
-	<expression name="artist_band_row">$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression><!-- the Biography band runs past the screen's edge (M500): its chips take focus, filled in the accent -->
-	<expression name="artist_chips_reachable">$EXP[artist_biography] + $EXP[artist_band_row]</expression><!-- from the Biography page, once up: ↓↓ past the rails, Down alone while none can take focus -->
-	<expression name="artist_rails_ready">$EXP[artist_shown] + [$EXP[artist_rail_3225] | $EXP[artist_rail_3226] | $EXP[artist_rail_3227]]</expression><!-- a rail has loaded and the page shows: Down from the tab row enters 3600 -->
-	<variable name="texture_chips_hint_artist"><!-- the band's hint (blk_chips_hint): the presses that reach it -->
+	<!-- When the Biography band runs past the screen's edge, its chips take focus. -->
+	<expression name="artist_band_row">$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
+	<expression name="artist_chips_reachable">$EXP[artist_biography] + $EXP[artist_band_row]</expression>
+	<expression name="artist_rails_ready">$EXP[artist_shown] + [$EXP[artist_rail_3225] | $EXP[artist_rail_3226] | $EXP[artist_rail_3227]]</expression>
+	<variable name="texture_chips_hint_artist">
 		<value condition="$EXP[artist_rails_ready]">icons/CaretCircleDoubleDown.png</value>
 		<value>icons/CaretCircleDown.png</value>
 	</variable>
-	<expression name="artist_rail_gallery_answered">String.IsEqual(Container(9410).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9410).ListItemAbsolute(0).Property(qid))</expression><!-- the served rail (9410) holds this artist's items (one with none binds a blank item); the rail on screen (3225, mappings_infoscreen.json) then
-	     reads them back as a plugin call, whose provider runs Select's click (GUIBaseContainer.cpp:874-904); first and items change its URL on a refresh -->
+	<expression name="artist_rail_gallery_answered">String.IsEqual(Container(9410).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9410).ListItemAbsolute(0).Property(qid))</expression>
 	<expression name="artist_rail_similar_answered">String.IsEqual(Container(9420).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9420).ListItemAbsolute(0).Property(qid))</expression>
 	<expression name="artist_rail_influenced_answered">String.IsEqual(Container(9430).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container(9430).ListItemAbsolute(0).Property(qid))</expression>
-	<expression name="artist_rail_3225">$EXP[artist_rail_gallery_answered] + !Container(3225).IsUpdating + String.IsEqual(Container(3225).ListItemAbsolute(0).Property(qid),Container(9410).ListItemAbsolute(0).Property(qid))</expression><!-- the rail on screen has loaded them too, not the last artist's while it fetches
-	     (a shared first item): until then it can't take focus (atr_widget_hide_artist) -->
+	<!-- Checks the rail shows this artist's items, not the last artist's while it fetches; until then it can't take focus. -->
+	<expression name="artist_rail_3225">$EXP[artist_rail_gallery_answered] + !Container(3225).IsUpdating + String.IsEqual(Container(3225).ListItemAbsolute(0).Property(qid),Container(9410).ListItemAbsolute(0).Property(qid))</expression>
 	<expression name="artist_rail_3226">$EXP[artist_rail_similar_answered] + !Container(3226).IsUpdating + String.IsEqual(Container(3226).ListItemAbsolute(0).Property(qid),Container(9420).ListItemAbsolute(0).Property(qid))</expression>
 	<expression name="artist_rail_3227">$EXP[artist_rail_influenced_answered] + !Container(3227).IsUpdating + String.IsEqual(Container(3227).ListItemAbsolute(0).Property(qid),Container(9430).ListItemAbsolute(0).Property(qid))</expression>
 	<expression name="artist_rails">ControlGroup(3600).HasFocus()</expression>
-	<expression name="artist_rails_visited">String.StartsWith(Window(home).Property(artwork_cursor_primary),3225/) | String.StartsWith(Window(home).Property(artwork_cursor_primary),3226/) | String.StartsWith(Window(home).Property(artwork_cursor_primary),3227/)</expression><!-- a rail's focus wrote the cursor (atr_artwork_cursor) -->
-	<expression name="artist_rails_floor">!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression><!-- 9300 answers the focused rail item's arrival, as musicosd_floor_current -->
-	<expression name="artist_hint">[Control.HasFocus(3225) + [$EXP[artist_rail_3226] | $EXP[artist_rail_3227]]] | [Control.HasFocus(3226) + $EXP[artist_rail_3227]]</expression><!-- a rail below with items: Down skips one still loading too -->
-	<expression name="serve_net_artist">$EXP[serve_net_artist_page] | [$EXP[artist_rails] + [[!String.IsEmpty(Control.GetLabel(6930)) + !String.IsEqual(Control.GetLabel(6930),wait) + !String.IsEqual(Control.GetLabel(6930),none) + !String.IsEqual(Control.GetLabel(6930),Container(9300).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6920)) + !String.IsEqual(Control.GetLabel(6920),wait) + !String.IsEqual(Control.GetLabel(6920),none) + !String.IsEqual(Control.GetLabel(6920),Container(9020).ListItem.Property(params))]]]</expression><!-- the rails' lists only on them, as the music OSD's (off them 6920 reads the reset row) -->
-	<expression name="serve_net_artist_page">[!String.IsEmpty(Control.GetLabel(6900)) + !String.IsEqual(Control.GetLabel(6900),wait) + !String.IsEqual(Control.GetLabel(6900),none) + !String.IsEqual(Control.GetLabel(6900),Container(9000).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6941)) + !String.IsEqual(Control.GetLabel(6941),wait) + !String.IsEqual(Control.GetLabel(6941),none) + !String.IsEqual(Control.GetLabel(6941),Container(9410).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6942)) + !String.IsEqual(Control.GetLabel(6942),wait) + !String.IsEqual(Control.GetLabel(6942),none) + !String.IsEqual(Control.GetLabel(6942),Container(9420).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6943)) + !String.IsEqual(Control.GetLabel(6943),wait) + !String.IsEqual(Control.GetLabel(6943),none) + !String.IsEqual(Control.GetLabel(6943),Container(9430).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6936)) + !String.IsEqual(Control.GetLabel(6936),wait) + !String.IsEqual(Control.GetLabel(6936),none) + !String.IsEqual(Control.GetLabel(6936),Container(9360).ListItem.Property(params))]</expression><!-- the rails' first items: the bind names the arrival there -->
-	<variable name="serve_lists_artist"><!-- the details first (the text reads them), the text last as it waits for them -->
+	<expression name="artist_rails_visited">String.StartsWith(Window(home).Property(artwork_cursor_primary),3225/) | String.StartsWith(Window(home).Property(artwork_cursor_primary),3226/) | String.StartsWith(Window(home).Property(artwork_cursor_primary),3227/)</expression>
+	<expression name="artist_rails_floor">!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression>
+	<!-- Down also skips a rail that is still loading. -->
+	<expression name="artist_hint">[Control.HasFocus(3225) + [$EXP[artist_rail_3226] | $EXP[artist_rail_3227]]] | [Control.HasFocus(3226) + $EXP[artist_rail_3227]]</expression>
+	<expression name="serve_net_artist">$EXP[serve_net_artist_page] | [$EXP[artist_rails] + [[!String.IsEmpty(Control.GetLabel(6930)) + !String.IsEqual(Control.GetLabel(6930),wait) + !String.IsEqual(Control.GetLabel(6930),none) + !String.IsEqual(Control.GetLabel(6930),Container(9300).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6920)) + !String.IsEqual(Control.GetLabel(6920),wait) + !String.IsEqual(Control.GetLabel(6920),none) + !String.IsEqual(Control.GetLabel(6920),Container(9020).ListItem.Property(params))]]]</expression>
+	<expression name="serve_net_artist_page">[!String.IsEmpty(Control.GetLabel(6900)) + !String.IsEqual(Control.GetLabel(6900),wait) + !String.IsEqual(Control.GetLabel(6900),none) + !String.IsEqual(Control.GetLabel(6900),Container(9000).ListItem.Property(params))] | [!String.IsEmpty(Control.GetLabel(6941)) + !String.IsEqual(Control.GetLabel(6941),wait) + !String.IsEqual(Control.GetLabel(6941),none) + !String.IsEqual(Control.GetLabel(6941),Container(9410).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6942)) + !String.IsEqual(Control.GetLabel(6942),wait) + !String.IsEqual(Control.GetLabel(6942),none) + !String.IsEqual(Control.GetLabel(6942),Container(9420).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6943)) + !String.IsEqual(Control.GetLabel(6943),wait) + !String.IsEqual(Control.GetLabel(6943),none) + !String.IsEqual(Control.GetLabel(6943),Container(9430).ListItemAbsolute(0).Property(params))] | [!String.IsEmpty(Control.GetLabel(6936)) + !String.IsEqual(Control.GetLabel(6936),wait) + !String.IsEqual(Control.GetLabel(6936),none) + !String.IsEqual(Control.GetLabel(6936),Container(9360).ListItem.Property(params))]</expression>
+	<!-- The details come first because the text reads them; the text goes last as it waits for them. -->
+	<variable name="serve_lists_artist">
 		<value>9000:6900.9410:6941.9420:6942.9430:6943.9360:6936</value>
 	</variable>
-	<variable name="content_textrenderer_artist"><!-- 9360's params (probe 6936): the Biography page's text, eight lines (413) for 416 as the Plot tab's; the text last -->
+	<variable name="content_textrenderer_artist">
 		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(art_biography))">$VAR[params_textrenderer_artinfo]&amp;text_height=416&amp;text=$INFO[Container(9000).ListItem.Property(art_biography)]</value>
 		<value condition="$EXP[artist_ready]">none</value>
 		<value>wait</value>
 	</variable>
-	<expression name="artist_tight">$EXP[infoscreen_heading_two] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_member_of))</expression><!-- a two-line name over Member of: the Plot tab's 45 gaps -->
-	<variable name="content_artwork_artist"><!-- 9302: the portrait blurred and darkened for the page, with its palette for the Biography page's text -->
+	<expression name="artist_tight">$EXP[infoscreen_heading_two] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_member_of))</expression>
+	<variable name="content_artwork_artist">
 		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Art(thumb))">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_var=texture_artist_portrait&amp;background_url=$VAR[texture_artist_portrait]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
 	<variable name="texture_artist_portrait">
 		<value>$INFO[Container(9000).ListItem.Art(thumb)]</value>
 	</variable>
-	<variable name="label_artist_meta"><!-- Painter  •  1775–1851 -->
+	<variable name="label_artist_meta">
 		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_occupation))">$INFO[Container(9000).ListItem.Property(art_occupation)]$INFO[Container(9000).ListItem.Property(art_life),  •  ]</value>
 		<value>$INFO[Container(9000).ListItem.Property(art_life)]</value>
 	</variable>
-	<variable name="label_artist_hint"><!-- the next rail with items, by the rails' own labels (label_artist_rail_*, variables_infoscreen.json) -->
+	<variable name="label_artist_hint">
 		<value condition="Control.HasFocus(3225) + $EXP[artist_rail_3226]">$VAR[label_artist_rail_3226]</value>
 		<value>$VAR[label_artist_rail_3227]</value>
 	</variable>
-	<variable name="ring_artist"><!-- art_artist's ring, for the page it moves; with no is: the helper adds a new token. 11192: a custom window's id
-		 is its file's plus 10000 (ApplicationSkinHandling.cpp:317), which the helper reads; builtins translate 1192 -->
+	<!-- 11192 is a custom window's id: Kodi adds 10000 to the number in its file name. -->
+	<variable name="ring_artist">
 		<value>serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;window=11192</value>
 	</variable>
 
-	<!-- both pages -->
-	<expression name="artinfo_page_focus">Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]</expression><!-- the tab row, the painter page's ↓↓ gate or the band has focus:
-	     the page stays up, as the Plot tab's (infoscreen_plot_up) -->
-	<variable name="params_textrenderer_artinfo"><!-- the Plot tab's text style (content_textrenderer_item); each page adds its cap: the About page's 468 (nine lines), the Biography's 416 (eight), as the Plot tab's -->
+	<expression name="artinfo_page_focus">Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]</expression>
+	<variable name="params_textrenderer_artinfo">
 		<value>info=text&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280</value>
 	</variable>
-	<variable name="color_artinfo_9300"><!-- the art's accent, its palette's primary (the page's own art: picture info's 9300, the artist page's 9302); ibis until it lands -->
+	<variable name="color_artinfo_9300">
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$INFO[Container(9300).ListItem.Art(background_palette_primary)]</value>
 		<value>ibis</value>
 	</variable>
@@ -112,7 +109,7 @@
 		<value condition="!String.IsEmpty(Container(9302).ListItem.Art(background_palette_primary))">$INFO[Container(9302).ListItem.Art(background_palette_primary)]</value>
 		<value>ibis</value>
 	</variable>
-	<variable name="color_artinfo_spotlight_9300"><!-- the accent's softer secondary, the text's pulse -->
+	<variable name="color_artinfo_spotlight_9300">
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_secondary))">$INFO[Container(9300).ListItem.Art(background_palette_secondary)]</value>
 		<value>lemon_meringue</value>
 	</variable>
@@ -121,8 +118,8 @@
 		<value>lemon_meringue</value>
 	</variable>
 
-	<include name="blk_artinfo_served"><!-- the served lists the pages read, each beside its probe; 9360 the text image -->
-		<param name="art" default="9300" /><!-- the page's own art, a plugin list: the artist page's is 9302, as its rails serve 9300 -->
+	<include name="blk_artinfo_served">
+		<param name="art" default="9300" />
 		<param name="artwork" />
 		<param name="details" />
 		<param name="text" />
@@ -144,18 +141,19 @@
 		</definition>
 	</include>
 
-	<include name="img_artinfo_backdrop"><!-- the page's floor: black, then its art blurred and darkened, as an info dialog's -->
-		<param name="art" default="9300" /><!-- the list: the artist page's portrait is 9302, its rails' focused item 9300 -->
+	<include name="img_artinfo_backdrop">
+		<param name="art" default="9300" />
 		<definition>
 			<control type="image">
 				<texture colordiffuse="ff000000">common/white.png</texture>
 			</control>
-			<control type="group"><!-- one ladder for both copies, as img_blur_background -->
+			<control type="group">
 				<include content="efx_art_darken">
 					<param name="target" value="Container($PARAM[art]).ListItem.Art(background_darken)" />
-					<param name="time" value="1x" /><!-- the fadetime: the tween rides the whole crossfade -->
+					<param name="time" value="1x" />
 				</include>
-				<control type="image"><!-- 0x copy under the fading one: it fills the crossfade's dip, so the black never shows through (notes: image twins) -->
+				<!-- A copy with no fade sits under the fading one, filling the crossfade's dip so black never shows through. -->
+				<control type="image">
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<texture>$INFO[Container($PARAM[art]).ListItem.Art(background)]</texture>
 				</control>
@@ -168,11 +166,12 @@
 		</definition>
 	</include>
 
-	<include name="blk_artinfo_tabs"><!-- a hidden tab list (4611) drives blk_tab, as PVR info's; Back with nothing of the page's own to do closes the dialog.
-		 Nested content after it: the band's hint, and the painter page's ↓↓ gate -->
-		<param name="actions" /><!-- an include of the tab list's own actions. Not nested content: Kodi fills a <nested/> only at an include's top level or one below, and the list is two down -->
+	<include name="blk_artinfo_tabs">
+		<!-- A param, not nested content: Kodi fills a nested tag only at an include's top level or one below. -->
+		<param name="actions" />
 		<param name="items" />
-		<param name="visible" default="true" /><!-- picture info's: only on a match, so the modal keeps focus otherwise -->
+		<!-- Picture info shows the tabs only on a match, so the modal keeps focus otherwise. -->
+		<param name="visible" default="true" />
 		<definition>
 			<control type="group" id="4612">
 				<include content="ctn_navigator">
@@ -188,8 +187,7 @@
 				</include>
 			</control>
 			<include content="blk_tab">
-				<param name="expanded" value="$EXP[artinfo_page_focus] + !$EXP[infoscreen_band_focus]" /><!-- on the band at the breadcrumb position, "About • Depicts", as the Plot tab's
-				     (blk_infoscreen_tabs); not the gate (4609), which Down alone passes through to the rails -->
+				<param name="expanded" value="$EXP[artinfo_page_focus] + !$EXP[infoscreen_band_focus]" />
 				<param name="icon_texture" value="$INFO[Container(4611).ListItem.Icon]" />
 				<param name="label_compact" value="$VAR[label_infoscreen_tab_compact]" />
 				<param name="target_id" value="4611" />
@@ -198,7 +196,7 @@
 		</definition>
 	</include>
 
-	<include name="grp_artinfo_stack"><!-- the details page's text, as the info dialogs' stack: title and meta line over a rule, then the cells, centred on the art -->
+	<include name="grp_artinfo_stack">
 		<param name="meta" />
 		<param name="title" />
 		<definition>
@@ -231,7 +229,7 @@
 		</definition>
 	</include>
 
-	<include name="img_artinfo_square"><!-- the page's art cropped square, 120 in from the right, centred on the stack -->
+	<include name="img_artinfo_square">
 		<param name="texture" />
 		<definition>
 			<control type="image">
@@ -246,7 +244,7 @@
 		</definition>
 	</include>
 
-	<include name="txt_artinfo_chip"><!-- a cell: caption over one chip, as the info dialogs' right column; hidden, its column closes up -->
+	<include name="txt_artinfo_chip">
 		<param name="caption" />
 		<param name="label" />
 		<param name="visible" />
@@ -271,8 +269,7 @@
 		</definition>
 	</include>
 
-	<include name="blk_artinfo_details"><!-- the Information page: the art square beside the stack, two columns of three cells (slates left, chips right) and a
-		 wide slate under them. Each cell takes its value and visibility, as picture info's read Kodi's Slideshow labels -->
+	<include name="blk_artinfo_details">
 		<param name="chip1_caption" />
 		<param name="chip1_label" />
 		<param name="chip1_visible" />
@@ -310,7 +307,7 @@
 				<include content="grp_artinfo_stack">
 					<param name="meta" value="$PARAM[meta]" />
 					<param name="title" value="$PARAM[title]" />
-					<control type="grouplist"><!-- the cells, each hidden when empty, so its column closes up -->
+					<control type="grouplist">
 						<height>255</height>
 						<orientation>horizontal</orientation>
 						<itemgap>30</itemgap>
@@ -365,20 +362,20 @@
 		</definition>
 	</include>
 
-	<include name="blk_artinfo_text"><!-- the About and Biography pages: the title over the helper's text image (9360) in the art's accent,
-		 as the Plot tab, centred as one block. The helper sizes a control only in an info dialog, so a spacer per line count adds the text's height -->
-		<param name="art" default="9300" /><!-- the page's own art list, whose palette colours the text (color_artinfo_*) -->
-		<param name="biography" default="false" /><!-- the Biography page: its spacers and Member of line, which About doesn't build -->
+	<!-- The helper sizes a control only in an info dialog, so spacers per line count add the text's height here. -->
+	<include name="blk_artinfo_text">
+		<param name="art" default="9300" />
+		<param name="biography" default="false" />
 		<param name="condition" />
-		<param name="height" default="846" /><!-- the About page's: centred on the screen; the largest stack is 729 (a two-line title 206 + 60 + nine lines 463),
-		     centred in 846 at 175-905, 66 clear of the band at 971 -->
-		<param name="line" /><!-- the Biography page's Member of under the text -->
-		<param name="text_height" default="468" /><!-- the serve's cap; the image is drawn this tall, from the text's top -->
-		<param name="tight" /><!-- a two-line title over the line: 45 gaps, as the Plot tab's -->
+		<param name="height" default="846" />
+		<param name="line" />
+		<param name="text_height" default="468" />
+		<param name="tight" />
 		<param name="title" />
 		<param name="top" default="117" />
 		<definition>
-			<include content="grp_stack"><!-- a grouplist centres only a stack that fits, and one that overflows sits at the top, clipped -->
+			<!-- A grouplist centres only a stack that fits; one that overflows sits at the top, clipped. -->
+			<include content="grp_stack">
 				<param name="entrance" value="efx_none" />
 				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="320" />
@@ -386,8 +383,9 @@
 				<param name="visible" value="true" />
 				<param name="width" value="1280" />
 				<itemgap>60</itemgap>
-				<usecontrolcoords>true</usecontrolcoords><!-- the spacers' tops count -->
-				<include content="blk_text_page"><!-- the title, then the text as tall as one line, 59; a spacer below adds the rest -->
+				<!-- The spacers' top offsets count, so control coordinates must be on. -->
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="blk_text_page">
 					<param name="color" value="$VAR[color_artinfo_$PARAM[art]]" />
 					<param name="color_spotlight" value="$VAR[color_artinfo_spotlight_$PARAM[art]]" />
 					<param name="condition" value="$PARAM[condition]" />
@@ -395,50 +393,49 @@
 					<param name="label" value="$PARAM[title]" />
 					<param name="text_height" value="$PARAM[text_height]" />
 					<param name="visible" value="$PARAM[condition]" />
-					<include content="grp_stack_spacer" condition="$PARAM[biography]"><!-- the 60 gap less 15 -->
+					<include content="grp_stack_spacer" condition="$PARAM[biography]">
 						<param name="condition" value="[$PARAM[condition]] + [$PARAM[tight]]" />
-						<param name="top" value="-76" /><!-- -15 - 60 - 1 -->
+						<param name="top" value="-76" />
 					</include>
 				</include>
-				<!-- the text's other lines, from the serve's text_height: n lines are 59 + 50.5 (n - 1) tall (a 4K GUI's 1 more on odd counts),
-				     each spacer adds that less 59, its top that less 60 and 1. A bound sits 26 under each count's height -->
+				<!-- n lines are 59 + 50.5 × (n − 1) tall; each spacer adds that less 59, and its top that less 61. -->
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),84) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),134)" />
-					<param name="top" value="-10" /><!-- two lines, 110 -->
+					<param name="top" value="-10" />
 				</include>
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),134) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),185)" />
-					<param name="top" value="40" /><!-- three, 160 -->
+					<param name="top" value="40" />
 				</include>
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),185) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),235)" />
-					<param name="top" value="91" /><!-- four, 211 -->
+					<param name="top" value="91" />
 				</include>
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),235) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),286)" />
-					<param name="top" value="141" /><!-- five, 261 -->
+					<param name="top" value="141" />
 				</include>
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),286) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),336)" />
-					<param name="top" value="192" /><!-- six, 312 -->
+					<param name="top" value="192" />
 				</include>
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),336) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),387)" />
-					<param name="top" value="242" /><!-- seven, 362 -->
+					<param name="top" value="242" />
 				</include>
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),387) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),437)" />
-					<param name="top" value="293" /><!-- eight, 413 -->
+					<param name="top" value="293" />
 				</include>
 				<include content="grp_stack_spacer">
 					<param name="condition" value="[$PARAM[condition]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),437)" />
-					<param name="top" value="343" /><!-- nine, 463: the About page's cap -->
+					<param name="top" value="343" />
 				</include>
-				<include content="grp_stack_spacer" condition="$PARAM[biography]"><!-- the 60 gap less 15: Member of 45 under the eight lines -->
+				<include content="grp_stack_spacer" condition="$PARAM[biography]">
 					<param name="condition" value="[$PARAM[condition]] + [$PARAM[tight]]" />
-					<param name="top" value="-76" /><!-- -15 - 60 - 1 -->
+					<param name="top" value="-76" />
 				</include>
-				<include content="grp_story_line" condition="$PARAM[biography]"><!-- as the Plot tab's Based on -->
+				<include content="grp_story_line" condition="$PARAM[biography]">
 					<param name="caption" value="$LOCALIZE[31242]" />
 					<param name="condition" value="$PARAM[condition]" />
 					<param name="label" value="$INFO[Container(9000).ListItem.Property(wikidata_member_of)]" />
@@ -448,13 +445,12 @@
 		</definition>
 	</include>
 
-	<!-- picture info -->
 	<include name="pictureinfo_tab_items">
 		<item id="1">
 			<label>$LOCALIZE[19033]</label>
 			<icon>icons/SealInfo.png</icon>
 		</item>
-		<item id="2"><!-- the Wikipedia summary: none, no tab -->
+		<item id="2">
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_summary))</visible>
 			<label>$LOCALIZE[31817]</label>
 			<icon>icons/BookOpenText.png</icon>
@@ -465,27 +461,30 @@
 			<onclick>SetFocus(4613,0,absolute)</onclick>
 		</item>
 	</include>
-	<include name="atr_pictureinfo_tab_actions"><!-- the tab list's (4611), through blk_artinfo_tabs' actions -->
-		<ondown condition="$EXP[pictureinfo_manage]">SetFocus(4613,0,absolute)</ondown><!-- the top row: Artist shows once served, and Kodi's list keeps its row on Refresh (GUIBaseContainer.cpp UpdateListProvider) -->
-		<ondown condition="$EXP[pictureinfo_chips_reachable]">4680</ondown><!-- the About band, while it runs past the edge (M500) -->
-		<onfocus condition="Window.IsVisible(slideshow) + Slideshow.IsActive + !Slideshow.IsPaused">Action(Pause,slideshow)</onfocus><!-- a running show would turn the page under its reader: paused, as it stays.
-		     Only a show: over one picture (ShowPicture) Pause would start one (GUIWindowSlideShow.cpp:898-910) -->
+	<include name="atr_pictureinfo_tab_actions">
+		<!-- Goes to the top row: Artist appears once served, and Kodi's list keeps its place on Refresh. -->
+		<ondown condition="$EXP[pictureinfo_manage]">SetFocus(4613,0,absolute)</ondown>
+		<ondown condition="$EXP[pictureinfo_chips_reachable]">4680</ondown>
+		<!-- A running slideshow would turn the page under its reader, so it is paused; over one picture Pause would start one. -->
+		<onfocus condition="Window.IsVisible(slideshow) + Slideshow.IsActive + !Slideshow.IsPaused">Action(Pause,slideshow)</onfocus>
 	</include>
-	<include name="atr_pictureinfo_manage"><!-- the Manage list's (4613), through blk_infoscreen_manage's tags -->
-		<enable>$EXP[pictureinfo_matched] | [!$EXP[pictureinfo_answered] + Control.HasFocus(4613)]</enable><!-- the marquee keeps hidden focus: disabled, it can't take focus (GUIControl.cpp:410-411).
-		     Kept through Refresh's dip (a new token, no answer yet), so focus never falls to the modal's hidden close -->
+	<include name="atr_pictureinfo_manage">
+		<!-- A disabled control can't take focus; kept enabled through Refresh's dip so focus never falls to the hidden close. -->
+		<enable>$EXP[pictureinfo_matched] | [!$EXP[pictureinfo_answered] + Control.HasFocus(4613)]</enable>
 	</include>
 	<include name="pictureinfo_manage_items">
-		<item id="1"><!-- the artist page, from the match's artist; a fresh page has no Back history -->
+		<item id="1">
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</visible>
 			<label>$LOCALIZE[557]</label>
 			<icon>icons/User.png</icon>
 			<onclick>SetProperty(art_artist,$INFO[Container(9000).ListItem.Property(art_artist_qid)],home)</onclick>
 			<onclick>ClearProperty(art_artist_back,home)</onclick>
-			<onclick>ClearProperty(art_artist_moved,home)</onclick><!-- a step that landed after the last close left its token: the open's init reads none (5315) -->
+			<!-- Clears any token a step left after the last close, so the page's open reads none. -->
+			<onclick>ClearProperty(art_artist_moved,home)</onclick>
 			<onclick>ActivateWindow(1192)</onclick>
 		</item>
-		<item id="2"><!-- looked up afresh, then served again: the page dips out and back. The path through a property, as $ESCINFO hands it over whole -->
+		<!-- The path goes through a property because $ESCINFO hands it over whole. -->
+		<item id="2">
 			<label>$LOCALIZE[184]</label>
 			<icon>icons/ArrowsClockwise.png</icon>
 			<onclick>SetProperty(art_details_refresh,$ESCINFO[Control.GetLabel(6950)],home)</onclick>
@@ -493,12 +492,13 @@
 		</item>
 	</include>
 
-	<include name="blk_pictureinfo_page"><!-- a matched painting: the picture's details, its Wikipedia summary, and Manage -->
-		<control type="group"><!-- the floor, as an info dialog's: no zoom, in once its blur has landed over the window underneath -->
-			<include content="ani_conditional_fade1x"><!-- out at once and back on any change of picture or answer: a dip, never a swap in view -->
+	<include name="blk_pictureinfo_page">
+		<control type="group">
+			<!-- Fades out at once and back on any change of picture or answer, so a swap is never seen. -->
+			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[pictureinfo_landed]" />
 			</include>
-			<include content="ani_{type}_fade"><!-- from Pictures (over the slideshow the window fades): the floor melts as the modal leaves -->
+			<include content="ani_{type}_fade">
 				<param name="condition" value="!Window.IsVisible(slideshow)" />
 				<param name="end" value="0" />
 				<param name="start" value="100" />
@@ -507,16 +507,16 @@
 			</include>
 			<include content="img_artinfo_backdrop" />
 		</control>
-		<control type="group"><!-- the page: the video info screen's arrive on each answer, cut at close; out while the artist page is up, so its wait holds this blur -->
+		<control type="group">
 			<include content="efx_window_arrive_conditional">
 				<param name="condition" value="$EXP[pictureinfo_landed]" />
 			</include>
 			<include content="efx_window_depart" />
-			<include content="ani_conditional_fade1x"><!-- as the views leave under an info dialog -->
+			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!Window.IsVisible(1192)" />
 				<param name="fadeout_time" value="0.5x" />
 			</include>
-			<include content="blk_artinfo_details"><!-- Resolution and Size from Kodi's Slideshow labels, the rest from 9000 -->
+			<include content="blk_artinfo_details">
 				<param name="chip1_caption" value="$LOCALIZE[515]" />
 				<param name="chip1_label" value="$INFO[Container(9000).ListItem.Property(art_genre)]" />
 				<param name="chip1_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_genre))" />
@@ -547,12 +547,12 @@
 				<param name="condition" value="$EXP[pictureinfo_about]" />
 				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_title)]" />
 			</include>
-			<include content="grp_story_band"><!-- Depicts and Collection, in the bottom band as the Plot tab's. It lands with 9000's answer, which About waits for -->
+			<include content="grp_story_band">
 				<param name="columns" value="blk_story_columns_painting" />
 				<param name="condition" value="$EXP[pictureinfo_about]" />
 				<param name="visible" value="$EXP[pictureinfo_about]" />
 			</include>
-			<include content="blk_infoscreen_manage"><!-- the rows as the info dialogs' Manage page -->
+			<include content="blk_infoscreen_manage">
 				<param name="condition" value="$EXP[pictureinfo_manage]" />
 				<param name="items" value="pictureinfo_manage_items" />
 				<param name="tags" value="atr_pictureinfo_manage" />
@@ -560,7 +560,7 @@
 			<include content="blk_artinfo_tabs">
 				<param name="actions" value="atr_pictureinfo_tab_actions" />
 				<param name="items" value="pictureinfo_tab_items" />
-				<param name="visible" value="$EXP[pictureinfo_matched]" /><!-- 4604's default: while it shows, the tabs take focus from the modal's close -->
+				<param name="visible" value="$EXP[pictureinfo_matched]" />
 				<include content="blk_chips_hint">
 					<param name="texture" value="icons/CaretCircleDown.png" />
 					<param name="visible" value="$EXP[pictureinfo_chips_reachable] + Control.HasFocus(4611)" />
@@ -569,39 +569,39 @@
 		</control>
 	</include>
 
-	<!-- the artist page -->
 	<include name="artist_tab_items">
 		<item id="1">
 			<label>$LOCALIZE[19033]</label>
 			<icon>icons/SealInfo.png</icon>
 		</item>
-		<item id="2"><!-- the Wikipedia biography: none, no tab -->
+		<item id="2">
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_biography))</visible>
 			<label>$LOCALIZE[21887]</label>
 			<icon>icons/BookOpenText.png</icon>
 		</item>
 	</include>
-	<include name="atr_artist_tab_actions"><!-- the tab list's (4611), through blk_artinfo_tabs' actions: Down to the rails (3600 lands on the first that can take focus) once one has
-	     loaded, not while the page waits unseen. The Biography band (M500) comes second, through ↓↓'s gate, as the Plot tab's; with no rail to take focus, first -->
+	<include name="atr_artist_tab_actions">
 		<ondown condition="$EXP[artist_chips_reachable] + $EXP[artist_rails_ready]">4609</ondown>
 		<ondown condition="$EXP[artist_rails_ready]">3600</ondown>
 		<ondown condition="$EXP[artist_chips_reachable]">4680</ondown>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3225).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3225)</onback><!-- each rail back at its first
-		     item for the artist before, as a hop's (atr_widget_click_artist_hop) -->
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3225).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3225)</onback>
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3226).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3226)</onback>
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3227).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3227)</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">ClearProperty(art_artist_moved,home)</onback><!-- the outgoing token, before the step, as a hop's: Down waits
-		     for the artist before's answer -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">SetProperty(art_artist_stepping,true,home)</onback><!-- a step asked: 5317 ends the wait if no token comes -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,ring=$VAR[ring_artist])</onback><!-- the artist before; with none Kodi closes the page -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback><!-- a bare id consumes the press, as the info dialogs' tabs -->
-		<onfocus condition="$EXP[artist_rails_visited] + $EXP[artist_answered]">NotifyAll(script.copacetic.helper,$VAR[ring_artist]&amp;is=$INFO[Window(home).Property(art_artist_moved)])</onfocus><!-- back from a rail: the page's ring again, as an info dialog's
-		     tab row (a rail's settle replaced it as the dialog's last, so a list cut short or answered late is served now; what it holds stands) -->
+		<!-- Clears the outgoing token before the step, so Down waits for the previous artist's answer. -->
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">ClearProperty(art_artist_moved,home)</onback>
+		<!-- Marks a step as asked, so timer 5317 can end the wait if no token comes. -->
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">SetProperty(art_artist_stepping,true,home)</onback>
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,ring=$VAR[ring_artist])</onback>
+		<!-- A bare control id consumes the Back press, as the info dialogs' tabs do. -->
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback>
+		<!-- Rings the page again on return from a rail, so a rail list cut short or answered late is served now. -->
+		<onfocus condition="$EXP[artist_rails_visited] + $EXP[artist_answered]">NotifyAll(script.copacetic.helper,$VAR[ring_artist]&amp;is=$INFO[Window(home).Property(art_artist_moved)])</onfocus>
 	</include>
 
-	<include name="blk_artist_page"><!-- the artist's details and biography; the rails take the screen while one has focus -->
+	<include name="blk_artist_page">
 		<control type="group">
-			<include content="ani_conditional_fade1x"><!-- out at once on another artist, back once its details land: a dip; a stale page's fresh one dips it too (prb_wikidata_landing) -->
+			<!-- Fades out at once on another artist and back once its details land, so the swap is never seen. -->
+			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[artist_ready] + !$EXP[infoscreen_wikidata_landed]" />
 				<param name="delay" value="0.5x" />
 			</include>
@@ -624,7 +624,8 @@
 				<param name="slate2_value" value="$INFO[Container(9000).ListItem.Property(art_died)]" />
 				<param name="slate2_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_died))" />
 				<param name="slate3_caption" value="$LOCALIZE[31823]" />
-				<param name="slate3_value" value="$INFO[Container(9000).ListItem.Property(art_teacher)]" /><!-- named, no count of the rest (Ash, 27 Nov) -->
+				<!-- Teachers are named only, with no count of the rest, by Ash's choice. -->
+				<param name="slate3_value" value="$INFO[Container(9000).ListItem.Property(art_teacher)]" />
 				<param name="slate3_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_teacher))" />
 				<param name="texture" value="$VAR[texture_artist_portrait]" />
 				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_name)]" />
@@ -632,7 +633,7 @@
 				<param name="wide_value" value="$INFO[Container(9000).ListItem.Property(art_influence)]" />
 				<param name="wide_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_influence))" />
 			</include>
-			<include content="blk_artinfo_text"><!-- the Plot tab's text band, 150-930: eight lines at most (413), so a two-line name 206 over them and Member of 68, with 45 gaps, is 777 -->
+			<include content="blk_artinfo_text">
 				<param name="art" value="9302" />
 				<param name="biography" value="true" />
 				<param name="condition" value="$EXP[artist_biography]" />
@@ -643,7 +644,7 @@
 				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_name)]" />
 				<param name="top" value="150" />
 			</include>
-			<include content="grp_story_band"><!-- Known for, Genre and Worked in, in the bottom band as the Plot tab's -->
+			<include content="grp_story_band">
 				<param name="columns" value="blk_story_columns_painter" />
 				<param name="condition" value="$EXP[artist_biography]" />
 				<param name="visible" value="$EXP[artist_biography]" />
@@ -651,8 +652,7 @@
 		</control>
 	</include>
 
-	<include name="blk_artist_backstage"><!-- after the page's lists: the rails' latches and served lists, as the music OSD's (blk_musicosd_backstage),
-	     without its blur stack and payload latch (img_blur_background): the page draws its own floor -->
+	<include name="blk_artist_backstage">
 		<include content="dly_transitions_hub">
 			<param name="landing" value="false" />
 			<param name="scope" value="infoscreen" />
@@ -663,27 +663,26 @@
 			<param name="mode" value="hub" />
 			<param name="window" value="artist" />
 		</include>
-		<include content="ctn_artwork_served"><!-- 9300, the focused rail item's (probe 6930, the rails' settle): its blur is the floor on the rails, its band the typewriter's -->
+		<include content="ctn_artwork_served">
 			<param name="scope" value="infoscreen" />
 		</include>
-		<include content="ctn_typewriter_served"><!-- 9020: the focused item's line, as on Home: the strips draw none -->
+		<include content="ctn_typewriter_served">
 			<param name="scope" value="infoscreen" />
 		</include>
-		<control type="group" id="5316"><!-- the rails' floor: 9300 has answered this visit to the rails, held 1x past it (the floor's fade-out), so the
-		     item's blur stays up through a move (as the music OSD's 5326) -->
+		<!-- Held 1x past the answer, the floor's fade-out, so the item's blur stays up through a move. -->
+		<control type="group" id="5316">
 			<visible>$EXP[artist_rails] + [$EXP[artist_rails_floor] | Control.IsVisible(5316)]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 	</include>
 
-	<include name="blk_artist_rails"><!-- the three rails on the info screen's (window artist, mappings_infoscreen.json): the focused rail's name and count, the
-	     next rail with items, the item's line typed. Down from the tab row enters 3600; Up from the first rail and Back return to it -->
+	<include name="blk_artist_rails">
 		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[artist_rails]" />
 			</include>
-			<include content="blk_breadcrumb"><!-- the bar, as the music OSD's rails' without the pill: each side stops 60 short of the centre -->
-				<param name="fade" value="true" /><!-- Down to the next rail fades in, as it waits out a rail's fetch -->
+			<include content="blk_breadcrumb">
+				<param name="fade" value="true" />
 				<param name="label_left" value="$VAR[label_breadcrumb_left_artist]" />
 				<param name="label_right" value="$VAR[label_artist_hint]" />
 				<param name="texture_left" value="$VAR[texture_breadcrumb_left_artist]" />
@@ -702,8 +701,8 @@
 			<param name="window" value="artist" />
 		</include>
 	</include>
-	<include name="atr_widget_hide_artist"><!-- the artist page's rails (mappings_infoscreen.json hide): as hide_empty, and disabled unless it holds its served list's items
-	     (artist_rail_*). Empty and idle it is enabled, so it starts its fetch (a hidden disabled list never does), then loads shown and disabled; focused, a refetch keeps it -->
+	<!-- A hidden, disabled list never fetches, so an empty idle rail stays enabled to start its fetch. -->
+	<include name="atr_widget_hide_artist">
 		<param name="id" />
 		<param name="visible" />
 		<definition>
@@ -711,28 +710,30 @@
 			<enable>$EXP[artist_rail_$PARAM[id]] | [!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating] | Control.HasFocus($PARAM[id])</enable>
 		</definition>
 	</include>
-	<include name="atr_widget_click_artist_work"><!-- the works rail's (mappings_infoscreen.json click) -->
+	<include name="atr_widget_click_artist_work">
 		<param name="id" />
 		<definition>
-			<onclick condition="!Window.IsVisible(slideshow)">SetProperty(art_work_full,$ESCINFO[Container($PARAM[id]).ListItem.Property(full)],home)</onclick><!-- the work's URL kept, then the dialogs closed at once: each action reads its labels as it runs (Application.cpp:3103-3106).
-			     Not over a slideshow, which a slideshow of one would replace, place and all (GUIWindowSlideShow.cpp:250): the rail is for browsing there -->
+			<!-- The URL is kept first, as each action reads its labels as it runs; skipped over a slideshow, which this would replace. -->
+			<onclick condition="!Window.IsVisible(slideshow)">SetProperty(art_work_full,$ESCINFO[Container($PARAM[id]).ListItem.Property(full)],home)</onclick>
 			<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(1192,true)</onclick>
 			<onclick condition="!Window.IsVisible(slideshow)">Dialog.Close(pictureinfo,true)</onclick>
-			<onclick condition="!Window.IsVisible(slideshow)">ShowPicture($ESCINFO[Window(home).Property(art_work_full)])</onclick><!-- the work full screen, a slideshow of one (GUIWindowSlideShow.cpp:1022-1029) -->
+			<onclick condition="!Window.IsVisible(slideshow)">ShowPicture($ESCINFO[Window(home).Property(art_work_full)])</onclick>
 			<onclick condition="!Window.IsVisible(slideshow)">ClearProperty(art_work_full,home)</onclick>
-			<onclick condition="Window.IsVisible(slideshow)">noop</onclick><!-- a click with no action met goes to the list provider, which would open the item's plugin path (GUIBaseContainer.cpp:885-888) -->
+			<!-- A click with no action met goes to the list provider, which would open the item's plugin path. -->
+			<onclick condition="Window.IsVisible(slideshow)">noop</onclick>
 		</definition>
 	</include>
-	<include name="atr_widget_click_artist_hop"><!-- the similar artists' and influences' rails: the page moves to that artist; this one joins its Back history -->
+	<include name="atr_widget_click_artist_hop">
 		<param name="id" />
 		<definition>
-			<onclick condition="Integer.IsGreater(Container(3225).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3225)</onclick><!-- each rail back at its first item: Kodi keeps
-			     a list's place into new items (GUIBaseContainer.cpp:1047-1099) -->
+			<!-- Each rail goes back to its first item, since Kodi keeps a list's place when new items load. -->
+			<onclick condition="Integer.IsGreater(Container(3225).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3225)</onclick>
 			<onclick condition="Integer.IsGreater(Container(3226).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3226)</onclick>
 			<onclick condition="Integer.IsGreater(Container(3227).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=3227)</onclick>
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">ClearProperty(art_artist_moved,home)</onclick><!-- the outgoing token
-			     gone before the step writes the next, so the tab row's focus doesn't ring the page under it and 5315 starts again; not for the artist shown, which the helper doesn't step to -->
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">SetProperty(art_artist_stepping,true,home)</onclick><!-- a step asked: 5317 ends the wait if no token comes -->
+			<!-- Cleared before the step writes the next token, so the tab row's focus doesn't ring the page under it. -->
+			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">ClearProperty(art_artist_moved,home)</onclick>
+			<!-- Marks a step as asked, so timer 5317 can end the wait if no token comes. -->
+			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">SetProperty(art_artist_stepping,true,home)</onclick>
 			<onclick>RunScript(script.copacetic.helper,action=art_artist,prop=art_artist,qid=$INFO[Container($PARAM[id]).ListItem.Property(qid)],ring=$VAR[ring_artist])</onclick>
 			<onclick>SetFocus(4611,0,absolute)</onclick>
 		</definition>

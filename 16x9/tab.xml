@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
+	<!-- Tabs: the shared tab button, season tabs on a show's episodes, and the tab slide effects. -->
+
 	<include name="blk_tab">
 		<param name="ani_entrance" default="efx_txt_entrance_conditional_delay0.5x" />
 		<param name="ani_slide" default="efx_tab_slide_scroll" />
-		<param name="expanded" default="true" /><!-- false: hides the extras and parks the tab at the breadcrumb position (icon 36 / label 120, centred on 75) -->
+		<!-- False hides the extras and parks the tab at the breadcrumb position. -->
+		<param name="expanded" default="true" />
 		<param name="icon_fadetime" default="transition_1x" />
-		<param name="icon_texture" default="" /><!-- call sites always pass it, so no $VAR default -->
+		<param name="icon_texture" default="" />
 		<param name="label_compact" default="" />
 		<param name="left" default="240" />
 		<param name="visible" default="true" />
@@ -15,11 +18,11 @@
 				<nested />
 				<left>$PARAM[left]</left>
 				<right>0</right>
-				<height>150</height><!-- the breadcrumb's band: the label and icon centre on 75, level with the HUD; the line stays at 120 -->
+				<height>150</height>
 				<include content="$PARAM[ani_entrance]">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
-				<animation effect="slide" start="0,0" end="-$PARAM[left],0" time="transition_1x" tween="circle" easing="inout" condition="![$PARAM[expanded]]">Conditional</animation><!-- slides the tab out to the left when collapsed for the editor -->
+				<animation effect="slide" start="0,0" end="-$PARAM[left],0" time="transition_1x" tween="circle" easing="inout" condition="![$PARAM[expanded]]">Conditional</animation>
 				<control type="image">
 					<visible>$PARAM[expanded]</visible>
 					<left>120</left>
@@ -41,7 +44,7 @@
 					<include content="img_icon">
 						<param name="colordiffuse" value="ghosted" />
 						<param name="fadetime" value="$PARAM[icon_fadetime]" />
-						<param name="fallback" value="icons/Copacetic.png" /><!-- a genre with no icon file -->
+						<param name="fallback" value="icons/Copacetic.png" />
 						<param name="height" value="48" />
 						<param name="texture" value="$PARAM[icon_texture]" />
 						<param name="width" value="48" />
@@ -55,9 +58,11 @@
 						<height>150</height>
 						<label>$INFO[Container($PARAM[target_id]).ListItemNoWrap(0).Label]</label>
 						<textcolor>ghosted</textcolor>
-						<texturenofocus border="2,2,2,34" infill="false" colordiffuse="ghosted">controls/TabUnderline150.png</texturenofocus><!-- the underline at 116-120: the bottom border holds it unscaled -->
+						<!-- The bottom border keeps the underline at 116 to 120 unscaled. -->
+						<texturenofocus border="2,2,2,34" infill="false" colordiffuse="ghosted">controls/TabUnderline150.png</texturenofocus>
 					</control>
-					<control type="button"><!-- compact copy: same position, no underline; swaps instantly without reflowing -->
+					<!-- A compact copy in the same place with no underline, so it swaps instantly without reflowing. -->
+					<control type="button">
 						<visible>![$PARAM[expanded]]</visible>
 						<left>-114</left>
 						<width>auto</width>
@@ -95,30 +100,32 @@
 		</definition>
 	</include>
 
-	<!-- Season tabs on a library show's episodes: list 3610 (helper info=seasons) holds focus, as a media window's bare ListItem.*
-	     reads its view whatever has focus. Notes: coding-notes/copacetic/features/season-tabs.md -->
-	<expression name="season_tabs_shown">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</expression><!-- a library show's episodes: 3610 lists its seasons and the tab row holds the left breadcrumb's place, collapsed while unfocused -->
+	<!-- Season tabs: list 3610 can hold focus because a media window's bare ListItem labels read its view anyway. -->
+	<expression name="season_tabs_shown">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</expression>
 	<expression name="season_tabs_ready">Control.IsVisible(3610) + Integer.IsGreater(Container(3610).NumItems,1) + !Container(3610).IsUpdating</expression>
-	<expression name="season_tabs_pending">!String.IsEqual(Container(3610).ListItem.FileNameAndPath,Window(home).Property(season_tabs_item)) + !String.IsEmpty(Container(3610).ListItem.FileNameAndPath)</expression><!-- the row's season isn't the one last listed from it (stamped on entry and by each settle). Not empty: posted rows read the topmost modal first, which has no 3610 -->
-	<expression name="season_tabs_stepping">Control.HasFocus(3610) + [$EXP[season_tabs_pending] | Window.IsActive(busydialog)]</expression><!-- a step settling or loading: the views drop out (tpl_vues), held 1x past it by 5003 -->
-	<expression name="season_tabs_hosted">Control.HasFocus(3610) + [$EXP[layout_grid_visible_videos] | $EXP[layout_marquee_visible_videos] | $EXP[layout_listings_visible_videos]]</expression><!-- the view's focused item draws as the others while the tabs have focus: grid's and marquee's
-	     panels draw no focused cell without focus, listings' row goes plain. Its bar and flags make way, as a Home dual's (container_hasfocus_widgets_dual_tab_hosted) -->
-	<variable name="path_season_tabs"><!-- from the listing's own path; while the tabs have focus, the one stamped on entry, so a step's reload keeps them -->
+	<!-- Not empty, since posted rows read the topmost modal first, which has no 3610. -->
+	<expression name="season_tabs_pending">!String.IsEqual(Container(3610).ListItem.FileNameAndPath,Window(home).Property(season_tabs_item)) + !String.IsEmpty(Container(3610).ListItem.FileNameAndPath)</expression>
+	<expression name="season_tabs_stepping">Control.HasFocus(3610) + [$EXP[season_tabs_pending] | Window.IsActive(busydialog)]</expression>
+	<!-- The view's focused item draws plain while the tabs have focus, since panels draw no focused cell without focus. -->
+	<expression name="season_tabs_hosted">Control.HasFocus(3610) + [$EXP[layout_grid_visible_videos] | $EXP[layout_marquee_visible_videos] | $EXP[layout_listings_visible_videos]]</expression>
+	<!-- While the tabs have focus the path stamped on entry is used, so a step's reload keeps them. -->
+	<variable name="path_season_tabs">
 		<value condition="Control.HasFocus(3610)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Window(home).Property(season_tabs_path)]</value>
 		<value condition="String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Container.FolderPath]</value>
 	</variable>
 
-	<include name="atr_season_tabs_entry"><!-- the view's Up: stamp the listing, focus 3610 on its season, then stamp that season as listed (key actions run in order, synchronously) -->
+	<!-- Stamps the listing, focuses 3610, then stamps that season; key actions run in order, synchronously. -->
+	<include name="atr_season_tabs_entry">
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_path,$ESCINFO[Container.FolderPath],home)</onup>
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onup>
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onup>
 	</include>
-	<include name="blk_season_tabs_double_tap"><!-- in every primary view's focused layout: in a vertical view, a second Up within 1x of one made after a rest raises the tabs from any item.
-	     A held Up's first press arms, but the 1x window closes before its first moving repeat (a list's hold path) and the 2x rest never re-arms a hold -->
+	<!-- A second Up within 1x of one made after a rest raises the tabs; a held Up never re-arms it. -->
+	<include name="blk_season_tabs_double_tap">
 		<param name="id" />
 		<param name="window" />
 		<definition>
-			<control type="button"><!-- each arrival: a second Up raises the tabs as atr_season_tabs_entry does, an Up from rest arms the tap, anything else disarms it -->
+			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),armed) + !$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_path,$ESCINFO[Container.FolderPath],home)</onfocus>
 				<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),armed) + !$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onfocus>
@@ -126,12 +133,12 @@
 				<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),rest)">SetProperty(season_tabs_tap,armed,home)</onfocus>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(season_tabs_tap)) + ![Container($PARAM[id]).OnPrevious + String.IsEqual(Window(home).Property(season_tabs_tap),rest)]">ClearProperty(season_tabs_tap,home)</onfocus>
 			</control>
-			<control type="button"><!-- the tap's window: 1x after an arrival with no next move, it disarms -->
+			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="String.IsEqual(Window(home).Property(season_tabs_tap),armed)">ClearProperty(season_tabs_tap,home)</onfocus>
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
 			</control>
-			<control type="button"><!-- the rest: 2x after an arrival with no next move; a held key's repeats come sooner, so a hold never re-arms -->
+			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="$EXP[season_tabs_shown] + $EXP[layout_vertical_$PARAM[window]] + !String.IsEqual(Window(home).Property(season_tabs_tap),rest)">SetProperty(season_tabs_tap,rest,home)</onfocus>
 				<animation effect="slide" end="0,0" time="transition_2x" reversible="false">Focus</animation>
@@ -139,26 +146,28 @@
 		</definition>
 	</include>
 
-	<include name="atr_season_tabs_back"><!-- Videos opened at a season, and the tabs moved it: back to that season first (Container.Update is synchronous), so Kodi's own Back leaves from its start directory -->
+	<!-- Returns to the opening season first (Container.Update is synchronous), so Kodi's Back leaves from its start directory. -->
+	<include name="atr_season_tabs_back">
 		<onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">Container.Update($INFO[Window(home).Property(videos_start)],replace)</onback>
 	</include>
 
 	<include name="btn_season_tabs_settle">
-		<!-- In 3610's focused layout: onfocus runs once its Focus animation ends, so a step settles 600 ms after the last move
-		     (past a held key's first repeat). Posted rows: the update goes last, as a fetch over 100 ms runs the queue in its busy wait -->
-		<control type="group"><!-- a list group passes focus down; hidden, its button's timer holds and fires as the group shows if 600 ms have passed. Hidden while a modal is drawn, closing too (posted rows read the topmost modal first), and while a window change is in flight: bare Window.Next is true only with none (m_nextWindowID WINDOW_INVALID). Not a close with no history (start-up Videos, Esc): PreviousWindow names no next window -->
+		<!-- onfocus runs only once the Focus animation ends, so a step settles 600 ms after the last move. -->
+		<!-- Hidden while a modal shows or a window change is in flight; a hidden button's timer holds and fires as it shows. -->
+		<control type="group">
 			<visible>!System.HasVisibleModalDialog + Window.Next</visible>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onfocus>
-				<onfocus condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onfocus><!-- the view's hook then sees no move: a tab step keeps videos_start -->
+				<onfocus condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onfocus>
 				<onfocus condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</onfocus>
 				<onfocus condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</onfocus>
 				<onfocus condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onfocus>
 				<animation effect="slide" end="0,0" time="transition_2x" reversible="false">Focus</animation>
-				<include content="atr_serve_move"><!-- the view's first episode changed under the tabs; posted after the update, so the service's settle starts once the fetch has -->
+				<!-- Posted after the update, so the service's settle starts once the fetch has. -->
+				<include content="atr_serve_move">
 					<param name="condition" value="$EXP[season_tabs_pending]" />
-					<param name="container" value="$INFO[Window(home).Property(artwork_cursor_primary)]" /><!-- the view: the cursor names it -->
+					<param name="container" value="$INFO[Window(home).Property(artwork_cursor_primary)]" />
 					<param name="position" value="$INFO[Container(3610).CurrentItem]" />
 				</include>
 			</control>
@@ -166,65 +175,70 @@
 	</include>
 
 	<include name="blk_season_tabs">
-		<control type="list" id="3610"><!-- the show's seasons, and the tab row's focus: draws nothing, blk_tab reads it. Down and OK apply a step still settling; Back, Up and Menu drop it -->
+		<control type="list" id="3610">
 			<visible>$EXP[season_tabs_shown]</visible>
 			<left>0</left>
 			<top>0</top>
 			<width>100</width>
 			<height>10</height>
-			<hitrect x="-1" y="-1" w="0" h="0" /><!-- not 0,0: PtInRect is inclusive, so a pointer in the corner would hit it -->
+			<!-- Not 0,0: hit tests include the edge, so a pointer in the corner would hit it. -->
+			<hitrect x="-1" y="-1" w="0" h="0" />
 			<orientation>horizontal</orientation>
 			<scrolltime>0</scrolltime>
-			<content sortby="userpreference">$VAR[path_season_tabs]</content><!-- a sort of none re-runs the plugin on every player event -->
+			<!-- A sort of none re-runs the plugin on every player event. -->
+			<content sortby="userpreference">$VAR[path_season_tabs]</content>
 			<itemlayout width="10" height="10" />
 			<focusedlayout width="10" height="10">
 				<include content="btn_season_tabs_settle" />
 			</focusedlayout>
-			<onup>SetFocus(3000,0,absolute)</onup><!-- the view menu, above the row -->
-			<ondown condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</ondown><!-- first: the busy wait's repaint frame would let the settle fire on the same season -->
+			<onup>SetFocus(3000,0,absolute)</onup>
+			<!-- Stamped first, as the busy wait's repaint frame would otherwise let the settle fire on the same season. -->
+			<ondown condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</ondown>
 			<ondown condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
-			<ondown condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown><!-- after the update (key actions are synchronous): record its listing, as the settle does -->
+			<!-- After the update, since key actions are synchronous, this records the new listing as the settle does. -->
+			<ondown condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown>
 			<ondown condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</ondown>
 			<ondown condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</ondown>
-			<ondown>4103</ondown><!-- the view it came from -->
+			<ondown>4103</ondown>
 			<onback>4103</onback>
 			<onclick condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onclick>
 			<onclick condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</onclick>
 			<onclick condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick>
 			<onclick condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</onclick>
 			<onclick condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</onclick>
-			<onclick>SetFocus(4103)</onclick><!-- unconditional: a click with no row meeting its condition goes to the provider (GUIBaseContainer OnClick) -->
+			<!-- Unconditional: a click with no row meeting its condition goes to the list provider. -->
+			<onclick>SetFocus(4103)</onclick>
 		</control>
-		<control type="group"><!-- the tab row is the left breadcrumb here, as a dual widget's: collapsed to the season and its count, expanded while 3610 has focus -->
+		<control type="group">
 			<visible>$EXP[season_tabs_shown]</visible>
-			<include content="blk_season_tabs_row"><!-- blk_tab at the episodes view's indent (includes_content_types.xml): indented while expanded, sliding back to the breadcrumb's place as it collapses, as a dual widget's -->
+			<include content="blk_season_tabs_row">
 				<param name="expanded" value="Control.HasFocus(3610)" />
 				<param name="icon_texture" value="icons/TelevisionSimple.png" />
-				<param name="label_compact" value="$VAR[label_breadcrumb_left_$PARAM[window]]" /><!-- the breadcrumb's own label: the season and its episode count -->
+				<param name="label_compact" value="$VAR[label_breadcrumb_left_$PARAM[window]]" />
 				<param name="target_id" value="3610" />
-				<param name="visible" value="Control.HasFocus(3610) | [[$PARAM[visible]] + $EXP[breadcrumb_visible_left_$PARAM[window]]]" /><!-- as the left breadcrumb it replaces (blk_breadcrumb_label) -->
+				<param name="visible" value="Control.HasFocus(3610) | [[$PARAM[visible]] + $EXP[breadcrumb_visible_left_$PARAM[window]]]" />
 			</include>
 		</control>
 	</include>
 
-	<include name="efx_tab_slide_scroll"><!-- in-window scroll: dualwidget tabs -->
+	<include name="efx_tab_slide_scroll">
 		<animation effect="slide" start="120" end="0" condition="!Container($PARAM[target_id]).OnNext" reversible="false" time="transition_0.5x" tween="sine" easing="inout">Conditional</animation>
 		<animation effect="slide" start="-120" end="0" condition="!Container($PARAM[target_id]).OnPrevious" reversible="false" time="transition_0.5x" tween="sine" easing="inout">Conditional</animation>
-		<!-- OnNext/OnPrevious is a one-frame pulse: the slide above resets to rest on it and only starts the frame after, so hold the start offset for that frame -->
+		<!-- OnNext and OnPrevious last one frame and the slide starts the frame after, so the start offset is held for it. -->
 		<animation effect="slide" start="120" end="120" time="0" condition="Container($PARAM[target_id]).OnNext" reversible="false">Conditional</animation>
 		<animation effect="slide" start="-120" end="-120" time="0" condition="Container($PARAM[target_id]).OnPrevious" reversible="false">Conditional</animation>
 	</include>
 
-	<include name="efx_tab_slide_windowopen"><!-- switching between settings windows; the old window's switcher sets the direction -->
+	<include name="efx_tab_slide_windowopen">
 		<animation effect="slide" start="120" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="String.IsEqual(Window(home).Property(settings_tab_direction),next)">WindowOpen</animation>
 		<animation effect="slide" start="-120" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="String.IsEqual(Window(home).Property(settings_tab_direction),prev)">WindowOpen</animation>
 	</include>
 
-	<include name="efx_tab_entrance_windowopen"><!-- fades in on outside entry; skipped when arriving via the switcher (direction set) -->
+	<include name="efx_tab_entrance_windowopen">
 		<animation effect="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" condition="String.IsEmpty(Window(home).Property(settings_tab_direction))">WindowOpen</animation>
 	</include>
 
-	<include name="efx_tab_static"><!-- empty: no open motion; the skinsettings shell strip animates instead --></include>
+	<include name="efx_tab_static"><!-- Empty on purpose: the skin settings strip animates instead. --></include>
 
 	<include name="tpl_tab_unfocused">
 		<param name="visible" />

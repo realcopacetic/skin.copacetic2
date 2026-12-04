@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/secondary.md -->
+	<!-- Secondary rail: the list that shares a view's art berth, with its entry hold and double tap. -->
 
 	<expression name="context_secondary">$EXP[secondary_onscreen] | $EXP[container_switchingto_primary]</expression>
-	<expression name="secondary_holding">!String.IsEmpty(Window(home).Property(secondary_held))</expression><!-- the entry hold is on (true, or deferred under a dialog) -->
-	<expression name="secondary_onscreen">$EXP[container_hasfocus_secondary] + !$EXP[secondary_holding]</expression><!-- rail focus as the screen shows it; through the entry hold the screen stays primary, so every on-screen reader switches with the region scroll -->
-	<expression name="secondary_offered">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | [Container.Content(seasons) + $EXP[art_fanart_visible_videos]] | [Container.Content(artists) + $EXP[art_square_visible_music]]</expression><!-- the rail shares the view's art berth: only where its items have that art (episodes fanart, albums square) -->
+	<expression name="secondary_holding">!String.IsEmpty(Window(home).Property(secondary_held))</expression>
+	<!-- Through the entry hold the screen stays primary, so every on-screen reader switches with the region scroll. -->
+	<expression name="secondary_onscreen">$EXP[container_hasfocus_secondary] + !$EXP[secondary_holding]</expression>
+	<!-- The rail shares the view's art berth, so it is offered only where its items have that art. -->
+	<expression name="secondary_offered">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | [Container.Content(seasons) + $EXP[art_fanart_visible_videos]] | [Container.Content(artists) + $EXP[art_square_visible_music]]</expression>
 	<expression name="secondary_present">Control.IsVisible(3100) + Integer.IsGreater(Container(3100).NumItems,0)</expression>
-	<expression name="secondary_versions_offered">ListItem.HasVideoVersions + !String.IsEqual(Container.FolderName,ListItem.Title)</expression><!-- the versions row of _secondary_offer_cluster -->
-	<expression name="secondary_versions">$EXP[context_secondary] + $EXP[secondary_versions_offered]</expression><!-- the rail is the film's versions -->
+	<expression name="secondary_versions_offered">ListItem.HasVideoVersions + !String.IsEqual(Container.FolderName,ListItem.Title)</expression>
+	<expression name="secondary_versions">$EXP[context_secondary] + $EXP[secondary_versions_offered]</expression>
 	<expression name="secondary_route">$EXP[secondary_present] + !Container(3100).IsUpdating + $EXP[metadata_ready_primary]</expression>
-	<expression name="secondary_hold">$EXP[secondary_route] + $EXP[jumpbar_entry]</expression><!-- the rail entry waits out the double-tap window only when a double tap has a jumpbar to go to -->
-	<expression name="secondary_double_tap">Control.IsVisible(5102) + $EXP[jumpbar_entry]</expression><!-- a move within 1x of arriving on the rail (5102), with a jumpbar to go to -->
+	<!-- The rail entry waits out the double-tap window only when a double tap has a jumpbar to go to. -->
+	<expression name="secondary_hold">$EXP[secondary_route] + $EXP[jumpbar_entry]</expression>
+	<expression name="secondary_double_tap">Control.IsVisible(5102) + $EXP[jumpbar_entry]</expression>
 
 	<variable name="target_secondary">
 		<value condition="Window.Is(music)">music</value>
@@ -19,9 +22,9 @@
 	</variable>
 
 	<include name="atr_focus_hold">
-		<!-- The entry hold on a hidden button: 1x after taking focus it hands on to target, unless a second press has left it first.
-		     The caller sets property to true before focusing it, and retries from a timer when a dialog deferred it -->
-		<param name="modal" default="System.HasVisibleModalDialog" /><!-- a dialog is over the host; a dialog host passes its own, as an $EXP (Kodi brackets it) -->
+		<!-- Entry hold on a hidden button: 1x after focus it hands on to target, unless a second press leaves first. -->
+		<!-- A dialog host passes its own modal check as an $EXP, which Kodi brackets. -->
+		<param name="modal" default="System.HasVisibleModalDialog" />
 		<param name="property" />
 		<param name="target" />
 		<definition>
@@ -36,45 +39,51 @@
 	<include name="ctn_secondary">
 		<control type="fixedlist" id="3100">
 			<visible>$PARAM[visible]</visible>
-			<visible>!$EXP[container_scrolling_primary] + !$EXP[level_switching]</visible><!-- !level_switching: a hidden list provider fetches nothing for a listing in transit -->
+			<!-- Hidden while switching levels, as a hidden list fetches nothing for a listing in transit. -->
+			<visible>!$EXP[container_scrolling_primary] + !$EXP[level_switching]</visible>
 			<visible>String.Contains(ListItem.FolderPath,videodb://) | String.Contains(ListItem.FolderPath,musicdb://)</visible>
 			<visible>$EXP[secondary_offered]</visible>
 			<orientation>$PARAM[orientation]</orientation>
 			<preloaditems>2</preloaditems>
 			<focusposition>0</focusposition>
-			<content target="$VAR[target_secondary]" sortby="$VAR[sortby_secondary]" sortorder="$VAR[sortorder_secondary]" browse="never" limit="25">$VAR[content_secondary]</content><!-- the cap is also the typewriter's artist album count: 25 reads "25+" -->
+			<!-- The limit is also the typewriter's artist album count, so 25 reads as 25+. -->
+			<content target="$VAR[target_secondary]" sortby="$VAR[sortby_secondary]" sortorder="$VAR[sortorder_secondary]" browse="never" limit="25">$VAR[content_secondary]</content>
 			<focusedlayout width="640" height="360" infoupdate="128">
 				<include content="btn_hidden_focus">
 					<param name="cursor" value="secondary" />
 					<param name="id" value="3100" />
 					<param name="ready_artwork" value="$EXP[ready_artwork_secondary]" />
-					<param name="typewriter_hold" value="$EXP[secondary_holding]" /><!-- a move inside the hold (a double tap) leaves the view's typewriter and spotlight clock alone -->
-					<param name="visit_hold" value="$EXP[secondary_holding]" /><!-- the rail's visit starts at the region scroll: no stamp through the hold, so the view's serves keep theirs -->
+					<param name="typewriter_hold" value="$EXP[secondary_holding]" />
+					<param name="visit_hold" value="$EXP[secondary_holding]" />
 				</include>
 				<include content="btn_serve_settle">
 					<param name="condition" value="!$EXP[secondary_holding]" />
 					<param name="cursor" value="secondary" />
 					<param name="lists" value="$VAR[serve_lists_secondary]" />
 				</include>
-				<control type="button"><!-- double-tap: a next move within 1x of arriving goes on to the jumpbar -->
+				<control type="button">
 					<visible allowhiddenfocus="true">false</visible>
 					<onfocus condition="Container(3100).OnNext + $EXP[secondary_double_tap]">SetFocus(4605)</onfocus>
 				</control>
-				<control type="button"><!-- entry hold: 1x after arriving from primary, 4101 scrolls the region to the rail's art; a double tap leaves first and cancels it.
-				     Under a dialog (it would take the SetFocus) the hold is deferred to the secondary_hold_retry timer -->
+				<!-- Under a dialog the hold is deferred to the secondary_hold_retry timer, as the dialog would take the SetFocus. -->
+				<control type="button">
 					<include content="atr_focus_hold">
 						<param name="property" value="secondary_held" />
 						<param name="target" value="4101" />
 					</include>
 				</control>
 			</focusedlayout>
-			<onback>4100</onback><!-- bare id so Back is consumed: leave through the relay like the directions, never out of the window -->
-			<onclick condition="Container(3100).ListItem.IsFolder">Container.Update("$INFO[ListItem.FolderPath]")</onclick><!-- a folder opens in place, as a level switch, not through ActivateWindow's close and re-open -->
-			<onclick condition="Container(3100).ListItem.IsFolder">SetFocus(50)</onclick><!-- the list's hook records the new path -->
-			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),secondary) + String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus><!-- at the press, as atr_trailer_region_interrupt: a request for the view's item isn't wanted once the rail has focus. The rest of the region reset waits for 4101 -->
+			<!-- A bare id consumes Back, so the rail leaves through the relay, never out of the window. -->
+			<onback>4100</onback>
+			<!-- A folder opens in place as a level switch, not through ActivateWindow's close and re-open. -->
+			<onclick condition="Container(3100).ListItem.IsFolder">Container.Update("$INFO[ListItem.FolderPath]")</onclick>
+			<onclick condition="Container(3100).ListItem.IsFolder">SetFocus(50)</onclick>
+			<!-- Cleared at the press: a trailer request for the view's item isn't wanted once the rail has focus. -->
+			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),secondary) + String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
 			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),secondary) + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
-			<onunfocus condition="$EXP[secondary_holding]">SetProperty(from_interlude,true,home)</onunfocus><!-- left inside the entry hold: the view's item never lost the screen, so its landing keeps its visit -->
-			<onunfocus condition="$EXP[secondary_holding]">ClearProperty(secondary_held,home)</onunfocus><!-- and the next entry starts clean -->
+			<!-- Left inside the entry hold, the view's item never lost the screen, so its landing keeps its visit. -->
+			<onunfocus condition="$EXP[secondary_holding]">SetProperty(from_interlude,true,home)</onunfocus>
+			<onunfocus condition="$EXP[secondary_holding]">ClearProperty(secondary_held,home)</onunfocus>
 			<include content="atr_offscreen">
 				<param name="height" value="1080" />
 				<param name="width" value="1920" />
@@ -94,14 +103,15 @@
 		<ondown condition="!$EXP[trailer_playing]">SetFocus(4100)</ondown>
 		<ondown condition="$EXP[trailer_playing]">PlayerControl(Stop)</ondown>
 		<onleft>0</onleft>
-		<onright>0</onright><!-- with no jumpbar the far end does nothing: with no true row the list would wrap to its first item -->
-		<onright condition="!$EXP[trailer_playing] + $EXP[jumpbar_entry]">SetFocus(4605)</onright><!-- the far end goes on to the jumpbar (N43); also a double tap that meets the end -->
+		<!-- With no jumpbar the far end does nothing; otherwise the list would wrap to its first item. -->
+		<onright>0</onright>
+		<onright condition="!$EXP[trailer_playing] + $EXP[jumpbar_entry]">SetFocus(4605)</onright>
 		<onright condition="$EXP[trailer_playing]">PlayerControl(Stop)</onright>
 	</include>
 
 	<include name="atr_navigation_secondary_vertical">
 		<onup>0</onup>
-		<ondown>0</ondown><!-- as horizontal -->
+		<ondown>0</ondown>
 		<ondown condition="!$EXP[trailer_playing] + $EXP[jumpbar_entry]">SetFocus(4605)</ondown>
 		<ondown condition="$EXP[trailer_playing]">PlayerControl(Stop)</ondown>
 		<onleft condition="!$EXP[trailer_playing]">SetFocus(4100)</onleft>
@@ -110,7 +120,8 @@
 		<onright condition="$EXP[trailer_playing]">PlayerControl(Stop)</onright>
 	</include>
 
-	<include name="atr_secondary_window_reset"><!-- a window exit never unfocuses 3100, so tpl_focus_region stays scrolled to the secondary art: park focus inside the primary art -->
+	<!-- A window exit never unfocuses 3100, so focus is parked in the primary art to undo the region scroll. -->
+	<include name="atr_secondary_window_reset">
 		<onunload condition="$EXP[container_hasfocus_secondary]">SetFocus(4102)</onunload>
 	</include>
 
@@ -121,7 +132,7 @@
 			<control type="group">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<include content="tpl_art_focused"><!-- static -->
+				<include content="tpl_art_focused">
 					<param name="addon_icon" value="$PARAM[addon_icon]" />
 					<param name="blur_bands" value="$PARAM[blur_bands]" />
 					<param name="blur_bands_id" value="$PARAM[blur_bands_id]" />
@@ -130,27 +141,28 @@
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="height" value="$PARAM[height]" />
 					<param name="id" value="$PARAM[id]" />
-					<param name="multiart" value="$EXP[multiart_current_secondary] | [$EXP[container_scrolling_secondary] + !Container($PARAM[id]).OnPrevious + !Container($PARAM[id]).OnNext + !String.IsEmpty(Container(9300).ListItem.Art(multiart)) + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/) + [String.IsEqual(Container(9300).ListItem.Property(next_pos),Container($PARAM[id]).CurrentItem) | String.IsEqual(Container(9300).ListItem.Property(previous_pos),Container($PARAM[id]).CurrentItem)]]" /><!-- a step's scroll carries the slide 9400 kept, while 9300 still holds the item one step away: a second step falls dark -->
+					<param name="multiart" value="$EXP[multiart_current_secondary] | [$EXP[container_scrolling_secondary] + !Container($PARAM[id]).OnPrevious + !Container($PARAM[id]).OnNext + !String.IsEmpty(Container(9300).ListItem.Art(multiart)) + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/) + [String.IsEqual(Container(9300).ListItem.Property(next_pos),Container($PARAM[id]).CurrentItem) | String.IsEqual(Container(9300).ListItem.Property(previous_pos),Container($PARAM[id]).CurrentItem)]]" />
 					<param name="nowplaying" value="$PARAM[nowplaying]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="texture_stub" value="$PARAM[texture_stub]_base" />
 					<param name="width" value="$PARAM[width]" />
 					<control type="button" id="4101">
 						<visible allowhiddenfocus="true">false</visible>
-						<hitrect x="0" y="0" w="-1" h="-1" /><!-- no mouse target: unsized, a pointer over the art would focus it (M519) -->
-						<include content="atr_region_reset"><!-- here, not on 3100: the region switches with its scroll, after the entry hold.
-						     Before the SetFocus, so 3100's trailer rows see the new focus_region -->
+						<!-- No mouse target: unsized, a pointer over the art would focus it. -->
+						<hitrect x="0" y="0" w="-1" h="-1" />
+						<!-- Here, not on 3100, so the region switches after the entry hold; before SetFocus so trailer rows see it. -->
+						<include content="atr_region_reset">
 							<param name="region" value="secondary" />
 						</include>
 						<onfocus>SetFocus($PARAM[id],0)</onfocus>
 					</control>
 				</include>
-				<include content="tpl_art_transition"><!-- transition -->
+				<include content="tpl_art_transition">
 					<param name="addon_icon" value="$PARAM[addon_icon]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
 					<param name="id" value="$PARAM[id]" />
-					<param name="landing_suppressed" value="false" /><!-- this rail has no row to carry the mark -->
+					<param name="landing_suppressed" value="false" />
 					<param name="nowplaying" value="$PARAM[nowplaying]" />
 					<param name="orientation" value="$PARAM[orientation]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
@@ -166,7 +178,7 @@
 		</definition>
 	</include>
 
-	<include name="btn_secondary_reset"><!-- 1x after onfocus -->
+	<include name="btn_secondary_reset">
 		<control type="button">
 			<visible allowhiddenfocus="true">false</visible>
 			<onfocus condition="!Control.HasFocus(3100) + !String.IsEqual(Container(3100).CurrentItem,1)">Control.Move(3100,$INFO[Container(3100).CurrentItem,-])</onfocus>
@@ -178,17 +190,19 @@
 	<include name="btn_secondary_redirect">
 		<control type="button" id="4100">
 			<visible allowhiddenfocus="true">false</visible>
-			<hitrect x="0" y="0" w="-1" h="-1" /><!-- no mouse target, as 4101 -->
-			<onup>50</onup><!-- read only when a move names 4100 (the rail's Back) and it can't focus: the move goes on to the view, and Back never falls through to the parent folder -->
+			<hitrect x="0" y="0" w="-1" h="-1" />
+			<!-- Read only when a move names 4100 and it can't focus, so Back never falls through to the parent folder. -->
+			<onup>50</onup>
 			<ondown>50</ondown>
 			<onleft>50</onleft>
 			<onright>50</onright>
 			<onback>50</onback>
 			<onfocus>SetFocus(50)</onfocus>
 		</control>
-		<control type="button" id="4102"><!-- 4100 without the relay, for window exit: 4100's SetFocus(50) would run in the next window -->
+		<!-- 4100 without the relay for window exit, since 4100's SetFocus(50) would run in the next window. -->
+		<control type="button" id="4102">
 			<visible allowhiddenfocus="true">false</visible>
-			<hitrect x="0" y="0" w="-1" h="-1" /><!-- no mouse target, as 4101 -->
+			<hitrect x="0" y="0" w="-1" h="-1" />
 		</control>
 	</include>
 

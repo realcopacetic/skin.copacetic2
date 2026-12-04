@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- pictureinfo -->
-	<!-- Kodi points the Slideshow infolabels at this picture (opened from Pictures or the slideshow), so the
-	     rows read them directly; Kodi's own list 5 is left out -->
-	<!-- Two layouts, switched live as Kodi keeps this dialog in memory: over the slideshow the info screen's stack on the
-	     picture, which SlideShow.xml dims; from Pictures the modal shell (notes: coding-notes/copacetic/features/slideshow.md).
-	     A third over either for a painting the helper matched on Wikidata: its own page (artinfo.xml) -->
+	<!-- Picture info dialog (pictureinfo): the slideshow's info stack or the Pictures modal, plus a painting's page. -->
+	<!-- Kodi points the Slideshow infolabels at this picture, so the rows read them directly instead of list 5. -->
+	<!-- Kodi keeps this dialog in memory, so its slideshow and Pictures layouts switch live, not on load. -->
 	<defaultcontrol always="true">4604</defaultcontrol>
 	<zorder>2</zorder>
-	<onload>SetProperty(moved_picture,m$INFO[System.Time(hh:mm:ss)]Picture,home)</onload><!-- this open's token, then its ring: the art details and their text -->
+	<onload>SetProperty(moved_picture,m$INFO[System.Time(hh:mm:ss)]Picture,home)</onload>
 	<onload>NotifyAll(script.copacetic.helper,serve?lists=9000:6900.9360:6936&amp;mark=moved_picture&amp;is=$INFO[Window(home).Property(moved_picture)]&amp;window=10139)</onload>
-	<onload condition="Integer.IsGreater(Container(4611).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4611)</onload><!-- the first tab, unfocused: Kodi restores a kept dialog's
-	     last selection (as atr_infoscreen_loads); the tabs are hidden until a match, so not SetFocus -->
-	<onload condition="Integer.IsGreater(Container(4613).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4613)</onload><!-- and Manage's first row -->
-	<onunload>ClearProperty(moved_picture,home)</onunload><!-- no token: the kept dialog's last lists never read as the next open's -->
-	<onunload condition="String.EndsWith(Window(home).Property(moved_primary),Info)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload><!-- the artist page's rails
-	     took the window's cursor (custom_artist.xml): its last request again on that page's move token, rung here so the serve's wait for the window can't hold this dialog's -->
-	<include content="ani_windowopen/close_fade1x"><!-- over the slideshow; from Pictures the modal and the page animate on their own -->
+	<!-- Resets to the first tab, unfocused, as Kodi restores a kept dialog's last selection and the tabs may be hidden. -->
+	<onload condition="Integer.IsGreater(Container(4611).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4611)</onload>
+	<onload condition="Integer.IsGreater(Container(4613).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4613)</onload>
+	<!-- Cleared on close so the kept dialog's last lists never read as the next open's. -->
+	<onunload>ClearProperty(moved_picture,home)</onunload>
+	<onunload condition="String.EndsWith(Window(home).Property(moved_primary),Info)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload>
+	<include content="ani_windowopen/close_fade1x">
 		<param name="fadein" value="Window.IsVisible(slideshow)" />
 		<param name="fadeout" value="Window.IsVisible(slideshow)" />
 	</include>
@@ -26,39 +23,41 @@
 			<param name="details" value="$VAR[content_art_details_picture]" />
 			<param name="text" value="$VAR[content_textrenderer_picture]" />
 		</include>
-		<control type="label" id="6950"><!-- the picture's path, for Manage › Refresh's $ESCINFO -->
+		<control type="label" id="6950">
 			<visible>false</visible>
 			<label>$VAR[texture_slideshow_picture]</label>
 		</control>
 		<include content="prb_serve_net">
 			<param name="scope" value="pictureinfo" />
 		</include>
-		<control type="group" id="5318"><!-- matched 4x ago: the page shows though its blur hasn't (pictureinfo_landed), as the artist page's 5314 -->
+		<control type="group" id="5318">
 			<visible>$EXP[pictureinfo_matched]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_4x">Visible</animation>
 		</control>
-		<control type="group" id="6951"><!-- a match with nothing of the page focused: Timers.xml's pictureinfo_tabs focuses the tabs. The About band is the page's (M500)
-		     while it shows: a chip keeps focus as the band hides under it (the next picture's dip), as its own visibility holds (GUIControl.cpp:408-413) -->
+		<!-- A chip keeps focus while the About band hides under it, as Kodi keeps a focused control's own visibility. -->
+		<control type="group" id="6951">
 			<visible>$EXP[pictureinfo_matched] + !Control.HasFocus(4611) + !Control.HasFocus(4613) + ![$EXP[infoscreen_band_focus] + Control.IsVisible(4680)]</visible>
 		</control>
-		<control type="group" id="4604"><!-- the default: the tabs on a match, else the first that can take focus, the modal's close -->
+		<control type="group" id="4604">
 			<defaultcontrol always="true">4611</defaultcontrol>
 			<include content="grp_wrapper">
 				<param name="visible" value="!Window.IsVisible(slideshow)" />
-				<include content="ani_{in}/{out}_modal"><!-- the modal's open and close, off the window so the page's floor doesn't zoom; from Pictures
-				     only, as on the window before (a group hidden at init skips its own WindowOpen) -->
+				<!-- On this group, not the window, so the page's floor does not zoom; a group hidden at init skips its own WindowOpen. -->
+				<include content="ani_{in}/{out}_modal">
 					<param name="in" value="WindowOpen" />
 					<param name="in_condition" value="!Window.IsVisible(slideshow)" />
 					<param name="out" value="WindowClose" />
 					<param name="out_condition" value="!Window.IsVisible(slideshow)" />
 				</include>
-				<include content="ani_conditional_fade1x"><!-- out until the art details answer, and for a match: a picture never shows this first, and every change dips -->
+				<!-- Hidden until the art details answer, so a picture never shows this first and every change dips. -->
+				<include content="ani_conditional_fade1x">
 					<param name="condition" value="!$EXP[pictureinfo_hold] + !$EXP[pictureinfo_matched]" />
 				</include>
 				<include content="grp_modal_topmost">
 					<param name="xml" value="DialogPictureInfo.xml" />
 					<include content="blk_modal_shell">
-						<include content="img_modal_thumb"><!-- the picture cropped square, so any shape fills the berth and the mask's corners hold -->
+						<!-- The picture is cropped square so any shape fills the berth and the mask's corners hold. -->
+						<include content="img_modal_thumb">
 							<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
 							<param name="fadetime" value="transition_1x" />
 							<param name="height" value="498" />
@@ -71,7 +70,7 @@
 							<param name="heading" value="$LOCALIZE[13406]" />
 							<param name="thumbnail" value="true" />
 							<param name="width" value="1054" />
-							<control type="grouplist"><!-- six fixed rows; empty ones drop out -->
+							<control type="grouplist">
 								<top>100</top>
 								<width>1054</width>
 								<height>600</height>
@@ -110,12 +109,13 @@
 							</control>
 						</include>
 						<include content="img_modal_divider" />
-						<include content="blk_modal_button_pinned"><!-- close, in the heading row -->
+						<include content="blk_modal_button_pinned">
 							<param name="icon" value="icons/X.png" />
 							<param name="id" value="4001" />
 							<param name="label" value="$LOCALIZE[15067]" />
 							<param name="top" value="58" />
-							<param name="visible" value="!$EXP[pictureinfo_matched]" /><!-- its own flag: the group's alpha leaves it focusable, so on a match focus falls to 4604, the tabs -->
+							<!-- Its own flag, because the group's alpha leaves it focusable; on a match focus falls to the tabs. -->
+							<param name="visible" value="!$EXP[pictureinfo_matched]" />
 							<onclick>Dialog.Close(pictureinfo)</onclick>
 						</include>
 					</include>
@@ -125,16 +125,18 @@
 					</include>
 				</include>
 			</include>
-			<control type="grouplist"><!-- over the slideshow: the info screen's stack (DialogFullScreenInfo.xml), centred on the dimmed picture. Nothing
-			     here takes focus: Info or Back closes it, and the show runs on underneath, so the text follows the pictures -->
+			<!-- Nothing here takes focus: Info or Back closes it and the show runs on, so the text follows the pictures. -->
+			<control type="grouplist">
 				<visible>Window.IsVisible(slideshow)</visible>
 				<width>1920</width>
 				<height>1080</height>
 				<orientation>vertical</orientation>
-				<align>center</align><!-- a vertical grouplist's align centres the stack top to bottom -->
+				<!-- A vertical grouplist's align centres the stack top to bottom. -->
+				<align>center</align>
 				<itemgap>0</itemgap>
-				<usecontrolcoords>true</usecontrolcoords><!-- each item's top is the gap above it -->
-				<include content="ani_conditional_fade1x"><!-- as the modal: out until the answer, and for a match -->
+				<!-- Each item's top is the gap above it. -->
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="ani_conditional_fade1x">
 					<param name="condition" value="!$EXP[pictureinfo_hold] + !$EXP[pictureinfo_matched]" />
 				</include>
 				<control type="label">
@@ -149,7 +151,8 @@
 				<include content="txt_textbox">
 					<param name="align" value="center" />
 					<param name="font" value="title_wide_xl" />
-					<param name="height_max" value="206" /><!-- two title_wide_xl lines: as Kodi draws them (hinted, on whole pixels) line 2's letters end at 205, line 3's start at 207, at 1080p and 4K (notes: Line caps) -->
+					<!-- Two title lines: as Kodi draws them, line 2 ends at 205 and line 3 starts at 207, at 1080p and 4K. -->
+					<param name="height_max" value="206" />
 					<param name="height_min" value="119" />
 					<param name="label" value="$VAR[label_slideshow_title]" />
 					<left>180</left>
@@ -158,7 +161,7 @@
 				</include>
 				<include content="txt_textbox">
 					<param name="align" value="center" />
-					<param name="height_max" value="109" /><!-- three description_l lines (34.2 x 2 + 40): a longer one is cut -->
+					<param name="height_max" value="109" />
 					<param name="height_min" value="40" />
 					<param name="label" value="$VAR[label_slideshow_description]" />
 					<param name="visible" value="$EXP[slideshow_description]" />
@@ -166,7 +169,7 @@
 					<top>60</top>
 					<width>1200</width>
 				</include>
-				<control type="grouplist"><!-- the chrome line: the camera, the arrow, then its settings and the place; no track, as Kodi's position is text -->
+				<control type="grouplist">
 					<visible>$EXP[pictureinfo_camera] | $EXP[pictureinfo_exposure] | $EXP[pictureinfo_location]</visible>
 					<top>60</top>
 					<width>1920</width>
@@ -183,7 +186,7 @@
 						<font>meta</font>
 						<textcolor>ghosted50</textcolor>
 					</control>
-					<control type="image"><!-- drawn 90x12 (keep), centred in the row -->
+					<control type="image">
 						<visible>$EXP[pictureinfo_camera] + [$EXP[pictureinfo_exposure] | $EXP[pictureinfo_location]]</visible>
 						<width>90</width>
 						<height>30</height>
