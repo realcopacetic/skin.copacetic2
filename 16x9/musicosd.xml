@@ -7,7 +7,7 @@
 	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression>
 	<!-- Past the queue's end Kodi stops and resets it; repeat one restarts the song. -->
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression>
-	<!-- The OSD can't see 5510, so lyrics not found or an instrumental count as no stage all song. -->
+	<!-- The OSD can't see 5510, so no lyrics or an instrumental count as no stage all song. -->
 	<expression name="musicosd_info_fixed">!Visualisation.Enabled + ![$EXP[lyrics_on] + [$EXP[lyrics_synced] | $EXP[lyrics_searching]]]</expression>
 
 	<variable name="label_musicosd_info">
@@ -133,7 +133,6 @@
 					<onclick condition="$EXP[musicosd_queue]">PlayerControl(Repeat)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<!-- Dimmed outside the library, as a mix seeds from a library song. -->
 					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" />
 					<param name="icon" value="icons/MagicWand.png" />
 					<param name="id" value="4740" />
@@ -145,7 +144,6 @@
 					<onclick condition="!String.IsEmpty(MusicPlayer.DBID)">RunScript(script.copacetic.helper,action=start_mix,type=song,id=$INFO[MusicPlayer.DBID])</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<!-- Dimmed outside the library, as a rating is the library's. -->
 					<param name="dim" value="String.IsEmpty(MusicPlayer.DBID)" />
 					<param name="icon" value="$VAR[texture_musicosd_rate]" />
 					<param name="id" value="4741" />
@@ -169,12 +167,11 @@
 					<param name="onright" value="4743" />
 					<param name="onup" value="4732" />
 					<param name="top" value="48" />
-					<!-- Closes at once, as its unload clears the artwork visit that the playlist's landing then stamps. -->
+					<!-- Closes at once: its unload clears the visit the playlist then stamps. -->
 					<onclick>Dialog.Close(musicosd,true)</onclick>
 					<onclick>ActivateWindow(musicplaylist)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
-					<!-- A song outside the library has no album. -->
 					<param name="dim" value="!$EXP[musicosd_album]" />
 					<param name="icon" value="icons/CassetteTape.png" />
 					<param name="id" value="4743" />
@@ -198,7 +195,7 @@
 					<param name="onup" value="4734" />
 					<param name="top" value="48" />
 					<onclick condition="!$EXP[musicosd_info_fixed]">Dialog.Close(musicosd)</onclick>
-					<!-- The window's own toggle, as the OSD, a modal dialog, would swallow the Info action. -->
+					<!-- The window's own toggle: the OSD, a modal dialog, would swallow Info. -->
 					<onclick condition="!$EXP[musicosd_info_fixed]">Action(Info,visualisation)</onclick>
 				</include>
 				<include content="grp_musicosd_slot">
@@ -246,7 +243,7 @@
 				<param name="visible" value="!Control.IsVisible(5324)" />
 				<param name="width" value="390" />
 			</include>
-			<!-- Kodi's step seeks sum the presses then seek once, unlike the video OSD's slider, which seeks per press. -->
+			<!-- Step seeks sum the presses and seek once (the video OSD seeks per press). -->
 			<control type="button" id="64">
 				<!-- A stream has nothing to seek, so Down from the grid passes on to the rails. -->
 				<enable>Player.HasDuration</enable>
@@ -260,16 +257,15 @@
 				<ondown>3600</ondown>
 				<onleft>Action(StepBack)</onleft>
 				<onright>Action(StepForward)</onright>
-				<!-- Zoomed so the mouse area matches, as Kodi inverse-transforms a mouse point before the hit test. -->
+				<!-- Zoomed so the mouse area matches: Kodi inverse-transforms a mouse point. -->
 				<animation effect="zoom" end="195,720,390,30" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
-				<!-- A zoom with an unchanged height can't move y, so a slide puts it onto its track. -->
+				<!-- A zoom that keeps the height can't move y, so a slide puts it on its track. -->
 				<animation effect="slide" end="0,-37" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
 			</control>
 		</control>
 	</include>
 
 	<include name="blk_musicosd_seekbar">
-		<!-- The jump row keeps its place while empty, so nothing moves. -->
 		<param name="half" />
 		<param name="left" />
 		<param name="top" />
@@ -361,7 +357,7 @@
 		<param name="onleft" default="noop" />
 		<param name="onright" />
 		<param name="onup" default="noop" />
-		<!-- Three top-level controls, as Kodi only fills a nested include one level into the definition. -->
+		<!-- Three top-level controls: Kodi fills a nested include one level into a definition. -->
 		<definition>
 			<include content="btn_osd">
 				<param name="id" value="$PARAM[id]" />
@@ -406,7 +402,7 @@
 	<expression name="musicosd_rail_metadata_current">!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9100).ListItem.Property(item)) + String.IsEqual(Container(9100).ListItem.Property(echo),Window(home).Property(musicosd_open))</expression>
 	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
 	<expression name="musicosd_rails_ready">$EXP[musicosd_rail_3220] | $EXP[musicosd_rail_3221] | $EXP[musicosd_rail_3222] | $EXP[musicosd_rail_3223] | $EXP[musicosd_rail_3224]</expression>
-	<!-- False through MusicOSD's first frame, which a first open's load leaves on a stale clock. -->
+	<!-- False through MusicOSD's first frame, which a first open leaves on a stale clock. -->
 	<expression name="musicosd_ready">!String.IsEmpty(Window(musicosd).Property(ready))</expression>
 	<!-- The helper's music properties hold the last song's values until the new one starts. -->
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression>
@@ -445,7 +441,7 @@
 	</variable>
 
 	<include name="blk_musicosd_backstage">
-		<!-- Goes first in MusicOSD.xml: the rails' latches and served lists, and the floor over the visualisation. -->
+		<!-- Goes first in MusicOSD.xml: the rails' latches, served lists and the floor. -->
 		<include content="dly_transitions_hub">
 			<param name="landing" value="false" />
 			<param name="scope" value="infoscreen" />
@@ -468,25 +464,23 @@
 		<include content="ctn_typewriter_served">
 			<param name="scope" value="infoscreen" />
 		</include>
-		<!-- The playing song follows the player, so the floor's entry is a plugin list. -->
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_floor_musicosd]" />
 			<param name="id" value="9302" />
 			<param name="visible" value="!Window.IsVisible(busydialog)" />
 		</include>
-		<!-- After the served lists, as the rails' probes check against what they were served with. -->
+		<!-- After the served lists, as the rails' probes check against what they served. -->
 		<include content="prb_serve_net">
 			<param name="scope" value="musicosd" />
 		</include>
 		<include content="dly_latch_payload" />
 		<include content="dly_visualisation_cover" />
-		<!-- Held 1x past 9300's answer, the floor's fade-out, so the rail's blur stays up through a move. -->
+		<!-- Held 1x past 9300's answer (the floor's fade-out), so the blur holds on a move. -->
 		<control type="group" id="5326">
 			<visible>$EXP[musicosd_rails] + [$EXP[musicosd_floor_current] | Control.IsVisible(5326)]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group">
-			<!-- Back from a rail closes with the rail still focused. -->
 			<include content="ani_windowopen/close_fade1x" />
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[musicosd_rails]" />

@@ -84,3 +84,32 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Picture info dialog (pictureinfo): the slideshow's info stack or the Pictures modal, plus a painting's page.
   - now: pictureinfo
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L3: Kodi points the Slideshow infolabels at this picture, so the rows read them directly instead of list 5.
+  - now: Kodi points the Slideshow infolabels at this picture, so rows read them, not list 5.
+- L4: Kodi keeps this dialog in memory, so its slideshow and Pictures layouts switch live, not on load.
+  - now: Kodi keeps this dialog in memory, so its layouts switch live, not on load.
+- L9: Resets to the first tab, unfocused, as Kodi restores a kept dialog's last selection and the tabs may be hidden.
+  - now: To the first tab, unfocused: Kodi restores a kept dialog's last selection.
+- L12: Cleared on close so the kept dialog's last lists never read as the next open's.
+  - removed
+- L36: A chip keeps focus while the About band hides under it, as Kodi keeps a focused control's own visibility.
+  - now: A chip keeps focus while the band hides: Kodi keeps a focused control visible.
+- L44: On this group, not the window, so the page's floor does not zoom; a group hidden at init skips its own WindowOpen.
+  - now: Here so the floor doesn't zoom; a group hidden at init skips WindowOpen.
+- L51: Hidden until the art details answer, so a picture never shows this first and every change dips.
+  - removed
+- L58: The picture is cropped square so any shape fills the berth and the mask's corners hold.
+  - removed
+- L116: Its own flag, because the group's alpha leaves it focusable; on a match focus falls to the tabs.
+  - now: Own flag: the group's alpha leaves it focusable.
+- L127: Nothing here takes focus: Info or Back closes it and the show runs on, so the text follows the pictures.
+  - removed
+- L153: Two title lines: as Kodi draws them, line 2 ends at 205 and line 3 starts at 207, at 1080p and 4K.
+  - now: Two title lines: Kodi ends line 2 at 205, starts line 3 at 207.

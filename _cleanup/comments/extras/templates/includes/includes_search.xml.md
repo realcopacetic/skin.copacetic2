@@ -41,3 +41,28 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 - L90: Reset rail positions, so the keyboard is only ever shown with rails at their start (notes: atr_search_rail_reset).
 		     A list steps back on unload; a grid rail (a panel, the only container with a Row) is selected by index at the next open
   - kept as: Resets rails so the keyboard only shows with them at their start; a grid rail is reset by index at the next open.
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (file top)
+
+- L5: Probes come first in the window, so later rails read one flag instead of repeating every earlier rail's test.
+  - now: Probes first, so later rails read one flag, not every earlier rail's test.
+- L48: Single layer only, as marquee has no art layer; also drawn as a preview while the edit has focus.
+  - now: Single layer only, as marquee has no art layer; a preview while editing.
+- L72: Conditions evaluate before the move, so exactly one preview row fires; actions run before the probes update.
+  - now: Conditions evaluate before the move, so exactly one preview row fires.
+- L87: Resets rails so the keyboard only shows with them at their start; a grid rail is reset by index at the next open.
+  - now: The keyboard shows with rails at their start; a grid rail resets at next open.
+
+### include `search_containers`
+
+- L43: One more than a grid's rows: below that, Right would select its own cell.
+  - now: One more than a grid's rows: below that, Right selects its own cell.
+
+### include `search_layouts`
+
+- L53: A new query drops the art at once; it fades back in 1x after the rail updates.
+  - removed

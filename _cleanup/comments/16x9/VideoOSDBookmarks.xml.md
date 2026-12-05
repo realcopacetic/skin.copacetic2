@@ -37,3 +37,14 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Video bookmarks dialog (videobookmarks): bookmarks and chapters as the video OSD's first rail.
   - now: videobookmarks
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L3: Cleared before the first frame, so the tick never shows the last open's; a script can land after an unload.
+  - now: Cleared before the first frame: a script can land after an unload.
+- L10: Kodi fills list 11 after focusing the default control, so this relay runs on the first frame.
+  - now: Kodi fills list 11 after focusing the default, so this relay runs then.

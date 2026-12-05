@@ -44,3 +44,27 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Typewriter includes: the typed label and the resets that restart it on a new item.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### include `atr_typewriter_reset`
+
+- L18: Only on a real move, as a short false spell of probe 6360 can fall between two timer ticks.
+  - now: Real moves only: a short false spell of 6360 can fall between timer ticks.
+
+### include `atr_typewriter_jump_reset`
+
+- L24: A bar jump moves the view while its layout has no focus, so atr_typewriter_reset never runs.
+  - now: A bar jump moves the view without focus, so atr_typewriter_reset never runs.
+
+### include `txt_typewriter`
+
+- L41: Back over 1x with no delay, so a run that starts as it lifts types in view.
+  - removed
+
+### variable `typewriter_color`
+
+- L50: The screenshots' caption sits under the art, on the dialog.
+  - removed

@@ -21,3 +21,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Video info dialog (movieinformation), built on the shared window template.
   - now: movieinformation
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L5: A rail's press leaves its parallax properties on home, so they are cleared here as on windows.
+  - now: A rail's press leaves its parallax properties on home, so they are cleared here.

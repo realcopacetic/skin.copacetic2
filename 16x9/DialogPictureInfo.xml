@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window><!-- pictureinfo -->
-	<!-- Kodi points the Slideshow infolabels at this picture, so the rows read them directly instead of list 5. -->
-	<!-- Kodi keeps this dialog in memory, so its slideshow and Pictures layouts switch live, not on load. -->
+	<!-- Kodi points the Slideshow infolabels at this picture, so rows read them, not list 5. -->
+	<!-- Kodi keeps this dialog in memory, so its layouts switch live, not on load. -->
 	<defaultcontrol always="true">4604</defaultcontrol>
 	<zorder>2</zorder>
 	<onload>SetProperty(moved_picture,m$INFO[System.Time(hh:mm:ss)]Picture,home)</onload>
 	<onload>NotifyAll(script.copacetic.helper,serve?lists=9000:6900.9360:6936&amp;mark=moved_picture&amp;is=$INFO[Window(home).Property(moved_picture)]&amp;window=10139)</onload>
-	<!-- Resets to the first tab, unfocused, as Kodi restores a kept dialog's last selection and the tabs may be hidden. -->
+	<!-- To the first tab, unfocused: Kodi restores a kept dialog's last selection. -->
 	<onload condition="Integer.IsGreater(Container(4611).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4611)</onload>
 	<onload condition="Integer.IsGreater(Container(4613).CurrentItem,1)">RunScript(script.copacetic.helper,action=container_reset,id=4613)</onload>
-	<!-- Cleared on close so the kept dialog's last lists never read as the next open's. -->
 	<onunload>ClearProperty(moved_picture,home)</onunload>
 	<onunload condition="String.EndsWith(Window(home).Property(moved_primary),Info)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=225)</onunload>
 	<include content="ani_windowopen/close_fade1x">
@@ -33,7 +32,7 @@
 			<visible>$EXP[pictureinfo_matched]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_4x">Visible</animation>
 		</control>
-		<!-- A chip keeps focus while the About band hides under it, as Kodi keeps a focused control's own visibility. -->
+		<!-- A chip keeps focus while the band hides: Kodi keeps a focused control visible. -->
 		<control type="group" id="6951">
 			<visible>$EXP[pictureinfo_matched] + !Control.HasFocus(4611) + !Control.HasFocus(4613) + ![$EXP[infoscreen_band_focus] + Control.IsVisible(4680)]</visible>
 		</control>
@@ -41,21 +40,19 @@
 			<defaultcontrol always="true">4611</defaultcontrol>
 			<include content="grp_wrapper">
 				<param name="visible" value="!Window.IsVisible(slideshow)" />
-				<!-- On this group, not the window, so the page's floor does not zoom; a group hidden at init skips its own WindowOpen. -->
+				<!-- Here so the floor doesn't zoom; a group hidden at init skips WindowOpen. -->
 				<include content="ani_{in}/{out}_modal">
 					<param name="in" value="WindowOpen" />
 					<param name="in_condition" value="!Window.IsVisible(slideshow)" />
 					<param name="out" value="WindowClose" />
 					<param name="out_condition" value="!Window.IsVisible(slideshow)" />
 				</include>
-				<!-- Hidden until the art details answer, so a picture never shows this first and every change dips. -->
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="!$EXP[pictureinfo_hold] + !$EXP[pictureinfo_matched]" />
 				</include>
 				<include content="grp_modal_topmost">
 					<param name="xml" value="DialogPictureInfo.xml" />
 					<include content="blk_modal_shell">
-						<!-- The picture is cropped square so any shape fills the berth and the mask's corners hold. -->
 						<include content="img_modal_thumb">
 							<param name="diffuse" value="diffuses/modal_thumb_1x1.png" />
 							<param name="fadetime" value="transition_1x" />
@@ -113,7 +110,7 @@
 							<param name="id" value="4001" />
 							<param name="label" value="$LOCALIZE[15067]" />
 							<param name="top" value="58" />
-							<!-- Its own flag, because the group's alpha leaves it focusable; on a match focus falls to the tabs. -->
+							<!-- Own flag: the group's alpha leaves it focusable. -->
 							<param name="visible" value="!$EXP[pictureinfo_matched]" />
 							<onclick>Dialog.Close(pictureinfo)</onclick>
 						</include>
@@ -124,7 +121,6 @@
 					</include>
 				</include>
 			</include>
-			<!-- Nothing here takes focus: Info or Back closes it and the show runs on, so the text follows the pictures. -->
 			<control type="grouplist">
 				<visible>Window.IsVisible(slideshow)</visible>
 				<width>1920</width>
@@ -150,7 +146,7 @@
 				<include content="txt_textbox">
 					<param name="align" value="center" />
 					<param name="font" value="title_wide_xl" />
-					<!-- Two title lines: as Kodi draws them, line 2 ends at 205 and line 3 starts at 207, at 1080p and 4K. -->
+					<!-- Two title lines: Kodi ends line 2 at 205, starts line 3 at 207. -->
 					<param name="height_max" value="206" />
 					<param name="height_min" value="119" />
 					<param name="label" value="$VAR[label_slideshow_title]" />

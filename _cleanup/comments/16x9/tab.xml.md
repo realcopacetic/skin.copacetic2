@@ -142,3 +142,63 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Tabs: the shared tab button, season tabs on a show's episodes, and the tab slide effects.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### include `blk_tab`
+
+- L61: A compact copy in the same place with no underline, so it swaps instantly without reflowing.
+  - now: A compact copy with no underline, swapped instantly with no reflow.
+
+### expression `season_tabs_shown`
+
+- L100: Season tabs: list 3610 can hold focus because a media window's bare ListItem labels read its view anyway.
+  - now: List 3610 can hold focus, as a media window's bare ListItem reads its view.
+
+### expression `season_tabs_hosted`
+
+- L106: The view's focused item draws plain while the tabs have focus, since panels draw no focused cell without focus.
+  - now: Panels draw no focused cell without focus, so the view's item draws plain.
+
+### variable `path_season_tabs`
+
+- L109: While the tabs have focus the path stamped on entry is used, so a step's reload keeps them.
+  - now: With the tabs focused the entry path is used, so a step's reload keeps them.
+
+### include `atr_season_tabs_entry`
+
+- L115: Stamps the listing, focuses 3610, then stamps that season; key actions run in order, synchronously.
+  - now: Stamps the listing, focuses 3610, stamps the season; key actions are synchronous.
+
+### include `blk_season_tabs_double_tap`
+
+- L122: A second Up within 1x of one made after a rest raises the tabs; a held Up never re-arms it.
+  - removed
+
+### include `atr_season_tabs_back`
+
+- L148: Returns to the opening season first (Container.Update is synchronous), so Kodi's Back leaves from its start directory.
+  - now: Back to the opening season first, so Kodi's Back leaves from the start directory.
+
+### include `btn_season_tabs_settle`
+
+- L154: onfocus runs only once the Focus animation ends, so a step settles 600 ms after the last move.
+  - now: onfocus runs once the Focus animation ends: a step settles 600 ms after a move.
+- L155: Hidden while a modal shows or a window change is in flight; a hidden button's timer holds and fires as it shows.
+  - now: Hidden under a modal or window change; a hidden button's timer fires on show.
+
+### include `blk_season_tabs`
+
+- L194: Stamped first, as the busy wait's repaint frame would otherwise let the settle fire on the same season.
+  - now: Stamped first, or the busy wait's repaint lets the settle fire on this season.
+- L197: After the update, since key actions are synchronous, this records the new listing as the settle does.
+  - now: After the update (actions are synchronous), recording the new listing.
+- L208: Unconditional: a click with no row meeting its condition goes to the list provider.
+  - now: Unconditional: a click with no condition met goes to the list provider.
+
+### include `efx_tab_slide_scroll`
+
+- L226: OnNext and OnPrevious last one frame and the slide starts the frame after, so the start offset is held for it.
+  - now: OnNext/OnPrevious last one frame and the slide starts the next, so it holds.

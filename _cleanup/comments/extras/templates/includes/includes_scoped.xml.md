@@ -37,3 +37,16 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 ## include `prb_nowplaying_home`
 
 - L73: the base berth's lag reads -1 and +1 with wrap (nowplaying_shown_*_base_0)
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (file top)
+
+- L26: These probes stay current through any fade, but only inside widget_layout_wrapper; elsewhere use the live test.
+  - now: Current through any fade only inside widget_layout_wrapper; else the live test.
+- L41: A rail with no probes still finds its name, as its texture_prefix is {scope}_{index}.
+  - now: A rail with no probes finds its name, as texture_prefix is {scope}_{index}.
+- L50: Placed after the list providers and before every reader, so they are current wherever one runs.
+  - now: After the list providers and before every reader, so they are current.

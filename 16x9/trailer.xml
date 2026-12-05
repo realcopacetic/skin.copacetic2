@@ -16,12 +16,11 @@
 	<!-- On Home, Kodi takes Back to full screen over a playing trailer. -->
 	<expression name="trailer_detour">Window.IsActive(home) + Window.Next(fullscreenvideo) + $EXP[trailer_playing]</expression>
 	<expression name="trailer_detour_return">!String.IsEmpty(Window(home).Property(trailer_detour_id))</expression>
-	<!-- Held 4x, as art whose textures Home freed shows a no-fadetime twin until its own fade has run. -->
+	<!-- Held 4x: art whose textures Home freed shows a no-fadetime twin until it fades. -->
 	<expression name="trailer_detour_landing">Control.IsVisible(5308)</expression>
 
 	<variable name="params_trailer_tmdb">
 		<value condition="Skin.HasSetting(trailer_prefer_tmdb) + System.AddonIsEnabled(plugin.video.youtube) + String.IsEqual(Skin.String(trailer_tmdb_pick),random)">&amp;prefer_tmdb_trailer=true&amp;random_trailer=true</value>
-		<!-- Without the YouTube add-on, a library link that plays is kept. -->
 		<value condition="Skin.HasSetting(trailer_prefer_tmdb) + System.AddonIsEnabled(plugin.video.youtube)">&amp;prefer_tmdb_trailer=true</value>
 	</variable>
 
@@ -47,12 +46,12 @@
 		<!-- On Home's Back, stopping here lets full screen close at once. -->
 		<onunload condition="$EXP[trailer_playing] | $EXP[trailer_zombie] | $EXP[trailer_opening] | $EXP[trailer_pending_zombie]">PlayerControl(Stop)</onunload>
 		<onunload condition="String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunload>
-		<!-- The refresh exemption ends with the visit, but not after Back on Home, where the visit goes on. -->
+		<!-- The refresh exemption ends with the visit, except after Back on Home. -->
 		<onunload condition="!String.IsEmpty(Window(home).Property(trailer_played_item)) + !$EXP[trailer_detour]">ClearProperty(trailer_played_item,home)</onunload>
 	</include>
 
 	<include name="atr_trailer_home_detour">
-		<!-- Back on Home stops the trailer by way of full screen; Kodi reopens Home on the control Back was pressed on. -->
+		<!-- Back on Home stops by way of full screen; Kodi reopens Home on the same control. -->
 		<onload condition="$EXP[trailer_detour_return]">ClearProperty(trailer_detour_id,home)</onload>
 		<onunload condition="$EXP[trailer_detour]">SetProperty(trailer_detour_id,$INFO[System.CurrentControlId],home)</onunload>
 	</include>
@@ -66,7 +65,6 @@
 	<include name="blk_videowindow">
 		<definition>
 			<control type="group">
-				<!-- An info dialog over this window plays its own trailer. -->
 				<visible>String.IsEqual(Window(home).Property(trailer_window),$PARAM[window])</visible>
 				<nested />
 				<control type="group">
@@ -127,7 +125,7 @@
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="[$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer_info=Container(9000).ListItem.Trailer,item_info=Container(9000).ListItem.Label,"focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]],window=$PARAM[window],"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[$PARAM[item]]")</onfocus>
-				<!-- Quote the whole k=v token and put it last, as titles carry commas and a lone quote joins the tokens after it. -->
+				<!-- Whole k=v token quoted and last: titles carry commas, a lone quote joins. -->
 				<onfocus condition="[$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,$ESCINFO[$PARAM[item]],home)</onfocus>
 				<animation effect="slide" end="0,0" time="transition_12x" reversible="false">Focus</animation>
 			</control>

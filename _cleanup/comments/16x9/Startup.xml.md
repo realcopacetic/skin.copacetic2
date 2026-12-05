@@ -10,3 +10,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 ## Layout pass (Ash, 5 Dec)
 
 - Startup window: raises the splash, then opens the chosen start window.
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L3: Raises the splash, then opens the chosen start window.
+  - removed

@@ -1,24 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Busy dialog IsActive drops as soon as its close starts, while the topmost test holds through it. -->
+	<!-- Busy dialog IsActive drops as its close starts; the topmost test holds through it. -->
 	<expression name="busy_active">$EXP[busy_visible] + [Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)]</expression>
-	<!-- Kodi draws the busy dialog only while it is the topmost modal, so a dialog opened over it hides the pill. -->
+	<!-- Kodi draws the busy dialog only while topmost, so a dialog over it hides the pill. -->
 	<expression name="busy_visible">$EXP[dialog_passthrough]</expression>
 	<expression name="hud_background_flat">Window.IsActive(fullscreenvideo) | Window.IsActive(fullscreengame) | Window.IsActive(visualisation) | Window.IsActive(slideshow)</expression>
 
-	<!-- The centre ring goes to the lowest-zorder visible pill (1170, slider, progress, notification), so it never covers content. -->
+	<!-- The centre ring goes to the lowest-zorder visible pill, so it never covers content. -->
 	<expression name="hud_centre_active">Window.IsActive(1170) | Window.IsActive(sliderdialog) | Window.IsActive(notification) | Window.IsActive(extendedprogressdialog)</expression>
 	<expression name="hud_centre_content_notification">!Window.IsVisible(sliderdialog)</expression>
 	<expression name="hud_centre_content_extprog">$EXP[hud_centre_content_notification] + !Window.IsVisible(notification)</expression>
 	<expression name="hud_centre_content_1170">$EXP[hud_centre_content_extprog] + !Window.IsVisible(extendedprogressdialog)</expression>
-	<!-- The paused slideshow's pill holds the centre berth as 1170 does, so its ring and blur stay. -->
 	<expression name="hud_centre_ring_slider">!Window.IsVisible(1170) + !$EXP[slideshow_pill]</expression>
 	<expression name="hud_centre_ring_extprog">$EXP[hud_centre_ring_slider] + !Window.IsVisible(sliderdialog)</expression>
 	<expression name="hud_centre_ring_notification">$EXP[hud_centre_ring_extprog] + !Window.IsVisible(extendedprogressdialog)</expression>
 	<expression name="notification_core_icon">String.StartsWith(Control.GetLabel(400),DefaultIcon)</expression>
 
 	<include name="blk_hud_shell">
-		<!-- Over the music visualisation a pill shows its ring alone, with no flat fill. -->
 		<param name="background_flat" default="[$EXP[hud_background_flat]] + !Window.IsActive(visualisation)" />
 		<param name="fill" default="fills/hud" />
 		<param name="fill_color" default="squidink" />
@@ -57,11 +55,9 @@
 	</include>
 
 	<include name="blk_hud_blur">
-		<!-- Glass for one HUD berth, drawn last in the window so it covers the top row. -->
-		<!-- An info dialog's glass has no slideshow floor, so the window underneath shows until its blur lands. -->
+		<!-- Info dialogs' glass has no slideshow floor; the window shows till the blur lands. -->
 		<param name="dialog" default="false" />
 		<param name="dim" />
-		<!-- Uses the flat fill instead of glass where the blur would not match what is under the pill. -->
 		<param name="flat" default="false" />
 		<param name="glass" />
 		<param name="height" default="120" />
@@ -93,7 +89,7 @@
 					</include>
 				</control>
 			</control>
-			<!-- Clips the shared blur to this berth; always processed, and culled at alpha 0 while no pill is up. -->
+			<!-- Clips the shared blur to this berth; always processed, culled at alpha 0. -->
 			<control type="grouplist">
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
@@ -117,11 +113,9 @@
 					<include content="ani_fadediffuse_darken33">
 						<param name="condition" value="$PARAM[dim]" />
 					</include>
-					<!-- The slideshow blur sits under the live layer as the glass for a slideshow and the stand-in while 9300 is empty. -->
 					<include content="img_blur_slideshow" condition="!$PARAM[dialog]">
 						<param name="diffuse" value="masks/modal.png" />
 					</include>
-					<!-- Live blur from the same sources as the window's background, so the glass never disagrees with it. -->
 					<include content="img_blur_background">
 						<param name="close_condition" value="false" />
 						<param name="cold_entry" value="!$PARAM[dialog]" />
@@ -140,13 +134,13 @@
 	</include>
 
 	<include name="blk_hud_berths">
-		<!-- Mounted last so the glass covers the host's top row and sits under the pill dialogs. -->
+		<!-- Mounted last, so the glass covers the host's top row, under the pill dialogs. -->
 		<param name="dialog" default="false" />
 		<param name="dim" default="false" />
 		<param name="flat" default="false" />
 		<param name="glass" default="false" />
 		<param name="glass_centre" default="false" />
-		<!-- False where the host's content steps back under a modal; pass a literal, as a live condition reloads the window. -->
+		<!-- False where content steps back under a modal; a literal, as a live one reloads. -->
 		<param name="modal_berth" default="true" />
 		<param name="slideshow" default="false" />
 		<definition>
@@ -163,7 +157,7 @@
 			</include>
 			<!-- Must come before the right berth, which reads it. -->
 			<include content="dly_latch_hud_right" />
-			<!-- One glass for the volume and busy pills, so it stays up through a handover between them. -->
+			<!-- One glass for the volume and busy pills, so it holds through a handover. -->
 			<include content="blk_hud_blur">
 				<param name="darken_condition_multiart" value="$PARAM[darken_condition_multiart]" />
 				<param name="darken_target" value="$PARAM[darken_target]" />
@@ -188,7 +182,6 @@
 	<include name="blk_hud_modal_berth_true">
 		<definition>
 			<include content="blk_hud_blur">
-				<!-- Not dimmed: a frosted panel over the dimmed art, at the background blur's own level. -->
 				<param name="dim" value="false" />
 				<param name="glass" value="true" />
 				<param name="height" value="780" />
@@ -196,7 +189,7 @@
 				<param name="motion" value="modal" />
 				<param name="slideshow" value="$PARAM[slideshow]" />
 				<param name="top" value="150" />
-				<!-- The glass goes with the modal shell, so it stays down under a dialog with no shell of its own. -->
+				<!-- Goes with the modal shell, so it stays down under a dialog with no shell. -->
 				<param name="visible" value="$EXP[modal_active] + !Window.IsModalDialogTopmost(DialogConfirm.xml) + !Window.IsModalDialogTopmost(contextmenu) + !Window.IsModalDialogTopmost(sliderdialog)" />
 				<param name="width" value="1280" />
 				<param name="zoom_center" value="960,540" />
@@ -215,14 +208,14 @@
 		<param name="id_label_top" default="0" />
 		<param name="id_thumb" default="0" />
 		<param name="label_bottom" default="" />
-		<!-- Use a label where Kodi sets the text every frame, as each set restarts a fadelabel's scroll. -->
+		<!-- A label where Kodi sets the text every frame: each set restarts a fadelabel. -->
 		<param name="label_bottom_type" default="fadelabel" />
 		<param name="label_bottom_visible" default="true" />
 		<param name="label_top" default="" />
 		<param name="label_top_offset" default="26" />
 		<param name="label_top_visible" default="true" />
 		<param name="label_width" />
-		<!-- A param, not nested content: Kodi fills nested content only one level below an include, and this column is two down. -->
+		<!-- A param, not nested content: Kodi fills nested content one level down only. -->
 		<param name="lines" default="blk_hud_lines_none" />
 
 		<param name="thumb" default="" />
@@ -244,7 +237,7 @@
 					<aspectratio>scale</aspectratio>
 					<texture diffuse="diffuses/hud_thumb.png">$PARAM[thumb]</texture>
 				</control>
-				<!-- Icon and busy dots are alpha twins, so the volume pill can hand over to the dots in place. -->
+				<!-- Icon and busy dots are alpha twins, so volume can hand over to the dots. -->
 				<control type="group">
 					<visible>$PARAM[icon_visible]</visible>
 					<left>$PARAM[icon_left]</left>
@@ -257,7 +250,7 @@
 							<param name="condition" value="![$PARAM[icon_busy]]" />
 						</include>
 					</control>
-					<!-- Hidden while idle, not just faded: a looping animation forces a redraw every frame even at alpha 0. -->
+					<!-- Hidden while idle: a looping animation redraws even at alpha 0. -->
 					<include content="blk_busy_dots">
 						<param name="visible" value="$PARAM[icon_busy]" />
 						<include content="ani_conditional_fade1x">
@@ -278,7 +271,7 @@
 						<font>description_l</font>
 						<textcolor>ghosted</textcolor>
 					</control>
-					<!-- Scrolls long messages instead of truncating; scrollout and pauseatend work only on a fadelabel. -->
+					<!-- Scrolls long text; scrollout and pauseatend work only on a fadelabel. -->
 					<control type="$PARAM[label_bottom_type]" id="$PARAM[id_label_bottom]">
 						<visible>$PARAM[label_bottom_visible]</visible>
 						<top>64</top>
@@ -332,7 +325,7 @@
 				<height>64</height>
 				<animation effect="rotate" end="-360" center="auto" time="12000" loop="true" condition="true">Conditional</animation>
 				<animation type="Conditional" condition="$PARAM[pulse]" pulse="true">
-					<!-- The diffuse multiplies the dots' ghosted colour, so this end value peaks at lemon meringue. -->
+					<!-- The diffuse multiplies the ghosted dots: this peaks at lemon meringue. -->
 					<effect type="fadediffuse" start="ffffffff" end="fffffbd1" time="1000" tween="sine" easing="inout" />
 					<effect type="zoom" start="100" end="104" center="auto" time="1000" tween="sine" easing="inout" />
 				</animation>
@@ -379,7 +372,6 @@
 	</include>
 
 	<include name="ani_{in}/{out}_hud">
-		<!-- The busy pill delays its arrival so short busy spells are never seen. -->
 		<param name="delay" default="0" />
 		<param name="in" />
 		<param name="in_condition" />
@@ -438,7 +430,7 @@
 	</include>
 
 	<include name="ani_conditional_right">
-		<!-- 5310 is the busy pill's arrival and 5311 bridges the volume pill leaving a busy it hid; cut once Kodi draws neither. -->
+		<!-- 5310 is the busy pill's arrival, 5311 the volume pill leaving a busy it hid. -->
 		<param name="slide" />
 		<param name="zoom_center" />
 		<definition>
@@ -452,7 +444,7 @@
 	</include>
 
 	<include name="ani_conditional_busy">
-		<!-- When a modal over the busy pill closes, it returns after its delay and leaves at once, as Kodi stops drawing it. -->
+		<!-- After a modal over the busy pill, it returns after its delay and leaves at once. -->
 		<param name="condition" />
 		<param name="slide" />
 		<param name="zoom_center" />
@@ -501,11 +493,11 @@
 		</include>
 	</include>
 
-	<!-- The slider's heading picks the icon, and for the audio and subtitle offsets also the value and fill. -->
+	<!-- The slider's heading picks the icon, and for the offsets the value and fill. -->
 	<expression name="slider_audio_offset">String.IsEqual(Control.GetLabel(10),$LOCALIZE[297])</expression>
 	<expression name="slider_subtitle_offset">String.IsEqual(Control.GetLabel(10),$LOCALIZE[22006])</expression>
 
-	<!-- Kodi's own label 12 for the offsets reads "Delayed by: 5.000s", so the player's delay is shown instead. -->
+	<!-- Kodi's label 12 for the offsets reads "Delayed by: 5.000s", so the delay is shown. -->
 	<variable name="label_slider_value">
 		<value condition="$EXP[slider_audio_offset]">$INFO[Player.AudioDelay]</value>
 		<value condition="$EXP[slider_subtitle_offset]">$INFO[Player.SubtitleDelay]</value>
@@ -522,10 +514,10 @@
 		<value>icons/SlidersHorizontal.png</value>
 	</variable>
 
-	<!-- Probes 6040 and 6041 measure the title's name and the artist; a line that overflows takes the pill's width, the name first. -->
+	<!-- Probes 6040/6041 measure name and artist; an overflowing line takes the width. -->
 	<expression name="nowplaying_artist_long">Container(6041).HasNext + !Container(6040).HasNext</expression>
 	<expression name="nowplaying_lines_held">!$EXP[nowplaying_split_ready] + Integer.IsLess(Player.Time(secs),3)</expression>
-	<!-- The helper's properties keep the last song's values until the new one starts; artist is checked for same-titled songs. -->
+	<!-- The helper keeps the last song's values until a new one starts (artist: same titles). -->
 	<expression name="nowplaying_split_ready">String.IsEqual(Window(home).Property(player_title),MusicPlayer.Title) + String.IsEqual(Window(home).Property(player_artist),MusicPlayer.Artist)</expression>
 	<expression name="nowplaying_title_long">Container(6040).HasNext</expression>
 	<!-- No split by 3 s, or a stream's title moved on: Kodi's whole title is used instead. -->
@@ -543,7 +535,7 @@
 	</variable>
 
 	<include name="blk_nowplaying_pill">
-		<!-- Also drawn by the music OSD's rails, because 1170 steps back over the visualisation window. -->
+		<!-- Also drawn by the music OSD's rails, as 1170 steps back over visualisation. -->
 		<include content="blk_hud_shell">
 			<control type="group">
 				<include content="ani_conditional_fade1x">
@@ -596,7 +588,6 @@
 	</include>
 
 	<include name="blk_nowplaying_lines">
-		<!-- Out on a new song until its split lands, then in late once the probes have measured it, so every swap is masked. -->
 		<control type="group">
 			<include content="ani_conditional_fade0x">
 				<param name="condition" value="!$EXP[nowplaying_lines_held]" />
@@ -641,7 +632,7 @@
 	</include>
 
 	<include name="blk_hud_lines">
-		<!-- Plain labels, never scrolled, so a long line ends in an ellipsis, which Kodi draws only on a label. -->
+		<!-- Plain labels, never scrolled: Kodi draws an ellipsis only on a label. -->
 		<param name="artist_visible" />
 		<param name="label_bottom" />
 		<param name="label_top" />
@@ -704,11 +695,10 @@
 	</include>
 
 	<include name="ani_nowplaying_versions">
-		<!-- A pulse plays out to the version and back; its 6 s delay holds the name between passes and keeps the twins in step. -->
+		<!-- The pulse's 6 s delay holds the name between passes and keeps the twins in step. -->
 		<param name="end" />
 		<param name="start" />
 		<definition>
-			<!-- Not reversible, so a new song restarts it at once. -->
 			<animation type="Conditional" condition="$EXP[nowplaying_versioned]" pulse="true" reversible="false">
 				<effect type="fade" start="100" end="100" delay="transition_20x" time="transition_6x" />
 				<effect type="fade" start="$PARAM[start]" end="$PARAM[end]" delay="transition_20x" time="transition_1x" tween="sine" easing="inout" />
@@ -725,7 +715,7 @@
 		</definition>
 	</include>
 
-	<!-- The icon is skipped as a cover: a game file has none, and a plugin's icon is often its own. -->
+	<!-- No icon as a cover: a game file has none, and a plugin's icon is its own. -->
 	<expression name="game_pill_cover">!String.IsEmpty(Player.Art(boxfront)) | !String.IsEmpty(Player.Art(poster)) | [!String.IsEmpty(Player.Art(thumb)) + !String.StartsWith(Player.Art(thumb),Default)]</expression>
 
 	<variable name="texture_game_pill_cover">
@@ -761,7 +751,7 @@
 					<param name="thumb_visible" value="$EXP[game_pill_cover]" />
 				</include>
 			</include>
-			<!-- Starts 20 past the title column beside a cover, so a long emulator name truncates before it meets the title. -->
+			<!-- 20 past the title column, so a long emulator name truncates before it. -->
 			<control type="label">
 				<left>406</left>
 				<width>284</width>

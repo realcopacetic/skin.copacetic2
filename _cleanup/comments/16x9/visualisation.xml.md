@@ -476,3 +476,80 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Music visualisation window (visualisation) and music OSD (musicosd) includes.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### expression `visualisation_waveform`
+
+- L3: Picking another visualiser in Kodi's settings falls back to the default layers.
+  - removed
+
+### expression `visualisation_covered`
+
+- L5: Once the music OSD's rails floor covers the window, no slides are made under it.
+  - removed
+
+### expression `visualisation_info`
+
+- L7: Shown with Info, always with no visualiser (or the screen goes black) unless lyrics take the stage, and under the music OSD.
+  - now: Info; no visualiser (else the screen is black) unless lyrics show; under the OSD.
+
+### expression `visualisation_upnext`
+
+- L12: Repeat one is left out because its next song is the same song.
+  - removed
+
+### expression `visualisation_slide_shown`
+
+- L14: While 9300 serves a new song the cover shows, as 3400 still holds the last song's slide.
+  - now: While 9300 serves a new song the cover shows, as 3400 holds the last song's slide.
+
+### expression `visualisation_cover_switching`
+
+- L17: When a new song's cover changes size, the art and column stay out until 5324 moves them.
+  - removed
+
+### variable `label_visualisation_eyebrow`
+
+- L41: Fixed-length pieces only; a song the endless queue added says why it was added instead.
+  - removed
+
+### include `blk_visualisation`
+
+- L87: The next window takes the blur on, so it doesn't melt between windows.
+  - removed
+- L89: No entry fade when the last window's blur is already up.
+  - removed
+- L101: Held 1x past the blur's fade-out, so a close inside that beat still hands the blur on.
+  - now: Held 1x past the blur's fade-out, so a close in that beat still hands the blur on.
+- L107: The art and column wait for this song's cover size, as Kodi keeps this window and the size may be another song's.
+  - now: Waits for this song's cover size: Kodi keeps this window, so the size may be stale.
+- L123: Not reversible, so a switch inside the hold replays it in full.
+  - removed
+- L127: Fades out once the OSD's copy loads and back as its close starts, so the lines don't blink.
+  - now: Out once the OSD's copy loads, back as its close starts, so the lines don't blink.
+- L144: One blur copy at 95% over Waveform's opaque lines, so they read ghosted and take the art's colour.
+  - now: One blur copy at 95% over Waveform's opaque lines ghosts them in the art's colour.
+- L184: No Visible or Hidden animation, as a grouplist keeps a hiding child's width until it ends.
+  - now: No Visible/Hidden animation: a grouplist keeps a hiding child's width.
+
+### include `dly_visualisation_cover`
+
+- L231: The visualisation and music OSD read one cover size from the helper, so both switch together once per song.
+  - now: This window and the music OSD read one helper cover size, so both switch together.
+- L235: Late both ways, so the art and column change place while out of view.
+  - removed
+
+### include `blk_visualisation_progress`
+
+- L255: At 0 Kodi still draws the 2 border px at the left edge, so it hides until there is progress.
+  - now: At 0 Kodi still draws the 2 border px at the left, so it waits for progress.
+
+### include `img_visualisation_art`
+
+- L266: One image in either size, always drawn, so it crossfades from this song's art.
+  - removed
+- L281: Darkens to 40% under the music OSD's grid, as a fade would show the floor through it.
+  - now: Darkens to 40% under the OSD's grid; a fade would show the floor through.
