@@ -769,3 +769,6 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 
 - L868: Timers, timer rules and search windows.
   - removed (top of `pvrtimers.xml`)
+
+- L1512: Programme and recording info dialogs (DialogPVRInfo.xml).
+  - removed (top of `pvrinfo.xml`)
