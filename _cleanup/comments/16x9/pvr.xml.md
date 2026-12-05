@@ -772,3 +772,6 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 
 - L1512: Programme and recording info dialogs (DialogPVRInfo.xml).
   - removed (top of `pvrinfo.xml`)
+
+- L1995: Live TV: the channel list and channel guide dialogs.
+  - removed (top of `pvrosd.xml`)
