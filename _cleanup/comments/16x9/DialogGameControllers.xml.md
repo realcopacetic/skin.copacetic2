@@ -16,3 +16,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Game controllers, ports and agents: one file Kodi loads for all three dialogs.
   - now: gamecontrollers, gameports, gameagents: Kodi loads this file for all three, and their ids clash, so each mounts only its own include
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L3: Kodi loads this file for all three dialogs and their ids clash, so each mounts only its own include.
+  - removed

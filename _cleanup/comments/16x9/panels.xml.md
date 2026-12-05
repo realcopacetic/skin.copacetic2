@@ -88,3 +88,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Two-column panel layout shared by the editors and the core settings windows.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### include `blk_panel_bar`
+
+- L141: 88 tall: three description_s lines need 88.8, so help is written to fit three.
+  - now: 88 tall: three description_s lines need 88.8; help fits in three.

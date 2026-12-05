@@ -190,3 +190,31 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Buttons: hidden focus hooks, served-list rings, modal buttons and the button pill.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### variable `serve_lists_primary`
+
+- L54: The favourite's library item first, as the others read it; the typewriter last, as it reads the details.
+  - now: Library item first, as the others read it; typewriter last, as it reads the details.
+
+### include `btn_icon`
+
+- L170: Grouplists chain through every child id; prefix 98 keeps engine buttons off the view and jumpbar ids.
+  - now: Prefix 98 avoids the view and jumpbar ids that grouplists chain through.
+
+### include `btn_modal`
+
+- L240: Select's are set by the engine (222 for 7, the caller's for 5/8); FileBrowser's are not.
+  - now: The engine sets Select's (222 for 7, the caller's for 5/8), not FileBrowser's.
+
+### include `blk_modal_pill`
+
+- L294: A grouplist centres on its children's widths before they process, so an invisible label sets the width.
+  - now: Grouplists centre before children process; an invisible label sets the width.
+- L310: Adds no width: the middle meets each cap at its 21 radius, as any overlap shows square shoulders.
+  - now: Adds no width: the middle meets each 21-radius cap, or it shows square.
+- L321: The text box follows the text, so the fill resizes on the frame the label grows.
+  - now: The box follows the text, so the fill resizes as the label grows.

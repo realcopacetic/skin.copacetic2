@@ -245,3 +245,87 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Window load and unload actions: path tracing, served-list moves and each window's own loads.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### include `atr_window_loads`
+
+- L10: A bare protocol root has no parent, so re-list it or Back from a child falls to the empty root.
+  - now: A bare protocol root has no parent: re-list it, or Back lands on an empty root.
+- L16: A landing's focus clears this move; without one (a skin reload's refocus) this serves the window.
+  - now: A landing's focus clears this; with none (skin reload) this serves the window.
+- L19: Not Back on Home over a trailer: its kept 9300 matches its kept cursor on the first frame back.
+  - now: Not Back on Home over a trailer: its kept 9300 matches its kept cursor.
+- L25: The next window's 9300 waits for its landing focus, so it serves once per entry.
+  - now: The next window's 9300 waits for its landing focus, so it serves once an entry.
+- L36: Only focus hooks write the stash; left set, a menu in a hookless window shows the last item.
+  - now: Only focus hooks write the stash; left set, a hookless menu shows a stale item.
+
+### include `atr_loads_addonbrowser`
+
+- L53: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_favourites`
+
+- L59: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_home`
+
+- L65: Measured on the sharp fanart, so one slideshow_darken darkens the sharp slide and its blur.
+  - now: Measured on the sharp fanart: one slideshow_darken fits the slide and its blur.
+- L71: Home reopens on its last control: left in screensaver mode, it comes back to the menu.
+  - now: Home reopens on its last control: left on the screensaver, it goes to the menu.
+- L73: Home can land on its menu with a hold set, and no serve would end it before the first rail.
+  - now: Home can land on its menu with a hold set, and no serve ends it before a rail.
+- L76: The widget's onunfocus only runs on the next Home entry, as a window exit sends no lost focus.
+  - now: The widget's onunfocus runs on the next Home entry: a window exit sends none.
+
+### include `atr_loads_music`
+
+- L87: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_videos`
+
+- L93: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_pictures`
+
+- L99: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_playlist`
+
+- L105: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_programs`
+
+- L111: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_games`
+
+- L117: Empty: every migrated window needs an atr_loads_ entry so the window dispatch resolves.
+  - now: Empty: each migrated window needs an atr_loads_ entry, or its dispatch fails.
+
+### include `atr_loads_search`
+
+- L125: Kodi builds edits without focus actions, so keyboard mode's edit is stamped here.
+  - now: Kodi builds edits with no focus actions, so keyboard mode's edit is stamped.
+- L135: Also on the way out, as Kodi sets the next open's visibility before its onload runs.
+  - now: Also on the way out: Kodi sets the next open's visibility before its onload.
+
+### include `atr_infoscreen_loads`
+
+- L140: Each row's labels read the writes before it, while every condition reads the state before the list ran.
+  - now: Row labels read the writes before them; every condition, the state before the list.
+- L156: Kodi keeps a list's place through an empty list, so each rail is set back to its first item.
+  - now: Kodi keeps a list's place through an empty list, so each rail goes to item one.
+- L176: Bare Window.Property reads the topmost modal dialog, which the one underneath now is.
+  - now: Bare Window.Property reads the topmost modal dialog, now the one underneath.

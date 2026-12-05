@@ -25,3 +25,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Notification toast: a pill in the centre berth.
   - now: notification
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L14: Kodi sets 400's filename (CGUIDialogKaiToast); its own three status icons move to the icon slot.
+  - now: Kodi fills 400 (CGUIDialogKaiToast); its status icons go to the icon slot.

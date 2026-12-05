@@ -179,3 +179,49 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Delay controls and latches: the settle, dwell and hold timers the views and HUD wait on.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### expression `backstage_settled`
+
+- L3: The mismatch term is true from the listing swap until btn_hidden_focus records the new path.
+  - now: The mismatch term holds from the listing swap until btn_hidden_focus records the path.
+
+### expression `level_switching`
+
+- L9: No bare Container.NumItems: a view swap reads it before the new view is bound and caches 0.
+  - now: No bare Container.NumItems: a view swap reads it before the new view binds, caching 0.
+
+### include `dly_reel_lit`
+
+- L15: The single dwell clock; the context fade and undim both key on !IsVisible(5500).
+  - now: The single dwell clock; the context fade and undim key on !IsVisible(5500).
+
+### include `dly_latch_artwork`
+
+- L53: Not on Back's trailer detour or under a blur hold, where the blur is already up.
+  - now: Not on Back's trailer detour or under a blur hold, as the blur is already up.
+- L60: A rebind on the views' first frame back would snap the frozen view mask to the new blur.
+  - now: A rebind on the views' first frame back would snap the frozen mask to the new blur.
+
+### include `dly_latch_payload`
+
+- L67: Mounted after the plugins in tpl_window: the first read of the payload fixes it for the frame.
+  - now: Mounted after the plugins in tpl_window: the payload's first read fixes the frame.
+
+### include `dly_latch_hud_right`
+
+- L76: Kodi short-circuits and reorders a condition's terms, so the legs give the same edges either way.
+  - now: Kodi short-circuits and reorders a condition's terms, so the legs give the same edges.
+
+### expression `infoscreen_reopening`
+
+- L89: Kodi's own hop (an actor search pick) inits a dialog on an item its onload hasn't recorded.
+  - now: Kodi's own hop (an actor search pick) inits a dialog on an item its onload hasn't seen.
+
+### include `dly_latches_primary`
+
+- L129: After 5003 and 5004: reading Control.IsVisible(5004) before it is processed caches it false.
+  - now: After 5003 and 5004: reading IsVisible(5004) before it processes caches false.

@@ -395,3 +395,34 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Lyrics on the visualisation and in the music OSD, from the helper's lyrics service.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### include `atr_musicosd_lyrics_fade`
+
+- L106: Two opposite fades would multiply into a bump, so only the follow factor moves on focus.
+  - now: Two opposite fades would multiply into a bump, so only the follow factor moves.
+
+### include `blk_lyrics_lines`
+
+- L226: Not visualisation_info, whose music OSD term would fade this copy in under the OSD.
+  - now: Not visualisation_info: its music OSD term fades this in under the OSD.
+
+### include `ctn_lyrics_follow`
+
+- L248: The row a step brings in is laid out off screen first, its fade already applied.
+  - now: The row a step brings in is laid out off screen, its fade already applied.
+- L251: Keeps the helper's order; a sort of none re-fetches on every play, resume and stop.
+  - now: Keeps the helper's order; a sort of none re-fetches on play, resume and stop.
+
+### include `txt_lyrics_current_box`
+
+- L475: Two title_identity lines or three title_wide_s fit the same box, so Kodi centres either.
+  - now: Two title_identity or three title_wide_s lines fit, so Kodi centres either.
+
+### include `ctn_lyrics_plain`
+
+- L507: A focused list would scroll on until its last line is the top row, so button 3513 steps it.
+  - now: A focused list scrolls on until its last line is at the top, so 3513 steps it.

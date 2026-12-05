@@ -23,3 +23,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Skip segment expressions and labels for the skip button (custom_skip.xml).
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### expression `skip_live`
+
+- L3: True only while the playhead is in the segment the button opened on; a named chapter can stretch its end.
+  - now: True only in the segment the button opened on; a named chapter can stretch its end.

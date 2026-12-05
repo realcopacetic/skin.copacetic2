@@ -26,3 +26,16 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Busy dialogs (busydialog, busydialognocancel): a spinner pill in the right HUD berth.
   - now: busydialog, busydialognocancel
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L3: Each copy's condition names only itself, since Window.Is reads the window evaluating it.
+  - now: Each copy's condition names only itself, as Window.Is reads the window evaluating it.
+- L5: Arrives after a delay so short busies are never seen; Kodi's own close is forced, so it still cuts.
+  - now: Delayed so short busies are never seen; Kodi's own close is forced, so it still cuts.
+- L16: Kodi stops drawing the pill while a modal sits over it and draws it again at once.
+  - now: Kodi stops drawing the pill while a modal sits over it, then draws it at once.

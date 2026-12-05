@@ -22,3 +22,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Visualisation window: the full-screen music player.
   - now: visualisation
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L8: The label stays: Kodi keeps this window, and a return within the same song never reruns 9300.
+  - now: The label stays: Kodi keeps this window, and a same-song return never reruns 9300.

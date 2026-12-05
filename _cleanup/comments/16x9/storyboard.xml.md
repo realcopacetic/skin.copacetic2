@@ -66,3 +66,17 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Storyboard: a row of small cards with fixed focus, used for the video OSD's rails.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### include `ctn_storyboard`
+
+- L22: Two top-level controls, as Kodi only fills a nested tag one level into the definition.
+  - now: Two top-level controls: Kodi fills a nested tag only one level into a definition.
+
+### include `atr_storyboard_enable`
+
+- L97: The bookmarks dialog sets enable states before it fills list 11, so not on Kodi's own lists.
+  - now: The bookmarks dialog sets enable states before it fills list 11: not on Kodi's lists.

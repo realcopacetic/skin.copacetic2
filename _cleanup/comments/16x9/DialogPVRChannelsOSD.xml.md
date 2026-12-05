@@ -22,3 +22,14 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: PVR channels OSD: a rail of channels over the video OSD, else a side panel, with the focused channel's guide.
   - now: pvrosdchannels
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L3: Kodi reloads this dialog on every open, so the include conditions pick the layout each time.
+  - now: Kodi reloads this dialog each open, so include conditions pick the layout each time.
+- L4: A window keeps its properties after it closes, so the last visit's guide request is cleared.
+  - now: A window keeps its properties after closing, so the last guide request is cleared.

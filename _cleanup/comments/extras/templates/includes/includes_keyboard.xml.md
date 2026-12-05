@@ -36,3 +36,17 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L32: static base: rails authored indented
 
 - L33: return: rails focused, or strip previewed (notes: atr_kb_search_slide)
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (file top)
+
+- L6: Search keyboard keys and the keypad's slide.
+  - removed
+
+### include `kb_search_items`
+
+- L18: Last: the condition reads the state before the click, the $INFO the new query.
+  - now: Last: the condition reads the state before the click, $INFO the new.

@@ -17,3 +17,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Pictures window.
   - now: pictures
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L12: Kodi's collage for a folder of four or more pictures with no folder.jpg sits on a black plate.
+  - now: Kodi's collage for 4+ pictures with no folder.jpg sits on a black plate.
