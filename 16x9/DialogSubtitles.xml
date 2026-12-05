@@ -1,29 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- subtitlesearch: two stages on one shell, the services and the results of the one in use; the list
-	     that had focus last picks the stage, and Kodi moves focus itself (notes: DialogSubtitles) -->
-	<defaultcontrol always="true">4603</defaultcontrol><!-- Kodi searches on open: focus moves to the results when any arrive -->
-	<onunload>ClearProperty(subtitles_results,subtitlesearch)</onunload><!-- Kodi keeps the dialog in memory: the next open starts on the services -->
+	<!-- Subtitle search dialog (subtitlesearch): the services, then the results of the one in use. -->
+	<!-- Kodi searches on open and moves focus to the results when any arrive. -->
+	<defaultcontrol always="true">4603</defaultcontrol>
+	<!-- Kodi keeps the dialog in memory, so the next open starts on the services. -->
+	<onunload>ClearProperty(subtitles_results,subtitlesearch)</onunload>
 	<zorder>2</zorder>
 	<include content="ani_windowopen/close_modal" />
 	<controls>
 		<include content="grp_modal_topmost">
 			<param name="xml" value="DialogSubtitles.xml" />
-			<control type="label" id="100"><!-- the service in use, set by Kodi; heads the results -->
+			<control type="label" id="100">
 				<include content="atr_offscreen" />
 			</control>
-			<control type="label" id="140"><!-- status set by Kodi: searching, found, none, downloading -->
+			<control type="label" id="140">
 				<include content="atr_offscreen" />
 			</control>
 			<include content="blk_modal_shell">
-				<control type="group" id="4603"><!-- the services, else the first control that can focus: close when there are no add-ons,
-				     on open or after the last is disabled from 150's context menu, which empties it while it has focus -->
+				<!-- Falls back to close with no add-ons, or once the last is disabled from 150's context menu. -->
+				<control type="group" id="4603">
 					<defaultcontrol always="true">150</defaultcontrol>
 					<include content="blk_modal_column">
 						<param name="heading" value="$VAR[label_subtitles_heading]" />
 						<param name="track" value="false" />
 						<param name="width" value="1054" />
-						<control type="label"><!-- the file the search is for, in both stages -->
+						<control type="label">
 							<left>30</left>
 							<right>0</right>
 							<top>100</top>
@@ -32,7 +33,7 @@
 							<font>description_s</font>
 							<textcolor>ghosted50</textcolor>
 						</control>
-						<control type="group"><!-- services: OK searches one; Back closes -->
+						<control type="group">
 							<include content="ani_conditional_fade1x">
 								<param name="condition" value="$EXP[subtitles_services]" />
 							</include>
@@ -42,14 +43,14 @@
 								<param name="ondown" value="150" />
 								<param name="onright" value="4002" />
 								<param name="onup" value="150" />
-								<param name="selected_check" value="true" /><!-- Kodi selects the service in use -->
+								<param name="selected_check" value="true" />
 								<param name="style" value="simple" />
 								<param name="top" value="200" />
 								<param name="width" value="1054" />
 								<onfocus>ClearProperty(subtitles_results,subtitlesearch)</onfocus>
 							</include>
 						</control>
-						<control type="group"><!-- results: OK downloads one and closes; Back returns to the services -->
+						<control type="group">
 							<include content="ani_conditional_fade1x">
 								<param name="condition" value="!$EXP[subtitles_services]" />
 							</include>
@@ -62,7 +63,8 @@
 								<param name="style" value="subtitle" />
 								<param name="top" value="200" />
 								<param name="width" value="1054" />
-								<onback>150</onback><!-- a move, so Back is used up and the dialog stays -->
+								<!-- A move, so Back is used up and the dialog stays. -->
+								<onback>150</onback>
 								<onfocus>SetProperty(subtitles_results,true,subtitlesearch)</onfocus>
 							</include>
 						</control>
@@ -77,7 +79,7 @@
 						</control>
 					</include>
 					<include content="img_modal_divider" />
-					<include content="blk_modal_button_pinned"><!-- close, in the heading row -->
+					<include content="blk_modal_button_pinned">
 						<param name="icon" value="icons/X.png" />
 						<param name="id" value="4001" />
 						<param name="label" value="$LOCALIZE[15067]" />
@@ -90,10 +92,10 @@
 						<onleft condition="$EXP[subtitles_services]">150</onleft>
 						<onleft condition="!$EXP[subtitles_services] + Integer.IsGreater(Container(120).NumItems,0)">120</onleft>
 						<onleft>150</onleft>
-						<onback condition="!$EXP[subtitles_services]">150</onback><!-- in the results, Back returns to the services wherever focus is -->
+						<onback condition="!$EXP[subtitles_services]">150</onback>
 						<onclick>Dialog.Close(subtitlesearch)</onclick>
 					</include>
-					<include content="blk_modal_button_pinned"><!-- the focused service's settings, on the shell's centre row -->
+					<include content="blk_modal_button_pinned">
 						<param name="icon" value="icons/GearFine.png" />
 						<param name="id" value="4002" />
 						<param name="label" value="$LOCALIZE[21417]" />
@@ -105,7 +107,7 @@
 						<onleft>150</onleft>
 						<onclick>Addon.OpenSettings($INFO[Container(150).ListItem.Property(Addon.ID)])</onclick>
 					</include>
-					<control type="group"><!-- manual search, Kodi's 160, for the service in use: the centre row in the results; a row higher in the services while it found nothing -->
+					<control type="group">
 						<animation effect="slide" end="0,-100" time="0" condition="$EXP[subtitles_services]">Conditional</animation>
 						<include content="blk_modal_button_pinned">
 							<param name="icon" value="icons/MagnifyingGlass.png" />
@@ -131,7 +133,7 @@
 				<param name="id" value="4002" />
 				<param name="top" value="519" />
 			</include>
-			<include content="blk_modal_button_label_pinned"><!-- rises with the search button in the services stage -->
+			<include content="blk_modal_button_label_pinned">
 				<param name="id" value="160" />
 				<param name="top" value="519" />
 				<animation effect="slide" end="0,-100" time="0" condition="$EXP[subtitles_services]">Conditional</animation>
