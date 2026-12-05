@@ -113,3 +113,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
 
 - header: Animations: fades, rotations and the custom effects the rest of the skin calls.
   - removed
+
+## Removed (Ash, 5 Dec): not true of the skin
+
+- House rule: sine tweens for fades, circle for movement.
+  - the skin uses sine for 39 slides and 21 zooms, circle for 5 slides and 2 fades
