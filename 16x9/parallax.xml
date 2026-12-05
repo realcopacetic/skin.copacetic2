@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/parallax.md -->
-
-	<!-- Parallax: slide transition built from grouplists. Rules, timings and the
-	     stall budget are in the notes (Wiring, Timing, Stall budget). -->
+	<!-- Parallax: the slide transition on the focused art, built from grouplists. -->
 
 
-	<!-- parallax_layer names the one layer that runs: na-nc, pa-pc or nf/pf (notes: Window properties) -->
+
+	<!-- parallax_layer names the one layer that runs: na-nc, pa-pc, nf or pf. -->
 	<expression name="parallax_active">!String.IsEmpty(Window(home).Property(parallax_layer))</expression>
 
-	<!-- Clears the visual properties when the container loses focus, whatever takes it, so a transition
-	     cut short can't hold its layers up or replay when focus returns (notes: Leaving the container). -->
-	<include name="atr_parallax_unfocus"><!-- mounted only where the container's parallax param is true (ctn_primary, ctn_widget) -->
+	<!-- Clears on any focus loss, so a transition cut short can't hold its layers up or replay on return. -->
+	<include name="atr_parallax_unfocus">
 		<onunfocus>ClearProperty(parallax_layer,home)</onunfocus>
 		<onunfocus>ClearProperty(parallax_hot,home)</onunfocus>
 		<onunfocus>ClearProperty(parallax_armed,home)</onunfocus>
@@ -27,41 +24,30 @@
 		</definition>
 	</include>
 
-	<!-- An info dialog over Home leaves Home's rail focused, so no unfocus clears it: clear on opening, or a
-	     Home wipe still in flight plays on the dialog's rail (notes: Leaving the container). -->
+	<!-- An info dialog over Home leaves Home's rail focused, so clear on opening or a wipe in flight plays on it. -->
 	<include name="atr_parallax_dialog_load">
 		<onload>ClearProperty(parallax_layer,home)</onload>
 		<onload>ClearProperty(parallax_hot,home)</onload>
 		<onload>ClearProperty(parallax_armed,home)</onload>
 	</include>
 
-	<!-- Press handler: every condition reads the state from before this press (notes: Selection) -->
-	<include name="atr_parallax_select"><!-- mounted only where the container's parallax param is true (btn_hidden_focus) -->
+	<!-- Every condition here reads the state from before this press. -->
+	<include name="atr_parallax_select">
 		<definition>
-			<!-- every press: set parallax_hot again (the pacer clears it later), and name the one layer that runs,
-			     which retires whichever ran before -->
 			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious]">SetProperty(parallax_hot,1,home)</onfocus>
-			<!-- slow press: arm the fire -->
 			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_armed,1,home)</onfocus>
-			<!-- fast press: this direction's fallback -->
 			<onfocus condition="Container($PARAM[id]).OnNext + !String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_layer,nf,home)</onfocus>
 			<onfocus condition="Container($PARAM[id]).OnPrevious + !String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_layer,pf,home)</onfocus>
-			<!-- slow forward, next_n empty or a: start channel A, store b -->
 			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">SetProperty(parallax_layer,na,home)</onfocus>
 			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">SetProperty(parallax_next_n,b,home)</onfocus>
-			<!-- slow forward, next_n b: start channel B, store c -->
 			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">SetProperty(parallax_layer,nb,home)</onfocus>
 			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">SetProperty(parallax_next_n,c,home)</onfocus>
-			<!-- slow forward, next_n c: start channel C, store a -->
 			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">SetProperty(parallax_layer,nc,home)</onfocus>
 			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">SetProperty(parallax_next_n,a,home)</onfocus>
-			<!-- slow backward, next_p empty or a: start channel A, store b -->
 			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">SetProperty(parallax_layer,pa,home)</onfocus>
 			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">SetProperty(parallax_next_p,b,home)</onfocus>
-			<!-- slow backward, next_p b: start channel B, store c -->
 			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">SetProperty(parallax_layer,pb,home)</onfocus>
 			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">SetProperty(parallax_next_p,c,home)</onfocus>
-			<!-- slow backward, next_p c: start channel C, store a -->
 			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">SetProperty(parallax_layer,pc,home)</onfocus>
 			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">SetProperty(parallax_next_p,a,home)</onfocus>
 		</definition>
@@ -90,8 +76,7 @@
 				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),nb)">PageDown($PARAM[id]923)</onfocus>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),nc)">PageDown($PARAM[id]925)</onfocus>
 				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
-				<!-- 60 ms is a look value: how far the scroll lags the slide, so how far the old art drifts. armed
-				     is only set on slow presses; clearing it every time also covers a cancelled fire (notes: Timing). -->
+				<!-- 60 ms is a look value: how far the scroll lags the slide, so how far the old art drifts. -->
 				<animation effect="slide" end="0,0" time="60" reversible="false">Focus</animation>
 			</control>
 		</definition>
@@ -102,8 +87,7 @@
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
-				<!-- 300 ms (1x): clears parallax_hot after the last press, so closer presses are fast.
-				     The one timing where undershooting corrupts (notes: Stall budget). -->
+				<!-- 300 ms after the last press clears parallax_hot; undershooting it corrupts the transition. -->
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
 			</control>
 		</definition>
@@ -116,17 +100,15 @@
 				<onfocus>ClearProperty(parallax_layer,home)</onfocus>
 				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
 				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
-				<!-- Clears the visual properties once scrolling settles; never next_p/next_n.
-				     525 ms, longer than fire + scrolltime (about 515) on most presses; the idle gate's hold covers the rest (notes: Timing). -->
+				<!-- 525 ms outlasts fire plus scrolltime (about 515) on most presses; the idle gate's hold covers the rest. -->
 				<animation effect="slide" end="0,0" time="transition_1.75x" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
 
-	<!-- Transition over the static art. Mount in grp_art_anchor (a plain group, never inside
-	     the focus region's grouplist), after tpl_focus_region (notes: Transition assembly). -->
+	<!-- Mount in grp_art_anchor (a plain group, never in the focus region's grouplist), after tpl_focus_region. -->
 	<include name="blk_parallax_transition">
-		<param name="darken_condition" default="true" /><!-- as tpl_art_focused -->
+		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" default="false" />
 		<param name="floor" />
 		<param name="height" default="1080" />
@@ -134,14 +116,14 @@
 		<param name="outgoing_next" />
 		<param name="outgoing_prev" />
 		<param name="overlay_dim" default="false" />
-		<param name="settle" default="720" /><!-- incoming-floor start offset = 0.375 x width; literals only (negated below, so no constants) -->
+		<!-- Literals only: the value is negated below, and a negated constant doesn't resolve. -->
+		<param name="settle" default="720" />
 		<param name="width" default="1920" />
 		<definition>
-			<!-- While the jumpbar has focus every layer holds alpha 0: a bar jump pulses OnNext/OnPrevious, and only
-			     the view's blank (efx_jumpbar_blank) answers it (notes: Jumpbar). -->
-			<control type="group"><!-- one compensator and one dim for every layer: a group fadediffuse tints all its children (notes: Darkening) -->
-				<!-- Idle gate: shown from the press pulse while a layer runs, so nothing below is processed at rest; the
-				     Hidden hold (as the sweeper's) outlasts any scroll, so layers freeze reset (notes: Idle gate). -->
+			<!-- While the jumpbar has focus every layer holds alpha 0, as a bar jump also pulses OnNext/OnPrevious. -->
+			<!-- A group's fadediffuse tints all its children, so one dim covers every layer. -->
+			<control type="group">
+				<!-- Shown from the press pulse while a layer runs, so nothing below is processed at rest. -->
 				<visible>$EXP[parallax_active] | Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious</visible>
 				<animation effect="slide" end="0,0" time="transition_1.75x" reversible="false">Hidden</animation>
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
@@ -151,7 +133,6 @@
 				<include content="ani_fadediffuse_darken33">
 					<param name="condition" value="$PARAM[overlay_dim]" />
 				</include>
-				<!-- incoming floor settles in: alpha-gated, plays on slow and fast presses (notes: Transition assembly) -->
 				<include content="tpl_parallax_floor">
 					<param name="dir" value="n" />
 					<param name="floor" value="$PARAM[floor]" />
@@ -170,7 +151,6 @@
 					<param name="start" value="-$PARAM[settle]" />
 					<param name="width" value="$PARAM[width]" />
 				</include>
-				<!-- backward channels a-c -->
 				<include content="tpl_parallax_channel">
 					<param name="ch" value="pa" />
 					<param name="grouplist" value="$PARAM[id]910" />
@@ -201,7 +181,6 @@
 					<param name="texture" value="$PARAM[outgoing_prev]" />
 					<param name="width" value="$PARAM[width]" />
 				</include>
-				<!-- forward channels a-c -->
 				<include content="tpl_parallax_channel">
 					<param name="ch" value="na" />
 					<param name="flip" value="true" />
@@ -235,7 +214,6 @@
 					<param name="texture" value="$PARAM[outgoing_next]" />
 					<param name="width" value="$PARAM[width]" />
 				</include>
-				<!-- fallback slides for fast presses: base art plus multiart overlay (notes: Multiart overlays) -->
 				<include content="tpl_parallax_fallback">
 					<param name="dir" value="n" />
 					<param name="end" value="-$PARAM[width]" />
@@ -258,8 +236,6 @@
 		</definition>
 	</include>
 
-	<!-- An incoming floor for one direction: dir n or p is the first letter of the layers it waits on ({dir}a-c,
-	     {dir}f), pulse the press that shows it, start the settle offset (notes: Transition assembly). -->
 	<include name="tpl_parallax_floor">
 		<param name="dir" />
 		<param name="floor" />
@@ -282,8 +258,6 @@
 		</definition>
 	</include>
 
-	<!-- A fast-press fallback for one direction: dir n or p names its layer ({dir}f), end the
-	     slide's end offset (notes: Multiart overlays). -->
 	<include name="tpl_parallax_fallback">
 		<param name="dir" />
 		<param name="end" />
@@ -312,8 +286,7 @@
 		</definition>
 	</include>
 
-	<!-- One slot for both directions: flip un-flips the texture under the forward channel's
-	     180 rotation (notes: Slot template). -->
+	<!-- flip un-flips the texture under the forward channel's 180-degree rotation. -->
 	<include name="tpl_parallax_slot">
 		<param name="ch" />
 		<param name="height" />
@@ -341,8 +314,7 @@
 		</definition>
 	</include>
 
-	<!-- One channel per direction and letter. Forward channels pass flip: the grouplist turns 180 and
-	     the slot flips the art back. Images only, never text (notes: Channels). -->
+	<!-- Forward channels turn the grouplist 180 degrees and pass flip to turn the art back; images only, never text. -->
 	<include name="tpl_parallax_channel">
 		<param name="ch" />
 		<param name="flip" default="false" />
@@ -350,7 +322,7 @@
 		<param name="height" />
 		<param name="id" />
 		<param name="pagecontrol" />
-		<param name="pulse" /><!-- OnNext or OnPrevious: the press that shows this channel at rest for the bridge frame -->
+		<param name="pulse" />
 		<param name="texture" />
 		<param name="width" />
 		<definition>
@@ -361,8 +333,7 @@
 				<height>$PARAM[height]</height>
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
-				<!-- Literal = transition_1.5x (scrolltime can't use constants). Tween must match the slide.
-				     Debug at 5x: 2250 (notes: Timing). -->
+				<!-- The literal is transition_1.5x, as scrolltime can't take a constant; its tween must match the slide. -->
 				<scrolltime tween="quadratic" easing="in">450</scrolltime>
 				<pagecontrol>$PARAM[pagecontrol]</pagecontrol>
 				<animation effect="rotate" start="180" end="180" time="0" center="auto" condition="$PARAM[flip]">Conditional</animation>
@@ -376,7 +347,8 @@
 					<param name="texture" value="$PARAM[texture]" />
 					<param name="width" value="$PARAM[width]" />
 				</include>
-				<control type="group"><!-- page 2: only gives the grouplist a page to scroll to; never on screen (notes: Slot template) -->
+				<!-- Page 2 only gives the grouplist a page to scroll to; it is never on screen. -->
+				<control type="group">
 					<visible>String.IsEqual(Window(home).Property(parallax_layer),$PARAM[ch])</visible>
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>

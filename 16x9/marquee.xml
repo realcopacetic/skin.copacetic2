@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/marquee.md -->
+	<!-- Marquee: the icon-and-label rails and lists, and the context menu's berths. -->
 
-	<expression name="addonbrowser_root">String.IsEqual(Container.FolderPath,addons://)</expression><!-- the add-on browser root: locked to marquee 57 in a full-width layout -->
+	<expression name="addonbrowser_root">String.IsEqual(Container.FolderPath,addons://)</expression>
 
 	<variable name="texture_marquee_icon">
-		<value condition="String.IsEqual(ListItem.DBType,song) + Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(ListItem.UserRating,Skin.String(like_threshold))">icons/Heart.png</value><!-- a liked song: the heart in place of its genre (N79) -->
+		<value condition="String.IsEqual(ListItem.DBType,song) + Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(ListItem.UserRating,Skin.String(like_threshold))">icons/Heart.png</value>
 		<value condition="ListItem.IsCollection">DefaultSets.png</value>
-		<value condition="!String.IsEmpty(ListItem.Genre) + [String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song) | !String.IsEmpty(ListItem.Property(mix_genreid))]">$VAR[texture_music_genre]</value><!-- music items and daily mix cards; a video genre node carries no Genre -->
+		<value condition="!String.IsEmpty(ListItem.Genre) + [String.IsEqual(ListItem.DBType,genre) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song) | !String.IsEmpty(ListItem.Property(mix_genreid))]">$VAR[texture_music_genre]</value>
 		<value condition="String.IsEqual(ListItem.DBType,genre)">$INFO[ListItem.Label,icons/genres/,.png]</value>
 		<value condition="!String.IsEmpty(ListItem.Genre)">$VAR[texture_primary_genre0]</value>
-		<value condition="String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value><!-- Kodi's Default icon as the thumb (add-on categories) -->
+		<value condition="String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.ActualIcon)">$INFO[ListItem.ActualIcon]</value>
 	</variable>
 
-	<variable name="texture_marquee_fallback"><!-- an empty icon or a missing genre file: the note for music, a video genre node carries no Genre -->
+	<variable name="texture_marquee_fallback">
 		<value condition="String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song) | [String.IsEqual(ListItem.DBType,genre) + !String.IsEmpty(ListItem.Genre)]">icons/MusicNote.png</value>
 		<value>icons/Copacetic.png</value>
 	</variable>
 
 	<include name="ctn_marquee">
-		<param name="base" default="ctn_marquee_primary" /><!-- mount target: default for tpl_vues; plain rails resolve ctn_marquee_widget via the widget config; duals pass ctn_widget_drilldown/_group -->
+		<param name="base" default="ctn_marquee_primary" />
 		<definition>
 			<include content="$PARAM[base]">
 				<param name="art" value="$PARAM[art]" />
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="click" value="$PARAM[click]" />
 				<param name="content" value="$PARAM[content]" />
-				<param name="dual" value="$PARAM[dual]" /><!-- dual template routing; unused by non-dual bases -->
+				<param name="dual" value="$PARAM[dual]" />
 				<param name="hub_props" value="$PARAM[hub_props]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="limit" value="$PARAM[limit]" />
@@ -47,9 +47,9 @@
 				<param name="sortby" value="$PARAM[sortby]" />
 				<param name="sortorder" value="$PARAM[sortorder]" />
 				<param name="target" value="$PARAM[target]" />
-				<param name="updating_latch" value="$PARAM[updating_latch]" /><!-- dual bases only; unused otherwise -->
+				<param name="updating_latch" value="$PARAM[updating_latch]" />
 				<param name="visible" value="$PARAM[visible]" />
-				<param name="widget" value="$PARAM[widget]" /><!-- layout body for dual bases; unused otherwise -->
+				<param name="widget" value="$PARAM[widget]" />
 				<param name="window" value="$PARAM[window]" />
 			</include>
 		</definition>
@@ -70,9 +70,10 @@
 			<param name="type" value="panel" />
 			<param name="visible" value="$PARAM[visible]" />
 			<param name="window" value="$PARAM[window]" />
-			<include content="blk_marquee_layouts"><!-- one 1920 column: the root's few rows read as a list and long labels don't truncate -->
+			<include content="blk_marquee_layouts">
 				<param name="condition" value="$EXP[addonbrowser_root]" />
-				<param name="height" value="85" /><!-- rows = panel height / item height: 600/85 fits the root's up to 7 items in one column -->
+				<!-- Rows are panel height over item height: 600/85 fits the root's up to 7 items in one column. -->
+				<param name="height" value="85" />
 				<param name="icon_color_focused" value="lemon_meringue" />
 				<param name="icon_texture" value="$VAR[texture_marquee_icon]" />
 				<param name="icon_unfocused" value="true" />
@@ -90,18 +91,18 @@
 			<include content="atr_region_reset">
 				<param name="region" value="primary" />
 			</include>
-			<include content="ani_conditional_fade1x_delay1x"><!-- text only, so it hides under every modal, as the widget marquee does -->
+			<include content="ani_conditional_fade1x_delay1x">
 				<param name="condition" value="$EXP[window_active_$PARAM[window]]" />
 			</include>
 			<include content="ani_conditional_viewmenu" />
-			<animation effect="slide" start="0,0" end="0,2.5" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,7)" reversible="true">Conditional</animation><!-- the root centred in the panel: (600 - rows × 85) / 2, as the vertical marquee centres -->
+			<animation effect="slide" start="0,0" end="0,2.5" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,7)" reversible="true">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,45" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,6)" reversible="true">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,87.5" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,5)" reversible="true">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,130" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,4)" reversible="true">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,172.5" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,3)" reversible="true">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,215" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,2)" reversible="true">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,257.5" condition="$EXP[addonbrowser_root] + Integer.IsEqual(Container($PARAM[id]).NumItems,1)" reversible="true">Conditional</animation>
-			<include content="ani_marquee_balance_600"><!-- the root is centred above, by its own row height -->
+			<include content="ani_marquee_balance_600">
 				<param name="condition" value="!$EXP[addonbrowser_root]" />
 				<param name="id" value="$PARAM[id]" />
 			</include>
@@ -109,11 +110,14 @@
 	</include>
 
 	<include name="ctn_marquee_widget">
-		<param name="marquee_height" default="300" /><!-- rows × 100 (itemlayout height); horizontal panel derives rows from height (CGUIPanelContainer::CalculateLayout) -->
-		<param name="marquee_offset" default="-390" /><!-- render top − static top; centred on 540 = 50·rows − 540 -->
-		<param name="marquee_top" default="780" /><!-- 1080 − height; search rails are direct grouplist children, so the invariant is live there -->
-		<param name="preview" default="false" /><!-- search rails only: shown while the edit previews this rail -->
-		<param name="reveal_hold" default="false" /><!-- hosted dual only: tab rebinds wait out the updating latch so the art decodes first; search keeps the instant reveal -->
+		<!-- A horizontal panel derives its rows from its height (CGUIPanelContainer::CalculateLayout). -->
+		<param name="marquee_height" default="300" />
+		<!-- Render top minus static top: 50 x rows - 540, centred on 540. -->
+		<param name="marquee_offset" default="-390" />
+		<param name="marquee_top" default="780" />
+		<param name="preview" default="false" />
+		<!-- Tab rebinds wait out the updating latch so the art decodes first; search keeps the instant reveal. -->
+		<param name="reveal_hold" default="false" />
 		<definition>
 			<include content="ctn_marquee_base">
 				<param name="autoplay" value="$PARAM[autoplay]" />
@@ -130,7 +134,8 @@
 				<param name="onleft_vertical" value="$PARAM[onleft_vertical]" />
 				<param name="orientation" value="horizontal" />
 				<param name="region" value="widgets" />
-				<param name="top" value="$PARAM[marquee_top]" /><!-- grouplist 3600 measures children as top+height (CGUIControlGroupList::Size); every rail must total 1080 -->
+				<!-- Grouplist 3600 measures children as top + height (CGUIControlGroupList::Size), so every rail must total 1080. -->
+				<param name="top" value="$PARAM[marquee_top]" />
 				<param name="type" value="panel" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="window" value="$PARAM[window]" />
@@ -148,10 +153,11 @@
 				<include content="efx_widget_conditional">
 					<param name="condition" value="[Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[id]0) | $PARAM[preview]] + !Container($PARAM[id]).IsUpdating + ![$PARAM[reveal_hold]]" />
 				</include>
-				<include content="ani_conditional_fade1x"><!-- modal hide: alpha, never <visible> — plugin container; instant out, 1x back like every spotlight block -->
+				<!-- Hidden by alpha, never <visible>, as this is a plugin container. -->
+				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$EXP[window_active_$PARAM[window]]" />
 				</include>
-				<animation effect="slide" end="0,$PARAM[marquee_offset]" time="0" condition="true">Conditional</animation><!-- render centred on 540; static top carries the grouplist page-size invariant -->
+				<animation effect="slide" end="0,$PARAM[marquee_offset]" time="0" condition="true">Conditional</animation>
 				<include content="ani_marquee_balance_$PARAM[marquee_height]">
 					<param name="id" value="$PARAM[id]" />
 				</include>
@@ -160,7 +166,7 @@
 		</definition>
 	</include>
 
-	<!-- A short list centred in its panel: each row it lacks is half a row, 50 down, so the slides add up to 50 × (rows − items). Rows, not NumItems: ".." takes one -->
+	<!-- Each row a short list lacks is half a row (50) down; rows, not NumItems, as ".." takes one. -->
 	<include name="ani_marquee_balance_300">
 		<param name="condition" default="true" />
 		<definition>
@@ -211,7 +217,7 @@
 				<param name="icon_texture" value="$PARAM[icon_texture]" />
 				<param name="icon_unfocused" value="$PARAM[icon_unfocused]" />
 				<param name="id" value="$PARAM[id]" />
-				<param name="item_width" value="1200" /><!-- the row (layout) width; labels truncate at its right edge -->
+				<param name="item_width" value="1200" />
 				<param name="label" value="$PARAM[label]" />
 				<param name="region" value="$PARAM[region]" />
 				<param name="top" value="140" />
@@ -236,7 +242,7 @@
 		<control type="group" />
 	</include>
 
-	<include name="blk_focus_hooks_none"><!-- default for vertical marquees (menus, button menu): no focus hooks. Keep this comment: an include with no child node isn't registered (notes: blk_focus_hooks_none) -->
+	<include name="blk_focus_hooks_none"><!-- Empty default for vertical marquees, which have no focus hooks: an include with no child node isn't registered. -->
 	</include>
 
 	<include name="ctn_marquee_base">
@@ -245,17 +251,18 @@
 		<param name="icon_texture" default="$VAR[texture_marquee_icon]" />
 		<param name="icon_unfocused" default="false" />
 		<param name="item_width" />
-		<param name="label" default="$VAR[label_title]" /><!-- the info dialogs' Manage list passes $INFO[ListItem.Label]: label_title is empty in the info dialogs -->
-		<param name="layout_condition" default="" /><!-- empty: always; a caller adding a conditional layout pair makes this one its complement -->
-		<param name="menu_left" default="false" /><!-- widget rails: Left with the vertical menu style runs onleft_vertical, as grid and plain widgets do -->
-		<param name="nowplaying" default="false" /><!-- menus never play: no waveform is built -->
+		<param name="label" default="$VAR[label_title]" />
+		<!-- Empty means always; a caller adding a conditional layout pair makes this its complement. -->
+		<param name="layout_condition" default="" />
+		<param name="menu_left" default="false" />
+		<param name="nowplaying" default="false" />
 		<param name="nowplaying_match" default="mixed" />
-		<param name="onleft_vertical" default="SetFocus(3000)" /><!-- Home's menu; windows without it pass their own -->
+		<param name="onleft_vertical" default="SetFocus(3000)" />
 		<param name="orientation" default="vertical" />
-		<param name="region" default="none" /><!-- owning region: picks blk_focus_hooks_{region} for the focusedlayout -->
+		<param name="region" default="none" />
 		<param name="type" default="list" />
 		<param name="visible" default="true" />
-		<param name="width" default="1920" /><!-- the list's width; item_width sets the rows' -->
+		<param name="width" default="1920" />
 		<definition>
 			<control type="$PARAM[type]" id="$PARAM[id]">
 				<visible allowhiddenfocus="true">$PARAM[visible]</visible>
@@ -290,7 +297,8 @@
 		</definition>
 	</include>
 
-	<include name="blk_marquee_layouts"><!-- a marquee's item/focused layout pair; the engine uses the first pair whose condition holds, container-wide -->
+	<!-- The engine uses the first layout pair whose condition holds, container-wide. -->
+	<include name="blk_marquee_layouts">
 		<itemlayout width="$PARAM[width]" height="$PARAM[height]" condition="$PARAM[condition]">
 			<include content="tpl_marquee_layout">
 				<param name="icon" value="$PARAM[icon_unfocused]" />
@@ -321,7 +329,8 @@
 					<param name="texture" value="$PARAM[icon_texture]" />
 				</include>
 			</control>
-			<control type="group"><!-- a list draws its selected row with this layout even without focus, so it reads as the rest; a panel never draws it -->
+			<!-- A list draws its selected row with this layout even without focus; a panel never draws it. -->
+			<control type="group">
 				<visible>!Control.HasFocus($PARAM[id])</visible>
 				<include content="tpl_marquee_layout">
 					<param name="icon" value="$PARAM[icon_unfocused]" />
@@ -364,7 +373,8 @@
 		</control>
 	</include>
 
-	<include name="img_marquee_nowplaying_true"><!-- A layout reads a texture once but a visible every frame, so playback and pause reach a built row: two images, each on its own test, the moving one through a variable (notes: texture_marquee_icon) -->
+	<!-- A layout reads a texture once but a visible every frame, so playback and pause reach a built row. -->
+	<include name="img_marquee_nowplaying_true">
 		<definition>
 			<include content="img_marquee_nowplaying_icon">
 				<param name="colordiffuse" value="$PARAM[colordiffuse]" />
@@ -379,7 +389,7 @@
 		</definition>
 	</include>
 
-	<include name="img_marquee_nowplaying_false"><!-- nothing, as img_grid_nowplaying_icon_false. Keep this comment: an include with no child node isn't registered --></include>
+	<include name="img_marquee_nowplaying_false"><!-- Empty, as img_grid_nowplaying_icon_false: an include with no child node isn't registered. --></include>
 
 	<include name="img_marquee_nowplaying_icon">
 		<definition>
@@ -398,11 +408,10 @@
 	</include>
 
 	<include name="blk_contextmenu_berth">
-		<!-- One of six fixed context-menu berths: shows the engine clone S+berth-1 (S from contextmenu_start_*).
-		     An empty berth collapses so short menus centre (notes: blk_contextmenu_berth). -->
+		<!-- Shows the engine clone S + berth - 1 (S from contextmenu_start_*); an empty berth collapses so short menus centre. -->
 		<param name="berth" />
 		<param name="id" />
-		<param name="width" /><!-- the row's width, the label box runs from 100 to it -->
+		<param name="width" />
 		<definition>
 			<control type="group">
 				<visible>$EXP[contextmenu_berth_$PARAM[berth]]</visible>
@@ -431,7 +440,7 @@
 					</include>
 					<animation effect="zoom" start="100" end="120" center="auto" time="transition_0.25x" tween="quadratic" easing="inout" condition="$EXP[contextmenu_focused_berth_$PARAM[berth]]" reversible="true">Conditional</animation>
 				</include>
-				<control type="label" id="$PARAM[id]"><!-- probe: Control.GetLabel($PARAM[id]) is this berth's clone label -->
+				<control type="label" id="$PARAM[id]">
 					<left>100</left>
 					<right>0</right>
 					<height>100</height>

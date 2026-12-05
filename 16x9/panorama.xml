@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 
-	<!-- Notes: coding-notes/copacetic/skin/panorama.md -->
+	<!-- Panorama: strip-fanart geometry scaled to the showcase berth, with billboard's parallax on the focused art. -->
 
-	<!-- panorama: strip-fanart geometry scaled to the showcase berth (790 high, top 150, gap 30), with
-	     billboard's parallax transition on the focused art. No Ken Burns. (notes: Containment) -->
-	<!-- used by vue_panorama_fanart and blk_videowindow for inset trailers -->
+	<!-- Also read by blk_videowindow for inset trailers. -->
 	<constant name="panorama_fanart_posx0">258</constant>
 	<constant name="panorama_fanart_focus_top">150</constant>
 	<constant name="panorama_fanart_focus_width">1404</constant>
@@ -25,10 +23,10 @@
 	</include>
 
 	<include name="vue_panorama_fanart">
-		<param name="ani_visible" default="ani_conditional_fade1x_delay1x" /><!-- passed to grp_art_anchor, which says what it may be -->
-		<param name="ready" default="primary" /><!-- as tpl_strip_art_static: primary, home, search or an info rail's infoscreen_{index} -->
+		<param name="ani_visible" default="ani_conditional_fade1x_delay1x" />
+		<param name="ready" default="primary" />
 		<definition>
-			<include content="grp_art_anchor"><!-- focused artwork -->
+			<include content="grp_art_anchor">
 				<param name="ani_visible" value="$PARAM[ani_visible]" />
 				<param name="height" value="panorama_fanart_focus_height" />
 				<param name="left" value="panorama_fanart_posx0" />
@@ -60,12 +58,13 @@
 						<param name="multiart" value="!$EXP[parallax_active] + $EXP[multiart_current_primary]" />
 						<param name="nowplaying" value="$PARAM[nowplaying]" />
 						<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-						<param name="texture_stub" value="$PARAM[texture_prefix]_fanart" /><!-- no _base: parallax reads the live slot, as billboard -->
+						<param name="texture_stub" value="$PARAM[texture_prefix]_fanart" />
 						<param name="width" value="panorama_fanart_focus_width" />
 						<include content="btn_secondary_redirect" condition="$PARAM[secondary]" />
 					</include>
 				</include>
-				<include content="blk_parallax_transition"><!-- literals: width/settle are negated inside, constants would not resolve -->
+				<!-- Literals, as width and settle are negated inside and a negated constant doesn't resolve. -->
+				<include content="blk_parallax_transition">
 					<param name="floor" value="$VAR[texture_$PARAM[texture_prefix]_fanart0]" />
 					<param name="height" value="790" />
 					<param name="id" value="$PARAM[id]" />
@@ -76,18 +75,21 @@
 					<param name="width" value="1404" />
 				</include>
 			</include>
-			<include content="blk_view_mask"><!-- mask: rounded hole, and the only containment for parallax spill (notes: Containment, Mask) -->
+			<!-- The mask's rounded hole is the only containment for parallax spill. -->
+			<include content="blk_view_mask">
 				<param name="diffuse" value="masks/panorama_fanart.png" />
 				<param name="hide_on_trailer_playing" value="false" />
-				<param name="mask_height" value="916" /><!-- hole 258,150 1404x790: 0..1920 x 87..1003 -->
+				<param name="mask_height" value="916" />
 				<param name="mask_left" value="0" />
 				<param name="mask_top" value="87" />
 				<param name="mask_width" value="1920" />
-				<param name="raise" value="$EXP[parallax_active] | Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious" /><!-- the pulse too: the press frame's bridge layers have square corners -->
-				<param name="resident" value="Control.IsVisible($PARAM[id])" /><!-- loaded while the rail or view exists, not only while it has focus: the first press can't wait for a decode -->
+				<!-- Masked on the press pulse too, as the press frame's bridge layers have square corners. -->
+				<param name="raise" value="$EXP[parallax_active] | Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious" />
+				<!-- Loaded while the rail exists, not only while focused, so the first press needn't wait for a decode. -->
+				<param name="resident" value="Control.IsVisible($PARAM[id])" />
 				<param name="visible" value="$PARAM[visible]" />
 			</include>
-			<include content="grp_wrapper"><!-- ±1 slivers: always live; the $VAR swap on a press crossfades in place (fadetime), no scrolling gate -->
+			<include content="grp_wrapper">
 				<param name="visible" value="$PARAM[visible]" />
 				<include content="$PARAM[ani_visible]">
 					<param name="condition" value="$PARAM[visible]" />
@@ -106,7 +108,7 @@
 					<param name="texture_stub" value="$PARAM[texture_prefix]_fanart" />
 					<param name="top" value="232" />
 					<param name="width" value="1114" />
-					<include content="ani_visible/hidden_fade"><!-- list ends: grp_icon's empty-slot gate — fade instead of pop, on the wipe's clock -->
+					<include content="ani_visible/hidden_fade">
 						<param name="hidden_time" value="1.5x" />
 						<param name="visible_time" value="1.5x" />
 					</include>
@@ -125,12 +127,13 @@
 					<param name="texture_stub" value="$PARAM[texture_prefix]_fanart" />
 					<param name="top" value="232" />
 					<param name="width" value="1114" />
-					<include content="ani_visible/hidden_fade"><!-- list ends: grp_icon's empty-slot gate — fade instead of pop, on the wipe's clock -->
+					<include content="ani_visible/hidden_fade">
 						<param name="hidden_time" value="1.5x" />
 						<param name="visible_time" value="1.5x" />
 					</include>
 				</include>
-				<include content="img_layout_preload"><!-- warms the art a Left press brings into the -1 sliver: the container preloads only one item before the cursor -->
+				<!-- Warms the art a Left press brings in: the container preloads only one item before the cursor. -->
+				<include content="img_layout_preload">
 					<param name="texture" value="$VAR[texture_$PARAM[texture_prefix]_fanart-2]" />
 					<left>-1</left>
 				</include>
