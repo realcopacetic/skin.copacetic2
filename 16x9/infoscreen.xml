@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-
 	<!-- In a control's condition Window.Is reads its own window; in an action it reads the topmost modal. -->
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation) | Window.Is(addoninformation)</expression>
 
@@ -21,19 +20,23 @@
 	<expression name="infoscreen_bar_current">[!$EXP[container_hasfocus_infoscreen] + !String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9010).ListItem.Property(current),Window(home).Property(moved_item))] | [$EXP[container_hasfocus_infoscreen] + !String.IsEmpty(Container(9010).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9010).ListItem.Property(item)) + String.IsEqual(Container(9010).ListItem.Property(echo),Window(home).Property(moved_item))]</expression>
 	<expression name="infoscreen_rail_metadata_current">!String.IsEmpty(Container(9100).ListItem.Property(item)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9100).ListItem.Property(item)) + String.IsEqual(Container(9100).ListItem.Property(echo),Window(home).Property(moved_item))</expression>
 	<expression name="infoscreen_plot_current">!String.IsEmpty(Window(home).Property(moved_item)) + String.IsEqual(Container(9360).ListItem.Property(current),Window(home).Property(moved_item))</expression>
+
 	<variable name="content_artwork_dialog_rails">
 		<value condition="$EXP[infoscreen_rail_art]">$VAR[content_artwork_infoscreen]</value>
 		<value condition="$EXP[container_hasfocus_infoscreen]">$VAR[content_artwork_item]</value>
 	</variable>
+
 	<variable name="art_background_dialog_rails">
 		<value condition="$EXP[infoscreen_rail_art]">$VAR[art_background_infoscreen]</value>
 	</variable>
+
 	<!-- The blur follows the art the page draws, so an artist blurs its photo, not its fanart. -->
 	<variable name="content_artwork_item">
 		<!-- Window.Is reads the dialog's own window, so movie info opened over add-on info serves its own row. -->
 		<value condition="Window.Is(addoninformation)">info=artwork&amp;target=item&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;background_source=Control.GetLabel(6935)&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;clean_label_color=ibis&amp;identity_labels=ListItem.AddonVersion&amp;icon_source=ListItem.Art(thumb)</value>
 		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=840,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_source=Control.GetLabel(6935)</value>
 	</variable>
+
 	<!-- genre_chips=22 fits two chips, their padding and gap in the 360 column at DM Mono's 13.2 px advance. -->
 	<variable name="content_metadata_item">
 		<!-- Window.Is reads the dialog's own window, so movie info opened over add-on info still serves. -->
@@ -44,21 +47,26 @@
 		<!-- The helper reads each opt-in only for the types it serves; the rest ignore it. -->
 		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value>
 	</variable>
+
 	<!-- The helper answers from its cache, then serves 9030 again if the network's word differs. -->
 	<variable name="content_popularity_label_item">
 		<value condition="Addon.SettingBool(script.copacetic.helper,deezer) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)">info=popularity_label&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]</value>
 		<value>none</value>
 	</variable>
+
 	<!-- After a hop 9030 still holds the last item's word until the helper answers. -->
 	<expression name="infoscreen_popularity_word">!String.IsEmpty(Container(9030).ListItem.Label) + String.IsEqual(Container(9030).ListItem.Property(dbid),ListItem.DBID) + String.IsEqual(Container(9030).ListItem.Property(dbtype),ListItem.DBType)</expression>
+
 	<variable name="label_popularity_word">
 		<value condition="$EXP[infoscreen_popularity_word]">$INFO[Container(9030).ListItem.Label]</value>
 	</variable>
+
 	<expression name="infoscreen_listenbrainz">!String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))</expression>
 	<expression name="infoscreen_popularity">$EXP[infoscreen_listenbrainz] | Addon.SettingBool(script.copacetic.helper,deezer)</expression>
 	<!-- Rails built from 9000 wait for this, so they never fetch for the last item's director or artist. -->
 	<expression name="infoscreen_metadata_ready">String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + String.IsEqual(Container(9000).ListItem.Property(dbid),ListItem.DBID)</expression>
 	<expression name="infoscreen_bar">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,album)</expression>
+
 	<!-- Coords are inside the row: a grouplist gives its controls no screen position the helper could read. -->
 	<variable name="content_progressbar_item">
 		<value condition="!$EXP[infoscreen_page_ready] + $EXP[infoscreen_bar]">wait</value>
@@ -114,6 +122,7 @@
 	<!-- Labels or Created by can change the rows and move the centred stack, so the whole stack dips. -->
 	<expression name="infoscreen_stack_landing">$EXP[infoscreen_grid_landing] + [String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,season)]</expression>
 	<expression name="infoscreen_story_landing">[$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]] | [$EXP[infoscreen_tmdb_landed] + [[String.IsEqual(ListItem.DBType,tvshow) + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]] | [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1)) + !Control.IsVisible(6044)]]]</expression>
+
 	<!-- Mounted after every block that reads it, so on the re-serve's frame those still read last frame's state. -->
 	<include name="prb_wikidata_landing">
 		<control type="group" id="6055">
@@ -146,6 +155,7 @@
 			<param name="delay_zoom_slide" value="0.625x" />
 		</include>
 	</include>
+
 	<!-- A film in a collection also waits for 9000, which supplies the meta row's short collection name. -->
 	<include name="efx_infoscreen_step2">
 		<include content="efx_txt_entrance_conditional">
@@ -154,10 +164,12 @@
 			<param name="delay_zoom_slide" value="1x" />
 		</include>
 	</include>
+
 	<!-- These grids wait for 9000, whose Most played or Created by can add rows and move both columns. -->
 	<expression name="infoscreen_grid_served">[!String.IsEqual(ListItem.DBType,album) + !String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season)] | $EXP[infoscreen_metadata_current]</expression>
 	<expression name="infoscreen_story">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | [String.IsEmpty(ListItem.DBType) + !Window.Is(addoninformation)]</expression>
 	<expression name="infoscreen_artist_person">String.IsEqual(ListItem.Property(artist_type),person) | String.IsEqual(ListItem.Property(artist_type),character)</expression>
+
 	<!-- A film's or show's waits for 9000 too: Music by may close up and Created by take two lines. -->
 	<include name="efx_infoscreen_step3">
 		<include content="efx_txt_entrance_conditional">
@@ -166,6 +178,7 @@
 			<param name="delay_zoom_slide" value="1.375x" />
 		</include>
 	</include>
+
 	<!-- Waits for 9000 like the left column, since an emptied left column would slide this one left in view. -->
 	<include name="efx_infoscreen_step4">
 		<include content="efx_txt_entrance_conditional">
@@ -197,6 +210,7 @@
 
 	<!-- Read only once the page is let in, so the plate never flashes. -->
 	<expression name="infoscreen_addon_icon_full">$EXP[addon_art_own] | Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_width),512) + Integer.IsGreaterOrEqual(Container(9300).ListItem.Art(icon_height),512) + Integer.IsEqual(Container(9300).ListItem.Art(icon_opaque),1)</expression>
+
 	<include name="img_details_addon">
 		<control type="group">
 			<left>1200</left>
@@ -510,6 +524,7 @@
 			</control>
 		</include>
 	</include>
+
 	<!-- Shown, a spacer closes the stack up by its top, as usecontrolcoords counts a visible control's top. -->
 	<include name="grp_stack_spacer">
 		<param name="condition" />
@@ -526,10 +541,12 @@
 
 	<!-- Button 7 (Enable/Disable) shows only for an installed add-on. -->
 	<expression name="infoscreen_divider_pill">[[String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,song)] + $EXP[infoscreen_popularity_word]] | [Window.Is(addoninformation) + !String.IsEmpty(Control.GetLabel(7))]</expression>
+
 	<variable name="label_divider_pill">
 		<value condition="Window.Is(addoninformation)">$VAR[label_addoninfo_status]</value>
 		<value>$VAR[label_popularity_word]</value>
 	</variable>
+
 	<include name="grp_details_divider">
 		<control type="group">
 			<visible>!$EXP[infoscreen_bar]</visible>
@@ -659,6 +676,7 @@
 			</include>
 		</definition>
 	</include>
+
 	<include name="blk_infoscreen_slate_text">
 		<control type="label">
 			<visible>$EXP[slate_visible_$PARAM[slot]]</visible>
@@ -687,6 +705,7 @@
 			<textcolor>ghosted</textcolor>
 		</control>
 	</include>
+
 	<include name="txt_slate">
 		<param name="caption" />
 		<param name="chips" default="false" />
@@ -721,7 +740,9 @@
 			</control>
 		</definition>
 	</include>
+
 	<include name="grp_slate_chips_false"><!-- Empty on purpose; keep this comment: an include with no child node isn't registered. --></include>
+
 	<include name="grp_slate_chips_true">
 		<control type="grouplist">
 			<top>37</top>
@@ -795,6 +816,7 @@
 			</include>
 		</control>
 	</include>
+
 	<!-- The 1x texture's 9 px border caps keep the outline's corners at any width. -->
 	<include name="btn_chip">
 		<param name="diffuse" default="ghosted20" />
@@ -819,6 +841,7 @@
 			</control>
 		</definition>
 	</include>
+
 	<include name="btn_chip_focus">
 		<param name="click" />
 		<param name="id" />
@@ -848,6 +871,7 @@
 			</control>
 		</definition>
 	</include>
+
 	<include name="atr_chip_click_genre">
 		<param name="property" />
 		<definition>
@@ -873,6 +897,7 @@
 			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">ClearProperty(infoscreen_browse,home)</onclick>
 		</definition>
 	</include>
+
 	<include name="atr_chip_click_band">
 		<param name="property" />
 		<definition>
@@ -885,17 +910,21 @@
 	<expression name="infoscreen_grid_left">$EXP[slate_visible_l1] | $EXP[slate_visible_l2] | $EXP[slate_visible_l3] | $EXP[slate_visible_l4] | $EXP[slate_visible_l5] | String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="infoscreen_genre_row">$EXP[slate_chips_genre_r1] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(genre_more)) + !String.IsEmpty(Container(9000).ListItem.Property(genre_1))</expression>
 	<expression name="infoscreen_genre_focus">ControlGroup(4660).HasFocus()</expression>
+
 	<variable name="texture_chip_genre">
 		<value condition="$EXP[infoscreen_genre_row]">fills/chip_35.png</value>
 		<value>borders/chip.png</value>
 	</variable>
+
 	<variable name="color_chip_genre">
 		<value condition="$EXP[infoscreen_genre_row]">$VAR[color_stars]</value>
 		<value>ghosted20</value>
 	</variable>
+
 	<include name="efx_infoscreen_genre_dim">
 		<animation effect="fade" start="100" end="15" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_focus]">Conditional</animation>
 	</include>
+
 	<!-- A symmetric tween, so a bit turning off and one turning on add up to one slide over the same time. -->
 	<include name="blk_infoscreen_genre_row">
 		<control type="group">
@@ -1028,17 +1057,21 @@
 		<value condition="String.IsEmpty(Container(9000).ListItem.Property(genre_second))">$INFO[Container(9000).ListItem.Property(genre_first)]$INFO[Container(9000).ListItem.Property(genre_more), +]</value>
 		<value>$INFO[Container(9000).ListItem.Property(genre_first)]</value>
 	</variable>
+
 	<variable name="label_mood_chip_first">
 		<value condition="String.IsEmpty(Container(9000).ListItem.Property(mood_second))">$INFO[Container(9000).ListItem.Property(mood_first)]$INFO[Container(9000).ListItem.Property(mood_more), +]</value>
 		<value>$INFO[Container(9000).ListItem.Property(mood_first)]</value>
 	</variable>
+
 	<!-- An .m4a counts as lossless above 320 kbps, matching the helper's album_format. -->
 	<expression name="format_lossless_song">String.IsEqual(ListItem.FileExtension,flac) | String.IsEqual(ListItem.FileExtension,alac) | String.IsEqual(ListItem.FileExtension,wav) | String.IsEqual(ListItem.FileExtension,aif) | String.IsEqual(ListItem.FileExtension,aiff) | String.IsEqual(ListItem.FileExtension,ape) | String.IsEqual(ListItem.FileExtension,wv) | String.IsEqual(ListItem.FileExtension,dsf) | String.IsEqual(ListItem.FileExtension,dff) | String.IsEqual(ListItem.FileExtension,tta) | [String.IsEqual(ListItem.FileExtension,m4a) + Integer.IsGreater(ListItem.BitRate,320)]</expression>
 	<expression name="format_detail_song">[$EXP[format_lossless_song] + !String.IsEmpty(ListItem.SampleRate)] | [!$EXP[format_lossless_song] + !String.IsEmpty(ListItem.BitRate)]</expression>
+
 	<variable name="label_format_codec">
 		<value condition="String.IsEqual(ListItem.DBType,song)">$INFO[ListItem.FileExtension]</value>
 		<value>$INFO[Container(9000).ListItem.Property(format_codec)]</value>
 	</variable>
+
 	<variable name="label_format_detail">
 		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[Container(9000).ListItem.Property(format_samplerate),, $LOCALIZE[31129]]$INFO[Container(9000).ListItem.Property(format_bitrate),, $LOCALIZE[31128]]</value>
 		<value condition="$EXP[format_lossless_song]">$INFO[ListItem.SampleRate,, $LOCALIZE[31129]]</value>
@@ -1046,6 +1079,7 @@
 	</variable>
 
 	<expression name="infoscreen_status_running">[!String.IsEmpty(ListItem.Status) + !String.IsEqual(ListItem.Status,Ended) + !String.StartsWith(ListItem.Status,Cancel)] | [String.IsEmpty(ListItem.Status) + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(tmdb_status)) + !String.IsEqual(Container(9000).ListItem.Property(tmdb_status),Ended) + !String.StartsWith(Container(9000).ListItem.Property(tmdb_status),Cancel)]</expression>
+
 	<variable name="label_status_details">
 		<value condition="String.IsEqual(ListItem.Status,Returning Series)">$LOCALIZE[31999]</value>
 		<value condition="!String.IsEmpty(ListItem.Status)">$INFO[ListItem.Status]</value>
@@ -1083,13 +1117,16 @@
 	<!-- From the return's first frame: init reads conditions before onload sets playing. -->
 	<expression name="infoscreen_trailer_playing">$EXP[trailer_playing] | $EXP[infoscreen_trailer_resume]</expression>
 	<expression name="infoscreen_trailer_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_trailer]</expression>
+
 	<variable name="trailer_viewport_infoscreen">
 		<value>16x9</value>
 	</variable>
+
 	<!-- Waits for 9000 too, so tagline, line and band come in together and the stack centres once. -->
 	<expression name="infoscreen_plot_up">[Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]] + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text)) + [!$EXP[infoscreen_plot_wikidata] | $EXP[infoscreen_metadata_current]]</expression>
 	<!-- A late answer that changes the lines hides the page (not the darken) until 9360 is served again. -->
 	<expression name="infoscreen_plot_shown">$EXP[infoscreen_plot_up] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936))</expression>
+
 	<include name="blk_infoscreen_tabs">
 		<param name="buttons" default="blk_infoscreen_kodi_buttons" />
 		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !Control.HasFocus(4616) + !$EXP[infoscreen_gallery_focus] + !$EXP[infoscreen_genre_focus] + !$EXP[infoscreen_band_focus]" />
@@ -1163,6 +1200,7 @@
 			</include>
 		</definition>
 	</include>
+
 	<!-- Down again within the hold takes the chips; else onfocus runs as the Focus animation ends (GUIControl.cpp:835-840). -->
 	<include name="btn_chips_gate">
 		<param name="band" />
@@ -1187,6 +1225,7 @@
 			</control>
 		</definition>
 	</include>
+
 	<include name="blk_chips_hint">
 		<param name="texture" />
 		<param name="visible" />
@@ -1319,6 +1358,7 @@
 	<expression name="infoscreen_manage_art">Control.IsVisible(10) + Control.IsEnabled(10)</expression>
 	<expression name="infoscreen_manage_refresh">Control.IsVisible(6) + Control.IsEnabled(6)</expression>
 	<expression name="infoscreen_manage_userrating">Control.IsVisible(7) + Control.IsEnabled(7)</expression>
+
 	<include name="blk_infoscreen_manage">
 		<param name="condition" default="$EXP[infoscreen_tab_manage]" />
 		<param name="items" />
@@ -1382,6 +1422,7 @@
 
 	<!-- Kodi labels, enables and shows its own buttons (UpdateControls); 8 shows only with an update, else 14. -->
 	<expression name="addoninfo_manage">Control.IsEnabled(9) | Control.IsEnabled(7) | Control.IsVisible(8) | Control.IsEnabled(13) | Control.IsVisible(14) | Control.IsEnabled(10) | Control.IsEnabled(6)</expression>
+
 	<include name="addoninfo_tab_items">
 		<!-- One item per label: a static item's label refreshes once a second, its visibility every frame. -->
 		<item id="1">
@@ -1428,6 +1469,7 @@
 			<icon>icons/GearFine.png</icon>
 		</item>
 	</include>
+
 	<include name="addoninfo_manage_items">
 		<item id="1">
 			<visible>Control.IsEnabled(9)</visible>
@@ -1501,8 +1543,10 @@
 			<onclick>SendClick(6)</onclick>
 		</item>
 	</include>
+
 	<!-- The text comes with 9300, so the page waits for it and never shows empty. -->
 	<expression name="addoninfo_news_shown">Container(4611).HasFocus(8) + [Control.HasFocus(4611) | Control.HasFocus(4615)] + $EXP[infoscreen_floor_ready] + !String.IsEmpty(Container(9300).ListItem.Property(clean_label))</expression>
+
 	<include name="blk_addoninfo_news">
 		<control type="group">
 			<visible>$EXP[addoninfo_news_shown]</visible>
@@ -1545,6 +1589,7 @@
 			</control>
 		</control>
 	</include>
+
 	<!-- 6 and 9 hand focus back: Kodi focuses Install or Configure as the dialog opens (UpdateControls). -->
 	<include name="blk_addoninfo_kodi_buttons">
 		<control type="button" id="6">
@@ -1607,6 +1652,7 @@
 	<!-- As Kodi's Play would open it (GUIDialogVideoInfo.cpp:779-803); plugins keep Kodi's Play. -->
 	<expression name="infoscreen_browse">[String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + Integer.IsGreater(ListItem.DBID,0) + !String.StartsWith(ListItem.FolderPath,plugin://)</expression>
 	<expression name="infoscreen_browse_artist">String.IsEqual(ListItem.DBType,artist) + Integer.IsGreater(ListItem.DBID,0)</expression>
+
 	<variable name="path_infoscreen_browse">
 		<value condition="String.IsEqual(ListItem.DBType,artist) + !System.GetBool(musiclibrary.showcompilationartists)">musicdb://artists/$INFO[ListItem.DBID]/?albumartistsonly=true</value>
 		<value condition="String.IsEqual(ListItem.DBType,artist)">musicdb://artists/$INFO[ListItem.DBID]/</value>
@@ -1619,16 +1665,19 @@
 	<expression name="art_clearlogo_served_details">!$EXP[infoscreen_floor_ready] | $EXP[container_hasfocus_infoscreen] | !String.IsEmpty(Container(9300).ListItem.Art(clearlogo))</expression>
 	<expression name="art_clearlogo_present_details">![$EXP[infoscreen_music_item] | Window.Is(addoninformation)] + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))] + $EXP[art_clearlogo_served_details]</expression>
 	<expression name="art_clearlogo_own_details">!$EXP[infoscreen_music_item] + !String.IsEmpty(ListItem.Art(clearlogo)) + $EXP[art_clearlogo_served_details]</expression>
+
 	<variable name="art_clearlogo_details">
 		<value condition="$EXP[infoscreen_music_item]" />
 		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 	</variable>
+
 	<variable name="art_clearlogo_source_details">
 		<value condition="$EXP[infoscreen_music_item]" />
 		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">ListItem.Art(clearlogo)</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">ListItem.Art(tvshow.clearlogo)</value>
 	</variable>
+
 	<!-- Empty until 9300 lands: the dialog stays in memory, so 9300 opens on the last item's logo. -->
 	<variable name="texture_clearlogo_details">
 		<value condition="!$EXP[infoscreen_floor_current]" />
@@ -1645,15 +1694,18 @@
 	<variable name="label_audio_details">
 		<value>$VAR[label_audiocodec_listitem]$VAR[label_audiochannels, ]$VAR[label_language_audio, • ]$VAR[label_audio_more, ]</value>
 	</variable>
+
 	<variable name="label_audio_chip">
 		<value condition="$EXP[audio_atmos_listitem]">$VAR[label_audiocodec_short_listitem]</value>
 		<value>$VAR[label_audiocodec_short_listitem]$VAR[label_audiochannels, ]</value>
 	</variable>
+
 	<variable name="label_audiochannels">
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,8)">7.1</value>
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,6)">5.1</value>
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,2)">$LOCALIZE[13320]</value>
 	</variable>
+
 	<variable name="label_subtitles_details">
 		<value>$VAR[label_language_subtitle]$VAR[label_subtitles_more, ]</value>
 	</variable>
@@ -1668,63 +1720,77 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31201]</value>
 		<value>$INFO[ListItem.Season,$LOCALIZE[31217] ]</value>
 	</variable>
+
 	<variable name="texture_rail_episodes">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">icons/FastForward.png</value>
 		<value>icons/FilmStrip.png</value>
 	</variable>
+
 	<variable name="sortby_rail_episodes">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">userpreference</value>
 		<value>episode</value>
 	</variable>
+
 	<variable name="path_rail_episodes">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/-1/?xsp=%7B%22type%22%3A%20%22episodes%22%2C%20%22rules%22%3A%20%7B%22and%22%3A%20%5B%7B%22field%22%3A%20%22playcount%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%220%22%7D%2C%20%7B%22field%22%3A%20%22season%22%2C%20%22operator%22%3A%20%22greaterthan%22%2C%20%22value%22%3A%20%220%22%7D%5D%7D%2C%20%22order%22%3A%20%7B%22method%22%3A%20%22episode%22%2C%20%22direction%22%3A%20%22ascending%22%7D%2C%20%22limit%22%3A%203%7D</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/$INFO[ListItem.Season]/?xsp=%7B%22type%22%3A%20%22episodes%22%2C%20%22rules%22%3A%20%7B%22or%22%3A%20%5B%7B%22field%22%3A%20%22episode%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%22$INFO[ListItem.Episode]%22%7D%2C%20%7B%22and%22%3A%20%5B%7B%22field%22%3A%20%22episode%22%2C%20%22operator%22%3A%20%22greaterthan%22%2C%20%22value%22%3A%20%22$INFO[ListItem.Episode]%22%7D%2C%20%7B%22field%22%3A%20%22playcount%22%2C%20%22operator%22%3A%20%22is%22%2C%20%22value%22%3A%20%220%22%7D%5D%7D%5D%7D%2C%20%22order%22%3A%20%7B%22method%22%3A%20%22episode%22%2C%20%22direction%22%3A%20%22ascending%22%7D%7D</value>
 		<value>videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/$INFO[ListItem.Season]/</value>
 	</variable>
+
 	<variable name="label_rail_collection_seasons">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Label]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Set]</value>
 		<value>$LOCALIZE[33054]</value>
 	</variable>
+
 	<variable name="texture_rail_collection_seasons">
 		<value condition="String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,movie)">icons/CirclesThree.png</value>
 		<value>icons/TelevisionSimple.png</value>
 	</variable>
+
 	<variable name="sortby_rail_collection_seasons">
 		<value condition="String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,movie)">year</value>
 		<value>season</value>
 	</variable>
+
 	<variable name="path_rail_collection_seasons">
 		<value condition="String.IsEqual(ListItem.DBType,set)">videodb://movies/titles/?setid=$INFO[ListItem.DBID]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie)">videodb://movies/titles/?setid=$INFO[ListItem.SetID]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/</value>
 		<value>videodb://tvshows/titles/$INFO[ListItem.TVShowDBID]/</value>
 	</variable>
+
 	<!-- The rails' names go last: a | ends a plugin URL's options. -->
 	<variable name="path_rail_actor_credits">
 		<value condition="String.IsEqual(ListItem.DBType,episode)">plugin://script.copacetic.helper/?info=actor_credits&amp;limit=50&amp;label=$INFO[Container(50).ListItem.Label]&amp;exclude_value=$INFO[ListItem.TVShowTitle]</value>
 		<value>plugin://script.copacetic.helper/?info=actor_credits&amp;limit=50&amp;label=$INFO[Container(50).ListItem.Label]&amp;exclude_value=$INFO[ListItem.Title]</value>
 	</variable>
+
 	<variable name="label_rail_director_credits">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[Container(9000).ListItem.Writer,$LOCALIZE[31219] ]</value>
 		<value>$INFO[Container(9000).ListItem.Director,$LOCALIZE[31219] ]</value>
 	</variable>
+
 	<variable name="sortby_rail_director_credits">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">year</value>
 		<value>votes</value>
 	</variable>
+
 	<variable name="path_rail_director_credits">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">plugin://script.copacetic.helper/?info=creator_credits&amp;target=item&amp;type=tvshow&amp;id=$INFO[ListItem.DBID]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;limit=50</value>
 		<value>plugin://script.copacetic.helper/?info=director_credits&amp;sort=votes&amp;limit=50&amp;label=$INFO[Container(9000).ListItem.Director]&amp;exclude_value=$INFO[ListItem.Title]</value>
 	</variable>
+
 	<variable name="path_rail_similar">
 		<value condition="String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">plugin://script.copacetic.helper/?info=genre_credits&amp;type=tvshow&amp;sort=random&amp;limit=25&amp;randomise=$INFO[Window(home).Property(random_seed)]$INFO[Container(9000).ListItem.Property(dbid),-,]&amp;label=$INFO[Container(9000).ListItem.Property(genre_query)]&amp;exclude_value=$INFO[ListItem.TVShowTitle]</value>
 		<value>plugin://script.copacetic.helper/?info=genre_credits&amp;type=$INFO[ListItem.DBType]&amp;sort=random&amp;limit=25&amp;randomise=$INFO[Window(home).Property(random_seed)]$INFO[Container(9000).ListItem.Property(dbid),-,]&amp;label=$INFO[Container(9000).ListItem.Property(genre_query)]&amp;exclude_value=$INFO[ListItem.Title]</value>
 	</variable>
+
 	<variable name="label_rail_discography">
 		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[Container(9000).ListItem.Property(albumartist),$LOCALIZE[31213] ]</value>
 		<value>$LOCALIZE[21888]</value>
 	</variable>
+
 	<!-- An album title with & lists all the artist's albums, as & would split the xsp. -->
 	<variable name="path_rail_discography">
 		<value condition="String.IsEqual(ListItem.DBType,artist) + $EXP[infoscreen_discography_popular]">plugin://script.copacetic.helper/?info=discography&amp;id=$INFO[ListItem.DBID]</value>
@@ -1735,25 +1801,31 @@
 		<value condition="!System.GetBool(musiclibrary.showcompilationartists)">musicdb://albums/?artistid=$INFO[Container(9000).ListItem.Property(albumartist_id)]&amp;albumartistsonly=true</value>
 		<value>musicdb://albums/?artistid=$INFO[Container(9000).ListItem.Property(albumartist_id)]</value>
 	</variable>
+
 	<variable name="sortby_rail_discography">
 		<value condition="String.IsEqual(ListItem.DBType,artist) + $EXP[infoscreen_discography_popular]">userpreference</value>
 		<value>year</value>
 	</variable>
+
 	<expression name="infoscreen_discography_popular">String.IsEqual(Skin.String(discography_order),popularity) + $EXP[infoscreen_popularity]</expression>
+
 	<variable name="path_rail_musicvideos">
 		<value condition="String.IsEqual(ListItem.DBType,artist)">plugin://script.copacetic.helper/?info=artist_credits&amp;limit=25&amp;label=$INFO[ListItem.Artist]</value>
 		<value>plugin://script.copacetic.helper/?info=artist_credits&amp;limit=25&amp;label=$INFO[Container(9000).ListItem.Property(albumartist)]</value>
 	</variable>
+
 	<variable name="label_rail_similar_music">
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[31214]</value>
 		<value condition="String.IsEqual(ListItem.DBType,song)">$LOCALIZE[31215]</value>
 		<value>$LOCALIZE[31221]</value>
 	</variable>
+
 	<variable name="texture_rail_similar_music">
 		<value condition="String.IsEqual(ListItem.DBType,artist)">icons/MicrophoneStage.png</value>
 		<value condition="String.IsEqual(ListItem.DBType,song)">icons/Headphones.png</value>
 		<value>icons/CassetteTape.png</value>
 	</variable>
+
 	<variable name="path_rail_similar_music">
 		<value condition="String.IsEqual(ListItem.DBType,artist)">plugin://script.copacetic.helper/?info=similar_music&amp;type=artist&amp;id=$INFO[ListItem.DBID]&amp;limit=20&amp;randomise=$INFO[Window(home).Property(random_seed)]&amp;label=$INFO[ListItem.Genre]&amp;exclude_value=$INFO[ListItem.Artist]</value>
 		<value condition="String.IsEqual(ListItem.DBType,song)">plugin://script.copacetic.helper/?info=similar_music&amp;type=song&amp;id=$INFO[ListItem.DBID]&amp;seed=song&amp;limit=20&amp;randomise=$INFO[Window(home).Property(random_seed)]&amp;label=$INFO[ListItem.Genre]&amp;exclude_value=$INFO[ListItem.Title]</value>
@@ -1775,6 +1847,7 @@
 	<variable name="label_set_years">
 		<value condition="$EXP[infoscreen_metadata_ready]">$INFO[Container(9000).ListItem.Property(set_first_year)]$INFO[Container(9000).ListItem.Property(set_last_year),–]</value>
 	</variable>
+
 	<variable name="label_set_name">
 		<value condition="$EXP[infoscreen_metadata_ready]">$INFO[Container(9000).ListItem.Property(set_name)]</value>
 	</variable>
@@ -1784,11 +1857,13 @@
 		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.TrackNumber) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TrackNumber,,. ]$INFO[ListItem.Title]</value>
 		<value>$VAR[label_identity_plot]</value>
 	</variable>
+
 	<variable name="label_identity_details">
 		<value condition="Window.Is(addoninformation)">$INFO[ListItem.AddonName]</value>
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
+
 	<variable name="label_identity_plot">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Title)">$VAR[label_line_details]</value>
 		<value>$VAR[label_identity_details]</value>
@@ -2085,32 +2160,39 @@
 		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=416&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
 		<value>none</value>
 	</variable>
+
 	<variable name="label_heading_plot">
 		<value condition="$EXP[infoscreen_story] + !String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))">$INFO[Container(9000).ListItem.Property(tagline)]</value>
 		<value>$VAR[label_identity_plot]</value>
 	</variable>
+
 	<variable name="params_story_plot">
 		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;original_language=true&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_filmed_in=$LOCALIZE[31249]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_original_language=$LOCALIZE[31250]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=1480&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_info=true&amp;story_scroll=true&amp;story_width=1480</value>
 	</variable>
+
 	<variable name="params_genre_row">
 		<value>&amp;chip_font=meta&amp;chip_gap=12&amp;chip_max=1480&amp;chip_padding=12&amp;chip_upper=true&amp;genre_paths=true&amp;genre_row=10</value>
 	</variable>
+
 	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
 	<expression name="infoscreen_band_focus">ControlGroup(4680).HasFocus()</expression>
 	<!-- 3600 counts its shown children that can take focus (GUIControlGroupList.cpp:487-491). -->
 	<expression name="story_band_rails">Integer.IsGreater(Container(3600).NumItems,0)</expression>
 	<!-- The band waits for TMDb: a later original language would push the focused chip off, as it scrolls only on focus. -->
 	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row] + [String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) | Control.IsVisible(6047)]]</expression>
+
 	<variable name="texture_chips_hint_infoscreen">
 		<value condition="$EXP[story_band_rails]">icons/CaretCircleDoubleDown.png</value>
 		<value>icons/CaretCircleDown.png</value>
 	</variable>
+
 	<variable name="texture_chip_band">
 		<value condition="$EXP[infoscreen_band_focus]">fills/chip.png</value>
 		<value condition="$EXP[infoscreen_band_row] | $EXP[pictureinfo_band_row] | $EXP[artist_band_row]">fills/chip_35.png</value>
 		<value>borders/chip.png</value>
 	</variable>
+
 	<variable name="color_chip_band">
 		<value condition="$EXP[infoscreen_band_focus]">gunmetal</value>
 		<value condition="$EXP[infoscreen_band_row]">$VAR[color_stars]</value>
@@ -2118,6 +2200,7 @@
 		<value condition="$EXP[artist_band_row]">$VAR[color_artinfo_9302]</value>
 		<value>ghosted20</value>
 	</variable>
+
 	<expression name="infoscreen_heading_two">String.IsEqual(Container(9000).ListItem.Property(heading_lines),2)</expression>
 	<expression name="infoscreen_plot_based_on">$EXP[infoscreen_story] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on))</expression>
 	<expression name="infoscreen_plot_member">String.IsEqual(ListItem.DBType,artist) + [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_members)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_member_of))]</expression>
@@ -2125,23 +2208,27 @@
 	<expression name="infoscreen_plot_tight">$EXP[infoscreen_heading_two] + $EXP[infoscreen_plot_line]</expression>
 	<expression name="infoscreen_plot_wikidata">$EXP[infoscreen_story] | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)</expression>
 	<expression name="infoscreen_story_band">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_about_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_universe_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_part_of_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_filmed_in_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_lyricist_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_producer_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_date_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_mood_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_theme_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_awards_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_influences_1))</expression>
+
 	<variable name="label_infoscreen_plot_tab">
 		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[21887]</value>
 		<value condition="String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)">$LOCALIZE[31817]</value>
 		<value>$LOCALIZE[207]</value>
 	</variable>
+
 	<variable name="color_plot">
 		<value condition="!$EXP[infoscreen_floor_current]">ghosted</value>
 		<!-- Guard: an item with no fanart has no palette, and the empty colour is transparent. -->
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">$VAR[color_stars]</value>
 		<value>ibis</value>
 	</variable>
+
 	<variable name="color_plot_spotlight">
 		<value condition="!$EXP[infoscreen_floor_current]">ghosted</value>
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_logo_secondary))">$INFO[Container(9300).ListItem.Art(background_palette_logo_secondary)]</value>
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(background_palette_secondary))">$INFO[Container(9300).ListItem.Art(background_palette_secondary)]</value>
 		<value>lemon_meringue</value>
 	</variable>
+
 	<include name="blk_infoscreen_plot">
 		<include content="ctn_served">
 			<param name="id" value="9360" />
@@ -2171,6 +2258,7 @@
 		<!-- After the details page and these stacks: the blocks above must read last frame's state. -->
 		<include content="prb_wikidata_landing" />
 	</include>
+
 	<include name="blk_story_text">
 		<param name="color" />
 		<param name="color_spotlight" />
@@ -2231,6 +2319,7 @@
 			</include>
 		</definition>
 	</include>
+
 	<include name="grp_text_page_fit">
 		<!-- n lines are 59 + 50.5 × (n − 1) tall; each spacer adds that less 59, and its top that less 61. -->
 		<include content="grp_stack_spacer">
@@ -2266,6 +2355,7 @@
 			<param name="top" value="343" />
 		</include>
 	</include>
+
 	<include name="txt_text_page_heading">
 		<param name="color" />
 		<param name="condition" />
@@ -2289,6 +2379,7 @@
 			</control>
 		</definition>
 	</include>
+
 	<!-- Nested content goes between the heading and the text: the 45 gap's spacer. -->
 	<include name="blk_text_page">
 		<param name="color" />
@@ -2328,6 +2419,7 @@
 			</control>
 		</definition>
 	</include>
+
 	<include name="grp_story_line">
 		<param name="caption" />
 		<param name="condition" />
@@ -2357,15 +2449,18 @@
 			</control>
 		</definition>
 	</include>
+
 	<variable name="label_caption_plot_line">
 		<value condition="$EXP[infoscreen_plot_based_on]">$LOCALIZE[31183]</value>
 		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_members))">$LOCALIZE[31243]</value>
 		<value>$LOCALIZE[31242]</value>
 	</variable>
+
 	<variable name="label_plot_line">
 		<value condition="$EXP[infoscreen_plot_based_on]">$INFO[Container(9000).ListItem.Property(wikidata_based_on)]</value>
 		<value>$INFO[Container(9000).ListItem.Property(wikidata_members)]$INFO[Container(9000).ListItem.Property(wikidata_member_of)]</value>
 	</variable>
+
 	<include name="grp_story_band">
 		<param name="columns" />
 		<param name="condition" />
@@ -2395,6 +2490,7 @@
 			</control>
 		</definition>
 	</include>
+
 	<!-- A column's ends go to its neighbours; the band's links carry past an empty one (GUIControlGroupList.cpp:300-311). -->
 	<include name="blk_story_columns_plot">
 		<include content="grp_story_column">
@@ -2502,6 +2598,7 @@
 			<param name="onright" value="4691" />
 		</include>
 	</include>
+
 	<include name="blk_story_columns_painter">
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[31245]" />
@@ -2528,6 +2625,7 @@
 			<param name="onright" value="4696" />
 		</include>
 	</include>
+
 	<!-- Their Down names the rails (3600), which picture info hasn't: a dead key there (GUIWindow.cpp:976-982). -->
 	<include name="blk_story_columns_painting">
 		<include content="grp_story_column">
@@ -2547,6 +2645,7 @@
 			<param name="onright" value="4698" />
 		</include>
 	</include>
+
 	<!-- A horizontal grouplist is as wide as its shown children, so the chips sit in a zero-width group. -->
 	<include name="grp_story_column">
 		<param name="caption" />
@@ -2627,6 +2726,7 @@
 			</control>
 		</definition>
 	</include>
+
 	<include name="blk_story_chips_set_in">
 		<include content="btn_chip_band">
 			<param name="id" value="4701" />
@@ -2641,6 +2741,7 @@
 			<param name="property" value="wikidata_set_in_3" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_about">
 		<include content="btn_chip_band">
 			<param name="id" value="4704" />
@@ -2655,18 +2756,21 @@
 			<param name="property" value="wikidata_about_3" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_universe">
 		<include content="btn_chip_band">
 			<param name="id" value="4707" />
 			<param name="property" value="wikidata_universe_1" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_part_of">
 		<include content="btn_chip_band">
 			<param name="id" value="4708" />
 			<param name="property" value="wikidata_part_of_1" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_filmed_in">
 		<include content="btn_chip_band">
 			<param name="id" value="4722" />
@@ -2677,12 +2781,14 @@
 			<param name="property" value="wikidata_filmed_in_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_original_language">
 		<include content="btn_chip_band">
 			<param name="id" value="4724" />
 			<param name="property" value="wikidata_original_language_1" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_lyricist">
 		<include content="btn_chip_band">
 			<param name="id" value="4709" />
@@ -2693,6 +2799,7 @@
 			<param name="property" value="wikidata_lyricist_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_producer">
 		<include content="btn_chip_band">
 			<param name="id" value="4711" />
@@ -2703,12 +2810,14 @@
 			<param name="property" value="wikidata_producer_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_original_date">
 		<include content="btn_chip_band">
 			<param name="id" value="4713" />
 			<param name="property" value="wikidata_original_date_1" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_mood">
 		<include content="btn_chip_band">
 			<param name="id" value="4714" />
@@ -2719,6 +2828,7 @@
 			<param name="property" value="wikidata_mood_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_theme">
 		<include content="btn_chip_band">
 			<param name="id" value="4716" />
@@ -2729,6 +2839,7 @@
 			<param name="property" value="wikidata_theme_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_awards">
 		<include content="btn_chip_band">
 			<param name="id" value="4718" />
@@ -2739,6 +2850,7 @@
 			<param name="property" value="wikidata_awards_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_influences">
 		<include content="btn_chip_band">
 			<param name="id" value="4720" />
@@ -2749,6 +2861,7 @@
 			<param name="property" value="wikidata_influences_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_known_for">
 		<include content="btn_chip_band">
 			<param name="id" value="4725" />
@@ -2759,6 +2872,7 @@
 			<param name="property" value="wikidata_known_for_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_genre">
 		<include content="btn_chip_band">
 			<param name="id" value="4727" />
@@ -2769,6 +2883,7 @@
 			<param name="property" value="wikidata_genre_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_worked_in">
 		<include content="btn_chip_band">
 			<param name="id" value="4729" />
@@ -2779,6 +2894,7 @@
 			<param name="property" value="wikidata_worked_in_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_depicts">
 		<include content="btn_chip_band">
 			<param name="id" value="4731" />
@@ -2789,12 +2905,14 @@
 			<param name="property" value="wikidata_depicts_2" />
 		</include>
 	</include>
+
 	<include name="blk_story_chips_collection">
 		<include content="btn_chip_band">
 			<param name="id" value="4733" />
 			<param name="property" value="wikidata_collection_1" />
 		</include>
 	</include>
+
 	<include name="btn_chip_band">
 		<param name="id" />
 		<param name="property" />
@@ -2808,6 +2926,7 @@
 			</include>
 		</definition>
 	</include>
+
 	<!-- Disabled, so it can't take focus (GUIControl.cpp:408-413). -->
 	<include name="btn_chip_band_width">
 		<param name="property" />
@@ -2831,11 +2950,13 @@
 		<value condition="$EXP[infoscreen_tracks]">musicdb://songs/?albumid=$INFO[ListItem.DBID]</value>
 		<value>special://skin/extras/playlists/empty.xsp</value>
 	</variable>
+
 	<!-- The focused layout draws the selected row even while the tabs have focus. -->
 	<variable name="color_infoscreen_tracks_focus">
 		<value condition="Control.HasFocus(4614)">lemon_meringue</value>
 		<value>ghosted</value>
 	</variable>
+
 	<include name="blk_infoscreen_tracks">
 		<control type="image">
 			<visible>$EXP[infoscreen_tracks_shown]</visible>
@@ -2899,14 +3020,17 @@
 			<animation effect="slide" end="0,30" time="0" condition="Integer.IsEqual(Container(4614).NumItems,11)">Conditional</animation>
 		</control>
 	</include>
+
 	<!-- A bare ListItem.Duration pads a song to 04:35. -->
 	<variable name="label_duration_song">
 		<value condition="Integer.IsGreater(ListItem.Duration(secs),3599)">$INFO[ListItem.Duration(h:mm:ss)]</value>
 		<value>$INFO[ListItem.Duration(m)]$INFO[ListItem.Duration(ss),:]</value>
 	</variable>
+
 	<variable name="label_liked_track">
 		<value condition="Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(ListItem.UserRating,Skin.String(like_threshold))">♥</value>
 	</variable>
+
 	<!-- The playing song sets selectedcolor: a layout draws it as selected, and the label default is lemon_meringue. -->
 	<include name="blk_infoscreen_tracks_row">
 		<param name="textcolor" default="ghosted" />
@@ -2969,6 +3093,7 @@
 		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
 		<onfocus condition="!$EXP[infoscreen_tab_trailer] + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
 	</include>
+
 	<include name="blk_infoscreen_trailer">
 		<control type="group">
 			<visible>$EXP[infoscreen_trailer_shown]</visible>
@@ -3011,6 +3136,7 @@
 	<!-- 9402 is mounted before the image, so it is already updating on the zoom's first frame. -->
 	<expression name="infoscreen_zoom_family">!String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + Integer.IsGreater(Container(9402).NumItems,0) + !Container(9402).IsUpdating</expression>
 	<expression name="infoscreen_zoom_steps">$EXP[infoscreen_zoom_family] + Integer.IsGreater(Container(9402).NumItems,1)</expression>
+
 	<variable name="texture_infoscreen_art_zoom">
 		<value condition="$EXP[infoscreen_zoom_family]">$INFO[Container(9402).ListItem.Art(multiart)]</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3402)">$VAR[texture_multiart_3402]</value>
@@ -3018,6 +3144,7 @@
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3404)">$VAR[texture_multiart_3404]</value>
 		<value condition="String.IsEqual(Window(home).Property(infoscreen_art_zoom),3405)">$VAR[texture_multiart_3405]</value>
 	</variable>
+
 	<include name="blk_infoscreen_zoom">
 		<!-- Outside the zoom's gate, so it sees its path empty between zooms. -->
 		<include content="ctn_multiart_zoom" />
@@ -3138,5 +3265,4 @@
 			</include>
 		</control>
 	</include>
-
 </includes>
