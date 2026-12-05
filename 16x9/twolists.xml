@@ -1,29 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Two media lists side by side: FileManager and MyMusicPlaylistEditor. Rows follow the settings rows' standard
-	     (focused list 100/50, unfocused 50/25), and the context menu opens on the opposite side in the same rows. -->
+	<!-- Two media lists side by side, for FileManager and MyMusicPlaylistEditor. -->
 
 	<expression name="twolist_active_right">String.IsEqual(Window(home).Property(twolist_active),right)</expression>
-	<expression name="twolist_menu_up">Window.IsVisible(contextmenu) + !Window.IsVisible(filebrowser) + !Window.IsVisible(mediasource) + !Window.IsVisible(shutdownmenu) + !Window.IsVisible(textviewer)</expression><!-- the lists' own menu, not one from a browser opened over them -->
-	<expression name="twolist_step_back">$EXP[modal_open] + !$EXP[twolist_menu_up]</expression><!-- the lists' menu is drawn beside them, so they stay -->
+	<expression name="twolist_menu_up">Window.IsVisible(contextmenu) + !Window.IsVisible(filebrowser) + !Window.IsVisible(mediasource) + !Window.IsVisible(shutdownmenu) + !Window.IsVisible(textviewer)</expression>
+	<expression name="twolist_step_back">$EXP[modal_open] + !$EXP[twolist_menu_up]</expression>
 	<expression name="contextmenu_twolist">[Window.IsVisible(filemanager) | Window.IsVisible(musicplaylisteditor)] + $EXP[twolist_menu_up]</expression>
 
 	<include name="tpl_twolist">
-		<!-- A media list of 120 rows, 720 tall, dimmed whole when it loses focus or a modal opens. The dim is on the list, not its
-		     layouts: Kodi can rebind a list at its root every 2 s (a Mac's disc poll), and a new layout replays a dim from 100.
-		     The track sits outside it, so it holds its value. -->
-		<param name="bar_left" /><!-- where the 4px bar sits: 0, or width - 4 for the right-hand list -->
-		<param name="hidden" /><!-- true while the context menu takes this list's place -->
-		<param name="holding" default="false" /><!-- true through an entry hold: focus has left but the list still reads as focused -->
+		<!-- The dim is on the list, not its layouts: Kodi can rebind a list every 2 s (a Mac's disc poll), and a new layout replays a dim. -->
+		<param name="bar_left" />
+		<param name="hidden" />
+		<param name="holding" default="false" />
 		<param name="id" />
 		<param name="label" default="$INFO[ListItem.Label]" />
 		<param name="left" />
 		<param name="meta" default="$INFO[ListItem.Label2]" />
 		<param name="meta_empty" default="String.IsEmpty(ListItem.Label2)" />
-		<param name="narrow_right" /><!-- the label's right edge beside a meta: 30 + the widest meta + 30, as a list layout can't hug it -->
-		<param name="onup" /><!-- its own id wraps -->
-		<param name="side" /><!-- left | right: written for the context menu, which opens on the other side -->
-		<param name="track_left" /><!-- the 2px track, centred on the bar -->
+		<!-- 30 + the widest meta + 30, as a list layout can't hug the label. -->
+		<param name="narrow_right" />
+		<param name="onup" />
+		<!-- Written for the context menu, which opens on the other side. -->
+		<param name="side" />
+		<param name="track_left" />
 		<param name="width" />
 		<definition>
 			<control type="group">
@@ -79,9 +78,11 @@
 				<ondown>$PARAM[id]</ondown>
 				<onfocus>SetProperty(twolist_active,$PARAM[side],home)</onfocus>
 				<include content="atr_scrolltime_default" />
-				<include content="ani_visible_fade1x" /><!-- no delay: a list in a delay can't take focus, so a press would miss it -->
+				<!-- No delay: a list in a delay can't take focus, so a press would miss it. -->
+				<include content="ani_visible_fade1x" />
 				<include content="efx_focus_dim">
-					<param name="condition" value="[!Control.HasFocus($PARAM[id]) + ![$PARAM[holding]]] | $EXP[modal_open]" /><!-- on the list this reads its own window, which keeps its focus under a modal -->
+					<!-- On the list this reads its own window, which keeps its focus under a modal. -->
+					<param name="condition" value="[!Control.HasFocus($PARAM[id]) + ![$PARAM[holding]]] | $EXP[modal_open]" />
 				</include>
 				<nested />
 			</control>
@@ -89,7 +90,6 @@
 	</include>
 
 	<include name="img_twolist_tracks">
-		<!-- A list's 2px tracks, one per row it has -->
 		<param name="id" />
 		<param name="left" />
 		<definition>
@@ -133,8 +133,7 @@
 	</include>
 
 	<include name="img_twolist_track">
-		<!-- One row's 2px track, drawn while the list has a row there -->
-		<param name="above" /><!-- the row number from 0: shown when the list has more items than this -->
+		<param name="above" />
 		<param name="id" />
 		<param name="left" />
 		<param name="top" />
@@ -151,8 +150,7 @@
 	</include>
 
 	<include name="blk_twolist_row">
-		<!-- One row. In a layout Control.HasFocus reads the topmost window, so the focus fill goes under a menu too; a busy
-		     spinner has no focus, so the active side holds it there. A marked row (Kodi's Highlight action) holds ghosted10, so it reads ghosted5 once the list dims. -->
+		<!-- In a layout Control.HasFocus reads the topmost window, so the focus fill goes under a menu too. -->
 		<param name="bar" />
 		<param name="bar_left" />
 		<param name="holding" />
@@ -171,7 +169,8 @@
 				<height>120</height>
 				<texture colordiffuse="ghosted5">common/white.png</texture>
 			</control>
-			<control type="image"><!-- Kodi selects the focused row for its menu and that menu's dialogs, then clears it, so that row waits; a marked row under the cursor waits too -->
+			<!-- Kodi selects the focused row for its menu and that menu's dialogs, then clears it, so that row waits. -->
+			<control type="image">
 				<visible>ListItem.IsSelected + ![$PARAM[bar] + $EXP[modal_open]]</visible>
 				<width>$PARAM[width]</width>
 				<height>120</height>
@@ -192,7 +191,7 @@
 				<label>$PARAM[label]</label>
 				<font>default</font>
 				<textcolor>$PARAM[textcolor]</textcolor>
-				<selectedcolor>$PARAM[textcolor]</selectedcolor><!-- the label default is lemon_meringue; the fill shows what's selected -->
+				<selectedcolor>$PARAM[textcolor]</selectedcolor>
 			</control>
 			<control type="label">
 				<visible>![$PARAM[meta_empty]]</visible>
@@ -218,7 +217,6 @@
 	</include>
 
 	<include name="blk_twolist_bar">
-		<!-- The bottom bar's band, blk_panel_bar's too: the caller's labels or description go in as nested content -->
 		<param name="left" default="60" />
 		<param name="slid" default="false" />
 		<param name="visible" default="true" />
@@ -228,7 +226,7 @@
 				<top>930</top>
 				<width>1920</width>
 				<height>150</height>
-				<include content="ani_conditional_fade1x"><!-- out at half time, as the settings content under a modal -->
+				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$PARAM[visible]" />
 					<param name="fadeout_time" value="0.5x" />
 				</include>
@@ -237,7 +235,7 @@
 					<right>60</right>
 					<height>2</height>
 					<texture colordiffuse="ghosted10">common/white.png</texture>
-					<animation type="Conditional" condition="$PARAM[slid]"><!-- on the columns' clock (efx_panel_slide) -->
+					<animation type="Conditional" condition="$PARAM[slid]">
 						<effect type="zoom" start="100,100" end="$PARAM[zoom],100" center="1860,1" time="transition_1.333x" tween="sine" easing="inout" />
 					</animation>
 				</control>
@@ -247,7 +245,6 @@
 	</include>
 
 	<include name="txt_twolist_bar">
-		<!-- One bar label, 840 wide: the left half's from its group's edge, the right half's ending at 1830 -->
 		<param name="align" default="left" />
 		<param name="font" default="description_s" />
 		<param name="haspath" default="false" />
@@ -273,7 +270,6 @@
 	</include>
 
 	<include name="blk_twolist_card">
-		<!-- The card between the lists: what the active row is, its art as nested content, and a divider over the button row -->
 		<param name="meta" />
 		<param name="sub" />
 		<param name="title" />
@@ -306,8 +302,8 @@
 					<font>description_s</font>
 					<textcolor>ibis</textcolor>
 				</control>
-				<control type="fadelabel"><!-- the card's meta line scrolls while it is wider than 400 and stays still when it fits:
-				     no room to wrap above the art at 160. A fadelabel, as a plain label stops scrolling after two loops for the control's life -->
+				<!-- A fadelabel, as a plain label stops scrolling after two loops for the control's life. -->
+				<control type="fadelabel">
 					<left>40</left>
 					<right>40</right>
 					<top>108</top>
@@ -328,9 +324,8 @@
 	</include>
 
 	<include name="blk_twolist_hint">
-		<!-- The right breadcrumb's double-tap hint: the label, then the double caret turned toward the other list -->
 		<param name="label" />
-		<param name="right" /><!-- true: the caret points right -->
+		<param name="right" />
 		<param name="visible" />
 		<definition>
 			<control type="group">
@@ -371,7 +366,6 @@
 	</include>
 
 	<include name="blk_twolist_menu">
-		<!-- DialogContextMenu in the two-list windows: its berths as rows, in the opposite list's place -->
 		<param name="bar_left" />
 		<param name="left" />
 		<param name="track_left" />
@@ -475,7 +469,6 @@
 	</include>
 
 	<include name="blk_twolist_menus">
-		<!-- All four places the menu can open: the two windows' widths, on the side away from the list that opened it -->
 		<control type="group">
 			<visible>$EXP[contextmenu_twolist]</visible>
 			<include content="ani_windowopen/close_fade1x" />
@@ -511,7 +504,7 @@
 	</include>
 
 	<!-- Music playlist editor -->
-	<expression name="playlisteditor_hint">[[$EXP[twolist_active_right] + $EXP[playlisteditor_has_sources]] | [!$EXP[twolist_active_right] + $EXP[playlisteditor_has_songs]]] + !Control.HasFocus(6) + !Control.HasFocus(7) + !Control.HasFocus(8) + !$EXP[twolist_menu_up]</expression><!-- only where a double tap jumps: the lists -->
+	<expression name="playlisteditor_hint">[[$EXP[twolist_active_right] + $EXP[playlisteditor_has_sources]] | [!$EXP[twolist_active_right] + $EXP[playlisteditor_has_songs]]] + !Control.HasFocus(6) + !Control.HasFocus(7) + !Control.HasFocus(8) + !$EXP[twolist_menu_up]</expression>
 	<expression name="playlisteditor_has_songs">Integer.IsGreater(Container(100).NumItems,0)</expression>
 	<expression name="playlisteditor_has_sources">Integer.IsGreater(Container(50).NumAllItems,0)</expression>
 	<expression name="playlisteditor_read_right">$EXP[twolist_active_right] + $EXP[playlisteditor_has_songs]</expression>
@@ -556,34 +549,33 @@
 	<variable name="texture_playlisteditor_art">
 		<value condition="$EXP[playlisteditor_read_right] + !String.IsEmpty(Container(100).ListItem.Art(thumb))">$INFO[Container(100).ListItem.Art(thumb)]</value>
 		<value condition="!$EXP[playlisteditor_read_right] + !String.IsEmpty(Container(50).ListItem.Art(thumb))">$INFO[Container(50).ListItem.Art(thumb)]</value>
-		<value condition="Control.IsVisible(5312)">$INFO[Control.GetLabel(4608)]</value><!-- no art yet: the card keeps what it shows, as its own name changes nothing. A row with no art holds 2x too, as the blur does -->
+		<value condition="Control.IsVisible(5312)">$INFO[Control.GetLabel(4608)]</value>
 	</variable>
 
-	<variable name="params_playlisteditor_focus"><!-- the guard's list: the serve is for the row that list holds -->
+	<variable name="params_playlisteditor_focus">
 		<value condition="$EXP[playlisteditor_read_right]">target=100&amp;focus_guard=$INFO[Container(100).CurrentItem]&amp;hold_key=playlisteditor_100</value>
 		<value>target=50&amp;focus_guard=$INFO[Container(50).CurrentItem]&amp;hold_key=playlisteditor_50</value>
 	</variable>
-	<variable name="params_playlisteditor_held"><!-- the helper's count of held plugin serves (artwork_holds_unstamped), only on the row a hold
-	     named (artwork_held_playlisteditor_*), so a quick return there serves again and no other row's URL changes -->
+	<!-- The held-serve count goes only on the row a hold named, so a quick return serves again and no other row's URL changes. -->
+	<variable name="params_playlisteditor_held">
 		<value condition="$EXP[playlisteditor_read_right] + String.IsEqual(Window(home).Property(artwork_held_playlisteditor_100),Container(100).CurrentItem)">&amp;holds=$INFO[Window(home).Property(artwork_holds_unstamped)]</value>
 		<value condition="!$EXP[playlisteditor_read_right] + String.IsEqual(Window(home).Property(artwork_held_playlisteditor_50),Container(50).CurrentItem)">&amp;holds=$INFO[Window(home).Property(artwork_holds_unstamped)]</value>
 	</variable>
 	<expression name="playlisteditor_no_art">[$EXP[playlisteditor_read_right] + String.IsEmpty(Container(100).ListItem.Art(thumb))] | [!$EXP[playlisteditor_read_right] + String.IsEmpty(Container(50).ListItem.Art(thumb))]</expression>
-	<variable name="content_artwork_playlisteditor"><!-- the card's art blurred; none: the empty folder retires the blur to the slideshow under it. The art URL last: a "|" ends a plugin URL's options.
-	     9300 is hidden through a move, so a quick return to a row whose serve the move held needs params_playlisteditor_held to serve again -->
+	<!-- The art URL goes last, as a "|" ends a plugin URL's options. -->
+	<variable name="content_artwork_playlisteditor">
 		<value condition="$EXP[playlisteditor_no_art]">special://skin/extras/empty/</value>
 		<value>plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_playlisteditor_focus]$VAR[params_playlisteditor_held]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_var=texture_playlisteditor_art&amp;background_url=$VAR[texture_playlisteditor_art]</value>
 	</variable>
 
 	<include name="btn_twolist_hold">
-		<!-- A list's press toward the card lands here: the list stays lit for 1x, then the card's button takes focus.
-		     Navigation goes in as nested content; modal, if passed, goes to atr_focus_hold (unset keeps its default) -->
 		<param name="id" />
 		<param name="property" />
 		<param name="target" />
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<hitrect x="0" y="0" w="-1" h="-1" /><!-- no mouse target: hidden and unsized, it would catch the pointer (M519) -->
+				<!-- No mouse target: hidden and unsized, it would catch the pointer. -->
+				<hitrect x="0" y="0" w="-1" h="-1" />
 				<nested />
 				<include content="atr_focus_hold">
 					<param name="modal" value="$PARAM[modal]" />
@@ -595,7 +587,6 @@
 	</include>
 
 	<include name="blk_twolist_button">
-		<!-- A card button at its screen place, with its icon and its pill below; navigation goes in as nested content -->
 		<param name="enable" default="true" />
 		<param name="icon" />
 		<param name="id" />
@@ -626,7 +617,7 @@
 
 	<include name="blk_twolist_pill">
 		<param name="id" />
-		<param name="left" /><!-- the button's centre - 179, the pill's box being 358 wide -->
+		<param name="left" />
 		<definition>
 			<control type="group">
 				<visible>Control.HasFocus($PARAM[id])</visible>
