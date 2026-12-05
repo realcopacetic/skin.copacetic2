@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- In a control's condition Window.Is reads its own window; in an action it reads the topmost modal. -->
+	<!-- In a condition Window.Is reads its own window; in an action it reads the topmost modal. -->
 	<expression name="infoscreen_context">Window.Is(movieinformation) | Window.Is(musicinformation) | Window.Is(songinformation) | Window.Is(addoninformation)</expression>
 
 	<expression name="infoscreen_page_ready">$EXP[infoscreen_floor_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen]</expression>
@@ -32,14 +32,13 @@
 
 	<!-- The blur follows the art the page draws, so an artist blurs its photo, not its fanart. -->
 	<variable name="content_artwork_item">
-		<!-- Window.Is reads the dialog's own window, so movie info opened over add-on info serves its own row. -->
+		<!-- Window.Is reads this dialog, so movie info over add-on info serves its own row. -->
 		<value condition="Window.Is(addoninformation)">info=artwork&amp;target=item&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;background_source=Control.GetLabel(6935)&amp;icon_shape=true&amp;clean_label=ListItem.AddonNews&amp;clean_label_color=ibis&amp;identity_labels=ListItem.AddonVersion&amp;icon_source=ListItem.Art(thumb)</value>
 		<value>info=artwork&amp;target=item&amp;clearlogo_crop=true&amp;clearlogo_fit=840,240&amp;clearlogo_fit_ids=4045&amp;clearlogo_fit_key=$INFO[ListItem.DBType]:$INFO[ListItem.DBID]&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;prop_key=9300&amp;clearlogo_source=$VAR[art_clearlogo_source_details]&amp;background_source=Control.GetLabel(6935)</value>
 	</variable>
 
-	<!-- genre_chips=22 fits two chips, their padding and gap in the 360 column at DM Mono's 13.2 px advance. -->
+	<!-- genre_chips=22: two chips with padding and gap fit the 360 column at DM Mono's 13.2 px. -->
 	<variable name="content_metadata_item">
-		<!-- Window.Is reads the dialog's own window, so movie info opened over add-on info still serves. -->
 		<value condition="Window.Is(addoninformation)">none</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
@@ -48,7 +47,6 @@
 		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value>
 	</variable>
 
-	<!-- The helper answers from its cache, then serves 9030 again if the network's word differs. -->
 	<variable name="content_popularity_label_item">
 		<value condition="Addon.SettingBool(script.copacetic.helper,deezer) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)">info=popularity_label&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]</value>
 		<value>none</value>
@@ -63,11 +61,11 @@
 
 	<expression name="infoscreen_listenbrainz">!String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))</expression>
 	<expression name="infoscreen_popularity">$EXP[infoscreen_listenbrainz] | Addon.SettingBool(script.copacetic.helper,deezer)</expression>
-	<!-- Rails built from 9000 wait for this, so they never fetch for the last item's director or artist. -->
+	<!-- Rails from 9000 wait on this, never fetching for the last item's director or artist. -->
 	<expression name="infoscreen_metadata_ready">String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + String.IsEqual(Container(9000).ListItem.Property(dbid),ListItem.DBID)</expression>
 	<expression name="infoscreen_bar">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,album)</expression>
 
-	<!-- Coords are inside the row: a grouplist gives its controls no screen position the helper could read. -->
+	<!-- Coords within the row: a grouplist gives its controls no screen position to read. -->
 	<variable name="content_progressbar_item">
 		<value condition="!$EXP[infoscreen_page_ready] + $EXP[infoscreen_bar]">wait</value>
 		<!-- Kept on the other tabs, so a return to Play needs no new serve. -->
@@ -104,7 +102,7 @@
 				<include content="blk_infoscreen_tabs" condition="!$PARAM[addon]" />
 				<include content="blk_infoscreen_tabs" condition="$PARAM[addon]">
 					<param name="buttons" value="blk_addoninfo_kodi_buttons" />
-					<!-- 13 is Kodi's radio button, which the Auto-update row's toggle passes through. -->
+					<!-- 13 is Kodi's radio button; the Auto-update row's toggle passes through. -->
 					<param name="expanded" value="!Control.HasFocus(4613) + !Control.HasFocus(4615) + !Control.HasFocus(13)" />
 					<param name="items" value="addoninfo_tab_items" />
 				</include>
@@ -112,18 +110,18 @@
 		</definition>
 	</include>
 
-	<!-- Late Wikidata or TMDb answers re-serve 9000: the blocks showing them dip and replay, so values never swap in view. -->
+	<!-- Late Wikidata or TMDb answers re-serve 9000, so the blocks showing them dip and replay. -->
 	<expression name="infoscreen_tmdb_landed">Control.IsVisible(6058) + String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</expression>
 	<!-- True only on the re-serve's frame: 6055 and 6058 still hold last frame's marks. -->
 	<expression name="infoscreen_wikidata_landed">Control.IsVisible(6055) + String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending))</expression>
 	<expression name="infoscreen_wikidata_grid">[String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_music_by))] | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_labels)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_instruments)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_place)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_producer)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_created_by))</expression>
 	<expression name="infoscreen_wikidata_story">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on)) | $EXP[infoscreen_plot_member] | $EXP[infoscreen_story_band] | [String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))]</expression>
 	<expression name="infoscreen_grid_landing">[$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_grid] | Control.IsVisible(6056)]] | [$EXP[infoscreen_tmdb_landed] + [String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)]]</expression>
-	<!-- Labels or Created by can change the rows and move the centred stack, so the whole stack dips. -->
+	<!-- Labels or Created by can change the rows and move the centred stack, so all of it dips. -->
 	<expression name="infoscreen_stack_landing">$EXP[infoscreen_grid_landing] + [String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,season)]</expression>
 	<expression name="infoscreen_story_landing">[$EXP[infoscreen_wikidata_landed] + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]] | [$EXP[infoscreen_tmdb_landed] + [[String.IsEqual(ListItem.DBType,tvshow) + [$EXP[infoscreen_wikidata_story] | Control.IsVisible(6057)]] | [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1)) + !Control.IsVisible(6044)]]]</expression>
 
-	<!-- Mounted after every block that reads it, so on the re-serve's frame those still read last frame's state. -->
+	<!-- Mounted after its readers, so on the re-serve's frame they see last frame's state. -->
 	<include name="prb_wikidata_landing">
 		<control type="group" id="6055">
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending))</visible>
@@ -140,7 +138,7 @@
 		<control type="group" id="6044">
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1))</visible>
 		</control>
-		<!-- A Visible animation's delay keeps IsVisible false, so this caps the wait on a tmdb_pending a dead fetch never clears. -->
+		<!-- Caps a stuck tmdb_pending's wait: a Visible animation's delay keeps IsVisible off. -->
 		<control type="group" id="6047">
 			<visible>$EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_32x">Visible</animation>
@@ -156,7 +154,7 @@
 		</include>
 	</include>
 
-	<!-- A film in a collection also waits for 9000, which supplies the meta row's short collection name. -->
+	<!-- A film in a set waits for 9000 too: it supplies the meta row's short collection name. -->
 	<include name="efx_infoscreen_step2">
 		<include content="efx_txt_entrance_conditional">
 			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season) + String.IsEmpty(ListItem.Set)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
@@ -165,12 +163,12 @@
 		</include>
 	</include>
 
-	<!-- These grids wait for 9000, whose Most played or Created by can add rows and move both columns. -->
+	<!-- These grids wait for 9000: Most played or Created by can add rows, moving both columns. -->
 	<expression name="infoscreen_grid_served">[!String.IsEqual(ListItem.DBType,album) + !String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season)] | $EXP[infoscreen_metadata_current]</expression>
 	<expression name="infoscreen_story">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | [String.IsEmpty(ListItem.DBType) + !Window.Is(addoninformation)]</expression>
 	<expression name="infoscreen_artist_person">String.IsEqual(ListItem.Property(artist_type),person) | String.IsEqual(ListItem.Property(artist_type),character)</expression>
 
-	<!-- A film's or show's waits for 9000 too: Music by may close up and Created by take two lines. -->
+	<!-- Films and shows wait for 9000 too: Music by may close up, Created by take two lines. -->
 	<include name="efx_infoscreen_step3">
 		<include content="efx_txt_entrance_conditional">
 			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served] + [!$EXP[infoscreen_story] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_grid_landing]" />
@@ -179,7 +177,7 @@
 		</include>
 	</include>
 
-	<!-- Waits for 9000 like the left column, since an emptied left column would slide this one left in view. -->
+	<!-- Waits for 9000 too: an emptied left column would slide this one left in view. -->
 	<include name="efx_infoscreen_step4">
 		<include content="efx_txt_entrance_conditional">
 			<param name="condition" value="$EXP[infoscreen_page_in] + $EXP[infoscreen_grid_served] + [!$EXP[infoscreen_story] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_grid_landing]" />
@@ -291,7 +289,7 @@
 				<param name="left" value="120" />
 				<param name="top" value="150" />
 				<param name="visible" value="true" />
-				<!-- 1800 wide so the focused Genre row reaches the art's right edge; the blocks below keep 960. -->
+				<!-- Ends at the art's right edge (1800) for Genre; blocks below keep 960. -->
 				<param name="width" value="1680" />
 				<itemgap>45</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
@@ -311,7 +309,7 @@
 					<param name="clearlogo_present" value="$EXP[art_clearlogo_present_details] + !String.IsEqual(ListItem.DBType,episode)" />
 					<param name="clearlogo_texture" value="$VAR[texture_clearlogo_details]" />
 					<param name="entrance" value="efx_infoscreen_step1" />
-					<!-- Two lines of title_wide_l: line 2's letters end at 120 px (120.5 at 4K). -->
+					<!-- Two title_wide_l lines: line 2's letters end at 120 px (120.5 at 4K). -->
 					<param name="height_max" value="121.5" />
 					<param name="identity_label" value="$VAR[label_identity_stack]" />
 					<param name="text_width" value="960" />
@@ -344,13 +342,13 @@
 					<include content="blk_progressbar" condition="!$PARAM[addon]">
 						<param name="ids" value="405" />
 						<param name="textcolor" value="ghosted75" />
-						<!-- Not while 9010 is hidden: it still holds the last rail row until its serve fires on show. -->
+						<!-- Not while 9010 is hidden: it holds the last rail row until shown. -->
 						<param name="visible" value="$EXP[infoscreen_page_in] + Control.IsVisible(9010) + $EXP[infoscreen_bar]" />
 						<param name="window" value="$PARAM[window]" />
 					</include>
 					<include content="grp_details_divider" />
 				</control>
-				<!-- Its top and height take nothing from the stack (-46 + 1 undoes the next gap), so the grid stays put. -->
+				<!-- Adds no height: -46 + 1 undoes the next gap, so the grid stays put. -->
 				<control type="group">
 					<visible>$EXP[infoscreen_genre_row]</visible>
 					<top>-46</top>
@@ -422,7 +420,7 @@
 					<param name="condition" value="String.IsEqual(ListItem.DBType,season)" />
 					<param name="top" value="-150" />
 				</include>
-				<!-- A season keeps 38 per two-line wrap cell, else two-line values push Studio past the stack's clip. -->
+				<!-- Season: 38 per two-line cell, or wrapped values push Studio past the clip. -->
 				<include content="grp_stack_spacer">
 					<param name="condition" value="String.IsEqual(ListItem.DBType,season) + ![$EXP[slate_wrap_l1] + Container(6045).HasNext + $EXP[slate_visible_l2] + $EXP[slate_visible_l3]]" />
 					<param name="top" value="-84" />
@@ -469,7 +467,7 @@
 		</definition>
 	</include>
 
-	<!-- Off-screen counter mounted before the stack: a static item per shown slate makes NumItems the row count. -->
+	<!-- Off-screen, before the stack: one static item per shown slate, so NumItems = rows. -->
 	<include name="prb_details_grid">
 		<include content="grp_wrapper">
 			<param name="visible" value="String.IsEqual(ListItem.DBType,artist)" />
@@ -510,7 +508,7 @@
 			<control type="textbox" id="6045">
 				<width>570</width>
 				<height>38</height>
-				<!-- No autoscroll: a scrolled textbox would end HasNext on its second line (GUITextBox.cpp Process). -->
+				<!-- Scrolling would end HasNext on the second line (GUITextBox.cpp Process). -->
 				<autoscroll>false</autoscroll>
 				<label>$VAR[label_value_slate_l1]</label>
 				<font>description_l</font>
@@ -525,10 +523,10 @@
 		</include>
 	</include>
 
-	<!-- Shown, a spacer closes the stack up by its top, as usecontrolcoords counts a visible control's top. -->
+	<!-- Shown, a spacer closes the stack up by its top: usecontrolcoords counts a visible top. -->
 	<include name="grp_stack_spacer">
 		<param name="condition" />
-		<!-- The height to close up, plus the stack's itemgap and the spacer's own 1 px height, as a negative. -->
+		<!-- Negative: the height to close up plus the stack's itemgap and the spacer's 1 px. -->
 		<param name="top" />
 		<definition>
 			<control type="group">
@@ -555,7 +553,7 @@
 				<height>30</height>
 				<orientation>horizontal</orientation>
 				<itemgap>20</itemgap>
-				<!-- Never drawn: it sizes the pill, as auto width is the text plus twice textoffsetx. -->
+				<!-- Never drawn: sizes the pill (auto width is text plus twice textoffsetx). -->
 				<control type="button">
 					<enable>false</enable>
 					<width>auto</width>
@@ -565,7 +563,7 @@
 					<font>scroll_letter</font>
 					<disabledcolor>transparent</disabledcolor>
 				</control>
-				<!-- 1 wide so the grouplist draws it; it and the full line cross-fade, so the line never jumps. -->
+				<!-- 1 wide so the grouplist draws it; it cross-fades with the full line. -->
 				<control type="group">
 					<width>1</width>
 					<include content="ani_conditional_fade1x">
@@ -653,7 +651,7 @@
 		</control>
 	</include>
 
-	<!-- Kodi labels button 6 Update for another version, Install if not installed; 8 is a waiting update, 7 Enable. -->
+	<!-- Button 6 is Update (other version) or Install; 8 a waiting update; 7 Enable. -->
 	<variable name="label_addoninfo_status">
 		<value condition="!String.IsEmpty(ListItem.AddonLifecycleType) + !String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24169])">$INFO[ListItem.AddonLifecycleType]$INFO[ListItem.AddonLifecycleDesc, • ]</value>
 		<value condition="String.IsEqual(Control.GetLabel(6),$LOCALIZE[24138])">$LOCALIZE[31932]</value>
@@ -741,7 +739,7 @@
 		</definition>
 	</include>
 
-	<include name="grp_slate_chips_false"><!-- Empty on purpose; keep this comment: an include with no child node isn't registered. --></include>
+	<include name="grp_slate_chips_false"><!-- Keep: an include with no child isn't registered. --></include>
 
 	<include name="grp_slate_chips_true">
 		<control type="grouplist">
@@ -789,7 +787,6 @@
 				<param name="diffuse" value="$VAR[color_chip_genre]" />
 				<param name="label" value="$VAR[label_genre_chip_first]" />
 				<param name="texture" value="$VAR[texture_chip_genre]" />
-				<!-- Hidden while 9000 still holds the last item's genres. -->
 				<param name="visible" value="$EXP[slate_chips_genre_$PARAM[slot]] + $EXP[infoscreen_metadata_current]" />
 			</include>
 			<include content="btn_chip">
@@ -835,7 +832,6 @@
 				<textoffsetx>12</textoffsetx>
 				<label>$PARAM[label]</label>
 				<font>meta</font>
-				<!-- A disabled button draws only this colour and its nofocus texture. -->
 				<disabledcolor>ghosted</disabledcolor>
 				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[diffuse]">$PARAM[texture]</texturenofocus>
 			</control>
@@ -861,9 +857,9 @@
 				<focusedcolor>gunmetal</focusedcolor>
 				<texturefocus border="9,0,9,0" colordiffuse="ghosted">fills/chip.png</texturefocus>
 				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">$PARAM[nofocus_texture]</texturenofocus>
-				<!-- Back focuses the band's first chip on the way out, so it scrolls back to its start. -->
+				<!-- Back via the band's first chip, so the band scrolls back to its start. -->
 				<onback condition="$EXP[infoscreen_band_focus]">SetFocus(4680)</onback>
-				<!-- A grouplist passes only its own Back down, so without this the dialog closes. -->
+				<!-- A grouplist passes only its own Back down; without this the dialog closes. -->
 				<onback>4611</onback>
 				<include content="$PARAM[click]">
 					<param name="property" value="$PARAM[property]" />
@@ -906,7 +902,7 @@
 		</definition>
 	</include>
 
-	<!-- Each chip's offset arrives as bits: a nested group per bit slides the row by that many px. -->
+	<!-- Chip offsets come as bits: a nested group per bit slides the row by that many px. -->
 	<expression name="infoscreen_grid_left">$EXP[slate_visible_l1] | $EXP[slate_visible_l2] | $EXP[slate_visible_l3] | $EXP[slate_visible_l4] | $EXP[slate_visible_l5] | String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="infoscreen_genre_row">$EXP[slate_chips_genre_r1] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(genre_more)) + !String.IsEmpty(Container(9000).ListItem.Property(genre_1))</expression>
 	<expression name="infoscreen_genre_focus">ControlGroup(4660).HasFocus()</expression>
@@ -925,7 +921,7 @@
 		<animation effect="fade" start="100" end="15" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_focus]">Conditional</animation>
 	</include>
 
-	<!-- A symmetric tween, so a bit turning off and one turning on add up to one slide over the same time. -->
+	<!-- Symmetric, so one bit off and one bit on add up to a single slide of the same length. -->
 	<include name="blk_infoscreen_genre_row">
 		<control type="group">
 			<top>83</top>
@@ -954,7 +950,7 @@
 													<animation effect="slide" end="-2,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b1]">Conditional</animation>
 													<control type="group">
 														<animation effect="slide" end="-1,0" time="transition_1x" tween="sine" easing="inout" condition="$EXP[infoscreen_genre_shift_b0]">Conditional</animation>
-														<!-- Never scrolled by Kodi, as it is wider than any row (GUIControlGroupList.cpp:252-254); the slides move it. -->
+														<!-- Wider than any row, so Kodi never scrolls it (GUIControlGroupList.cpp:252-254). -->
 														<control type="grouplist" id="4660">
 															<width>4000</width>
 															<height>38</height>
@@ -1109,7 +1105,7 @@
 	<expression name="infoscreen_tracks">String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(ListItem.DBID,0)</expression>
 	<expression name="infoscreen_tracks_shown">[Control.HasFocus(4611) | Control.HasFocus(4614)] + $EXP[infoscreen_tab_tracks]</expression>
 	<expression name="infoscreen_trailer">Window.Is(movieinformation) + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression>
-	<!-- A surface renderer (Shield) shows video only through the active window's videowindow, never a dialog's. -->
+	<!-- On a surface renderer (Shield) only the active window's videowindow shows video. -->
 	<expression name="infoscreen_trailer_inset">Window.IsActive(home) | Window.IsActive(videos)</expression>
 	<expression name="infoscreen_trailer_ours">String.IsEqual(Window(home).Property(trailer_window),infoscreen)</expression>
 	<expression name="infoscreen_trailer_return">String.IsEqual(Window(home).Property(trailer_state),fullscreen) + $EXP[infoscreen_trailer_ours] + Player.HasVideo + $EXP[trailer_file_match]</expression>
@@ -1122,9 +1118,9 @@
 		<value>16x9</value>
 	</variable>
 
-	<!-- Waits for 9000 too, so tagline, line and band come in together and the stack centres once. -->
+	<!-- Waits for 9000 too: tagline, line and band come in together and the stack centres once. -->
 	<expression name="infoscreen_plot_up">[Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]] + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text)) + [!$EXP[infoscreen_plot_wikidata] | $EXP[infoscreen_metadata_current]]</expression>
-	<!-- A late answer that changes the lines hides the page (not the darken) until 9360 is served again. -->
+	<!-- A late answer changing the lines hides the page (not the darken) until 9360 re-serves. -->
 	<expression name="infoscreen_plot_shown">$EXP[infoscreen_plot_up] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936))</expression>
 
 	<include name="blk_infoscreen_tabs">
@@ -1164,13 +1160,13 @@
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_artist]">4641</ondown>
 					<ondown condition="Container(4611).HasFocus(8) + Control.IsVisible(4615)">4615</ondown>
 					<ondown condition="$EXP[infoscreen_chips_reachable] + $EXP[story_band_rails]">4609</ondown>
-					<!-- With no rail focusable Down goes straight to the band or Genre row: the gate would focus 3600, which refuses. -->
+					<!-- With no rail, Down skips to the band or Genre row: 3600 refuses focus. -->
 					<ondown condition="$EXP[infoscreen_chips_reachable] + $EXP[infoscreen_tab_plot]">4680</ondown>
 					<ondown condition="$EXP[infoscreen_chips_reachable]">4661</ondown>
 					<ondown>3600</ondown>
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,back,home)</onback>
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) + String.IsEmpty(Window(home).Property(info_hop))">RunScript(script.copacetic.helper,action=info_back)</onback>
-					<!-- A bare id consumes the press so Kodi doesn't close too; not 4611, as Kodi ignores a move to the current control. -->
+					<!-- A bare id eats the press, else Kodi closes; 4611 itself is ignored. -->
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4612</onback>
 					<!-- Back from a rail only: an open's init rings itself. -->
 					<onfocus condition="!String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[infoscreen_reopening]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window(home).Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onfocus>
@@ -1201,7 +1197,7 @@
 		</definition>
 	</include>
 
-	<!-- Down again within the hold takes the chips; else onfocus runs as the Focus animation ends (GUIControl.cpp:835-840). -->
+	<!-- Down in the hold takes the chips; onfocus runs as Focus ends (GUIControl.cpp:835-840). -->
 	<include name="btn_chips_gate">
 		<param name="band" />
 		<param name="visible" />
@@ -1220,7 +1216,6 @@
 				<!-- Kodi reads every condition before it runs any action (GUIAction.cpp:70-90). -->
 				<onfocus condition="Control.HasFocus(4609) + !$EXP[story_band_rails] + $PARAM[band]">SetFocus(4680)</onfocus>
 				<onfocus condition="Control.HasFocus(4609) + !$EXP[story_band_rails] + ![$PARAM[band]]">SetFocus(4661)</onfocus>
-				<!-- The hold: onfocus runs as it ends. -->
 				<animation effect="fade" start="100" end="100" time="transition_1x">Focus</animation>
 			</control>
 		</definition>
@@ -1255,10 +1250,10 @@
 			<visible>!$EXP[infoscreen_browse] | $EXP[infoscreen_browse_artist]</visible>
 			<label>$LOCALIZE[208]</label>
 			<icon>icons/SealPlay.png</icon>
-			<!-- Kodi closes the dialog before its resume menu, so the window underneath rests until the call returns. -->
+			<!-- Kodi closes it before the resume menu; the window below waits for the call. -->
 			<onclick condition="!$EXP[infoscreen_browse_artist] + !$EXP[infoscreen_tracks]">SetProperty(infoscreen_play,1,home)</onclick>
 			<onclick condition="!$EXP[infoscreen_browse_artist] + !$EXP[infoscreen_tracks]">SendClick(8)</onclick>
-			<!-- SendClick returns after the menu, playback's start or a cancelled play's reopened dialog. -->
+			<!-- SendClick returns once the menu ends, play starts or a cancel reopens it. -->
 			<onclick condition="!$EXP[infoscreen_browse_artist] + !$EXP[infoscreen_tracks]">ClearProperty(infoscreen_play,home)</onclick>
 			<onclick condition="$EXP[infoscreen_tracks]">RunScript(script.copacetic.helper,action=play_album_resume,id=$INFO[ListItem.DBID],album_days=14,close=musicinformation)</onclick>
 			<onclick condition="$EXP[infoscreen_browse_artist]">RunScript(script.copacetic.helper,action=shuffle,type=artist,id=$INFO[ListItem.DBID])</onclick>
@@ -1352,7 +1347,7 @@
 		<value>$INFO[Container(4611).ListItem.Label]</value>
 	</variable>
 
-	<!-- Kodi sets nothing on Versions (14) or Extras (15), whose manager takes only a library movie. -->
+	<!-- Kodi leaves Versions (14) and Extras (15) alone; their manager takes library movies. -->
 	<expression name="infoscreen_manage">$EXP[infoscreen_manage_userrating] | $EXP[infoscreen_manage_assets] | $EXP[infoscreen_manage_art] | $EXP[infoscreen_manage_refresh]</expression>
 	<expression name="infoscreen_manage_assets">String.IsEqual(ListItem.DBType,movie) + Integer.IsGreater(ListItem.DBID,0)</expression>
 	<expression name="infoscreen_manage_art">Control.IsVisible(10) + Control.IsEnabled(10)</expression>
@@ -1362,7 +1357,7 @@
 	<include name="blk_infoscreen_manage">
 		<param name="condition" default="$EXP[infoscreen_tab_manage]" />
 		<param name="items" />
-		<!-- Not nested content: Kodi fills <nested/> only one level down, and the list is two down. -->
+		<!-- Not nested: Kodi fills <nested/> one level down only; the list is two down. -->
 		<param name="tags" default="efx_none" />
 		<definition>
 			<control type="group">
@@ -1420,17 +1415,17 @@
 		</item>
 	</include>
 
-	<!-- Kodi labels, enables and shows its own buttons (UpdateControls); 8 shows only with an update, else 14. -->
+	<!-- Kodi drives its own buttons (UpdateControls): 8 shows only with an update, else 14. -->
 	<expression name="addoninfo_manage">Control.IsEnabled(9) | Control.IsEnabled(7) | Control.IsVisible(8) | Control.IsEnabled(13) | Control.IsVisible(14) | Control.IsEnabled(10) | Control.IsEnabled(6)</expression>
 
 	<include name="addoninfo_tab_items">
-		<!-- One item per label: a static item's label refreshes once a second, its visibility every frame. -->
+		<!-- One item per label: static labels refresh once a second, visibility every frame. -->
 		<item id="1">
 			<visible>Control.IsEnabled(12) + String.IsEqual(Control.GetLabel(12),$LOCALIZE[21478])</visible>
 			<label>$LOCALIZE[21478]</label>
 			<icon>icons/SealPlay.png</icon>
 			<onclick>SetProperty(addoninfo_launch,1,home)</onclick>
-			<!-- Its own flag: the dialog's unload, which clears addoninfo_launch, can run before the window's. -->
+			<!-- Own flag: the dialog's unload clears addoninfo_launch, maybe before the window. -->
 			<onclick>SetProperty(addoninfo_exit,1,home)</onclick>
 			<onclick>SendClick(12)</onclick>
 		</item>
@@ -1452,7 +1447,7 @@
 			<icon>icons/SealPlay.png</icon>
 			<onclick>SendClick(12)</onclick>
 		</item>
-		<!-- The first open's onload runs before Kodi labels 12, so this holds the first tab for SetFocus. -->
+		<!-- The first onload precedes Kodi labelling 12, so this holds the first tab to focus. -->
 		<item id="2">
 			<visible>!Control.IsEnabled(12) | String.IsEmpty(Control.GetLabel(12))</visible>
 			<label>$LOCALIZE[19033]</label>
@@ -1489,7 +1484,7 @@
 			<icon>icons/Power.png</icon>
 			<onclick>SendClick(7)</onclick>
 		</item>
-		<!-- Kodi reads the radio button's new state on its click, so the row selects it as a press would. -->
+		<!-- Kodi reads the radio's new state on click, so the row selects it as a press would. -->
 		<item id="4">
 			<visible>Control.IsEnabled(13) + String.EndsWith(Control.GetLabel(13),(*))</visible>
 			<label>$LOCALIZE[21340] • $LOCALIZE[34222]</label>
@@ -1565,7 +1560,7 @@
 			<control type="textbox">
 				<left>30</left>
 				<width>1280</width>
-				<!-- Set: the textbox default (defaults.xml) would otherwise override the group's. -->
+				<!-- Set here, or the textbox default (defaults.xml) overrides the group's. -->
 				<height>694</height>
 				<aligny>top</aligny>
 				<pagecontrol>4615</pagecontrol>
@@ -1590,7 +1585,7 @@
 		</control>
 	</include>
 
-	<!-- 6 and 9 hand focus back: Kodi focuses Install or Configure as the dialog opens (UpdateControls). -->
+	<!-- 6 and 9 hand focus back: Kodi focuses Install or Configure on open (UpdateControls). -->
 	<include name="blk_addoninfo_kodi_buttons">
 		<control type="button" id="6">
 			<onfocus>SetFocus(4611)</onfocus>
@@ -1606,7 +1601,7 @@
 		<control type="button" id="14" />
 	</include>
 
-	<!-- ActivateWindow is refused under a modal dialog, so every info dialog and OSD closes first. -->
+	<!-- ActivateWindow is refused under a modal, so every info dialog and OSD closes first. -->
 	<include name="atr_infoscreen_browse">
 		<param name="condition" />
 		<param name="dialog" default="movieinformation" />
@@ -1620,7 +1615,7 @@
 			<onclick condition="[$PARAM[condition]] + Window.IsActive(songinformation) + !Window.IsModalDialogTopmost(songinformation)">Dialog.Close(songinformation,true)</onclick>
 			<onclick condition="$PARAM[condition]">Dialog.Close($PARAM[dialog],true)</onclick>
 			<onclick condition="[$PARAM[condition]] + Window.IsActive($PARAM[window])">SetFocus(50)</onclick>
-			<!-- The OSD closes after the info, so the info's unload hands focus back to it first. -->
+			<!-- The OSD closes after the info, whose unload hands focus back to it first. -->
 			<onclick condition="[$PARAM[condition]] + Window.IsActive(musicosd)">Dialog.Close(musicosd,true)</onclick>
 			<onclick condition="[$PARAM[condition]] + Window.IsActive(videoosd)">Dialog.Close(videoosd,true)</onclick>
 			<!-- The full-screen info under that OSD is modal too, so it closes as well. -->
@@ -1641,7 +1636,7 @@
 				<scrolltime>0</scrolltime>
 				<onup>$PARAM[onup]</onup>
 				<ondown>noop</ondown>
-				<!-- Always: a hidden or disabled first rail falls through to the first that can take focus. -->
+				<!-- Always, so a hidden or disabled first rail falls through to the next. -->
 				<defaultcontrol always="true">$PARAM[default]</defaultcontrol>
 				<include content="infoscreen_containers_$PARAM[window]" />
 			</control>
@@ -1649,7 +1644,7 @@
 		</definition>
 	</include>
 
-	<!-- As Kodi's Play would open it (GUIDialogVideoInfo.cpp:779-803); plugins keep Kodi's Play. -->
+	<!-- As Kodi's Play opens it (GUIDialogVideoInfo.cpp:779-803); plugins keep Kodi's Play. -->
 	<expression name="infoscreen_browse">[String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + Integer.IsGreater(ListItem.DBID,0) + !String.StartsWith(ListItem.FolderPath,plugin://)</expression>
 	<expression name="infoscreen_browse_artist">String.IsEqual(ListItem.DBType,artist) + Integer.IsGreater(ListItem.DBID,0)</expression>
 
@@ -1678,7 +1673,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.clearlogo))">ListItem.Art(tvshow.clearlogo)</value>
 	</variable>
 
-	<!-- Empty until 9300 lands: the dialog stays in memory, so 9300 opens on the last item's logo. -->
+	<!-- Empty until 9300 lands: the dialog stays in memory and would open on the last logo. -->
 	<variable name="texture_clearlogo_details">
 		<value condition="!$EXP[infoscreen_floor_current]" />
 		<value condition="!String.IsEmpty(Container(9300).ListItem.Art(clearlogo))">$INFO[Container(9300).ListItem.Art(clearlogo)]</value>
@@ -1715,7 +1710,6 @@
 		<value>$LOCALIZE[206]</value>
 	</variable>
 
-	<!-- One rail shared by item types that never open together. -->
 	<variable name="label_rail_episodes">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31201]</value>
 		<value>$INFO[ListItem.Season,$LOCALIZE[31217] ]</value>
@@ -1934,7 +1928,7 @@
 					<fadetime>transition_3x</fadetime>
 				</control>
 				<control type="button" id="$PARAM[id]">
-					<!-- Alpha only: a tile with no art can't take focus, and a move to it follows its own navigation on. -->
+					<!-- Alpha only: an artless tile can't focus, and a move passes through it. -->
 					<visible>$PARAM[condition]</visible>
 					<texturefocus />
 					<texturenofocus />
@@ -1950,10 +1944,10 @@
 					<!-- A bare id consumes the press, else Kodi closes the dialog. -->
 					<onback>$PARAM[back]</onback>
 					<onclick condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">SetProperty(infoscreen_art_zoom,$PARAM[register],home)</onclick>
-					<!-- 9402 goes back to its first item before it reloads, as a reload keeps the list's place. -->
+					<!-- 9402 goes to item 1 before it reloads, as a reload keeps its place. -->
 					<onclick condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + Integer.IsGreater(Container(9402).CurrentItem,1)">Control.Move(9402,$INFO[Container(9402).CurrentItem,-])</onclick>
 					<onclick condition="String.IsEmpty(Window(home).Property(infoscreen_art_zoom)) + Integer.IsGreater(Container(9402).CurrentItem,1)">Control.Move(9402,1)</onclick>
-					<!-- Conditions are read before either action runs (CGUIAction::ExecuteActions). -->
+					<!-- Conditions are read before either action (CGUIAction::ExecuteActions). -->
 					<onclick condition="!String.IsEmpty(Window(home).Property(infoscreen_art_zoom))">ClearProperty(infoscreen_art_zoom,home)</onclick>
 				</control>
 			</control>
@@ -2153,8 +2147,7 @@
 		</definition>
 	</include>
 
-	<!-- Each piece carries the gate in its own <visible>, so it gets its own entrance. -->
-	<!-- After the floor in the open's ring; plot via $INFO (ESCINFO quotes it) and last, as the helper cuts at &KEY=. -->
+	<!-- After the floor; plot via $INFO ($ESCINFO quotes) and last: the helper cuts at &KEY=. -->
 	<variable name="content_textrenderer_item">
 		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_plot_wikidata] + !$EXP[infoscreen_metadata_current]">wait</value>
 		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=special://skin/fonts/Onest-SemiBold.ttf&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=416&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
@@ -2179,7 +2172,7 @@
 	<expression name="infoscreen_band_focus">ControlGroup(4680).HasFocus()</expression>
 	<!-- 3600 counts its shown children that can take focus (GUIControlGroupList.cpp:487-491). -->
 	<expression name="story_band_rails">Integer.IsGreater(Container(3600).NumItems,0)</expression>
-	<!-- The band waits for TMDb: a later original language would push the focused chip off, as it scrolls only on focus. -->
+	<!-- Waits for TMDb, as the band scrolls only on focus and a late chip would push it off. -->
 	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row] + [String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) | Control.IsVisible(6047)]]</expression>
 
 	<variable name="texture_chips_hint_infoscreen">
@@ -2255,7 +2248,7 @@
 			<param name="condition" value="$EXP[infoscreen_plot_shown] + !$EXP[infoscreen_story_landing]" />
 			<param name="visible" value="$EXP[infoscreen_plot_shown] + $EXP[infoscreen_plot_wikidata]" />
 		</include>
-		<!-- After the details page and these stacks: the blocks above must read last frame's state. -->
+		<!-- After the details page and these stacks: the blocks above read last frame's state. -->
 		<include content="prb_wikidata_landing" />
 	</include>
 
@@ -2278,7 +2271,7 @@
 		<param name="top" />
 		<param name="visible" />
 		<definition>
-			<!-- A grouplist centres only a stack that fits, and a delayed Visible animation keeps its control out of the size. -->
+			<!-- Only a stack that fits is centred; a delayed Visible is left out of the size. -->
 			<include content="grp_stack">
 				<param name="entrance" value="efx_none" />
 				<param name="height" value="$PARAM[height]" />
@@ -2321,7 +2314,7 @@
 	</include>
 
 	<include name="grp_text_page_fit">
-		<!-- n lines are 59 + 50.5 × (n − 1) tall; each spacer adds that less 59, and its top that less 61. -->
+		<!-- n lines: 59 + 50.5 × (n − 1) tall; a spacer adds that less 59, its top less 61. -->
 		<include content="grp_stack_spacer">
 			<param name="condition" value="[$PARAM[visible]] + Integer.IsGreater(Container(9360).ListItem.Property(text_height),84) + !Integer.IsGreater(Container(9360).ListItem.Property(text_height),134)" />
 			<param name="top" value="-10" />
@@ -2367,7 +2360,7 @@
 				<visible>$PARAM[visible]</visible>
 				<left>$PARAM[left]</left>
 				<width>1280</width>
-				<!-- title_wide_xl draws 92 px lines hinted on whole pixels: line 2 ends at 205, line 3 starts at 207. -->
+				<!-- 92 px lines on whole pixels: line 2 ends at 205, line 3 starts at 207. -->
 				<height min="0" max="206">auto</height>
 				<autoscroll>false</autoscroll>
 				<label>$PARAM[label]</label>
@@ -2473,7 +2466,7 @@
 				<height>68</height>
 				<orientation>horizontal</orientation>
 				<itemgap>60</itemgap>
-				<!-- Focus lands on the first chip: the first column's focus scrolls the band to 0 (GUIControlGroup.cpp:180-205). -->
+				<!-- First chip: its focus scrolls the band to 0 (GUIControlGroup.cpp:180-205). -->
 				<defaultcontrol always="true">0</defaultcontrol>
 				<include content="efx_txt_entrance_conditional_delay1.5x">
 					<param name="condition" value="$PARAM[condition]" />
@@ -2491,7 +2484,7 @@
 		</definition>
 	</include>
 
-	<!-- A column's ends go to its neighbours; the band's links carry past an empty one (GUIControlGroupList.cpp:300-311). -->
+	<!-- Column ends lead to neighbours, past an empty one (GUIControlGroupList.cpp:300-311). -->
 	<include name="blk_story_columns_plot">
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[31184]" />
@@ -2626,7 +2619,7 @@
 		</include>
 	</include>
 
-	<!-- Their Down names the rails (3600), which picture info hasn't: a dead key there (GUIWindow.cpp:976-982). -->
+	<!-- Down names rails (3600), which picture info lacks: a dead key (GUIWindow.cpp:976-982). -->
 	<include name="blk_story_columns_painting">
 		<include content="grp_story_column">
 			<param name="caption" value="$LOCALIZE[31818]" />
@@ -2646,14 +2639,14 @@
 		</include>
 	</include>
 
-	<!-- A horizontal grouplist is as wide as its shown children, so the chips sit in a zero-width group. -->
+	<!-- A horizontal grouplist is as wide as its shown children, so the chips' group is 0 wide. -->
 	<include name="grp_story_column">
 		<param name="caption" />
-		<!-- Not nested content: Kodi fills <nested/> only one level down, and the chips' row is two down. -->
+		<!-- Not nested: Kodi fills <nested/> one level down only; the chips' row is two down. -->
 		<param name="chips" />
 		<param name="column" />
 		<param name="id" />
-		<!-- Brings back the chip it was left by; at the band's ends noop would wrap (GUIControlGroupList.cpp:286-288). -->
+		<!-- Back to the chip it left; at the ends noop wraps (GUIControlGroupList.cpp:286-288). -->
 		<param name="onleft" />
 		<!-- The next column's first chip, not its id, which would restore the chip it last had. -->
 		<param name="onright" />
@@ -2665,7 +2658,7 @@
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- A plain group: a grouplist's direct child has its Left and Right overwritten (GUIControlGroupList.cpp:327-328). -->
+				<!-- A grouplist sets its children's Left/Right (GUIControlGroupList.cpp:327). -->
 				<control type="group">
 					<left>0</left>
 					<width>0</width>
@@ -2675,7 +2668,7 @@
 						<height>38</height>
 						<orientation>horizontal</orientation>
 						<itemgap>15</itemgap>
-						<!-- The band's first chip on the way out, so it scrolls back to its start. -->
+						<!-- Via the band's first chip, so the band scrolls back to its start. -->
 						<onup>SetFocus(4680)</onup>
 						<onup>4611</onup>
 						<ondown condition="$EXP[story_band_rails]">SetFocus(4680)</ondown>
@@ -2944,7 +2937,7 @@
 		</definition>
 	</include>
 
-	<!-- Else the empty playlist: the dialog stays in memory, so the next item never opens on these songs. -->
+	<!-- Else the empty playlist: the dialog stays in memory and would open on these songs. -->
 	<variable name="content_tracks_item">
 		<!-- Flat: an album with several discs would list its discs at musicdb://albums/{id}/. -->
 		<value condition="$EXP[infoscreen_tracks]">musicdb://songs/?albumid=$INFO[ListItem.DBID]</value>
@@ -3031,7 +3024,7 @@
 		<value condition="Integer.IsGreater(Skin.String(like_threshold),0) + !Integer.IsLess(ListItem.UserRating,Skin.String(like_threshold))">♥</value>
 	</variable>
 
-	<!-- The playing song sets selectedcolor: a layout draws it as selected, and the label default is lemon_meringue. -->
+	<!-- Drawn as selected, the playing song sets selectedcolor (label default: lemon_meringue). -->
 	<include name="blk_infoscreen_tracks_row">
 		<param name="textcolor" default="ghosted" />
 		<definition>
@@ -3045,7 +3038,7 @@
 				<font>info</font>
 				<textcolor>ibis</textcolor>
 			</control>
-			<!-- A layout reads a texture once but a visible every frame, so two images let pause reach a built row. -->
+			<!-- A layout reads textures once, visibles every frame: two images let pause show. -->
 			<control type="image">
 				<visible>ListItem.IsPlaying + !Player.Paused</visible>
 				<top>-2</top>
@@ -3164,14 +3157,14 @@
 				<texture background="true">$VAR[texture_infoscreen_art_zoom]</texture>
 				<fadetime>transition_3x</fadetime>
 				<animation effect="zoom" center="auto" start="90" end="100" time="transition_1x" tween="cubic" easing="out" reversible="false">Visible</animation>
-				<!-- Held through the black's fade-out: Kodi pins the texture while Hidden runs (CGUIImage::UpdateInfo). -->
+				<!-- Held through the fade: Hidden pins the texture (CGUIImage::UpdateInfo). -->
 				<animation effect="slide" end="0,0" time="transition_0.5x" reversible="false">Hidden</animation>
 			</control>
 		</control>
 	</include>
 
 	<include name="blk_infoscreen_gallery">
-		<!-- Each tile carries the gate and its own Visible entrance; a gated group would hide the edges from them. -->
+		<!-- Each tile has the gate and its own Visible entrance; a gated group hides the edges. -->
 		<control type="group">
 			<include content="tpl_infoscreen_bento">
 				<param name="condition" value="$EXP[infoscreen_gallery_keyart]" />
