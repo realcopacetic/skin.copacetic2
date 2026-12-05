@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Notes: coding-notes/copacetic/skin/jumpbar.md -->
+	<!-- Jumpbar: the letter button and page track beside a view, and their navigation. -->
 
-	<expression name="jumpbar_entry">$EXP[jumpbutton_visible] | $EXP[jumpbar_entry_bar]</expression><!-- a jumpbar to go to: the button or the bar -->
+	<expression name="jumpbar_entry">$EXP[jumpbutton_visible] | $EXP[jumpbar_entry_bar]</expression>
 	<expression name="jumpbar_entry_bar">!$EXP[jumpbutton_visible] + $EXP[jumpbar_ready]</expression>
 	<expression name="jumpbar_hasfocus">Control.HasFocus(63) | Control.HasFocus(62)</expression>
-	<expression name="jumpbar_ready">Integer.IsGreater(Container.NumPages,1)</expression><!-- longer than one page: HasPrevious is only "past item 1" on a fixedlist, so a 3-item strip showed the bar from item 2 -->
+	<!-- More than one page: on a fixedlist HasPrevious only means past item 1. -->
+	<expression name="jumpbar_ready">Integer.IsGreater(Container.NumPages,1)</expression>
 	<expression name="jumpbar_visible">$EXP[jumpbar_hasfocus] | Container.Scrolling</expression>
 	<expression name="jumpbutton_ready">Integer.IsGreater(Container.NumItems,25) + !String.IsEmpty(ListItem.SortLetter)</expression>
 	<expression name="jumpbutton_visible">$EXP[jumpbutton_ready] + !$EXP[sort_letter_noise]</expression>
-	<expression name="sort_letter_noise">String.IsEqual(Container.SortMethod,$LOCALIZE[590]) | String.IsEqual(Container.SortMethod,$LOCALIZE[570]) | String.IsEqual(Container.SortMethod,$LOCALIZE[568]) | String.IsEqual(Container.SortMethod,$LOCALIZE[562]) | String.IsEqual(Container.SortMethod,$LOCALIZE[180]) | String.IsEqual(Container.SortMethod,$LOCALIZE[20074]) | String.IsEqual(Container.SortMethod,$LOCALIZE[20359]) | String.IsEqual(Container.SortMethod,$LOCALIZE[554]) | String.IsEqual(Container.SortMethod,$LOCALIZE[559]) | String.IsEqual(Container.SortMethod,$LOCALIZE[552]) | String.IsEqual(Container.SortMethod,$LOCALIZE[553])</expression><!-- random, date added, last played, year, duration, mpaa, episode, track, playlist, date, size: first-char jump groups are meaningless for these -->
+	<!-- Sorts whose first-character groups mean nothing (random, dates, numbers, sizes). -->
+	<expression name="sort_letter_noise">String.IsEqual(Container.SortMethod,$LOCALIZE[590]) | String.IsEqual(Container.SortMethod,$LOCALIZE[570]) | String.IsEqual(Container.SortMethod,$LOCALIZE[568]) | String.IsEqual(Container.SortMethod,$LOCALIZE[562]) | String.IsEqual(Container.SortMethod,$LOCALIZE[180]) | String.IsEqual(Container.SortMethod,$LOCALIZE[20074]) | String.IsEqual(Container.SortMethod,$LOCALIZE[20359]) | String.IsEqual(Container.SortMethod,$LOCALIZE[554]) | String.IsEqual(Container.SortMethod,$LOCALIZE[559]) | String.IsEqual(Container.SortMethod,$LOCALIZE[552]) | String.IsEqual(Container.SortMethod,$LOCALIZE[553])</expression>
 
-	<variable name="label_jumpbutton"><!-- true values for digit sorts; SortLetter is first char of GetSortLabel() uppercased, so 10 reads "1" without this; a 0 reads empty, so SortLetter's "0" takes over -->
+	<!-- SortLetter is the sort label's first character, so digit sorts need their value here. -->
+	<variable name="label_jumpbutton">
 		<value condition="String.IsEqual(Container.SortMethod,$LOCALIZE[567]) + !String.IsEmpty(ListItem.PlayCount)">$INFO[ListItem.PlayCount]</value>
 		<value condition="String.IsEqual(Container.SortMethod,$LOCALIZE[38077])">$INFO[ListItem.TotalDiscs]</value>
 		<value condition="String.IsEqual(Container.SortMethod,$LOCALIZE[563]) + !String.IsEmpty(ListItem.Rating)">$INFO[ListItem.Rating]</value>
@@ -19,7 +22,8 @@
 		<value>$INFO[ListItem.SortLetter]</value>
 	</variable>
 
-	<include name="efx_jumpbar_fade"><!-- instant entrance via focus; delayed while scrolling to skip single-step flashes -->
+	<!-- Delayed while scrolling, so single steps don't flash. -->
+	<include name="efx_jumpbar_fade">
 		<include content="ani_visible_fade1x">
 			<param name="condition" value="!Container.Scrolling" />
 		</include>
@@ -28,13 +32,13 @@
 		</include>
 	</include>
 
-	<include name="efx_jumpbar_blank"><!-- A bar-driven move blanks the view at once; it fades back in over 1x once the flight latch 5004 drops -->
+	<include name="efx_jumpbar_blank">
 		<include content="ani_conditional_fade1x">
 			<param name="condition" value="!Control.IsVisible(5004)" />
 		</include>
 	</include>
 
-	<include name="blk_jumpbar"><!-- window param required; no default -->
+	<include name="blk_jumpbar">
 		<include content="tpl_jumpbar">
 			<param name="orientation" value="horizontal" />
 			<param name="window" value="$PARAM[window]" />
@@ -61,8 +65,9 @@
 		<definition>
 			<control type="group" id="61">
 				<visible>$EXP[jumpbar_ready] | $EXP[jumpbutton_visible]</visible>
-				<nested /><!-- geometry and orientation gate from the call site; explicit width/height required (notes: Track) -->
-				<control type="image"><!-- track: always ghosted10; separate from the scrollbar, whose fadediffuse would multiply it along with the nib -->
+				<nested />
+				<!-- Separate from the scrollbar, whose fadediffuse would dim the track along with the nib. -->
+				<control type="image">
 					<visible>$EXP[jumpbar_visible]</visible>
 					<left>1</left>
 					<right>1</right>
@@ -71,7 +76,8 @@
 					<texture colordiffuse="ghosted10">common/white.png</texture>
 					<include content="efx_jumpbar_fade" />
 				</control>
-				<control type="scrollbar" id="60"><!-- nib only: colour comes from two zero-time fadediffuses; visual only, 63 owns the keys (notes: Scrollbar nib) -->
+				<!-- Visual only: 63 owns the keys. -->
+				<control type="scrollbar" id="60">
 					<visible>$EXP[jumpbar_visible]</visible>
 					<enable>false</enable>
 					<include content="efx_jumpbar_fade" />
@@ -82,7 +88,7 @@
 					<texturesliderbar colordiffuse="ghosted">common/white.png</texturesliderbar>
 					<texturesliderbarfocus />
 				</control>
-				<control type="button" id="63"><!-- track focus proxy: owns the paging keys; inside 61 so it is orientation-gated and sized to the track -->
+				<control type="button" id="63">
 					<visible allowhiddenfocus="true">$EXP[jumpbar_visible]</visible>
 					<width>100%</width>
 					<height>100%</height>
@@ -90,17 +96,18 @@
 					<texturenofocus />
 					<onback>50</onback>
 					<onfocus>SetProperty(from_interlude,true,home)</onfocus>
-					<onfocus condition="String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus><!-- a trailer request still on its way isn't wanted on the bar; as the rail's, only while pending, so a played mark survives -->
+					<!-- Only while pending, so a played trailer's mark survives. -->
+					<onfocus condition="String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
 					<onfocus condition="String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
 					<include content="atr_typewriter_jump_reset" />
-					<include content="atr_serve_move"><!-- the view moved while its focused layout had no focus -->
+					<include content="atr_serve_move">
 						<param name="condition" value="Container.OnPrevious | Container.OnNext" />
-						<param name="container" value="$INFO[Window(home).Property(artwork_cursor_primary)]" /><!-- the view: the cursor names it -->
+						<param name="container" value="$INFO[Window(home).Property(artwork_cursor_primary)]" />
 						<param name="position" value="$INFO[Container.CurrentItem]" />
 					</include>
 					<include content="atr_navigation_jumpbar_$PARAM[orientation]" />
 				</control>
-				<include content="blk_jumpbutton"><!-- fixed in the middle of the track, one per orientation; the nib alone marks the position (notes: Jump button) -->
+				<include content="blk_jumpbutton">
 					<param name="window" value="$PARAM[window]" />
 				</include>
 			</control>
@@ -119,7 +126,8 @@
 				<align>center</align>
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
-				<label>$VAR[label_jumpbutton]</label><!-- a button redraws its label every frame, so the letter follows the item with no plugin run -->
+				<!-- A button redraws its label every frame, so the letter follows the item with no plugin run. -->
+				<label>$VAR[label_jumpbutton]</label>
 				<font>scroll_letter</font>
 				<textcolor>ghosted</textcolor>
 				<focusedcolor>gunmetal</focusedcolor>
@@ -127,12 +135,12 @@
 				<texturenofocus colordiffuse="squidink">controls/ScrollIndicator.png</texturenofocus>
 				<onback>50</onback>
 				<onfocus>SetProperty(from_interlude,true,home)</onfocus>
-				<onfocus condition="String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus><!-- as on 63 -->
+				<onfocus condition="String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
 				<onfocus condition="String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
 				<include content="atr_typewriter_jump_reset" />
-				<include content="atr_serve_move"><!-- as on 63 -->
+				<include content="atr_serve_move">
 					<param name="condition" value="Container.OnPrevious | Container.OnNext" />
-					<param name="container" value="$INFO[Window(home).Property(artwork_cursor_primary)]" /><!-- the view: the cursor names it -->
+					<param name="container" value="$INFO[Window(home).Property(artwork_cursor_primary)]" />
 					<param name="position" value="$INFO[Container.CurrentItem]" />
 				</include>
 				<include content="efx_jumpbar_fade" />
@@ -146,7 +154,7 @@
 		</definition>
 	</include>
 
-	<include name="atr_navigation_jumpbutton"><!-- letters run along the bar axis; the cross axis goes home or to the track (notes: atr_navigation_jumpbutton) -->
+	<include name="atr_navigation_jumpbutton">
 		<param name="window" />
 		<definition>
 			<onup condition="$EXP[layout_vertical_$PARAM[window]]">SetFocus(50)</onup>
@@ -170,10 +178,10 @@
 		</definition>
 	</include>
 
-	<include name="atr_navigation_jumpbar_horizontal"><!-- track = floor: pages with left/right through the 50 bounce; up = back to 62, down = wrap to primary -->
+	<include name="atr_navigation_jumpbar_horizontal">
 		<onup condition="$EXP[jumpbutton_visible]">62</onup>
 		<onup condition="!$EXP[jumpbutton_visible]">50</onup>
-		<ondown>50</ondown><!-- wrap to primary -->
+		<ondown>50</ondown>
 		<onleft>SetFocus(50)</onleft>
 		<onleft>Action(PageUp)</onleft>
 		<onleft>SetFocus(63)</onleft>
@@ -182,7 +190,7 @@
 		<onright>SetFocus(63)</onright>
 	</include>
 
-	<include name="atr_navigation_jumpbar_vertical"><!-- track = floor: pages with up/down through the 50 bounce; left = back to 62, right = wrap to primary -->
+	<include name="atr_navigation_jumpbar_vertical">
 		<onup>SetFocus(50)</onup>
 		<onup>Action(PageUp)</onup>
 		<onup>SetFocus(63)</onup>
@@ -191,19 +199,21 @@
 		<ondown>SetFocus(63)</ondown>
 		<onleft condition="$EXP[jumpbutton_visible]">62</onleft>
 		<onleft condition="!$EXP[jumpbutton_visible]">50</onleft>
-		<onright>50</onright><!-- wrap to primary -->
+		<onright>50</onright>
 	</include>
 
 	<include name="btn_jumpbar_redirect">
-		<control type="button" id="4605"><!-- focus setter for the jumpbar, secondary route only (notes: Focus setter) -->
+		<control type="button" id="4605">
 			<visible allowhiddenfocus="true">false</visible>
-			<hitrect x="0" y="0" w="-1" h="-1" /><!-- no mouse target: unsized, it would catch the pointer (M519) -->
+			<!-- Unsized, it would catch the pointer. -->
+			<hitrect x="0" y="0" w="-1" h="-1" />
 			<onfocus>SetProperty(jumpbar_pending,true,home)</onfocus>
 			<onfocus>SetFocus(4100)</onfocus>
 		</control>
 	</include>
 
-	<include name="atr_jumpbar_entry"><!-- consumes jumpbar_pending after region reset: place AFTER atr_region_reset in the view container -->
+	<!-- Place after atr_region_reset in the view container: it consumes jumpbar_pending after the reset. -->
+	<include name="atr_jumpbar_entry">
 		<onfocus condition="String.IsEqual(Window(home).Property(jumpbar_pending),true) + $EXP[jumpbutton_visible]">SetFocus(62)</onfocus>
 		<onfocus condition="String.IsEqual(Window(home).Property(jumpbar_pending),true) + $EXP[jumpbar_entry_bar]">SetFocus(63)</onfocus>
 		<onfocus>ClearProperty(jumpbar_pending,home)</onfocus>
