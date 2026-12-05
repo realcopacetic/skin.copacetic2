@@ -207,3 +207,38 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Window scaffolding: tpl_window, window transitions and the shared window expressions.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### include `efx_window_arrive_conditional`
+
+- L32: At window open a Conditional is only applied or reset, so the condition must be false there.
+  - now: At window open a Conditional is only applied or reset, so it must be false then.
+
+### include `atr_infoscreen_rest`
+
+- L62: Nested variables share their conditions, so a window under an info dialog stops processing.
+  - now: Nested variables share conditions, so a window under an info dialog stops processing.
+
+### include `tpl_window`
+
+- L103: Must match progressbar in mappings_windows.json, which builds the bar's expressions.
+  - now: Must match mappings_windows.json's progressbar, which builds the bar's expressions.
+- L121: Window.Is reads the loading dialog: it is registered before its init (GUIDialog.cpp).
+  - now: Window.Is reads the loading dialog, registered before its init (GUIDialog.cpp).
+- L123: Before the probes, so the eyebrow's probe 6031 reads its count in the same frame.
+  - now: Before the probes, so the eyebrow's probe 6031 reads its count that frame.
+- L134: Before its readers (9000, 9010, 9020, 9300), so they see its state in the same frame.
+  - now: Before its readers (9000, 9010, 9020, 9300), so they see its state that frame.
+- L169: After 9300 updates and before every payload reader, so all see one frame's value.
+  - now: After 9300 updates, before every payload reader, so all read one frame's value.
+- L181: Holds the window's darken at init, so the blur opens at the view's level, not white.
+  - now: Holds the window's darken at init, so the blur opens at the view's level.
+- L194: The open's clock is stamped before the window loads, so a first open's arrive would be spent.
+  - now: The open's clock is stamped before load, so a first open's arrive is spent.
+- L259: Under a closing dialog SetHidden reaches the dialog; info dialogs share the token, so not there.
+  - now: SetHidden reaches a closing dialog; info dialogs share the token.
+- L277: Last: a group draws its children in order, so the view menu covers everything above.
+  - now: Last: a group draws children in order, so the view menu covers all above.

@@ -33,3 +33,16 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 ## Layout pass (Ash, 5 Dec)
 
 - music player pill
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L3: A window-level visible condition makes this dialog modeless: Kodi opens and closes it and it takes no input.
+  - now: A window-level visible makes this dialog modeless: Kodi opens and closes it, no input.
+- L4: Opens only once the start-up busy spinner has gone, so the entrance isn't spent in the stall.
+  - now: Opens only once the start-up busy spinner has gone, so the entrance isn't spent in it.
+- L6: Above the info dialogs, which can open after it; under the slider, volume, progress and notification.
+  - now: Over info dialogs, which can open after it; under slider, volume, progress, toast.

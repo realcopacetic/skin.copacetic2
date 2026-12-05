@@ -211,3 +211,51 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Backgrounds: blur, darken ladders, the blur hold and the slideshow floor.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### variable `texture_blur`
+
+- L4: Ahead of 9300 and 9400, which hold the last visit's items until this visit's first serve.
+  - now: Ahead of 9300 and 9400, which hold the last visit's items until this visit's serve.
+
+### expression `blur_hold_dialog`
+
+- L25: An action's Container(9300) reads the topmost modal dialog's; Window.Is reads the same dialog.
+  - now: An action's Container(9300) reads the topmost modal dialog's; so does Window.Is.
+
+### include `atr_blur_hold_exit`
+
+- L29: Before any unload row that changes the visit; quoted whole, as a path may carry a comma.
+  - now: Before any unload row that changes the visit; quoted whole, as a path may hold a comma.
+
+### include `atr_blur_hold_release`
+
+- L40: Ends a replaced hold before the stamp moves the visit on, or it would come back until the next serve.
+  - now: Ends a replaced hold before the stamp moves the visit on, or it returns until a serve.
+
+### include `efx_multiart_darken`
+
+- L108: The hold first: a kept window's 9400 can still match its 9300 from the last visit.
+  - now: The hold first: a kept window's 9400 can still match last visit's 9300.
+
+### include `img_blur_slideshow`
+
+- L146: A group's fadediffuse tints its children, so one ladder covers both slide copies.
+  - now: A group's fadediffuse tints its children: one ladder covers both slides.
+
+### include `img_blur_background`
+
+- L179: Kodi fades each image in a group on its own, so a second copy at 95 % would let light through.
+  - now: Kodi fades each image in a group alone: a second copy at 95 % lets light through.
+- L225: A group's fadediffuse tints its children, so one ladder covers both copies.
+  - now: A group's fadediffuse tints its children: one ladder for both copies.
+- L232: A multiplier of fadetime: the tween must ride the whole crossfade.
+  - now: A multiplier of fadetime: the tween rides the whole crossfade.
+
+### include `img_blur_floored`
+
+- L261: On 5307's clock: a hold timed here would replay under an opaque live layer after a freeze.
+  - now: On 5307's clock, or it replays under the live layer after a freeze.

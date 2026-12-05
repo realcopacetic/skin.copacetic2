@@ -55,3 +55,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Slider dialog, also the game OSD's volume (gamevolume).
   - now: sliderdialog; also gamevolume, the game OSD's volume, which draws the volume pill instead
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L22: Off screen so the mouse can't click it: a pointer is inverse-transformed before the hit test.
+  - now: Off screen so the mouse can't click it: a pointer is inverse-transformed first.

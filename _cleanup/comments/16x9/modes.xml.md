@@ -223,3 +223,53 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Window modes: media, hub, Home and the info dialogs' hubs.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### include `blk_viewmenu_media`
+
+- L42: Last in tpl_window's content group, so the menu draws over the spotlight and breadcrumb.
+  - now: Last in tpl_window's content group, so the menu draws over spotlight and breadcrumb.
+
+### include `blk_screensaver`
+
+- L98: No mouse target: unsized it takes the top 120 px, and w/h 0 still hits the corner.
+  - now: No mouse target: unsized it takes the top 120 px, and w/h 0 hits the corner.
+- L109: The landing write then runs from Process, not at window init, so the arrive plays.
+  - now: The landing write then runs from Process, not window init, so the arrive plays.
+- L111: A skin reload refocuses this after onload, so Home's content shows without a key.
+  - now: A skin reload refocuses this after onload, so content shows without a key.
+
+### include `home_bar`
+
+- L239: Deferred: parked Back dispatch must retire before the modal opens, else it fires PreviousWindow.
+  - now: Deferred, or parked Back dispatch fires PreviousWindow as the modal opens.
+
+### include `home_switcher`
+
+- L268: Focused for a frame: mainmenu_hasfocus and the bar count it as the menu, so neither blinks.
+  - now: Focused a frame; mainmenu_hasfocus and the bar count it as menu: no blink.
+
+### include `home_panel`
+
+- L301: Deferred: parked Back dispatch must retire before the modal opens, else it fires PreviousWindow.
+  - now: Deferred, or parked Back dispatch fires PreviousWindow as the modal opens.
+
+### include `blk_hub_movieinformation`
+
+- L311: A visible on a wrapper, not an include condition: Kodi reloads a dialog whose include conditions change.
+  - now: A wrapper's visible, not an include condition: Kodi reloads a dialog when those change.
+
+### include `blk_hub_musicinformation`
+
+- L338: Window.Is reads the loading dialog, as Kodi registers a dialog before its init, so neither reloads.
+  - now: Window.Is reads the loading dialog (registered before its init), so neither reloads.
+- L340: The gate on the block, not the wrapper: Kodi still expands a skipped call's payload.
+  - now: Gate the block, not the wrapper: Kodi still expands a skipped call's payload.
+
+### include `ctn_infoscreen_list`
+
+- L385: Kodi binds music info's own list here (GUIDialogMusicInfo.cpp); read by the details page, never shown.
+  - now: Kodi binds music info's list here (GUIDialogMusicInfo.cpp); read, never shown.

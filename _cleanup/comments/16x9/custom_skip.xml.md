@@ -41,3 +41,14 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 ## Layout pass (Ash, 5 Dec)
 
 - skip
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L11: Once dismissed, the button doesn't return until the playhead leaves the segment or seeks back.
+  - now: Once dismissed, it stays away until the playhead leaves the segment or seeks back.
+- L21: Seeks by time: PlayerControl(Next) would go to the playlist and play Play next's queued episode.
+  - now: Seeks by time: PlayerControl(Next) would play Play next's queued episode.

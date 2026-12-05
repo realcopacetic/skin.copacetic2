@@ -25,3 +25,19 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L69: Kodi binds add-on info's list 50 after <onload>, at item 0; the music OSD resets its own; the artist page is no info dialog
   - kept as: Kodi binds add-on info's list 50 after onload, at item 0.
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (file top)
+
+- L6: Info dialog rail containers, their layouts and the rails_reset list.
+  - removed
+
+### include `infoscreen_layouts_{window}`
+
+- L46: The rail's own visible, so a layer for another item type is never processed.
+  - now: The rail's own visible, so another item type's layer is never processed.
+- L63: Each row's $INFO reads the writes before it; its condition is read before any row runs.
+  - now: Each row's $INFO reads the rows before it; conditions are read before any row runs.

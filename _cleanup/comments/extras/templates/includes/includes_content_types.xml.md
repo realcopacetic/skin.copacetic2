@@ -8,3 +8,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 		     templates_from), so the row slides as theirs does; listings and list, which no widget has, line the label up with the
 		     view's titles. Built from the view setting, so a view change rebuilds it
   - kept as: Built from the view setting, so a view change rebuilds it.
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (file top)
+
+- L6: Season tab row (blk_season_tabs), lined up with each view's titles.
+  - removed

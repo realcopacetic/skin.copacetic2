@@ -201,3 +201,27 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Pictures and slideshow: the paused pill, picture labels and shaped previews.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### variable `texture_slideshow_picture`
+
+- L10: Kodi's Path is the picture's folder, slash included, with any user name and password cut.
+  - now: Kodi's Path is the picture's folder, slash included, with any user and password cut.
+
+### variable `label_slideshow_title`
+
+- L20: Most cameras write no headline or caption, so this is usually the file name.
+  - removed
+
+### include `blk_slideshow_pill`
+
+- L78: A list keeps its last item while it updates, so a step to another picture drops to the floor.
+  - now: An updating list keeps its item, so a new picture drops to floor.
+
+### include `img_pictures_shaped`
+
+- L248: No fadetime: an image whose texture changes as it hides would redraw the old one on reveal.
+  - now: No fadetime: an image whose texture changes as it hides redraws the old one on reveal.

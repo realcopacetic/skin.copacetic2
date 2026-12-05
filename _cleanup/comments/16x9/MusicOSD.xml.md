@@ -43,3 +43,16 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Music OSD: grid and seek bar over the visualisation, with rails below and lyrics to the right.
   - now: musicosd
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L3: Kodi keeps this dialog's last selection, so the Playlist rail is set back to the playing song.
+  - now: Kodi keeps this dialog's last selection, so the Playlist rail goes to the playing song.
+- L21: No zorder, as Kodi's dialogs' default, so menus and info dialogs opened over it draw over it.
+  - now: No zorder, Kodi's dialog default, so menus and info dialogs opened over it draw over.
+- L28: Kodi loads this dialog after the frame's time is taken, so this fade starts on the next frame.
+  - now: Kodi loads this after the frame's time is taken; the fade starts next frame.

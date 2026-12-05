@@ -14,3 +14,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L24: Step n holds from n s left: zoom n/(n+1), so the open leg and the applied steps multiply to n/L.
 		     A seek back reverses the steps; a seek forward runs them together over 1 s.
   - kept as: Step n zooms n/(n+1), so the open leg and the applied steps multiply to n/L.
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (file top)
+
+- L6: Play next countdown steps, one per second of Player.TimeRemaining.
+  - removed

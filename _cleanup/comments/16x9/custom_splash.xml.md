@@ -37,3 +37,16 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 ## Layout pass (Ash, 5 Dec)
 
 - splash
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L3: A window-level visible condition makes this dialog modeless: Kodi opens and closes it and it takes no input.
+  - now: A window-level visible makes this dialog modeless: Kodi opens and closes it, no input.
+- L14: The reload's end clears the property as the close fade starts, so this stays out for that fade.
+  - now: The reload's end clears the property as the close fade starts; stay out for it.
+- L26: The reload's end clears the property as the close fade starts, so this stays up for that fade.
+  - now: The reload's end clears the property as the close fade starts; stay up for it.

@@ -93,3 +93,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 ## Layout pass (Ash, 5 Dec)
 
 - artist page
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L4: Same zorder as picture info: a tie draws in open order, so its dialogs at 2 draw over it.
+  - now: Same zorder as picture info: a tie draws in open order, so its dialogs at 2 draw over.

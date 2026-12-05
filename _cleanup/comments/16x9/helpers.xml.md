@@ -228,3 +228,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Helper plugin lists: served details, artwork, multiart, progress bar and typewriter.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### expression `serve_pending_6900`
+
+- L38: A probe's request its list hasn't answered: not empty, wait or none, and not the list's params.
+  - now: A probe's request its list hasn't answered: not empty, wait, none or the list's params.

@@ -75,3 +75,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Progress-row, next-airing and now-playing labels.
   - removed
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### variable `label_next_air`
+
+- L38: Italian elides its article before 1, 8, 11 and vowel days; Integer.IsEqual reads the leading day.
+  - now: Italian elides its article before 1, 8, 11 and vowel days; IsEqual reads the day.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<variable name="texture_blur">
-		<!-- Ahead of 9300 and 9400, which hold the last visit's items until this visit's first serve. -->
+		<!-- Ahead of 9300 and 9400, which hold the last visit's items until this visit's serve. -->
 		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold)]</value>
 		<!-- Same radius as the base, so slide 0 resolves to the base's cache path. -->
 		<value condition="$EXP[blur_band_source_backstage] + !String.IsEmpty(Container(9400).ListItem.Art(background))">$INFO[Container(9400).ListItem.Art(background)]</value>
@@ -22,11 +22,11 @@
 	<expression name="blur_hold">!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(musicosd)</expression>
 	<!-- Read only as a window closes and in its unload: Kodi names the next window before both. -->
 	<expression name="blur_hold_next">[[Window.Next(home) + String.IsEmpty(Window(home).Property(home_slideshow))] | Window.Next(videos) | Window.Next(music) | Window.Next(pictures) | Window.Next(programs) | Window.Next(games) | Window.Next(addonbrowser) | Window.Next(favouritesbrowser) | Window.Next(musicplaylist) | Window.Next(videoplaylist) | Window.Next(visualisation)] + String.IsEmpty(Window(home).Property(addoninfo_exit))</expression>
-	<!-- An action's Container(9300) reads the topmost modal dialog's; Window.Is reads the same dialog. -->
+	<!-- An action's Container(9300) reads the topmost modal dialog's; so does Window.Is. -->
 	<expression name="blur_hold_dialog">Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(addoninformation) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(musicosd)</expression>
 	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression>
 
-	<!-- Before any unload row that changes the visit; quoted whole, as a path may carry a comma. -->
+	<!-- Before any unload row that changes the visit; quoted whole, as a path may hold a comma. -->
 	<include name="atr_blur_hold_exit">
 		<!-- The darken first: darken_blur reads blur_hold, which the row below rewrites. -->
 		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold_darken,"$VAR[darken_blur]",home)</onunload>
@@ -37,7 +37,7 @@
 		<onunload condition="!String.IsEmpty(Window(home).Property(addoninfo_exit))">ClearProperty(addoninfo_exit,home)</onunload>
 	</include>
 
-	<!-- Ends a replaced hold before the stamp moves the visit on, or it would come back until the next serve. -->
+	<!-- Ends a replaced hold before the stamp moves the visit on, or it returns until a serve. -->
 	<include name="atr_blur_hold_release">
 		<onfocus condition="!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog] + !String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))">ClearProperty(blur_hold,home)</onfocus>
 	</include>
@@ -105,7 +105,7 @@
 		<definition>
 			<include content="efx_art_darken">
 				<param name="condition" value="![$PARAM[condition_multiart]] + ![$PARAM[condition_bridge]]" />
-				<!-- The hold first: a kept window's 9400 can still match its 9300 from the last visit. -->
+				<!-- The hold first: a kept window's 9400 can still match last visit's 9300. -->
 				<param name="condition_alt" value="[$PARAM[condition_multiart]] + ![$PARAM[condition_bridge]]" />
 				<param name="condition_bridge" value="$PARAM[condition_bridge]" />
 				<param name="target" value="$PARAM[target]" />
@@ -143,7 +143,7 @@
 						<param name="diffuse" value="$PARAM[diffuse]" />
 					</include>
 				</control>
-				<!-- A group's fadediffuse tints its children, so one ladder covers both slide copies. -->
+				<!-- A group's fadediffuse tints its children: one ladder covers both slides. -->
 				<control type="group">
 					<include content="efx_art_darken">
 						<param name="target" value="Window(home).Property(slideshow_darken)" />
@@ -176,7 +176,7 @@
 		<!-- A mount whose entry is Visible passes false, as the first Visible animation wins. -->
 		<param name="cold_entry" default="true" />
 		<param name="colordiffuse" default="ffffffff" />
-		<!-- Kodi fades each image in a group on its own, so a second copy at 95 % would let light through. -->
+		<!-- Kodi fades each image in a group alone: a second copy at 95 % lets light through. -->
 		<param name="copy_0x" default="true" />
 		<param name="darken_condition_multiart" default="$EXP[blur_band_source_backstage]" />
 		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" />
@@ -222,14 +222,14 @@
 						<param name="reversible" value="true" />
 						<param name="time" value="3x" />
 					</include>
-					<!-- A group's fadediffuse tints its children, so one ladder covers both copies. -->
+					<!-- A group's fadediffuse tints its children: one ladder for both copies. -->
 					<control type="group">
 						<include content="efx_multiart_darken">
 							<param name="condition_bridge" value="$EXP[blur_held]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
 							<param name="target" value="$PARAM[darken_target]" />
 							<param name="target_multiart" value="$PARAM[darken_target_multiart]" />
-							<!-- A multiplier of fadetime: the tween must ride the whole crossfade. -->
+							<!-- A multiplier of fadetime: the tween rides the whole crossfade. -->
 							<param name="time" value="3x" />
 						</include>
 						<!-- Always under the fading copy, filling the fadetime dip. -->
@@ -258,7 +258,7 @@
 				<param name="visible" value="$PARAM[visible]" />
 				<!-- Alpha, not visible, so its images stay processed and free on resident. -->
 				<control type="group">
-					<!-- On 5307's clock: a hold timed here would replay under an opaque live layer after a freeze. -->
+					<!-- On 5307's clock, or it replays under the live layer after a freeze. -->
 					<include content="ani_{type}_fade">
 						<param name="condition" value="Control.IsVisible(5307)" />
 						<param name="end" value="0" />

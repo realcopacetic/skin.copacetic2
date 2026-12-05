@@ -27,3 +27,14 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 ## `params_progressbar_grid_infoscreen`
 
 - L91: The progress bar under the focused grid cell, as Home's and search's grid rails (params_progressbar_grid_widgets); the rails' grid_top matches the grid mapping's top.
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (file top)
+
+- L21: A horizontal panel's Down steps down the column first (GUIPanelContainer::MoveRight).
+  - now: A horizontal panel's Down goes down the column first (GUIPanelContainer).
+- L46: Kodi refreshes every container on open, hidden or not; a hidden rail's IsUpdating and NumItems then hold.
+  - now: Kodi refreshes hidden containers on open; their IsUpdating and NumItems then hold.

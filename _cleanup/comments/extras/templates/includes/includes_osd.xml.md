@@ -15,3 +15,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L42: Kodi's thumbs load late, chapters' most: black and the rail's icon till then
 
 - L44: the OSD's, now on top; it may have kept a rail's focus under the dialog
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (file top)
+
+- L6: Video OSD rail containers and the bookmarks rail.
+  - removed

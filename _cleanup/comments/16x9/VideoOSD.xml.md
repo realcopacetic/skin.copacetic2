@@ -24,3 +24,12 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Video OSD: black bars, top bar, button row and seek bar, with a live TV branch.
   - now: videoosd
+
+## R5 (re-cut)
+
+Line numbers from main `1664637`.
+
+### (window)
+
+- L3: The live TV branch is an include condition: the OSD is kept in memory and reloads when it changes.
+  - now: Live TV is an include condition: the OSD is kept in memory and reloads when it changes.
