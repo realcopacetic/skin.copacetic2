@@ -10,3 +10,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L6: Consumed: WindowOpen already read it
   - kept as: Consumed: WindowOpen already read it.
+
+## Layout pass (Ash, 5 Dec)
+
+- Skin settings shell window: up while the editor dialog is open.

@@ -29,3 +29,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Music player pill: the centre-berth pill for the playing song.
   - now: music player pill
+
+## Layout pass (Ash, 5 Dec)
+
+- music player pill
