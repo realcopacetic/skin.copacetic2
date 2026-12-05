@@ -60,3 +60,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 - L137: a work on the artist page's gallery rail: Save to Pictures, Save to…
 
 - L145: the item's type, live or stashed: the breadcrumb's conditions compare against it
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Context menu (contextmenu): the item's thumb and breadcrumb beside the choice rows.
+  - now: contextmenu

@@ -20,3 +20,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: Kodi sets 400's filename (CGUIDialogKaiToast); its own three status icons move to the icon slot.
 
 - L24: fits the thumb; the icon leaves 33 spare
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Notification toast: a pill in the centre berth.
+  - now: notification

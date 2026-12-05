@@ -21,3 +21,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
   - kept as: Kodi has no cancel key here; Back cancels.
 - L181: backspace, level with the field
 - L191: done, in the keyboard's done slot
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Numeric input: the keyboard's shell with a 3 x 4 keypad; Kodi drives keys 10-23 by id and writes the value into label 4.
+  - now: numericinput: Kodi drives keys 10-23 by id and writes the value into label 4

@@ -12,3 +12,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: Kodi's collage for a folder of four or more pictures with no folder.jpg sits on a black plate.
 
 - L15: Listings' picture bar: the picture's size
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Pictures window.
+  - now: pictures

@@ -17,3 +17,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L9: as the bookmarks rail: over VideoOSD (3)
 
 - L12: 1: PVR info opens over it (notes: pvr-info.md, Draw order)
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: PVR channels OSD: a rail of channels over the video OSD, else a side panel, with the focused channel's guide.
+  - now: pvrosdchannels

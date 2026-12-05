@@ -67,3 +67,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
   - kept as: The game dialogs have no cancel of their own, so a close keeps the choice, as Back does.
 
 - L125: a pair ends on row 3 instead of centring
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Select dialogs (selectdialog, selectvideoversion, selectvideoextra) and the game select and saves dialogs.
+  - now: selectdialog, selectvideoversion, selectvideoextra; the game dialogs gamevideofilter, gamestretchmode, gamevideorotation, ingamesaves, gamesaves

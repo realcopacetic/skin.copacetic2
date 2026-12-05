@@ -12,3 +12,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L11: heading set by Kodi; tpl_confirm reads it with Control.GetLabel
   - kept as: Kodi sets the heading; tpl_confirm reads it with Control.GetLabel.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Confirm, OK and progress dialogs, also loaded for Kodi's play/eject and gamepad dialogs.
+  - now: yesnodialog, okdialog, progressdialog; Kodi's play/eject and gamepad dialogs load this file too

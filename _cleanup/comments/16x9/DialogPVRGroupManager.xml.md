@@ -72,3 +72,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
   - kept as: Not the right column: a strip takes one id, and one of 11 and 12 is faded out.
 
 - L244: the expanded strip runs under the berths
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: PVR group manager (pvrgroupmanager).
+  - now: pvrgroupmanager

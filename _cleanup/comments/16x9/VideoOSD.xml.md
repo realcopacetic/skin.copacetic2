@@ -19,3 +19,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L8: the film branch reloads with 4045 unsized: its next open sizes it
 
 - L12: the rating flag: the film top bar's identity, and the live title's (osd_livetv_flag)
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Video OSD: black bars, top bar, button row and seek bar, with a live TV branch.
+  - now: videoosd

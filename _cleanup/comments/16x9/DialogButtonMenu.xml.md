@@ -15,3 +15,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L18: over Home, Home's own clock stays up under the menu, unless an info dialog covers it
   - kept as: Over Home, Home's own clock stays up under the menu unless an info dialog covers it.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Power menu (shutdownmenu): its rows and the clock.
+  - now: shutdownmenu

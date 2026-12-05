@@ -17,3 +17,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L15: an album's bar on its details page, and the rails'
 
 - L19: the popularity word's params (9030, the meta row's), read by the service in the item's ring
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Music info dialog (musicinformation).
+  - now: musicinformation

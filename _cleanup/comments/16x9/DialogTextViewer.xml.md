@@ -29,3 +29,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
   - kept as: No colordiffuse: TMDB's and Deezer's logos can't be recoloured.
 
 - L66: close, in the heading row
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Text viewer dialog (textviewer).
+  - now: textviewer

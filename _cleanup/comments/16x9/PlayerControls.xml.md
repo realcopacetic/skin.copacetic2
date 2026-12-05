@@ -6,3 +6,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 
 - L3: playercontrols
   - kept as: Player controls window (playercontrols): not used by the skin, left empty.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Player controls window (playercontrols): not used by the skin, left empty.
+  - now: playercontrols

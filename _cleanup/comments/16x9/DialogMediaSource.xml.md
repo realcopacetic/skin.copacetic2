@@ -24,3 +24,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
   - kept as: A disabled button passes the move on, so this reaches the lowest enabled one.
 - L113: all five fixed: the strip never reflows here, and its counts skip disabled buttons
   - kept as: All five fixed, so the strip never reflows; its counts skip disabled buttons.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Media source dialog (mediasource): a source's paths and its name.
+  - now: mediasource

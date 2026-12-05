@@ -20,3 +20,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L28: covers the tab row, which runs under the centre and right berths
 
 - L29: the page steps back under a modal (pvrinfo_topmost), as the info dialogs'
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: PVR guide and recording info: Programme (or Recording) and Manage tabs.
+  - now: pvrguideinfo / pvrrecordinginfo: Kodi builds both on this file

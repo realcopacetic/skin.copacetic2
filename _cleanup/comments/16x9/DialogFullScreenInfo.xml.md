@@ -56,3 +56,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 - L163: the views' flags, the playing item's (Split: studio left, rating right). They make way for the seek bar's, the OSD's bottom bar,
 		     and Play next's card and the skip button in that corner
   - kept as: These flags make way for the seek bar, the OSD's bottom bar, and Play next's card and skip button in that corner.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Video info overlay (fullscreeninfo): a billboard over the dimmed picture, from the Info key or a long pause.
+  - now: fullscreeninfo

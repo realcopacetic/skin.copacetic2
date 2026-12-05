@@ -24,3 +24,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L11: in place while another pill holds the berth: its ring is this one's twin (notes: Centre berth)
 
 - L15: hud.xml: the music OSD's rails draw it too
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Music player pill: the centre-berth pill for the playing song.
+  - now: music player pill

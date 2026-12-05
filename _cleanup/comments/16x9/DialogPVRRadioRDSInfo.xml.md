@@ -16,3 +16,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L113: the category over 4660, which moves it: disabled, it never takes focus, and Control.Move still steps it (Kodi swaps the text on its click). Hidden with 70, as its empty text is "?0?". The text draws 2 x width + 5 right of left
   - kept as: Disabled so it never takes focus, yet Control.Move still steps it; hidden with 70, as its empty text is "?0?".
 - L126: close (10, Kodi's), in the heading row
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Radio RDS info (pvrradiordsinfo): Kodi fills the category picker (21) and its text (22), and shows 70 while any arrives.
+  - now: pvrradiordsinfo: Kodi fills the category picker (21) and its text (22), and shows 70 while any arrives

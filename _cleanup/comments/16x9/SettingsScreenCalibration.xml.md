@@ -43,3 +43,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L139: second row: the value, as the slider's; the subtitle one is too long and scrolls
 
 - L165: the steps in Kodi's order; Select moves to the next. Makes way for the volume pill, as the right breadcrumb does
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Screen calibration window (screencalibration).
+  - now: screencalibration

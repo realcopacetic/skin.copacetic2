@@ -84,3 +84,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L239: done, beside the bottom row
 
 - L244: the strip's last, not where it was left
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Virtual keyboard dialog (virtualkeyboard).
+  - now: virtualkeyboard

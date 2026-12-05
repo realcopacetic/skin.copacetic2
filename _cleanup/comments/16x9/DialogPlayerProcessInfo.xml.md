@@ -15,3 +15,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `d19e6
 - L177: cancel, in the heading row
 - L187: a disabled Video tab stays in the strip, but the counts skip it
   - kept as: A disabled Video tab stays in the strip, but the counts skip it.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Player process info: infolabel rows on three tabs, for video or PVR radio playback.
+  - now: playerprocessinfo

@@ -38,3 +38,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: Kodi loads this dialog after the frame's time is taken, so this fade starts on the next frame.
 
 - L31: back from the rails or the lyrics it enters with the art under it
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Music OSD: grid and seek bar over the visualisation, with rails below and lyrics to the right.
+  - now: musicosd

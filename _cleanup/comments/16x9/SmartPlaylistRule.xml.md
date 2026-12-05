@@ -18,3 +18,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
 - L91: OK: disabled while the value is invalid
 - L101: pills pinned, as each button: screen = 150 + its top + 11
   - kept as: Each pill is pinned to its button: screen y = 150 + its top + 11.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Smart playlist rule dialog: field, operator and value.
+  - now: smartplaylistrule

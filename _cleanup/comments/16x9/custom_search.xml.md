@@ -17,3 +17,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L15: the keys (215) take the default focus; the edit (4200) runs no onfocus
   - kept as: The keys take the default focus, as the edit runs no onfocus.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Search window.
+  - now: search

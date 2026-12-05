@@ -23,3 +23,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L26: picture info draws its text straight on the picture here, so the picture dims by half under it, as video does under the
 		     info screen; out as the close starts (Window.IsActive)
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Slideshow: our controls over Kodi's picture; a paused show gets the pill.
+  - now: slideshow

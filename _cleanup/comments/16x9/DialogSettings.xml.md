@@ -24,3 +24,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 - L50: OK, in the bottom row: disabled by some dialogs until they're complete
 
 - L60: help for the focused setting, in the 150 under the shell as the top bar is above it; three lines, as blk_panel_bar's
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Settings dialogs (osdvideosettings, networksetup, pvrtimersetting and the rest): one modal settings shell.
+  - now: osdvideosettings, osdaudiosettings, networksetup, profilesettings, locksettings, contentsettings, libexportsettings, peripheralsettings, mediafilter, osdcmssettings, infoprovidersettings, osdsubtitlesettings, pvrtimersetting; PVR recording settings (10611) has no window name
