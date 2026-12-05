@@ -112,8 +112,10 @@
 			Control.HasFocus reads the topmost modal first, and the shutdown menu's list is 3000 too, hence no modal; Window.IsActive(home) for the settings window's 3000</description>
 		<start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + System.IdleTime(10) + !String.IsEmpty(Window(home).Property(slideshow_slot))</start>
 		<stop>!Window.IsActive(home) | System.HasActiveModalDialog | !Control.HasFocus(3000) | !System.IdleTime(10) | !String.IsEqual(Window(home).Property(slideshow_slot),Window(home).Property(screensaver_slot))</stop>
-		<onstart>SetProperty(screensaver_slot,$INFO[Window(home).Property(slideshow_slot)],home)</onstart><!-- stop is first read on the next pass, 500 ms on: the write is in by then -->
-		<onstop condition="Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + System.IdleTime(10) + !String.IsEmpty(Window(home).Property(slideshow_slot))">SetFocus(4300)</onstop><!-- only a new slide stopped it (a cleared slideshow empties the slot) -->
+		<!-- The stop test is first read on the next pass, 500 ms on, when this write is in. -->
+		<onstart>SetProperty(screensaver_slot,$INFO[Window(home).Property(slideshow_slot)],home)</onstart>
+		<!-- Only a new slide stops it: a cleared slideshow empties the slot. -->
+		<onstop condition="Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + System.IdleTime(10) + !String.IsEmpty(Window(home).Property(slideshow_slot))">SetFocus(4300)</onstop>
 	</timer>
 
 	<timer>
@@ -124,7 +126,8 @@
 			It also stops once full screen is back: a running timer reads only its stop test (500 ms ticks), so a resume in the berth and full screen again before a tick saw it would otherwise leave the next Back unheard</description>
 		<start reset="true">[!String.IsEmpty(Window(home).Property(trailer_return)) | String.IsEqual(Window(home).Property(trailer_state),fullscreen)] + !Window.IsActive(fullscreenvideo) + !System.HasActiveModalDialog</start>
 		<stop>[String.IsEmpty(Window(home).Property(trailer_return)) + !String.IsEqual(Window(home).Property(trailer_state),fullscreen)] | Window.IsActive(fullscreenvideo)</stop>
-		<onstart condition="String.IsEqual(Window(home).Property(trailer_state),fullscreen) + String.IsEqual(Window(home).Property(trailer_window),infoscreen) + Player.HasVideo + String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file)) + !Window.IsActive(home) + !Window.IsActive(videos)">PlayerControl(Stop)</onstart><!-- no berth over this window (infoscreen_trailer_inset, infoscreen_trailer_return written out): stop before the reopen, not at its onload -->
+		<!-- Stop before the reopen (no berth here); spells out infoscreen_trailer_inset/return. -->
+		<onstart condition="String.IsEqual(Window(home).Property(trailer_state),fullscreen) + String.IsEqual(Window(home).Property(trailer_window),infoscreen) + Player.HasVideo + String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file)) + !Window.IsActive(home) + !Window.IsActive(videos)">PlayerControl(Stop)</onstart>
 		<onstart>RunScript(script.copacetic.helper,action=trailer_return)</onstart>
 	</timer>
 
@@ -132,7 +135,8 @@
 		<name>secondary_hold_retry</name>
 		<description>rail-entry hold that ended under a modal dialog (secondary_held = deferred): once no dialog shows, scroll the region to the rail's art through 4101, as the hold button in secondary.xml does</description>
 		<start reset="true">String.IsEqual(Window(home).Property(secondary_held),deferred) + Control.HasFocus(3100) + Control.IsVisible(3100) + Integer.IsGreater(Container(3100).NumItems,0) + !System.HasVisibleModalDialog</start>
-		<stop>true</stop><!-- one-shot: stops on the next check, so a new deferral starts it again -->
+		<!-- One-shot: it stops on the next check, so a new deferral starts it again. -->
+		<stop>true</stop>
 		<onstart>ClearProperty(secondary_held,home)</onstart>
 		<onstart>SetFocus(4101)</onstart>
 	</timer>
@@ -141,7 +145,7 @@
 		<name>twolist_hold_retry</name>
 		<description>the playlist editor's entry hold that ended under a modal dialog (twolist_held = deferred): once no dialog shows, go on to the buttons as the hold button does</description>
 		<start reset="true">String.IsEqual(Window(home).Property(twolist_held),deferred) + !System.HasVisibleModalDialog</start>
-		<stop>true</stop><!-- one-shot, as secondary_hold_retry -->
+		<stop>true</stop>
 		<onstart>ClearProperty(twolist_held,home)</onstart>
 		<onstart condition="Control.HasFocus(4606)">SetFocus(6)</onstart>
 		<onstart condition="Control.HasFocus(4607)">SetFocus(8)</onstart>
@@ -151,7 +155,7 @@
 		<name>pvrmanager_hold_retry</name>
 		<description>the channel and group managers' entry hold that ended under another dialog (pvrmanager_held = deferred): once the manager is topmost again, go on to the card as the hold button does</description>
 		<start reset="true">String.IsEqual(Window(home).Property(pvrmanager_held),deferred) + [Window.IsModalDialogTopmost(pvrchannelmanager) | Window.IsModalDialogTopmost(pvrgroupmanager)]</start>
-		<stop>true</stop><!-- one-shot, as secondary_hold_retry -->
+		<stop>true</stop>
 		<onstart>ClearProperty(pvrmanager_held,home)</onstart>
 		<onstart condition="Control.HasFocus(4616)">SetFocus(4618)</onstart>
 		<onstart condition="Control.HasFocus(4617) + Window.IsModalDialogTopmost(pvrchannelmanager)">SetFocus(4619)</onstart>
