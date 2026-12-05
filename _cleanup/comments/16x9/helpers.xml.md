@@ -223,3 +223,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L235: the windows', the info dialogs' and the music OSD's: the service reads probe 6920 last, after artwork, and starts the line on a thread
 		     of its own; 9020 (no <content>) names the arrival typed (notes: coding-notes/copacetic/features/served-focus-calls.md)
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Helper plugin lists: served details, artwork, multiart, progress bar and typewriter.
+  - removed

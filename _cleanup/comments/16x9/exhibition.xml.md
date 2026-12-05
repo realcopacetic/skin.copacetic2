@@ -82,3 +82,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L204: the Wikipedia summary: the helper cuts it to one line, at a sentence or word that fits (params_art_details)
   - kept as: The helper cuts the summary to one line, at a sentence or word that fits.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Exhibition view (id 59), the Pictures window's default: the focused picture left, the folder's cells right.
+  - removed

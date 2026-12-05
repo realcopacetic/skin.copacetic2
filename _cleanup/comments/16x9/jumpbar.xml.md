@@ -98,3 +98,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 
 - L206: consumes jumpbar_pending after region reset: place AFTER atr_region_reset in the view container
   - kept as: Place after atr_region_reset in the view container: it consumes jumpbar_pending after the reset.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Jumpbar: the letter button and page track beside a view, and their navigation.
+  - removed

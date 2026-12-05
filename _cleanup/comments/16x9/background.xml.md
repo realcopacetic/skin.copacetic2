@@ -206,3 +206,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L288: align with content arrive; was delay1x
 
 - L299: the fadetime: both slides take the new darken, so it rides the whole crossfade, as the blur's (notes: darken_time)
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Backgrounds: blur, darken ladders, the blur hold and the slideshow floor.
+  - removed

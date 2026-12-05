@@ -141,3 +141,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 
 - L329: Ends with the dialog's 1.5x hold (449 + 1 = transition_1.5x): a zero-length Conditional ignores its delay; not reversible, so it resets the frame the dialog leaves; stays hidden on a Back exit
   - kept as: Ends with the dialog's 1.5x hold (449 + 1): a zero-length Conditional ignores its delay.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Settings panels: the categories and settings columns, their hidden templates, bar buttons and tabs.
+  - removed

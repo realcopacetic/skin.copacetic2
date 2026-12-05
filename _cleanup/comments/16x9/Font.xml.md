@@ -36,3 +36,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 
 - L159: also sizes Kodi's debug overlay
   - kept as: Also sizes Kodi's debug overlay.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Fonts: the Default fontset; names match the Figma text styles.
+  - removed (Ash: only window files keep a top comment)

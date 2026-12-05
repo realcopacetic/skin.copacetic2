@@ -120,3 +120,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L337: An engine key drawn as a 32 icon, ghosted50 until focused: backspace and the cursor keys
 
 - L349: navigation
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Keyboards: the search window's keypad and DialogKeyboard's keys and suggestion strip.
+  - removed

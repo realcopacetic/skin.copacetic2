@@ -128,3 +128,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 
 - L617: Mask intro per region: out at once, back in one frame only when the view has settled, so the mask never rides a fade, zoom or slide over the backstage. A hub's also waits out the rail's own entrance, after a focus change or an update (notes: tpl_list_art)
   - kept as: Out at once and back in one frame once the view has settled, so the mask never rides a fade, zoom or slide.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: List view: the rows, the art beside them and the large details.
+  - removed

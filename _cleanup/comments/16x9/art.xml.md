@@ -302,3 +302,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 ## include `img_art`
 
 - L834: its twin takes the caller's animations too
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Art: the artwork handshake with list 9300, the art ladders, now-playing marks, blur bands and view masks.
+  - removed

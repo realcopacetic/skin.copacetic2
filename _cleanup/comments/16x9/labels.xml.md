@@ -70,3 +70,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L61: a track of an hour or more: Player.Duration(h) is the whole hours
   - kept as: Player.Duration(h) is the whole hours.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Progress-row, next-airing and now-playing labels.
+  - removed

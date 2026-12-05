@@ -94,3 +94,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
   - kept as: The literal is transition_1.5x, as scrolltime can't take a constant; its tween must match the slide.
 - L379: page 2: only gives the grouplist a page to scroll to; never on screen (notes: Slot template)
   - kept as: Page 2 only gives the grouplist a page to scroll to; it is never on screen.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Parallax: the slide transition on the focused art, built from grouplists.
+  - removed

@@ -30,3 +30,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `d19e6
 
 - L149: the right arrow's glyph ends 30 in, as the radio's
   - kept as: The right arrow's glyph ends 30 in, as the radio's.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Control defaults: what each control type takes unless it sets its own.
+  - removed

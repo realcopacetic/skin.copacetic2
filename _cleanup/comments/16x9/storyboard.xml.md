@@ -61,3 +61,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L115: nothing. Keep this comment: an include with no child node isn't registered
   - kept as: Keep this comment: an include with no child node isn't registered.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Storyboard: a row of small cards with fixed focus, used for the video OSD's rails.
+  - removed

@@ -163,3 +163,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 ## include `ctn_grid_base`
 
 - L418: allowhiddenfocus: kept for the primary view; ctn_grid_widget passes false
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Grid view: a horizontal-scroll panel, id 56 as a primary view and 32XX as a widget or search rail.
+  - removed

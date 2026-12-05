@@ -18,3 +18,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: Held as on open, since the label can't change while the pill fades out.
 
 - L11: a film's credits with a scene after them (a mid- or post-credits scene)
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Skip segment expressions and labels for the skip button (custom_skip.xml).
+  - removed

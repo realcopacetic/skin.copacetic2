@@ -20,3 +20,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L70: drawn 90x12 (keep), centred in the row
 - L87: the widest two digits (00, 40 as Kodi rounds them) with room for other GUI resolutions: Onest's figures aren't tabular, so a fixed box keeps the row still each minute
   - kept as: Onest's figures aren't tabular, so a box fitting 00 and 40 keeps the row still each minute.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Clock: the time, date and weather row on the breadcrumb's line.
+  - removed

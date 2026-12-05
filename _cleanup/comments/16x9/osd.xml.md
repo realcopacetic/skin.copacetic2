@@ -509,3 +509,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L1251: true: ghosted20, the button would do nothing
 
 - L1254: true: ghosted50, a toggle that's off (the music OSD's Shuffle, Repeat)
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Video OSD and the player states under it: black bars, top bar, button row and seek bar.
+  - removed

@@ -107,3 +107,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L489: Kodi's active ports, in the heading row: the columns each player's port list lines up under
 - L501: Kodi's players: the device's name, and the port it plays in
 - L511: close, in the heading row
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Game controller dialogs: Kodi loads this file for gamecontrollers, gameports and gameagents, whose ids clash.
+  - removed

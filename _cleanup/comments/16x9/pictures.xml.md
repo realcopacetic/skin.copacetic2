@@ -196,3 +196,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L327: wider than 3:1: cropped to it, as the 1:2 crop
 
 - L333: reversible: a move mid-reveal fades out from where it is
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Pictures and slideshow: the paused pill, picture labels and shaped previews.
+  - removed

@@ -162,3 +162,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 ## include `atr_editor_screenshots_show`
 
 - L659: on the rail's list and on the controls column (101): fires when either loses focus
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Editor dialogs: the rail, controls column and screenshots behind the helper's dynamic editors.
+  - removed

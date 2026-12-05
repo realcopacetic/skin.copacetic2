@@ -119,3 +119,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 ## include `ctn_navigator`
 
 - L402: picks blk_focus_hooks_{region} for the focusedlayout
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Shared components: the progress bar row and its pill, rings, dividers, wrappers and text pieces.
+  - removed

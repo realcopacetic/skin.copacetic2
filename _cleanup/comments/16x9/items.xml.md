@@ -118,3 +118,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
 - L482: prefer keyart
 - L486: landscape
 - L490: details
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Rows of the settings editors, one include per dialog; each id is its entry in controls_*.json.
+  - now: One include per settings editor; each id is its entry in controls_*.json.

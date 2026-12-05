@@ -78,3 +78,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
   - kept as: The skin's textbox default scrolls.
 
 - L206: 6 under the summary's two lines, the foot row's divider gone
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Index view: a Pictures window view (id 65) laid out as the live TV lists, rows beside a panel.
+  - removed

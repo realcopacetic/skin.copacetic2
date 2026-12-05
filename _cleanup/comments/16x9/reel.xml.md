@@ -66,3 +66,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
 
 - L406: context items clear the details area, keyed to the single dwell clock (notes: efx_reel_context_fade). The view menu's search row counts as the reel's focus, as the rail's entry hold does: nothing leaves until its rows take focus (Ash, N264)
   - kept as: The view menu's search row counts as the reel's focus, so nothing leaves until its rows take focus.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Reel view: one large focused art, its neighbours riding a slider.
+  - removed

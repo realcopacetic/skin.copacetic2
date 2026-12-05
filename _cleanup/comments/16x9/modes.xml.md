@@ -218,3 +218,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 		     Read by the details page, never shown: the Tracks page (4614) and the Discography rail show them with their own clicks.
 		     Video info's 50 is the Cast rail.
   - kept as: Kodi binds music info's own list here (GUIDialogMusicInfo.cpp); read by the details page, never shown.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Window modes: media, hub, Home and the info dialogs' hubs.
+  - removed

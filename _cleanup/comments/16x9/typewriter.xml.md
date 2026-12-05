@@ -39,3 +39,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L52: the screenshots' caption sits under the art, on the dialog
   - kept as: The screenshots' caption sits under the art, on the dialog.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Typewriter includes: the typed label and the resets that restart it on a new item.
+  - removed

@@ -137,3 +137,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L227: empty: no open motion; the skinsettings shell strip animates instead
   - kept as: Empty on purpose: the skin settings strip animates instead.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Tabs: the shared tab button, season tabs on a show's episodes, and the tab slide effects.
+  - removed

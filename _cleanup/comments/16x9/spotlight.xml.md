@@ -123,3 +123,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 
 - L395: blk_quote's closing mark, with its hanging open mark: none on a title. A tagline's own double quotes come single (clean_tagline)
   - kept as: A tagline's own double quotes come single (clean_tagline).
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Spotlight: reusable blocks for the text slots (the typewriter lives in typewriter.xml).
+  - removed

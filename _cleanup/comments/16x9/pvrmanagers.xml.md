@@ -198,3 +198,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L582: Kodi's Hide group radio button (25) as the card's button: its on and off icons show the group's state, which Kodi exposes
   nowhere else (it reads IsSelected() on a click, GUIDialogPVRGroupManager.cpp:367-387); navigation goes in as nested content
   - kept as: Kodi shows the group's hidden state nowhere else (GUIDialogPVRGroupManager.cpp).
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: PVR channel and group managers (DialogPVRChannelManager.xml, DialogPVRGroupManager.xml).
+  - removed

@@ -29,3 +29,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: It stops on a pause and follows a seek; a lead change reloads 1190.
 
 - L27: fill: the group of the middle and right cap; cap: the right cap
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Play next card (custom_playnext.xml): expressions, labels and the countdown.
+  - removed

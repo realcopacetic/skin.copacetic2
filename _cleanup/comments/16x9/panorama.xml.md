@@ -33,3 +33,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L128: list ends: grp_icon's empty-slot gate — fade instead of pop, on the wipe's clock
 - L133: warms the art a Left press brings into the -1 sliver: the container preloads only one item before the cursor
   - kept as: Warms the art a Left press brings in: the container preloads only one item before the cursor.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Panorama: strip-fanart geometry scaled to the showcase berth, with billboard's parallax on the focused art.
+  - removed
