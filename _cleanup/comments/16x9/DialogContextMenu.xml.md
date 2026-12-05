@@ -65,3 +65,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Context menu (contextmenu): the item's thumb and breadcrumb beside the choice rows.
   - now: contextmenu
+
+## Layout pass (Ash, 5 Dec)
+
+- Kodi clamps the dialog to 0,0, so this group gives it a full-screen extent.

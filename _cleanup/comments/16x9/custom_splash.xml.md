@@ -33,3 +33,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Splash: covers Home while its first artwork loads, and the live window during a helper reload.
   - now: splash
+
+## Layout pass (Ash, 5 Dec)
+
+- splash

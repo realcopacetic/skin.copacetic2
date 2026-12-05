@@ -22,3 +22,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Search window.
   - now: search
+
+## Layout pass (Ash, 5 Dec)
+
+- search

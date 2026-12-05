@@ -89,3 +89,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Artist page for a matched painting's artist, opened from picture info.
   - now: artist page
+
+## Layout pass (Ash, 5 Dec)
+
+- artist page

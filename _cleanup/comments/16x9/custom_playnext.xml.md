@@ -59,3 +59,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Play next dialog (1190): the queued episode's card near the end of an episode.
   - now: playnext
+
+## Layout pass (Ash, 5 Dec)
+
+- playnext

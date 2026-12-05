@@ -37,3 +37,7 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - header: Skip button over full-screen video for the helper's intro, recap and credits segments.
   - now: skip
+
+## Layout pass (Ash, 5 Dec)
+
+- skip
