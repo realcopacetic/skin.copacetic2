@@ -444,3 +444,131 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Art details pages from the helper's Wikidata: picture info (pictureinfo) for a matched painting, and the artist page.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### expression `pictureinfo_answered`
+
+- L3: A slide that moves on under the dialog reads as unanswered until the helper serves it again.
+  - now: A slide that moves on under the dialog is unanswered until served again.
+
+### expression `pictureinfo_hold`
+
+- L8: Waits for the helper's answer so a match never shows the modal first; Container.FolderPath is empty over a slideshow.
+  - now: Waits for the helper's answer; Container.FolderPath is empty over a slideshow.
+
+### expression `pictureinfo_band_row`
+
+- L13: When the About band runs past the screen's edge, its chips take focus.
+  - removed
+
+### expression `artist_answered`
+
+- L40: The portrait's blur uses its own list, 9302, because 9300 serves the rails' focused item.
+  - now: The portrait's blur uses 9302, as 9300 serves the rails' focused item.
+
+### expression `artist_landed`
+
+- L43: Waits while 9302 updates, since the kept dialog's list holds the last artist's items through a new URL.
+  - now: Waits while 9302 updates: the kept dialog's list holds the last artist's items.
+
+### expression `artist_band_row`
+
+- L49: When the Biography band runs past the screen's edge, its chips take focus.
+  - removed
+
+### expression `artist_rail_3225`
+
+- L62: Checks the rail shows this artist's items, not the last artist's while it fetches; until then it can't take focus.
+  - now: The rail must show this artist's items, not the last one's while it fetches.
+
+### expression `artist_hint`
+
+- L69: Down also skips a rail that is still loading.
+  - removed
+
+### variable `serve_lists_artist`
+
+- L74: The details come first because the text reads them; the text goes last as it waits for them.
+  - now: The details come first, as the text reads them and goes last.
+
+### include `img_artinfo_backdrop`
+
+- L171: A copy with no fade sits under the fading one, filling the crossfade's dip so black never shows through.
+  - now: An unfaded copy underneath fills the crossfade's dip, so black never shows.
+
+### include `blk_artinfo_tabs`
+
+- L186: A param, not nested content: Kodi fills a nested tag only at an include's top level or one below.
+  - now: A param, not nested content: Kodi fills a nested tag one level down only.
+- L189: Picture info shows the tabs only on a match, so the modal keeps focus otherwise.
+  - removed
+
+### (file top)
+
+- L381: The helper sizes a control only in an info dialog, so spacers per line count add the text's height here.
+  - removed
+
+### include `atr_pictureinfo_tab_actions`
+
+- L401: Goes to the top row: Artist appears once served, and Kodi's list keeps its place on Refresh.
+  - now: To the top row: Artist appears once served, and Refresh keeps the list's place.
+- L404: A running slideshow would turn the page under its reader, so it is paused; over one picture Pause would start one.
+  - now: Pauses a running slideshow; over one picture Pause would start one.
+
+### include `atr_pictureinfo_manage`
+
+- L409: A disabled control can't take focus; kept enabled through Refresh's dip so focus never falls to the hidden close.
+  - now: Enabled through Refresh's dip so focus never falls to the hidden close.
+
+### include `pictureinfo_manage_items`
+
+- L420: Clears any token a step left after the last close, so the page's open reads none.
+  - now: Clears any token a step left after the last close, so the open reads none.
+
+### include `blk_pictureinfo_page`
+
+- L435: Fades out at once and back on any change of picture or answer, so a swap is never seen.
+  - removed
+
+### include `atr_artist_tab_actions`
+
+- L538: Clears the outgoing token before the step, so Down waits for the previous artist's answer.
+  - now: Clears the outgoing token first, so Down waits for the new artist's answer.
+- L545: Rings the page again on return from a rail, so a rail list cut short or answered late is served now.
+  - now: Rings the page on return from a rail, so a short or late rail is served now.
+
+### include `blk_artist_page`
+
+- L551: Fades out at once on another artist and back once its details land, so the swap is never seen.
+  - removed
+- L575: Teachers are named only, with no count of the rest, by Ash's choice.
+  - now: Teachers are named only, with no count of the rest.
+
+### include `blk_artist_backstage`
+
+- L625: Held 1x past the answer, the floor's fade-out, so the item's blur stays up through a move.
+  - now: Held 1x past the answer (the floor's fade-out), so the blur holds on a move.
+
+### include `atr_widget_hide_artist`
+
+- L658: A hidden, disabled list never fetches, so an empty idle rail stays enabled to start its fetch.
+  - now: A hidden, disabled list never fetches, so an empty idle rail stays enabled.
+
+### include `atr_widget_click_artist_work`
+
+- L671: The URL is kept first, as each action reads its labels as it runs; skipped over a slideshow, which this would replace.
+  - now: URL first, as each action reads its labels as it runs; not over a slideshow.
+- L677: A click with no action met goes to the list provider, which would open the item's plugin path.
+  - now: A click with no action met would open the item's plugin path.
+
+### include `atr_widget_click_artist_hop`
+
+- L685: Each rail goes back to its first item, since Kodi keeps a list's place when new items load.
+  - now: Back to the first item, as Kodi keeps a list's place when items load.
+- L689: Cleared before the step writes the next token, so the tab row's focus doesn't ring the page under it.
+  - now: Cleared before the step's token, so the tab row's focus doesn't ring the page.
+- L691: Marks a step as asked, so timer 5317 can end the wait if no token comes.
+  - removed

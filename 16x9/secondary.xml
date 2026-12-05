@@ -2,15 +2,14 @@
 <includes>
 	<expression name="context_secondary">$EXP[secondary_onscreen] | $EXP[container_switchingto_primary]</expression>
 	<expression name="secondary_holding">!String.IsEmpty(Window(home).Property(secondary_held))</expression>
-	<!-- Through the entry hold the screen stays primary, so every on-screen reader switches with the region scroll. -->
+	<!-- Through the entry hold the screen stays primary, so readers switch with the scroll. -->
 	<expression name="secondary_onscreen">$EXP[container_hasfocus_secondary] + !$EXP[secondary_holding]</expression>
-	<!-- The rail shares the view's art berth, so it is offered only where its items have that art. -->
+	<!-- The rail shares the view's art berth, so it shows only where items have that art. -->
 	<expression name="secondary_offered">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | [Container.Content(seasons) + $EXP[art_fanart_visible_videos]] | [Container.Content(artists) + $EXP[art_square_visible_music]]</expression>
 	<expression name="secondary_present">Control.IsVisible(3100) + Integer.IsGreater(Container(3100).NumItems,0)</expression>
 	<expression name="secondary_versions_offered">ListItem.HasVideoVersions + !String.IsEqual(Container.FolderName,ListItem.Title)</expression>
 	<expression name="secondary_versions">$EXP[context_secondary] + $EXP[secondary_versions_offered]</expression>
 	<expression name="secondary_route">$EXP[secondary_present] + !Container(3100).IsUpdating + $EXP[metadata_ready_primary]</expression>
-	<!-- The rail entry waits out the double-tap window only when a double tap has a jumpbar to go to. -->
 	<expression name="secondary_hold">$EXP[secondary_route] + $EXP[jumpbar_entry]</expression>
 	<expression name="secondary_double_tap">Control.IsVisible(5102) + $EXP[jumpbar_entry]</expression>
 
@@ -20,7 +19,7 @@
 	</variable>
 
 	<include name="atr_focus_hold">
-		<!-- Entry hold on a hidden button: 1x after focus it hands on to target, unless a second press leaves first. -->
+		<!-- Entry hold: 1x after focus it hands on to target, unless a second press leaves. -->
 		<!-- A dialog host passes its own modal check as an $EXP, which Kodi brackets. -->
 		<param name="modal" default="System.HasVisibleModalDialog" />
 		<param name="property" />
@@ -37,7 +36,7 @@
 	<include name="ctn_secondary">
 		<control type="fixedlist" id="3100">
 			<visible>$PARAM[visible]</visible>
-			<!-- Hidden while switching levels, as a hidden list fetches nothing for a listing in transit. -->
+			<!-- Hidden while switching levels: a hidden list fetches nothing in transit. -->
 			<visible>!$EXP[container_scrolling_primary] + !$EXP[level_switching]</visible>
 			<visible>String.Contains(ListItem.FolderPath,videodb://) | String.Contains(ListItem.FolderPath,musicdb://)</visible>
 			<visible>$EXP[secondary_offered]</visible>
@@ -63,7 +62,7 @@
 					<visible allowhiddenfocus="true">false</visible>
 					<onfocus condition="Container(3100).OnNext + $EXP[secondary_double_tap]">SetFocus(4605)</onfocus>
 				</control>
-				<!-- Under a dialog the hold is deferred to the secondary_hold_retry timer, as the dialog would take the SetFocus. -->
+				<!-- Under a dialog the hold waits for secondary_hold_retry: it takes SetFocus. -->
 				<control type="button">
 					<include content="atr_focus_hold">
 						<param name="property" value="secondary_held" />
@@ -71,15 +70,13 @@
 					</include>
 				</control>
 			</focusedlayout>
-			<!-- A bare id consumes Back, so the rail leaves through the relay, never out of the window. -->
+			<!-- A bare id consumes Back, so the rail leaves through the relay. -->
 			<onback>4100</onback>
-			<!-- A folder opens in place as a level switch, not through ActivateWindow's close and re-open. -->
 			<onclick condition="Container(3100).ListItem.IsFolder">Container.Update("$INFO[ListItem.FolderPath]")</onclick>
 			<onclick condition="Container(3100).ListItem.IsFolder">SetFocus(50)</onclick>
-			<!-- Cleared at the press: a trailer request for the view's item isn't wanted once the rail has focus. -->
 			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),secondary) + String.IsEqual(Window(home).Property(trailer_state),pending) + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
 			<onfocus condition="!String.IsEqual(Window(home).Property(focus_region),secondary) + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
-			<!-- Left inside the entry hold, the view's item never lost the screen, so its landing keeps its visit. -->
+			<!-- Left in the entry hold, the view's item keeps its visit on landing. -->
 			<onunfocus condition="$EXP[secondary_holding]">SetProperty(from_interlude,true,home)</onunfocus>
 			<onunfocus condition="$EXP[secondary_holding]">ClearProperty(secondary_held,home)</onunfocus>
 			<include content="atr_offscreen">
@@ -101,7 +98,7 @@
 		<ondown condition="!$EXP[trailer_playing]">SetFocus(4100)</ondown>
 		<ondown condition="$EXP[trailer_playing]">PlayerControl(Stop)</ondown>
 		<onleft>0</onleft>
-		<!-- With no jumpbar the far end does nothing; otherwise the list would wrap to its first item. -->
+		<!-- With no jumpbar the far end does nothing; otherwise the list would wrap. -->
 		<onright>0</onright>
 		<onright condition="!$EXP[trailer_playing] + $EXP[jumpbar_entry]">SetFocus(4605)</onright>
 		<onright condition="$EXP[trailer_playing]">PlayerControl(Stop)</onright>
@@ -118,7 +115,7 @@
 		<onright condition="$EXP[trailer_playing]">PlayerControl(Stop)</onright>
 	</include>
 
-	<!-- A window exit never unfocuses 3100, so focus is parked in the primary art to undo the region scroll. -->
+	<!-- A window exit never unfocuses 3100, so focus is parked in the primary art. -->
 	<include name="atr_secondary_window_reset">
 		<onunload condition="$EXP[container_hasfocus_secondary]">SetFocus(4102)</onunload>
 	</include>
@@ -148,7 +145,7 @@
 						<visible allowhiddenfocus="true">false</visible>
 						<!-- No mouse target: unsized, a pointer over the art would focus it. -->
 						<hitrect x="0" y="0" w="-1" h="-1" />
-						<!-- Here, not on 3100, so the region switches after the entry hold; before SetFocus so trailer rows see it. -->
+						<!-- Region switches after the hold; before SetFocus so trailers see it. -->
 						<include content="atr_region_reset">
 							<param name="region" value="secondary" />
 						</include>
@@ -189,7 +186,7 @@
 		<control type="button" id="4100">
 			<visible allowhiddenfocus="true">false</visible>
 			<hitrect x="0" y="0" w="-1" h="-1" />
-			<!-- Read only when a move names 4100 and it can't focus, so Back never falls through to the parent folder. -->
+			<!-- Only when a move names 4100 and it can't focus, so Back never leaves. -->
 			<onup>50</onup>
 			<ondown>50</ondown>
 			<onleft>50</onleft>
@@ -197,7 +194,7 @@
 			<onback>50</onback>
 			<onfocus>SetFocus(50)</onfocus>
 		</control>
-		<!-- 4100 without the relay for window exit, since 4100's SetFocus(50) would run in the next window. -->
+		<!-- 4100 without the relay for window exit: its SetFocus(50) would run later. -->
 		<control type="button" id="4102">
 			<visible allowhiddenfocus="true">false</visible>
 			<hitrect x="0" y="0" w="-1" h="-1" />

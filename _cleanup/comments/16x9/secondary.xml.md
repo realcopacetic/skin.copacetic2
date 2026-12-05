@@ -134,3 +134,64 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Secondary rail: the list that shares a view's art berth, with its entry hold and double tap.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### expression `secondary_onscreen`
+
+- L5: Through the entry hold the screen stays primary, so every on-screen reader switches with the region scroll.
+  - now: Through the entry hold the screen stays primary, so readers switch with the scroll.
+
+### expression `secondary_offered`
+
+- L7: The rail shares the view's art berth, so it is offered only where its items have that art.
+  - now: The rail shares the view's art berth, so it shows only where items have that art.
+
+### expression `secondary_hold`
+
+- L13: The rail entry waits out the double-tap window only when a double tap has a jumpbar to go to.
+  - removed
+
+### include `atr_focus_hold`
+
+- L23: Entry hold on a hidden button: 1x after focus it hands on to target, unless a second press leaves first.
+  - now: Entry hold: 1x after focus it hands on to target, unless a second press leaves.
+
+### include `ctn_secondary`
+
+- L40: Hidden while switching levels, as a hidden list fetches nothing for a listing in transit.
+  - now: Hidden while switching levels: a hidden list fetches nothing in transit.
+- L66: Under a dialog the hold is deferred to the secondary_hold_retry timer, as the dialog would take the SetFocus.
+  - now: Under a dialog the hold waits for secondary_hold_retry: it takes SetFocus.
+- L74: A bare id consumes Back, so the rail leaves through the relay, never out of the window.
+  - now: A bare id consumes Back, so the rail leaves through the relay.
+- L76: A folder opens in place as a level switch, not through ActivateWindow's close and re-open.
+  - removed
+- L79: Cleared at the press: a trailer request for the view's item isn't wanted once the rail has focus.
+  - removed
+- L82: Left inside the entry hold, the view's item never lost the screen, so its landing keeps its visit.
+  - now: Left in the entry hold, the view's item keeps its visit on landing.
+
+### include `atr_navigation_secondary_horizontal`
+
+- L104: With no jumpbar the far end does nothing; otherwise the list would wrap to its first item.
+  - now: With no jumpbar the far end does nothing; otherwise the list would wrap.
+
+### include `atr_secondary_window_reset`
+
+- L121: A window exit never unfocuses 3100, so focus is parked in the primary art to undo the region scroll.
+  - now: A window exit never unfocuses 3100, so focus is parked in the primary art.
+
+### include `blk_secondary_art`
+
+- L151: Here, not on 3100, so the region switches after the entry hold; before SetFocus so trailer rows see it.
+  - now: Region switches after the hold; before SetFocus so trailers see it.
+
+### include `btn_secondary_redirect`
+
+- L192: Read only when a move names 4100 and it can't focus, so Back never falls through to the parent folder.
+  - now: Only when a move names 4100 and it can't focus, so Back never leaves.
+- L200: 4100 without the relay for window exit, since 4100's SetFocus(50) would run in the next window.
+  - now: 4100 without the relay for window exit: its SetFocus(50) would run later.

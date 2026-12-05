@@ -69,3 +69,24 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 ## Layout pass (Ash, 5 Dec)
 
 - Kodi clamps the dialog to 0,0, so this group gives it a full-screen extent.
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L5: Same zorder as VideoOSD: a tie draws in open order, so the menu shows over the OSD it opens from.
+  - now: Same zorder as VideoOSD: a tie draws in open order, so it shows over the OSD.
+- L8: Kodi centres this dialog on the focused control, then clamps it on screen: a full-screen group makes that 0,0.
+  - now: Kodi centres this dialog on the focused control: a full-screen group makes it 0,0.
+- L13: The breadcrumb names the item the menu acts on, on the line the window's own breadcrumb leaves under a modal.
+  - removed
+- L23: One image per shape: the view's item is read live, other regions' come from the stash their focus hooks write.
+  - now: The view's item is read live; other regions' from their focus hooks' stash.
+- L24: Same entrance as the rows but 0.5x earlier, so the thumb leads and the text follows.
+  - removed
+- L70: Hidden list that owns focus; Kodi clones button 1000 into it per choice, and past 20 choices it draws itself.
+  - now: Owns focus; Kodi clones 1000 into it per choice, past 20 it draws itself.
+- L96: Conditions can't hold $ADDON strings, so the berth icons compare against these labels.
+  - now: Conditions can't hold $ADDON strings, so the icons compare these labels.

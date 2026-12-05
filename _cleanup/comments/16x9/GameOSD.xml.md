@@ -42,3 +42,14 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Game OSD (gameosd); entries open over it, never closing it, as the helper's game blur lasts while it is open.
   - now: gameosd: entries open over it, never closing it, as the helper's game blur lasts while it is open
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L109: A bare id consumes Back; a command alone would fall through and close the menu.
+  - now: A bare id consumes Back; a command alone would fall through and close.
+- L112: No id 1101: Kodi would swallow the first Back, Play or OSD press to clear its help flag.
+  - now: No id 1101: Kodi would swallow the first press to clear its help flag.

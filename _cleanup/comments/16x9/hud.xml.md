@@ -356,3 +356,148 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: HUD pills: the shared shell, glass, content row and animations for the centre, right and modal berths.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### expression `busy_active`
+
+- L3: Busy dialog IsActive drops as soon as its close starts, while the topmost test holds through it.
+  - now: Busy dialog IsActive drops as its close starts; the topmost test holds through it.
+
+### expression `busy_visible`
+
+- L5: Kodi draws the busy dialog only while it is the topmost modal, so a dialog opened over it hides the pill.
+  - now: Kodi draws the busy dialog only while topmost, so a dialog over it hides the pill.
+
+### expression `hud_centre_active`
+
+- L9: The centre ring goes to the lowest-zorder visible pill (1170, slider, progress, notification), so it never covers content.
+  - now: The centre ring goes to the lowest-zorder visible pill, so it never covers content.
+
+### expression `hud_centre_ring_slider`
+
+- L14: The paused slideshow's pill holds the centre berth as 1170 does, so its ring and blur stay.
+  - removed
+
+### include `blk_hud_shell`
+
+- L21: Over the music visualisation a pill shows its ring alone, with no flat fill.
+  - removed
+
+### include `blk_hud_blur`
+
+- L60: Glass for one HUD berth, drawn last in the window so it covers the top row.
+  - removed
+- L61: An info dialog's glass has no slideshow floor, so the window underneath shows until its blur lands.
+  - now: Info dialogs' glass has no slideshow floor; the window shows till the blur lands.
+- L64: Uses the flat fill instead of glass where the blur would not match what is under the pill.
+  - removed
+- L96: Clips the shared blur to this berth; always processed, and culled at alpha 0 while no pill is up.
+  - now: Clips the shared blur to this berth; always processed, culled at alpha 0.
+- L120: The slideshow blur sits under the live layer as the glass for a slideshow and the stand-in while 9300 is empty.
+  - removed
+- L124: Live blur from the same sources as the window's background, so the glass never disagrees with it.
+  - removed
+
+### include `blk_hud_berths`
+
+- L143: Mounted last so the glass covers the host's top row and sits under the pill dialogs.
+  - now: Mounted last, so the glass covers the host's top row, under the pill dialogs.
+- L149: False where the host's content steps back under a modal; pass a literal, as a live condition reloads the window.
+  - now: False where content steps back under a modal; a literal, as a live one reloads.
+- L166: One glass for the volume and busy pills, so it stays up through a handover between them.
+  - now: One glass for the volume and busy pills, so it holds through a handover.
+
+### include `blk_hud_modal_berth_true`
+
+- L191: Not dimmed: a frosted panel over the dimmed art, at the background blur's own level.
+  - removed
+- L199: The glass goes with the modal shell, so it stays down under a dialog with no shell of its own.
+  - now: Goes with the modal shell, so it stays down under a dialog with no shell.
+
+### include `blk_hud_content`
+
+- L218: Use a label where Kodi sets the text every frame, as each set restarts a fadelabel's scroll.
+  - now: A label where Kodi sets the text every frame: each set restarts a fadelabel.
+- L225: A param, not nested content: Kodi fills nested content only one level below an include, and this column is two down.
+  - now: A param, not nested content: Kodi fills nested content one level down only.
+- L247: Icon and busy dots are alpha twins, so the volume pill can hand over to the dots in place.
+  - now: Icon and busy dots are alpha twins, so volume can hand over to the dots.
+- L260: Hidden while idle, not just faded: a looping animation forces a redraw every frame even at alpha 0.
+  - now: Hidden while idle: a looping animation redraws even at alpha 0.
+- L281: Scrolls long messages instead of truncating; scrollout and pauseatend work only on a fadelabel.
+  - now: Scrolls long text; scrollout and pauseatend work only on a fadelabel.
+
+### include `blk_busy_dots`
+
+- L335: The diffuse multiplies the dots' ghosted colour, so this end value peaks at lemon meringue.
+  - now: The diffuse multiplies the ghosted dots: this peaks at lemon meringue.
+
+### include `ani_{in}/{out}_hud`
+
+- L382: The busy pill delays its arrival so short busy spells are never seen.
+  - removed
+
+### include `ani_conditional_right`
+
+- L441: 5310 is the busy pill's arrival and 5311 bridges the volume pill leaving a busy it hid; cut once Kodi draws neither.
+  - now: 5310 is the busy pill's arrival, 5311 the volume pill leaving a busy it hid.
+
+### include `ani_conditional_busy`
+
+- L455: When a modal over the busy pill closes, it returns after its delay and leaves at once, as Kodi stops drawing it.
+  - now: After a modal over the busy pill, it returns after its delay and leaves at once.
+
+### expression `slider_audio_offset`
+
+- L504: The slider's heading picks the icon, and for the audio and subtitle offsets also the value and fill.
+  - now: The slider's heading picks the icon, and for the offsets the value and fill.
+
+### variable `label_slider_value`
+
+- L508: Kodi's own label 12 for the offsets reads "Delayed by: 5.000s", so the player's delay is shown instead.
+  - now: Kodi's label 12 for the offsets reads "Delayed by: 5.000s", so the delay is shown.
+
+### expression `nowplaying_artist_long`
+
+- L525: Probes 6040 and 6041 measure the title's name and the artist; a line that overflows takes the pill's width, the name first.
+  - now: Probes 6040/6041 measure name and artist; an overflowing line takes the width.
+
+### expression `nowplaying_split_ready`
+
+- L528: The helper's properties keep the last song's values until the new one starts; artist is checked for same-titled songs.
+  - now: The helper keeps the last song's values until a new one starts (artist: same titles).
+
+### include `blk_nowplaying_pill`
+
+- L546: Also drawn by the music OSD's rails, because 1170 steps back over the visualisation window.
+  - now: Also drawn by the music OSD's rails, as 1170 steps back over visualisation.
+
+### include `blk_nowplaying_lines`
+
+- L599: Out on a new song until its split lands, then in late once the probes have measured it, so every swap is masked.
+  - removed
+
+### include `blk_hud_lines`
+
+- L644: Plain labels, never scrolled, so a long line ends in an ellipsis, which Kodi draws only on a label.
+  - now: Plain labels, never scrolled: Kodi draws an ellipsis only on a label.
+
+### include `ani_nowplaying_versions`
+
+- L707: A pulse plays out to the version and back; its 6 s delay holds the name between passes and keeps the twins in step.
+  - now: The pulse's 6 s delay holds the name between passes and keeps the twins in step.
+- L711: Not reversible, so a new song restarts it at once.
+  - removed
+
+### expression `game_pill_cover`
+
+- L728: The icon is skipped as a cover: a game file has none, and a plugin's icon is often its own.
+  - now: No icon as a cover: a game file has none, and a plugin's icon is its own.
+
+### include `blk_game_pill`
+
+- L764: Starts 20 past the title column beside a cover, so a long emulator name truncates before it meets the title.
+  - now: 20 past the title column, so a long emulator name truncates before it.

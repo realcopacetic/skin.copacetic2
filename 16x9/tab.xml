@@ -58,7 +58,7 @@
 						<!-- The bottom border keeps the underline at 116 to 120 unscaled. -->
 						<texturenofocus border="2,2,2,34" infill="false" colordiffuse="ghosted">controls/TabUnderline150.png</texturenofocus>
 					</control>
-					<!-- A compact copy in the same place with no underline, so it swaps instantly without reflowing. -->
+					<!-- A compact copy with no underline, swapped instantly with no reflow. -->
 					<control type="button">
 						<visible>![$PARAM[expanded]]</visible>
 						<left>-114</left>
@@ -97,29 +97,28 @@
 		</definition>
 	</include>
 
-	<!-- Season tabs: list 3610 can hold focus because a media window's bare ListItem labels read its view anyway. -->
+	<!-- List 3610 can hold focus, as a media window's bare ListItem reads its view. -->
 	<expression name="season_tabs_shown">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)</expression>
 	<expression name="season_tabs_ready">Control.IsVisible(3610) + Integer.IsGreater(Container(3610).NumItems,1) + !Container(3610).IsUpdating</expression>
 	<!-- Not empty, since posted rows read the topmost modal first, which has no 3610. -->
 	<expression name="season_tabs_pending">!String.IsEqual(Container(3610).ListItem.FileNameAndPath,Window(home).Property(season_tabs_item)) + !String.IsEmpty(Container(3610).ListItem.FileNameAndPath)</expression>
 	<expression name="season_tabs_stepping">Control.HasFocus(3610) + [$EXP[season_tabs_pending] | Window.IsActive(busydialog)]</expression>
-	<!-- The view's focused item draws plain while the tabs have focus, since panels draw no focused cell without focus. -->
+	<!-- Panels draw no focused cell without focus, so the view's item draws plain. -->
 	<expression name="season_tabs_hosted">Control.HasFocus(3610) + [$EXP[layout_grid_visible_videos] | $EXP[layout_marquee_visible_videos] | $EXP[layout_listings_visible_videos]]</expression>
 
-	<!-- While the tabs have focus the path stamped on entry is used, so a step's reload keeps them. -->
+	<!-- With the tabs focused the entry path is used, so a step's reload keeps them. -->
 	<variable name="path_season_tabs">
 		<value condition="Control.HasFocus(3610)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Window(home).Property(season_tabs_path)]</value>
 		<value condition="String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)">plugin://script.copacetic.helper/?info=seasons&amp;path=$INFO[Container.FolderPath]</value>
 	</variable>
 
-	<!-- Stamps the listing, focuses 3610, then stamps that season; key actions run in order, synchronously. -->
+	<!-- Stamps the listing, focuses 3610, stamps the season; key actions are synchronous. -->
 	<include name="atr_season_tabs_entry">
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_path,$ESCINFO[Container.FolderPath],home)</onup>
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetFocus(3610,$VAR[position_season_tabs],absolute)</onup>
 		<onup condition="!$EXP[trailer_playing] + $EXP[season_tabs_ready]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</onup>
 	</include>
 
-	<!-- A second Up within 1x of one made after a rest raises the tabs; a held Up never re-arms it. -->
 	<include name="blk_season_tabs_double_tap">
 		<param name="id" />
 		<param name="window" />
@@ -145,14 +144,14 @@
 		</definition>
 	</include>
 
-	<!-- Returns to the opening season first (Container.Update is synchronous), so Kodi's Back leaves from its start directory. -->
+	<!-- Back to the opening season first, so Kodi's Back leaves from the start directory. -->
 	<include name="atr_season_tabs_back">
 		<onback condition="!String.IsEmpty(Window(home).Property(videos_start)) + !$EXP[trailer_playing] + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,Window(home).Property(videos_start))">Container.Update($INFO[Window(home).Property(videos_start)],replace)</onback>
 	</include>
 
 	<include name="btn_season_tabs_settle">
-		<!-- onfocus runs only once the Focus animation ends, so a step settles 600 ms after the last move. -->
-		<!-- Hidden while a modal shows or a window change is in flight; a hidden button's timer holds and fires as it shows. -->
+		<!-- onfocus runs once the Focus animation ends: a step settles 600 ms after a move. -->
+		<!-- Hidden under a modal or window change; a hidden button's timer fires on show. -->
 		<control type="group">
 			<visible>!System.HasVisibleModalDialog + Window.Next</visible>
 			<control type="button">
@@ -191,10 +190,10 @@
 				<include content="btn_season_tabs_settle" />
 			</focusedlayout>
 			<onup>SetFocus(3000,0,absolute)</onup>
-			<!-- Stamped first, as the busy wait's repaint frame would otherwise let the settle fire on the same season. -->
+			<!-- Stamped first, or the busy wait's repaint lets the settle fire on this season. -->
 			<ondown condition="$EXP[season_tabs_pending]">SetProperty(season_tabs_item,$ESCINFO[Container(3610).ListItem.FileNameAndPath],home)</ondown>
 			<ondown condition="$EXP[season_tabs_pending]">Container.Update($INFO[Container(3610).ListItem.FileNameAndPath],replace)</ondown>
-			<!-- After the update, since key actions are synchronous, this records the new listing as the settle does. -->
+			<!-- After the update (actions are synchronous), recording the new listing. -->
 			<ondown condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</ondown>
 			<ondown condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</ondown>
 			<ondown condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</ondown>
@@ -205,7 +204,7 @@
 			<onclick condition="$EXP[season_tabs_pending]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onclick>
 			<onclick condition="$EXP[season_tabs_pending]">SetProperty(typewriter_current_4020,scroll,home)</onclick>
 			<onclick condition="$EXP[season_tabs_pending]">Control.SetHidden(4020)</onclick>
-			<!-- Unconditional: a click with no row meeting its condition goes to the list provider. -->
+			<!-- Unconditional: a click with no condition met goes to the list provider. -->
 			<onclick>SetFocus(4103)</onclick>
 		</control>
 		<control type="group">
@@ -223,7 +222,7 @@
 	<include name="efx_tab_slide_scroll">
 		<animation effect="slide" start="120" end="0" condition="!Container($PARAM[target_id]).OnNext" reversible="false" time="transition_0.5x" tween="sine" easing="inout">Conditional</animation>
 		<animation effect="slide" start="-120" end="0" condition="!Container($PARAM[target_id]).OnPrevious" reversible="false" time="transition_0.5x" tween="sine" easing="inout">Conditional</animation>
-		<!-- OnNext and OnPrevious last one frame and the slide starts the frame after, so the start offset is held for it. -->
+		<!-- OnNext/OnPrevious last one frame and the slide starts the next, so it holds. -->
 		<animation effect="slide" start="120" end="120" time="0" condition="Container($PARAM[target_id]).OnNext" reversible="false">Conditional</animation>
 		<animation effect="slide" start="-120" end="-120" time="0" condition="Container($PARAM[target_id]).OnPrevious" reversible="false">Conditional</animation>
 	</include>

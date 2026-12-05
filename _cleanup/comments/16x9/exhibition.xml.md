@@ -87,3 +87,35 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Exhibition view (id 59), the Pictures window's default: the focused picture left, the folder's cells right.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### include `ctn_exhibition`
+
+- L7: Grid's cell draws its art 5 in, so the first row's art sits at 150, level with the picture.
+  - now: Grid's cell draws its art 5 in, so the first row sits at 150 with the picture.
+- L49: Moves with the picture, which would otherwise run into the cells.
+  - removed
+
+### include `vue_exhibition`
+
+- L83: A folder's art is always drawn, so it fades in and out by its crossfade.
+  - removed
+- L91: Aligned to the berth's foot, so a wide, short picture sits on its text.
+  - removed
+- L94: Reversible, so a move mid-reveal fades out from where it is.
+  - removed
+- L131: Out on a move's pulse so the swap is unseen, then back in.
+  - removed
+- L138: Stacked in a grouplist so an empty line closes up.
+  - removed
+- L140: A grouplist clips its children to its width, so it spans to the screen's 60 margin.
+  - now: A grouplist clips its children, so it spans to the 60 margin.
+- L166: Full width only while the cells hold two rows at most; otherwise its narrower twin below shows.
+  - now: Full width only while the cells hold two rows at most; else its twin.
+- L187: The helper fits the summary and chips to 1050 or 1800, so the width runs to the screen's 60 margin.
+  - now: The helper fits the summary and chips to 1050 or 1800.
+- L211: The helper cuts the summary to one line, at a sentence or word that fits.
+  - now: The helper cuts the summary to one line at a sentence or word.

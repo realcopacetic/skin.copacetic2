@@ -41,3 +41,16 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: TV and radio guide windows (tvguide, radioguide).
   - now: tvguide / radioguide
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L19: The guide grid sends no scroll events, so the background waits for a second without input.
+  - now: The guide grid sends no scroll events, so the background waits 1 s idle.
+- L27: Also waits on the debouncer, so the helper is not called while you move.
+  - removed
+- L57: Shows the focused programme's date here, because a ruler layout can't read it.
+  - now: The focused programme's date, as a ruler layout can't read it.

@@ -60,3 +60,16 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Seek bar dialog (seekbar): the OSD's logo and seek bar over the picture, with no black bars so subtitles stay readable.
   - now: seekbar: no black bars, so a paused subtitle stays readable
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L34: Reversible, so a hide mid fade-in fades back from there.
+  - removed
+- L40: The hide waits 0.5x, as the helper clears player_seek_chapter just after the next step's label goes.
+  - now: Waits 0.5x: the helper clears player_seek_chapter just after the label.
+- L99: OK switches to a previewed channel while Kodi waits for it (Settings › PVR › Confirm channel switches).
+  - now: OK switches to a previewed channel (Settings › PVR › Confirm switches).

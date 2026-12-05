@@ -136,3 +136,37 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Trailer includes: trailer state, interrupts, stops and the video window berths.
   - removed
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### expression `trailer_detour_landing`
+
+- L19: Held 4x, as art whose textures Home freed shows a no-fadetime twin until its own fade has run.
+  - now: Held 4x: art whose textures Home freed shows a no-fadetime twin until it fades.
+
+### variable `params_trailer_tmdb`
+
+- L24: Without the YouTube add-on, a library link that plays is kept.
+  - removed
+
+### include `atr_trailer_window_stop`
+
+- L50: The refresh exemption ends with the visit, but not after Back on Home, where the visit goes on.
+  - now: The refresh exemption ends with the visit, except after Back on Home.
+
+### include `atr_trailer_home_detour`
+
+- L55: Back on Home stops the trailer by way of full screen; Kodi reopens Home on the control Back was pressed on.
+  - now: Back on Home stops by way of full screen; Kodi reopens Home on the same control.
+
+### include `blk_videowindow`
+
+- L69: An info dialog over this window plays its own trailer.
+  - removed
+
+### include `btn_trailer`
+
+- L130: Quote the whole k=v token and put it last, as titles carry commas and a lone quote joins the tokens after it.
+  - now: Whole k=v token quoted and last: titles carry commas, a lone quote joins.

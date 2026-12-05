@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Picking another visualiser in Kodi's settings falls back to the default layers. -->
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression>
-	<!-- Once the music OSD's rails floor covers the window, no slides are made under it. -->
 	<expression name="visualisation_covered">Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression>
-	<!-- Shown with Info, always with no visualiser (or the screen goes black) unless lyrics take the stage, and under the music OSD. -->
+	<!-- Info; no visualiser (else the screen is black) unless lyrics show; under the OSD. -->
 	<expression name="visualisation_info">Player.ShowInfo | [!Visualisation.Enabled + ![$EXP[lyrics_shown] + !$EXP[lyrics_plain]]] | Window.IsVisible(musicosd)</expression>
 	<!-- The veil waits for the blur to enter and land, because Waveform's lines can't fade. -->
 	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression>
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression>
-	<!-- Repeat one is left out because its next song is the same song. -->
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression>
-	<!-- While 9300 serves a new song the cover shows, as 3400 still holds the last song's slide. -->
+	<!-- While 9300 serves a new song the cover shows, as 3400 holds the last song's slide. -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression>
 	<expression name="visualisation_cover_current">String.IsEqual(Window(home).Property(cover_file_visualisation),Player.Filenameandpath)</expression>
-	<!-- When a new song's cover changes size, the art and column stay out until 5324 moves them. -->
 	<expression name="visualisation_cover_switching">[Control.IsVisible(5323) + !Control.IsVisible(5324)] | [!Control.IsVisible(5323) + Control.IsVisible(5324)]</expression>
 	<!-- MusicPlayer.Codec reports the decoder's ffmpeg codec name. -->
 	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression>
@@ -38,7 +34,6 @@
 		<value>$INFO[MusicPlayer.Cover]</value>
 	</variable>
 
-	<!-- Fixed-length pieces only; a song the endless queue added says why it was added instead. -->
 	<variable name="label_visualisation_eyebrow">
 		<value condition="!String.IsEmpty(MusicPlayer.Property(added_from))">$LOCALIZE[31981] $INFO[MusicPlayer.Property(added_from)]</value>
 		<value condition="!String.IsEmpty(MusicPlayer.Year)">$INFO[MusicPlayer.Year]$INFO[MusicPlayer.Duration, · ]$VAR[label_visualisation_format, · ]</value>
@@ -84,9 +79,7 @@
 			</include>
 			<include content="img_blur_slideshow" />
 			<include content="img_blur_background">
-				<!-- The next window takes the blur on, so it doesn't melt between windows. -->
 				<param name="close_condition" value="!$EXP[blur_hold_next]" />
-				<!-- No entry fade when the last window's blur is already up. -->
 				<param name="entry_condition" value="!$EXP[blur_hold]" />
 				<param name="window_fades" value="true" />
 			</include>
@@ -98,13 +91,13 @@
 			<visible>!String.IsEmpty(Container(9300).ListItem.Art(background))</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_3x">Visible</animation>
 		</control>
-		<!-- Held 1x past the blur's fade-out, so a close inside that beat still hands the blur on. -->
+		<!-- Held 1x past the blur's fade-out, so a close in that beat still hands the blur on. -->
 		<control type="group" id="5322">
 			<visible>$EXP[visualisation_blur]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<include content="dly_visualisation_cover" />
-		<!-- The art and column wait for this song's cover size, as Kodi keeps this window and the size may be another song's. -->
+		<!-- Waits for this song's cover size: Kodi keeps this window, so the size may be stale. -->
 		<control type="group" id="5325">
 			<visible>$EXP[visualisation_cover_current] | [!String.IsEmpty(Window.Property(cover_open)) + [!Container(9300).IsUpdating | Control.IsVisible(5325)]]</visible>
 		</control>
@@ -120,11 +113,10 @@
 		</control>
 		<control type="group" id="5512">
 			<visible>Control.IsVisible(5511)</visible>
-			<!-- Not reversible, so a switch inside the hold replays it in full. -->
 			<animation effect="slide" end="0,0" time="0" delay="transition_1.333x" reversible="false">Visible</animation>
 			<animation effect="slide" end="0,0" time="transition_1.333x" reversible="false">Hidden</animation>
 		</control>
-		<!-- Fades out once the OSD's copy loads and back as its close starts, so the lines don't blink. -->
+		<!-- Out once the OSD's copy loads, back as its close starts, so the lines don't blink. -->
 		<control type="group" id="5513">
 			<visible>Window.IsActive(musicosd)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_1.75x">Visible</animation>
@@ -141,7 +133,7 @@
 			<width>1920</width>
 			<height>540</height>
 		</control>
-		<!-- One blur copy at 95% over Waveform's opaque lines, so they read ghosted and take the art's colour. -->
+		<!-- One blur copy at 95% over Waveform's opaque lines ghosts them in the art's colour. -->
 		<control type="group">
 			<visible>$EXP[visualisation_waveform]</visible>
 			<include content="ani_conditional_fade1x">
@@ -181,7 +173,7 @@
 					<align>center</align>
 					<itemgap>180</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<!-- No Visible or Hidden animation, as a grouplist keeps a hiding child's width until it ends. -->
+					<!-- No Visible/Hidden animation: a grouplist keeps a hiding child's width. -->
 					<control type="group">
 						<visible>Control.IsVisible(5324)</visible>
 						<width>780</width>
@@ -228,11 +220,10 @@
 	</include>
 
 	<include name="dly_visualisation_cover">
-		<!-- The visualisation and music OSD read one cover size from the helper, so both switch together once per song. -->
+		<!-- This window and the music OSD read one helper cover size, so both switch together. -->
 		<control type="group" id="5323">
 			<visible>String.IsEmpty(Window(home).Property(cover_small_visualisation))</visible>
 		</control>
-		<!-- Late both ways, so the art and column change place while out of view. -->
 		<control type="group" id="5324">
 			<visible>Control.IsVisible(5323)</visible>
 			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
@@ -252,7 +243,7 @@
 		</control>
 		<!-- The edge is the fill stretched to the progress, drawing only its 2 px right border. -->
 		<control type="progress">
-			<!-- At 0 Kodi still draws the 2 border px at the left edge, so it hides until there is progress. -->
+			<!-- At 0 Kodi still draws the 2 border px at the left, so it waits for progress. -->
 			<visible>Player.HasDuration + Integer.IsGreater(Player.Progress,0)</visible>
 			<width>1920</width>
 			<height>1080</height>
@@ -263,7 +254,6 @@
 	</include>
 
 	<include name="img_visualisation_art">
-		<!-- One image in either size, always drawn, so it crossfades from this song's art. -->
 		<control type="group">
 			<include content="efx_txt_entrance_conditional">
 				<param name="center" value="540,540" />
@@ -278,7 +268,7 @@
 				<texture background="true" diffuse="diffuses/square_720.png">$VAR[texture_visualisation_art]</texture>
 				<fadetime>transition_4x</fadetime>
 				<animation effect="zoom" end="50" center="540,540" time="0" condition="!Control.IsVisible(5324)">Conditional</animation>
-				<!-- Darkens to 40% under the music OSD's grid, as a fade would show the floor through it. -->
+				<!-- Darkens to 40% under the OSD's grid; a fade would show the floor through. -->
 				<animation effect="fadediffuse" end="ff666666" time="transition_1x" tween="sine" easing="inout" condition="Window.IsActive(musicosd) + String.IsEmpty(Window(musicosd).Property(lyrics_focus))">Conditional</animation>
 			</control>
 			<control type="image">

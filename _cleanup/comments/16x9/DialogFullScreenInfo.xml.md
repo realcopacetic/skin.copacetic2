@@ -61,3 +61,24 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Video info overlay (fullscreeninfo): a billboard over the dimmed picture, from the Info key or a long pause.
   - now: fullscreeninfo
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L4: Kodi keeps this dialog in memory and 4045 keeps its height, so only a new logo needs sizing.
+  - now: Kodi keeps this dialog and 4045 its height, so only a new logo needs sizing.
+- L13: Steps back with the OSD under its dialogs, so a modal over video lets the picture through.
+  - removed
+- L37: Images can't size their own height, so the helper crops the logo to fit 840 x 200 and the lines close up to it.
+  - now: Images can't size their height: the helper crops the logo to fit 840 x 200.
+- L51: Two title lines: as Kodi draws them, line 2 ends at 205 and line 3 starts at 207, at 1080p and 4K.
+  - now: Two title lines: Kodi ends line 2 at 205, starts line 3 at 207.
+- L62: Three description lines; a longer plot is cut, as the player's has no helper clamp.
+  - now: Three lines; a longer plot is cut, as the player's has no helper clamp.
+- L119: A track switch changes the chips' text, so the row hides at once until the new tracks are recorded, then fades in.
+  - now: A track switch changes the chips, so the row hides until tracks are recorded.
+- L168: These flags make way for the seek bar, the OSD's bottom bar, and Play next's card and skip button in that corner.
+  - removed

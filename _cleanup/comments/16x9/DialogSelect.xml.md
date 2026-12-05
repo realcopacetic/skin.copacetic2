@@ -72,3 +72,26 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Select dialogs (selectdialog, selectvideoversion, selectvideoextra) and the game select and saves dialogs.
   - now: selectdialog, selectvideoversion, selectvideoextra; the game dialogs gamevideofilter, gamestretchmode, gamevideorotation, ingamesaves, gamesaves
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L8: Waits until moves through the saves stop, as a running helper serve can't be cancelled.
+  - now: Waits for moves through the saves to stop: a running serve can't be cancelled.
+- L12: Kodi keeps this dialog in memory, so the blur still holds the last open's picture until it updates.
+  - now: Kodi keeps this dialog, so the blur holds the last picture until it updates.
+- L38: The Choose version and extra headings drop Kodi's ": title" suffix.
+  - removed
+- L43: List 3 must exist even in detailed mode, because Kodi's click handler checks for it.
+  - now: List 3 must exist in detailed mode too: Kodi's click handler checks it.
+- L48: List 3 is hidden in detailed mode, so a move from the rail passes on to 6.
+  - now: Hidden in detailed mode, so a move from the rail passes on to 6.
+- L65: Kodi marks the default version selected, so only here does the selected item get a star.
+  - now: Kodi marks the default version selected, so only it gets the star.
+- L91: Saves at launch: Kodi's New button (10825); X closes as its cancel would.
+  - now: Kodi's New button (10825) saves; X closes as its cancel would.
+- L127: The game dialogs have no cancel of their own, so a close keeps the choice, as Back does.
+  - now: The game dialogs have no cancel, so a close keeps the choice.

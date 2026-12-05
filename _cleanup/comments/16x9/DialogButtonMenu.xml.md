@@ -20,3 +20,14 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - header: Power menu (shutdownmenu): its rows and the clock.
   - now: shutdownmenu
+
+## R6 (re-cut)
+
+Line numbers from main `f79ac2c`.
+
+### (window)
+
+- L10: Uses its own row label, since label_title's window test can read true over Search.
+  - now: Own row label, as label_title's window test can read true over Search.
+- L19: Over Home, Home's own clock stays up under the menu unless an info dialog covers it.
+  - removed
