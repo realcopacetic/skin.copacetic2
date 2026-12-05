@@ -1298,3 +1298,348 @@ Verbatim originals, by the definition they sat in; line numbers from main `c05da
 
 - header: Info dialogs' details page (video, music, song, add-on): tabs, details, Gallery, Plot, Tracks, Trailer, rails.
   - removed
+
+## R4 (re-cut)
+
+Line numbers from main `0f91f77`.
+
+### expression `infoscreen_context`
+
+- L3: In a control's condition Window.Is reads its own window; in an action it reads the topmost modal.
+  - now: In a condition Window.Is reads its own window; in an action it reads the topmost modal.
+
+### variable `content_artwork_item`
+
+- L35: Window.Is reads the dialog's own window, so movie info opened over add-on info serves its own row.
+  - now: Window.Is reads this dialog, so movie info over add-on info serves its own row.
+
+### variable `content_metadata_item`
+
+- L40: genre_chips=22 fits two chips, their padding and gap in the 360 column at DM Mono's 13.2 px advance.
+  - now: genre_chips=22: two chips with padding and gap fit the 360 column at DM Mono's 13.2 px.
+- L42: Window.Is reads the dialog's own window, so movie info opened over add-on info still serves.
+  - removed
+
+### variable `content_popularity_label_item`
+
+- L51: The helper answers from its cache, then serves 9030 again if the network's word differs.
+  - removed
+
+### expression `infoscreen_metadata_ready`
+
+- L66: Rails built from 9000 wait for this, so they never fetch for the last item's director or artist.
+  - now: Rails from 9000 wait on this, never fetching for the last item's director or artist.
+
+### variable `content_progressbar_item`
+
+- L70: Coords are inside the row: a grouplist gives its controls no screen position the helper could read.
+  - now: Coords within the row: a grouplist gives its controls no screen position to read.
+
+### include `blk_infoscreen_page`
+
+- L107: 13 is Kodi's radio button, which the Auto-update row's toggle passes through.
+  - now: 13 is Kodi's radio button; the Auto-update row's toggle passes through.
+
+### expression `infoscreen_tmdb_landed`
+
+- L115: Late Wikidata or TMDb answers re-serve 9000: the blocks showing them dip and replay, so values never swap in view.
+  - now: Late Wikidata or TMDb answers re-serve 9000, so the blocks showing them dip and replay.
+
+### expression `infoscreen_stack_landing`
+
+- L122: Labels or Created by can change the rows and move the centred stack, so the whole stack dips.
+  - now: Labels or Created by can change the rows and move the centred stack, so all of it dips.
+
+### include `prb_wikidata_landing`
+
+- L126: Mounted after every block that reads it, so on the re-serve's frame those still read last frame's state.
+  - now: Mounted after its readers, so on the re-serve's frame they see last frame's state.
+- L143: A Visible animation's delay keeps IsVisible false, so this caps the wait on a tmdb_pending a dead fetch never clears.
+  - now: Caps a stuck tmdb_pending's wait: a Visible animation's delay keeps IsVisible off.
+
+### include `efx_infoscreen_step2`
+
+- L159: A film in a collection also waits for 9000, which supplies the meta row's short collection name.
+  - now: A film in a set waits for 9000 too: it supplies the meta row's short collection name.
+
+### expression `infoscreen_grid_served`
+
+- L168: These grids wait for 9000, whose Most played or Created by can add rows and move both columns.
+  - now: These grids wait for 9000: Most played or Created by can add rows, moving both columns.
+
+### include `efx_infoscreen_step3`
+
+- L173: A film's or show's waits for 9000 too: Music by may close up and Created by take two lines.
+  - now: Films and shows wait for 9000 too: Music by may close up, Created by take two lines.
+
+### include `efx_infoscreen_step4`
+
+- L182: Waits for 9000 like the left column, since an emptied left column would slide this one left in view.
+  - now: Waits for 9000 too: an emptied left column would slide this one left in view.
+
+### include `blk_details`
+
+- L294: 1800 wide so the focused Genre row reaches the art's right edge; the blocks below keep 960.
+  - now: Ends at the art's right edge (1800) for Genre; blocks below keep 960.
+- L314: Two lines of title_wide_l: line 2's letters end at 120 px (120.5 at 4K).
+  - now: Two title_wide_l lines: line 2's letters end at 120 px (120.5 at 4K).
+- L347: Not while 9010 is hidden: it still holds the last rail row until its serve fires on show.
+  - now: Not while 9010 is hidden: it holds the last rail row until shown.
+- L353: Its top and height take nothing from the stack (-46 + 1 undoes the next gap), so the grid stays put.
+  - now: Adds no height: -46 + 1 undoes the next gap, so the grid stays put.
+- L425: A season keeps 38 per two-line wrap cell, else two-line values push Studio past the stack's clip.
+  - now: Season: 38 per two-line cell, or wrapped values push Studio past the clip.
+
+### include `prb_details_grid`
+
+- L472: Off-screen counter mounted before the stack: a static item per shown slate makes NumItems the row count.
+  - now: Off-screen, before the stack: one static item per shown slate, so NumItems = rows.
+- L513: No autoscroll: a scrolled textbox would end HasNext on its second line (GUITextBox.cpp Process).
+  - now: Scrolling would end HasNext on the second line (GUITextBox.cpp Process).
+
+### include `grp_stack_spacer`
+
+- L528: Shown, a spacer closes the stack up by its top, as usecontrolcoords counts a visible control's top.
+  - now: Shown, a spacer closes the stack up by its top: usecontrolcoords counts a visible top.
+- L531: The height to close up, plus the stack's itemgap and the spacer's own 1 px height, as a negative.
+  - now: Negative: the height to close up plus the stack's itemgap and the spacer's 1 px.
+
+### include `grp_details_divider`
+
+- L558: Never drawn: it sizes the pill, as auto width is the text plus twice textoffsetx.
+  - now: Never drawn: sizes the pill (auto width is text plus twice textoffsetx).
+- L568: 1 wide so the grouplist draws it; it and the full line cross-fade, so the line never jumps.
+  - now: 1 wide so the grouplist draws it; it cross-fades with the full line.
+
+### variable `label_addoninfo_status`
+
+- L656: Kodi labels button 6 Update for another version, Install if not installed; 8 is a waiting update, 7 Enable.
+  - now: Button 6 is Update (other version) or Install; 8 a waiting update; 7 Enable.
+
+### include `grp_slate_chips_false`
+
+- L744: Empty on purpose; keep this comment: an include with no child node isn't registered.
+  - now: Keep: an include with no child isn't registered.
+### include `grp_slate_chips_true`
+
+- L792: Hidden while 9000 still holds the last item's genres.
+  - removed
+
+### include `btn_chip`
+
+- L838: A disabled button draws only this colour and its nofocus texture.
+  - removed
+
+### include `btn_chip_focus`
+
+- L864: Back focuses the band's first chip on the way out, so it scrolls back to its start.
+  - now: Back via the band's first chip, so the band scrolls back to its start.
+- L866: A grouplist passes only its own Back down, so without this the dialog closes.
+  - now: A grouplist passes only its own Back down; without this the dialog closes.
+
+### expression `infoscreen_grid_left`
+
+- L909: Each chip's offset arrives as bits: a nested group per bit slides the row by that many px.
+  - now: Chip offsets come as bits: a nested group per bit slides the row by that many px.
+
+### include `blk_infoscreen_genre_row`
+
+- L928: A symmetric tween, so a bit turning off and one turning on add up to one slide over the same time.
+  - now: Symmetric, so one bit off and one bit on add up to a single slide of the same length.
+- L957: Never scrolled by Kodi, as it is wider than any row (GUIControlGroupList.cpp:252-254); the slides move it.
+  - now: Wider than any row, so Kodi never scrolls it (GUIControlGroupList.cpp:252-254).
+
+### expression `infoscreen_trailer_inset`
+
+- L1112: A surface renderer (Shield) shows video only through the active window's videowindow, never a dialog's.
+  - now: On a surface renderer (Shield) only the active window's videowindow shows video.
+
+### expression `infoscreen_plot_up`
+
+- L1125: Waits for 9000 too, so tagline, line and band come in together and the stack centres once.
+  - now: Waits for 9000 too: tagline, line and band come in together and the stack centres once.
+
+### expression `infoscreen_plot_shown`
+
+- L1127: A late answer that changes the lines hides the page (not the darken) until 9360 is served again.
+  - now: A late answer changing the lines hides the page (not the darken) until 9360 re-serves.
+
+### include `blk_infoscreen_tabs`
+
+- L1167: With no rail focusable Down goes straight to the band or Genre row: the gate would focus 3600, which refuses.
+  - now: With no rail, Down skips to the band or Genre row: 3600 refuses focus.
+- L1173: A bare id consumes the press so Kodi doesn't close too; not 4611, as Kodi ignores a move to the current control.
+  - now: A bare id eats the press, else Kodi closes; 4611 itself is ignored.
+
+### include `btn_chips_gate`
+
+- L1204: Down again within the hold takes the chips; else onfocus runs as the Focus animation ends (GUIControl.cpp:835-840).
+  - now: Down in the hold takes the chips; onfocus runs as Focus ends (GUIControl.cpp:835-840).
+- L1223: The hold: onfocus runs as it ends.
+  - removed
+
+### include `infoscreen_tab_items`
+
+- L1258: Kodi closes the dialog before its resume menu, so the window underneath rests until the call returns.
+  - now: Kodi closes it before the resume menu; the window below waits for the call.
+- L1261: SendClick returns after the menu, playback's start or a cancelled play's reopened dialog.
+  - now: SendClick returns once the menu ends, play starts or a cancel reopens it.
+
+### expression `infoscreen_manage`
+
+- L1355: Kodi sets nothing on Versions (14) or Extras (15), whose manager takes only a library movie.
+  - now: Kodi leaves Versions (14) and Extras (15) alone; their manager takes library movies.
+
+### include `blk_infoscreen_manage`
+
+- L1365: Not nested content: Kodi fills <nested/> only one level down, and the list is two down.
+  - now: Not nested: Kodi fills <nested/> one level down only; the list is two down.
+
+### expression `addoninfo_manage`
+
+- L1423: Kodi labels, enables and shows its own buttons (UpdateControls); 8 shows only with an update, else 14.
+  - now: Kodi drives its own buttons (UpdateControls): 8 shows only with an update, else 14.
+
+### include `addoninfo_tab_items`
+
+- L1427: One item per label: a static item's label refreshes once a second, its visibility every frame.
+  - now: One item per label: static labels refresh once a second, visibility every frame.
+- L1433: Its own flag: the dialog's unload, which clears addoninfo_launch, can run before the window's.
+  - now: Own flag: the dialog's unload clears addoninfo_launch, maybe before the window.
+- L1455: The first open's onload runs before Kodi labels 12, so this holds the first tab for SetFocus.
+  - now: The first onload precedes Kodi labelling 12, so this holds the first tab to focus.
+
+### include `addoninfo_manage_items`
+
+- L1492: Kodi reads the radio button's new state on its click, so the row selects it as a press would.
+  - now: Kodi reads the radio's new state on click, so the row selects it as a press would.
+
+### include `blk_addoninfo_news`
+
+- L1568: Set: the textbox default (defaults.xml) would otherwise override the group's.
+  - now: Set here, or the textbox default (defaults.xml) overrides the group's.
+
+### include `blk_addoninfo_kodi_buttons`
+
+- L1593: 6 and 9 hand focus back: Kodi focuses Install or Configure as the dialog opens (UpdateControls).
+  - now: 6 and 9 hand focus back: Kodi focuses Install or Configure on open (UpdateControls).
+
+### include `atr_infoscreen_browse`
+
+- L1609: ActivateWindow is refused under a modal dialog, so every info dialog and OSD closes first.
+  - now: ActivateWindow is refused under a modal, so every info dialog and OSD closes first.
+- L1623: The OSD closes after the info, so the info's unload hands focus back to it first.
+  - now: The OSD closes after the info, whose unload hands focus back to it first.
+
+### include `blk_infoscreen_rails`
+
+- L1644: Always: a hidden or disabled first rail falls through to the first that can take focus.
+  - now: Always, so a hidden or disabled first rail falls through to the next.
+
+### expression `infoscreen_browse`
+
+- L1652: As Kodi's Play would open it (GUIDialogVideoInfo.cpp:779-803); plugins keep Kodi's Play.
+  - now: As Kodi's Play opens it (GUIDialogVideoInfo.cpp:779-803); plugins keep Kodi's Play.
+
+### variable `texture_clearlogo_details`
+
+- L1681: Empty until 9300 lands: the dialog stays in memory, so 9300 opens on the last item's logo.
+  - now: Empty until 9300 lands: the dialog stays in memory and would open on the last logo.
+
+### variable `label_rail_episodes`
+
+- L1718: One rail shared by item types that never open together.
+  - removed
+
+### include `img_infoscreen_tile`
+
+- L1937: Alpha only: a tile with no art can't take focus, and a move to it follows its own navigation on.
+  - now: Alpha only: an artless tile can't focus, and a move passes through it.
+- L1953: 9402 goes back to its first item before it reloads, as a reload keeps the list's place.
+  - now: 9402 goes to item 1 before it reloads, as a reload keeps its place.
+- L1956: Conditions are read before either action runs (CGUIAction::ExecuteActions).
+  - now: Conditions are read before either action (CGUIAction::ExecuteActions).
+
+### top level, above `content_textrenderer_item` (stray)
+
+- L2156: Each piece carries the gate in its own <visible>, so it gets its own entrance.
+  - removed
+### variable `content_textrenderer_item`
+
+- L2157: After the floor in the open's ring; plot via $INFO (ESCINFO quotes it) and last, as the helper cuts at &KEY=.
+  - now: After the floor; plot via $INFO ($ESCINFO quotes) and last: the helper cuts at &KEY=.
+
+### expression `infoscreen_chips_reachable`
+
+- L2182: The band waits for TMDb: a later original language would push the focused chip off, as it scrolls only on focus.
+  - now: Waits for TMDb, as the band scrolls only on focus and a late chip would push it off.
+
+### include `blk_infoscreen_plot`
+
+- L2258: After the details page and these stacks: the blocks above must read last frame's state.
+  - now: After the details page and these stacks: the blocks above read last frame's state.
+
+### include `blk_story_text`
+
+- L2281: A grouplist centres only a stack that fits, and a delayed Visible animation keeps its control out of the size.
+  - now: Only a stack that fits is centred; a delayed Visible is left out of the size.
+
+### include `grp_text_page_fit`
+
+- L2324: n lines are 59 + 50.5 × (n − 1) tall; each spacer adds that less 59, and its top that less 61.
+  - now: n lines: 59 + 50.5 × (n − 1) tall; a spacer adds that less 59, its top less 61.
+
+### include `txt_text_page_heading`
+
+- L2370: title_wide_xl draws 92 px lines hinted on whole pixels: line 2 ends at 205, line 3 starts at 207.
+  - now: 92 px lines on whole pixels: line 2 ends at 205, line 3 starts at 207.
+
+### include `grp_story_band`
+
+- L2476: Focus lands on the first chip: the first column's focus scrolls the band to 0 (GUIControlGroup.cpp:180-205).
+  - now: First chip: its focus scrolls the band to 0 (GUIControlGroup.cpp:180-205).
+
+### include `blk_story_columns_plot`
+
+- L2494: A column's ends go to its neighbours; the band's links carry past an empty one (GUIControlGroupList.cpp:300-311).
+  - now: Column ends lead to neighbours, past an empty one (GUIControlGroupList.cpp:300-311).
+
+### include `blk_story_columns_painting`
+
+- L2629: Their Down names the rails (3600), which picture info hasn't: a dead key there (GUIWindow.cpp:976-982).
+  - now: Down names rails (3600), which picture info lacks: a dead key (GUIWindow.cpp:976-982).
+
+### include `grp_story_column`
+
+- L2649: A horizontal grouplist is as wide as its shown children, so the chips sit in a zero-width group.
+  - now: A horizontal grouplist is as wide as its shown children, so the chips' group is 0 wide.
+- L2652: Not nested content: Kodi fills <nested/> only one level down, and the chips' row is two down.
+  - now: Not nested: Kodi fills <nested/> one level down only; the chips' row is two down.
+- L2656: Brings back the chip it was left by; at the band's ends noop would wrap (GUIControlGroupList.cpp:286-288).
+  - now: Back to the chip it left; at the ends noop wraps (GUIControlGroupList.cpp:286-288).
+- L2668: A plain group: a grouplist's direct child has its Left and Right overwritten (GUIControlGroupList.cpp:327-328).
+  - now: A grouplist sets its children's Left/Right (GUIControlGroupList.cpp:327).
+- L2678: The band's first chip on the way out, so it scrolls back to its start.
+  - now: Via the band's first chip, so the band scrolls back to its start.
+
+### variable `content_tracks_item`
+
+- L2947: Else the empty playlist: the dialog stays in memory, so the next item never opens on these songs.
+  - now: Else the empty playlist: the dialog stays in memory and would open on these songs.
+
+### include `blk_infoscreen_tracks_row`
+
+- L3034: The playing song sets selectedcolor: a layout draws it as selected, and the label default is lemon_meringue.
+  - now: Drawn as selected, the playing song sets selectedcolor (label default: lemon_meringue).
+- L3048: A layout reads a texture once but a visible every frame, so two images let pause reach a built row.
+  - now: A layout reads textures once, visibles every frame: two images let pause show.
+
+### include `blk_infoscreen_zoom`
+
+- L3167: Held through the black's fade-out: Kodi pins the texture while Hidden runs (CGUIImage::UpdateInfo).
+  - now: Held through the fade: Hidden pins the texture (CGUIImage::UpdateInfo).
+
+### include `blk_infoscreen_gallery`
+
+- L3174: Each tile carries the gate and its own Visible entrance; a gated group would hide the edges from them.
+  - now: Each tile has the gate and its own Visible entrance; a gated group hides the edges.
