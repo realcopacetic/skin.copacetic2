@@ -11,3 +11,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L46: as Kodi's own menu offers it
 - L56: 2..778: meets the ring without overlap
 - L61: close, in the heading row
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Guide controls (pvrguidecontrols): the guide's Jump to dialog.
+  - now: pvrguidecontrols

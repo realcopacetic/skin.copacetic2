@@ -19,3 +19,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
   - kept as: Pinned, as the strip's counts skip disabled buttons: six here, so button k pills at 269 + 100(k - 1).
 - L161: pills, extras: five buttons, so button k pills at 319 + 100(k - 1)
   - kept as: Five buttons, so button k pills at 319 + 100(k - 1).
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Video versions and extras manager: Kodi only enables and disables the buttons, so each window shows its own set.
+  - now: managevideoversions, managevideoextras: Kodi only enables and disables the buttons, so each window shows its own set

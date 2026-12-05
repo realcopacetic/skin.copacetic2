@@ -54,3 +54,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 - L97: the strip's rect inset 8
 
 - L112: the pill, 10 under the focused button
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Play next dialog (1190): the queued episode's card near the end of an episode.
+  - now: playnext

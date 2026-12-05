@@ -84,3 +84,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: 1x late, so a quick answer never shows the pill.
 
 - L133: a close mid-arrival doesn't wait out the arrival in reverse
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Artist page for a matched painting's artist, opened from picture info.
+  - now: artist page

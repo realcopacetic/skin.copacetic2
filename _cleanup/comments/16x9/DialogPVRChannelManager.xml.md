@@ -28,3 +28,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L179: button 9's file: no infolabel gives a path's file name, so haspath shortens it in the middle
   - kept as: No infolabel gives a path's file name, so haspath shortens it in the middle.
 - L205: the expanded strip runs under the berths
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: PVR channel manager (pvrchannelmanager): Kodi's channels on the left, the focused one's card, its settings on the right.
+  - now: pvrchannelmanager

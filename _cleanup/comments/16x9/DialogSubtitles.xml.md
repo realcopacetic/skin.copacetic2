@@ -42,3 +42,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L108: manual search, Kodi's 160, for the service in use: the centre row in the results; a row higher in the services while it found nothing
 
 - L134: rises with the search button in the services stage
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Subtitle search dialog (subtitlesearch): the services, then the results of the one in use.
+  - now: subtitlesearch

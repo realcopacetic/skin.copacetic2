@@ -16,3 +16,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
   - kept as: Home's wipe may still be in flight when this opens.
 
 - L13: the WindowOpen arrive and the hop's own
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Video info dialog (movieinformation), built on the shared window template.
+  - now: movieinformation

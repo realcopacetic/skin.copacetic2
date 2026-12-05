@@ -50,3 +50,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L63: "-60.000 S" is 119
 
 - L73: gamevolume: the volume pill, with DialogVolumeBar's motion (the window's own is off)
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Slider dialog, also the game OSD's volume (gamevolume).
+  - now: sliderdialog; also gamevolume, the game OSD's volume, which draws the volume pill instead

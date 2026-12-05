@@ -21,3 +21,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L19: Kodi stops drawing the pill while a modal sits over it and draws it again at once; out and back in with
 			     the glass's twin, on its clock. At open the in leg is applied, not played, so the WindowOpen rules (notes: Spinner)
   - kept as: Kodi stops drawing the pill while a modal sits over it and draws it again at once.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Busy dialogs (busydialog, busydialognocancel): a spinner pill in the right HUD berth.
+  - now: busydialog, busydialognocancel

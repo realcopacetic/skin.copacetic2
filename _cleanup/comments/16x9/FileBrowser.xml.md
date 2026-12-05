@@ -47,3 +47,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
   - kept as: The nearer of the pair: 4000 would take the first.
 
 - L107: a pair ends on row 3 instead of centring
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: File browser (filebrowser): Kodi's file and folder picker as a modal, list or thumbs.
+  - now: filebrowser

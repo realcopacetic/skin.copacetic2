@@ -37,3 +37,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L124: before the clock, which gives way to the busy pill on its arrival (5310)
   - kept as: Before the clock, which gives way to the busy pill on its arrival.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Game OSD (gameosd); entries open over it, never closing it, as the helper's game blur lasts while it is open.
+  - now: gameosd: entries open over it, never closing it, as the helper's game blur lasts while it is open

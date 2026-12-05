@@ -32,3 +32,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
   - kept as: Kodi deletes the list's selected bookmark.
 
 - L74: the pill box centred on the row's middle (960 - 179), then on the focused button
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Video bookmarks dialog (videobookmarks): bookmarks and chapters as the video OSD's first rail.
+  - now: videobookmarks

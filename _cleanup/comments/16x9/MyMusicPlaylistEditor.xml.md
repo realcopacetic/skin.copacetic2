@@ -25,3 +25,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
 - L135: clearing disables this button, and Kodi's fallback would reset the left list's cursor
   - kept as: Clearing disables this button, and Kodi's fallback focus would reset the left list's cursor.
 - L138: the playlist: Left waits out a double tap on 4607, then the buttons
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Music playlist editor: the sources and the playlist as two lists.
+  - now: musicplaylisteditor

@@ -19,3 +19,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L12: steps back while a notification or the slider shares the berth, as 1170 does; a scan outlasts both (notes: Centre berth)
 
 - L25: keeps 15 on the right after the icon's inset
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Extended progress dialog: a centre-berth pill for scans and downloads.
+  - now: extendedprogressdialog

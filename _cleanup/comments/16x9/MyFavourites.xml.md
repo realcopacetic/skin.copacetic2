@@ -14,3 +14,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L16: no right breadcrumb here
 
 - L17: a favourite rotates its library item's art (9040)
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Favourites browser (favouritesbrowser): the favourites as a media window, built by tpl_window.
+  - now: favouritesbrowser

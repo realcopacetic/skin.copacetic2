@@ -36,3 +36,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L72: last: the glass the volume and busy pills and the Jump to dialog sit on
   - kept as: Mounted last: the glass the volume and busy pills and the Jump to dialog sit on.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: TV and radio guide windows (tvguide, radioguide).
+  - now: tvguide / radioguide

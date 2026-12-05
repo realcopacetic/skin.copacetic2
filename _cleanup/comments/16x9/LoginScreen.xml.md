@@ -20,3 +20,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L32: the square strip's slots: 480 squares 495 apart, the focused one 600 and 60 higher
 
 - L67: Kodi's "Last login: …" or "Never logged on"
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Login screen (loginscreen): the helper doesn't run here, so its blurs come baked by profile name.
+  - now: loginscreen: the helper doesn't run here, so its blurs come baked by profile name

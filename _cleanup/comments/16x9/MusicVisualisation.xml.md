@@ -17,3 +17,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: The label stays: Kodi keeps this window, and a return within the same song never reruns 9300.
 
 - L12: lyrics off for the next visit (lyrics_on)
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Visualisation window: the full-screen music player.
+  - now: visualisation

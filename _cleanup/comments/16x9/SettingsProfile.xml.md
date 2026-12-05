@@ -11,3 +11,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
   - kept as: A picture or name changed here shows at the next logout.
 
 - L15: steps back while a dialog is open over it (profile settings, the context menu)
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Profiles settings window (profiles): Kodi's login options on the left and its profiles on the right.
+  - now: profiles

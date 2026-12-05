@@ -28,3 +28,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: The reload's end clears the property as the close fade starts, so this stays up for that fade.
 
 - L37: 1.5x about the glyph's centre: hexagon, dots and spacing alike
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Splash: covers Home while its first artwork loads, and the live window during a helper reload.
+  - now: splash

@@ -79,3 +79,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 - L169: the chrome line: the camera, the arrow, then its settings and the place; no track, as Kodi's position is text
 
 - L186: drawn 90x12 (keep), centred in the row
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Picture info dialog (pictureinfo): the slideshow's info stack or the Pictures modal, plus a painting's page.
+  - now: pictureinfo

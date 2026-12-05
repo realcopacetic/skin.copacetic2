@@ -32,3 +32,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 - L36: the 48 icon, as img_modal_button draws it in a strip: ArrowLineLeft turned to face right
 
 - L43: the pill, 10 under the button, naming what it skips
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Skip button over full-screen video for the helper's intro, recap and credits segments.
+  - now: skip

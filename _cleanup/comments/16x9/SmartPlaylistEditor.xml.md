@@ -21,3 +21,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L138: the defaults' width - 110, as in the editor rows
 - L160: last, so the glass covers a long heading and sits under the pill dialogs
   - kept as: Last, so the glass covers a long heading and sits under the pill dialogs.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Smart playlist editor (smartplaylisteditor): two columns, as the playlist editor's.
+  - now: smartplaylisteditor

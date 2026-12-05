@@ -21,3 +21,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 
 - L79: last, so the glass covers a long heading and sits under the pill dialogs
   - kept as: Last, so the glass covers a long heading and sits under the pill dialogs.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Guide search dialog (pvrguidesearch): Kodi's search form on the settings panels.
+  - now: pvrguidesearch

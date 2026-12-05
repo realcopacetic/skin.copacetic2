@@ -55,3 +55,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L121: any modal over it, busy spinner included: a modal pauses a game
   - kept as: Hidden under any modal, busy spinner included, as a modal pauses a game.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: Seek bar dialog (seekbar): the OSD's logo and seek bar over the picture, with no black bars so subtitles stay readable.
+  - now: seekbar: no black bars, so a paused subtitle stays readable

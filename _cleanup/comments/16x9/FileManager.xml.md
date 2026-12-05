@@ -10,3 +10,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `d19e6
 - L43: rests 150 further out and slides 150 more, on the same clock
 - L108: Kodi writes the counts and paths here
   - kept as: Kodi writes the counts and paths into these labels.
+
+## S10 (header back to Kodi's window name, Ash 5 Dec)
+
+- header: File manager: Kodi's two file lists side by side under the settings tabs.
+  - now: filemanager
