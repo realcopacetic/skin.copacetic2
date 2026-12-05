@@ -761,3 +761,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 
 - header: PVR: guide, channels, recordings, timers, search, programme info and live TV.
   - removed
+
+## X8 (section lines dropped when each area moved to its own file, decision 11)
+
+- L77: Channels and recordings windows.
+  - removed (top of `pvrlists.xml`)
