@@ -114,3 +114,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 ## include `blk_twolist_pill`
 
 - L629: the button's centre - 179, the pill's box being 358 wide
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Two media lists side by side, for FileManager and MyMusicPlaylistEditor.
+  - removed

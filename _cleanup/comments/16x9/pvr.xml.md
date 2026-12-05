@@ -756,3 +756,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 ## include `blk_pvrosd_guide_row`
 
 - L2372: The fill while the list has focus or info is over it, the programme's state icon (the guide's), the title over its times
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: PVR: guide, channels, recordings, timers, search, programme info and live TV.
+  - removed

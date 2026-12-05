@@ -562,3 +562,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 ## include `grp_game_tile_ring`
 
 - L1613: the focused tile's lemon_meringue ring, 4 outside it, under the picture
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Modal shell: 1280x780 at 320,150, radius 28; rects are shell-local unless marked screen.
+  - now: The shell is 1280x780 at 320,150, radius 28; rects are shell-local unless marked screen.

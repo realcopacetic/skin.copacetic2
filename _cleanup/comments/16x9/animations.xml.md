@@ -108,3 +108,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
   - kept as: Goes on the group holding the art and its ring, so their corners stay concentric.
 - L504: grows the art's long side 16 px: (10000 + 160000 // long side) / 100
   - kept as: Grows the art's long side by 16 px: (10000 + 160000 // long side) / 100.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Animations: fades, rotations and the custom effects the rest of the skin calls.
+  - removed

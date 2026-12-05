@@ -240,3 +240,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 ## variable `info_key`
 
 - L203: the dialog item's trail key, dbtype:dbid; an item outside the library has none
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Window load and unload actions: path tracing, served-list moves and each window's own loads.
+  - removed

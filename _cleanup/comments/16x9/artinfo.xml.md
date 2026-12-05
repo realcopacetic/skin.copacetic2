@@ -439,3 +439,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L735: a step asked: 5317 ends the wait if no token comes
   - kept as: Marks a step as asked, so timer 5317 can end the wait if no token comes.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Art details pages from the helper's Wikidata: picture info (pictureinfo) for a matched painting, and the artist page.
+  - removed

@@ -278,3 +278,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
 
 - L1664: stand-ins for rows with no library or a short one: the authored splash blur as art (a static item's only art is its thumb or icon), a placeholder title and plot
   - kept as: Stand-ins for rows with no library or a short one; a static item's only art is its thumb or icon.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Live preview for the view and search settings: one frame per layout, filled from the focused row's items.
+  - removed

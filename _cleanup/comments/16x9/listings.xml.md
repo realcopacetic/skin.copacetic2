@@ -152,3 +152,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
   - kept as: The helper cuts the summary at a sentence that fits (params_art_details).
 
 - L400: the file line, the bar's (9010): the bar makes way for the chips. Its own fade, as the bar serves apart from 9000
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Listings view (id 58): a reading view for items that are a picture plus words, media windows only.
+  - removed

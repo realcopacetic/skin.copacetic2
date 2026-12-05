@@ -71,3 +71,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 
 - L169: bounces an empty list off a direct focus, before the layout's hook a frame later
   - kept as: Bounces an empty list off a direct focus, a frame before the layout's hook.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Event log on the settings panels: Kodi's buttons on the left, its events on the right as two-line rows.
+  - removed

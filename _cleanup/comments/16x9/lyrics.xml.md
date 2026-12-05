@@ -390,3 +390,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L717: last frame's lyrics_pending, for infoscreen_lyrics_landing: after the tab row that reads it
   - kept as: After the tab row that reads it.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Lyrics on the visualisation and in the music OSD, from the helper's lyrics service.
+  - removed

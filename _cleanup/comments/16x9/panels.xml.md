@@ -83,3 +83,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
   - kept as: Alpha, not visible, so the buttons stay focusable.
 
 - L199: the strip's rect inset 8: each 48 icon centres in its 64 button
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Two-column panel layout shared by the editors and the core settings windows.
+  - removed

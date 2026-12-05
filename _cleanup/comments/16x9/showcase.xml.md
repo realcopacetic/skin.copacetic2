@@ -42,3 +42,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `d19e6
 - L325: content starts at 165, after the headroom
 - L330: Pulse-frame guard: the hold's latch term can be stale before 5000 is processed (notes: vue_showcase_square)
   - kept as: Pulse-frame guard: the hold's latch is stale until 5000 is processed.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Showcase view: a large focused square art, its neighbours and the item's body.
+  - removed

@@ -71,3 +71,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 ## variable `texture_multiart_3402`
 
 - L122: artist info's thumb tile
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Multiart: the slides list 9400 turns for the item 9300 holds, and the info dialogs' Gallery tiles.
+  - removed

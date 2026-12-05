@@ -131,3 +131,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 - L146: extra gate ANDed with trailer_playing; false = stay visible during this trailer
 
 - L147: as efx_trailer_playing_show
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Trailer includes: trailer state, interrupts, stops and the video window berths.
+  - removed

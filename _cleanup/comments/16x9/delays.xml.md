@@ -174,3 +174,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 ## include `dly_transitions_media`
 
 - L200: mode composites
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Delay controls and latches: the settle, dwell and hold timers the views and HUD wait on.
+  - removed

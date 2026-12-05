@@ -60,3 +60,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `d19e6
 - L561: 1 -> 0
 - L580: 2 -> 1
 - L599: 3 -> 2
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Strip view: a row of art, the focused item enlarged, in fanart, poster and square.
+  - removed

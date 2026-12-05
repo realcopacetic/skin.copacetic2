@@ -94,3 +94,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c0a85
 - L676: a usage block: its name, the figures, and a 300 bar
 - L693: no wider than the block: a per-core CPU line would reach the build
   - kept as: No wider than the block, as a per-core CPU line would reach the build.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: System info on the settings panels: Kodi's section buttons on the left, its facts on the right.
+  - removed

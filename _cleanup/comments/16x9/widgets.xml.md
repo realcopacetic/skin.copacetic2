@@ -276,3 +276,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L617: prev-ghost guard
 
 - L625: main row: a grouplist, up to four dots either side of the focused one
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Widget rails for Home, Search, info dialogs and the music OSD: containers, clicks, hooks, dual tabs.
+  - removed

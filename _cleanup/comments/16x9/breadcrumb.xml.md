@@ -100,3 +100,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L336: the edit control's id
 
 - L337: the edit's, so the underline measures the text as drawn
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Breadcrumbs: the left label, the right hints and the search field drawn at the top of a window.
+  - removed

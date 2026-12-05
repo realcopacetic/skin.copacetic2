@@ -53,3 +53,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L160: the rows' backing, while the list has focus; under a dialog the layout can't see the list, so it holds
   - kept as: Under a dialog the layout can't see the list's focus, so it holds.
 - L178: the bar alone while focus is on the buttons
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Login screen and the Profiles tab: the profile strip and its panels.
+  - removed

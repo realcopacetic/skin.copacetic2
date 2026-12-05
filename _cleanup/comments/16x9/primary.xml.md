@@ -76,3 +76,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L179: N = 1920/width  (horizontal views)
 
 - L192: square fallback
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Primary views: the media windows' view container, its focus hooks, navigation and item layouts.
+  - removed

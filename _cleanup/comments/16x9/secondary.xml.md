@@ -129,3 +129,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
   - kept as: 4100 without the relay for window exit, since 4100's SetFocus(50) would run in the next window.
 
 - L191: no mouse target, as 4101
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Secondary rail: the list that shares a view's art berth, with its entry hold and double tap.
+  - removed

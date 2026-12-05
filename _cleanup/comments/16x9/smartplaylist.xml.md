@@ -48,3 +48,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 ## include `blk_smartplaylist_buttons`
 
 - L100: Cancel, then OK
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Smart playlist editor parts: Kodi's rule list (10), its Remove button (14) and the dialog buttons.
+  - removed

@@ -185,3 +185,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 
 - L333: the label, drawn over the backing so the right cap's overlap can't cover it; 16 in from each side, so it centres with the backing
   - kept as: Drawn over the backing so the right cap's overlap can't cover it.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Buttons: hidden focus hooks, served-list rings, modal buttons and the button pill.
+  - removed

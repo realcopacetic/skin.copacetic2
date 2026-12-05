@@ -471,3 +471,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 
 - L925: after the rails: Similar artists' fanart strip types its line inside its art, which would cover it
   - kept as: After the rails, as Similar artists' fanart strip would otherwise cover it.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Music visualisation window (visualisation) and music OSD (musicosd) includes.
+  - removed

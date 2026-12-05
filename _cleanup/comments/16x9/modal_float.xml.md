@@ -81,3 +81,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 ## include `btn_confirm_text_line`
 
 - L201: the 3px underline under real button $PARAM[id]'s label, only while it has focus
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Floating modals drawn without the shell (DialogConfirm), sharing the button pieces in buttons.xml.
+  - removed

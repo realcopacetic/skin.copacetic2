@@ -28,3 +28,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
 - L24: true takes the glyph down to 40: a step Kodi has switched off
 
 - L25: flips both axes: ArrowUpLeft draws ArrowDownRight
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Screen calibration: the steps strip, headings and hints over Kodi's calibration window.
+  - removed

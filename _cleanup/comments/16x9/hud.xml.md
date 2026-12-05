@@ -351,3 +351,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `7184d
 - L764: the emulator: right aligned 30 in from the pill's right edge, vertically centred; from 20 past the title column
 				     beside a cover (8 + 104 + 15 + 259), so a long name truncates before it meets the title
   - kept as: Starts 20 past the title column beside a cover, so a long emulator name truncates before it meets the title.
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: HUD pills: the shared shell, glass, content row and animations for the centre, right and modal berths.
+  - removed

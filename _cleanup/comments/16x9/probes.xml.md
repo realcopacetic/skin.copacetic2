@@ -111,3 +111,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `3b4b0
 - L368: spacer: square column 1005
 
 - L373: spacer: fanart small column 893
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Probes: hidden controls whose visibility, text or size other conditions and the helper read.
+  - removed (Ash: only window files keep a top comment)

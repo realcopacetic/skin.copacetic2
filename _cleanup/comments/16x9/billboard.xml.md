@@ -37,3 +37,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 - L87: view_settled covers the level switch: 5303 is up whenever level_switching is
   - kept as: view_settled covers the level switch, as 5303 is up whenever level_switching is.
 - L116: as the base, so the floors don't draw at another rail's rung over it
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Billboard: the full-screen fanart view and its body.
+  - removed

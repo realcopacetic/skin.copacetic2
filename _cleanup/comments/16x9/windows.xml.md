@@ -202,3 +202,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `eb239
 					     full-screen zoom (blk_infoscreen_zoom): no blur of the art, so no blur that won't match it
 
 - L308: the dialog's content steps back under a modal
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Window scaffolding: tpl_window, window transitions and the shared window expressions.
+  - removed

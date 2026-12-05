@@ -1293,3 +1293,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `c05da
 - L3008: artist info's Gallery tab: thumb, then fanart, centred on the screen; registers 3402-3403
 - L3012: thumb
 - L3029: fanart
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Info dialogs' details page (video, music, song, add-on): tabs, details, Gallery, Plot, Tracks, Trailer, rails.
+  - removed

@@ -261,3 +261,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `1465d
   - kept as: An id like 98's, so the grouplist's up/down chain runs past it.
 
 - L667: the 4px focus bar, as the shortcuts list's
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: View menu: the media and PVR windows' side menu of search, shortcuts, view options and the window's own buttons.
+  - removed

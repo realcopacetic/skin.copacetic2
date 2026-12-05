@@ -98,3 +98,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
   - kept as: Shows the engine clone S + berth - 1 (S from contextmenu_start_*); an empty berth collapses so short menus centre.
 - L405: the row's width, the label box runs from 100 to it
 - L434: probe: Control.GetLabel($PARAM[id]) is this berth's clone label
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Marquee: the icon-and-label rails and lists, and the context menu's berths.
+  - removed

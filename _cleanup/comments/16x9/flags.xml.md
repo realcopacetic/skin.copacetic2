@@ -38,3 +38,8 @@ Verbatim originals, by the definition they sat in; line numbers from main `4b9b6
 
 - L113: type or show title: an add-on episode has no TVShowDBID (VideoGUIInfo.cpp:161-167)
   - kept as: Type or show title, as an add-on episode has no TVShowDBID (VideoGUIInfo.cpp:161-167).
+
+## S10 (header removed or cut to its contract, Ash 5 Dec)
+
+- header: Flags: the media flag images and the labels they read.
+  - removed
