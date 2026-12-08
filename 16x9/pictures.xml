@@ -156,10 +156,10 @@
 		<value condition="!ListItem.IsFolder">$INFO[ListItem.Size]</value>
 	</variable>
 
-	<!-- The two text stacks take turns by alpha, so no label ever swaps. -->
-	<expression name="pictures_api">$EXP[metadata_current_primary] + !String.IsEmpty(Container(9000).ListItem.Property(art_found))</expression>
-	<!-- The helper reads a folder's details.json with its Wikidata setting off too, so neither waits on the setting. -->
-	<expression name="pictures_api_waiting">Window.Is(pictures) + !String.IsEmpty(Container.FolderPath) + !$EXP[metadata_current_primary] + !ListItem.IsFolder + !String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.StartsWith(ListItem.FileNameAndPath,addons://) + [!String.IsEqual(Window(home).Property(art_details_checked),Container.FolderPath) | String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath)]</expression>
+	<!-- The text stacks take turns by alpha, so no label swaps; art_path hides this one the frame focus moves, as its tag fallbacks read the new item. -->
+	<expression name="pictures_api">$EXP[metadata_current_primary] + !String.IsEmpty(Container(9000).ListItem.Property(art_found)) + String.IsEqual(Container(9000).ListItem.Property(art_path),ListItem.FileNameAndPath) + !$EXP[pictures_api_hold]</expression>
+	<!-- details.json is read with the helper's Wikidata setting off too, so no setting test; an entry also waits on its look-up (art_pending). -->
+	<expression name="pictures_api_waiting">Window.Is(pictures) + !String.IsEmpty(Window(home).Property(helper_active)) + !String.IsEmpty(Container.FolderPath) + [!$EXP[metadata_current_primary] | !String.IsEmpty(Container(9000).ListItem.Property(art_pending))] + !ListItem.IsFolder + !String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.StartsWith(ListItem.FileNameAndPath,addons://) + [!String.IsEqual(Window(home).Property(art_details_checked),Container.FolderPath) | String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath)]</expression>
 	<!-- Control 5319 ends the wait 4x into an item's hold, so a slow answer shows the file's own text. -->
 	<expression name="pictures_api_hold">$EXP[pictures_api_waiting] + !Control.IsVisible(5319)</expression>
 
@@ -202,8 +202,61 @@
 		<value condition="$EXP[layout_index_visible_pictures]">chip_font=meta&amp;chip_row=780&amp;chip_gap=12&amp;chip_padding=12&amp;chip_upper=true&amp;summary_font=description_s&amp;summary_width=780&amp;summary_lines=2</value>
 	</variable>
 
-	<!-- A painting's text from the helper; the tops are offsets where the caller is a grouplist. -->
+	<!-- Twice, taking turns by alpha: an entry shown while its look-up runs (art_pending) gives way to the answer behind a dip. -->
 	<include name="grp_pictures_api">
+		<param name="condition" />
+		<param name="container" default="group" />
+		<definition>
+			<control type="$PARAM[container]">
+				<nested />
+				<!-- Hidden by default, so a first draw hides it at once and plays no fade. -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="[$PARAM[condition]] + String.IsEmpty(Container(9000).ListItem.Property(art_pending))" />
+				</include>
+				<include content="grp_pictures_api_text">
+					<param name="chips_top" value="$PARAM[chips_top]" />
+					<param name="eyebrow_height" value="$PARAM[eyebrow_height]" />
+					<param name="eyebrow_top" value="$PARAM[eyebrow_top]" />
+					<param name="summary_aligny" value="$PARAM[summary_aligny]" />
+					<param name="summary_font" value="$PARAM[summary_font]" />
+					<param name="summary_height" value="$PARAM[summary_height]" />
+					<param name="summary_top" value="$PARAM[summary_top]" />
+					<param name="summary_type" value="$PARAM[summary_type]" />
+					<param name="title_color" value="$PARAM[title_color]" />
+					<param name="title_font" value="$PARAM[title_font]" />
+					<param name="title_height" value="$PARAM[title_height]" />
+					<param name="title_top" value="$PARAM[title_top]" />
+					<param name="width" value="$PARAM[width]" />
+					<param name="width_summary" value="$PARAM[width_summary]" />
+				</include>
+			</control>
+			<control type="$PARAM[container]">
+				<nested />
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property(art_pending))" />
+				</include>
+				<include content="grp_pictures_api_text">
+					<param name="chips_top" value="$PARAM[chips_top]" />
+					<param name="eyebrow_height" value="$PARAM[eyebrow_height]" />
+					<param name="eyebrow_top" value="$PARAM[eyebrow_top]" />
+					<param name="summary_aligny" value="$PARAM[summary_aligny]" />
+					<param name="summary_font" value="$PARAM[summary_font]" />
+					<param name="summary_height" value="$PARAM[summary_height]" />
+					<param name="summary_top" value="$PARAM[summary_top]" />
+					<param name="summary_type" value="$PARAM[summary_type]" />
+					<param name="title_color" value="$PARAM[title_color]" />
+					<param name="title_font" value="$PARAM[title_font]" />
+					<param name="title_height" value="$PARAM[title_height]" />
+					<param name="title_top" value="$PARAM[title_top]" />
+					<param name="width" value="$PARAM[width]" />
+					<param name="width_summary" value="$PARAM[width_summary]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A painting's text from the helper; the tops are offsets where the caller is a grouplist. -->
+	<include name="grp_pictures_api_text">
 		<param name="chips_top" />
 		<param name="eyebrow_height" />
 		<param name="eyebrow_top" default="0" />
