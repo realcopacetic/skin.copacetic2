@@ -157,8 +157,9 @@
 	</variable>
 
 	<!-- The two text stacks take turns by alpha, so no label ever swaps. -->
-	<expression name="pictures_api">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[metadata_current_primary] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
-	<expression name="pictures_api_waiting">Window.Is(pictures) + Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Container.FolderPath) + !$EXP[metadata_current_primary] + !ListItem.IsFolder + !String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.StartsWith(ListItem.FileNameAndPath,addons://) + [!String.IsEqual(Window(home).Property(art_details_checked),Container.FolderPath) | String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath)]</expression>
+	<expression name="pictures_api">$EXP[metadata_current_primary] + !String.IsEmpty(Container(9000).ListItem.Property(art_found))</expression>
+	<!-- The helper reads a folder's details.json with its Wikidata setting off too, so neither waits on the setting. -->
+	<expression name="pictures_api_waiting">Window.Is(pictures) + !String.IsEmpty(Container.FolderPath) + !$EXP[metadata_current_primary] + !ListItem.IsFolder + !String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.StartsWith(ListItem.FileNameAndPath,addons://) + [!String.IsEqual(Window(home).Property(art_details_checked),Container.FolderPath) | String.IsEqual(Window(home).Property(art_details_folder),Container.FolderPath)]</expression>
 	<!-- Control 5319 ends the wait 4x into an item's hold, so a slow answer shows the file's own text. -->
 	<expression name="pictures_api_hold">$EXP[pictures_api_waiting] + !Control.IsVisible(5319)</expression>
 
@@ -173,8 +174,23 @@
 		<value>$INFO[Container(9010).ListItem.Property(picture_size)]</value>
 	</variable>
 
+	<!-- A field neither details.json nor Wikidata fills falls back to the tag stack's, unless details.json hides it (art_*_hidden). -->
 	<variable name="label_pictures_api_eyebrow">
-		<value>$INFO[Container(9000).ListItem.Property(art_artist)]$INFO[Container(9000).ListItem.Property(art_year),  •  ]</value>
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_artist))">$INFO[Container(9000).ListItem.Property(art_artist)]$INFO[Container(9000).ListItem.Property(art_year),  •  ]</value>
+		<value condition="$EXP[pictures_artist] + String.IsEmpty(Container(9000).ListItem.Property(art_artist_hidden))">$VAR[label_pictures_artist]$INFO[Container(9000).ListItem.Property(art_year),  •  ]</value>
+		<value>$INFO[Container(9000).ListItem.Property(art_year)]</value>
+	</variable>
+
+	<variable name="label_pictures_api_title">
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_title)) | !String.IsEmpty(Container(9000).ListItem.Property(art_title_hidden))">$INFO[Container(9000).ListItem.Property(art_title)]</value>
+		<value>$VAR[label_pictures_title]</value>
+	</variable>
+
+	<expression name="pictures_api_summary">!String.IsEmpty(Container(9000).ListItem.Property(art_summary)) | [String.IsEmpty(Container(9000).ListItem.Property(art_summary_hidden)) + [!String.IsEmpty(ListItem.PictureCaption) | !String.IsEmpty(ListItem.PictureDesc)]]</expression>
+
+	<variable name="label_pictures_api_summary">
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_summary)) | !String.IsEmpty(Container(9000).ListItem.Property(art_summary_hidden))">$INFO[Container(9000).ListItem.Property(art_summary)]</value>
+		<value>$VAR[label_pictures_description]</value>
 	</variable>
 
 	<expression name="pictures_exhibition_wide">Integer.IsLessOrEqual(Container(59).NumAllItems,4)</expression>
@@ -217,19 +233,19 @@
 				<width>$PARAM[width]</width>
 				<height>$PARAM[title_height]</height>
 				<aligny>center</aligny>
-				<label>$INFO[Container(9000).ListItem.Property(art_title)]</label>
+				<label>$VAR[label_pictures_api_title]</label>
 				<font>$PARAM[title_font]</font>
 				<textcolor>$PARAM[title_color]</textcolor>
 			</control>
 			<!-- The helper cuts the summary to its lines (params_art_details); the skin's textbox default scrolls. -->
 			<control type="$PARAM[summary_type]">
-				<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_summary))</visible>
+				<visible>$EXP[pictures_api_summary]</visible>
 				<top>$PARAM[summary_top]</top>
 				<width>$PARAM[width_summary]</width>
 				<height>$PARAM[summary_height]</height>
 				<aligny>$PARAM[summary_aligny]</aligny>
 				<autoscroll>false</autoscroll>
-				<label>$INFO[Container(9000).ListItem.Property(art_summary)]</label>
+				<label>$VAR[label_pictures_api_summary]</label>
 				<font>$PARAM[summary_font]</font>
 				<textcolor>ghosted</textcolor>
 			</control>
@@ -267,6 +283,17 @@
 			<include content="btn_chip">
 				<param name="label" value="$INFO[Container(9000).ListItem.Property(art_chip4)]" />
 				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_chip4))" />
+				<param name="width_max" value="$PARAM[width]" />
+			</include>
+			<!-- A photograph's fields and details.json's own chips can follow the four standard ones. -->
+			<include content="btn_chip">
+				<param name="label" value="$INFO[Container(9000).ListItem.Property(art_chip5)]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_chip5))" />
+				<param name="width_max" value="$PARAM[width]" />
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$INFO[Container(9000).ListItem.Property(art_chip6)]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_chip6))" />
 				<param name="width_max" value="$PARAM[width]" />
 			</include>
 		</control>
