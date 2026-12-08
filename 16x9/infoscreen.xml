@@ -40,11 +40,11 @@
 	<!-- genre_chips=22: two chips with padding and gap fit the 360 column at DM Mono's 13.2 px. -->
 	<variable name="content_metadata_item">
 		<value condition="Window.Is(addoninformation)">none</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
 		<!-- The helper reads each opt-in only for the types it serves; the rest ignore it. -->
-		<value>info=metadata&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value>
+		<value>info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value>
 	</variable>
 
 	<variable name="content_popularity_label_item">
@@ -110,7 +110,9 @@
 		</definition>
 	</include>
 
-	<!-- Late Wikidata or TMDb answers re-serve 9000, so the blocks showing them dip and replay. -->
+	<!-- TMDb's answer with no news re-serves nothing: the helper names 9000's arrival in info_settled instead, and tmdb_pending stays. -->
+	<expression name="infoscreen_tmdb_waiting">!String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) + !String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(info_settled))</expression>
+	<!-- Late Wikidata or TMDb answers with news re-serve 9000, so the blocks showing them dip and replay. -->
 	<expression name="infoscreen_tmdb_landed">Control.IsVisible(6058) + String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</expression>
 	<!-- True only on the re-serve's frame: 6055 and 6058 still hold last frame's marks. -->
 	<expression name="infoscreen_wikidata_landed">Control.IsVisible(6055) + String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending))</expression>
@@ -132,8 +134,9 @@
 		<control type="group" id="6057">
 			<visible>$EXP[infoscreen_wikidata_story]</visible>
 		</control>
+		<!-- A settle ends the mark with tmdb_pending still bound, so only a re-serve lands. -->
 		<control type="group" id="6058">
-			<visible>!String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</visible>
+			<visible>$EXP[infoscreen_tmdb_waiting]</visible>
 		</control>
 		<control type="group" id="6044">
 			<visible>!String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1))</visible>
@@ -143,7 +146,7 @@
 	<include name="prb_tmdb_wait">
 		<!-- A Visible delay caps a stuck tmdb_pending's wait; init skips it, so a trailer's return (9000 kept) waits for onload to clear info_hop. -->
 		<control type="group" id="6047">
-			<visible>$EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) + !String.IsEqual(Window(home).Property(info_hop),fullscreen)</visible>
+			<visible>$EXP[infoscreen_metadata_current] + $EXP[infoscreen_tmdb_waiting] + !String.IsEqual(Window(home).Property(info_hop),fullscreen)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_32x">Visible</animation>
 		</control>
 	</include>
@@ -2181,7 +2184,7 @@
 	<!-- 3600 counts its shown children that can take focus (GUIControlGroupList.cpp:487-491). -->
 	<expression name="story_band_rails">Integer.IsGreater(Container(3600).NumItems,0)</expression>
 	<!-- Waits for TMDb, as the band scrolls only on focus and a late chip would push it off. -->
-	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row] + [String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) | Control.IsVisible(6047)]]</expression>
+	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row] + [!$EXP[infoscreen_tmdb_waiting] | Control.IsVisible(6047)]]</expression>
 
 	<variable name="texture_chips_hint_infoscreen">
 		<value condition="$EXP[story_band_rails]">icons/CaretCircleDoubleDown.png</value>
