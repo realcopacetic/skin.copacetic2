@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<variable name="label_pictures_bar">
-		<value condition="String.IsEqual(Container.FolderName,$LOCALIZE[1])">$LOCALIZE[1]</value>
-		<value>$LOCALIZE[1]$INFO[Container.FolderName,  •  ]</value>
+	<!-- Kodi has no label for the folders above the listing's: the helper names them, once a folder. -->
+	<variable name="content_pictures_trail">
+		<value condition="!String.IsEmpty(Container.FolderPath)">plugin://script.copacetic.helper/?info=folder_trail&amp;media=pictures&amp;path=$INFO[Container.FolderPath]&amp;separator=%20%20›%20%20</value>
 	</variable>
+
+	<variable name="label_pictures_bar">
+		<value>$LOCALIZE[1]$INFO[Container(9303).ListItem.Label,  ›  ]</value>
+	</variable>
+
+	<!-- Until 9303 answers for the folder on screen, its label is the last folder's. -->
+	<expression name="pictures_trail_answered">!String.IsEmpty(Container.FolderPath) + String.IsEqual(Container.FolderPath,Container(9303).ListItem.Property(path))</expression>
 
 	<!-- The folder's files, not its subfolders; items while Kodi lists videos with the pictures. -->
 	<variable name="label_pictures_count">
@@ -85,6 +92,10 @@
 	<include name="vue_index">
 		<control type="group">
 			<visible>$PARAM[visible]</visible>
+			<include content="ctn_helper">
+				<param name="content" value="$VAR[content_pictures_trail]" />
+				<param name="id" value="9303" />
+			</include>
 			<!-- blk_pvrlist_panel's own art always fills the berth (img_art scales), so it is passed none. -->
 			<control type="group">
 				<left>1020</left>
@@ -201,11 +212,16 @@
 			<include content="blk_twolist_bar">
 				<param name="left" value="120" />
 				<include content="ani_conditional_viewmenu" />
-				<include content="txt_twolist_bar">
-					<param name="label" value="$VAR[label_pictures_bar]" />
-					<param name="left" value="150" />
-					<param name="top" value="60" />
-				</include>
+				<control type="group">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="$EXP[pictures_trail_answered]" />
+					</include>
+					<include content="txt_twolist_bar">
+						<param name="label" value="$VAR[label_pictures_bar]" />
+						<param name="left" value="150" />
+						<param name="top" value="60" />
+					</include>
+				</control>
 				<include content="txt_twolist_bar">
 					<param name="align" value="right" />
 					<param name="label" value="$VAR[label_pictures_count]" />
