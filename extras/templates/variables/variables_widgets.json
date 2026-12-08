@@ -90,12 +90,8 @@
       "filter": "In({widget_preset}, [random_movies, random_tvshows])",
       "values": [
         {
-          "filter": "equals({widget_preset}, random_movies) + equals({autoplay}, true)",
-          "value": "$INFO[Window(home).Property(random_seed),plugin://script.copacetic.helper/?info=random_movies&exclude_played_days=14&limit={limit}&randomise=]"
-        },
-        {
-          "filter": "equals({widget_preset}, random_tvshows) + equals({autoplay}, true)",
-          "value": "$INFO[Window(home).Property(random_seed),plugin://script.copacetic.helper/?info=random_tvshows&limit={limit}&randomise=]"
+          "filter": "equals({autoplay}, true)",
+          "value": "{seeded_{widget_preset}}"
         },
         {
           "filter": "equals({widget_preset}, random_movies) + equals({autoplay}, false)",
@@ -106,6 +102,39 @@
           "filter": "equals({widget_preset}, random_tvshows) + equals({autoplay}, false)",
           "condition": "!String.IsEmpty(Window(home).Property(random_seed))",
           "value": "videodb://tvshows/titles/?seed=$INFO[Window(home).Property(random_seed)]$INFO[Window(home).Property(scan_version_video),&scanned=]"
+        }
+      ]
+    },
+    "content_tab_{item}_{runtime_id}": {
+      "note": "A group's Random movies and Random TV tabs read their path here by the group's id (mappings_tabs), as a tab's own pass can't see its group's autoplay.",
+      "filter": "equals({widget_preset}, group)",
+      "items": [ "random_movies", "random_tvshows" ],
+      "values": [
+        {
+          "filter": "equals({autoplay}, true)",
+          "value": "{seeded_{item}}"
+        },
+        {
+          "filter": "equals({item}, random_movies) + equals({autoplay}, false)",
+          "value": "$INFO[Window(home).Property(random_seed),videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22lastplayed%22%2C%22operator%22%3A%22notinthelast%22%2C%22value%22%3A%5B%2214%22%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D&seed=]"
+        },
+        {
+          "filter": "equals({item}, random_tvshows) + equals({autoplay}, false)",
+          "value": "$INFO[Window(home).Property(random_seed),videodb://tvshows/titles/?seed=]"
+        }
+      ]
+    },
+    "sortby_tab_random_{runtime_id}": {
+      "note": "The sort of a group's Random movies and Random TV tabs, read through sortby_entry_{runtime_id}: the seeded plugin keeps its own order.",
+      "filter": "equals({widget_preset}, group)",
+      "values": [
+        {
+          "filter": "equals({autoplay}, true)",
+          "value": "userpreference"
+        },
+        {
+          "filter": "equals({autoplay}, false)",
+          "value": "random"
         }
       ]
     },
@@ -282,6 +311,11 @@
           "value": "label"
         },
         {
+          "filter": "startswith({content}, $VAR[content_tab_)",
+          "value": "$VAR[sortby_tab_random_{parent}]"
+        },
+        {
+          "filter": "not startswith({content}, $VAR[content_tab_)",
           "value": "{sortby}"
         }
       ]
