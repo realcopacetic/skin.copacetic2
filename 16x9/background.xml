@@ -25,14 +25,16 @@
 	<!-- An action's Container(9300) reads the topmost modal dialog's; so does Window.Is. -->
 	<expression name="blur_hold_dialog">Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(addoninformation) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(musicosd)</expression>
 	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression>
+	<!-- Home's Back detour through Now playing, both unloads: Home reopens on the blur it had. -->
+	<expression name="blur_hold_kept">$EXP[music_detour] | $EXP[music_detour_return]</expression>
 
 	<!-- Before any unload row that changes the visit; quoted whole, as a path may hold a comma. -->
 	<include name="atr_blur_hold_exit">
 		<!-- The darken first: darken_blur reads blur_hold, which the row below rewrites. -->
-		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold_darken,"$VAR[darken_blur]",home)</onunload>
-		<onunload condition="$EXP[blur_handover]">SetProperty(blur_hold,"$VAR[texture_blur]",home)</onunload>
-		<onunload condition="!$EXP[blur_handover] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
-		<onunload condition="!$EXP[blur_handover] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onunload>
+		<onunload condition="$EXP[blur_handover] + !$EXP[blur_hold_kept]">SetProperty(blur_hold_darken,"$VAR[darken_blur]",home)</onunload>
+		<onunload condition="$EXP[blur_handover] + !$EXP[blur_hold_kept]">SetProperty(blur_hold,"$VAR[texture_blur]",home)</onunload>
+		<onunload condition="!$EXP[blur_handover] + !$EXP[blur_hold_kept] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
+		<onunload condition="!$EXP[blur_handover] + !$EXP[blur_hold_kept] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onunload>
 		<!-- Last: Kodi reads every row's condition before it runs any. -->
 		<onunload condition="!String.IsEmpty(Window(home).Property(addoninfo_exit))">ClearProperty(addoninfo_exit,home)</onunload>
 	</include>
@@ -307,6 +309,8 @@
 				<include content="ani_windowopen/close_fade1x">
 					<param name="close_time" value="1x" />
 					<param name="delay" value="0.5x" />
+					<!-- Still fading out a beat after the menu, it would hold Home's Back detour for its close. -->
+					<param name="fadeout" value="!$EXP[home_detour]" />
 				</include>
 				<include content="ani_visible_fade1x_delay1x" />
 				<include content="ani_hidden_fade1x">
