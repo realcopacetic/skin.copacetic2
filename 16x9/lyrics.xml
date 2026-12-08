@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Out of sight, so a one-line step brings it in already faded. -->
-	<expression name="lyrics_far">!String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_m1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p1)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p2)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p3)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p4)) + !String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_p5))</expression>
 	<expression name="lyrics_instrumental">String.IsEqual(Window(home).Property(lyrics_instrumental),true)</expression>
 	<expression name="lyrics_lines">$EXP[lyrics_shown] + $EXP[lyrics_synced] + !Container(3510).IsUpdating + ![Window.IsVisible(musicosd) + Control.IsVisible(5512)]</expression>
 	<expression name="lyrics_missing">String.IsEqual(Window(home).Property(lyrics_state),none) + !$EXP[lyrics_instrumental]</expression>
@@ -17,7 +15,6 @@
 	<!-- The helper steps the topmost modal dialog's list, so the OSD has its own copies. -->
 	<expression name="musicosd_lyrics">Control.HasFocus(3511) | Control.HasFocus(3513)</expression>
 	<expression name="musicosd_lyrics_ready">$EXP[lyrics_on] + [[$EXP[lyrics_synced] + Integer.IsGreater(Container(3511).NumItems,0)] | $EXP[lyrics_plain]]</expression>
-	<expression name="musicosd_lyrics_far">[!Control.HasFocus(3511) + $EXP[lyrics_far]] | [Control.HasFocus(3511) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(m1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p1)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p2)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p3)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p4)) + !String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property(p5))]</expression>
 	<expression name="musicosd_lyrics_playing">String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_index))</expression>
 
 	<!-- The empty folder clears the list, as an empty URL wouldn't. -->
@@ -59,70 +56,25 @@
 		<value>$LOCALIZE[351]</value>
 	</variable>
 
-	<include name="atr_lyrics_fade">
-		<param name="far" />
-		<param name="m1" default="35" />
-		<param name="m2" default="20" />
-		<param name="near" />
-		<param name="p1" />
-		<param name="p2" />
-		<param name="p3" />
-		<param name="p4" />
-		<param name="p5" />
-		<definition>
-			<include content="$PARAM[near]">
-				<param name="end" value="$PARAM[m2]" />
-				<param name="key" value="m2" />
-			</include>
-			<include content="$PARAM[near]">
-				<param name="end" value="$PARAM[m1]" />
-				<param name="key" value="m1" />
-			</include>
-			<include content="$PARAM[near]">
-				<param name="end" value="$PARAM[p1]" />
-				<param name="key" value="p1" />
-			</include>
-			<include content="$PARAM[near]">
-				<param name="end" value="$PARAM[p2]" />
-				<param name="key" value="p2" />
-			</include>
-			<include content="$PARAM[near]">
-				<param name="end" value="$PARAM[p3]" />
-				<param name="key" value="p3" />
-			</include>
-			<include content="$PARAM[near]">
-				<param name="end" value="$PARAM[p4]" />
-				<param name="key" value="p4" />
-			</include>
-			<include content="$PARAM[near]">
-				<param name="end" value="$PARAM[p5]" />
-				<param name="key" value="p5" />
-			</include>
-			<animation effect="fade" start="100" end="0" time="transition_1.333x" tween="sine" easing="inout" condition="$PARAM[far]">Conditional</animation>
-		</definition>
-	</include>
-
 	<include name="atr_musicosd_lyrics_fade">
-		<!-- Two opposite fades would multiply into a bump, so only the follow factor moves. -->
-		<include content="atr_lyrics_fade">
-			<param name="far" value="$EXP[musicosd_lyrics_far]" />
-			<param name="near" value="ani_musicosd_lyrics_near" />
+		<!-- Browsed levels 35/20 above, 75/52.5/35/20/10 below; the follow factors take unfocused rows to 50/35/20/10/5. -->
+		<include content="atr_lyrics_follow_fade">
 			<param name="p1" value="75" />
-			<param name="p2" value="50" />
-			<param name="p3" value="35" />
-			<param name="p4" value="20" />
-			<param name="p5" value="10" />
+			<param name="p3" value="66.67" />
+			<param name="p4" value="57.14" />
+			<param name="passed" value="ani_musicosd_lyrics_passed" />
 		</include>
-		<include content="atr_lyrics_fade">
-			<param name="far" value="false" />
-			<param name="m1" value="100" />
-			<param name="m2" value="100" />
-			<param name="near" value="ani_musicosd_lyrics_follow" />
-			<param name="p1" value="66.67" />
-			<param name="p2" value="70" />
-			<param name="p3" value="57.14" />
-			<param name="p4" value="50" />
-			<param name="p5" value="50" />
+		<include content="ani_musicosd_lyrics_follow">
+			<param name="end" value="66.67" />
+			<param name="key" value="p1" />
+		</include>
+		<include content="ani_musicosd_lyrics_follow">
+			<param name="end" value="85.71" />
+			<param name="key" value="p3" />
+		</include>
+		<include content="ani_musicosd_lyrics_follow">
+			<param name="end" value="87.5" />
+			<param name="key" value="p4" />
 		</include>
 	</include>
 
@@ -130,52 +82,65 @@
 	<include name="atr_lyrics_follow_fade">
 		<param name="m1" default="35" />
 		<param name="m2" default="57.14" />
+		<param name="p1" default="50" />
+		<param name="p3" default="57.14" />
+		<param name="p4" default="50" />
 		<param name="p5" default="50" />
+		<param name="passed" default="ani_lyrics_passed" />
 		<definition>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsLessOrEqual" />
 				<param name="end" value="$PARAM[m1]" />
 				<param name="key" value="m1" />
+				<param name="row" value="p2" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsLessOrEqual" />
 				<param name="end" value="$PARAM[m2]" />
 				<param name="key" value="m2" />
+				<param name="row" value="p3" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsLess" />
 				<param name="end" value="0" />
 				<param name="key" value="m2" />
+				<param name="row" value="p3" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsGreaterOrEqual" />
-				<param name="end" value="50" />
+				<param name="end" value="$PARAM[p1]" />
 				<param name="key" value="p1" />
+				<param name="row" value="index" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsGreaterOrEqual" />
 				<param name="end" value="70" />
 				<param name="key" value="p2" />
+				<param name="row" value="m1" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsGreaterOrEqual" />
-				<param name="end" value="57.14" />
+				<param name="end" value="$PARAM[p3]" />
 				<param name="key" value="p3" />
+				<param name="row" value="m2" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsGreaterOrEqual" />
-				<param name="end" value="50" />
+				<param name="end" value="$PARAM[p4]" />
 				<param name="key" value="p4" />
+				<param name="row" value="m3" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsGreaterOrEqual" />
 				<param name="end" value="$PARAM[p5]" />
 				<param name="key" value="p5" />
+				<param name="row" value="m4" />
 			</include>
-			<include content="ani_lyrics_passed">
+			<include content="$PARAM[passed]">
 				<param name="compare" value="IsGreater" />
 				<param name="end" value="0" />
 				<param name="key" value="p5" />
+				<param name="row" value="m4" />
 			</include>
 		</definition>
 	</include>
@@ -189,12 +154,14 @@
 		</definition>
 	</include>
 
-	<include name="ani_musicosd_lyrics_near">
-		<!-- Inside a layout Kodi reads ListItemNoWrap(n) from the selected item whatever n is. -->
+	<include name="ani_musicosd_lyrics_passed">
+		<!-- In a layout Integer.Is* reads Container(3511).ListItem from the drawn row, so the row's own neighbour meets CurrentItem, the selected index + 1. -->
+		<param name="compare" />
 		<param name="end" />
 		<param name="key" />
+		<param name="row" />
 		<definition>
-			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="[!Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))] | [Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Container(3511).ListItem.Property($PARAM[key]))]">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="[!Control.HasFocus(3511) + Integer.$PARAM[compare](ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))] | [Control.HasFocus(3511) + Integer.$PARAM[compare](ListItem.Property($PARAM[row]),Container(3511).CurrentItem)]">Conditional</animation>
 		</definition>
 	</include>
 
@@ -202,7 +169,7 @@
 		<param name="end" />
 		<param name="key" />
 		<definition>
-			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="!Control.HasFocus(3511) + String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="!Control.HasFocus(3511) + Integer.IsGreaterOrEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))">Conditional</animation>
 		</definition>
 	</include>
 
