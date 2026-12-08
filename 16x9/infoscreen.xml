@@ -789,13 +789,13 @@
 			<include content="btn_chip">
 				<param name="diffuse" value="$VAR[color_stars]" />
 				<param name="label" value="$VAR[label_genre_chip_first]" />
-				<param name="texture" value="fills/chip_35.png" />
+				<param name="texture" value="fills/chip_35_ring.png" />
 				<param name="visible" value="$EXP[slate_chips_genre_$PARAM[slot]] + $EXP[infoscreen_metadata_current]" />
 			</include>
 			<include content="btn_chip">
 				<param name="diffuse" value="$VAR[color_stars]" />
 				<param name="label" value="$INFO[Container(9000).ListItem.Property(genre_second)]$INFO[Container(9000).ListItem.Property(genre_more), +]" />
-				<param name="texture" value="fills/chip_35.png" />
+				<param name="texture" value="fills/chip_35_ring.png" />
 				<param name="visible" value="$EXP[slate_chips_genre_$PARAM[slot]] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(genre_second))" />
 			</include>
 			<include content="btn_chip">
@@ -842,7 +842,9 @@
 		</definition>
 	</include>
 
+	<!-- A togglebutton: its alt textures switch by condition (GUIToggleButtonControl.cpp:26-43), where a button's texture is fixed. -->
 	<include name="btn_chip_focus">
+		<param name="alt" />
 		<param name="click" />
 		<param name="id" />
 		<param name="nofocus_diffuse" />
@@ -850,7 +852,7 @@
 		<param name="property" />
 		<param name="visible" />
 		<definition>
-			<control type="button" id="$PARAM[id]">
+			<control type="togglebutton" id="$PARAM[id]">
 				<visible>$PARAM[visible]</visible>
 				<width max="1480">auto</width>
 				<height>38</height>
@@ -862,6 +864,9 @@
 				<focusedcolor>gunmetal</focusedcolor>
 				<texturefocus border="9,0,9,0" colordiffuse="ghosted">fills/chip.png</texturefocus>
 				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">$PARAM[nofocus_texture]</texturenofocus>
+				<alttexturefocus border="9,0,9,0" colordiffuse="ghosted">fills/chip.png</alttexturefocus>
+				<alttexturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">fills/chip.png</alttexturenofocus>
+				<usealttexture>$PARAM[alt]</usealttexture>
 				<!-- Back via the band's first chip, so the band scrolls back to its start. -->
 				<onback condition="$EXP[infoscreen_band_focus]">SetFocus(4680)</onback>
 				<!-- A grouplist passes only its own Back down; without this the dialog closes. -->
@@ -1027,6 +1032,7 @@
 		<param name="property" />
 		<definition>
 			<include content="btn_chip_focus">
+				<param name="alt" value="false" />
 				<param name="click" value="atr_chip_click_genre" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="nofocus_diffuse" value="$VAR[color_chip_row]" />
@@ -1185,6 +1191,7 @@
 				<param name="visible" value="$EXP[infoscreen_chips_reachable]" />
 			</include>
 			<include content="blk_chips_hint">
+				<param name="rails" value="$EXP[story_band_rails]" />
 				<param name="texture" value="$VAR[texture_chips_hint_infoscreen]" />
 				<param name="visible" value="$EXP[infoscreen_chips_reachable] + Control.HasFocus(4611)" />
 			</include>
@@ -1216,6 +1223,7 @@
 	</include>
 
 	<include name="blk_chips_hint">
+		<param name="rails" />
 		<param name="texture" />
 		<param name="visible" />
 		<definition>
@@ -1227,6 +1235,13 @@
 				<orientation>horizontal</orientation>
 				<align>right</align>
 				<itemgap>0</itemgap>
+				<include content="grp_breadcrumb_hint_icon">
+					<param name="color" value="ghosted50" />
+					<param name="fade" value="true" />
+					<param name="rotate_icon" value="false" />
+					<param name="texture" value="icons/CaretCircleDown.png" />
+					<param name="visible" value="$PARAM[visible] + $PARAM[rails]" />
+				</include>
 				<include content="blk_breadcrumb_hint">
 					<param name="fade" value="true" />
 					<param name="label" value="$LOCALIZE[31248]" />
@@ -2181,8 +2196,11 @@
 
 	<expression name="chip_band_accent">$EXP[infoscreen_band_row] | $EXP[pictureinfo_band_row] | $EXP[artist_band_row]</expression>
 
-	<!-- Read only while chip_band_accent holds. -->
+	<!-- Read only while chip_band_accent holds. With focus the fill is opaque under ghosted text: gunmetal with no palette, as color_chip_row. -->
 	<variable name="color_chip_band">
+		<value condition="$EXP[infoscreen_band_focus] + $EXP[infoscreen_band_row]">$VAR[color_chip_row]</value>
+		<value condition="$EXP[infoscreen_band_focus] + $EXP[pictureinfo_band_row] + String.IsEmpty(Container(9300).ListItem.Art(background_palette_primary))">gunmetal</value>
+		<value condition="$EXP[infoscreen_band_focus] + $EXP[artist_band_row] + String.IsEmpty(Container(9302).ListItem.Art(background_palette_primary))">gunmetal</value>
 		<value condition="$EXP[infoscreen_band_row]">$VAR[color_stars]</value>
 		<value condition="$EXP[pictureinfo_band_row]">$VAR[color_artinfo_9300]</value>
 		<value>$VAR[color_artinfo_9302]</value>
@@ -2908,10 +2926,11 @@
 			<!-- Twins by <visible>, as a button's texture is fixed and only a hidden child leaves the grouplist's width. -->
 			<!-- The focused twin stays, or a late answer ending the overflow would drop focus to the window's default. -->
 			<include content="btn_chip_focus">
+				<param name="alt" value="$EXP[infoscreen_band_focus]" />
 				<param name="click" value="atr_chip_click_band" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="nofocus_diffuse" value="$VAR[color_chip_band]" />
-				<param name="nofocus_texture" value="fills/chip_35.png" />
+				<param name="nofocus_texture" value="fills/chip_35_ring.png" />
 				<param name="property" value="$PARAM[property]" />
 				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property])) + [$EXP[chip_band_accent] | Control.HasFocus($PARAM[id])]" />
 			</include>
