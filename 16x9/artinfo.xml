@@ -12,8 +12,9 @@
 	<expression name="pictureinfo_manage">$EXP[pictureinfo_matched] + Container(4611).HasFocus(3)</expression>
 	<expression name="pictureinfo_band_row">$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
 	<expression name="pictureinfo_chips_reachable">$EXP[pictureinfo_about] + $EXP[pictureinfo_band_row]</expression>
+	<expression name="pictureinfo_artist">$EXP[pictureinfo_landed] + !String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</expression>
 	<!-- Down from the tabs opens the artist where Down has no other target: Manage's list and the chips keep it. -->
-	<expression name="pictureinfo_artist_reachable">$EXP[pictureinfo_landed] + !String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid)) + !Container(4611).HasFocus(3) + ![Container(4611).HasFocus(2) + $EXP[pictureinfo_band_row]]</expression>
+	<expression name="pictureinfo_artist_reachable">$EXP[pictureinfo_artist] + !Container(4611).HasFocus(3) + ![Container(4611).HasFocus(2) + $EXP[pictureinfo_band_row]]</expression>
 	<expression name="serve_net_pictureinfo">$EXP[serve_pending_6900] | $EXP[serve_pending_6936]</expression>
 
 	<!-- No folder is passed, so publishing the listing's state stays the views' job. -->
@@ -415,16 +416,26 @@
 		<!-- To the top row: Artist appears once served, and Refresh keeps the list's place. -->
 		<ondown condition="$EXP[pictureinfo_manage]">SetFocus(4613,0,absolute)</ondown>
 		<ondown condition="$EXP[pictureinfo_chips_reachable]">4680</ondown>
-		<!-- Manage › Artist's route: Kodi can't share one action list between an item's onclick and a control's ondown. -->
-		<ondown condition="$EXP[pictureinfo_artist_reachable]">SetProperty(art_artist,$INFO[Container(9000).ListItem.Property(art_artist_qid)],home)</ondown>
-		<ondown condition="$EXP[pictureinfo_artist_reachable]">ClearProperty(art_artist_back,home)</ondown>
-		<ondown condition="$EXP[pictureinfo_artist_reachable]">ClearProperty(art_artist_moved,home)</ondown>
-		<ondown condition="$EXP[pictureinfo_artist_reachable]">SetProperty(background_blur_painting,$ESCINFO[Container(9300).ListItem.Art(background)],home)</ondown>
-		<ondown condition="$EXP[pictureinfo_artist_reachable]">SetProperty(background_darken_painting,$INFO[Container(9300).ListItem.Art(background_darken)],home)</ondown>
-		<ondown condition="$EXP[pictureinfo_artist_reachable]">SetProperty(art_painting_artist,$INFO[Container(9000).ListItem.Property(art_artist_qid)],home)</ondown>
-		<ondown condition="$EXP[pictureinfo_artist_reachable]">ActivateWindow(1192)</ondown>
+		<include content="atr_pictureinfo_artist_down">
+			<param name="condition" value="$EXP[pictureinfo_artist_reachable]" />
+		</include>
 		<!-- Pauses a running slideshow; over one picture Pause would start one. -->
 		<onfocus condition="Window.IsVisible(slideshow) + Slideshow.IsActive + !Slideshow.IsPaused">Action(Pause,slideshow)</onfocus>
+	</include>
+
+	<!-- Manage › Artist's route: Kodi can't share one action list between an item's onclick and a control's ondown. -->
+	<include name="atr_pictureinfo_artist_down">
+		<!-- The chips' condition: grp_story_column includes this by name, with no params. -->
+		<param name="condition" default="$EXP[pictureinfo_artist]" />
+		<definition>
+			<ondown condition="$PARAM[condition]">SetProperty(art_artist,$INFO[Container(9000).ListItem.Property(art_artist_qid)],home)</ondown>
+			<ondown condition="$PARAM[condition]">ClearProperty(art_artist_back,home)</ondown>
+			<ondown condition="$PARAM[condition]">ClearProperty(art_artist_moved,home)</ondown>
+			<ondown condition="$PARAM[condition]">SetProperty(background_blur_painting,$ESCINFO[Container(9300).ListItem.Art(background)],home)</ondown>
+			<ondown condition="$PARAM[condition]">SetProperty(background_darken_painting,$INFO[Container(9300).ListItem.Art(background_darken)],home)</ondown>
+			<ondown condition="$PARAM[condition]">SetProperty(art_painting_artist,$INFO[Container(9000).ListItem.Property(art_artist_qid)],home)</ondown>
+			<ondown condition="$PARAM[condition]">ActivateWindow(1192)</ondown>
+		</definition>
 	</include>
 
 	<include name="atr_pictureinfo_manage">
@@ -544,7 +555,7 @@
 						<param name="label" value="$LOCALIZE[21891]" />
 						<param name="rotate_icon" value="false" />
 						<param name="texture" value="icons/CaretCircleDown.png" />
-						<param name="visible" value="$EXP[pictureinfo_artist_reachable] + Control.HasFocus(4611)" />
+						<param name="visible" value="[$EXP[pictureinfo_artist_reachable] + Control.HasFocus(4611)] | [$EXP[pictureinfo_artist] + $EXP[infoscreen_band_focus]]" />
 					</include>
 				</include>
 			</include>
