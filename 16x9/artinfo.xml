@@ -2,24 +2,26 @@
 <includes>
 	<!-- A slide that moves on under the dialog is unanswered until served again. -->
 	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
-	<expression name="pictureinfo_matched">Addon.SettingBool(script.copacetic.helper,wikidata) + $EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_qid))</expression>
+	<!-- A details.json entry answers with no Wikidata match, and with the helper's setting off. -->
+	<expression name="pictureinfo_matched">$EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_found))</expression>
 	<!-- Control 5318 shows the page anyway if the blur never lands. -->
 	<expression name="pictureinfo_landed">$EXP[pictureinfo_matched] + [[!String.IsEmpty(Container(9300).ListItem.Art(background)) + !Container(9300).IsUpdating] | Control.IsVisible(5318)]</expression>
 	<!-- Waits for the helper's answer; Container.FolderPath is empty over a slideshow. -->
-	<expression name="pictureinfo_hold">Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Window(home).Property(helper_active)) + !$EXP[pictureinfo_answered]</expression>
+	<expression name="pictureinfo_hold">!String.IsEmpty(Window(home).Property(helper_active)) + !$EXP[pictureinfo_answered]</expression>
 	<expression name="pictureinfo_information">$EXP[pictureinfo_matched] + Container(4611).HasFocus(1)</expression>
 	<expression name="pictureinfo_about">$EXP[pictureinfo_matched] + Container(4611).HasFocus(2) + $EXP[artinfo_page_focus] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="pictureinfo_manage">$EXP[pictureinfo_matched] + Container(4611).HasFocus(3)</expression>
 	<expression name="pictureinfo_band_row">$EXP[pictureinfo_matched] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
 	<expression name="pictureinfo_chips_reachable">$EXP[pictureinfo_about] + $EXP[pictureinfo_band_row]</expression>
-	<expression name="pictureinfo_artist">$EXP[pictureinfo_landed] + !String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</expression>
+	<!-- The artist page is Wikidata's: a details.json artist_qid opens it only while the setting is on. -->
+	<expression name="pictureinfo_artist">$EXP[pictureinfo_landed] + Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</expression>
 	<!-- Down from the tabs opens the artist where Down has no other target: Manage's list and the chips keep it. -->
 	<expression name="pictureinfo_artist_reachable">$EXP[pictureinfo_artist] + !Container(4611).HasFocus(3) + ![Container(4611).HasFocus(2) + $EXP[pictureinfo_band_row]]</expression>
 	<expression name="serve_net_pictureinfo">$EXP[serve_pending_6900] | $EXP[serve_pending_6936]</expression>
 
 	<!-- No folder is passed, so publishing the listing's state stays the views' job. -->
 	<variable name="content_art_details_picture">
-		<value condition="Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Slideshow.Filename) + !Slideshow.IsVideo">info=art_details$VAR[params_story_plot]&amp;path=$VAR[texture_slideshow_picture]</value>
+		<value condition="!String.IsEmpty(Slideshow.Filename) + !Slideshow.IsVideo">info=art_details$VAR[params_story_plot]&amp;path=$VAR[texture_slideshow_picture]</value>
 		<value>none</value>
 	</variable>
 
@@ -32,6 +34,16 @@
 	<variable name="content_artwork_picture">
 		<value condition="$EXP[pictureinfo_matched]">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
 		<value>special://skin/extras/empty/</value>
+	</variable>
+
+	<variable name="label_pictureinfo_title">
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_title)) | !String.IsEmpty(Container(9000).ListItem.Property(art_title_hidden))">$INFO[Container(9000).ListItem.Property(art_title)]</value>
+		<value>$VAR[label_slideshow_title]</value>
+	</variable>
+
+	<variable name="label_pictureinfo_artist_caption">
+		<value condition="String.IsEqual(Container(9000).ListItem.Property(art_kind),photograph)">$LOCALIZE[31560]</value>
+		<value>$LOCALIZE[557]</value>
 	</variable>
 
 	<variable name="label_pictureinfo_meta">
@@ -502,7 +514,7 @@
 				<param name="chip3_visible" value="!String.IsEmpty(Slideshow.FileSize)" />
 				<param name="condition" value="$EXP[pictureinfo_information]" />
 				<param name="meta" value="$VAR[label_pictureinfo_meta]" />
-				<param name="slate1_caption" value="$LOCALIZE[557]" />
+				<param name="slate1_caption" value="$VAR[label_pictureinfo_artist_caption]" />
 				<param name="slate1_value" value="$INFO[Container(9000).ListItem.Property(art_artist)]" />
 				<param name="slate1_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_artist))" />
 				<param name="slate2_caption" value="$LOCALIZE[31827]" />
@@ -512,7 +524,7 @@
 				<param name="slate3_value" value="$INFO[Slideshow.Resolution]" />
 				<param name="slate3_visible" value="!String.IsEmpty(Slideshow.Resolution)" />
 				<param name="texture" value="$VAR[texture_slideshow_picture]" />
-				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_title)]" />
+				<param name="title" value="$VAR[label_pictureinfo_title]" />
 				<param name="wide_caption" value="$LOCALIZE[31818]" />
 				<param name="wide_value" value="$INFO[Container(9000).ListItem.Property(art_depicts)]" />
 				<param name="wide_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_depicts))" />
@@ -523,7 +535,7 @@
 				<param name="condition" value="$EXP[pictureinfo_about]" />
 				<param name="fit" value="true" />
 				<param name="height" value="846" />
-				<param name="label" value="$INFO[Container(9000).ListItem.Property(art_title)]" />
+				<param name="label" value="$VAR[label_pictureinfo_title]" />
 				<param name="page_height" value="59" />
 				<param name="story" value="false" />
 				<param name="text_height" value="468" />
