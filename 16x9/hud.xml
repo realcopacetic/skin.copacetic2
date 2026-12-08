@@ -60,7 +60,10 @@
 		<param name="dim" />
 		<param name="flat" default="false" />
 		<param name="glass" />
+		<!-- Glass for content drawn at once under the berth, so it enters at once too. -->
+		<param name="glass_now" default="false" />
 		<param name="height" default="120" />
+		<param name="latch" />
 		<param name="left" default="600" />
 		<param name="motion" default="hud" />
 		<param name="slideshow" />
@@ -107,8 +110,12 @@
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
 					<height>1080</height>
+					<include content="ani_conditional_fade0x">
+						<param name="condition" value="[[$PARAM[glass]] | [$PARAM[glass_now]]] + ![$PARAM[flat]]" />
+					</include>
+					<!-- The latch reads last frame's, so a rise without glass_now drops this for a frame, then lands over 1x. -->
 					<include content="ani_conditional_fade1x">
-						<param name="condition" value="[$PARAM[glass]] + ![$PARAM[flat]]" />
+						<param name="condition" value="![$PARAM[glass]] | [$PARAM[glass_now]] | !Control.IsVisible($PARAM[latch])" />
 					</include>
 					<include content="ani_fadediffuse_darken33">
 						<param name="condition" value="$PARAM[dim]" />
@@ -129,6 +136,10 @@
 						<param name="window_fades" value="$PARAM[dialog]" />
 					</include>
 				</control>
+			</control>
+			<!-- After the glass, which reads it a frame late: the glass was down. -->
+			<control type="group" id="$PARAM[latch]">
+				<visible>![[$PARAM[glass]] | [$PARAM[glass_now]]] | [$PARAM[flat]]</visible>
 			</control>
 		</definition>
 	</include>
@@ -151,7 +162,9 @@
 				<param name="dialog" value="$PARAM[dialog]" />
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="flat" value="$PARAM[flat]" />
-				<param name="glass" value="[$PARAM[glass]] | [$PARAM[glass_centre]]" />
+				<param name="glass" value="$PARAM[glass]" />
+				<param name="glass_now" value="$PARAM[glass_centre]" />
+				<param name="latch" value="5327" />
 				<param name="slideshow" value="$PARAM[slideshow]" />
 				<param name="visible" value="$EXP[hud_centre_active]" />
 			</include>
@@ -166,6 +179,7 @@
 				<param name="dim" value="$PARAM[dim]" />
 				<param name="flat" value="$PARAM[flat]" />
 				<param name="glass" value="$PARAM[glass]" />
+				<param name="latch" value="5328" />
 				<param name="left" value="1725" />
 				<param name="motion" value="right" />
 				<param name="slide" value="195,0" />
@@ -185,6 +199,7 @@
 				<param name="dim" value="false" />
 				<param name="glass" value="true" />
 				<param name="height" value="780" />
+				<param name="latch" value="5329" />
 				<param name="left" value="320" />
 				<param name="motion" value="modal" />
 				<param name="slideshow" value="$PARAM[slideshow]" />
