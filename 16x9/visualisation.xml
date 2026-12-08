@@ -108,11 +108,10 @@
 			<visible>$EXP[lyrics_on] + [$EXP[lyrics_missing] | $EXP[lyrics_instrumental]]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="5000">Visible</animation>
 		</control>
-		<!-- Late both ways, so the lines change place while out of view. -->
+		<!-- Swaps the lines' layout as they leave; held 0.5x under a music OSD opened from the stage, so 5512 outlasts 5513. -->
 		<control type="group" id="5511">
 			<visible>$EXP[lyrics_stage]</visible>
-			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
-			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true" condition="Window.IsActive(musicosd)">Hidden</animation>
 		</control>
 		<control type="group" id="5512">
 			<visible>Control.IsVisible(5511)</visible>
@@ -157,8 +156,13 @@
 			<include content="blk_visualisation_progress" />
 		</control>
 		<control type="group">
+			<!-- Without the stage, so it leaves as a music OSD starts closing into the stage. -->
 			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_info]" />
+				<param name="condition" value="$EXP[visualisation_info] + !$EXP[lyrics_stage]" />
+			</include>
+			<!-- From the stage it waits a beat, as the stage leaves at once. -->
+			<include content="efx_txt_entrance_conditional_delay0.5x">
+				<param name="condition" value="!$EXP[lyrics_stage]" />
 			</include>
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
@@ -213,8 +217,9 @@
 			</control>
 		</control>
 		<control type="group">
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[lyrics_stage] + !$EXP[modal_open]" />
+			<!-- A beat after the cover view leaves; lyrics_stage already counts a closing music OSD as gone. -->
+			<include content="efx_txt_entrance_conditional_delay0.5x">
+				<param name="condition" value="$EXP[lyrics_stage] + [!$EXP[modal_open] | Window.IsModalDialogTopmost(musicosd)]" />
 			</include>
 			<include content="blk_lyrics_stage" />
 		</control>

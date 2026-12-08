@@ -8,8 +8,11 @@
 	<expression name="lyrics_plain">String.IsEqual(Window(home).Property(lyrics_state),plain) + !$EXP[lyrics_instrumental]</expression>
 	<expression name="lyrics_searching">String.IsEqual(Window(home).Property(lyrics_state),searching) + !$EXP[lyrics_instrumental]</expression>
 	<expression name="lyrics_shown">$EXP[lyrics_on] + !String.IsEmpty(Window(home).Property(lyrics_state)) + !Control.IsVisible(5510)</expression>
-	<expression name="lyrics_stage">$EXP[lyrics_shown] + !$EXP[lyrics_plain] + !$EXP[visualisation_info]</expression>
+	<!-- A closing music OSD counts as gone, so the cover view leaves as the close starts. -->
+	<expression name="lyrics_stage">$EXP[lyrics_stage_wanted] + !Window.IsActive(musicosd)</expression>
 	<expression name="lyrics_stage_switching">[$EXP[lyrics_stage] + ![Control.IsVisible(5511) + Control.IsVisible(5512)]] | [!$EXP[lyrics_stage] + [Control.IsVisible(5511) | Control.IsVisible(5512)]]</expression>
+	<!-- The stage once no music OSD is up; read in the OSD too, where 5510 reads hidden. -->
+	<expression name="lyrics_stage_wanted">$EXP[lyrics_shown] + !$EXP[lyrics_plain] + !Player.ShowInfo</expression>
 	<expression name="lyrics_synced">String.IsEqual(Window(home).Property(lyrics_state),synced) + !$EXP[lyrics_instrumental]</expression>
 
 	<!-- The helper steps the topmost modal dialog's list, so the OSD has its own copies. -->
@@ -232,7 +235,11 @@
 				<!-- The OSD is modal: its hand-overs are the eased fades below. -->
 				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
 			</include>
-			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[lyrics_stage_switching] | [[$EXP[visualisation_cover_switching] | !Control.IsVisible(5325)] + !Control.IsVisible(5511)]">Conditional</animation>
+			<!-- Out with the view they leave; back once the swapped layout's rows have settled (5512). -->
+			<include content="efx_txt_entrance_conditional">
+				<param name="condition" value="!$EXP[lyrics_stage_switching]" />
+			</include>
+			<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="[$EXP[visualisation_cover_switching] | !Control.IsVisible(5325)] + !Control.IsVisible(5511)">Conditional</animation>
 			<control type="group">
 				<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="Control.IsVisible(5513) | [Window.IsVisible(musicosd) + Control.IsVisible(5512)]">Conditional</animation>
 				<include content="ani_conditional_fade1x">
