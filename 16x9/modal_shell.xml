@@ -45,6 +45,14 @@
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
+	<!-- A preview shows beside the list: 451 (FileBrowser) or 6 (Select) is focused on art; each window lacks the other's control. -->
+	<expression name="modal_preview">[Control.IsVisible(451) + !$EXP[modal_shape_browse_icon]] | [Control.IsVisible(6) + !$EXP[modal_shape_select_icon] + [!String.IsEmpty(Container(6).ListItem.Icon) | !String.IsEmpty(Container(6).ListItem.Art(poster))]]</expression>
+	<!-- The column makes room for it 0.5x late both ways (dly_modal_preview), so it moves while dipped out. -->
+	<expression name="modal_preview_shown">Control.IsVisible(5373)</expression>
+	<expression name="modal_preview_switching">[$EXP[modal_preview] + !Control.IsVisible(5373)] | [!$EXP[modal_preview] + Control.IsVisible(5373)]</expression>
+	<!-- The skin's own icons are white glyphs: FileBrowser's 412 holds the focused path. -->
+	<expression name="modal_preview_glyph">String.StartsWith(Control.GetLabel(412),special://skin/media/icons/)</expression>
+
 	<expression name="pictureinfo_camera">!String.IsEmpty(Slideshow.CameraMake) | !String.IsEmpty(Slideshow.CameraModel)</expression>
 	<expression name="pictureinfo_exposure">!String.IsEmpty(Slideshow.Aperture) | !String.IsEmpty(Slideshow.ExposureTime) | !String.IsEmpty(Slideshow.ISOEquivalence) | !String.IsEmpty(Slideshow.FocalLength)</expression>
 	<expression name="pictureinfo_location">!String.IsEmpty(Slideshow.City) | !String.IsEmpty(Slideshow.State) | !String.IsEmpty(Slideshow.Country) | !String.IsEmpty(Slideshow.Latitude)</expression>
@@ -351,13 +359,22 @@
 		<aspectratio align="center" aligny="center" scalediffuse="true">keep</aspectratio>
 	</include>
 
+	<!-- Ahead of the column, which reads it in the same frame; its fade takes as long as this latch. -->
+	<include name="dly_modal_preview">
+		<control type="group" id="5373">
+			<visible>$EXP[modal_preview]</visible>
+			<animation effect="slide" end="0,0" time="0" delay="transition_0.5x" reversible="true">Visible</animation>
+			<animation effect="slide" end="0,0" time="transition_0.5x" reversible="true">Hidden</animation>
+		</control>
+	</include>
+
 	<include name="blk_modal_thumb">
 		<param name="fit_1x1" default="false" />
 		<param name="site" />
 		<definition>
 			<!-- Gated by alpha, not <visible>, so the $VAR textures keep processing while hidden. -->
 			<control type="group">
-				<include content="ani_conditional_fade0x">
+				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$PARAM[visible]" />
 				</include>
 				<include content="img_modal_thumb">
@@ -389,10 +406,24 @@
 					<param name="gated" value="true" />
 					<param name="height" value="378" />
 					<param name="left" value="76" />
-					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_1x1]" />
+					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_1x1] + !$EXP[modal_preview_glyph]" />
 					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
 					<param name="top" value="201" />
 					<param name="width" value="378" />
+				</include>
+				<!-- A 128 px icon blown up to 378 blurs, so it shows near its own size, centred where the art would be. -->
+				<include content="img_modal_thumb" condition="$PARAM[fit_1x1]">
+					<param name="aspect" value="keep" />
+					<param name="diffuse" value="" />
+					<param name="fadetime" value="transition_1x" />
+					<param name="gated" value="true" />
+					<param name="height" value="120" />
+					<param name="left" value="205" />
+					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_1x1] + $EXP[modal_preview_glyph]" />
+					<param name="still" value="false" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_1x1]" />
+					<param name="top" value="330" />
+					<param name="width" value="120" />
 				</include>
 				<include content="img_modal_thumb">
 					<param name="diffuse" value="diffuses/modal_thumb_16x9.png" />
@@ -513,6 +544,8 @@
 
 	<include name="blk_modal_column">
 		<param name="heading" />
+		<!-- True while the thumbnail condition is about to flip: the column dips out so the move and label swaps never show. -->
+		<param name="switching" default="false" />
 		<param name="thumbnail" default="false" />
 		<param name="track" default="true" />
 		<param name="width" />
@@ -523,6 +556,14 @@
 				<width>$PARAM[width]</width>
 				<height>700</height>
 				<animation effect="slide" end="500,0" time="0" condition="$PARAM[thumbnail]">Conditional</animation>
+				<include content="ani_{type}_fade">
+					<param name="condition" value="$PARAM[switching]" />
+					<param name="end" value="0" />
+					<param name="reversible" value="true" />
+					<param name="start" value="100" />
+					<param name="time" value="0.5x" />
+					<param name="type" value="Conditional" />
+				</include>
 				<include content="txt_modal_heading">
 					<param name="heading" value="$PARAM[heading]" />
 					<param name="right" value="30" />
@@ -1152,8 +1193,8 @@
 		</definition>
 	</include>
 
-	<include name="img_select_row_field">
-		<!-- Narrows to the 554 of a slid list in saves at launch, as a list clips only to its own width. -->
+	<include name="img_modal_row_field_slid">
+		<!-- Narrows to the 554 of a list slid by a preview or in saves at launch, as a list clips only to its own width. -->
 		<param name="id" />
 		<param name="width" />
 		<definition>
@@ -1161,7 +1202,7 @@
 				<param name="id" value="$PARAM[id]" />
 				<param name="width" value="$PARAM[width]" />
 				<!-- 554 / 1054. -->
-				<animation effect="zoom" end="52.5617,100" center="0,0" time="0" condition="Window.IsVisible(gamesaves)">Conditional</animation>
+				<animation effect="zoom" end="52.5617,100" center="0,0" time="0" condition="$EXP[modal_preview_shown] | Window.IsVisible(gamesaves)">Conditional</animation>
 			</include>
 		</definition>
 	</include>
