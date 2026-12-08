@@ -60,15 +60,15 @@
 	</variable>
 
 	<include name="atr_lyrics_fade">
-		<param name="far" default="$EXP[lyrics_far]" />
+		<param name="far" />
 		<param name="m1" default="35" />
 		<param name="m2" default="20" />
-		<param name="near" default="ani_lyrics_near" />
-		<param name="p1" default="50" />
-		<param name="p2" default="35" />
-		<param name="p3" default="20" />
-		<param name="p4" default="10" />
-		<param name="p5" default="5" />
+		<param name="near" />
+		<param name="p1" />
+		<param name="p2" />
+		<param name="p3" />
+		<param name="p4" />
+		<param name="p5" />
 		<definition>
 			<include content="$PARAM[near]">
 				<param name="end" value="$PARAM[m2]" />
@@ -126,11 +126,66 @@
 		</include>
 	</include>
 
-	<include name="ani_lyrics_near">
+	<!-- One factor per neighbour a line has passed, so a step moves one fade per line and none bumps. -->
+	<include name="atr_lyrics_follow_fade">
+		<param name="m1" default="35" />
+		<param name="m2" default="57.14" />
+		<param name="p5" default="50" />
+		<definition>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsLessOrEqual" />
+				<param name="end" value="$PARAM[m1]" />
+				<param name="key" value="m1" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsLessOrEqual" />
+				<param name="end" value="$PARAM[m2]" />
+				<param name="key" value="m2" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsLess" />
+				<param name="end" value="0" />
+				<param name="key" value="m2" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsGreaterOrEqual" />
+				<param name="end" value="50" />
+				<param name="key" value="p1" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsGreaterOrEqual" />
+				<param name="end" value="70" />
+				<param name="key" value="p2" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsGreaterOrEqual" />
+				<param name="end" value="57.14" />
+				<param name="key" value="p3" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsGreaterOrEqual" />
+				<param name="end" value="50" />
+				<param name="key" value="p4" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsGreaterOrEqual" />
+				<param name="end" value="$PARAM[p5]" />
+				<param name="key" value="p5" />
+			</include>
+			<include content="ani_lyrics_passed">
+				<param name="compare" value="IsGreater" />
+				<param name="end" value="0" />
+				<param name="key" value="p5" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="ani_lyrics_passed">
+		<param name="compare" />
 		<param name="end" />
 		<param name="key" />
 		<definition>
-			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="String.IsEqual(ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))">Conditional</animation>
+			<animation effect="fade" start="100" end="$PARAM[end]" time="transition_1.333x" tween="sine" easing="inout" condition="Integer.$PARAM[compare](ListItem.Property(index),Window(home).Property(lyrics_$PARAM[key]))">Conditional</animation>
 		</definition>
 	</include>
 
@@ -252,7 +307,7 @@
 			<content sortby="userpreference">$VAR[content_lyrics]</content>
 			<itemlayout condition="!Control.IsVisible(5511)" height="60" width="722">
 				<include content="txt_lyrics_line">
-					<include content="atr_lyrics_fade" />
+					<include content="atr_lyrics_follow_fade" />
 				</include>
 			</itemlayout>
 			<itemlayout condition="Control.IsVisible(5511)" height="90" width="1682">
@@ -260,7 +315,7 @@
 					<param name="font" value="title_identity" />
 					<param name="height" value="90" />
 					<param name="width" value="1620" />
-					<include content="atr_lyrics_fade">
+					<include content="atr_lyrics_follow_fade">
 						<param name="m1" value="20" />
 						<param name="m2" value="0" />
 						<param name="p5" value="0" />
