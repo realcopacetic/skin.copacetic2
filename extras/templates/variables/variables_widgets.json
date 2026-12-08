@@ -53,9 +53,9 @@
       "rows": [
         {
           "filter": "In({widget_preset}, [random_genre_movies, random_genre_tvshows])",
-          "condition": "Control.HasFocus({index}) + !String.IsEmpty(Container({index}).ListItem.Property(genre_pick)) + !String.IsEqual(Container({index}).ListItem.Property(genre_seed),Window(home).Property(random_seed_prev))",
-          "label": "$INFO[Container({index}).ListItem.Property(genre_pick)]$INFO[Container({index}).CurrentItem, \u2022 ]$INFO[Container({index}).NumItems,/, $LOCALIZE[31622]]",
-          "texture": "$INFO[Container({index}).ListItem.Property(genre_pick),icons/genres/,.png]"
+          "condition": "Control.HasFocus({index}) + $EXP[random_genre_current_{index}]",
+          "label": "$VAR[label_random_genre_{index}]$INFO[Container({index}).CurrentItem, \u2022 ]$INFO[Container({index}).NumItems,/, $LOCALIZE[31622]]",
+          "texture": "$VAR[label_random_genre_{index},icons/genres/,.png]"
         },
         {
           "filter": "In({widget_preset}, [random_genre_albums, random_genre_artists])",
@@ -71,13 +71,37 @@
       ]
     },
     "content_random_genre_{runtime_id}": {
-      "note": "The slot counts its preset's rows, so two rows of one type pick different genres; the helper wraps round when fewer qualify.",
+      "note": "The slot counts its preset's rows, so two rows of one type pick different genres; the helper wraps round when fewer qualify. Video rows read roll_seed's picks; seed= is an option Kodi ignores (CVideoDatabase::GetFilter), so each roll refetches.",
       "filter": "In({widget_preset}, [random_genre_movies, random_genre_tvshows, random_genre_albums, random_genre_artists])",
       "values": [
         {
+          "filter": "In({widget_preset}, [random_genre_movies, random_genre_tvshows])",
+          "condition": "!String.IsEmpty(Window(home).Property(random_genre_{genre_type}_{instance}_xsp))",
+          "value": "videodb://{genre_type}s/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%5B$INFO[Window(home).Property(random_genre_{genre_type}_{instance}_xsp)]%5D%7D%5D%7D%2C%22type%22%3A%22{genre_type}s%22%7D&seed=$INFO[Window(home).Property(random_seed)]"
+        },
+        {
+          "filter": "In({widget_preset}, [random_genre_albums, random_genre_artists])",
           "value": "$INFO[Window(home).Property(random_seed),plugin://script.copacetic.helper/?info=random_genre&type={genre_type}&limit={limit}&min_items=10&slot={instance}&randomise=]"
         }
       ]
+    },
+    "label_random_genre_{index}": {
+      "note": "A rail range can't read {instance}: its passes repeat each widget, so hints read the pick here.",
+      "index": { "start": 3200 },
+      "filter": "In({widget_preset}, [random_genre_movies, random_genre_tvshows])",
+      "values": [
+        { "value": "$INFO[Window(home).Property(random_genre_{genre_type}_{instance})]" }
+      ]
+    },
+    "random_genre_slots_movie": {
+      "note": "roll_seed's genres= count: one pick per random genre movies row.",
+      "filter": "equals({widget_preset}, random_genre_movies)",
+      "values": [ { "value": "{count}" } ]
+    },
+    "random_genre_slots_tvshow": {
+      "note": "roll_seed's genres= count: one pick per random genre TV row.",
+      "filter": "equals({widget_preset}, random_genre_tvshows)",
+      "values": [ { "value": "{count}" } ]
     },
     "content_scanned_{index}": {
       "note": "Kodi refetches a rail after a scan only if its last fetch held that library's items (CDirectoryProvider::Announce), so an empty rail takes scan_version_video or scan_version_music and drops it once it fills. Only videodb://, musicdb:// and plugin:// paths read ? options (CURL::Parse), so other paths take none.",
@@ -152,9 +176,19 @@
       "values": [
         [
           {
-            "filter": "In({widget_preset}, [random_genre_albums, random_genre_artists, random_genre_movies, random_genre_tvshows])",
+            "filter": "In({widget_preset}, [random_genre_albums, random_genre_artists])",
             "condition": "[!Skin.HasSetting(widgets_per_menu) | String.IsEqual(Container(3000).ListItem.Property(runtime_id),{parent})] + [Integer.IsGreater(Container({index}).NumItems,0) | Container({index}).IsUpdating] + !String.IsEmpty(Container({index}).ListItem.Property(genre_pick)) + !String.IsEqual(Container({index}).ListItem.Property(genre_seed),Window(home).Property(random_seed_prev))",
             "value": "$INFO[Container({index}).ListItem.Property(genre_pick)]"
+          },
+          {
+            "filter": "In({widget_preset}, [random_genre_movies, random_genre_tvshows])",
+            "condition": "[!Skin.HasSetting(widgets_per_menu) | String.IsEqual(Container(3000).ListItem.Property(runtime_id),{parent})] + [Integer.IsGreater(Container({index}).NumItems,0) | Container({index}).IsUpdating] + $EXP[random_genre_current_{index}]",
+            "value": "$VAR[label_random_genre_{index}]"
+          },
+          {
+            "filter": "In({widget_preset}, [random_genre_movies, random_genre_tvshows])",
+            "condition": "[!Skin.HasSetting(widgets_per_menu) | String.IsEqual(Container(3000).ListItem.Property(runtime_id),{parent})] + [Integer.IsGreater(Container({index}).NumItems,0) | Container({index}).IsUpdating]",
+            "value": ""
           },
           {
             "filter": "In({widget_preset}, [drilldown, group])",
