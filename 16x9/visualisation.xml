@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- Home's unload on Back off the menu with music; under a second into a song, Kodi is opening Now playing for its start. -->
+	<expression name="music_detour">Window.IsActive(home) + Window.Next(visualisation) + !$EXP[mainmenu_hasfocus] + !$EXP[screensaver_hasfocus] + Integer.IsGreater(Player.Time(secs),0)</expression>
+	<!-- From Home's unload to its reopen: Now playing opens hidden and sends Home straight back. -->
+	<expression name="music_detour_return">String.IsEqual(Window(home).Property(home_detour),visualisation)</expression>
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression>
 	<!-- A music OSD rail has focus, the OSD not closing: System.CurrentControlId reads the topmost modal dialog, from any window. -->
 	<expression name="visualisation_rails">Window.IsActive(musicosd) + Window.IsModalDialogTopmost(musicosd) + Integer.IsGreaterOrEqual(System.CurrentControlId,3220) + Integer.IsLessOrEqual(System.CurrentControlId,3224)</expression>
@@ -19,12 +23,13 @@
 	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression>
 
 	<!-- The art URLs come last, because a | in one ends a plugin URL's options. -->
+	<!-- Kodi lists a window's containers as it opens, so Home's detour would serve here without the gate. -->
 	<variable name="content_artwork_visualisation">
-		<value condition="Player.HasAudio">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;icon_shape=true&amp;multiart=thumb,artist.thumb&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;prop_key=visualisation&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_source=Player.Art(thumb)&amp;background_source=Player.Art(thumb)&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
+		<value condition="Player.HasAudio + !$EXP[music_detour_return]">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;icon_shape=true&amp;multiart=thumb,artist.thumb&amp;multiart_fadelabel=3400&amp;multiart_max=15&amp;prop_key=visualisation&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;icon_source=Player.Art(thumb)&amp;background_source=Player.Art(thumb)&amp;icon_url=$INFO[Player.Art(thumb)]&amp;background_url=$INFO[Player.Art(thumb)]</value>
 	</variable>
 
 	<variable name="content_multiart_visualisation">
-		<value condition="$EXP[visualisation_blur] + !Container(9300).IsUpdating + Player.HasAudio + !String.IsEmpty(Control.GetLabel(3400)) + !$EXP[visualisation_covered]">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;prop_key=visualisation_slide&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_source=Control.GetLabel(3400)&amp;background_url=$INFO[Control.GetLabel(3400)]</value>
+		<value condition="$EXP[visualisation_blur] + !Container(9300).IsUpdating + Player.HasAudio + !String.IsEmpty(Control.GetLabel(3400)) + !$EXP[visualisation_covered] + !$EXP[music_detour_return]">plugin://script.copacetic.helper/?info=artwork&amp;target=player&amp;$VAR[params_background_blur]&amp;$VAR[params_visualisation_darken]&amp;prop_key=visualisation_slide&amp;song=$INFO[MusicPlayer.DBID],$INFO[MusicPlayer.PlaylistPosition],$INFO[MusicPlayer.Duration]&amp;background_source=Control.GetLabel(3400)&amp;background_url=$INFO[Control.GetLabel(3400)]</value>
 	</variable>
 
 	<!-- One darken value in every mode, so no stage flip or cover size change reruns a plugin. -->
