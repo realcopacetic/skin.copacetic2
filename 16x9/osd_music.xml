@@ -8,7 +8,10 @@
 	<!-- Past the queue's end Kodi stops and resets it; repeat one restarts the song. -->
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression>
 	<!-- The OSD can't see 5510, so no lyrics or an instrumental count as no stage all song. -->
-	<expression name="musicosd_info_fixed">!Visualisation.Enabled + ![$EXP[lyrics_on] + [$EXP[lyrics_synced] | $EXP[lyrics_searching]]]</expression>
+	<expression name="musicosd_info_fixed">!Visualisation.Enabled + !$EXP[musicosd_stage_lyrics]</expression>
+	<expression name="musicosd_stage_lyrics">$EXP[lyrics_on] + [$EXP[lyrics_synced] | $EXP[lyrics_searching]]</expression>
+	<!-- Closing into the lyrics stage, so the OSD goes at once. -->
+	<expression name="musicosd_stage_next">$EXP[musicosd_stage_lyrics] + !Player.ShowInfo</expression>
 
 	<variable name="label_musicosd_info">
 		<value condition="Player.ShowInfo | $EXP[musicosd_info_fixed]">$LOCALIZE[31959]</value>
@@ -482,11 +485,11 @@
 		</control>
 		<control type="group">
 			<include content="ani_windowopen/close_fade1x">
-				<param name="fadeout" value="!$EXP[lyrics_stage_wanted]" />
+				<param name="fadeout" value="!$EXP[musicosd_stage_next]" />
 			</include>
 			<!-- As MusicOSD.xml's content: into the lyrics stage it goes at once. -->
 			<include content="ani_{type}_fade">
-				<param name="condition" value="$EXP[lyrics_stage_wanted]" />
+				<param name="condition" value="$EXP[musicosd_stage_next]" />
 				<param name="end" value="0" />
 				<param name="start" value="100" />
 				<param name="type" value="WindowClose" />
