@@ -2,8 +2,8 @@
 <includes>
 	<!-- A slide that moves on under the dialog is unanswered until served again. -->
 	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
-	<!-- A details.json entry answers with no Wikidata match, and with the helper's setting off. -->
-	<expression name="pictureinfo_matched">$EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_found))</expression>
+	<!-- A details.json entry answers with no Wikidata match and with the setting off; one whose look-up runs waits in the box, so the page arrives once. -->
+	<expression name="pictureinfo_matched">$EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_found)) + String.IsEmpty(Container(9000).ListItem.Property(art_pending))</expression>
 	<!-- Control 5318 shows the page anyway if the blur never lands. -->
 	<expression name="pictureinfo_landed">$EXP[pictureinfo_matched] + [[!String.IsEmpty(Container(9300).ListItem.Art(background)) + !Container(9300).IsUpdating] | Control.IsVisible(5318)]</expression>
 	<!-- Waits for the helper's answer; Container.FolderPath is empty over a slideshow. -->
@@ -452,12 +452,12 @@
 
 	<include name="atr_pictureinfo_manage">
 		<!-- Enabled through Refresh's dip so focus never falls to the hidden close. -->
-		<enable>$EXP[pictureinfo_matched] | [!$EXP[pictureinfo_answered] + Control.HasFocus(4613)]</enable>
+		<enable>$EXP[pictureinfo_matched] | [[!$EXP[pictureinfo_answered] | !String.IsEmpty(Container(9000).ListItem.Property(art_pending))] + Control.HasFocus(4613)]</enable>
 	</include>
 
 	<include name="pictureinfo_manage_items">
 		<item id="1">
-			<visible>!String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</visible>
+			<visible>Addon.SettingBool(script.copacetic.helper,wikidata) + !String.IsEmpty(Container(9000).ListItem.Property(art_artist_qid))</visible>
 			<label>$LOCALIZE[557]</label>
 			<icon>icons/User.png</icon>
 			<onclick>SetProperty(art_artist,$INFO[Container(9000).ListItem.Property(art_artist_qid)],home)</onclick>
