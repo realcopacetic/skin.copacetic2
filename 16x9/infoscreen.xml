@@ -876,28 +876,36 @@
 	<include name="atr_chip_click_genre">
 		<param name="property" />
 		<definition>
-			<!-- Read while the dialog is still up. -->
+			<!-- Read while the dialog is still up; a genre the helper found no listing for opens its library's Genres. -->
 			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$INFO[Container(9000).ListItem.Property($PARAM[property]_path)],home)</onclick>
+			<onclick condition="String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$VAR[path_genres_item],home)</onclick>
 			<include content="atr_infoscreen_browse">
-				<param name="condition" value="String.StartsWith(Container(9000).ListItem.Property($PARAM[property]_path),videodb://)" />
+				<param name="condition" value="!$EXP[infoscreen_music_item]" />
 				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
 			</include>
 			<include content="atr_infoscreen_browse">
-				<param name="condition" value="String.StartsWith(Container(9000).ListItem.Property($PARAM[property]_path),musicdb://) + !String.IsEqual(ListItem.DBType,song)" />
+				<param name="condition" value="String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,artist)" />
 				<param name="dialog" value="musicinformation" />
 				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
 				<param name="window" value="music" />
 			</include>
 			<include content="atr_infoscreen_browse">
-				<param name="condition" value="String.StartsWith(Container(9000).ListItem.Property($PARAM[property]_path),musicdb://) + String.IsEqual(ListItem.DBType,song)" />
+				<param name="condition" value="String.IsEqual(ListItem.DBType,song)" />
 				<param name="dialog" value="songinformation" />
 				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
 				<param name="window" value="music" />
 			</include>
-			<!-- Every condition is read before the first action runs. -->
-			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">ClearProperty(infoscreen_browse,home)</onclick>
+			<onclick>ClearProperty(infoscreen_browse,home)</onclick>
 		</definition>
 	</include>
+
+	<!-- The libraries of the helper's genre_paths (GENRE_LIBRARIES). -->
+	<variable name="path_genres_item">
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">videodb://movies/genres/</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">videodb://tvshows/genres/</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">videodb://musicvideos/genres/</value>
+		<value>musicdb://genres/</value>
+	</variable>
 
 	<include name="atr_chip_click_band">
 		<param name="property" />
