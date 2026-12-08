@@ -846,11 +846,11 @@
 		<param name="click" />
 		<param name="id" />
 		<param name="nofocus_diffuse" />
-		<param name="nofocus_texture" />
 		<param name="property" />
+		<param name="visible" />
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<visible>!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]))</visible>
+				<visible>$PARAM[visible]</visible>
 				<width max="1480">auto</width>
 				<height>38</height>
 				<aligny>center</aligny>
@@ -860,7 +860,7 @@
 				<textcolor>ghosted</textcolor>
 				<focusedcolor>gunmetal</focusedcolor>
 				<texturefocus border="9,0,9,0" colordiffuse="ghosted">fills/chip.png</texturefocus>
-				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">$PARAM[nofocus_texture]</texturenofocus>
+				<texturenofocus border="9,0,9,0" colordiffuse="$PARAM[nofocus_diffuse]">fills/chip_35.png</texturenofocus>
 				<!-- Back via the band's first chip, so the band scrolls back to its start. -->
 				<onback condition="$EXP[infoscreen_band_focus]">SetFocus(4680)</onback>
 				<!-- A grouplist passes only its own Back down; without this the dialog closes. -->
@@ -1021,8 +1021,8 @@
 				<param name="click" value="atr_chip_click_genre" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="nofocus_diffuse" value="$VAR[color_stars]" />
-				<param name="nofocus_texture" value="fills/chip_35.png" />
 				<param name="property" value="$PARAM[property]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]))" />
 			</include>
 		</definition>
 	</include>
@@ -2158,16 +2158,13 @@
 		<value>icons/CaretCircleDown.png</value>
 	</variable>
 
-	<variable name="texture_chip_band">
-		<value condition="$EXP[infoscreen_band_row] | $EXP[pictureinfo_band_row] | $EXP[artist_band_row]">fills/chip_35.png</value>
-		<value>borders/chip.png</value>
-	</variable>
+	<expression name="chip_band_accent">$EXP[infoscreen_band_row] | $EXP[pictureinfo_band_row] | $EXP[artist_band_row]</expression>
 
+	<!-- Read only while chip_band_accent holds. -->
 	<variable name="color_chip_band">
 		<value condition="$EXP[infoscreen_band_row]">$VAR[color_stars]</value>
 		<value condition="$EXP[pictureinfo_band_row]">$VAR[color_artinfo_9300]</value>
-		<value condition="$EXP[artist_band_row]">$VAR[color_artinfo_9302]</value>
-		<value>ghosted20</value>
+		<value>$VAR[color_artinfo_9302]</value>
 	</variable>
 
 	<expression name="infoscreen_heading_two">String.IsEqual(Container(9000).ListItem.Property(heading_lines),2)</expression>
@@ -2887,12 +2884,18 @@
 		<param name="id" />
 		<param name="property" />
 		<definition>
+			<!-- Twins, as a button's texture is fixed: the accent one takes focus, the outlined one can't. -->
 			<include content="btn_chip_focus">
 				<param name="click" value="atr_chip_click_band" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="nofocus_diffuse" value="$VAR[color_chip_band]" />
-				<param name="nofocus_texture" value="$VAR[texture_chip_band]" />
 				<param name="property" value="$PARAM[property]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property])) + $EXP[chip_band_accent]" />
+			</include>
+			<include content="btn_chip">
+				<param name="label" value="$INFO[Container(9000).ListItem.Property($PARAM[property])]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property])) + !$EXP[chip_band_accent]" />
+				<param name="width_max" value="1480" />
 			</include>
 		</definition>
 	</include>
