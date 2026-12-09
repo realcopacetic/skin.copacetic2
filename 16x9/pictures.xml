@@ -6,6 +6,10 @@
 	<expression name="slideshow_pill_meta">Slideshow.IsVideo | !String.IsEmpty(Slideshow.EXIFDate) | $EXP[pictureinfo_camera]</expression>
 	<expression name="slideshow_video_waiting">Slideshow.IsVideo + ![Player.Playing + Player.HasVideo] + [!Slideshow.IsActive | Slideshow.IsPaused]</expression>
 	<expression name="slideshow_description">!String.IsEmpty(Slideshow.EXIFDescription) | [!String.IsEmpty(Slideshow.Headline) + !String.IsEmpty(Slideshow.Caption)]</expression>
+	<!-- An updating list still holds the last picture's item, so the details count only once the serve lands. -->
+	<expression name="slideshow_api">!Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Property(art_artist))</expression>
+	<!-- In a folder the helper answers for, the file's text waits for the serve and leaves as the show resumes, so one text lands. -->
+	<expression name="slideshow_api_hold">String.IsEqual(Window(home).Property(art_details_folder),Slideshow.Path) + [Container(9300).IsUpdating | !$EXP[slideshow_paused]]</expression>
 
 	<!-- Kodi's Path is the picture's folder, slash included, with any user and password cut. -->
 	<variable name="texture_slideshow_picture">
@@ -21,6 +25,11 @@
 		<value condition="!String.IsEmpty(Slideshow.Headline)">$INFO[Slideshow.Headline]</value>
 		<value condition="!String.IsEmpty(Slideshow.Caption)">$INFO[Slideshow.Caption]</value>
 		<value>$INFO[Slideshow.Filename]</value>
+	</variable>
+
+	<variable name="label_slideshow_api_title">
+		<value condition="!String.IsEmpty(Container(9300).ListItem.Property(art_title)) | !String.IsEmpty(Container(9300).ListItem.Property(art_title_hidden))">$INFO[Container(9300).ListItem.Property(art_title)]</value>
+		<value>$VAR[label_slideshow_title]</value>
 	</variable>
 
 	<!-- A video has no EXIF date, so its file's date is used. -->
@@ -46,7 +55,7 @@
 
 	<!-- A | or & in a file name ends a plugin URL's options, so the art URL goes last. -->
 	<variable name="content_artwork_slideshow">
-		<value condition="$EXP[slideshow_paused] + !Slideshow.IsVideo + !String.IsEmpty(Slideshow.Filename)">plugin://script.copacetic.helper/?info=artwork&amp;focus_guard=$INFO[Slideshow.SlideIndex]&amp;identity_labels=Slideshow.SlideIndex&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=600,15,720,120&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=slideshow_picture&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
+		<value condition="$EXP[slideshow_paused] + !Slideshow.IsVideo + !String.IsEmpty(Slideshow.Filename)">plugin://script.copacetic.helper/?info=artwork&amp;art_details=true&amp;focus_guard=$INFO[Slideshow.SlideIndex]&amp;identity_labels=Slideshow.SlideIndex&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=600,15,720,120&amp;background_darken_surface=blur&amp;background_ratio=5&amp;prop_key=slideshow_picture&amp;background_var=texture_slideshow_picture&amp;background_url=$VAR[texture_slideshow_picture]</value>
 		<value>special://skin/extras/empty/</value>
 	</variable>
 
@@ -84,29 +93,53 @@
 					<include content="ani_conditional_fade1x">
 						<param name="condition" value="$EXP[hud_centre_content_1170]" />
 					</include>
-					<include content="grp_wrapper">
-						<param name="visible" value="$EXP[slideshow_pill_meta]" />
+					<!-- The icon is drawn once; the texts below leave its slot empty, so it stays put while they take turns by alpha. -->
+					<include content="blk_hud_content">
+						<param name="icon" value="$VAR[texture_slideshow_icon]" />
+						<param name="icon_left" value="7" />
+						<param name="label_bottom_visible" value="false" />
+						<param name="label_top_visible" value="false" />
+						<param name="label_width" value="431" />
+						<param name="thumb_visible" value="false" />
+					</include>
+					<control type="group">
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="!$EXP[slideshow_api] + !$EXP[slideshow_api_hold]" />
+						</include>
+						<include content="grp_wrapper">
+							<param name="visible" value="$EXP[slideshow_pill_meta]" />
+							<include content="blk_hud_content">
+								<param name="icon_left" value="7" />
+								<param name="label_bottom" value="$VAR[label_slideshow_meta]" />
+								<param name="label_top" value="$VAR[label_slideshow_title]" />
+								<param name="label_width" value="431" />
+								<param name="thumb_visible" value="false" />
+							</include>
+						</include>
+						<include content="grp_wrapper">
+							<param name="visible" value="!$EXP[slideshow_pill_meta]" />
+							<include content="blk_hud_content">
+								<param name="icon_left" value="7" />
+								<param name="label_bottom_visible" value="false" />
+								<param name="label_top" value="$VAR[label_slideshow_title]" />
+								<param name="label_top_offset" value="41" />
+								<param name="label_width" value="431" />
+								<param name="thumb_visible" value="false" />
+							</include>
+						</include>
+					</control>
+					<control type="group">
+						<include content="ani_conditional_fade1x">
+							<param name="condition" value="$EXP[slideshow_api]" />
+						</include>
 						<include content="blk_hud_content">
-							<param name="icon" value="$VAR[texture_slideshow_icon]" />
 							<param name="icon_left" value="7" />
-							<param name="label_bottom" value="$VAR[label_slideshow_meta]" />
-							<param name="label_top" value="$VAR[label_slideshow_title]" />
+							<param name="label_bottom" value="$VAR[label_slideshow_api_title]" />
+							<param name="label_top" value="$INFO[Container(9300).ListItem.Property(art_artist)]" />
 							<param name="label_width" value="431" />
 							<param name="thumb_visible" value="false" />
 						</include>
-					</include>
-					<include content="grp_wrapper">
-						<param name="visible" value="!$EXP[slideshow_pill_meta]" />
-						<include content="blk_hud_content">
-							<param name="icon" value="$VAR[texture_slideshow_icon]" />
-							<param name="icon_left" value="7" />
-							<param name="label_bottom_visible" value="false" />
-							<param name="label_top" value="$VAR[label_slideshow_title]" />
-							<param name="label_top_offset" value="41" />
-							<param name="label_width" value="431" />
-							<param name="thumb_visible" value="false" />
-						</include>
-					</include>
+					</control>
 					<control type="label">
 						<width>690</width>
 						<height>120</height>
