@@ -298,7 +298,88 @@
 					<param name="position" value="$INFO[Container($PARAM[id]0).CurrentItem]" />
 				</include>
 			</control>
+			<include content="btn_tab_settle_$PARAM[tab]">
+				<param name="id" value="$PARAM[id]" />
+			</include>
 		</focusedlayout>
+	</include>
+
+	<!-- Tab row hooks for a dual rail, whose path reads the focused tab: tab_path_{id} keeps the settled tab's while tab_held_{id}. -->
+	<include name="btn_tab_settle">
+		<param name="group" default="false" />
+		<definition>
+			<!-- A move sets the hold and keeps its tab; an arrival stamps its tab, so the first move holds the path the rail already has. -->
+			<control type="button">
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="Container($PARAM[id]0).OnNext | Container($PARAM[id]0).OnPrevious">SetProperty(tab_moving_$PARAM[id],1,home)</onfocus>
+				<onfocus condition="Container($PARAM[id]0).OnNext | Container($PARAM[id]0).OnPrevious">SetProperty(tab_next_$PARAM[id],$ESCINFO[$PARAM[path]],home)</onfocus>
+				<onfocus condition="!Container($PARAM[id]0).OnNext + !Container($PARAM[id]0).OnPrevious + String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))">SetProperty(tab_settled_$PARAM[id],$ESCINFO[$PARAM[path]],home)</onfocus>
+				<!-- Leaving the row ends the hold (its timer stops unfocused) and the return's arrival stamps; on a move the row keeps focus. -->
+				<onunfocus condition="!Control.HasFocus($PARAM[id]0) + !String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))">ClearProperty(tab_moving_$PARAM[id],home)</onunfocus>
+				<include content="atr_tab_group_stamp" condition="$PARAM[group]">
+					<param name="condition" value="Container($PARAM[id]0).OnNext | Container($PARAM[id]0).OnPrevious" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="seed" value="Container($PARAM[id]0).ListItem.Property(seed)" />
+					<param name="sortby" value="Container($PARAM[id]0).ListItem.Property(sortby)" />
+					<param name="sortorder" value="Container($PARAM[id]0).ListItem.Property(sortorder)" />
+					<param name="to" value="next" />
+				</include>
+				<include content="atr_tab_group_stamp" condition="$PARAM[group]">
+					<param name="condition" value="!Container($PARAM[id]0).OnNext + !Container($PARAM[id]0).OnPrevious + String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="seed" value="Container($PARAM[id]0).ListItem.Property(seed)" />
+					<param name="sortby" value="Container($PARAM[id]0).ListItem.Property(sortby)" />
+					<param name="sortorder" value="Container($PARAM[id]0).ListItem.Property(sortorder)" />
+					<param name="to" value="settled" />
+				</include>
+			</control>
+			<!-- From the tab the move kept: a modal opening in the wait would read its own list. -->
+			<control type="button">
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))">SetProperty(tab_settled_$PARAM[id],$ESCINFO[Window(home).Property(tab_next_$PARAM[id])],home)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))">ClearProperty(tab_moving_$PARAM[id],home)</onfocus>
+				<!-- The secondary rail's settle (btn_secondary_settle): 900 ms outlasts start-stop scrolling. -->
+				<animation effect="slide" end="0,0" time="transition_3x" reversible="false">Focus</animation>
+				<!-- Kodi tests every row's condition before it runs any, so the clear above can't stop these. -->
+				<include content="atr_tab_group_stamp" condition="$PARAM[group]">
+					<param name="condition" value="!String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="seed" value="Window(home).Property(tab_next_seed_$PARAM[id])" />
+					<param name="sortby" value="Window(home).Property(tab_next_sortby_$PARAM[id])" />
+					<param name="sortorder" value="Window(home).Property(tab_next_sortorder_$PARAM[id])" />
+					<param name="to" value="settled" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_tab_settle_drilldown">
+		<include content="btn_tab_settle">
+			<param name="id" value="$PARAM[id]" />
+			<param name="path" value="Container($PARAM[id]0).ListItem.FolderPath" />
+		</include>
+	</include>
+
+	<include name="btn_tab_settle_group">
+		<include content="btn_tab_settle">
+			<param name="group" value="true" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="path" value="Container($PARAM[id]0).ListItem.Property(path)" />
+		</include>
+	</include>
+
+	<!-- A group's tabs differ in sort too, which Kodi refetches on; a random tab's path carries the seed roll_seed writes after Home opens. -->
+	<include name="atr_tab_group_stamp">
+		<param name="condition" />
+		<param name="seed" />
+		<param name="sortby" />
+		<param name="sortorder" />
+		<param name="to" />
+		<definition>
+			<onfocus condition="$PARAM[condition]">SetProperty(tab_$PARAM[to]_sortby_$PARAM[id],$ESCINFO[$PARAM[sortby]],home)</onfocus>
+			<onfocus condition="$PARAM[condition]">SetProperty(tab_$PARAM[to]_sortorder_$PARAM[id],$ESCINFO[$PARAM[sortorder]],home)</onfocus>
+			<onfocus condition="$PARAM[condition]">SetProperty(tab_$PARAM[to]_seed_$PARAM[id],$ESCINFO[$PARAM[seed]],home)</onfocus>
+		</definition>
 	</include>
 
 	<include name="ctn_widget_dual">
@@ -316,6 +397,7 @@
 					<param name="id" value="$PARAM[id]" />
 					<param name="onback" value="$PARAM[onback]" />
 					<param name="onleft" value="$PARAM[onleft]" />
+					<param name="tab" value="$PARAM[tab]" />
 				</include>
 				<nested />
 			</include>
@@ -379,6 +461,7 @@
 					<param name="id" value="$PARAM[id]" />
 					<param name="onback" value="$PARAM[onback]" />
 					<param name="onleft" value="$PARAM[onleft]" />
+					<param name="tab" value="$PARAM[tab]" />
 				</include>
 				<include content="$PARAM[tab_content]">
 					<param name="content" value="$PARAM[tab_path]" />
@@ -413,6 +496,7 @@
 					<param name="onleft" value="$PARAM[onleft]" />
 					<param name="prev" value="$PARAM[prev]" />
 					<param name="runtime_id" value="$PARAM[runtime_id]" />
+					<param name="tab" value="$PARAM[tab]" />
 					<param name="tab_content" value="$PARAM[tab_content]" />
 					<param name="tab_path" value="$PARAM[tab_path]" />
 				</include>
@@ -460,7 +544,7 @@
 				<param name="art" value="$PARAM[art]" />
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
-				<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.FolderPath]" />
+				<param name="content" value="$VAR[tab_path_$PARAM[id]]" />
 				<param name="entry" value="$PARAM[id]0" />
 				<param name="grid_height" value="$PARAM[grid_height]" />
 				<param name="grid_top" value="$PARAM[grid_top]" />
@@ -484,6 +568,7 @@
 				<param name="size" value="$PARAM[size]" />
 				<param name="sortby" value="$PARAM[sortby]" />
 				<param name="sortorder" value="$PARAM[sortorder]" />
+				<param name="tab" value="drilldown" />
 				<param name="tab_path" value="$PARAM[content]" />
 				<param name="target" value="$PARAM[target]" />
 				<param name="texture_item" value="$PARAM[texture_item]" />
@@ -511,7 +596,7 @@
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
 				<param name="click" value="tabs" />
-				<param name="content" value="$INFO[Container($PARAM[id]0).ListItem.Property(path)]" />
+				<param name="content" value="$VAR[tab_path_$PARAM[id]]" />
 				<param name="entry" value="$PARAM[id]0" />
 				<param name="grid_height" value="$PARAM[grid_height]" />
 				<param name="grid_top" value="$PARAM[grid_top]" />
@@ -534,8 +619,9 @@
 				<param name="reveal_hold" value="Control.IsVisible($PARAM[updating_latch])" />
 				<param name="runtime_id" value="$PARAM[runtime_id]" />
 				<param name="size" value="$PARAM[size]" />
-				<param name="sortby" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortby)]" />
-				<param name="sortorder" value="$INFO[Container($PARAM[id]0).ListItem.Property(sortorder)]" />
+				<param name="sortby" value="$VAR[tab_sortby_$PARAM[id]]" />
+				<param name="sortorder" value="$VAR[tab_sortorder_$PARAM[id]]" />
+				<param name="tab" value="group" />
 				<param name="tab_content" value="atr_dual_tab_content_items" />
 				<param name="target" value="$INFO[Container($PARAM[id]0).ListItem.Property(target)]" />
 				<param name="texture_item" value="$PARAM[texture_item]" />
