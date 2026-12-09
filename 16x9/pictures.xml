@@ -8,8 +8,9 @@
 	<expression name="slideshow_description">!String.IsEmpty(Slideshow.EXIFDescription) | [!String.IsEmpty(Slideshow.Headline) + !String.IsEmpty(Slideshow.Caption)]</expression>
 	<!-- An updating list still holds the last picture's item, so the details count only once the serve lands. -->
 	<expression name="slideshow_api">!Container(9300).IsUpdating + !String.IsEmpty(Container(9300).ListItem.Property(art_artist))</expression>
-	<!-- The file's text leaves as the show resumes, and waits while 9300 serves: 4x in a folder the helper answers for (5333), else 1x (5334/5335). -->
-	<expression name="slideshow_api_hold">!$EXP[slideshow_paused] | [Container(9300).IsUpdating + [[$EXP[slideshow_api_folder] + !Control.IsVisible(5333)] | [!Control.IsVisible(5334) + !Control.IsVisible(5335)]]]</expression>
+	<!-- The file's text leaves as the show resumes, and waits while 9300 serves: 4x in a folder the helper answers for (5333), else 1x (5334-5336). -->
+	<!-- A video serves nothing, so on one the text waits 1x after each move. -->
+	<expression name="slideshow_api_hold">!$EXP[slideshow_paused] | [Container(9300).IsUpdating + $EXP[slideshow_api_folder] + !Control.IsVisible(5333)] | [[Container(9300).IsUpdating | Slideshow.IsVideo] + !Control.IsVisible(5334) + !Control.IsVisible(5335) + !Control.IsVisible(5336)]</expression>
 	<expression name="slideshow_api_folder">String.IsEqual(Window(home).Property(art_details_folder),Slideshow.Path)</expression>
 	<expression name="slideshow_api_waiting">$EXP[slideshow_paused] + Container(9300).IsUpdating</expression>
 
@@ -62,17 +63,22 @@
 	</variable>
 
 	<include name="blk_slideshow_pill">
-		<!-- Before the pill, which reads them. A serve runs on through a move, so 5334/5335 take turns by the slide's parity and each move restarts the wait. -->
+		<!-- Before the pill, which reads them. A serve runs on through a move and a video serves nothing, so 5334-5336 take turns by the slide's place: -->
+		<!-- even, odd or the first, as a wrap in a show of an odd number of slides keeps the parity; each move to a neighbouring slide restarts the wait. -->
 		<control type="group" id="5333">
 			<visible>$EXP[slideshow_api_waiting]</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_4x">Visible</animation>
 		</control>
 		<control type="group" id="5334">
-			<visible>$EXP[slideshow_api_waiting] + Integer.IsEven(Slideshow.SlideIndex)</visible>
+			<visible>[$EXP[slideshow_api_waiting] | Slideshow.IsVideo] + Integer.IsEven(Slideshow.SlideIndex)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_1x">Visible</animation>
 		</control>
 		<control type="group" id="5335">
-			<visible>$EXP[slideshow_api_waiting] + Integer.IsOdd(Slideshow.SlideIndex)</visible>
+			<visible>[$EXP[slideshow_api_waiting] | Slideshow.IsVideo] + Integer.IsOdd(Slideshow.SlideIndex) + !String.StartsWith(Slideshow.SlideIndex,1/)</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_1x">Visible</animation>
+		</control>
+		<control type="group" id="5336">
+			<visible>[$EXP[slideshow_api_waiting] | Slideshow.IsVideo] + String.StartsWith(Slideshow.SlideIndex,1/)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_1x">Visible</animation>
 		</control>
 		<!-- In and out by alpha, as the HUD glass, so its blur stays current. -->
