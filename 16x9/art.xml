@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<expression name="artwork_current_primary">[[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_primary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]] + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression>
+	<!-- No jumpbar term, for the moving copies: with 62/63 focused, a bare Container.CurrentItem reads the view, already moved on the pulse frame. -->
+	<expression name="artwork_cursor_current_primary">[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_primary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]</expression>
+	<expression name="artwork_current_primary">$EXP[artwork_cursor_current_primary] + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]</expression>
 	<expression name="artwork_current_secondary">[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_secondary)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_secondary))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_secondary))]</expression>
 	<expression name="artwork_current_focused">[$EXP[secondary_onscreen] + $EXP[artwork_current_secondary]] | [!$EXP[secondary_onscreen] + $EXP[artwork_current_primary]]</expression>
 	<expression name="artwork_answered_primary">$EXP[artwork_current_primary] | [String.IsEmpty(Container(9300).ListItem.Property(identity)) + [[!String.IsEmpty(Container(9300).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_primary)) + String.StartsWith(Window(home).Property(artwork_cursor_primary),Container(9300).ListItem.Property(item))] | [!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_primary))]]]</expression>
@@ -664,7 +666,7 @@
 			<include content="img_multiart_unfocused">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
-				<param name="visible" value="Container($PARAM[id]).On$PARAM[dir] + $EXP[multiart_current_primary] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/) + String.IsEqual(Container(9300).ListItem.Property($PARAM[dir]_pos),Container($PARAM[id]).CurrentItem) + [$PARAM[visible]]" />
+				<param name="visible" value="Container($PARAM[id]).On$PARAM[dir] + $EXP[artwork_cursor_current_primary] + !String.IsEmpty(Container(9300).ListItem.Art(multiart)) + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/) + String.IsEqual(Container(9300).ListItem.Property($PARAM[dir]_pos),Container($PARAM[id]).CurrentItem) + [$PARAM[visible]]" />
 			</include>
 		</definition>
 	</include>
@@ -805,7 +807,7 @@
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="texture" value="$VAR[texture_band_transit]" />
-				<param name="visible" value="Container($PARAM[id]).On$PARAM[dir] + $EXP[artwork_current_primary] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/) + String.IsEqual(Container(9300).ListItem.Property($PARAM[dir]_pos),Container($PARAM[id]).CurrentItem) + [$PARAM[visible]] + !$EXP[artwork_updating] + $EXP[blur_band_transit_ready]" />
+				<param name="visible" value="Container($PARAM[id]).On$PARAM[dir] + $EXP[artwork_cursor_current_primary] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/) + String.IsEqual(Container(9300).ListItem.Property($PARAM[dir]_pos),Container($PARAM[id]).CurrentItem) + [$PARAM[visible]] + !$EXP[artwork_updating] + $EXP[blur_band_transit_ready]" />
 				<include content="ani_hidden_fade1x" />
 			</include>
 		</definition>
