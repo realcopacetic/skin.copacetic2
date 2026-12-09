@@ -136,15 +136,20 @@
 		<param name="id" />
 		<param name="window" />
 		<definition>
-			<!-- A move sets the hold; an arrival stamps its name, so the first move holds the path the rail already has. -->
+			<!-- A move sets the hold and keeps its name; an arrival stamps its name, so the first move holds the path the rail already has. -->
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious">SetProperty(cast_moving_$PARAM[window],1,home)</onfocus>
+				<onfocus condition="Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious">SetProperty(cast_next_$PARAM[window],$ESCINFO[Container($PARAM[id]).ListItem.Label],home)</onfocus>
 				<onfocus condition="!Container($PARAM[id]).OnNext + !Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window])) + !String.IsEmpty(Container($PARAM[id]).ListItem.Label) + !String.IsEqual(Window(home).Property(cast_settled_$PARAM[window]),Container($PARAM[id]).ListItem.Label)">SetProperty(cast_settled_$PARAM[window],$ESCINFO[Container($PARAM[id]).ListItem.Label],home)</onfocus>
+				<!-- Leaving the list ends the hold (its timer stops unfocused); a layout regaining focus on a move unfocuses first, hence the focus test. -->
+				<onunfocus condition="!Control.HasFocus($PARAM[id]) + !String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window]))">SetProperty(cast_settled_$PARAM[window],$ESCINFO[Window(home).Property(cast_next_$PARAM[window])],home)</onunfocus>
+				<onunfocus condition="!Control.HasFocus($PARAM[id]) + !String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window]))">ClearProperty(cast_moving_$PARAM[window],home)</onunfocus>
 			</control>
+			<!-- From the name the move kept: a modal opening in the wait would read its own empty list. -->
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Label) + !String.IsEqual(Window(home).Property(cast_settled_$PARAM[window]),Container($PARAM[id]).ListItem.Label)">SetProperty(cast_settled_$PARAM[window],$ESCINFO[Container($PARAM[id]).ListItem.Label],home)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window]))">SetProperty(cast_settled_$PARAM[window],$ESCINFO[Window(home).Property(cast_next_$PARAM[window])],home)</onfocus>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window]))">ClearProperty(cast_moving_$PARAM[window],home)</onfocus>
 				<!-- The secondary rail's settle (btn_secondary_settle): 900 ms outlasts start-stop scrolling. -->
 				<animation effect="slide" end="0,0" time="transition_3x" reversible="false">Focus</animation>
