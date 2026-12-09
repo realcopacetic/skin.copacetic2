@@ -244,12 +244,16 @@
 	<!-- ListItem.EndTime is now + Duration, and reads now with no duration. -->
 	<expression name="progressbar_ends">$EXP[progressbar_item_bar] + !Integer.IsGreater(Container(9010).ListItem.PercentPlayed,0) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(ListItem.Duration)</expression>
 	<expression name="progressbar_pill_popularity">$EXP[progressbar_item_bar] + String.IsEqual(ListItem.DBType,album) + $EXP[infoscreen_popularity_word]</expression>
-	<expression name="progressbar_tmdb_wait">String.IsEqual(Container(9010).ListItem.Property(tmdb_pending),true) + [$EXP[progressbar_item_bar] | !$EXP[progressbar_next_row]]</expression>
+	<!-- A browsing row with a next episode reads no TMDb, so it shows through tmdb_pending. -->
+	<expression name="progressbar_tmdb_free">$EXP[progressbar_next_row] + !$EXP[progressbar_item_bar]</expression>
+	<expression name="progressbar_tmdb_wait">String.IsEqual(Container(9010).ListItem.Property(tmdb_pending),true) + !$EXP[progressbar_tmdb_free]</expression>
 	<!-- Not during a held scroll, which hides 9010 rather than refreshing it. -->
 	<expression name="progressbar_pill_visible">[String.IsEqual(Container(9010).ListItem.Property(new),true) | String.IsEqual(Container(9010).ListItem.Property(rewatch),true) | !String.IsEmpty(Container(9010).ListItem.Property(plays)) | $EXP[progressbar_pill_popularity]] + !$EXP[trailer_playing] + !Container.Scrolling + !$EXP[progressbar_tmdb_wait]</expression>
-	<expression name="progressbar_row_short">String.IsEqual(Window.Property(row_short),true) + String.IsEqual(Window.Property(row_fit),Container(9010).ListItem.Property(row_fit))</expression>
+	<!-- TMDb's answer can't change a row shown through its wait: it keeps that wait's measure (row_fit_was) until its own lands. -->
+	<expression name="progressbar_row_kept">!String.IsEmpty(Container(9010).ListItem.Property(row_fit_was)) + String.IsEqual(Window.Property(row_fit),Container(9010).ListItem.Property(row_fit_was)) + $EXP[progressbar_tmdb_free]</expression>
+	<expression name="progressbar_row_short">String.IsEqual(Window.Property(row_short),true) + [String.IsEqual(Window.Property(row_fit),Container(9010).ListItem.Property(row_fit)) | $EXP[progressbar_row_kept]]</expression>
 	<!-- The helper writes a row it can't measure as fitting, so the full row never shows first. -->
-	<expression name="progressbar_row_measured">String.IsEmpty(Container(9010).ListItem.Property(row_fit)) | String.IsEqual(Window.Property(row_fit),Container(9010).ListItem.Property(row_fit))</expression>
+	<expression name="progressbar_row_measured">String.IsEmpty(Container(9010).ListItem.Property(row_fit)) | String.IsEqual(Window.Property(row_fit),Container(9010).ListItem.Property(row_fit)) | $EXP[progressbar_row_kept]</expression>
 	<expression name="progressbar_full">Integer.IsEqual(Container(9010).ListItem.PercentPlayed,100) + !$EXP[progressbar_count]</expression>
 	<expression name="progressbar_pill_alone_visible">$EXP[progressbar_pill_visible] + !$EXP[progressbar_track_visible]</expression>
 
