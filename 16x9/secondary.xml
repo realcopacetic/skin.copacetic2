@@ -7,9 +7,9 @@
 	<!-- The rail shares the view's art berth, so it shows only where items have that art. -->
 	<expression name="secondary_offered">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | [Container.Content(seasons) + $EXP[art_fanart_visible_videos]] | [Container.Content(artists) + $EXP[art_square_visible_music]]</expression>
 	<expression name="secondary_present">Control.IsVisible(3100) + Integer.IsGreater(Container(3100).NumItems,0)</expression>
-	<!-- Only a plugin rail waits, as each path starts an interpreter; library rails' counts feed the details. -->
-	<!-- Never while 3100 has focus: a focused control that hides sends focus to the default control. -->
-	<expression name="secondary_pending">String.Contains(ListItem.FolderPath,videodb://) + String.StartsWith(Control.GetLabel(6100),plugin://) + !Control.HasFocus(3100) + [!String.IsEqual(Window(home).Property(secondary_settled),ListItem.FolderPath) | !$EXP[metadata_current_primary]]</expression>
+	<!-- Every video rail waits, plugin or library, but not a collection's: its counts feed the details. -->
+	<!-- A plugin rail also waits for 9000, as its path reads it. Never while 3100 has focus: a focused control that hides sends focus to the default control. -->
+	<expression name="secondary_pending">String.Contains(ListItem.FolderPath,videodb://) + !ListItem.IsCollection + [String.StartsWith(Control.GetLabel(6100),videodb://) | String.StartsWith(Control.GetLabel(6100),plugin://)] + $EXP[secondary_offered] + !Control.HasFocus(3100) + [!String.IsEqual(Window(home).Property(secondary_settled),ListItem.FolderPath) | [String.StartsWith(Control.GetLabel(6100),plugin://) + !$EXP[metadata_current_primary]]]</expression>
 	<expression name="secondary_versions_offered">ListItem.HasVideoVersions + !String.IsEqual(Container.FolderName,ListItem.Title)</expression>
 	<expression name="secondary_versions">$EXP[context_secondary] + $EXP[secondary_versions_offered]</expression>
 	<expression name="secondary_route">$EXP[secondary_present] + !Container(3100).IsUpdating + $EXP[metadata_ready_primary]</expression>
