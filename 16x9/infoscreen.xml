@@ -1771,6 +1771,28 @@
 		<value>plugin://script.copacetic.helper/?info=actor_credits&amp;limit=50&amp;label=$INFO[Container(50).ListItem.Label]&amp;exclude_value=$INFO[ListItem.Title]</value>
 	</variable>
 
+	<!-- The cast list's move frame counts before btn_cast_settle's hold lands; a reset's move off focus doesn't. -->
+	<expression name="cast_held_infoscreen">!String.IsEmpty(Window(home).Property(cast_moving_infoscreen)) | [Control.HasFocus(50) + [Container(50).OnNext | Container(50).OnPrevious]]</expression>
+
+	<!-- While held, the last settled cast member's path, so a passed member starts nothing. -->
+	<variable name="path_rail_actor_credits_held">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">plugin://script.copacetic.helper/?info=actor_credits&amp;limit=50&amp;label=$INFO[Window(home).Property(cast_settled_infoscreen)]&amp;exclude_value=$INFO[ListItem.TVShowTitle]</value>
+		<value>plugin://script.copacetic.helper/?info=actor_credits&amp;limit=50&amp;label=$INFO[Window(home).Property(cast_settled_infoscreen)]&amp;exclude_value=$INFO[ListItem.Title]</value>
+	</variable>
+
+	<!-- Disabled while held: it still lists the last settled member's credits. A grouplist walks past it. -->
+	<include name="atr_widget_hide_cast_held">
+		<param name="id" />
+		<param name="visible" />
+		<definition>
+			<include content="atr_widget_hide_empty">
+				<param name="id" value="$PARAM[id]" />
+				<param name="visible" value="$PARAM[visible]" />
+			</include>
+			<enable>!$EXP[cast_held_infoscreen]</enable>
+		</definition>
+	</include>
+
 	<variable name="label_rail_director_credits">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[Container(9000).ListItem.Writer,$LOCALIZE[31219] ]</value>
 		<value>$INFO[Container(9000).ListItem.Director,$LOCALIZE[31219] ]</value>
