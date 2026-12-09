@@ -48,7 +48,23 @@
 		<value>$LOCALIZE[557]</value>
 	</variable>
 
+	<!-- The tags' By-line (IPTC 2:80) stands in, as in the views' eyebrow; the slate hides it where the entry hides the artist. -->
+	<variable name="label_pictureinfo_artist">
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_artist))">$INFO[Container(9000).ListItem.Property(art_artist)]</value>
+		<value>$INFO[Slideshow.Byline]</value>
+	</variable>
+
+	<variable name="label_pictureinfo_published">
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_published_in))">$INFO[Container(9000).ListItem.Property(art_published_in)]$INFO[Container(9000).ListItem.Property(art_issue), • ]</value>
+		<value>$INFO[Container(9000).ListItem.Property(art_issue)]</value>
+	</variable>
+
+	<!-- A photograph with no year takes the date its tags give, unless its entry hides the year. -->
+	<expression name="pictureinfo_meta_exif">$EXP[pictureinfo_photograph] + String.IsEmpty(Container(9000).ListItem.Property(art_year)) + String.IsEmpty(Container(9000).ListItem.Property(art_year_hidden))</expression>
+
 	<variable name="label_pictureinfo_meta">
+		<value condition="$EXP[pictureinfo_meta_exif] + !String.IsEmpty(Container(9000).ListItem.Property(art_medium))">$INFO[Container(9000).ListItem.Property(art_medium)]$INFO[Slideshow.EXIFDate,  •  ]</value>
+		<value condition="$EXP[pictureinfo_meta_exif]">$INFO[Slideshow.EXIFDate]</value>
 		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(art_medium))">$INFO[Container(9000).ListItem.Property(art_medium)]$INFO[Container(9000).ListItem.Property(art_year),  •  ]</value>
 		<value>$INFO[Container(9000).ListItem.Property(art_year)]</value>
 	</variable>
@@ -316,32 +332,15 @@
 		</definition>
 	</include>
 
+	<!-- chips, slates and wide name includes of slots in priority order: each column shows its first three visible. -->
 	<include name="blk_artinfo_details">
-		<param name="chip1_caption" />
-		<param name="chip1_label" />
-		<param name="chip1_visible" />
-		<param name="chip2_caption" />
-		<param name="chip2_label" />
-		<param name="chip2_visible" />
-		<param name="chip3_caption" />
-		<param name="chip3_label" />
-		<param name="chip3_visible" />
+		<param name="chips" />
 		<param name="condition" />
 		<param name="meta" />
-		<param name="slate1_caption" />
-		<param name="slate1_value" />
-		<param name="slate1_visible" />
-		<param name="slate2_caption" />
-		<param name="slate2_value" />
-		<param name="slate2_visible" />
-		<param name="slate3_caption" />
-		<param name="slate3_value" />
-		<param name="slate3_visible" />
+		<param name="slates" />
 		<param name="texture" />
 		<param name="title" />
-		<param name="wide_caption" />
-		<param name="wide_value" />
-		<param name="wide_visible" />
+		<param name="wide" />
 		<definition>
 			<control type="group">
 				<include content="efx_widget_conditional">
@@ -354,6 +353,7 @@
 				<include content="grp_artinfo_stack">
 					<param name="meta" value="$PARAM[meta]" />
 					<param name="title" value="$PARAM[title]" />
+					<!-- 255 holds three 75s and two 15 gaps: a grouplist lays out only its visible children and clips the rest. -->
 					<control type="grouplist">
 						<height>255</height>
 						<orientation>horizontal</orientation>
@@ -362,48 +362,16 @@
 							<width>570</width>
 							<orientation>vertical</orientation>
 							<itemgap>15</itemgap>
-							<include content="txt_slate">
-								<param name="caption" value="$PARAM[slate1_caption]" />
-								<param name="value" value="$PARAM[slate1_value]" />
-								<param name="visible" value="$PARAM[slate1_visible]" />
-							</include>
-							<include content="txt_slate">
-								<param name="caption" value="$PARAM[slate2_caption]" />
-								<param name="value" value="$PARAM[slate2_value]" />
-								<param name="visible" value="$PARAM[slate2_visible]" />
-							</include>
-							<include content="txt_slate">
-								<param name="caption" value="$PARAM[slate3_caption]" />
-								<param name="value" value="$PARAM[slate3_value]" />
-								<param name="visible" value="$PARAM[slate3_visible]" />
-							</include>
+							<include content="$PARAM[slates]" />
 						</control>
 						<control type="grouplist">
 							<width>360</width>
 							<orientation>vertical</orientation>
 							<itemgap>15</itemgap>
-							<include content="txt_artinfo_chip">
-								<param name="caption" value="$PARAM[chip1_caption]" />
-								<param name="label" value="$PARAM[chip1_label]" />
-								<param name="visible" value="$PARAM[chip1_visible]" />
-							</include>
-							<include content="txt_artinfo_chip">
-								<param name="caption" value="$PARAM[chip2_caption]" />
-								<param name="label" value="$PARAM[chip2_label]" />
-								<param name="visible" value="$PARAM[chip2_visible]" />
-							</include>
-							<include content="txt_artinfo_chip">
-								<param name="caption" value="$PARAM[chip3_caption]" />
-								<param name="label" value="$PARAM[chip3_label]" />
-								<param name="visible" value="$PARAM[chip3_visible]" />
-							</include>
+							<include content="$PARAM[chips]" />
 						</control>
 					</control>
-					<include content="txt_slate">
-						<param name="caption" value="$PARAM[wide_caption]" />
-						<param name="value" value="$PARAM[wide_value]" />
-						<param name="visible" value="$PARAM[wide_visible]" />
-					</include>
+					<include content="$PARAM[wide]" />
 				</include>
 			</control>
 		</definition>
@@ -481,6 +449,98 @@
 		</item>
 	</include>
 
+	<!-- Published in and Commissioned by need no kind test: the helper serves them for a photograph only. -->
+	<include name="pictureinfo_details_slates">
+		<include content="txt_slate">
+			<param name="caption" value="$VAR[label_pictureinfo_artist_caption]" />
+			<param name="value" value="$VAR[label_pictureinfo_artist]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_artist)) | [String.IsEmpty(Container(9000).ListItem.Property(art_artist_hidden)) + !String.IsEmpty(Slideshow.Byline)]" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31561]" />
+			<param name="value" value="$VAR[label_pictureinfo_published]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_published_in)) | !String.IsEmpty(Container(9000).ListItem.Property(art_issue))" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31562]" />
+			<param name="value" value="$INFO[Container(9000).ListItem.Property(art_commissioned_by)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_commissioned_by))" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31827]" />
+			<param name="value" value="$INFO[Container(9000).ListItem.Property(art_collection)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_collection))" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31930]" />
+			<param name="value" value="$VAR[label_pictureinfo_location]" />
+			<param name="visible" value="$EXP[pictureinfo_photograph] + $EXP[pictureinfo_location]" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31929]" />
+			<param name="value" value="$VAR[label_pictureinfo_camera]" />
+			<param name="visible" value="$EXP[pictureinfo_photograph] + $EXP[pictureinfo_camera]" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[169]" />
+			<param name="value" value="$INFO[Slideshow.Resolution]" />
+			<param name="visible" value="!String.IsEmpty(Slideshow.Resolution)" />
+		</include>
+	</include>
+
+	<!-- details.json's own chips come before File size, which a painting's extras push out of the column. -->
+	<include name="pictureinfo_details_chips">
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$LOCALIZE[515]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_genre)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_genre))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$LOCALIZE[31819]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_dimensions)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_dimensions))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$INFO[Container(9000).ListItem.Property(art_extra_1_label)]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_extra_1)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_extra_1))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$INFO[Container(9000).ListItem.Property(art_extra_2_label)]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_extra_2)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_extra_2))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$INFO[Container(9000).ListItem.Property(art_extra_3_label)]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_extra_3)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_extra_3))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$INFO[Container(9000).ListItem.Property(art_extra_4_label)]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_extra_4)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_extra_4))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$LOCALIZE[21802]" />
+			<param name="label" value="$INFO[Slideshow.FileSize]" />
+			<param name="visible" value="!String.IsEmpty(Slideshow.FileSize)" />
+		</include>
+	</include>
+
+	<!-- One at most: Exposure only for a photograph with no Depicts. -->
+	<include name="pictureinfo_details_wide">
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31818]" />
+			<param name="value" value="$INFO[Container(9000).ListItem.Property(art_depicts)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_depicts))" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[21829]" />
+			<param name="value" value="$VAR[label_pictureinfo_exposure]" />
+			<param name="visible" value="$EXP[pictureinfo_photograph] + $EXP[pictureinfo_exposure] + String.IsEmpty(Container(9000).ListItem.Property(art_depicts))" />
+		</include>
+	</include>
+
 	<include name="blk_pictureinfo_page">
 		<control type="group">
 			<include content="ani_conditional_fade1x">
@@ -509,31 +569,13 @@
 				<param name="condition" value="Window.IsModalDialogTopmost(pictureinfo) | $EXP[dialog_passthrough] | Window.IsVisible(1192)" />
 			</include>
 			<include content="blk_artinfo_details">
-				<param name="chip1_caption" value="$LOCALIZE[515]" />
-				<param name="chip1_label" value="$INFO[Container(9000).ListItem.Property(art_genre)]" />
-				<param name="chip1_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_genre))" />
-				<param name="chip2_caption" value="$LOCALIZE[31819]" />
-				<param name="chip2_label" value="$INFO[Container(9000).ListItem.Property(art_dimensions)]" />
-				<param name="chip2_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_dimensions))" />
-				<param name="chip3_caption" value="$LOCALIZE[21802]" />
-				<param name="chip3_label" value="$INFO[Slideshow.FileSize]" />
-				<param name="chip3_visible" value="!String.IsEmpty(Slideshow.FileSize)" />
+				<param name="chips" value="pictureinfo_details_chips" />
 				<param name="condition" value="$EXP[pictureinfo_information]" />
 				<param name="meta" value="$VAR[label_pictureinfo_meta]" />
-				<param name="slate1_caption" value="$VAR[label_pictureinfo_artist_caption]" />
-				<param name="slate1_value" value="$INFO[Container(9000).ListItem.Property(art_artist)]" />
-				<param name="slate1_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_artist))" />
-				<param name="slate2_caption" value="$LOCALIZE[31827]" />
-				<param name="slate2_value" value="$INFO[Container(9000).ListItem.Property(art_collection)]" />
-				<param name="slate2_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_collection))" />
-				<param name="slate3_caption" value="$LOCALIZE[169]" />
-				<param name="slate3_value" value="$INFO[Slideshow.Resolution]" />
-				<param name="slate3_visible" value="!String.IsEmpty(Slideshow.Resolution)" />
+				<param name="slates" value="pictureinfo_details_slates" />
 				<param name="texture" value="$VAR[texture_slideshow_picture]" />
 				<param name="title" value="$VAR[label_pictureinfo_title]" />
-				<param name="wide_caption" value="$LOCALIZE[31818]" />
-				<param name="wide_value" value="$INFO[Container(9000).ListItem.Property(art_depicts)]" />
-				<param name="wide_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_depicts))" />
+				<param name="wide" value="pictureinfo_details_wide" />
 			</include>
 			<include content="blk_story_text">
 				<param name="color" value="$VAR[color_artinfo_9300]" />
@@ -610,6 +652,51 @@
 		<onfocus condition="$EXP[artist_rails_visited] + $EXP[artist_answered]">NotifyAll(script.copacetic.helper,$VAR[ring_artist]&amp;is=$INFO[Window(home).Property(art_artist_moved)])</onfocus>
 	</include>
 
+	<include name="artist_details_slates">
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[21893]" />
+			<param name="value" value="$INFO[Container(9000).ListItem.Property(art_born)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_born))" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[21897]" />
+			<param name="value" value="$INFO[Container(9000).ListItem.Property(art_died)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_died))" />
+		</include>
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31823]" />
+			<!-- Teachers are named only, with no count of the rest. -->
+			<param name="value" value="$INFO[Container(9000).ListItem.Property(art_teacher)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_teacher))" />
+		</include>
+	</include>
+
+	<include name="artist_details_chips">
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$LOCALIZE[31820]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_movement)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_movement))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$LOCALIZE[31821]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_nationality)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_nationality))" />
+		</include>
+		<include content="txt_artinfo_chip">
+			<param name="caption" value="$LOCALIZE[31822]" />
+			<param name="label" value="$INFO[Container(9000).ListItem.Property(art_paintings)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_paintings))" />
+		</include>
+	</include>
+
+	<include name="artist_details_wide">
+		<include content="txt_slate">
+			<param name="caption" value="$LOCALIZE[31824]" />
+			<param name="value" value="$INFO[Container(9000).ListItem.Property(art_influence)]" />
+			<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_influence))" />
+		</include>
+	</include>
+
 	<include name="blk_artist_page">
 		<control type="group">
 			<include content="ani_conditional_fade1x">
@@ -617,32 +704,13 @@
 				<param name="delay" value="0.5x" />
 			</include>
 			<include content="blk_artinfo_details">
-				<param name="chip1_caption" value="$LOCALIZE[31820]" />
-				<param name="chip1_label" value="$INFO[Container(9000).ListItem.Property(art_movement)]" />
-				<param name="chip1_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_movement))" />
-				<param name="chip2_caption" value="$LOCALIZE[31821]" />
-				<param name="chip2_label" value="$INFO[Container(9000).ListItem.Property(art_nationality)]" />
-				<param name="chip2_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_nationality))" />
-				<param name="chip3_caption" value="$LOCALIZE[31822]" />
-				<param name="chip3_label" value="$INFO[Container(9000).ListItem.Property(art_paintings)]" />
-				<param name="chip3_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_paintings))" />
+				<param name="chips" value="artist_details_chips" />
 				<param name="condition" value="$EXP[artist_information]" />
 				<param name="meta" value="$VAR[label_artist_meta]" />
-				<param name="slate1_caption" value="$LOCALIZE[21893]" />
-				<param name="slate1_value" value="$INFO[Container(9000).ListItem.Property(art_born)]" />
-				<param name="slate1_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_born))" />
-				<param name="slate2_caption" value="$LOCALIZE[21897]" />
-				<param name="slate2_value" value="$INFO[Container(9000).ListItem.Property(art_died)]" />
-				<param name="slate2_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_died))" />
-				<param name="slate3_caption" value="$LOCALIZE[31823]" />
-				<!-- Teachers are named only, with no count of the rest. -->
-				<param name="slate3_value" value="$INFO[Container(9000).ListItem.Property(art_teacher)]" />
-				<param name="slate3_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_teacher))" />
+				<param name="slates" value="artist_details_slates" />
 				<param name="texture" value="$VAR[texture_artist_portrait]" />
 				<param name="title" value="$INFO[Container(9000).ListItem.Property(art_name)]" />
-				<param name="wide_caption" value="$LOCALIZE[31824]" />
-				<param name="wide_value" value="$INFO[Container(9000).ListItem.Property(art_influence)]" />
-				<param name="wide_visible" value="!String.IsEmpty(Container(9000).ListItem.Property(art_influence))" />
+				<param name="wide" value="artist_details_wide" />
 			</include>
 			<include content="blk_story_text">
 				<param name="color" value="$VAR[color_artinfo_9302]" />
