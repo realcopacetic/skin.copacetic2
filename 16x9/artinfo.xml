@@ -4,8 +4,8 @@
 	<expression name="pictureinfo_answered">!String.IsEmpty(Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(moved_picture)) + String.IsEqual(Container(9000).ListItem.Property(params),Control.GetLabel(6900))</expression>
 	<!-- A details.json entry answers with no Wikidata match and with the setting off; one whose look-up runs waits in the box, so the page arrives once. -->
 	<expression name="pictureinfo_matched">$EXP[pictureinfo_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_found)) + String.IsEmpty(Container(9000).ListItem.Property(art_pending))</expression>
-	<!-- art_kind is the entry's kind, else the match's type; with neither, a camera in the tags means a photograph. -->
-	<expression name="pictureinfo_photograph">String.IsEqual(Container(9000).ListItem.Property(art_kind),photograph) | [String.IsEmpty(Container(9000).ListItem.Property(art_kind)) + $EXP[pictureinfo_camera]]</expression>
+	<!-- art_kind is the entry's kind, else the match's type; with neither, a camera in the tags means a photograph, unless the entry hides the kind. -->
+	<expression name="pictureinfo_photograph">String.IsEqual(Container(9000).ListItem.Property(art_kind),photograph) | [String.IsEmpty(Container(9000).ListItem.Property(art_kind)) + String.IsEmpty(Container(9000).ListItem.Property(art_kind_hidden)) + $EXP[pictureinfo_camera]]</expression>
 	<!-- Control 5318 shows the page anyway if the blur never lands. -->
 	<expression name="pictureinfo_landed">$EXP[pictureinfo_matched] + [[!String.IsEmpty(Container(9300).ListItem.Art(background)) + !Container(9300).IsUpdating] | Control.IsVisible(5318)]</expression>
 	<!-- Waits for the helper's answer; Container.FolderPath is empty over a slideshow. -->
@@ -449,7 +449,7 @@
 		</item>
 	</include>
 
-	<!-- Published in and Commissioned by need no kind test: the helper serves them for a photograph only. -->
+	<!-- Published in and Commissioned by need no kind test: the helper serves them only where the kind is photograph or unsaid. -->
 	<include name="pictureinfo_details_slates">
 		<include content="txt_slate">
 			<param name="caption" value="$VAR[label_pictureinfo_artist_caption]" />
