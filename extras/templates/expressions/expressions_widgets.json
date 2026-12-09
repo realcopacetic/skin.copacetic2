@@ -136,6 +136,23 @@
           "value": "Control.HasFocus({index}) + [!Container({index}).IsUpdating | $EXP[trailer_refresh_widgets_{index}]] + Integer.IsGreater(Container({index}).NumItems,0)"
         }
       ]
+    },
+    "tab_held_{index}": {
+      "note": "A dual rail keeps its settled tab's path (tab_path_{index}) from a tab move until btn_tab_settle stamps the tab you rest on; an arrival is no move, so it never holds. A group's stamped random-tab path from before roll_seed's new seed (it carries the stamped seed, and the tabs' seed property now differs) holds nothing, as that listing has gone; String.Contains is true for an empty seed, hence the IsEmpty term.",
+      "index": { "start": 3200 },
+      "filter": "{tab_hold_filter}",
+      "rules": [
+        {
+          "condition": "equals({widget_preset}, drilldown)",
+          "type": "assign",
+          "value": "Control.HasFocus({index}0) + [!String.IsEmpty(Window(home).Property(tab_moving_{index})) | Container({index}0).OnNext | Container({index}0).OnPrevious] + !String.IsEmpty(Window(home).Property(tab_settled_{index})) + !String.IsEqual(Window(home).Property(tab_settled_{index}),Container({index}0).ListItem.FolderPath)"
+        },
+        {
+          "condition": "equals({widget_preset}, group)",
+          "type": "assign",
+          "value": "Control.HasFocus({index}0) + [!String.IsEmpty(Window(home).Property(tab_moving_{index})) | Container({index}0).OnNext | Container({index}0).OnPrevious] + !String.IsEmpty(Window(home).Property(tab_settled_{index})) + [String.IsEqual(Window(home).Property(tab_settled_seed_{index}),Container({index}0).ListItem.Property(seed)) | String.IsEmpty(Window(home).Property(tab_settled_seed_{index})) | !String.Contains(Window(home).Property(tab_settled_{index}),Window(home).Property(tab_settled_seed_{index}))] + [!String.IsEqual(Window(home).Property(tab_settled_{index}),Container({index}0).ListItem.Property(path)) | !String.IsEqual(Window(home).Property(tab_settled_sortby_{index}),Container({index}0).ListItem.Property(sortby)) | !String.IsEqual(Window(home).Property(tab_settled_sortorder_{index}),Container({index}0).ListItem.Property(sortorder))]"
+        }
+      ]
     }
   }
 }
