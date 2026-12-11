@@ -18,6 +18,12 @@
 				<param name="time" value="1x" />
 				<param name="type" value="Visible" />
 			</include>
+			<!-- A rebuild during the start-up splash: stay up while its backdrop fades in over this one. -->
+			<include content="ani_{type}_fade">
+				<param name="start" value="100" />
+				<param name="time" value="1x" />
+				<param name="type" value="Hidden" />
+			</include>
 			<include content="img_splash_blur">
 				<param name="colordiffuse" value="ff808080" />
 			</include>
@@ -28,7 +34,7 @@
 				<top>300</top>
 				<width>608</width>
 				<height>200</height>
-				<animation effect="zoom" start="95" end="100" center="auto" time="6000" tween="sine" easing="out">WindowOpen</animation>
+				<animation effect="zoom" start="95" end="100" center="auto" time="6000" tween="sine" easing="out" condition="$EXP[splash_logo_ready]">Conditional</animation>
 				<include content="img_splash_logo">
 					<param name="delay" value="0" />
 					<param name="diffuse" value="diffuses/splash_logo_20.png" />
@@ -60,16 +66,23 @@
 				<param name="type" value="Hidden" />
 			</include>
 			<include content="img_blur_slideshow" />
+			<!-- A rebuild during the start-up splash fades its backdrop in over the logo rather than cutting to it. -->
+			<include content="ani_visible_fade1x" />
 		</control>
 		<include content="blk_busy_dots">
 			<param name="left" value="928" />
 			<param name="pulse" value="true" />
 			<param name="top" value="508" />
 			<animation effect="zoom" start="150" end="150" center="auto" time="0" condition="true">Conditional</animation>
-			<!-- Under the start-up logo, pop in once it is mostly up; a rebuild shows them at once. -->
-			<animation type="WindowOpen" condition="String.IsEmpty(Window(home).Property(helper_reloading))">
-				<effect type="fade" start="0" end="100" time="400" delay="1500" />
-				<effect type="zoom" start="70" end="100" center="auto" time="400" delay="1500" tween="back" easing="out" />
+			<!-- Under the start-up logo, pop in a second after its sweep starts; a rebuild shows them at once. -->
+			<include content="ani_{type}_fade">
+				<param name="condition" value="String.IsEmpty(Window(home).Property(helper_reloading)) + !Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),2)" />
+				<param name="end" value="0" />
+				<param name="type" value="Conditional" />
+			</include>
+			<animation type="Conditional" condition="!String.IsEmpty(Window(home).Property(helper_reloading)) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),2)">
+				<effect type="fade" start="0" end="100" time="400" />
+				<effect type="zoom" start="70" end="100" center="auto" time="400" tween="back" easing="out" />
 			</animation>
 		</include>
 	</controls>
