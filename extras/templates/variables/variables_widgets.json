@@ -164,7 +164,7 @@
       "values": [ { "filter": "equals({autoplay}, false)", "value": "{count}" } ]
     },
     "content_scanned_{index}": {
-      "note": "Kodi refetches a rail after a scan only if its last fetch held that library's items (CDirectoryProvider::Announce), so an empty rail takes scan_version_video or scan_version_music and drops it once it fills. Only videodb://, musicdb:// and plugin:// paths read ? options (CURL::Parse), so other paths take none.",
+      "note": "Kodi refetches a rail after a scan only if its last fetch held that library's items (CDirectoryProvider::Announce), so an empty rail takes scan_version_video or scan_version_music and drops it once it fills; a seeded plugin path is empty until Home's roll, so its rail takes none before then. Only videodb://, musicdb:// and plugin:// paths read ? options (CURL::Parse), so other paths take none.",
       "index": { "start": 3200 },
       "filter": "not In({widget_preset}, [favourites, group, speed_dial, video_addons])",
       "values": [
@@ -189,13 +189,23 @@
           "value": "$INFO[Window(home).Property(scan_version_music),?scanned=]"
         },
         {
-          "filter": "In({widget_preset}, [next_up, in_progress, in_progress_episodes, latest_movies, latest_tvshows]) | equals({autoplay}, true) + In({widget_preset}, [random_movies, random_tvshows, random_genre_movies, random_genre_tvshows])",
+          "filter": "In({widget_preset}, [next_up, in_progress, in_progress_episodes, latest_movies, latest_tvshows])",
           "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
           "value": "$INFO[Window(home).Property(scan_version_video),&scanned=]"
         },
         {
-          "filter": "In({widget_preset}, [random_albums, random_genre_albums, random_genre_artists, liked_songs, rediscover, on_repeat, daily_mixes])",
+          "filter": "equals({autoplay}, true) + In({widget_preset}, [random_movies, random_tvshows, random_genre_movies, random_genre_tvshows])",
+          "condition": "Integer.IsEqual(Container({index}).NumItems,0) + !String.IsEmpty(Window(home).Property(random_seed))",
+          "value": "$INFO[Window(home).Property(scan_version_video),&scanned=]"
+        },
+        {
+          "filter": "In({widget_preset}, [liked_songs, on_repeat, daily_mixes])",
           "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "$INFO[Window(home).Property(scan_version_music),&scanned=]"
+        },
+        {
+          "filter": "In({widget_preset}, [random_albums, random_genre_albums, random_genre_artists, rediscover])",
+          "condition": "Integer.IsEqual(Container({index}).NumItems,0) + !String.IsEmpty(Window(home).Property(random_seed))",
           "value": "$INFO[Window(home).Property(scan_version_music),&scanned=]"
         }
       ]
