@@ -44,7 +44,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
 		<!-- The helper reads each opt-in only for the types it serves; the rest ignore it. -->
-		<value>info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value>
+		<value>info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;one_track_album=true&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]$VAR[params_story_plot]</value>
 	</variable>
 
 	<variable name="content_popularity_label_item">
@@ -63,6 +63,8 @@
 	<expression name="infoscreen_popularity">$EXP[infoscreen_listenbrainz] | Addon.SettingBool(script.copacetic.helper,deezer)</expression>
 	<!-- Rails from 9000 wait on this, never fetching for the last item's director or artist. -->
 	<expression name="infoscreen_metadata_ready">String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + String.IsEqual(Container(9000).ListItem.Property(dbid),ListItem.DBID)</expression>
+	<!-- Omega has no info label for an album's song count, so 9000 says a song is a one-track single's. -->
+	<expression name="infoscreen_one_track">$EXP[infoscreen_metadata_ready] + !String.IsEmpty(Container(9000).ListItem.Property(one_track_album))</expression>
 	<expression name="infoscreen_bar">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,album)</expression>
 
 	<!-- Coords within the row: a grouplist gives its controls no screen position to read. -->
@@ -151,10 +153,10 @@
 		</control>
 	</include>
 
-	<!-- An artist's and a season's wait for 9000, whose rows and lines move the centred stack. -->
+	<!-- An artist's and a season's wait for 9000, whose rows and lines move the centred stack; a song's, which says if its title drops the track. -->
 	<include name="efx_infoscreen_step1">
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season) + !String.IsEqual(ListItem.DBType,song)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
 			<param name="delay_fade" value="0.375x" />
 			<param name="delay_zoom_slide" value="0.625x" />
 		</include>
@@ -163,7 +165,7 @@
 	<!-- A film in a set waits for 9000 too: it supplies the meta row's short collection name. -->
 	<include name="efx_infoscreen_step2">
 		<include content="efx_txt_entrance_conditional">
-			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season) + String.IsEmpty(ListItem.Set)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
+			<param name="condition" value="$EXP[infoscreen_page_in] + [[!String.IsEqual(ListItem.DBType,artist) + !String.IsEqual(ListItem.DBType,season) + !String.IsEqual(ListItem.DBType,song) + String.IsEmpty(ListItem.Set)] | $EXP[infoscreen_metadata_current]] + !$EXP[infoscreen_stack_landing]" />
 			<param name="delay_fade" value="0.75x" />
 			<param name="delay_zoom_slide" value="1x" />
 		</include>
@@ -1904,7 +1906,7 @@
 
 	<variable name="label_identity_stack">
 		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.Label]$INFO[ListItem.TVShowTitle, • ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.TrackNumber) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TrackNumber,,. ]$INFO[ListItem.Title]</value>
+		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.TrackNumber) + !String.IsEmpty(ListItem.Title) + !$EXP[infoscreen_one_track]">$INFO[ListItem.TrackNumber,,. ]$INFO[ListItem.Title]</value>
 		<value>$VAR[label_identity_plot]</value>
 	</variable>
 
