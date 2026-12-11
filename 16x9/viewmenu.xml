@@ -71,11 +71,12 @@
 				<param name="window" value="$PARAM[window]" />
 			</include>
 			<animation effect="zoom" start="100" end="12.5,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]">Conditional</animation>
-			<!-- Gone before the shrink lands, as the zoom squeezes the blur (Kodi clips before animating); it resets, so opening stays opaque. -->
+			<!-- Gone before the shrink lands and back as the panel grows, as the zoom squeezes the blur (Kodi clips before animating). -->
 			<include content="ani_{type}_fade">
 				<param name="condition" value="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)]" />
 				<param name="easing" value="out" />
 				<param name="end" value="0" />
+				<param name="reversible" value="true" />
 				<param name="start" value="100" />
 				<param name="time" value="0.75x" />
 				<param name="type" value="Conditional" />
@@ -185,12 +186,11 @@
 					<height>1080</height>
 					<!-- Cut under the live blur as the panel fades, since Kodi fades each image alone: only the two blur copies fade. -->
 					<control type="group">
-						<include content="ani_{type}_fade">
-							<param name="condition" value="$PARAM[floor_cut_condition]" />
-							<param name="end" value="0" />
-							<param name="start" value="100" />
-							<param name="type" value="Conditional" />
-						</include>
+						<animation type="Conditional" condition="$PARAM[floor_cut_condition]">
+							<effect type="fade" start="100" end="0" time="transition_0.1x" />
+							<!-- Still, so the reverse holds the cut until the panel's 0.75x fade-in ends; a zero-length fade undoes at once in reverse. -->
+							<effect type="slide" start="0,0" end="0,0" time="transition_0.75x" />
+						</animation>
 						<control type="image">
 							<texture colordiffuse="squidink">common/white.png</texture>
 						</control>
@@ -237,6 +237,7 @@
 					<param name="condition" value="!$EXP[viewmenu_hasfocus]" />
 					<param name="easing" value="out" />
 					<param name="end" value="0" />
+					<param name="reversible" value="true" />
 					<param name="start" value="100" />
 					<param name="time" value="0.75x" />
 					<param name="type" value="Conditional" />
