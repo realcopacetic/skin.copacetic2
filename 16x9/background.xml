@@ -117,9 +117,21 @@
 		</definition>
 	</include>
 
+	<!-- Grain over a darkened blur: Kodi doesn't dither, so the darken leaves bands. -->
+	<include name="img_blur_grain">
+		<definition>
+			<control type="image">
+				<visible>$PARAM[visible]</visible>
+				<texture colordiffuse="grain">common/grain.png</texture>
+			</control>
+		</definition>
+	</include>
+
 	<include name="img_blur_slideshow">
 		<!-- No window animations: the floor rides every window melt in both directions. -->
 		<param name="diffuse" default="common/white.png" />
+		<!-- False where an img_blur_background's grain already covers it. -->
+		<param name="grain" default="true" />
 		<!-- View masks pass the splash only, as their raise must snap. -->
 		<param name="hold" default="true" />
 		<param name="resident" default="true" />
@@ -168,6 +180,9 @@
 						<fadetime>transition_3x</fadetime>
 					</control>
 				</control>
+				<include content="img_blur_grain">
+					<param name="visible" value="[$PARAM[grain]] + [$PARAM[resident]]" />
+				</include>
 				<nested />
 			</control>
 		</definition>
@@ -253,11 +268,9 @@
 						</control>
 					</control>
 				</control>
-				<!-- Grain over the darkened blur: Kodi doesn't dither, so the darken leaves bands. -->
-				<control type="image">
-					<visible>$PARAM[resident]</visible>
-					<texture colordiffuse="grain">common/grain.png</texture>
-				</control>
+				<include content="img_blur_grain">
+					<param name="visible" value="$PARAM[resident]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -279,6 +292,7 @@
 					</include>
 					<include content="img_blur_slideshow">
 						<param name="diffuse" value="$PARAM[diffuse]" />
+						<param name="grain" value="false" />
 						<param name="hold" value="!String.IsEmpty(Window(home).Property(splash))" />
 						<param name="resident" value="$PARAM[resident]" />
 					</include>
