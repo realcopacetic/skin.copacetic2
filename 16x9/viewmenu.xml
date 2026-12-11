@@ -50,7 +50,7 @@
 			<visible>$EXP[viewmenu_hasfocus_items]</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
-		<!-- No fade: Kodi fades each image alone, so the floor would show through the blur mid-fade. -->
+		<!-- No fade on the strip: Kodi fades each image alone, so its floor would show through the blur mid-fade. -->
 		<include content="grp_viewmenu_panel">
 			<param name="entry_condition" value="!$EXP[home_detour_return] + !$EXP[blur_hold]" />
 			<param name="height" value="720" />
@@ -62,6 +62,7 @@
 		</include>
 		<include content="grp_viewmenu_panel">
 			<param name="entry_condition" value="!$EXP[home_detour_return] + !$EXP[blur_hold]" />
+			<param name="floor_cut_condition" value="![$EXP[viewmenu_hasfocus_items] + $EXP[content_visible_$PARAM[window]] + !Window.IsVisible(1180)] + Control.IsVisible(5307)" />
 			<param name="height" value="1080" />
 			<param name="width" value="960" />
 			<!-- First: Kodi applies later animations first, so this moves the shrunk panel with the strip. -->
@@ -166,6 +167,7 @@
 	<!-- The grouplist clips the blur to this rect (GUIControlGroupList::Render). -->
 	<include name="grp_viewmenu_panel">
 		<param name="entry_condition" default="true" />
+		<param name="floor_cut_condition" default="false" />
 		<param name="height" />
 		<param name="top" default="0" />
 		<param name="width" />
@@ -180,12 +182,21 @@
 					<top>-$PARAM[top]</top>
 					<width>1920</width>
 					<height>1080</height>
-					<control type="image">
-						<texture colordiffuse="squidink">common/white.png</texture>
+					<!-- Cut under the live blur as the panel fades, since Kodi fades each image alone: only the two blur copies fade. -->
+					<control type="group">
+						<include content="ani_{type}_fade">
+							<param name="condition" value="$PARAM[floor_cut_condition]" />
+							<param name="end" value="0" />
+							<param name="start" value="100" />
+							<param name="type" value="Conditional" />
+						</include>
+						<control type="image">
+							<texture colordiffuse="squidink">common/white.png</texture>
+						</control>
+						<include content="img_blur_slideshow">
+							<param name="grain" value="false" />
+						</include>
 					</control>
-					<include content="img_blur_slideshow">
-						<param name="grain" value="false" />
-					</include>
 					<include content="img_blur_background">
 						<!-- No melt of its own: the content group cuts at close, and a melt would hold the close 1x. -->
 						<param name="close_condition" value="false" />
@@ -212,6 +223,7 @@
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
 			<include content="grp_viewmenu_panel">
+				<param name="floor_cut_condition" value="!$EXP[viewmenu_hasfocus] + Control.IsVisible(5307)" />
 				<param name="height" value="1080" />
 				<param name="width" value="960" />
 				<animation effect="zoom" start="100" end="0,66.667" center="0,540" time="transition_1x" tween="sine" easing="inout" condition="!$EXP[viewmenu_hasfocus]">Conditional</animation>
