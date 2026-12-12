@@ -31,7 +31,7 @@ Copacetic 2 opens its *Set up* page once after install, and it stays first in *S
 
 ### Sending a log
 ---
-A log shows what went wrong far better than a description. Turn on *Enable debug logging* in *Settings > System > Logging*, and *Enable extra debug logs* in Copacetic Helper's settings (*Add-ons > My add-ons > Program add-ons > Copacetic Helper > Configure*, under *Troubleshooting*). Restart Kodi, make the problem happen, then upload `kodi.log` with the *Kodi Logfile Uploader* add-on and put the link it gives you in your issue; the issue template asks for the rest. If the uploader doesn't work, the Kodi wiki's [Log file](https://kodi.wiki/view/Log_file/Easy) page says where `kodi.log` is on each device. Turn both settings off afterwards, as debug logs grow quickly.
+A log shows what went wrong far better than a description. Turn on *Enable debug logging* in *Settings > System > Logging*, and *Enable extra debug logs* in Copacetic Helper's settings (from the power menu, *Add-ons > My add-ons > Program add-ons > Copacetic Helper*, then *Manage > Configure*, under *Troubleshooting*). Restart Kodi, make the problem happen, then upload `kodi.log` with the *Kodi Logfile Uploader* add-on and put the link it gives you in your issue; the issue template asks for the rest. If the uploader doesn't work, the Kodi wiki's [Log file](https://kodi.wiki/view/Log_file/Easy) page says where `kodi.log` is on each device. Turn both settings off afterwards, as debug logs grow quickly.
 
 ### Changelog
 ---
