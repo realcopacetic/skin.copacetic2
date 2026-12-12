@@ -9,7 +9,15 @@ or send a letter to Creative Commons, 171 Second Street, Suite 300, San Francisc
 
 ### Setup
 ---
-**Trailers.** Copacetic 2 plays trailers through the YouTube add-on. In its *General* settings, with *Use MPEG-DASH for videos* on, set *Maximum video quality* to *1080p (FHD)* and keep *Enable VP9 video* ticked under *Stream features*. Without the cap, the add-on offers 4K and 5K VP9, which a device without hardware VP9 decodes in software; on one such device the picture froze and Kodi hung when the trailer stopped.
+Copacetic 2 opens its *Set up* page once after install, and it stays first in *Settings › Copacetic 2*. Each row shows a feature's state and, underneath, what it needs.
+
+**Trailers.** Trailers play through the YouTube add-on; trailer files kept with your media play without it. The YouTube row installs the add-on (Kodi asks first) or switches it on, then opens its settings: signing in and setting it up with your own API keys is recommended. Keep YouTube's defaults, *Maximum video quality* at *1080p (FHD)* with *Enable VP9 video* ticked: if you raised the cap, set it back to 1080p, as a device without hardware VP9 decodes 4K VP9 in software, and on one such device the picture froze and Kodi hung when the trailer stopped. *Trailers while browsing* opens View settings at Movies, where each view can play the trailer of the item you rest on; Home's *Latest movies* row plays them already.
+
+**Your keys.** TMDB (TV creators, trailers, missing plots and extra artwork) and ListenBrainz (Top songs, popularity order, similar artists for mixes and the endless queue) each need your own token, pasted into the Copacetic helper's settings; the rows open them.
+
+**On from the start.** Play next episode, skipping intros and credits, lyrics and the endless queue are on unless you turn them off, on the page or in *Player*. Play next follows library episodes only: if you stream episodes from add-ons, use Up Next instead. With Up Next or CU LRC Lyrics on too, Copacetic 2 asks once, back on Home, which to keep.
+
+**Home.** The *Main menu* row opens the menu editor, as *Home & menus* does.
 
 ### File map
 ---
