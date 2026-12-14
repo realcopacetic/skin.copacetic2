@@ -4,7 +4,9 @@
 	<expression name="music_detour">Window.IsActive(home) + Window.Next(visualisation) + !$EXP[mainmenu_hasfocus] + !$EXP[screensaver_hasfocus] + Integer.IsGreater(Player.Time(secs),0) + !System.IdleTime(1)</expression>
 	<!-- From Home's unload to its reopen: Now playing opens hidden and sends Home straight back. -->
 	<expression name="music_detour_return">String.IsEqual(Window(home).Property(home_detour),visualisation)</expression>
-	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + String.IsEqual(Visualisation.Name,Waveform)</expression>
+	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + [String.IsEqual(Visualisation.Name,Waveform) | $EXP[visualisation_shadertoy]]</expression>
+	<!-- The skin's own line (extras/shaders/waveform.glsl), run by Shadertoy. -->
+	<expression name="visualisation_shadertoy">String.IsEqual(Visualisation.Name,Shadertoy)</expression>
 	<!-- A music OSD rail has focus, the OSD not closing: System.CurrentControlId reads the topmost modal dialog, from any window. -->
 	<expression name="visualisation_rails">Window.IsActive(musicosd) + Window.IsModalDialogTopmost(musicosd) + $EXP[musicosd_rail_focused]</expression>
 	<!-- The timer stops on a 500 ms tick, so the live rails test ends the cover the frame a rail loses focus. -->
@@ -145,7 +147,7 @@
 		</control>
 		<!-- At alpha 0 Kodi skips drawing Waveform but keeps it running, so it doesn't restart. -->
 		<control type="visualisation" id="2">
-			<visible>$EXP[visualisation_waveform]</visible>
+			<visible>$EXP[visualisation_waveform] + !$EXP[visualisation_shadertoy]</visible>
 			<include content="ani_conditional_fade0x">
 				<param name="condition" value="$EXP[visualisation_veiled]" />
 			</include>
@@ -155,7 +157,17 @@
 			<width>1920</width>
 			<height>540</height>
 		</control>
-		<!-- One blur copy at 95% over Waveform's opaque lines ghosts them in the art's colour. -->
+		<!-- Shadertoy paints every pixel, so it fills the screen: a band would show its edges through the veil. -->
+		<control type="visualisation" id="2">
+			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="$EXP[visualisation_veiled]" />
+			</include>
+			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
+			<width>1920</width>
+			<height>1080</height>
+		</control>
+		<!-- One blur copy at 95% over the visualiser's opaque lines ghosts them in the art's colour. -->
 		<control type="group">
 			<visible>$EXP[visualisation_waveform]</visible>
 			<include content="ani_conditional_fade1x">
