@@ -10,6 +10,58 @@
         { "type": "append", "value": "Control.IsVisible({id}) + Container({id}).IsUpdating" },
         { "condition": "equals({rail}, cast)", "type": "append", "value": "{@infoscreen:actor_credits.visible} + [Container({id}).OnNext | Container({id}).OnPrevious | $EXP[cast_held_infoscreen] | Control.IsVisible(5338) | [Control.HasFocus({id}) + Container({@infoscreen:actor_credits.id}).IsUpdating]]" }
       ]
+    },
+    "musicosd_rail_{id}": {
+      "index": { "start": 3200 },
+      "filter": "equals({window}, musicosd)",
+      "rules": [ { "type": "assign", "value": "Integer.IsGreater(Container({id}).NumItems,0)" } ]
+    },
+    "musicosd_rails_ready": {
+      "index": { "start": 3200 },
+      "filter": "equals({window}, musicosd)",
+      "rules": [ { "type": "append", "value": "$EXP[musicosd_rail_{id}]" } ]
+    },
+    "musicosd_rail_focused": {
+      "note": "System.CurrentControlId reads the topmost modal dialog, from any window.",
+      "index": { "start": 3200 },
+      "filter": "equals({window}, musicosd)",
+      "rules": [ { "type": "append", "value": "Integer.IsEqual(System.CurrentControlId,{id})" } ]
+    },
+    "musicosd_hint": {
+      "note": "Down walks the rails in id order. items_from replaces {rail} with the rail below; {id} and {window} stay the focused rail's.",
+      "index": { "start": 3200 },
+      "items_from": "infoscreen",
+      "filter": "equals({window}, musicosd) + equals({@infoscreen:{rail}.window}, musicosd) + greaterthan({@infoscreen:{rail}.id}, {id})",
+      "rules": [ { "type": "append", "value": "Control.HasFocus({id}) + $EXP[musicosd_rail_{@infoscreen:{rail}.id}]" } ]
+    },
+    "artist_rail_{id}_answered": {
+      "note": "The rail's answer list (answer_list) holds this artist's answer.",
+      "index": { "start": 3200 },
+      "filter": "equals({window}, artist)",
+      "rules": [ { "type": "assign", "value": "String.IsEqual(Container({answer_list}).ListItemAbsolute(0).Property(current),Window(home).Property(art_artist_moved)) + !String.IsEmpty(Container({answer_list}).ListItemAbsolute(0).Property(qid))" } ]
+    },
+    "artist_rail_{id}": {
+      "note": "This artist's items, not the last one's while it fetches; a re-list as pictures land keeps the same path (art_rail/<artist>/<work>).",
+      "index": { "start": 3200 },
+      "filter": "equals({window}, artist)",
+      "rules": [ { "type": "assign", "value": "$EXP[artist_rail_{id}_answered] + [!Container({id}).IsUpdating | String.IsEqual(Container({id}).ListItemAbsolute(0).FileNameAndPath,Container({answer_list}).ListItemAbsolute(0).FileNameAndPath)] + String.IsEqual(Container({id}).ListItemAbsolute(0).Property(qid),Container({answer_list}).ListItemAbsolute(0).Property(qid))" } ]
+    },
+    "artist_rail_any": {
+      "index": { "start": 3200 },
+      "filter": "equals({window}, artist)",
+      "rules": [ { "type": "append", "value": "$EXP[artist_rail_{id}]" } ]
+    },
+    "artist_rails_visited": {
+      "index": { "start": 3200 },
+      "filter": "equals({window}, artist)",
+      "rules": [ { "type": "append", "value": "String.StartsWith(Window(home).Property(artwork_cursor_primary),{id}/)" } ]
+    },
+    "artist_hint": {
+      "note": "As musicosd_hint: Down walks the rails in id order.",
+      "index": { "start": 3200 },
+      "items_from": "infoscreen",
+      "filter": "equals({window}, artist) + equals({@infoscreen:{rail}.window}, artist) + greaterthan({@infoscreen:{rail}.id}, {id})",
+      "rules": [ { "type": "append", "value": "Control.HasFocus({id}) + $EXP[artist_rail_{@infoscreen:{rail}.id}]" } ]
     }
   }
 }
