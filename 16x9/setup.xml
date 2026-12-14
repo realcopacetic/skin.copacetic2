@@ -1,67 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Each Set up row's state and need, read by the helper as it draws the row (controls_copacetic.json), never per frame. -->
-
-	<variable name="label_setup_endless">
-		<value condition="!Library.HasContent(Music)">$LOCALIZE[31263]</value>
-		<value condition="Skin.HasSetting(endless_queue)">$LOCALIZE[16041]</value>
-		<value>$LOCALIZE[351]</value>
-	</variable>
-
-	<variable name="label_setup_listenbrainz">
-		<value condition="String.IsEmpty(Addon.SettingStr(script.copacetic.helper,listenbrainz_token))">$LOCALIZE[31262]</value>
-		<value>$LOCALIZE[31261]</value>
-	</variable>
-
-	<variable name="label_setup_lyrics_info">
-		<value condition="Skin.HasSetting(lyrics) + System.AddonIsEnabled(script.cu.lrclyrics)">$LOCALIZE[31270]</value>
-		<value>$LOCALIZE[31996]</value>
-	</variable>
-
-	<variable name="label_setup_playnext">
-		<value condition="Skin.HasSetting(playnext_enabled)">$LOCALIZE[16041]</value>
-		<value>$LOCALIZE[351]</value>
-	</variable>
-
-	<variable name="label_setup_playnext_info">
-		<value condition="Skin.HasSetting(playnext_enabled) + System.AddonIsEnabled(service.upnext)">$LOCALIZE[31272]</value>
-		<value>$LOCALIZE[31271]</value>
-	</variable>
-
-	<variable name="label_setup_skip">
-		<value condition="Skin.HasSetting(skip_segments)">$LOCALIZE[16041]</value>
-		<value>$LOCALIZE[351]</value>
-	</variable>
-
-	<variable name="label_setup_tmdb">
-		<value condition="String.IsEmpty(Addon.SettingStr(script.copacetic.helper,tmdb_access_token))">$LOCALIZE[31262]</value>
-		<value>$LOCALIZE[31261]</value>
-	</variable>
-
-	<variable name="label_setup_youtube">
-		<value condition="!System.HasAddon(plugin.video.youtube)">$LOCALIZE[31258]</value>
-		<value condition="!System.AddonIsEnabled(plugin.video.youtube)">$LOCALIZE[31259]</value>
-		<value>$LOCALIZE[31260]</value>
-	</variable>
-
-	<variable name="label_setup_youtube_info">
-		<value condition="!System.HasAddon(plugin.video.youtube)">$LOCALIZE[31264]</value>
-		<value condition="!System.AddonIsEnabled(plugin.video.youtube)">$LOCALIZE[31265]</value>
-		<value>$LOCALIZE[31266]</value>
-	</variable>
-
-	<!-- While Set up is due, the skin settings open on the rail, so its rows show, not on the tab row that hides them. -->
-	<variable name="params_setup_first_focus">
-		<value condition="!String.IsEmpty(Window(home).Property(setup_due))">100</value>
-	</variable>
-
 	<include name="atr_setup_first_run">
 		<param name="revision" />
 		<definition>
-			<!-- Due until the skin settings open by any path, which write the revision and clear it (SkinSettings.xml). -->
-			<onload condition="!String.IsEqual(Skin.String(setup_revision),$PARAM[revision])">SetProperty(setup_due,$PARAM[revision],home)</onload>
-			<!-- The helper waits for Home to settle (no build, reload or clash question), and for the start-up splash. -->
-			<onload condition="!String.IsEqual(Skin.String(setup_revision),$PARAM[revision])">RunScript(script.copacetic.helper,action=when_settled,when=!String.IsEmpty(Window(home).Property(setup_due)),quiet=String.IsEmpty(Window(home).Property(splash)),then=ActivateWindow(skinsettings))</onload>
+			<!-- Waits for a settled Home and the splash; the revision is written first, so the wizard runs once, Later included. -->
+			<onload condition="!String.IsEqual(Skin.String(setup_revision),$PARAM[revision])">RunScript(script.copacetic.helper,action=when_settled,when=!String.IsEqual(Skin.String(setup_revision),$PARAM[revision]),quiet=String.IsEmpty(Window(home).Property(splash)),then=Skin.SetString(setup_revision,$PARAM[revision])|RunScript(script.copacetic.helper,action=wizard,file=extras/wizards/setup.json))</onload>
 		</definition>
 	</include>
 </includes>
