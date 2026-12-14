@@ -112,9 +112,9 @@
 		</definition>
 	</include>
 
-	<!-- A no-news answer from TMDb or Wikidata re-serves nothing: once both answer, the helper names 9000's arrival in info_settled and the flag stays. -->
+	<!-- A no-news answer re-serves nothing: the helper names 9000's arrival in info_settled (TMDb) or info_settled_wikidata, and the flag stays. -->
 	<expression name="infoscreen_tmdb_waiting">!String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) + !String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(info_settled))</expression>
-	<expression name="infoscreen_wikidata_waiting">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending)) + !String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(info_settled))</expression>
+	<expression name="infoscreen_wikidata_waiting">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending)) + !String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(info_settled_wikidata))</expression>
 	<!-- Late Wikidata or TMDb answers with news re-serve 9000, so the blocks showing them dip and replay. -->
 	<expression name="infoscreen_tmdb_landed">Control.IsVisible(6058) + String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</expression>
 	<!-- True only on the re-serve's frame: 6055 and 6058 still hold last frame's marks. -->
@@ -147,9 +147,9 @@
 	</include>
 
 	<include name="prb_tmdb_wait">
-		<!-- A Visible delay caps a stuck tmdb_pending's wait; init skips it, so a trailer's return (9000 kept) waits for onload to clear info_hop. -->
+		<!-- A Visible delay caps a stuck TMDb or Wikidata wait; init skips it, so a trailer's return (9000 kept) waits for onload to clear info_hop. -->
 		<control type="group" id="6047">
-			<visible>$EXP[infoscreen_metadata_current] + $EXP[infoscreen_tmdb_waiting] + !String.IsEqual(Window(home).Property(info_hop),fullscreen)</visible>
+			<visible>$EXP[infoscreen_metadata_current] + [$EXP[infoscreen_tmdb_waiting] | $EXP[infoscreen_wikidata_waiting]] + !String.IsEqual(Window(home).Property(info_hop),fullscreen)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_32x">Visible</animation>
 		</control>
 	</include>
@@ -2240,7 +2240,7 @@
 	<!-- The skin can't measure text: outside English, five tabs shown reach the right hints, so they step aside. -->
 	<expression name="infoscreen_tabs_crowded">!String.StartsWith(System.Language,English) + !String.IsEmpty(Container(4611).ListItemNoWrap(4).Label)</expression>
 	<!-- The chips' answers are in (Wikidata's band too), so their label can't arrive mid-fade and shove a lone Rails hint left in the right-aligned row. -->
-	<expression name="infoscreen_chips_settled">$EXP[infoscreen_metadata_current] + ![$EXP[infoscreen_tab_plot] + ![$EXP[infoscreen_plot_shown] + [!$EXP[infoscreen_tmdb_waiting] | Control.IsVisible(6047)] + !$EXP[infoscreen_wikidata_waiting]]]</expression>
+	<expression name="infoscreen_chips_settled">$EXP[infoscreen_metadata_current] + ![$EXP[infoscreen_tab_plot] + ![$EXP[infoscreen_plot_shown] + [[!$EXP[infoscreen_tmdb_waiting] + !$EXP[infoscreen_wikidata_waiting]] | Control.IsVisible(6047)]]]</expression>
 	<!-- 4611's Down list in blk_infoscreen_tabs, read in order: none of its targets but 3600 applies, and 3600 can take focus. -->
 	<expression name="infoscreen_rails_down">!$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_tracks] + ![$EXP[infoscreen_tab_lyrics] + $EXP[infoscreen_lyrics_lines]] + ![$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery]] + ![Container(4611).HasFocus(8) + Control.IsVisible(4615)] + !$EXP[infoscreen_chips_reachable] + $EXP[story_band_rails]</expression>
 
