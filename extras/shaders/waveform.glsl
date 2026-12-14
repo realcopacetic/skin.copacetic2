@@ -1,6 +1,6 @@
 // Copacetic's waveform for Kodi's Shadertoy visualiser: one line, both channels mixed,
 // across the middle half of the screen. Shadertoy draws every pixel opaque, so the
-// skin lays a 95% blur copy over it, as it does over Waveform (16x9/visualisation.xml).
+// skin lays two blur copies over it, 95% together (16x9/visualisation.xml).
 
 // Android's mediump can be 16-bit: too coarse for a 2 px line across 1920.
 #if defined(GL_ES) && defined(GL_FRAGMENT_PRECISION_HIGH)
