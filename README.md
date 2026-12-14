@@ -7,6 +7,10 @@ All designs contained in this work are licensed under the Creative Commons Attri
 To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
 or send a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
 
+### Requirements
+---
+Kodi 21 (Omega) or later. On Windows, Kodi 22 (Piers) or later: Kodi 21 for Windows ships Python 3.8 and Pillow 6.2, older than the Copacetic helper add-on needs.
+
 ### Setup
 ---
 Copacetic 2 opens its *Set up* page once after install, and it stays first in *Settings › Copacetic 2*. Each row shows a feature's state and, underneath, what it needs.
