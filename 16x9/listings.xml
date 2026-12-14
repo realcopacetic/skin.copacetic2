@@ -25,9 +25,17 @@
 		<value>$INFO[ListItem.Premiered]</value>
 	</variable>
 
+	<!-- Studio and certificate are the show's on its seasons and episodes, the same on every row. -->
+	<expression name="listings_facts_own">!String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,season)</expression>
 	<!-- A clip under 30 s reads 0 minutes, so it shows none. -->
-	<variable name="label_listings_duration">
-		<value condition="Integer.IsGreaterOrEqual(ListItem.Duration(mins),1)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]</value>
+	<expression name="listings_runtime">Integer.IsGreaterOrEqual(ListItem.Duration(mins),1)</expression>
+
+	<variable name="label_listings_facts">
+		<value condition="$EXP[listings_facts_own] + !String.IsEmpty(ListItem.Studio) + $EXP[listings_runtime]">$INFO[ListItem.Studio]$INFO[ListItem.mpaa, • ]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]</value>
+		<value condition="$EXP[listings_facts_own] + !String.IsEmpty(ListItem.Studio)">$INFO[ListItem.Studio]$INFO[ListItem.mpaa, • ]</value>
+		<value condition="$EXP[listings_facts_own] + !String.IsEmpty(ListItem.mpaa) + $EXP[listings_runtime]">$INFO[ListItem.mpaa]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]</value>
+		<value condition="$EXP[listings_facts_own]">$INFO[ListItem.mpaa]</value>
+		<value condition="$EXP[listings_runtime]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]</value>
 	</variable>
 
 	<variable name="label_listings_plot">
@@ -360,10 +368,10 @@
 			</control>
 			<control type="label">
 				<right>0</right>
-				<width>180</width>
+				<width>480</width>
 				<height>30</height>
 				<align>right</align>
-				<label>$VAR[label_listings_duration]</label>
+				<label>$VAR[label_listings_facts]</label>
 				<font>meta</font>
 				<textcolor>ghosted50</textcolor>
 			</control>
