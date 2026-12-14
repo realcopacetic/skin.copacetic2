@@ -1,0 +1,15 @@
+{
+  "mapping": "serves",
+  "expressions": {
+    "serve_pending_{probe}": {
+      "note": "A probe's request its list hasn't answered: not empty, wait, none or the list's params.",
+      "rules": [ { "type": "assign", "value": "!String.IsEmpty(Control.GetLabel({probe})) + !String.IsEqual(Control.GetLabel({probe}),wait) + !String.IsEqual(Control.GetLabel({probe}),none) + !String.IsEqual(Control.GetLabel({probe}),Container({list}).{read}.Property(params))" } ]
+    },
+    "serve_net_{item}": {
+      "note": "A list in no ring of this window must read empty or none (prb_serve_net).",
+      "items": [ "artist", "item", "musicosd", "pictureinfo", "preview", "window" ],
+      "filter": "In({item}, {nets})",
+      "rules": [ { "type": "append", "value": "{net_{item}} + {guard_{item}} + $EXP[serve_pending_{probe}]" } ]
+    }
+  }
+}

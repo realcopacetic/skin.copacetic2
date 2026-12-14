@@ -1,6 +1,38 @@
 {
   "mapping": "regions",
   "expressions": {
+    "{item}_current_{region}": {
+      "note": "The served list (the region's field named by item) answers the region's item: the cursor's own, the item an Info move left, or the moved-to item.",
+      "items": [ "metadata", "progressbar" ],
+      "filter": "In({region}, [primary, secondary])",
+      "rules": [
+        { "type": "assign", "value": "[!String.IsEmpty({{item}}.ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_{region})) + String.StartsWith(Window(home).Property(artwork_cursor_{region}),{{item}}.ListItem.Property(item))] | [!String.IsEmpty({{item}}.ListItem.Property(item)) + String.EndsWith(Window(home).Property(moved_{region}),Info) + String.StartsWith(Window(home).Property(moved_from_{region}),{{item}}.ListItem.Property(item))] | [!String.IsEmpty({{item}}.ListItem.Property(current)) + String.IsEqual({{item}}.ListItem.Property(current),Window(home).Property(moved_{region}))]" }
+      ]
+    },
+    "artwork_cursor_current_{region}": {
+      "note": "No jumpbar term, for the moving copies: with 62/63 focused, a bare Container.CurrentItem reads the view, already moved on the pulse frame.",
+      "filter": "In({region}, [primary, secondary])",
+      "rules": [
+        { "type": "assign", "value": "[!String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEmpty(Window(home).Property(moved_{region})) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_{region}))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + !String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_{region}))]" }
+      ]
+    },
+    "artwork_current_{region}": {
+      "filter": "In({region}, [primary, secondary])",
+      "rules": [
+        { "condition": "equals({region}, primary)", "type": "assign", "value": "$EXP[artwork_cursor_current_{region}] + [!$EXP[jumpbar_hasfocus] | String.IsEqual(Container(9300).ListItem.Property(current_pos),Container.CurrentItem)]" },
+        { "type": "assign", "value": "$EXP[artwork_cursor_current_{region}]" }
+      ]
+    },
+    "artwork_answered_{region}": {
+      "filter": "In({region}, [primary, secondary])",
+      "rules": [
+        { "type": "assign", "value": "$EXP[artwork_current_{region}] | [String.IsEmpty(Container(9300).ListItem.Property(identity)) + [[!String.IsEmpty(Container(9300).ListItem.Property(item)) + String.IsEmpty(Window(home).Property(moved_{region})) + String.StartsWith(Window(home).Property(artwork_cursor_{region}),Container(9300).ListItem.Property(item))] | [!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(moved_{region}))]]]" }
+      ]
+    },
+    "multiart_current_{region}": {
+      "filter": "In({region}, [primary, secondary])",
+      "rules": [ { "type": "assign", "value": "$EXP[artwork_current_{region}] + !String.IsEmpty(Container(9300).ListItem.Art(multiart))" } ]
+    },
     "active_{region}": {
       "filter": "In({region}, [primary, secondary])",
       "rules": [
