@@ -275,6 +275,8 @@
 					</include>
 					<!-- A group's fadediffuse tints its children: one ladder for both copies. -->
 					<control type="group">
+						<!-- Light's plain fanart: a fixed darken where the running ladder, the hold's or the window's, has no measure. -->
+						<animation effect="fadediffuse" end="ff404040" time="transition_3x" condition="$EXP[effects_light] + [[[$PARAM[darken_condition_bridge]] + String.IsEmpty(Window(home).Property(blur_hold_darken))] | [![$PARAM[darken_condition_bridge]] + String.IsEmpty($PARAM[darken_target])]]">Conditional</animation>
 						<include content="efx_multiart_darken">
 							<param name="condition_bridge" value="$PARAM[darken_condition_bridge]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
@@ -283,20 +285,23 @@
 							<!-- A multiplier of fadetime: the tween rides the whole crossfade. -->
 							<param name="time" value="3x" />
 						</include>
-						<!-- Light's plain fanart: a fixed darken where no measured one comes. -->
-						<animation effect="fadediffuse" end="ff404040" time="0" condition="$EXP[effects_light] + String.IsEmpty($PARAM[darken_target])">Conditional</animation>
-						<!-- Always under the fading copy, filling the fadetime dip. -->
-						<control type="image">
-							<visible>$PARAM[resident] + $PARAM[copy_0x]</visible>
-							<aspectratio scalediffuse="false">scale</aspectratio>
-							<texture diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
-						</control>
-						<control type="image">
-							<visible>$PARAM[resident]</visible>
-							<aspectratio scalediffuse="false">scale</aspectratio>
-							<texture diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
-							<fadetime>transition_3x</fadetime>
-						</control>
+						<!-- Light's raw fanart loads off the render thread, as a local file would decode on it. -->
+						<include content="img_blur_copies" condition="$EXP[effects_light]">
+							<param name="background" value="true" />
+							<param name="colordiffuse" value="$PARAM[colordiffuse]" />
+							<param name="copy_0x" value="$PARAM[copy_0x]" />
+							<param name="diffuse" value="$PARAM[diffuse]" />
+							<param name="resident" value="$PARAM[resident]" />
+							<param name="texture" value="$PARAM[texture]" />
+						</include>
+						<include content="img_blur_copies" condition="!$EXP[effects_light]">
+							<param name="background" value="false" />
+							<param name="colordiffuse" value="$PARAM[colordiffuse]" />
+							<param name="copy_0x" value="$PARAM[copy_0x]" />
+							<param name="diffuse" value="$PARAM[diffuse]" />
+							<param name="resident" value="$PARAM[resident]" />
+							<param name="texture" value="$PARAM[texture]" />
+						</include>
 					</control>
 					<include content="img_blur_grain" condition="$PARAM[grain_payload]">
 						<param name="diffuse" value="$PARAM[diffuse]" />
@@ -308,6 +313,23 @@
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="visible" value="$PARAM[resident]" />
 				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_blur_copies">
+		<definition>
+			<!-- Always under the fading copy, filling the fadetime dip. -->
+			<control type="image">
+				<visible>$PARAM[resident] + $PARAM[copy_0x]</visible>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="$PARAM[background]" diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
+			</control>
+			<control type="image">
+				<visible>$PARAM[resident]</visible>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="$PARAM[background]" diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
+				<fadetime>transition_3x</fadetime>
 			</control>
 		</definition>
 	</include>
@@ -347,6 +369,7 @@
 				<visible>[$PARAM[visible]] + !String.IsEmpty(Window(home).Property(background_blur_$PARAM[key]))</visible>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture>$INFO[Window(home).Property(background_blur_$PARAM[key])]</texture>
+				<animation effect="fadediffuse" end="ff404040" time="0" condition="$EXP[effects_light] + String.IsEmpty(Window(home).Property(background_darken_$PARAM[key]))">Conditional</animation>
 				<include content="efx_art_darken">
 					<param name="target" value="Window(home).Property(background_darken_$PARAM[key])" />
 					<param name="time" value="0x" />
