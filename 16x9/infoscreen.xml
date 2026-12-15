@@ -115,9 +115,8 @@
 		</definition>
 	</include>
 
-	<!-- A no-news answer re-serves nothing: the helper names 9000's arrival in info_settled (TMDb) or info_settled_wikidata, and the flag stays. -->
+	<!-- A no-news answer re-serves nothing: the helper names 9000's arrival in info_settled (TMDb), and the flag stays. -->
 	<expression name="infoscreen_tmdb_waiting">!String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending)) + !String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(info_settled))</expression>
-	<expression name="infoscreen_wikidata_waiting">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_pending)) + !String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(info_settled_wikidata))</expression>
 	<!-- Late Wikidata or TMDb answers with news re-serve 9000, so the blocks showing them dip and replay. -->
 	<expression name="infoscreen_tmdb_landed">Control.IsVisible(6058) + String.IsEmpty(Container(9000).ListItem.Property(tmdb_pending))</expression>
 	<!-- True only on the re-serve's frame: 6055 and 6058 still hold last frame's marks. -->
@@ -153,11 +152,6 @@
 		<!-- A Visible delay caps a stuck tmdb_pending's wait; init skips it, so a trailer's return (9000 kept) waits for onload to clear info_hop. -->
 		<control type="group" id="6047">
 			<visible>$EXP[infoscreen_metadata_current] + $EXP[infoscreen_tmdb_waiting] + !String.IsEqual(Window(home).Property(info_hop),fullscreen)</visible>
-			<animation effect="fade" start="100" end="100" time="0" delay="transition_32x">Visible</animation>
-		</control>
-		<!-- Its own timer, so a TMDb wait that starts later still gets its full cap. -->
-		<control type="group" id="6048">
-			<visible>$EXP[infoscreen_metadata_current] + $EXP[infoscreen_wikidata_waiting] + !String.IsEqual(Window(home).Property(info_hop),fullscreen)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_32x">Visible</animation>
 		</control>
 	</include>
@@ -1199,13 +1193,6 @@
 				<param name="band" value="$EXP[infoscreen_tab_plot]" />
 				<param name="visible" value="$EXP[infoscreen_chips_reachable]" />
 			</include>
-			<include content="blk_chips_hint">
-				<param name="label" value="$VAR[label_chips_hint_infoscreen]" />
-				<param name="rails" value="$EXP[story_band_rails]" />
-				<param name="rails_only" value="$EXP[infoscreen_rails_down] + $EXP[infoscreen_chips_settled] + Control.HasFocus(4611) + !$EXP[infoscreen_tabs_crowded]" />
-				<param name="texture" value="$VAR[texture_chips_hint_infoscreen]" />
-				<param name="visible" value="$EXP[infoscreen_chips_reachable] + Control.HasFocus(4611) + !$EXP[infoscreen_tabs_crowded]" />
-			</include>
 		</definition>
 	</include>
 
@@ -1230,33 +1217,6 @@
 				<onfocus condition="Control.HasFocus(4609) + !$EXP[story_band_rails] + ![$PARAM[band]]">SetFocus(4661)</onfocus>
 				<animation effect="fade" start="100" end="100" time="transition_1x">Focus</animation>
 			</control>
-		</definition>
-	</include>
-
-	<include name="blk_chips_hint">
-		<param name="label" />
-		<param name="rails" />
-		<param name="rails_only" default="false" />
-		<param name="texture" />
-		<param name="visible" />
-		<definition>
-			<include content="grp_breadcrumb_hints">
-				<param name="width" value="900" />
-				<include content="blk_breadcrumb_hint">
-					<param name="fade" value="true" />
-					<param name="label" value="$LOCALIZE[31252]" />
-					<param name="rotate_icon" value="false" />
-					<param name="texture" value="icons/CaretCircleDown.png" />
-					<param name="visible" value="[$PARAM[visible] + $PARAM[rails]] | [$PARAM[rails_only]]" />
-				</include>
-				<include content="blk_breadcrumb_hint">
-					<param name="fade" value="true" />
-					<param name="label" value="$PARAM[label]" />
-					<param name="rotate_icon" value="false" />
-					<param name="texture" value="$PARAM[texture]" />
-					<param name="visible" value="$PARAM[visible]" />
-				</include>
-			</include>
 		</definition>
 	</include>
 
@@ -2245,22 +2205,6 @@
 	<expression name="story_band_rails">Integer.IsGreater(Container(3600).NumItems,0)</expression>
 	<!-- Waits for TMDb, as the band scrolls only on focus and a late chip would push it off. -->
 	<expression name="infoscreen_chips_reachable">[[Container(4611).HasFocus(1) | Container(4611).HasFocus(2)] + $EXP[infoscreen_genre_row]] | [$EXP[infoscreen_plot_shown] + $EXP[infoscreen_band_row] + [!$EXP[infoscreen_tmdb_waiting] | Control.IsVisible(6047)]]</expression>
-	<!-- The skin can't measure text: outside English, five tabs shown reach the right hints, so they step aside. -->
-	<expression name="infoscreen_tabs_crowded">!String.StartsWith(System.Language,English) + !String.IsEmpty(Container(4611).ListItemNoWrap(4).Label)</expression>
-	<!-- The chips' answers are in (Wikidata's band too), so their label can't arrive mid-fade and shove a lone Rails hint left in the right-aligned row. -->
-	<expression name="infoscreen_chips_settled">$EXP[infoscreen_metadata_current] + ![$EXP[infoscreen_tab_plot] + ![$EXP[infoscreen_plot_shown] + [!$EXP[infoscreen_tmdb_waiting] | Control.IsVisible(6047)] + [!$EXP[infoscreen_wikidata_waiting] | Control.IsVisible(6048)]]]</expression>
-	<!-- 4611's Down list in blk_infoscreen_tabs, read in order: none of its targets but 3600 applies, and 3600 can take focus. -->
-	<expression name="infoscreen_rails_down">!$EXP[infoscreen_tab_manage] + !$EXP[infoscreen_tab_tracks] + ![$EXP[infoscreen_tab_lyrics] + $EXP[infoscreen_lyrics_lines]] + ![$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery]] + ![Container(4611).HasFocus(8) + Control.IsVisible(4615)] + !$EXP[infoscreen_chips_reachable] + $EXP[story_band_rails]</expression>
-
-	<variable name="label_chips_hint_infoscreen">
-		<value condition="$EXP[infoscreen_tab_plot]">$LOCALIZE[33029]</value>
-		<value>$LOCALIZE[135]</value>
-	</variable>
-
-	<variable name="texture_chips_hint_infoscreen">
-		<value condition="$EXP[story_band_rails]">icons/CaretCircleDoubleDown.png</value>
-		<value>icons/CaretCircleDown.png</value>
-	</variable>
 
 	<expression name="chip_band_accent">$EXP[infoscreen_band_row] | $EXP[pictureinfo_band_row] | $EXP[artist_band_row]</expression>
 
