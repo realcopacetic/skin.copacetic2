@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<!-- Kodi takes Back on Home to full screen while anything plays; the unload notes it, so Home reopens unchanged. -->
-	<expression name="home_detour">$EXP[trailer_detour] | $EXP[music_detour]</expression>
+	<expression name="home_detour">$EXP[trailer_detour] | $EXP[trailer_detour_paused] | $EXP[music_detour]</expression>
 	<expression name="home_detour_return">!String.IsEmpty(Window(home).Property(home_detour))</expression>
 	<!-- Held 4x: art whose textures Home freed shows a no-fadetime twin until it fades. -->
 	<expression name="home_detour_landing">Control.IsVisible(5308)</expression>
@@ -74,8 +74,8 @@
 			<onload condition="!$EXP[home_detour_return]">SetProperty(random_seed_prev,$INFO[Window(home).Property(random_seed)],home)</onload>
 			<!-- Not on the detour's return, where a new seed would reshuffle the random rails. -->
 			<onload condition="!$EXP[home_detour_return]">RunScript(script.copacetic.helper,action=roll_seed,prop=random_seed,genres=movie:$VAR[random_genre_slots_movie]|tvshow:$VAR[random_genre_slots_tvshow],"folders=$INFO[Skin.String(library_folders)]",folders_mode=$INFO[Skin.String(library_folders_mode)])</onload>
-			<!-- Home reopens on its last control: off the screensaver, or back from Now playing's detour (a rail's Back), it goes to the menu. -->
-			<onload condition="Control.HasFocus(4300) | $EXP[music_detour_return]">SetFocus(3000)</onload>
+			<!-- Home reopens on its last control: off the screensaver, back from Now playing's detour (a rail's Back) or a paused trailer's off its rail, it goes to the menu. -->
+			<onload condition="Control.HasFocus(4300) | $EXP[music_detour_return] | String.IsEqual(Window(home).Property(home_detour),trailer_menu)">SetFocus(3000)</onload>
 			<!-- Home can land on its menu with a hold set, and no serve ends it before a rail. -->
 			<onload condition="$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onload>
 			<onload condition="$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onload>
@@ -98,6 +98,8 @@
 		<onload condition="$EXP[home_detour_return]">ClearProperty(home_detour,home)</onload>
 		<!-- The value names the window Back went through: a trailer stops there, Now playing sends Home straight back. -->
 		<onunload condition="$EXP[trailer_detour]">SetProperty(home_detour,fullscreenvideo,home)</onunload>
+		<onunload condition="$EXP[trailer_detour_paused] + $EXP[trailer_detour_rail]">SetProperty(home_detour,trailer_rail,home)</onunload>
+		<onunload condition="$EXP[trailer_detour_paused] + !$EXP[trailer_detour_rail]">SetProperty(home_detour,trailer_menu,home)</onunload>
 		<onunload condition="$EXP[music_detour]">SetProperty(home_detour,visualisation,home)</onunload>
 	</include>
 
