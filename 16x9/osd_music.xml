@@ -494,11 +494,11 @@
 				<param name="condition" value="$EXP[musicosd_rails]" />
 				<param name="fadeout_time" value="1x" />
 			</include>
-			<!-- Out once a blur lands over it, and at Light, where the visualisation shows through; back at once: a group fades each child alone. -->
+			<!-- Out once a blur lands, and at Light, where the visualisation's art shows through; back at once, as a group fades each child alone. -->
 			<control type="image">
 				<texture colordiffuse="squidink">common/white.png</texture>
 				<!-- Not zero-length, which skips its delay; a constant, which effectslowdown can't cut to 0. -->
-				<animation effect="fade" start="100" end="0" time="transition_0.1x" delay="transition_3x" reversible="false" condition="[!Control.IsVisible(5326) + [!String.IsEmpty(Container(9302).ListItem.Art(background)) | $EXP[effects_light]]] | [Control.IsVisible(5326) + $EXP[blur_payload]]">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="transition_0.1x" delay="transition_3x" reversible="false" condition="$EXP[effects_light] | [!Control.IsVisible(5326) + !String.IsEmpty(Container(9302).ListItem.Art(background))] | [Control.IsVisible(5326) + $EXP[blur_payload]]">Conditional</animation>
 			</control>
 			<control type="group">
 				<include content="ani_{type}_fade">
@@ -511,31 +511,15 @@
 				</include>
 				<!-- The darken's fadediffuse tints its group's children, so the grain sits outside it. -->
 				<control type="group">
-					<!-- Light's plain art: a fixed darken, as nothing measures it. -->
-					<animation effect="fadediffuse" end="ff404040" time="transition_3x" condition="$EXP[effects_light] + String.IsEmpty(Container(9302).ListItem.Art(background_darken))">Conditional</animation>
 					<include content="efx_art_darken">
 						<param name="target" value="Container(9302).ListItem.Art(background_darken)" />
 						<param name="time" value="3x" />
 					</include>
-					<!-- Light's raw art loads off the render thread, as a local file would decode on it. -->
-					<include content="img_blur_copies" condition="$EXP[effects_light]">
-						<param name="background" value="true" />
-						<param name="colordiffuse" value="ffffffff" />
-						<param name="copy_0x" value="false" />
-						<param name="diffuse" value="common/white.png" />
-						<param name="fadetime_0x" value="1" />
-						<param name="resident" value="true" />
-						<param name="texture" value="$INFO[Container(9302).ListItem.Art(background)]" />
-					</include>
-					<include content="img_blur_copies" condition="!$EXP[effects_light]">
-						<param name="background" value="false" />
-						<param name="colordiffuse" value="ffffffff" />
-						<param name="copy_0x" value="false" />
-						<param name="diffuse" value="common/white.png" />
-						<param name="fadetime_0x" value="0" />
-						<param name="resident" value="true" />
-						<param name="texture" value="$INFO[Container(9302).ListItem.Art(background)]" />
-					</include>
+					<control type="image">
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture diffuse="common/white.png">$INFO[Container(9302).ListItem.Art(background)]</texture>
+						<fadetime>transition_3x</fadetime>
+					</control>
 				</control>
 				<include content="img_blur_grain">
 					<param name="visible" value="!String.IsEmpty(Container(9302).ListItem.Art(background))" />
