@@ -421,6 +421,10 @@
 	<variable name="texture_pictures_unserved">
 		<value condition="ListItem.IsFolder | String.IsEmpty(Window(home).Property(helper_active))">$VAR[texture_primary_square0]</value>
 	</variable>
+	<!-- Empty when not held: the shapes fade the picture out, and come back from empty, never from a stale picture. -->
+	<variable name="texture_pictures_held">
+		<value condition="$EXP[pictures_shaped_held]">$INFO[Container(9010).ListItem.Art(thumb)]</value>
+	</variable>
 
 	<include name="img_pictures_band">
 		<param name="align" />
@@ -429,22 +433,43 @@
 		<param name="less" default="Less" />
 		<param name="mask" />
 		<param name="shaped" />
+		<param name="switch" />
 		<param name="texture" />
 		<param name="to" />
 		<definition>
 			<control type="image">
-				<visible>$EXP[$PARAM[shaped]] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[from]) + Integer.Is$PARAM[less](Container(9010).ListItem.Property(picture_aspect),$PARAM[to])</visible>
 				<aspectratio align="$PARAM[align]" aligny="$PARAM[aligny]">keep</aspectratio>
 				<texture background="true" diffuse="$PARAM[mask]">$PARAM[texture]</texture>
-				<include content="ani_visible_fade1x">
-					<param name="reversible" value="true" />
+				<include content="atr_pictures_switch_$PARAM[switch]">
+					<param name="condition" value="$EXP[$PARAM[shaped]] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[from]) + Integer.Is$PARAM[less](Container(9010).ListItem.Property(picture_aspect),$PARAM[to])" />
 				</include>
-				<include content="ani_hidden_fade" />
 			</control>
 		</definition>
 	</include>
 
-	<!-- No fadetime: an image whose texture changes as it hides redraws the old one on reveal. -->
+	<!-- Index's shapes: no fadetime, as an image whose texture changes as it hides redraws the old one on reveal. -->
+	<include name="atr_pictures_switch_visible">
+		<visible>$PARAM[condition]</visible>
+		<include content="ani_visible_fade1x">
+			<param name="reversible" value="true" />
+		</include>
+		<include content="ani_hidden_fade" />
+	</include>
+
+	<!-- Exhibition's: never hidden, so a fadetime crossfades each new picture over the old (Kodi holds the old until the new loads);
+	     a shape change fades by alpha, reversing mid-fade. The texture empties when not held, so a stale picture can't return. -->
+	<include name="atr_pictures_switch_alpha">
+		<fadetime>transition_1x</fadetime>
+		<include content="ani_{type}_fade">
+			<param name="condition" value="![$PARAM[condition]]" />
+			<param name="end" value="0" />
+			<param name="reversible" value="true" />
+			<param name="start" value="100" />
+			<param name="time" value="1x" />
+			<param name="type" value="Conditional" />
+		</include>
+	</include>
+
 	<include name="img_pictures_shaped">
 		<param name="align" />
 		<param name="aligny" />
@@ -452,6 +477,7 @@
 		<param name="fill_to" />
 		<param name="mask_16x9" />
 		<param name="shaped" default="pictures_shaped" />
+		<param name="switch" default="visible" />
 		<param name="tall_left" />
 		<param name="tall_width" />
 		<param name="texture" default="$VAR[texture_primary_square0]" />
@@ -460,15 +486,13 @@
 		<param name="wide_top" />
 		<definition>
 			<control type="image">
-				<visible>$EXP[$PARAM[shaped]] + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),500)</visible>
 				<left>$PARAM[tall_left]</left>
 				<width>$PARAM[tall_width]</width>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_1x2.png">$PARAM[texture]</texture>
-				<include content="ani_visible_fade1x">
-					<param name="reversible" value="true" />
+				<include content="atr_pictures_switch_$PARAM[switch]">
+					<param name="condition" value="$EXP[$PARAM[shaped]] + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),500)" />
 				</include>
-				<include content="ani_hidden_fade" />
 			</control>
 			<include content="img_pictures_band">
 				<param name="align" value="$PARAM[align]" />
@@ -476,6 +500,7 @@
 				<param name="from" value="500" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_1x2.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="530" />
 			</include>
@@ -485,6 +510,7 @@
 				<param name="from" value="530" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_9x16.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="612" />
 			</include>
@@ -494,6 +520,7 @@
 				<param name="from" value="612" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_2x3.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="730" />
 			</include>
@@ -503,6 +530,7 @@
 				<param name="from" value="730" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_4x5.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="894" />
 			</include>
@@ -512,6 +540,7 @@
 				<param name="from" value="894" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_1x1.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="1118" />
 			</include>
@@ -521,6 +550,7 @@
 				<param name="from" value="1118" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_5x4.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="1369" />
 			</include>
@@ -530,18 +560,17 @@
 				<param name="from" value="1369" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_3x2.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="$PARAM[fill_from]" />
 			</include>
 			<!-- Shapes near the box's own fill it, cropped, so none falls a few pixels short. -->
 			<control type="image">
-				<visible>$EXP[$PARAM[shaped]] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[fill_from]) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),$PARAM[fill_to])</visible>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_full.png">$PARAM[texture]</texture>
-				<include content="ani_visible_fade1x">
-					<param name="reversible" value="true" />
+				<include content="atr_pictures_switch_$PARAM[switch]">
+					<param name="condition" value="$EXP[$PARAM[shaped]] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[fill_from]) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),$PARAM[fill_to])" />
 				</include>
-				<include content="ani_hidden_fade" />
 			</control>
 			<include content="img_pictures_band">
 				<param name="align" value="$PARAM[align]" />
@@ -549,6 +578,7 @@
 				<param name="from" value="$PARAM[fill_to]" />
 				<param name="mask" value="$PARAM[mask_16x9]" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="1886" />
 			</include>
@@ -558,6 +588,7 @@
 				<param name="from" value="1886" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_2x1.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="2449" />
 			</include>
@@ -568,19 +599,18 @@
 				<param name="less" value="LessOrEqual" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_3x1.png" />
 				<param name="shaped" value="$PARAM[shaped]" />
+				<param name="switch" value="$PARAM[switch]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="to" value="3000" />
 			</include>
 			<control type="image">
-				<visible>$EXP[$PARAM[shaped]] + Integer.IsGreater(Container(9010).ListItem.Property(picture_aspect),3000)</visible>
 				<top>$PARAM[wide_top]</top>
 				<height>$PARAM[wide_height]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_3x1.png">$PARAM[texture]</texture>
-				<include content="ani_visible_fade1x">
-					<param name="reversible" value="true" />
+				<include content="atr_pictures_switch_$PARAM[switch]">
+					<param name="condition" value="$EXP[$PARAM[shaped]] + Integer.IsGreater(Container(9010).ListItem.Property(picture_aspect),3000)" />
 				</include>
-				<include content="ani_hidden_fade" />
 			</control>
 		</definition>
 	</include>
