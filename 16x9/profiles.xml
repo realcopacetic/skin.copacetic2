@@ -198,4 +198,121 @@
 			</include>
 		</control>
 	</include>
+
+	<!-- Home header: the profile switcher, with more than one profile (N831) -->
+
+	<expression name="profiles_several">Integer.IsGreater(System.ProfileCount,1)</expression>
+	<!-- 3709 is blk_clock's row: the other profiles (3711-3714) and yours (3710). -->
+	<expression name="home_header_hasfocus">Control.HasFocus(3700) | ControlGroup(3709).HasFocus</expression>
+
+	<!-- Search's way in from the menu's Up; the breadcrumb draws its icon. -->
+	<include name="btn_home_search">
+		<include content="btn_modal">
+			<param name="id" value="3700" />
+			<param name="left" value="28" />
+			<param name="top" value="43" />
+			<param name="visible" value="$EXP[profiles_several]" />
+			<onclick>ActivateWindow(1180)</onclick>
+			<onup>noop</onup>
+			<ondown>3000</ondown>
+			<onleft>noop</onleft>
+			<onright>3710</onright>
+			<onback>3000</onback>
+		</include>
+	</include>
+
+	<!-- In blk_clock's row, the helper's other_profile.N properties; profile_switch: Timers.xml. -->
+	<include name="grp_clock_profiles">
+		<include content="grp_clock_profile">
+			<param name="id" value="3711" />
+			<param name="label" value="$INFO[Window(home).Property(other_profile.1.label)]" />
+			<param name="thumb" value="$INFO[Window(home).Property(other_profile.1.thumb)]" />
+			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.1.label))" />
+			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.1.label)],home)" />
+		</include>
+		<include content="grp_clock_profile">
+			<param name="id" value="3712" />
+			<param name="label" value="$INFO[Window(home).Property(other_profile.2.label)]" />
+			<param name="thumb" value="$INFO[Window(home).Property(other_profile.2.thumb)]" />
+			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.2.label))" />
+			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.2.label)],home)" />
+		</include>
+		<include content="grp_clock_profile">
+			<param name="id" value="3713" />
+			<param name="label" value="$INFO[Window(home).Property(other_profile.3.label)]" />
+			<param name="thumb" value="$INFO[Window(home).Property(other_profile.3.thumb)]" />
+			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.3.label))" />
+			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.3.label)],home)" />
+		</include>
+		<include content="grp_clock_profile">
+			<param name="id" value="3714" />
+			<param name="label" value="$INFO[Window(home).Property(other_profile.4.label)]" />
+			<param name="thumb" value="$INFO[Window(home).Property(other_profile.4.thumb)]" />
+			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.4.label))" />
+			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.4.label)],home)" />
+		</include>
+		<!-- Yours: OK logs off to the login screen. -->
+		<include content="grp_clock_profile">
+			<param name="dim" value="false" />
+			<param name="id" value="3710" />
+			<param name="label" value="$INFO[System.ProfileName]" />
+			<param name="thumb" value="$INFO[System.ProfileThumb]" />
+			<param name="visible" value="$EXP[profiles_several]" />
+			<param name="onclick" value="SetProperty(profile_switch,true,home)" />
+		</include>
+	</include>
+
+	<!-- The name shows only beside the focused picture; another profile is smaller and dimmed until focused. -->
+	<include name="grp_clock_profile">
+		<param name="dim" default="true" />
+		<param name="id" />
+		<param name="label" />
+		<param name="onclick" />
+		<param name="thumb" />
+		<param name="visible" />
+		<definition>
+			<control type="label">
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<left>20</left>
+				<width>auto</width>
+				<height>150</height>
+				<label>$PARAM[label]</label>
+				<font>chrome</font>
+				<textcolor>ghosted</textcolor>
+				<include content="ani_visible_fade1x" />
+			</control>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<left>20</left>
+				<width>60</width>
+				<height>150</height>
+				<control type="image">
+					<top>45</top>
+					<width>60</width>
+					<height>60</height>
+					<texture diffuse="diffuses/profile_chip.png" fallback="DefaultUser.png">$PARAM[thumb]</texture>
+					<animation effect="zoom" start="100" end="80" center="auto" time="transition_1x" tween="sine" easing="inout" condition="[$PARAM[dim]] + !Control.HasFocus($PARAM[id])">Conditional</animation>
+					<animation effect="fade" start="100" end="75" time="transition_1x" tween="sine" easing="inout" condition="[$PARAM[dim]] + !Control.HasFocus($PARAM[id])">Conditional</animation>
+				</control>
+				<control type="image">
+					<visible>Control.HasFocus($PARAM[id])</visible>
+					<left>-3</left>
+					<top>42</top>
+					<width>66</width>
+					<height>66</height>
+					<texture colordiffuse="lemon_meringue">controls/ProfileRing.png</texture>
+					<include content="ani_visible_fade1x" />
+				</control>
+				<control type="button" id="$PARAM[id]">
+					<top>45</top>
+					<width>60</width>
+					<height>60</height>
+					<texturefocus />
+					<texturenofocus />
+					<onclick>$PARAM[onclick]</onclick>
+					<onback>3000</onback>
+				</control>
+			</control>
+		</definition>
+	</include>
 </includes>
