@@ -11,11 +11,16 @@
 	<expression name="trailer_zombie">Player.HasVideo + $EXP[trailer_file_match] + [String.IsEqual(Window(home).Property(trailer_state),interrupted) | String.IsEqual(Window(home).Property(trailer_state),orphaned)]</expression>
 	<!-- Uses HasMedia, as HasVideo waits for the video stream. -->
 	<expression name="trailer_pending_zombie">String.IsEqual(Window(home).Property(trailer_state),pending) + Player.HasMedia + $EXP[trailer_file_match]</expression>
+	<!-- A request cancelled by a region change leaves our trailer in the player (paused, or its own file once stamped) until the flight lands. -->
+	<expression name="trailer_cancelled_zombie">String.IsEqual(Window(home).Property(trailer_state),cancelled) + Player.HasMedia + $EXP[trailer_file_match]</expression>
 	<!-- Covers the frames before the helper stamps trailer_file, but not a same-path zombie. -->
 	<expression name="trailer_opening">String.IsEqual(Window(home).Property(trailer_state),pending) + String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request)) + !$EXP[trailer_file_match]</expression>
 	<!-- On Home, Kodi takes Back to full screen over a playing trailer. -->
 	<expression name="trailer_detour">Window.IsActive(home) + Window.Next(fullscreenvideo) + $EXP[trailer_playing]</expression>
 	<expression name="trailer_detour_return">String.IsEqual(Window(home).Property(home_detour),fullscreenvideo)</expression>
+	<!-- Kodi takes Back over a paused or opening trailer too: back on its rail, or the menu once focus has left the rail. -->
+	<expression name="trailer_detour_paused">Window.IsActive(home) + Window.Next(fullscreenvideo) + [$EXP[trailer_zombie] | $EXP[trailer_pending_zombie] | $EXP[trailer_cancelled_zombie] | $EXP[trailer_opening]]</expression>
+	<expression name="trailer_detour_rail">String.IsEqual(Window(home).Property(focus_region),Window(home).Property(trailer_source))</expression>
 
 	<variable name="params_trailer_tmdb">
 		<value condition="Skin.HasSetting(trailer_prefer_tmdb) + System.AddonIsEnabled(plugin.video.youtube) + String.IsEqual(Skin.String(trailer_tmdb_pick),random)">&amp;prefer_tmdb_trailer=true&amp;random_trailer=true</value>
@@ -42,7 +47,7 @@
 
 	<include name="atr_trailer_window_stop">
 		<!-- On Home's Back, stopping here lets full screen close at once. -->
-		<onunload condition="$EXP[trailer_playing] | $EXP[trailer_zombie] | $EXP[trailer_opening] | $EXP[trailer_pending_zombie]">PlayerControl(Stop)</onunload>
+		<onunload condition="$EXP[trailer_playing] | $EXP[trailer_zombie] | $EXP[trailer_opening] | $EXP[trailer_pending_zombie] | $EXP[trailer_cancelled_zombie]">PlayerControl(Stop)</onunload>
 		<onunload condition="String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunload>
 		<!-- The refresh exemption ends with the visit, except after Back on Home. -->
 		<onunload condition="!String.IsEmpty(Window(home).Property(trailer_played_item)) + !$EXP[home_detour]">ClearProperty(trailer_played_item,home)</onunload>
@@ -125,7 +130,7 @@
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="![$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer_info=Container(9000).ListItem.Trailer,item_info=Container(9000).ListItem.Label,"focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]],window=$PARAM[window],"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[$PARAM[item]]")</onfocus>
 				<onfocus condition="![$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,$ESCINFO[$PARAM[item]],home)</onfocus>
-				<animation effect="slide" end="0,0" time="transition_8x" reversible="false">Focus</animation>
+				<animation effect="slide" end="0,0" time="transition_6x" reversible="false">Focus</animation>
 			</control>
 		</definition>
 	</include>
