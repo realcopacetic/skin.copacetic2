@@ -176,13 +176,18 @@
 
 	<timer>
 		<name>profile_switch</name>
-		<description>the Switch profile shortcut (the menu editor's preset): it sets profile_switch, which brings up the splash (custom_splash.xml), and System.LogOff runs a second later
-			from the timer rather than the key press, which on the Shield stalled 5 s per service. Dialogs close first, as a modal one refuses LogOff's login screen and the property would stay set.
-			The login screen clears the property (LoginScreen.xml); while it stays set, the timer starts again and retries</description>
+		<description>the Switch profile shortcut (the menu editor's preset) and Home's profile row (grp_clock_profiles): profile_switch brings up the splash (custom_splash.xml), and a second later
+			the timer, not the key press (which on the Shield stalled 5 s per service), runs System.LogOff for true, else LoadProfile on the profile it names. Dialogs close first, as a modal one
+			refuses LogOff's login screen. The login screen clears true (LoginScreen.xml), retried while set; a name is cleared at once, the splash property keeping the cover up over the load
+			(Startup.xml raises it again in the new profile). Kodi tests every condition before the first action runs, so the clear comes last, after LoadProfile has read the name</description>
 		<start reset="true">!String.IsEmpty(Window(home).Property(profile_switch))</start>
 		<stop>String.IsEmpty(Window(home).Property(profile_switch)) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(profile_switch),1)</stop>
 		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch))">Dialog.Close(all,true)</onstop>
-		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch))">System.LogOff</onstop>
+		<onstop condition="String.IsEqual(Window(home).Property(profile_switch),true)">System.LogOff</onstop>
+		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true) + Player.HasMedia">PlayerControl(Stop)</onstop>
+		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">SetProperty(splash,1,home)</onstop>
+		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">LoadProfile($INFO[Window(home).Property(profile_switch)],prompt)</onstop>
+		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">ClearProperty(profile_switch,home)</onstop>
 	</timer>
 
 	<timer>
