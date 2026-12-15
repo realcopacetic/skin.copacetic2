@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<variable name="texture_blur">
-		<!-- Light shows the slideshow's blur behind everything but info dialogs, Now playing and its OSD. -->
-		<value condition="$EXP[effects_light] + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(visualisation) + !Window.Is(musicosd) + !Window.Is(pictureinfo)" />
+		<value condition="$EXP[blur_slideshow_light]" />
 		<!-- Ahead of 9300 and 9400, which hold the last visit's items until this visit's serve. -->
 		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold)]</value>
 		<!-- Same radius as the base, so slide 0 resolves to the base's cache path. -->
@@ -26,7 +25,9 @@
 	<expression name="blur_hold_next">[[Window.Next(home) + String.IsEmpty(Window(home).Property(home_slideshow))] | Window.Next(videos) | Window.Next(music) | Window.Next(pictures) | Window.Next(programs) | Window.Next(games) | Window.Next(addonbrowser) | Window.Next(favouritesbrowser) | Window.Next(musicplaylist) | Window.Next(videoplaylist) | Window.Next(visualisation)] + String.IsEmpty(Window(home).Property(addoninfo_exit))</expression>
 	<!-- An action's Container(9300) reads the topmost modal dialog's; so does Window.Is. -->
 	<expression name="blur_hold_dialog">$EXP[info_dialog_visible] | Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(musicosd)</expression>
-	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression>
+	<!-- Light shows the slideshow's blur behind everything but info dialogs, Now playing and its OSD. -->
+	<expression name="blur_slideshow_light">$EXP[effects_light] + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(visualisation) + !Window.Is(musicosd)</expression>
+	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[effects_light] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression>
 	<!-- Home's Back detour through Now playing, both unloads: Home reopens on the blur it had. -->
 	<expression name="blur_hold_kept">$EXP[music_detour] | $EXP[music_detour_return]</expression>
 
@@ -287,7 +288,7 @@
 					</include>
 					<!-- A group's fadediffuse tints its children: one ladder for both copies. -->
 					<control type="group">
-						<!-- Light's plain fanart: a fixed darken where the running ladder, the hold's or the window's, has no measure. -->
+						<!-- Light's plain art (an info dialog's, Now playing's slide): a fixed darken where the running ladder has no measure. -->
 						<animation effect="fadediffuse" end="ff404040" time="transition_3x" condition="$EXP[effects_light] + [[[$PARAM[darken_condition_bridge]] + String.IsEmpty(Window(home).Property(blur_hold_darken))] | [![$PARAM[darken_condition_bridge]] + String.IsEmpty($PARAM[darken_target])]]">Conditional</animation>
 						<include content="efx_multiart_darken">
 							<param name="condition_bridge" value="$PARAM[darken_condition_bridge]" />
@@ -297,7 +298,7 @@
 							<!-- A multiplier of fadetime: the tween rides the whole crossfade. -->
 							<param name="time" value="3x" />
 						</include>
-						<!-- Light's raw fanart loads off the render thread, as a local file would decode on it. -->
+						<!-- Light's plain art loads off the render thread, as a local file would decode on it. -->
 						<include content="img_blur_copies" condition="$EXP[effects_light]">
 							<param name="background" value="true" />
 							<param name="colordiffuse" value="$PARAM[colordiffuse]" />
