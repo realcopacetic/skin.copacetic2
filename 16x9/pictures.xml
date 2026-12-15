@@ -256,6 +256,7 @@
 	<include name="grp_pictures_api">
 		<param name="condition" />
 		<param name="container" default="group" />
+		<param name="summary_wide" default="true" />
 		<definition>
 			<control type="$PARAM[container]">
 				<nested />
@@ -272,6 +273,7 @@
 					<param name="summary_height" value="$PARAM[summary_height]" />
 					<param name="summary_top" value="$PARAM[summary_top]" />
 					<param name="summary_type" value="$PARAM[summary_type]" />
+					<param name="summary_wide" value="$PARAM[summary_wide]" />
 					<param name="title_color" value="$PARAM[title_color]" />
 					<param name="title_font" value="$PARAM[title_font]" />
 					<param name="title_height" value="$PARAM[title_height]" />
@@ -294,6 +296,7 @@
 					<param name="summary_height" value="$PARAM[summary_height]" />
 					<param name="summary_top" value="$PARAM[summary_top]" />
 					<param name="summary_type" value="$PARAM[summary_type]" />
+					<param name="summary_wide" value="$PARAM[summary_wide]" />
 					<param name="title_color" value="$PARAM[title_color]" />
 					<param name="title_font" value="$PARAM[title_font]" />
 					<param name="title_height" value="$PARAM[title_height]" />
@@ -315,6 +318,7 @@
 		<param name="summary_height" />
 		<param name="summary_top" />
 		<param name="summary_type" />
+		<param name="summary_wide" />
 		<param name="title_color" default="ghosted" />
 		<param name="title_font" />
 		<param name="title_height" />
@@ -342,9 +346,21 @@
 			</control>
 			<!-- The helper cuts the summary to its lines (params_art_details); the skin's textbox default scrolls. -->
 			<control type="$PARAM[summary_type]">
-				<visible>$EXP[pictures_api_summary]</visible>
+				<visible>$EXP[pictures_api_summary] + [$PARAM[summary_wide]]</visible>
 				<top>$PARAM[summary_top]</top>
 				<width>$PARAM[width_summary]</width>
+				<height>$PARAM[summary_height]</height>
+				<aligny>$PARAM[summary_aligny]</aligny>
+				<autoscroll>false</autoscroll>
+				<label>$VAR[label_pictures_api_summary]</label>
+				<font>$PARAM[summary_font]</font>
+				<textcolor>ghosted</textcolor>
+			</control>
+			<!-- Its fallback, the picture's own description, comes uncut, so Kodi ends it at the narrow width. -->
+			<control type="$PARAM[summary_type]">
+				<visible>$EXP[pictures_api_summary] + ![$PARAM[summary_wide]]</visible>
+				<top>$PARAM[summary_top]</top>
+				<width>$PARAM[width]</width>
 				<height>$PARAM[summary_height]</height>
 				<aligny>$PARAM[summary_aligny]</aligny>
 				<autoscroll>false</autoscroll>
@@ -427,6 +443,8 @@
 	<include name="img_pictures_shaped">
 		<param name="align" />
 		<param name="aligny" />
+		<param name="fill_from" />
+		<param name="fill_to" />
 		<param name="mask_16x9" />
 		<param name="tall_left" />
 		<param name="tall_width" />
@@ -492,12 +510,22 @@
 				<param name="aligny" value="$PARAM[aligny]" />
 				<param name="from" value="1369" />
 				<param name="mask" value="diffuses/pictures_$PARAM[view]_3x2.png" />
-				<param name="to" value="1633" />
+				<param name="to" value="$PARAM[fill_from]" />
 			</include>
+			<!-- Shapes near the box's own fill it, cropped, so none falls a few pixels short. -->
+			<control type="image">
+				<visible>$EXP[pictures_shaped] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),$PARAM[fill_from]) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),$PARAM[fill_to])</visible>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="diffuses/pictures_$PARAM[view]_full.png">$VAR[texture_primary_square0]</texture>
+				<include content="ani_visible_fade1x">
+					<param name="reversible" value="true" />
+				</include>
+				<include content="ani_hidden_fade" />
+			</control>
 			<include content="img_pictures_band">
 				<param name="align" value="$PARAM[align]" />
 				<param name="aligny" value="$PARAM[aligny]" />
-				<param name="from" value="1633" />
+				<param name="from" value="$PARAM[fill_to]" />
 				<param name="mask" value="$PARAM[mask_16x9]" />
 				<param name="to" value="1886" />
 			</include>
