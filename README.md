@@ -21,7 +21,7 @@ Copacetic 2 opens its *Set up* page once after install, and it stays first in *S
 
 **On from the start.** Play next episode, skipping intros and credits, lyrics and the endless queue are on unless you turn them off, on the page or in *Player*. Play next follows library episodes only: if you stream episodes from add-ons, use Up Next instead. With Up Next or CU LRC Lyrics on too, Copacetic 2 asks once, back on Home, which to keep.
 
-**Home.** The *Main menu* row opens the menu editor, as *Home & menus* does.
+**Home.** The *Main menu* row opens the menu editor, as *General* does.
 
 ### File map
 ---

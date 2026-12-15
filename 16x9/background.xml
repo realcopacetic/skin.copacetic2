@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<variable name="texture_blur">
-		<value condition="$EXP[blur_slideshow_light]" />
+		<value condition="$EXP[blur_slideshow_only]" />
 		<!-- Ahead of 9300 and 9400, which hold the last visit's items until this visit's serve. -->
 		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold)]</value>
 		<!-- Same radius as the base, so slide 0 resolves to the base's cache path. -->
@@ -17,8 +17,8 @@
 		<value>$INFO[Container(9300).ListItem.Art(background_darken)]</value>
 	</variable>
 
-	<!-- At Light an info dialog's rail serves no blur, so the dialog item's published blur holds. -->
-	<expression name="blur_payload">!String.IsEmpty(Container(9300).ListItem.Art(background)) + [!$EXP[infoscreen_context] | $EXP[infoscreen_floor_current]] + ![$EXP[effects_light] + $EXP[infoscreen_rail_art]]</expression>
+	<!-- With the slideshow background an info dialog's rail serves no blur, so the dialog item's published blur holds. -->
+	<expression name="blur_payload">!String.IsEmpty(Container(9300).ListItem.Art(background)) + [!$EXP[infoscreen_context] | $EXP[infoscreen_floor_current]] + ![$EXP[effects_slideshow_blur] + $EXP[infoscreen_rail_art]]</expression>
 	<expression name="blur_held">$EXP[blur_hold] + ![!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))]</expression>
 	<!-- Window.Is reads the window the condition runs in, so only a window's own mounts. -->
 	<expression name="blur_hold">!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(musicosd)</expression>
@@ -26,9 +26,9 @@
 	<expression name="blur_hold_next">[[Window.Next(home) + String.IsEmpty(Window(home).Property(home_slideshow))] | Window.Next(videos) | Window.Next(music) | Window.Next(pictures) | Window.Next(programs) | Window.Next(games) | Window.Next(addonbrowser) | Window.Next(favouritesbrowser) | Window.Next(musicplaylist) | Window.Next(videoplaylist) | Window.Next(visualisation)] + String.IsEmpty(Window(home).Property(addoninfo_exit))</expression>
 	<!-- An action's Container(9300) reads the topmost modal dialog's; so does Window.Is. -->
 	<expression name="blur_hold_dialog">$EXP[info_dialog_visible] | Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(musicosd)</expression>
-	<!-- Light shows the slideshow's blur behind everything but info dialogs, Now playing and its OSD. -->
-	<expression name="blur_slideshow_light">$EXP[effects_light] + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(visualisation) + !Window.Is(musicosd)</expression>
-	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[effects_light] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression>
+	<!-- The slideshow background shows its blur behind everything but info dialogs, Now playing and its OSD. -->
+	<expression name="blur_slideshow_only">$EXP[effects_slideshow_blur] + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(visualisation) + !Window.Is(musicosd)</expression>
+	<expression name="blur_handover">$EXP[blur_hold_next] + !$EXP[effects_slideshow_blur] + !$EXP[backstage_slideshow] + [!Window.Is(visualisation) | Control.IsVisible(5322)] + [!String.IsEmpty(Container(9300).ListItem.Art(background)) | $EXP[blur_held]]</expression>
 	<!-- Home's Back detour through Now playing, both unloads: Home reopens on the blur it had. -->
 	<expression name="blur_hold_kept">$EXP[music_detour] | $EXP[music_detour_return]</expression>
 
@@ -109,7 +109,7 @@
 		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=120,790,840,200&amp;background_darken_source=clearlogo:1.5&amp;background_ratio=5</value>
 	</variable>
 
-	<!-- A window's own backdrop serve; Light serves none, so the slideshow's blur shows. -->
+	<!-- A window's own backdrop serve; the slideshow background serves none, so the slideshow's blur shows. -->
 	<variable name="params_background_window">
 		<value>$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 	</variable>
@@ -289,8 +289,8 @@
 					</include>
 					<!-- A group's fadediffuse tints its children: one ladder for both copies. -->
 					<control type="group">
-						<!-- Light's plain art (an info dialog's, Now playing's slide): a fixed darken where the running ladder has no measure. -->
-						<animation effect="fadediffuse" end="ff404040" time="transition_3x" condition="$EXP[effects_light] + [[[$PARAM[darken_condition_bridge]] + String.IsEmpty(Window(home).Property(blur_hold_darken))] | [![$PARAM[darken_condition_bridge]] + String.IsEmpty($PARAM[darken_target])]]">Conditional</animation>
+						<!-- The slideshow background's plain art (an info dialog's, Now playing's slide): a fixed darken where the running ladder has no measure. -->
+						<animation effect="fadediffuse" end="ff404040" time="transition_3x" condition="$EXP[effects_slideshow_blur] + [[[$PARAM[darken_condition_bridge]] + String.IsEmpty(Window(home).Property(blur_hold_darken))] | [![$PARAM[darken_condition_bridge]] + String.IsEmpty($PARAM[darken_target])]]">Conditional</animation>
 						<include content="efx_multiart_darken">
 							<param name="condition_bridge" value="$PARAM[darken_condition_bridge]" />
 							<param name="condition_multiart" value="$PARAM[darken_condition_multiart]" />
@@ -299,8 +299,8 @@
 							<!-- A multiplier of fadetime: the tween rides the whole crossfade. -->
 							<param name="time" value="3x" />
 						</include>
-						<!-- Light's plain art loads off the render thread, as a local file would decode on it. -->
-						<include content="img_blur_copies" condition="$EXP[effects_light]">
+						<!-- The slideshow background's plain art loads off the render thread, as a local file would decode on it. -->
+						<include content="img_blur_copies" condition="$EXP[effects_slideshow_blur]">
 							<param name="background" value="true" />
 							<param name="colordiffuse" value="$PARAM[colordiffuse]" />
 							<param name="colordiffuse_0x" value="$PARAM[colordiffuse_0x]" />
@@ -310,7 +310,7 @@
 							<param name="resident" value="$PARAM[resident]" />
 							<param name="texture" value="$PARAM[texture]" />
 						</include>
-						<include content="img_blur_copies" condition="!$EXP[effects_light]">
+						<include content="img_blur_copies" condition="!$EXP[effects_slideshow_blur]">
 							<param name="background" value="false" />
 							<param name="colordiffuse" value="$PARAM[colordiffuse]" />
 							<param name="colordiffuse_0x" value="$PARAM[colordiffuse_0x]" />
@@ -389,7 +389,7 @@
 				<visible>[$PARAM[visible]] + !String.IsEmpty(Window(home).Property(background_blur_$PARAM[key]))</visible>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true">$INFO[Window(home).Property(background_blur_$PARAM[key])]</texture>
-				<animation effect="fadediffuse" end="ff404040" time="0" condition="$EXP[effects_light] + String.IsEmpty(Window(home).Property(background_darken_$PARAM[key]))">Conditional</animation>
+				<animation effect="fadediffuse" end="ff404040" time="0" condition="$EXP[effects_slideshow_blur] + String.IsEmpty(Window(home).Property(background_darken_$PARAM[key]))">Conditional</animation>
 				<include content="efx_art_darken">
 					<param name="target" value="Window(home).Property(background_darken_$PARAM[key])" />
 					<param name="time" value="0x" />
