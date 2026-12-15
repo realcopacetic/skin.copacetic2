@@ -274,6 +274,8 @@
 
 	<!-- The views' own blur params, so their cached blurs serve here; the art URL goes last, as over a modal only a read its URL vouches for stands. -->
 	<variable name="content_preview_backdrop">
+		<!-- The slideshow background serves no item blur: the backdrop is the slideshow's, as behind the views. -->
+		<value condition="$EXP[effects_slideshow_blur]">none</value>
 		<value condition="!$EXP[preview_ready]">wait</value>
 		<!-- A stub's art is a blank item, so the last row's blur goes and the authored one shows. -->
 		<value condition="$EXP[preview_backdrop_stub]">none</value>
@@ -1437,53 +1439,59 @@
 			<control type="image">
 				<texture diffuse="$PARAM[diffuse]">common/black.png</texture>
 			</control>
-			<!-- Only the authored file, unlike img_splash_blur, whose helper copy would differ from the stubs' art. -->
-			<control type="image">
-				<visible>$EXP[preview_backdrop_stub] + $EXP[preview_ready]</visible>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture colordiffuse="ff808080" diffuse="$PARAM[diffuse]">backgrounds/splash_blur.jpg</texture>
-				<!-- Reversible, so a refetch between stub rows turns back from where it is, not from black (CGUIControl::QueueAnimation). -->
-				<include content="ani_{type}_fade">
-					<param name="end" value="0" />
-					<param name="reversible" value="true" />
-					<param name="start" value="100" />
-					<param name="time" value="0.5x" />
-					<param name="type" value="Hidden" />
-				</include>
-				<include content="ani_{type}_fade">
-					<param name="reversible" value="true" />
-					<param name="time" value="3x" />
-					<param name="type" value="Visible" />
-				</include>
-			</control>
-			<control type="image">
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="$PARAM[diffuse]">$INFO[Container(9370).ListItem.Art(background)]</texture>
-				<fadetime>transition_3x</fadetime>
-				<include content="efx_art_darken">
-					<param name="target" value="Container(9370).ListItem.Art(background_darken)" />
-					<param name="time" value="3x" />
-				</include>
-			</control>
-			<!-- The stub's fades, as the blurs land over 3x: an instant grain would sit on the bare plate. -->
-			<control type="group">
-				<visible>[$EXP[preview_backdrop_stub] + $EXP[preview_ready]] | !String.IsEmpty(Container(9370).ListItem.Art(background))</visible>
-				<include content="ani_{type}_fade">
-					<param name="end" value="0" />
-					<param name="reversible" value="true" />
-					<param name="start" value="100" />
-					<param name="time" value="0.5x" />
-					<param name="type" value="Hidden" />
-				</include>
-				<include content="ani_{type}_fade">
-					<param name="reversible" value="true" />
-					<param name="time" value="3x" />
-					<param name="type" value="Visible" />
-				</include>
-				<include content="img_blur_grain">
-					<param name="diffuse" value="$PARAM[diffuse]" />
-				</include>
-			</control>
+			<!-- The slideshow background shows the slideshow's blur, as behind the views, so the item blur and the stubs' art aren't built. -->
+			<include content="img_blur_slideshow" condition="$EXP[effects_slideshow_blur]">
+				<param name="diffuse" value="$PARAM[diffuse]" />
+			</include>
+			<include content="blk_nested" condition="!$EXP[effects_slideshow_blur]">
+				<!-- Only the authored file, unlike img_splash_blur, whose helper copy would differ from the stubs' art. -->
+				<control type="image">
+					<visible>$EXP[preview_backdrop_stub] + $EXP[preview_ready]</visible>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture colordiffuse="ff808080" diffuse="$PARAM[diffuse]">backgrounds/splash_blur.jpg</texture>
+					<!-- Reversible, so a refetch between stub rows turns back from where it is, not from black (CGUIControl::QueueAnimation). -->
+					<include content="ani_{type}_fade">
+						<param name="end" value="0" />
+						<param name="reversible" value="true" />
+						<param name="start" value="100" />
+						<param name="time" value="0.5x" />
+						<param name="type" value="Hidden" />
+					</include>
+					<include content="ani_{type}_fade">
+						<param name="reversible" value="true" />
+						<param name="time" value="3x" />
+						<param name="type" value="Visible" />
+					</include>
+				</control>
+				<control type="image">
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="$PARAM[diffuse]">$INFO[Container(9370).ListItem.Art(background)]</texture>
+					<fadetime>transition_3x</fadetime>
+					<include content="efx_art_darken">
+						<param name="target" value="Container(9370).ListItem.Art(background_darken)" />
+						<param name="time" value="3x" />
+					</include>
+				</control>
+				<!-- The stub's fades, as the blurs land over 3x: an instant grain would sit on the bare plate. -->
+				<control type="group">
+					<visible>[$EXP[preview_backdrop_stub] + $EXP[preview_ready]] | !String.IsEmpty(Container(9370).ListItem.Art(background))</visible>
+					<include content="ani_{type}_fade">
+						<param name="end" value="0" />
+						<param name="reversible" value="true" />
+						<param name="start" value="100" />
+						<param name="time" value="0.5x" />
+						<param name="type" value="Hidden" />
+					</include>
+					<include content="ani_{type}_fade">
+						<param name="reversible" value="true" />
+						<param name="time" value="3x" />
+						<param name="type" value="Visible" />
+					</include>
+					<include content="img_blur_grain">
+						<param name="diffuse" value="$PARAM[diffuse]" />
+					</include>
+				</control>
+			</include>
 		</control>
 	</include>
 
