@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<variable name="texture_blur">
+		<!-- Light shows the slideshow's blur behind everything but info dialogs, Now playing and its OSD. -->
+		<value condition="$EXP[effects_light] + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(visualisation) + !Window.Is(musicosd) + !Window.Is(pictureinfo)" />
 		<!-- Ahead of 9300 and 9400, which hold the last visit's items until this visit's serve. -->
 		<value condition="$EXP[blur_held]">$INFO[Window(home).Property(blur_hold)]</value>
 		<!-- Same radius as the base, so slide 0 resolves to the base's cache path. -->
@@ -92,28 +94,21 @@
 		</definition>
 	</include>
 
-	<!-- Light's slide is the plain fanart: the helper publishes it as the blur. -->
 	<variable name="slideshow_artwork_params_away">
-		<value condition="$EXP[effects_light]">background_blur=false&amp;background_darken=false&amp;background_plain=true</value>
 		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_ratio=5</value>
 	</variable>
 
-	<!-- Light's menu and idle mode keep the measure: their sharp fanart was never blurred. -->
 	<variable name="slideshow_artwork_params_menu">
-		<value condition="$EXP[effects_light] + String.IsEqual(Skin.String(menu_style),vertical)">background_blur=false&amp;background_darken=true&amp;background_darken_rects=240,140,960,800&amp;background_plain=true&amp;background_ratio=5</value>
-		<value condition="$EXP[effects_light]">background_blur=false&amp;background_darken=true&amp;background_darken_rects=0,480,1920,120&amp;background_plain=true&amp;background_ratio=5</value>
 		<value condition="String.IsEqual(Skin.String(menu_style),vertical)">background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=240,140,960,800&amp;background_ratio=5</value>
 		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,480,1920,120&amp;background_ratio=5</value>
 	</variable>
 
 	<variable name="slideshow_artwork_params_screensaver">
-		<value condition="$EXP[effects_light]">background_blur=false&amp;background_darken=true&amp;background_darken_rects=120,790,840,200&amp;background_darken_source=clearlogo:1.5&amp;background_plain=true&amp;background_ratio=5</value>
 		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=120,790,840,200&amp;background_darken_source=clearlogo:1.5&amp;background_ratio=5</value>
 	</variable>
 
-	<!-- A window's own backdrop serve: Light's is the plain art, under img_blur_background's fixed darken. -->
+	<!-- A window's own backdrop serve; Light serves none, so the slideshow's blur shows. -->
 	<variable name="params_background_window">
-		<value condition="$EXP[effects_light]">background_darken=false&amp;background_plain=true</value>
 		<value>$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5</value>
 	</variable>
 
@@ -201,56 +196,32 @@
 				</control>
 				<!-- A group's fadediffuse tints its children: one ladder covers both slides. -->
 				<control type="group">
-					<!-- Light's plain slide away from Home: a fixed darken where no measure lands. -->
-					<animation effect="fadediffuse" end="ff404040" time="transition_3x" condition="$EXP[effects_light] + String.IsEmpty(Window(home).Property(slideshow_darken))">Conditional</animation>
 					<include content="efx_art_darken">
 						<param name="target" value="Window(home).Property(slideshow_darken)" />
 						<param name="time" value="3x" />
 					</include>
-					<!-- Light's raw fanart loads off the render thread, as a local file would decode on it. -->
-					<include content="img_slideshow_copies" condition="$EXP[effects_light]">
-						<param name="background" value="true" />
-						<param name="diffuse" value="$PARAM[diffuse]" />
-						<param name="fadetime_0x" value="1" />
-						<param name="hold" value="$PARAM[hold]" />
-						<param name="resident" value="$PARAM[resident]" />
-					</include>
-					<include content="img_slideshow_copies" condition="!$EXP[effects_light]">
-						<param name="background" value="false" />
-						<param name="diffuse" value="$PARAM[diffuse]" />
-						<param name="fadetime_0x" value="0" />
-						<param name="hold" value="$PARAM[hold]" />
-						<param name="resident" value="$PARAM[resident]" />
-					</include>
+					<control type="image">
+						<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture diffuse="$PARAM[diffuse]">$INFO[Window(home).Property(slideshow_blur)]</texture>
+						<include content="ani_{type}_fade">
+							<param name="condition" value="$PARAM[hold]" />
+							<param name="time" value="3x" />
+							<param name="type" value="Visible" />
+						</include>
+					</control>
+					<control type="image">
+						<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture diffuse="$PARAM[diffuse]">$INFO[Window(home).Property(slideshow_blur)]</texture>
+						<fadetime>transition_3x</fadetime>
+					</control>
 				</control>
 				<include content="img_blur_grain">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="visible" value="[$PARAM[grain]] + [$PARAM[resident]]" />
 				</include>
 				<nested />
-			</control>
-		</definition>
-	</include>
-
-	<include name="img_slideshow_copies">
-		<definition>
-			<control type="image">
-				<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="$PARAM[background]" diffuse="$PARAM[diffuse]" fallback="special://masterprofile/addon_data/script.copacetic.helper/splash.jpg">$INFO[Window(home).Property(slideshow_blur)]</texture>
-				<!-- A lazy load's 1 ms crossfade keeps the old texture until the new one is ready. -->
-				<fadetime>$PARAM[fadetime_0x]</fadetime>
-				<include content="ani_{type}_fade">
-					<param name="condition" value="$PARAM[hold]" />
-					<param name="time" value="3x" />
-					<param name="type" value="Visible" />
-				</include>
-			</control>
-			<control type="image">
-				<visible>!String.IsEmpty(Window(home).Property(slideshow_blur)) + [$PARAM[resident]]</visible>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="$PARAM[background]" diffuse="$PARAM[diffuse]" fallback="special://masterprofile/addon_data/script.copacetic.helper/splash.jpg">$INFO[Window(home).Property(slideshow_blur)]</texture>
-				<fadetime>transition_3x</fadetime>
 			</control>
 		</definition>
 	</include>
@@ -435,8 +406,6 @@
 				<aspectratio>scale</aspectratio>
 				<texture background="true">$INFO[Window(home).Property(slideshow_fanart)]</texture>
 				<fadetime>transition_3x</fadetime>
-				<!-- Light's plain slide: a fixed darken where no measure lands. -->
-				<animation effect="fadediffuse" end="ff404040" time="transition_3x" condition="$EXP[effects_light] + String.IsEmpty(Window(home).Property(slideshow_darken))">Conditional</animation>
 				<include content="ani_windowopen/close_fade1x">
 					<param name="close_time" value="1x" />
 					<param name="delay" value="0.5x" />
