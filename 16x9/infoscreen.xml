@@ -81,6 +81,8 @@
 	<!-- Alpha only, not visibility, so the tabs can still take focus from the rails. -->
 	<include name="blk_infoscreen_page">
 		<param name="addon" default="false" />
+		<!-- False: movie info draws its tabs itself, after the trailer whose ladder spills over them. -->
+		<param name="tabs" default="true" />
 		<param name="window" />
 		<definition>
 			<control type="group">
@@ -104,8 +106,8 @@
 				<include content="blk_infoscreen_manage" condition="$PARAM[addon]">
 					<param name="items" value="addoninfo_manage_items" />
 				</include>
-				<include content="blk_infoscreen_tabs" condition="!$PARAM[addon]" />
-				<include content="blk_infoscreen_tabs" condition="$PARAM[addon]">
+				<include content="blk_infoscreen_tabs" condition="!$PARAM[addon] + $PARAM[tabs]" />
+				<include content="blk_infoscreen_tabs" condition="$PARAM[addon] + $PARAM[tabs]">
 					<param name="buttons" value="blk_addoninfo_kodi_buttons" />
 					<!-- 13 is Kodi's radio button; the Auto-update row's toggle passes through. -->
 					<param name="expanded" value="!Control.HasFocus(4613) + !Control.HasFocus(4615) + !Control.HasFocus(13)" />
@@ -3132,6 +3134,7 @@
 			<include content="efx_txt_entrance" />
 			<include content="tpl_videowindow_inset">
 				<param name="height" value="panorama_fanart_focus_height" />
+				<param name="ladder" value="true" />
 				<param name="left" value="panorama_fanart_posx0" />
 				<param name="playing" value="$EXP[infoscreen_trailer_playing]" />
 				<param name="top" value="panorama_fanart_focus_top" />
@@ -3151,15 +3154,17 @@
 					<param name="playing" value="$EXP[infoscreen_trailer_playing]" />
 				</include>
 			</control>
-			<!-- Covers the trailer ladder's zoom (x1.469) beside and below the berth; not above, where the tabs draw first. -->
+			<!-- Full screen for the trailer ladder's top zoom (x1.469); movie info draws its tabs after it. -->
 			<include content="blk_view_mask">
 				<param name="ani_visible" value="ani_conditional_fade0x" />
 				<param name="diffuse" value="masks/panorama_fanart.png" />
 				<param name="hide_on_trailer_playing" value="false" />
-				<param name="mask_height" value="930" />
+				<param name="mask_height" value="1080" />
 				<param name="mask_left" value="0" />
-				<param name="mask_top" value="150" />
+				<param name="mask_top" value="0" />
 				<param name="mask_width" value="1920" />
+				<!-- The return's first frames show the zoomed video before onload sets playing. -->
+				<param name="raise" value="$EXP[infoscreen_trailer_resume]" />
 				<param name="visible" value="$EXP[infoscreen_trailer_ours]" />
 			</include>
 		</control>
