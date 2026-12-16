@@ -38,6 +38,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float d = abs(y - here) / sqrt(1.0 + slope * slope);
   float halfwidth = WIDTH * 0.5 / 1080.0;
   float edge = max(px, 1.0 / 1080.0);
-  float a = 1.0 - smoothstep(halfwidth, halfwidth + edge, d);
+  // The soft edge straddles the width, so the line reads WIDTH wide, not WIDTH + 2.
+  float a = 1.0 - smoothstep(halfwidth - edge * 0.5, halfwidth + edge * 0.5, d);
   fragColor = vec4(LINE * a, 1.0);
 }
