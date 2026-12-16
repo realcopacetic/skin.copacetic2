@@ -7,6 +7,8 @@
 	<expression name="visualisation_waveform">Skin.HasSetting(waveform_background) + [String.IsEqual(Visualisation.Name,Waveform) | $EXP[visualisation_shadertoy]]</expression>
 	<!-- The skin's own line or spectrum (extras/shaders/waveform_*.glsl), run by Shadertoy. -->
 	<expression name="visualisation_shadertoy">String.IsEqual(Visualisation.Name,Shadertoy)</expression>
+	<!-- A style along the bottom (extras/shaders/waveform_*.glsl) would run behind Up next's lines. -->
+	<expression name="visualisation_bottom_style">$EXP[visualisation_shadertoy] + [String.IsEqual(Skin.String(waveform_style),spectrum) | String.IsEqual(Skin.String(waveform_style),both) | String.IsEqual(Skin.String(waveform_style),horizon)]</expression>
 	<!-- A music OSD rail has focus, the OSD not closing: System.CurrentControlId reads the topmost modal dialog, from any window. -->
 	<expression name="visualisation_rails">Window.IsActive(musicosd) + Window.IsModalDialogTopmost(musicosd) + $EXP[musicosd_rail_focused]</expression>
 	<!-- The timer stops on a 500 ms tick, so the live rails test ends the cover the frame a rail loses focus. -->
@@ -402,6 +404,31 @@
 					<param name="label" value="$INFO[MusicPlayer.offset(1).Artist]" />
 					<param name="width" value="450" />
 				</include>
+			</control>
+			<!-- Glass: the screen's blur at full strength under the card; clipped square, the ring rounds it. -->
+			<control type="grouplist">
+				<left>1185</left>
+				<top>945</top>
+				<width>720</width>
+				<height>120</height>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$EXP[visualisation_bottom_style]" />
+				</include>
+				<control type="group">
+					<left>-1185</left>
+					<top>-945</top>
+					<width>1920</width>
+					<height>1080</height>
+					<include content="img_blur_slideshow">
+						<param name="grain" value="false" />
+					</include>
+					<include content="img_blur_background">
+						<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_light]" />
+						<param name="entry_condition" value="!$EXP[blur_hold]" />
+						<param name="window_fades" value="true" />
+					</include>
+				</control>
 			</control>
 			<include content="blk_hud_shell">
 				<param name="background_flat" value="false" />
