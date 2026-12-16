@@ -1,5 +1,5 @@
 // Copacetic's waveform for Kodi's Shadertoy visualiser: one line, both channels mixed,
-// across the middle half of the screen. Shadertoy draws every pixel opaque, so the
+// across the middle quarter of the screen. Shadertoy draws every pixel opaque, so the
 // skin lays two blur copies over it, 95% together (16x9/visualisation.xml).
 
 // Android's mediump can be 16-bit: too coarse for a 2 px line across 1920.
@@ -8,10 +8,10 @@ precision highp float;
 #endif
 
 // Tuning, at 1080 lines: the band's half height, the line's width and colour.
-#define BAND 0.25
-#define GAIN 1.6
+#define BAND 0.125
+#define GAIN 1.2
 #define WIDTH 2.0
-#define SMOOTH 2.0
+#define SMOOTH 6.0
 #define LINE vec3(0.941, 0.937, 0.937)
 
 // Mixed samples sit on the audio texture's second row, 128/255 for silence (8-bit).
