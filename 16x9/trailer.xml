@@ -105,9 +105,34 @@
 				<control type="image">
 					<texture colordiffuse="letterbox">common/white.png</texture>
 				</control>
-				<control type="videowindow" />
+				<!-- Clips the ladder's zoom to the berth where Kodi clips video; the view masks cover it elsewhere. -->
+				<control type="grouplist">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<control type="videowindow">
+						<width>$PARAM[width]</width>
+						<height>$PARAM[height]</height>
+						<include content="efx_trailer_zoom_ladder" />
+					</control>
+				</control>
 			</control>
 		</definition>
+	</include>
+
+	<!-- The helper's zoom=ladder steps, coarse x fine: Kodi's own zoom misses an inset video on Android's Surface renderer. -->
+	<include name="efx_trailer_zoom_ladder">
+		<animation effect="zoom" end="109" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_coarse),109)">Conditional</animation>
+		<animation effect="zoom" end="118" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_coarse),118)">Conditional</animation>
+		<animation effect="zoom" end="127" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_coarse),127)">Conditional</animation>
+		<animation effect="zoom" end="136" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_coarse),136)">Conditional</animation>
+		<animation effect="zoom" end="101" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),101)">Conditional</animation>
+		<animation effect="zoom" end="102" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),102)">Conditional</animation>
+		<animation effect="zoom" end="103" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),103)">Conditional</animation>
+		<animation effect="zoom" end="104" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),104)">Conditional</animation>
+		<animation effect="zoom" end="105" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),105)">Conditional</animation>
+		<animation effect="zoom" end="106" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),106)">Conditional</animation>
+		<animation effect="zoom" end="107" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),107)">Conditional</animation>
+		<animation effect="zoom" end="108" center="auto" condition="String.IsEqual(Window(home).Property(trailer_zoom_fine),108)">Conditional</animation>
 	</include>
 
 	<include name="btn_trailer">
@@ -121,14 +146,14 @@
 			<!-- One Focus animation per button, as Unfocus resets only the first one. -->
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="[$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer_info=Container(9000).ListItem.Trailer,item_info=Container(9000).ListItem.Label,"focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]],measure=true,window=$PARAM[window],"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[$PARAM[item]]")</onfocus>
+				<onfocus condition="[$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer_info=Container(9000).ListItem.Trailer,item_info=Container(9000).ListItem.Label,"focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]],measure=true,zoom=ladder,window=$PARAM[window],"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[$PARAM[item]]")</onfocus>
 				<!-- Whole k=v token quoted and last: titles carry commas, a lone quote joins. -->
 				<onfocus condition="[$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,$ESCINFO[$PARAM[item]],home)</onfocus>
 				<animation effect="slide" end="0,0" time="transition_12x" reversible="false">Focus</animation>
 			</control>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="![$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer_info=Container(9000).ListItem.Trailer,item_info=Container(9000).ListItem.Label,"focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]],measure=true,window=$PARAM[window],"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[$PARAM[item]]")</onfocus>
+				<onfocus condition="![$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">RunScript(script.copacetic.helper,action=play_trailer,trailer_info=Container(9000).ListItem.Trailer,item_info=Container(9000).ListItem.Label,"focus_ids=$PARAM[focus_ids]",source_prefix=$PARAM[source_prefix],viewport=$VAR[trailer_viewport_$PARAM[window]],measure=true,zoom=ladder,window=$PARAM[window],"trailer=$INFO[Container(9000).ListItem.Trailer]","item=$INFO[$PARAM[item]]")</onfocus>
 				<onfocus condition="![$EXP[layout_reel_active]] + [$PARAM[enabled]] + String.IsEqual(Container(9000).ListItem.Label,$PARAM[item]) + [!Player.HasMedia | $EXP[trailer_file_match] | String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_request))] + [$PARAM[modal]] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)] + !String.IsEqual(Window(home).Property(trailer_played_item),$PARAM[item])">SetProperty(trailer_played_item,$ESCINFO[$PARAM[item]],home)</onfocus>
 				<animation effect="slide" end="0,0" time="transition_6x" reversible="false">Focus</animation>
 			</control>
