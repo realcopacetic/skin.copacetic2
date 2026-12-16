@@ -245,11 +245,37 @@
 		A grouplist only links its direct children, and these buttons sit in groups, so each names
 		its neighbours; Kodi walks on past a hidden one's own onleft/onright. -->
 	<include name="grp_clock_profiles">
+		<!-- One right-aligned slot left of the pictures holds the focused profile's name, so the row
+			never reflows as focus moves; the names cross-fade. -->
+		<control type="group">
+			<visible>$EXP[profiles_several]</visible>
+			<width>360</width>
+			<height>150</height>
+			<include content="txt_clock_profile_name">
+				<param name="id" value="3711" />
+				<param name="label" value="$INFO[Window(home).Property(other_profile.1.label)]" />
+			</include>
+			<include content="txt_clock_profile_name">
+				<param name="id" value="3712" />
+				<param name="label" value="$INFO[Window(home).Property(other_profile.2.label)]" />
+			</include>
+			<include content="txt_clock_profile_name">
+				<param name="id" value="3713" />
+				<param name="label" value="$INFO[Window(home).Property(other_profile.3.label)]" />
+			</include>
+			<include content="txt_clock_profile_name">
+				<param name="id" value="3714" />
+				<param name="label" value="$INFO[Window(home).Property(other_profile.4.label)]" />
+			</include>
+			<include content="txt_clock_profile_name">
+				<param name="id" value="3710" />
+				<param name="label" value="$INFO[System.ProfileName]" />
+			</include>
+		</control>
 		<include content="grp_clock_profile">
 			<param name="id" value="3711" />
 			<param name="onleft" value="3700" />
 			<param name="onright" value="3712" />
-			<param name="label" value="$INFO[Window(home).Property(other_profile.1.label)]" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.1.thumb)]" />
 			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.1.label))" />
 			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.1.label)],home)" />
@@ -258,7 +284,6 @@
 			<param name="id" value="3712" />
 			<param name="onleft" value="3711" />
 			<param name="onright" value="3713" />
-			<param name="label" value="$INFO[Window(home).Property(other_profile.2.label)]" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.2.thumb)]" />
 			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.2.label))" />
 			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.2.label)],home)" />
@@ -267,7 +292,6 @@
 			<param name="id" value="3713" />
 			<param name="onleft" value="3712" />
 			<param name="onright" value="3714" />
-			<param name="label" value="$INFO[Window(home).Property(other_profile.3.label)]" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.3.thumb)]" />
 			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.3.label))" />
 			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.3.label)],home)" />
@@ -276,7 +300,6 @@
 			<param name="id" value="3714" />
 			<param name="onleft" value="3713" />
 			<param name="onright" value="3710" />
-			<param name="label" value="$INFO[Window(home).Property(other_profile.4.label)]" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.4.thumb)]" />
 			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.4.label))" />
 			<param name="onclick" value="SetProperty(profile_switch,$INFO[Window(home).Property(other_profile.4.label)],home)" />
@@ -287,34 +310,39 @@
 			<param name="id" value="3710" />
 			<param name="onleft" value="3714" />
 			<param name="onright" value="noop" />
-			<param name="label" value="$INFO[System.ProfileName]" />
 			<param name="thumb" value="$INFO[System.ProfileThumb]" />
 			<param name="visible" value="$EXP[profiles_several]" />
 			<param name="onclick" value="SetProperty(profile_switch,true,home)" />
 		</include>
 	</include>
 
-	<!-- The name shows only beside the focused picture; another profile is smaller and dimmed until focused. -->
+	<include name="txt_clock_profile_name">
+		<param name="id" />
+		<param name="label" />
+		<definition>
+			<control type="label">
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<width>360</width>
+				<height>150</height>
+				<align>right</align>
+				<label>$PARAM[label]</label>
+				<font>chrome</font>
+				<textcolor>ghosted</textcolor>
+				<include content="ani_visible_fade1x" />
+			</control>
+		</definition>
+	</include>
+
+	<!-- Another profile is dimmed until focused, at full size like yours. -->
 	<include name="grp_clock_profile">
 		<param name="dim" default="true" />
 		<param name="id" />
-		<param name="label" />
 		<param name="onclick" />
 		<param name="onleft" />
 		<param name="onright" />
 		<param name="thumb" />
 		<param name="visible" />
 		<definition>
-			<control type="label">
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<left>20</left>
-				<width>auto</width>
-				<height>150</height>
-				<label>$PARAM[label]</label>
-				<font>chrome</font>
-				<textcolor>ghosted</textcolor>
-				<include content="ani_visible_fade1x" />
-			</control>
 			<control type="group">
 				<visible>$PARAM[visible]</visible>
 				<left>20</left>
@@ -325,7 +353,6 @@
 					<width>60</width>
 					<height>60</height>
 					<texture diffuse="diffuses/profile_chip.png" fallback="DefaultUser.png">$PARAM[thumb]</texture>
-					<animation effect="zoom" start="100" end="80" center="auto" time="transition_1x" tween="sine" easing="inout" condition="[$PARAM[dim]] + !Control.HasFocus($PARAM[id])">Conditional</animation>
 					<animation effect="fade" start="100" end="75" time="transition_1x" tween="sine" easing="inout" condition="[$PARAM[dim]] + !Control.HasFocus($PARAM[id])">Conditional</animation>
 				</control>
 				<control type="image">
