@@ -7,12 +7,16 @@
 	<expression name="home_detour_landing">Control.IsVisible(5308)</expression>
 
 	<include name="atr_window_loads">
+		<param name="first_open" default="true" />
 		<param name="refresh_root" default="false" />
 		<param name="secondary" default="false" />
 		<param name="trailer" default="false" />
 		<param name="window" />
 		<definition>
 			<include content="atr_loads_$PARAM[window]" />
+			<include content="atr_first_open" condition="$PARAM[first_open]">
+				<param name="window" value="$PARAM[window]" />
+			</include>
 			<!-- A bare protocol root has no parent: re-list it, or Back lands on an empty root. -->
 			<onload condition="$PARAM[refresh_root] + String.EndsWith(Container.FolderPath,://)">Container.Refresh</onload>
 			<onunload condition="!String.IsEmpty(Window(home).Property(folder_path))">ClearProperty(folder_path,home)</onunload>
@@ -51,6 +55,16 @@
 			</include>
 			<include content="atr_trailer_window_stop" condition="$PARAM[trailer]" />
 			<include content="atr_secondary_window_reset" condition="$PARAM[secondary]" />
+		</definition>
+	</include>
+
+	<!-- A window's first open in a session reads its XML on the main thread (1.2 s for MyVideoNav on the Shield), and the next
+		second runs at about 8 fps, so tpl_vues' entrance would land in a frame or two: first_open holds it for the helper's first answer. -->
+	<include name="atr_first_open">
+		<definition>
+			<onload condition="String.IsEmpty(Window(home).Property(opened_$PARAM[window]))">SetProperty(first_open,1,home)</onload>
+			<onload condition="String.IsEmpty(Window(home).Property(opened_$PARAM[window]))">SetProperty(opened_$PARAM[window],1,home)</onload>
+			<onunload condition="!String.IsEmpty(Window(home).Property(first_open))">ClearProperty(first_open,home)</onunload>
 		</definition>
 	</include>
 
