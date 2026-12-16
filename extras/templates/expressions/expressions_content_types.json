@@ -20,7 +20,10 @@
     },
     "art_{item}_include_listings_{window}": {
       "items": [ "fanart", "poster", "square" ],
-      "rules": [ { "condition": "equals({layout}, listings) + equals({art}, {item})", "type": "assign", "value": "true" } ]
+      "rules": [
+        { "condition": "equals({layout}, listings) + equals({art}, {item})", "type": "assign", "value": "true" },
+        { "condition": "equals({short_lists}, true) + equals({art}, {item})", "type": "assign", "value": "true" }
+      ]
     },
     "art_{item}_include_reel_{window}": {
       "items": [ "poster", "square" ],
@@ -96,11 +99,27 @@
         }
       ]
     },
+    "short_list_{content_type}": {
+      "note": "Fewer items than the layout shows at once, unfiltered (a filter keeps the view). Read by the view containers' visibility, which Kodi checks as the listing lands.",
+      "filter": "equals({short_lists}, true)",
+      "rules": [
+        { "condition": "equals({layout}, list)", "type": "assign", "value": "!Container.Filtered + !$EXP[video_items_atleast_11]" },
+        { "condition": "equals({layout}, showcase)", "type": "assign", "value": "!Container.Filtered + !$EXP[video_items_atleast_4]" },
+        { "condition": "equals({layout}, reel)", "type": "assign", "value": "!Container.Filtered + !$EXP[video_items_atleast_5]" },
+        { "condition": "equals({layout}, strip)", "type": "assign", "value": "!Container.Filtered + !$EXP[video_items_atleast_7]" },
+        { "condition": "equals({layout}, grid)", "type": "assign", "value": "!Container.Filtered + !$EXP[video_items_atleast_{@grid:{art}_{size}.cells}]" }
+      ]
+    },
     "layout_{item}_include_{window}": {
       "items": [ "list", "billboard", "showcase", "reel", "strip", "panorama", "grid", "marquee", "listings", "exhibition", "index" ],
       "rules": [
         {
           "condition": "equals({layout}, {item})",
+          "type": "assign",
+          "value": "true"
+        },
+        {
+          "condition": "equals({item}, listings) + equals({short_lists}, true)",
           "type": "assign",
           "value": "true"
         }
@@ -117,9 +136,48 @@
       "items": [ "list", "billboard", "showcase", "reel", "strip", "panorama", "grid", "marquee", "listings", "exhibition", "index" ],
       "rules": [
         {
-          "condition": "equals({layout}, {item})",
+          "condition": "equals({layout}, {item}) + not equals({short_lists}, true)",
           "type": "append",
           "value": "{match}"
+        },
+        {
+          "condition": "equals({layout}, {item}) + equals({short_lists}, true)",
+          "type": "append",
+          "value": "[{match} + !Control.IsVisible({@views:listings.id})]"
+        },
+        {
+          "condition": "equals({item}, listings) + equals({short_lists}, true)",
+          "type": "append",
+          "value": "[{match} + Control.IsVisible({@views:listings.id})]"
+        }
+      ],
+      "fallback_key": "window",
+      "fallbacks": {
+        "*": {
+          "target_item": "list",
+          "value": "invert()"
+        }
+      }
+    },
+    "layout_{item}_view_{window}": {
+      "note": "The view containers' own visibility, which Kodi reads as the listing lands; everything else reads layout_{item}_visible_{window}.",
+      "filter": "equals({layout}, {item}) | equals({item}, listings) + equals({short_lists}, true) | In({item}, [list, marquee])",
+      "items": [ "list", "billboard", "showcase", "reel", "strip", "panorama", "grid", "marquee", "listings", "exhibition", "index" ],
+      "rules": [
+        {
+          "condition": "equals({layout}, {item}) + not equals({short_lists}, true)",
+          "type": "append",
+          "value": "{match}"
+        },
+        {
+          "condition": "equals({layout}, {item}) + equals({short_lists}, true)",
+          "type": "append",
+          "value": "[{match} + !$EXP[short_list_{content_type}]]"
+        },
+        {
+          "condition": "equals({item}, listings) + equals({short_lists}, true)",
+          "type": "append",
+          "value": "[{match} + $EXP[short_list_{content_type}]]"
         }
       ],
       "fallback_key": "window",
