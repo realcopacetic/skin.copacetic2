@@ -367,12 +367,19 @@
 		<definition>
 			<!-- On 5302's clock, then again for a close: Kodi runs onunload after the close animation. -->
 			<control type="group">
-				<animation effect="fade" start="100" end="0" time="0" delay="transition_5x" condition="!$EXP[home_detour_return] + !$EXP[blur_hold]">WindowOpen</animation>
-				<animation effect="fade" start="0" end="0" time="0" condition="$EXP[home_detour_return] | $EXP[blur_hold]">WindowOpen</animation>
+				<!-- A hold, not a delay: a delayed WindowOpen leaves the control hidden and blocks its close. -->
+				<animation type="WindowOpen" reversible="false" condition="!$EXP[home_detour_return] + !$EXP[blur_hold]">
+					<effect type="fade" start="100" end="100" time="transition_5x" />
+					<effect type="fade" start="100" end="0" delay="transition_5x" time="0" />
+				</animation>
 				<animation effect="fade" start="100" end="100" time="0">WindowClose</animation>
-				<include content="img_blur_slideshow">
-					<param name="grain" value="$PARAM[grain]" />
-				</include>
+				<!-- Its own group: a close resets only the first WindowOpen listed on a control. -->
+				<control type="group">
+					<animation effect="fade" start="0" end="0" time="0" condition="$EXP[home_detour_return] | $EXP[blur_hold]">WindowOpen</animation>
+					<include content="img_blur_slideshow">
+						<param name="grain" value="$PARAM[grain]" />
+					</include>
+				</control>
 			</control>
 			<!-- Alpha, not visible, so its pictures stay loaded; the twin above covers a window's entry. -->
 			<control type="group">
