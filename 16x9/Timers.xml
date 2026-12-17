@@ -19,6 +19,32 @@
 	</timer>
 
 	<timer>
+		<name>info_declined</name>
+		<description>A hop Kodi declines (info, info_back, info_swap, or trailer_return with nothing to reopen) ends with no info dialog up: the closed dialog's onunload ran while info_hop was set, so none of its leave rows did (loads.xml, infoscreen_leaving), and the helper then clears info_hop. Still open (infoscreen_open) with no hop and no info dialog visible (infoscreen_leaving, spelled out: no $EXP here), run those rows here, so Back in the next open doesn't hop to the old item and the window gets its blur back. addoninfo_launch is cleared by every unload, so the window return always runs. One-shot: the first row ends the start test</description>
+		<start>!String.IsEmpty(Window(home).Property(infoscreen_open)) + String.IsEmpty(Window(home).Property(info_hop)) + !Window.IsVisible(movieinformation) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation) + !Window.IsVisible(addoninformation)</start>
+		<stop>true</stop>
+		<onstart>ClearProperty(infoscreen_open,home)</onstart>
+		<onstart>ClearProperty(info_current,home)</onstart>
+		<onstart>ClearProperty(info_trail,home)</onstart>
+		<onstart>SetProperty(background_blur_9300,$ESCINFO[Window(home).Property(infoscreen_window_blur)],home)</onstart>
+		<onstart>SetProperty(background_darken_9300,$INFO[Window(home).Property(infoscreen_window_darken)],home)</onstart>
+		<onstart>SetProperty(focus_region,$INFO[Window(home).Property(infoscreen_focus_region)],home)</onstart>
+		<onstart condition="String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">SetProperty(contextmenu_region,primary,home)</onstart>
+		<onstart condition="!String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_dbtype,home)</onstart>
+		<onstart condition="!String.IsEqual(Window(home).Property(infoscreen_focus_region),primary)">ClearProperty(contextmenu_label,home)</onstart>
+		<onstart>ClearProperty(moved_item,home)</onstart>
+		<onstart condition="!Window.IsVisible(musicosd)">ClearProperty(artwork_cursor_primary,home)</onstart>
+		<onstart>ClearProperty(artwork_cursor_secondary,home)</onstart>
+		<onstart condition="!Window.IsVisible(musicosd)">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Info,home)</onstart>
+		<onstart condition="!Window.IsVisible(musicosd)">SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]Info,home)</onstart>
+		<onstart condition="!Window.IsVisible(musicosd)">SetProperty(moved_secondary,$INFO[Window(home).Property(moved_primary)],home)</onstart>
+		<onstart condition="!Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=$VAR[serve_wait])</onstart>
+		<onstart condition="Window.IsVisible(musicosd)">SetProperty(artwork_cursor_primary,$INFO[Window(home).Property(moved_from_primary)],home)</onstart>
+		<onstart condition="Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_musicosd]&amp;mark=artwork_cursor_primary&amp;is=$INFO[Window(home).Property(artwork_cursor_primary)]&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)])</onstart>
+		<onstart condition="!String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onstart>
+	</timer>
+
+	<timer>
 		<name>serve_net</name>
 		<description>The net under the served lists' rings: a probe of the window or dialog on top no longer reads as the params its list was served with (prb_serve_net, 6939: late art, a rail that landed, a setting changed at rest), so ring the bare serve, which serves those lists of its last request again. Under a menu or the busy dialog 6939 is theirs, and reads false. One-shot, as secondary_hold_retry: at most a ring a second while it holds; the helper lets be a ring a serve in hand answers, and a list its handler stopped on with that text</description>
 		<start>Control.IsVisible(6939)</start>
