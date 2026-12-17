@@ -149,22 +149,35 @@
 		</definition>
 	</include>
 
+	<!-- A just-loaded rail (updating latch) is drawn at 2% for 1x first: Kodi animates on the clock, so its first-draw stall lands there (N946). -->
 	<include name="efx_widget_visible">
+		<animation type="Visible" reversible="false" condition="$EXP[container_updating_widgets]">
+			<!-- Undelayed, so it is drawn through the hold: a delayed Visible animation hides it and breaks the 6300 lookup. -->
+			<effect type="fade" start="100" end="100" time="transition_1x" />
+			<effect type="slide" start="0,660" end="0" delay="transition_1x" time="transition_0.75x" tween="circle" easing="inout" />
+			<effect type="fade" start="2" end="100" delay="transition_1x" time="transition_0.75x" tween="sine" easing="inout" />
+		</animation>
 		<animation type="Visible" reversible="false">
 			<effect type="slide" start="0,660" end="0" time="transition_0.75x" tween="circle" easing="inout" />
 			<effect type="fade" start="0" end="100" time="transition_0.75x" tween="sine" easing="inout" />
 		</animation>
 	</include>
 
+	<!-- hold: the rail's updating latch, through which the rail is drawn at 2% before it slides in (N946). -->
 	<include name="efx_widget_conditional">
 		<param name="condition" />
+		<param name="hold" default="false" />
 		<param name="time" default="0.5x" />
 		<definition>
 			<animation type="Conditional" condition="![$PARAM[condition]]" reversible="false">
 				<effect type="slide" start="0,660" end="0,0" time="0" />
 				<effect type="fade" start="100" end="0" time="0" />
 			</animation>
-			<animation type="Conditional" condition="$PARAM[condition]" reversible="false">
+			<animation type="Conditional" condition="[$PARAM[condition]] + [$PARAM[hold]]" reversible="false">
+				<effect type="slide" start="0,660" end="0,0" time="0" />
+				<effect type="fade" start="100" end="2" time="0" />
+			</animation>
+			<animation type="Conditional" condition="[$PARAM[condition]] + ![$PARAM[hold]]" reversible="false">
 				<effect type="slide" start="0,660" end="0,0" time="transition_$PARAM[time]" tween="circle" easing="inout" />
 				<effect type="fade" start="0" end="100" time="transition_$PARAM[time]" tween="sine" easing="inout" />
 			</animation>
