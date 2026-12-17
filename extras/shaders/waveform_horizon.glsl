@@ -9,9 +9,10 @@
 precision highp float;
 #endif
 
-// Tuning, at 1080 lines: the level drawn as silence, the smoothing, the edge's width,
-// the colour and how bright the fills are under their edges.
-#define FLOOR 0.3
+// Tuning, at 1080 lines: the levels drawn as silence and as full, the smoothing, the
+// edge's width, the colour and how bright the fills are under their edges.
+#define FLOOR 0.2
+#define CEIL 0.8
 #define SMOOTH 6.0
 #define WIDTH 2.0
 #define LINE vec3(0.941, 0.937, 0.937)
@@ -26,7 +27,7 @@ float hill(float x, float first, float last, float peak)
   float sum = 0.0;
   for (float i = -SMOOTH; i <= SMOOTH; i += 1.0)
     sum += texture(iChannel0, vec2(bin + i * texel, 0.25)).x;
-  return clamp((sum / (2.0 * SMOOTH + 1.0) - FLOOR) / (1.0 - FLOOR), 0.0, 1.0) * peak;
+  return clamp((sum / (2.0 * SMOOTH + 1.0) - FLOOR) / (CEIL - FLOOR), 0.0, 1.0) * peak;
 }
 
 // A hill drawn over what's behind it: its fill, darker at the foot, and its edge.
