@@ -9,25 +9,30 @@
 precision highp float;
 #endif
 
-// Tuning, at 1080 lines: the levels drawn as silence and as full, the smoothing, the
-// edge's width, the colour and how bright the fills are under their edges.
-#define FLOOR 0.2
-#define CEIL 0.8
+// Tuning, at 1080 lines: the lift per octave from bin 3, the levels drawn as silence
+// and as full (above 1, so only peaks reach the top), the smoothing, the edge's width,
+// the colour and how bright the fills are under their edges.
+#define TILT 0.085
+#define FLOOR 0.75
+#define CEIL 1.05
 #define SMOOTH 6.0
 #define WIDTH 2.0
 #define LINE vec3(0.941, 0.937, 0.937)
 #define FILL 0.5
 
-// One hill's height at x: its bins (of 512, 43 Hz each) spread across the screen and
-// averaged with their neighbours, scaled to its tallest peak.
+// One hill's height at x: its bins (of 512, 43 Hz each) spread across the screen by
+// octave and averaged with their neighbours, scaled to its tallest peak. The add-on
+// clips loud bass at 255, so the back hill starts at bin 3 (129 Hz); a tilt lifts the
+// treble, which carries less energy.
 float hill(float x, float first, float last, float peak)
 {
-  float bin = mix(first, last, x) / 512.0;
-  float texel = (last - first) / 512.0 / 48.0;
+  float bin = first * pow(last / first, x);
+  float spread = log(last / first) / 48.0;
   float sum = 0.0;
   for (float i = -SMOOTH; i <= SMOOTH; i += 1.0)
-    sum += texture(iChannel0, vec2(bin + i * texel, 0.25)).x;
-  return clamp((sum / (2.0 * SMOOTH + 1.0) - FLOOR) / (CEIL - FLOOR), 0.0, 1.0) * peak;
+    sum += texture(iChannel0, vec2((bin * exp(i * spread) + 0.5) / 512.0, 0.25)).x;
+  float v = sum / (2.0 * SMOOTH + 1.0) + TILT * log2(bin / 3.0);
+  return clamp((v - FLOOR) / (CEIL - FLOOR), 0.0, 1.0) * peak;
 }
 
 // A hill drawn over what's behind it: its fill, darker at the foot, and its edge.
@@ -43,8 +48,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
   float unit = 1080.0 / iResolution.y;
   float y = fragCoord.y * unit;
+  // Most of the screen is above the back hill's tallest peak: skip the reads there.
+  if (y > 200.0 + WIDTH + unit)
+  {
+    fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+    return;
+  }
   float x = fragCoord.x / iResolution.x;
-  float c = layer(0.0, y, hill(x, 1.0, 12.0, 200.0), unit, 0.7);
+  float c = layer(0.0, y, hill(x, 3.0, 12.0, 200.0), unit, 0.7);
   c = layer(c, y, hill(x, 12.0, 80.0, 140.0), unit, 0.85);
   c = layer(c, y, hill(x, 80.0, 250.0, 90.0), unit, 1.0);
   fragColor = vec4(LINE * c, 1.0);
