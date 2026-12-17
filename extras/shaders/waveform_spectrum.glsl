@@ -8,10 +8,12 @@
 precision highp float;
 #endif
 
-// Tuning, at 1080 lines: the tallest peak, the level drawn as silence, the highest
-// frequency shown (of the texture's 0-22 kHz), the smoothing, the fill's top and foot.
+// Tuning, at 1080 lines: the tallest peak, the levels drawn as silence and as full,
+// the highest frequency shown (of the texture's 0-22 kHz), the smoothing, the fill's
+// top and foot.
 #define HEIGHT 150.0
-#define FLOOR 0.35
+#define FLOOR 0.2
+#define CEIL 0.8
 #define TOP_BIN 0.5
 #define SMOOTH 4.0
 #define FILL vec3(0.941, 0.937, 0.937)
@@ -26,7 +28,7 @@ float level(float x)
   float sum = 0.0;
   for (float i = -SMOOTH; i <= SMOOTH; i += 1.0)
     sum += texture(iChannel0, vec2(bin + i * texel, 0.25)).x;
-  return clamp((sum / (2.0 * SMOOTH + 1.0) - FLOOR) / (1.0 - FLOOR), 0.0, 1.0);
+  return clamp((sum / (2.0 * SMOOTH + 1.0) - FLOOR) / (CEIL - FLOOR), 0.0, 1.0);
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
