@@ -198,6 +198,7 @@
 			it sets helper_reloading to rebuild before its first slide, so 1185 stays up past this under reload_splash. Timers check every 0.5 s</description>
 		<start reset="true">!String.IsEmpty(Window(home).Property(splash))</start>
 		<stop>[[!String.IsEmpty(Window(home).Property(slideshow_blur)) | !String.IsEmpty(Window(home).Property(slideshow_empty)) | String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),4)] | [[!Window.IsActive(home) | !Window.IsActive(1185) | !String.IsEmpty(Window(home).Property(helper_reloading))] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),6)</stop>
+		<onstart>ClearProperty(rails_open,home)</onstart>
 		<onstop>ClearProperty(splash,home)</onstop>
 		<onstop>SetProperty(slide_reveal,1,home)</onstop>
 	</timer>
@@ -242,6 +243,7 @@
 			Kodi's idle clock runs on through the cover, so a long one could hand Home straight to the screensaver: the clock restarts as it lifts, unless the screensaver or a display-off is already on (ResetScreensaver would wake it)</description>
 		<start reset="true">!String.IsEmpty(Window(home).Property(helper_reloading))</start>
 		<stop>String.IsEmpty(Window(home).Property(helper_reloading)) | [String.IsEqual(Window(home).Property(helper_reloading),reload) + !Control.IsVisible(6000) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),1)] | [!String.IsEqual(Window(home).Property(helper_reloading),rebuild) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),10)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),60)</stop>
+		<onstart>ClearProperty(rails_open,home)</onstart>
 		<onstop>ClearProperty(helper_reloading,home)</onstop>
 		<onstop condition="!System.ScreenSaverActive + !System.DPMSActive">ResetScreensaver</onstop>
 	</timer>
@@ -309,9 +311,9 @@
 
 	<timer>
 		<name>rails_open</name>
-		<description>N937: opens Home's lower rails (content_latched_N: all but the first two, or a hub's first two with widgets per menu) 2 s after Home is up with no splash or rebuild cover, so the rails on screen and the first serves don't share Python with the rest. One-way, never cleared: an emptied path keeps its items and a new one reloads (DirectoryProvider.cpp:254-258). Timers check every 0.5 s</description>
+		<description>N937: opens Home's lower rails (content_latched_N: all but the first two, or a hub's first two with widgets per menu) 2 s after Home is up with no splash or rebuild cover, so the rails on screen and the first serves don't share Python with the rest. One-way while the controls live: an emptied path keeps its items and a new one reloads (DirectoryProvider.cpp:254-258), so only the splash and a rebuild cover, ahead of new controls, clear it; a cover rising in the 2 s holds it back. Timers check every 0.5 s</description>
 		<start>Window.IsActive(home) + String.IsEmpty(Window(home).Property(splash)) + String.IsEmpty(Window(home).Property(helper_reloading)) + String.IsEmpty(Window(home).Property(rails_open))</start>
-		<stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_open),2)</stop>
-		<onstop>SetProperty(rails_open,1,home)</onstop>
+		<stop>!String.IsEmpty(Window(home).Property(helper_reloading)) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_open),2)</stop>
+		<onstop condition="String.IsEmpty(Window(home).Property(helper_reloading))">SetProperty(rails_open,1,home)</onstop>
 	</timer>
 </timers>
