@@ -8,14 +8,15 @@
 precision highp float;
 #endif
 
-// Tuning, at 1080 lines: the tallest peak, the levels drawn as silence and as full,
-// the highest frequency shown (of the texture's 0-22 kHz), the smoothing, the fill's
-// top and foot.
+// Tuning, at 1080 lines: the tallest peak, the first and last bins shown (43 Hz each),
+// the lift per octave, the levels drawn as silence and as full (above 1, so only peaks
+// reach the top), the fill's colour and its foot.
 #define HEIGHT 150.0
-#define FLOOR 0.2
-#define CEIL 0.8
-#define TOP_BIN 0.5
-#define SMOOTH 4.0
+#define FIRST_BIN 3.0
+#define LAST_BIN 400.0
+#define TILT 0.085
+#define FLOOR 0.75
+#define CEIL 1.05
 #define FILL vec3(0.941, 0.937, 0.937)
 #define FOOT 0.3
 // The line: its centre above the bottom, half height, gain, width and smoothing.
@@ -25,16 +26,17 @@ precision highp float;
 #define WIDTH 2.0
 #define LINE_SMOOTH 6.0
 
-// The spectrum sits on the audio texture's first row, 0-255 over the decibel range;
-// x is spread so bass and mids get room, then neighbouring bins are averaged.
+// The spectrum sits on the audio texture's first row, 0-255 over -100 to -30 dB, and
+// the add-on clips loud bass at 255, so the first two bins (43, 86 Hz) are skipped.
+// x is spread by octave, and a tilt lifts the treble, which carries less energy.
 float level(float x)
 {
-  float bin = x * x * TOP_BIN + 2.0 / 512.0;
-  float texel = (1.0 + x * 6.0) / 512.0;
+  float bin = FIRST_BIN * pow(LAST_BIN / FIRST_BIN, x);
   float sum = 0.0;
-  for (float i = -SMOOTH; i <= SMOOTH; i += 1.0)
-    sum += texture(iChannel0, vec2(bin + i * texel, 0.25)).x;
-  return clamp((sum / (2.0 * SMOOTH + 1.0) - FLOOR) / (CEIL - FLOOR), 0.0, 1.0);
+  for (float i = -2.0; i <= 2.0; i += 1.0)
+    sum += texture(iChannel0, vec2((bin * exp(i * 0.03) + 0.5) / 512.0, 0.25)).x;
+  float v = sum / 5.0 + TILT * log2(bin / FIRST_BIN);
+  return clamp((v - FLOOR) / (CEIL - FLOOR), 0.0, 1.0);
 }
 
 // Mixed samples sit on the audio texture's second row, 128/255 for silence (8-bit).
@@ -53,14 +55,23 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
   float unit = 1080.0 / iResolution.y;
   float y = fragCoord.y * unit;
+  // Most of the screen is above the tallest peak: skip the texture reads there.
+  if (y > HEIGHT + unit)
+  {
+    fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+    return;
+  }
   float x = fragCoord.x / iResolution.x;
   float top = level(x) * HEIGHT;
   float fill = 1.0 - smoothstep(top - unit * 0.5, top + unit * 0.5, y);
   fill *= 0.8 * mix(FOOT, 1.0, clamp(y / HEIGHT, 0.0, 1.0));
   // Distance to the line across its slope, so steep stretches keep their width.
+  // Two reads either side give both the line's height and its slope.
   float dx = 1.0 / iResolution.x;
-  float here = LINE_Y + wave(x) * BAND;
-  float slope = (wave(x + dx) - wave(x - dx)) * BAND / (2.0 * unit);
+  float before = wave(x - dx);
+  float after = wave(x + dx);
+  float here = LINE_Y + (before + after) * 0.5 * BAND;
+  float slope = (after - before) * BAND / (2.0 * unit);
   float d = abs(y - here) / sqrt(1.0 + slope * slope);
   float line = 1.0 - smoothstep(WIDTH * 0.5 - unit * 0.5, WIDTH * 0.5 + unit * 0.5, d);
   fragColor = vec4(FILL * max(fill, line), 1.0);
