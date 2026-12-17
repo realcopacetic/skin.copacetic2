@@ -48,9 +48,12 @@
 		<onfocus condition="!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog] + !String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))">ClearProperty(blur_hold,home)</onfocus>
 	</include>
 
+	<!-- Each profile's own last picture (the helper's splash/), so a switch never shows the last profile's slide; the shared splash.jpg isn't read. -->
 	<variable name="texture_splash_blur">
+		<value condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">$INFO[Window(home).Property(profile_switch),special://masterprofile/addon_data/script.copacetic.helper/splash/,.jpg]</value>
+		<value condition="!String.IsEmpty(Window(home).Property(splash_held))">$INFO[Window(home).Property(splash_held),special://masterprofile/addon_data/script.copacetic.helper/splash/,.jpg]</value>
 		<value condition="System.HasLoginScreen">$INFO[System.ProfileName,special://masterprofile/addon_data/script.copacetic.helper/login/,.jpg]</value>
-		<value>special://masterprofile/addon_data/script.copacetic.helper/splash.jpg</value>
+		<value>$INFO[System.ProfileName,special://masterprofile/addon_data/script.copacetic.helper/splash/,.jpg]</value>
 	</variable>
 
 	<!-- A missing file draws nothing, so the authored blur shows when no other exists. -->
@@ -66,17 +69,18 @@
 			</control>
 			<control type="image">
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]" fallback="special://masterprofile/addon_data/script.copacetic.helper/splash.jpg">$PARAM[texture]</texture>
+				<texture colordiffuse="$PARAM[colordiffuse]" diffuse="$PARAM[diffuse]">$PARAM[texture]</texture>
 				<fadetime>$PARAM[fadetime]</fadetime>
 			</control>
 		</definition>
 	</include>
 
 	<!-- First true a second in, after Kodi's start-up stall, and held once the timer stops, so the sweep starts on screen and stays through the close. -->
-	<expression name="splash_logo_ready">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)</expression>
+	<!-- splash_held: at once through a profile switch's two skin loads, so the logo doesn't sweep in again on each. -->
+	<expression name="splash_logo_ready">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1) | !String.IsEmpty(Window(home).Property(splash_held))</expression>
 	<!-- Pop 2 s in, or once the splash is over, unless it ended early (a film, a modal) with no rebuild dots for 1 s since. -->
 	<!-- Its timer under 1 s with splash clear means it never ran: every stop needs 1 s, and a reload's new timers read 0. -->
-	<expression name="splash_dots_ready">!String.IsEmpty(Window(home).Property(helper_reloading)) | [String.IsEmpty(Window(home).Property(splash)) + [!Integer.IsGreater(Skin.TimerElapsedSecs(splash),0) | Integer.IsGreater(Skin.TimerElapsedSecs(reload_splash),0)]] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),2)</expression>
+	<expression name="splash_dots_ready">!String.IsEmpty(Window(home).Property(helper_reloading)) | !String.IsEmpty(Window(home).Property(splash_held)) | [String.IsEmpty(Window(home).Property(splash)) + [!Integer.IsGreater(Skin.TimerElapsedSecs(splash),0) | Integer.IsGreater(Skin.TimerElapsedSecs(reload_splash),0)]] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),2)</expression>
 
 	<!-- One layer of the start-up logo's sweep: stacked copies under soft ramp diffuses fade in left to right. -->
 	<include name="img_splash_logo">

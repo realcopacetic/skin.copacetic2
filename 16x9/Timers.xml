@@ -200,6 +200,7 @@
 		<stop>[[!String.IsEmpty(Window(home).Property(slideshow_blur)) | !String.IsEmpty(Window(home).Property(slideshow_empty)) | String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),4)] | [[!Window.IsActive(home) | !Window.IsActive(1185) | !String.IsEmpty(Window(home).Property(helper_reloading))] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),6)</stop>
 		<onstart>ClearProperty(rails_open,home)</onstart>
 		<onstop>ClearProperty(splash,home)</onstop>
+		<onstop>ClearProperty(splash_held,home)</onstop>
 		<onstop>SetProperty(slide_reveal,1,home)</onstop>
 	</timer>
 
@@ -223,12 +224,14 @@
 	<timer>
 		<name>profile_switch</name>
 		<description>the Switch profile shortcut (the menu editor's preset) and Home's profile row (grp_clock_profiles): profile_switch brings up the splash (custom_splash.xml), and a second later
-			the timer, not the key press (which on the Shield stalled 5 s per service), runs System.LogOff for true, else the helper's load_profile on the profile it names (it puts back that profile's own builder outputs, then runs LoadProfile with prompt, so the profile starts without a rebuild and a second reload). Dialogs close first, as a modal one
-			refuses LogOff's login screen. The login screen clears true (LoginScreen.xml), retried while set; a name is cleared at once, the splash property keeping the cover up over the load
+			the timer, not the key press (which on the Shield stalled 5 s per service), runs System.LogOff for true, else the helper's load_profile on the profile it names (it puts back that profile's own builder outputs, then runs LoadProfile with prompt, so the profile starts without a rebuild and a second reload). Dialogs close as it starts, as a modal one
+			refuses LogOff's login screen, and closing them later would take the splash down too, with no frame to reopen before the load's freeze. splash_held names the profile being loaded through both of Kodi's skin loads (the new profile's
+			blur, the logo and dots shown at once); the splash timer clears it. The login screen clears true (LoginScreen.xml), retried while set; a name is cleared at once, the splash property keeping the cover up over the load
 			(Startup.xml raises it again in the new profile). Kodi tests every condition before the first action runs, so the clear comes last, after RunScript has read the name</description>
 		<start reset="true">!String.IsEmpty(Window(home).Property(profile_switch))</start>
 		<stop>String.IsEmpty(Window(home).Property(profile_switch)) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(profile_switch),1)</stop>
-		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch))">Dialog.Close(all,true)</onstop>
+		<onstart>Dialog.Close(all,true)</onstart>
+		<onstart condition="!String.IsEqual(Window(home).Property(profile_switch),true)">SetProperty(splash_held,$INFO[Window(home).Property(profile_switch)],home)</onstart>
 		<onstop condition="String.IsEqual(Window(home).Property(profile_switch),true)">System.LogOff</onstop>
 		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true) + Player.HasMedia">PlayerControl(Stop)</onstop>
 		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">SetProperty(splash,1,home)</onstop>
