@@ -11,6 +11,8 @@ precision highp float;
 // Tuning, at 1080 lines: the tallest peak, the first and last bins shown (43 Hz each),
 // the lift per octave, the levels drawn as silence and as full (above 1, so only peaks
 // reach the top), the fill's colour and its foot.
+// The control's height in 1080 lines (16x9/visualisation.xml): it covers only this strip.
+#define LINES 210.0
 #define HEIGHT 150.0
 #define FIRST_BIN 3.0
 #define LAST_BIN 400.0
@@ -53,7 +55,7 @@ float wave(float x)
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
-  float unit = 1080.0 / iResolution.y;
+  float unit = LINES / iResolution.y;
   float y = fragCoord.y * unit;
   // Most of the screen is above the tallest peak: skip the texture reads there.
   if (y > HEIGHT + unit)

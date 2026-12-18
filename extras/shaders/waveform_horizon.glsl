@@ -12,6 +12,8 @@ precision highp float;
 // Tuning, at 1080 lines: the lift per octave from bin 3, the levels drawn as silence
 // and as full (above 1, so only peaks reach the top), the smoothing, the edge's width,
 // the colour and how bright the fills are under their edges.
+// The control's height in 1080 lines (16x9/visualisation.xml): it covers only this strip.
+#define LINES 210.0
 #define TILT 0.085
 #define FLOOR 0.75
 #define CEIL 1.05
@@ -46,7 +48,7 @@ float layer(float behind, float y, float top, float unit, float brightness)
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
-  float unit = 1080.0 / iResolution.y;
+  float unit = LINES / iResolution.y;
   float y = fragCoord.y * unit;
   // Most of the screen is above the back hill's tallest peak: skip the reads there.
   if (y > 200.0 + WIDTH + unit)

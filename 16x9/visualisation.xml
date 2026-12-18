@@ -9,6 +9,7 @@
 	<expression name="visualisation_shadertoy">String.IsEqual(Visualisation.Name,Shadertoy)</expression>
 	<!-- A style along the bottom (extras/shaders/waveform_*.glsl) would run behind Up next's lines. -->
 	<expression name="visualisation_bottom_style">$EXP[visualisation_shadertoy] + [String.IsEqual(Skin.String(waveform_style),spectrum) | String.IsEqual(Skin.String(waveform_style),both) | String.IsEqual(Skin.String(waveform_style),horizon)]</expression>
+	<expression name="visualisation_glow_style">$EXP[visualisation_shadertoy] + String.IsEqual(Skin.String(waveform_style),glow)</expression>
 	<!-- A music OSD rail has focus, the OSD not closing: System.CurrentControlId reads the topmost modal dialog, from any window. -->
 	<expression name="visualisation_rails">Window.IsActive(musicosd) + Window.IsModalDialogTopmost(musicosd) + $EXP[musicosd_rail_focused]</expression>
 	<!-- The timer stops on a 500 ms tick, so the live rails test ends the cover the frame a rail loses focus. -->
@@ -17,6 +18,8 @@
 	<expression name="visualisation_info">Player.ShowInfo | [!Visualisation.Enabled + ![$EXP[lyrics_shown] + !$EXP[lyrics_plain]]] | Window.IsVisible(musicosd)</expression>
 	<!-- The veil waits for the blur to enter and land, because Waveform's lines can't fade. -->
 	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression>
+	<!-- Shadertoy's opaque frame covers the window's blur; not into a window that takes the blur over, whose close hides Shadertoy first. -->
+	<expression name="visualisation_blur_covered">$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + $EXP[visualisation_veiled] + !$EXP[blur_hold_next]</expression>
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression>
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression>
 	<!-- While 9300 serves a new song the cover shows, as 3400 holds the last song's slide. -->
@@ -106,6 +109,10 @@
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[visualisation_blur]" />
 			</include>
+			<!-- Alpha, so its pictures stay loaded for the close; at alpha 0 Kodi draws none of its three full-screen layers (N960). -->
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="!$EXP[visualisation_blur_covered]" />
+			</include>
 			<include content="img_blur_slideshow">
 				<param name="grain" value="false" />
 			</include>
@@ -163,14 +170,36 @@
 			<width>1920</width>
 			<height>540</height>
 		</control>
-		<!-- Shadertoy paints every pixel, so it fills the screen: a band would show its edges through the veil. -->
+		<!-- Shadertoy shades every pixel of its control, so each style gets only its area; outside is black, as the shader's was (N960).
+		     Each area starts at the screen's bottom left, as gl_FragCoord does (Shadertoy main.cpp). -->
 		<control type="visualisation" id="2">
-			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
+			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_bottom_style] + !$EXP[visualisation_glow_style]</visible>
 			<include content="ani_conditional_fade0x">
 				<param name="condition" value="$EXP[visualisation_veiled]" />
 			</include>
 			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
 			<width>1920</width>
+			<height>1080</height>
+		</control>
+		<!-- 210 lines: LINES in waveform_spectrum, _both and _horizon.glsl, whose tallest peak is 200. -->
+		<control type="visualisation" id="2">
+			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_bottom_style]</visible>
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="$EXP[visualisation_veiled]" />
+			</include>
+			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
+			<top>870</top>
+			<width>1920</width>
+			<height>210</height>
+		</control>
+		<!-- 1380 wide: three of waveform_glow.glsl's REACH past the cover's right edge, where the glow is 1%. -->
+		<control type="visualisation" id="2">
+			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_glow_style]</visible>
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="$EXP[visualisation_veiled]" />
+			</include>
+			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
+			<width>1380</width>
 			<height>1080</height>
 		</control>
 		<!-- One blur copy at 95% over Waveform's opaque lines ghosts them in the art's colour. -->
