@@ -9,7 +9,7 @@ or send a letter to Creative Commons, 171 Second Street, Suite 300, San Francisc
 
 ### Requirements
 ---
-Kodi 21 (Omega) or later. On Windows, Kodi 22 (Piers) or later: Kodi 21 for Windows ships Python 3.8 and Pillow 6.2, older than the Copacetic helper add-on needs.
+Kodi 22 (Piers) or later.
 
 ### Setup
 ---
