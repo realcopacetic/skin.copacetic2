@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- The subtitle step without manual subtitle positioning: Kodi writes no value and saves nothing. -->
-	<expression name="calibration_subtitles_off">Control.HasFocus(10) + String.IsEmpty(Control.GetLabel(4))</expression>
+	<!-- Kodi disables mover 10 in playback without manual subtitle positioning; on Piers it can't
+	     take focus, so calibration_skip_subtitles (Timers.xml) skips it. Until then nothing has focus. -->
+	<expression name="calibration_subtitles_off">!Control.IsEnabled(10)</expression>
+	<expression name="calibration_subtitles_skipping">String.IsEmpty(System.CurrentControlId) + $EXP[calibration_subtitles_off]</expression>
 
 	<!-- Kodi's own headings by the step's control, as its label 3 joins heading and hint in one string. -->
 	<variable name="label_calibration_heading">
 		<value condition="Control.HasFocus(8)">$LOCALIZE[274]</value>
 		<value condition="Control.HasFocus(9)">$LOCALIZE[275]</value>
-		<value condition="Control.HasFocus(10)">$LOCALIZE[277]</value>
+		<value condition="Control.HasFocus(10) | $EXP[calibration_subtitles_skipping]">$LOCALIZE[277]</value>
 		<value condition="Control.HasFocus(11)">$LOCALIZE[272]</value>
 		<value condition="Control.HasFocus(12)">$LOCALIZE[20325]</value>
 	</variable>
 
 	<variable name="label_calibration_hint">
 		<value condition="Control.HasFocus(8) | Control.HasFocus(9)">$LOCALIZE[276]</value>
-		<value condition="$EXP[calibration_subtitles_off]">$LOCALIZE[39189]</value>
+		<value condition="$EXP[calibration_subtitles_skipping]">$LOCALIZE[39189]</value>
 		<value condition="Control.HasFocus(10)">$LOCALIZE[278]</value>
 		<value condition="Control.HasFocus(11)">$LOCALIZE[273]</value>
 	</variable>
