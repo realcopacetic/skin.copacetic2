@@ -1,0 +1,779 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Kodi 22's game dialogs on DialogGameControllers.xml: disc manager, cheats, achievements, leaderboards and the corner indicators. -->
+	<!-- Topmost by window name, not file: leaderboards open over achievements, and all share the file. -->
+
+	<variable name="label_game_toggle_state">
+		<value condition="Control.HasFocus(108340) + System.GetBool(gamesachievements.hardcore)">$LOCALIZE[31675]</value>
+		<value condition="Control.HasFocus(108331) + System.GetBool(gamesachievements.encore)">$LOCALIZE[31675]</value>
+		<value condition="Control.HasFocus(108332) + System.GetBool(gamesachievements.challengeindicator)">$LOCALIZE[31675]</value>
+		<value condition="Control.HasFocus(108346) + !String.IsEmpty(Window.Property(Achievements.SetEnabled))">$LOCALIZE[31675]</value>
+		<value>$LOCALIZE[351]</value>
+	</variable>
+
+	<include name="blk_gamediscmanager">
+		<!-- Kodi swaps the menu (3) and the disc list (108321) by window property and focuses the one it shows. -->
+		<control type="group">
+			<include content="ani_windowopen/close_modal" />
+			<include content="grp_modal_topmost">
+				<param name="xml" value="gamediscmanager" />
+				<include content="blk_modal_shell">
+					<include content="blk_modal_column">
+						<param name="heading" value="$LOCALIZE[35272]" />
+						<param name="width" value="1054" />
+						<control type="group">
+							<include content="ani_conditional_fade0x">
+								<param name="condition" value="String.IsEqual(Window.Property(GameDiscManager.ShowMenu),true)" />
+							</include>
+							<!-- Kodi reads the five rows by position: select, eject or insert, add, delete, resume. -->
+							<include content="tpl_modal_list">
+								<param name="id" value="3" />
+								<param name="ondown" value="3" />
+								<param name="onright" value="4001" />
+								<param name="onup" value="3" />
+								<param name="style" value="game_disc" />
+								<param name="width" value="1054" />
+								<content>
+									<item>
+										<label>$LOCALIZE[35273]</label>
+										<icon>icons/48/Disc.png</icon>
+										<property name="disc_needs_tray">true</property>
+									</item>
+									<item>
+										<label>$LOCALIZE[35275]</label>
+										<icon>icons/48/Eject.png</icon>
+									</item>
+									<item>
+										<label>$LOCALIZE[15019]</label>
+										<icon>icons/48/Plus.png</icon>
+										<property name="disc_needs_tray">true</property>
+									</item>
+									<item>
+										<label>$LOCALIZE[1210]</label>
+										<icon>icons/48/Trash.png</icon>
+										<property name="disc_needs_tray">true</property>
+									</item>
+									<item>
+										<label>$LOCALIZE[35277]</label>
+										<icon>icons/48/Play.png</icon>
+									</item>
+								</content>
+							</include>
+						</control>
+						<control type="group">
+							<include content="ani_conditional_fade0x">
+								<param name="condition" value="String.IsEqual(Window.Property(GameDiscManager.ShowDiscList),true)" />
+							</include>
+							<include content="tpl_modal_list">
+								<param name="id" value="108321" />
+								<param name="ondown" value="108321" />
+								<param name="onright" value="4001" />
+								<param name="onup" value="108321" />
+								<param name="selected_check" value="true" />
+								<param name="style" value="simple" />
+								<param name="width" value="1054" />
+							</include>
+						</control>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/X.png" />
+						<param name="id" value="4001" />
+						<param name="label" value="$LOCALIZE[15067]" />
+						<param name="top" value="58" />
+						<onleft condition="String.IsEqual(Window.Property(GameDiscManager.ShowDiscList),true)">108321</onleft>
+						<onleft>3</onleft>
+						<onclick>Dialog.Close(gamediscmanager)</onclick>
+					</include>
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="4001" />
+					<param name="top" value="219" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_modal_row_game_disc">
+		<!-- Select, add and delete need the tray open, so they dim while it is shut. -->
+		<param name="detailcolor" />
+		<param name="label" />
+		<param name="label2" />
+		<param name="label2_empty" />
+		<param name="textcolor" />
+		<param name="thumbnail" />
+		<definition>
+			<control type="group">
+				<animation effect="fade" end="35" time="0" condition="String.IsEqual(ListItem.Property(disc_needs_tray),true) + !RetroPlayer.DiscEjected">Conditional</animation>
+				<include content="blk_modal_row_game">
+					<param name="detailcolor" value="$PARAM[detailcolor]" />
+					<param name="label" value="$PARAM[label]" />
+					<param name="label2" value="$PARAM[label2]" />
+					<param name="label2_empty" value="$PARAM[label2_empty]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="thumbnail" value="$PARAM[thumbnail]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_gamecheats">
+		<!-- Kodi clones the radio (1083904) and button (1083903) templates into grouplist 1083901, one per cheat and Get more. -->
+		<control type="group">
+			<include content="ani_windowopen/close_modal" />
+			<include content="grp_modal_topmost">
+				<param name="xml" value="gamecheats" />
+				<!-- Kodi sets these; the footer reads them. -->
+				<control type="label" id="1083898">
+					<include content="atr_offscreen" />
+				</control>
+				<control type="label" id="1083899">
+					<include content="atr_offscreen" />
+				</control>
+				<control type="label" id="1083902">
+					<include content="atr_offscreen" />
+				</control>
+				<include content="blk_modal_shell">
+					<include content="blk_modal_column">
+						<param name="heading" value="$LOCALIZE[35320]" />
+						<param name="track" value="false" />
+						<param name="width" value="1054" />
+						<control type="grouplist" id="1083901">
+							<top>100</top>
+							<width>1054</width>
+							<height>500</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<onup>1083901</onup>
+							<ondown>1083901</ondown>
+							<onright>1083905</onright>
+							<include content="atr_scrolltime_default" />
+							<include content="efx_focus_dim">
+								<param name="condition" value="!ControlGroup(1083901).HasFocus" />
+							</include>
+						</control>
+						<control type="radiobutton" id="1083904">
+							<textwidth>874</textwidth>
+							<radioposx>944</radioposx>
+							<include content="atr_modal_settings_row">
+								<param name="width" value="1054" />
+							</include>
+						</control>
+						<control type="button" id="1083903">
+							<include content="atr_modal_settings_row">
+								<param name="width" value="1054" />
+							</include>
+						</control>
+						<control type="label">
+							<left>30</left>
+							<top>614</top>
+							<width>994</width>
+							<height>38</height>
+							<label>$INFO[Control.GetLabel(1083902)]$INFO[Control.GetLabel(1083899), • ]</label>
+							<font>description_l</font>
+							<textcolor>ghosted</textcolor>
+						</control>
+						<!-- The cheat file Kodi matched to the game, or looked for. -->
+						<control type="label">
+							<left>30</left>
+							<top>652</top>
+							<width>994</width>
+							<height>30</height>
+							<label>$INFO[Control.GetLabel(1083898)]</label>
+							<font>description_s</font>
+							<textcolor>ghosted50</textcolor>
+						</control>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/X.png" />
+						<param name="id" value="1083905" />
+						<param name="top" value="58" />
+						<onup>1083907</onup>
+						<ondown>1083907</ondown>
+						<onleft>1083901</onleft>
+					</include>
+					<!-- Kodi shows it when more than one cheat pack matches the game. -->
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/Package.png" />
+						<param name="id" value="1083907" />
+						<param name="top" value="158" />
+						<onup>1083905</onup>
+						<ondown>1083905</ondown>
+						<onleft>1083901</onleft>
+					</include>
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="1083905" />
+					<param name="top" value="219" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="1083907" />
+					<param name="top" value="319" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<expression name="game_achievements_signed_in">RetroPlayer.AchievementsLoggedIn + Player.HasGame</expression>
+
+	<variable name="label_game_achievements_heading">
+		<value condition="!String.IsEmpty(Window.Property(Header))">$INFO[Window.Property(Header)]$INFO[Window.Property(Achievements.Beaten), • ]</value>
+		<value>$LOCALIZE[35287]</value>
+	</variable>
+
+	<variable name="label_game_achievements_description">
+		<value condition="Control.HasFocus(108340)">$LOCALIZE[35302]</value>
+		<value condition="Control.HasFocus(108331)">$LOCALIZE[35304] $LOCALIZE[35719]</value>
+		<value condition="Control.HasFocus(108332)">$LOCALIZE[35366]</value>
+	</variable>
+
+	<include name="blk_gameachievements">
+		<control type="group">
+			<include content="ani_windowopen/close_modal" />
+			<include content="grp_modal_topmost">
+				<param name="xml" value="gameachievements" />
+				<include content="blk_modal_shell">
+					<include content="blk_modal_column">
+						<param name="heading" value="$VAR[label_game_achievements_heading]" />
+						<param name="track" value="$EXP[game_achievements_signed_in]" />
+						<param name="width" value="1054" />
+						<!-- Kodi opens this signed out, or with no game, only to show how to sign up. -->
+						<control type="group">
+							<visible>!$EXP[game_achievements_signed_in]</visible>
+							<control type="image">
+								<left>30</left>
+								<top>130</top>
+								<width>420</width>
+								<height>420</height>
+								<aspectratio>keep</aspectratio>
+								<texture background="true">special://xbmc/media/qr/games/retroachievements.png</texture>
+							</control>
+							<control type="textbox">
+								<left>510</left>
+								<top>130</top>
+								<width>514</width>
+								<height>420</height>
+								<aligny>center</aligny>
+								<label>$LOCALIZE[35367][CR][CR][COLOR ghosted50]$LOCALIZE[35368][/COLOR]</label>
+								<font>description_l</font>
+								<textcolor>ghosted</textcolor>
+							</control>
+						</control>
+						<control type="group">
+							<visible>$EXP[game_achievements_signed_in]</visible>
+							<animation effect="fade" end="40" time="0" condition="String.IsEmpty(Window.Property(Achievements.SetEnabled))">Conditional</animation>
+							<include content="tpl_modal_list">
+								<param name="id" value="3" />
+								<param name="ondown" value="3" />
+								<param name="onright" value="4001" />
+								<param name="onup" value="3" />
+								<param name="style" value="game_achievement" />
+								<param name="width" value="1054" />
+							</include>
+						</control>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/X.png" />
+						<param name="id" value="4001" />
+						<param name="label" value="$LOCALIZE[15067]" />
+						<param name="top" value="58" />
+						<onup>108332</onup>
+						<ondown>108333</ondown>
+						<onleft>3</onleft>
+						<onclick>Dialog.Close(gameachievements)</onclick>
+					</include>
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/Ranking.png" />
+						<param name="id" value="108333" />
+						<param name="label" value="$LOCALIZE[35331]" />
+						<param name="top" value="158" />
+						<param name="visible" value="$EXP[game_achievements_signed_in]" />
+						<onup>4001</onup>
+						<ondown>108345</ondown>
+						<onleft>3</onleft>
+						<onclick>ActivateWindow(gameleaderboards)</onclick>
+					</include>
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/Stack.png" />
+						<param name="id" value="108345" />
+						<param name="label" value="$LOCALIZE[35711]: $INFO[Window.Property(Achievements.SetTitle)]" />
+						<param name="top" value="258" />
+						<param name="visible" value="$EXP[game_achievements_signed_in] + !String.IsEmpty(Window.Property(Achievements.HasSets))" />
+						<onup>108333</onup>
+						<ondown>108346</ondown>
+						<onleft>3</onleft>
+					</include>
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/Eye.png" />
+						<param name="id" value="108346" />
+						<param name="label" value="$LOCALIZE[305]: $VAR[label_game_toggle_state]" />
+						<param name="top" value="358" />
+						<param name="visible" value="$EXP[game_achievements_signed_in] + !String.IsEmpty(Window.Property(Achievements.SetToggleable))" />
+						<onup>108345</onup>
+						<ondown>108340</ondown>
+						<onleft>3</onleft>
+					</include>
+					<!-- Kodi hides it where the emulator isn't approved for hardcore. -->
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/Skull.png" />
+						<param name="id" value="108340" />
+						<param name="label" value="$LOCALIZE[35700]: $VAR[label_game_toggle_state]" />
+						<param name="top" value="458" />
+						<param name="visible" value="$EXP[game_achievements_signed_in]" />
+						<onup>108346</onup>
+						<ondown>108331</ondown>
+						<onleft>3</onleft>
+					</include>
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/Repeat.png" />
+						<param name="id" value="108331" />
+						<param name="label" value="$LOCALIZE[35303]: $VAR[label_game_toggle_state]" />
+						<param name="top" value="558" />
+						<param name="visible" value="$EXP[game_achievements_signed_in]" />
+						<onup>108340</onup>
+						<ondown>108332</ondown>
+						<onleft>3</onleft>
+					</include>
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/Bell.png" />
+						<param name="id" value="108332" />
+						<param name="label" value="$LOCALIZE[35365]: $VAR[label_game_toggle_state]" />
+						<param name="top" value="658" />
+						<param name="visible" value="$EXP[game_achievements_signed_in]" />
+						<onup>108331</onup>
+						<ondown>4001</ondown>
+						<onleft>3</onleft>
+					</include>
+				</include>
+				<include content="txt_description">
+					<param name="label" value="$VAR[label_game_achievements_description]" />
+					<param name="type" value="textbox" />
+					<param name="visible" value="Control.HasFocus(108340) | Control.HasFocus(108331) | Control.HasFocus(108332)" />
+					<left>150</left>
+					<right>120</right>
+					<top>961</top>
+					<height>88</height>
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="4001" />
+					<param name="top" value="219" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="108333" />
+					<param name="top" value="319" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="108345" />
+					<param name="top" value="419" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="108346" />
+					<param name="top" value="519" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="108340" />
+					<param name="top" value="619" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="108331" />
+					<param name="top" value="719" />
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="108332" />
+					<param name="top" value="819" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<!-- Earned rows carry the date; open ones how far along, an attempt, a missable warning or how rare. -->
+	<variable name="label_game_achievement_state">
+		<value condition="!String.IsEmpty(ListItem.Property(achievement.earned))">$INFO[ListItem.Property(achievement.unlockeddate)]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(achievement.attempting))">$LOCALIZE[35718]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(achievement.measured))">$INFO[ListItem.Property(achievement.measuredprogress)]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(achievement.missable))">$LOCALIZE[35710]</value>
+		<value>$INFO[ListItem.Property(achievement.raritycategory)]</value>
+	</variable>
+
+	<include name="blk_modal_row_game_achievement">
+		<param name="detailcolor" />
+		<param name="textcolor" />
+		<definition>
+			<!-- Kodi gives an open achievement its locked, grey badge. -->
+			<control type="image">
+				<left>21</left>
+				<top>21</top>
+				<width>58</width>
+				<height>58</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true" diffuse="diffuses/modal_row_1x1.png">$INFO[ListItem.Icon]</texture>
+			</control>
+			<control type="image">
+				<visible>!String.IsEmpty(ListItem.Property(achievement.earned))</visible>
+				<left>67</left>
+				<top>63</top>
+				<width>32</width>
+				<height>32</height>
+				<texture colordiffuse="ghosted">icons/32/CheckCircle.png</texture>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<right>230</right>
+				<top>16</top>
+				<height>38</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<right>230</right>
+				<top>54</top>
+				<height>30</height>
+				<label>$INFO[ListItem.Label2]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[detailcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>844</left>
+				<width>180</width>
+				<top>16</top>
+				<height>38</height>
+				<align>right</align>
+				<label>$INFO[ListItem.Property(achievement.points)]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>844</left>
+				<width>180</width>
+				<top>54</top>
+				<height>30</height>
+				<align>right</align>
+				<label>$VAR[label_game_achievement_state]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[detailcolor]</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_gameleaderboards">
+		<!-- Kodi fetches the boards on open; Status stands in for the list meanwhile, or when there are none. -->
+		<control type="group">
+			<include content="ani_windowopen/close_modal" />
+			<include content="grp_modal_topmost">
+				<param name="xml" value="gameleaderboards" />
+				<include content="blk_modal_shell">
+					<include content="blk_modal_column">
+						<param name="heading" value="$LOCALIZE[35331]$INFO[Window.Property(Leaderboards.GameTitle), - ]" />
+						<param name="width" value="1054" />
+						<include content="txt_game_board_status" />
+						<control type="group">
+							<include content="ani_conditional_fade0x">
+								<param name="condition" value="String.IsEmpty(Window.Property(Leaderboards.Status))" />
+							</include>
+							<include content="tpl_modal_list">
+								<param name="id" value="3" />
+								<param name="ondown" value="3" />
+								<param name="onright" value="4001" />
+								<param name="onup" value="3" />
+								<param name="style" value="game_leaderboard" />
+								<param name="width" value="1054" />
+							</include>
+						</control>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/X.png" />
+						<param name="id" value="4001" />
+						<param name="label" value="$LOCALIZE[15067]" />
+						<param name="top" value="58" />
+						<onleft>3</onleft>
+						<onclick>Dialog.Close(gameleaderboards)</onclick>
+					</include>
+				</include>
+				<!-- The focused board's standing, and why boards are read-only outside hardcore. -->
+				<include content="txt_description">
+					<param name="label" value="$VAR[label_game_leaderboard_standing]$VAR[label_game_leaderboards_softcore]" />
+					<param name="type" value="textbox" />
+					<left>150</left>
+					<right>120</right>
+					<top>961</top>
+					<height>88</height>
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="4001" />
+					<param name="top" value="219" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<include name="txt_game_board_status">
+		<control type="label">
+			<visible>!String.IsEmpty(Window.Property(Leaderboards.Status))</visible>
+			<left>30</left>
+			<right>30</right>
+			<top>100</top>
+			<height>600</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<label>$INFO[Window.Property(Leaderboards.Status)]</label>
+			<font>description_l</font>
+			<textcolor>ghosted50</textcolor>
+		</control>
+	</include>
+
+	<variable name="label_game_leaderboard_standing">
+		<value condition="Control.HasFocus(3) + !String.IsEmpty(Container(3).ListItem.Property(PlayerStanding))">$LOCALIZE[35377] $INFO[Container(3).ListItem.Property(PlayerStanding)]$INFO[Container(3).ListItem.Property(PlayerScore), • ]$INFO[Container(3).ListItem.Property(TotalEntries), • ]</value>
+	</variable>
+
+	<variable name="label_game_leaderboards_softcore">
+		<value condition="!RetroPlayer.AchievementsHardcore + Control.HasFocus(3) + !String.IsEmpty(Container(3).ListItem.Property(PlayerStanding))">[CR][COLOR ghosted50]$LOCALIZE[35332][/COLOR]</value>
+		<value condition="!RetroPlayer.AchievementsHardcore">[COLOR ghosted50]$LOCALIZE[35332][/COLOR]</value>
+	</variable>
+
+	<include name="blk_modal_row_game_leaderboard">
+		<param name="detailcolor" />
+		<param name="textcolor" />
+		<definition>
+			<control type="label">
+				<left>30</left>
+				<right>330</right>
+				<top>16</top>
+				<height>38</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>30</left>
+				<right>330</right>
+				<top>54</top>
+				<height>30</height>
+				<label>$INFO[ListItem.Label2]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[detailcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>744</left>
+				<width>280</width>
+				<top>16</top>
+				<height>38</height>
+				<align>right</align>
+				<label>$INFO[ListItem.Property(TopScore)]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>744</left>
+				<width>280</width>
+				<top>54</top>
+				<height>30</height>
+				<align>right</align>
+				<label>$INFO[ListItem.Property(TopUsername),#1 ]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[detailcolor]</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_gameleaderboardentries">
+		<control type="group">
+			<include content="ani_windowopen/close_modal" />
+			<include content="grp_modal_topmost">
+				<param name="xml" value="gameleaderboardentries" />
+				<include content="blk_modal_shell">
+					<include content="blk_modal_column">
+						<param name="heading" value="$INFO[Window.Property(Leaderboards.Title)]" />
+						<param name="width" value="1054" />
+						<include content="txt_game_board_status" />
+						<control type="group">
+							<include content="ani_conditional_fade0x">
+								<param name="condition" value="String.IsEmpty(Window.Property(Leaderboards.Status))" />
+							</include>
+							<include content="tpl_modal_list">
+								<param name="id" value="3" />
+								<param name="ondown" value="3" />
+								<param name="onright" value="4001" />
+								<param name="onup" value="3" />
+								<param name="style" value="game_entry" />
+								<param name="width" value="1054" />
+							</include>
+						</control>
+					</include>
+					<include content="img_modal_divider" />
+					<include content="blk_modal_button_pinned">
+						<param name="icon" value="icons/48/X.png" />
+						<param name="id" value="4001" />
+						<param name="label" value="$LOCALIZE[15067]" />
+						<param name="top" value="58" />
+						<onleft>3</onleft>
+						<onclick>Dialog.Close(gameleaderboardentries)</onclick>
+					</include>
+				</include>
+				<include content="txt_description">
+					<param name="label" value="$INFO[Window.Property(Leaderboards.Description)]$INFO[Window.Property(Leaderboards.PlayerBest),[CR][COLOR ghosted50]$LOCALIZE[35374]: ,[/COLOR]]" />
+					<param name="type" value="textbox" />
+					<left>150</left>
+					<right>120</right>
+					<top>961</top>
+					<height>88</height>
+				</include>
+				<include content="blk_modal_button_label_pinned">
+					<param name="id" value="4001" />
+					<param name="top" value="219" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<variable name="color_game_entry_rank">
+		<value condition="!String.IsEmpty(ListItem.Property(Medal))">lemon_meringue</value>
+		<value>ghosted50</value>
+	</variable>
+
+	<variable name="label_game_entry_name">
+		<value condition="!String.IsEmpty(ListItem.Property(IsPlayer))">[COLOR lemon_meringue]$INFO[ListItem.Label][/COLOR]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+
+	<variable name="label_game_entry_score">
+		<value condition="!String.IsEmpty(ListItem.Property(IsPlayer))">[COLOR lemon_meringue]$INFO[ListItem.Label2][/COLOR]</value>
+		<value>$INFO[ListItem.Label2]</value>
+	</variable>
+
+	<include name="blk_modal_row_game_entry">
+		<!-- Rank, avatar, player and when; the player's own row in lemon. -->
+		<param name="detailcolor" />
+		<param name="textcolor" />
+		<definition>
+			<control type="label">
+				<left>10</left>
+				<width>80</width>
+				<height>100</height>
+				<align>center</align>
+				<label>$INFO[ListItem.Property(RankLabel)]</label>
+				<font>description_l</font>
+				<textcolor>$VAR[color_game_entry_rank]</textcolor>
+			</control>
+			<control type="image">
+				<left>111</left>
+				<top>21</top>
+				<width>58</width>
+				<height>58</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true" diffuse="diffuses/modal_row_1x1.png" fallback="icons/48/User.png">$INFO[ListItem.Icon]</texture>
+			</control>
+			<control type="label">
+				<left>190</left>
+				<right>330</right>
+				<top>16</top>
+				<height>38</height>
+				<label>$VAR[label_game_entry_name]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>190</left>
+				<right>330</right>
+				<top>54</top>
+				<height>30</height>
+				<label>$INFO[ListItem.Property(DateRelative)]</label>
+				<font>description_s</font>
+				<textcolor>$PARAM[detailcolor]</textcolor>
+			</control>
+			<control type="label">
+				<left>744</left>
+				<width>280</width>
+				<height>100</height>
+				<align>right</align>
+				<label>$VAR[label_game_entry_score]</label>
+				<font>description_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+			</control>
+		</definition>
+	</include>
+
+
+	<include name="blk_gameindicators">
+		<!-- Modeless over the running game; an indicator not showing takes no room, so the rest close up. -->
+		<control type="grouplist">
+			<left>1140</left>
+			<top>15</top>
+			<width>720</width>
+			<height>660</height>
+			<orientation>vertical</orientation>
+			<itemgap>15</itemgap>
+			<include content="blk_game_indicator">
+				<param name="badge" value="$INFO[RetroPlayer.AchievementsChallengeBadge(1)]" />
+				<param name="badge_visible" value="!String.IsEmpty(RetroPlayer.AchievementsChallengeBadge(1))" />
+				<param name="title" value="RetroPlayer.AchievementsChallengeTitle(1)" />
+			</include>
+			<include content="blk_game_indicator">
+				<param name="badge" value="$INFO[RetroPlayer.AchievementsChallengeBadge(2)]" />
+				<param name="badge_visible" value="!String.IsEmpty(RetroPlayer.AchievementsChallengeBadge(2))" />
+				<param name="title" value="RetroPlayer.AchievementsChallengeTitle(2)" />
+			</include>
+			<include content="blk_game_indicator">
+				<param name="badge" value="$INFO[RetroPlayer.AchievementsChallengeBadge(3)]" />
+				<param name="badge_visible" value="!String.IsEmpty(RetroPlayer.AchievementsChallengeBadge(3))" />
+				<param name="title" value="RetroPlayer.AchievementsChallengeTitle(3)" />
+			</include>
+			<include content="blk_game_indicator">
+				<param name="badge" value="$INFO[RetroPlayer.AchievementsIndicatorBadge]" />
+				<param name="badge_visible" value="!String.IsEmpty(RetroPlayer.AchievementsIndicatorBadge)" />
+				<param name="detail" value="$INFO[RetroPlayer.AchievementsIndicatorProgress]" />
+				<param name="detail_visible" value="true" />
+				<param name="fill" value="RetroPlayer.AchievementsIndicatorPercent" />
+				<param name="title" value="RetroPlayer.AchievementsIndicatorTitle" />
+				<param name="title_offset" value="26" />
+			</include>
+			<!-- A leaderboard attempt's live value, with no badge. -->
+			<include content="blk_game_indicator">
+				<param name="badge_visible" value="false" />
+				<param name="title" value="RetroPlayer.LeaderboardTracker" />
+			</include>
+		</control>
+	</include>
+
+	<include name="blk_game_indicator">
+		<!-- The title is an info label name, not $INFO: the condition tests it too. -->
+		<param name="badge" default="" />
+		<param name="badge_visible" />
+		<param name="detail" default="" />
+		<param name="detail_visible" default="false" />
+		<param name="fill" default="" />
+		<param name="title" />
+		<param name="title_offset" default="41" />
+		<definition>
+			<control type="group">
+				<visible>!String.IsEmpty($PARAM[title])</visible>
+				<width>720</width>
+				<height>120</height>
+				<include content="ani_visible_fade1x" />
+				<include content="blk_hud_shell">
+					<param name="background_flat" value="true" />
+					<param name="left" value="0" />
+					<param name="top" value="0" />
+					<include content="blk_hud_fill">
+						<param name="info" value="$PARAM[fill]" />
+					</include>
+					<include content="blk_hud_content">
+						<param name="icon" value="icons/64/Star.png" />
+						<param name="icon_visible" value="![$PARAM[badge_visible]]" />
+						<param name="label_bottom" value="$PARAM[detail]" />
+						<param name="label_bottom_visible" value="$PARAM[detail_visible]" />
+						<param name="label_top" value="$INFO[$PARAM[title]]" />
+						<param name="label_top_offset" value="$PARAM[title_offset]" />
+						<param name="label_width" value="578" />
+						<param name="thumb" value="$PARAM[badge]" />
+						<param name="thumb_visible" value="$PARAM[badge_visible]" />
+					</include>
+				</include>
+			</control>
+		</definition>
+	</include>
+</includes>
