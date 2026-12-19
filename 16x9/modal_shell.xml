@@ -1372,8 +1372,6 @@
 	<expression name="game_select">$EXP[game_select_tiles] | Window.IsVisible(gamesaves)</expression>
 
 	<variable name="label_game_select_description">
-		<!-- Kodi 22 gives a filter no description, only its category. -->
-		<value condition="Window.IsVisible(gamevideofilter)">$INFO[Container(10811).ListItem.Label2]</value>
 		<value condition="Window.IsVisible(ingamesaves)">$INFO[Container(10811).ListItem.Property(savestate.caption)]</value>
 		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),normal)">$LOCALIZE[31703]</value>
 		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),4:3)">$LOCALIZE[31704]</value>
@@ -1442,9 +1440,11 @@
 						</include>
 					</focusedlayout>
 					<onup>7</onup>
+					<ondown condition="Window.IsVisible(gamevideofilter)">10813</ondown>
 					<onright>7</onright>
 				</control>
 				<control type="label">
+					<visible>!Window.IsVisible(gamevideofilter)</visible>
 					<left>46</left>
 					<top>700</top>
 					<width>1050</width>
@@ -1452,6 +1452,27 @@
 					<label>$VAR[label_game_select_description]</label>
 					<font>description_s</font>
 					<textcolor>ghosted50</textcolor>
+				</control>
+				<!-- Kodi 22 fills it with the filters' categories and shows one at a time; its presence turns that on. -->
+				<control type="list" id="10813">
+					<visible>Window.IsVisible(gamevideofilter)</visible>
+					<left>46</left>
+					<top>680</top>
+					<width>1050</width>
+					<height>70</height>
+					<orientation>horizontal</orientation>
+					<onup>10811</onup>
+					<include content="atr_scrolltime_default" />
+					<itemlayout width="262" height="70">
+						<include content="txt_game_category">
+							<param name="textcolor" value="ghosted50" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="262" height="70">
+						<include content="txt_game_category">
+							<param name="textcolor" value="$VAR[color_game_category]" />
+						</include>
+					</focusedlayout>
 				</control>
 				<control type="group">
 					<visible>Integer.IsGreater(Container(10811).NumItems,6)</visible>
@@ -1490,6 +1511,24 @@
 						</include>
 					</control>
 				</control>
+			</control>
+		</definition>
+	</include>
+
+	<variable name="color_game_category">
+		<value condition="Control.HasFocus(10813)">lemon_meringue</value>
+		<value>ghosted</value>
+	</variable>
+
+	<include name="txt_game_category">
+		<param name="textcolor" />
+		<definition>
+			<control type="label">
+				<width>232</width>
+				<height>70</height>
+				<label>$INFO[ListItem.Label]</label>
+				<font>chrome</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
 			</control>
 		</definition>
 	</include>
