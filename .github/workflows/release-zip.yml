@@ -1,15 +1,11 @@
-# Builds an installable skin zip with every image packed into media/Textures.xbt.
+# Builds an installable skin zip with every image packed into media/Textures.xbt
+# by Kodi 22 (Piers)'s TexturePacker; Omega can't read a Piers pack, and C2 is Piers only.
 # Run it from the Actions tab (Release zip → Run workflow); the zip is inside the run's artifact.
 name: Release zip
 
 on:
   workflow_dispatch:
     inputs:
-      kodi:
-        description: Kodi version the pack is for (Omega packs can't be read by Piers and back)
-        type: choice
-        options: [Omega, Piers]
-        default: Omega
       helper_ref:
         description: Helper branch, tag or full commit SHA that builds the factory XML (ship the zip with it)
         default: main
@@ -26,11 +22,11 @@ jobs:
           repository: realcopacetic/script.copacetic.helper
           ref: ${{ inputs.helper_ref }}
           path: helper
-      - name: Build TexturePacker (${{ inputs.kodi }})
+      - name: Build TexturePacker (Piers)
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q liblzo2-dev libpng-dev libgif-dev libjpeg-turbo8-dev
-          git clone -q --depth 1 --filter=blob:none --sparse -b ${{ inputs.kodi }} https://github.com/xbmc/xbmc.git kodi
+          git clone -q --depth 1 --filter=blob:none --sparse -b Piers https://github.com/xbmc/xbmc.git kodi
           git -C kodi sparse-checkout set tools/depends/native/TexturePacker xbmc/guilib xbmc/utils xbmc/platform cmake/modules
           cmake -S kodi/tools/depends/native/TexturePacker/src -B tp -DKODI_SOURCE_DIR="$PWD/kodi" \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-DTARGET_POSIX -DTARGET_LINUX"
@@ -40,5 +36,5 @@ jobs:
           sh skin.copacetic2/.github/scripts/release-zip.sh "$PWD/skin.copacetic2" "$PWD/helper" "$PWD/tp/TexturePacker" "$PWD/out"
       - uses: actions/upload-artifact@v4
         with:
-          name: skin.copacetic2-${{ inputs.kodi }}
+          name: skin.copacetic2
           path: out/*.zip
