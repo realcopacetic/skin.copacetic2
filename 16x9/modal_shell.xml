@@ -1372,7 +1372,8 @@
 	<expression name="game_select">$EXP[game_select_tiles] | Window.IsVisible(gamesaves)</expression>
 
 	<variable name="label_game_select_description">
-		<value condition="Window.IsVisible(gamevideofilter)">$INFO[Container(10811).ListItem.Property(game.videofilterdescription)]</value>
+		<!-- Kodi 22 gives a filter no description, only its category. -->
+		<value condition="Window.IsVisible(gamevideofilter)">$INFO[Container(10811).ListItem.Label2]</value>
 		<value condition="Window.IsVisible(ingamesaves)">$INFO[Container(10811).ListItem.Property(savestate.caption)]</value>
 		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),normal)">$LOCALIZE[31703]</value>
 		<value condition="String.IsEqual(Container(10811).ListItem.Property(game.stretchmode),4:3)">$LOCALIZE[31704]</value>
@@ -1407,9 +1408,8 @@
 		<value>special://skin/extras/empty/</value>
 	</variable>
 
-	<variable name="pixels_game_tile">
-		<value condition="!String.IsEmpty(ListItem.Art(screenshot))">$INFO[ListItem.FilenameAndPath]</value>
-	</variable>
+	<!-- The video filter's Get more tile, which Kodi gives no filter. -->
+	<expression name="game_tile_get_more">Window.IsVisible(gamevideofilter) + String.IsEmpty(ListItem.Property(game.videofilter))</expression>
 
 	<include name="blk_game_select_tiles">
 		<!-- No scroll time: a gamewindow isn't clipped by its panel, so a row never stops part way out. -->
@@ -1528,16 +1528,17 @@
 					<aspectratio>scale</aspectratio>
 					<texture background="true" diffuse="diffuses/game_tile.png">$INFO[ListItem.Art(screenshot)]</texture>
 				</control>
+				<!-- Kodi 22 always draws the live game here, so a save's tile shows only its screenshot. -->
 				<control type="gamewindow">
+					<visible>String.IsEmpty(ListItem.Art(screenshot)) + !$EXP[game_tile_get_more]</visible>
 					<width>330</width>
 					<height>186</height>
 					<videofilter>$INFO[ListItem.Property(game.videofilter)]</videofilter>
 					<stretchmode>$INFO[ListItem.Property(game.stretchmode)]</stretchmode>
 					<rotation>$INFO[ListItem.Property(game.videorotation)]</rotation>
-					<pixels>$VAR[pixels_game_tile]</pixels>
 				</control>
 				<control type="group">
-					<visible>Window.IsVisible(ingamesaves) + String.IsEmpty(ListItem.Art(screenshot))</visible>
+					<visible>[Window.IsVisible(ingamesaves) + String.IsEmpty(ListItem.Art(screenshot))] | $EXP[game_tile_get_more]</visible>
 					<control type="image">
 						<width>330</width>
 						<height>186</height>
