@@ -1,9 +1,8 @@
 #!/bin/sh
 # release-zip.sh <skin tree> <helper checkout> <TexturePacker> <out dir>
 # Builds the release zip: factory XML from the helper, every image in
-# media/Textures.xbt, then zips the tree. Kept loose: media/icons/genres/ (the
-# icon picker lists its real names; the pack lowercases them) and anything the
-# packer can't hold (Waveform.apng, non-images).
+# media/Textures.xbt, then zips the tree. Kept loose: anything the packer can't
+# hold (Waveform.apng, non-images).
 set -eu
 skin=$1 helper=$2 packer=$3 out=$4
 tmp=$(mktemp -d)
@@ -20,15 +19,14 @@ done
 rm -f "$skin"/16x9/script-copacetic-helper_*.xml
 cp "$tmp"/first/16x9/script-copacetic-helper_*.xml "$skin/16x9/"
 
-# Pack, then drop the packed images except the picker's folder.
+# Pack, then drop the packed images.
 # TexturePacker skips an image it can't read and still exits 0: stop before deleting it.
 "$packer" -dupecheck -input "$skin/media" -output "$tmp/Textures.xbt" >"$tmp/pack.log" 2>&1
 if grep -q "unable to load" "$tmp/pack.log"; then
     grep "unable to load" "$tmp/pack.log"
     exit 1
 fi
-find "$skin/media" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.gif' \) \
-    ! -path "$skin/media/icons/genres/*" -delete
+find "$skin/media" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.gif' \) -delete
 find "$skin/media" -type d -empty -delete
 mv "$tmp/Textures.xbt" "$skin/media/"
 
