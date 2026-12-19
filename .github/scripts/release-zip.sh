@@ -11,7 +11,8 @@ trap 'rm -rf "$tmp"' EXIT
 
 # Factory XML: two fresh builds must match byte for byte before they ship.
 for run in first second; do
-    python3 "$helper/tests/build_offline.py" "$skin" "$tmp/$run" >"$tmp/$run.log"
+    python3 "$helper/tests/build_offline.py" "$skin" "$tmp/$run" >"$tmp/$run.log" ||
+        { cat "$tmp/$run.log"; exit 1; }
 done
 for f in "$tmp"/first/16x9/script-copacetic-helper_*.xml; do
     cmp "$f" "$tmp/second/16x9/${f##*/}"
@@ -20,7 +21,12 @@ rm -f "$skin"/16x9/script-copacetic-helper_*.xml
 cp "$tmp"/first/16x9/script-copacetic-helper_*.xml "$skin/16x9/"
 
 # Pack, then drop the packed images except the picker's folder.
-"$packer" -dupecheck -input "$skin/media" -output "$tmp/Textures.xbt" >"$tmp/pack.log"
+# TexturePacker skips an image it can't read and still exits 0: stop before deleting it.
+"$packer" -dupecheck -input "$skin/media" -output "$tmp/Textures.xbt" >"$tmp/pack.log" 2>&1
+if grep -q "unable to load" "$tmp/pack.log"; then
+    grep "unable to load" "$tmp/pack.log"
+    exit 1
+fi
 find "$skin/media" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.gif' \) \
     ! -path "$skin/media/icons/genres/*" -delete
 find "$skin/media" -type d -empty -delete
