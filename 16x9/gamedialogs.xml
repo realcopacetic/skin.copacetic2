@@ -13,6 +13,7 @@
 
 	<include name="blk_gamediscmanager">
 		<!-- Kodi swaps the menu (3) and the disc list (108321) by window property and focuses the one it shows. -->
+		<!-- <visible>, not alpha: an alpha-hidden list on top would take the pointer, and Kodi focuses a list in a hidden group anyway. -->
 		<control type="group">
 			<include content="ani_windowopen/close_modal" />
 			<include content="grp_modal_topmost">
@@ -22,9 +23,7 @@
 						<param name="heading" value="$LOCALIZE[35272]" />
 						<param name="width" value="1054" />
 						<control type="group">
-							<include content="ani_conditional_fade0x">
-								<param name="condition" value="String.IsEqual(Window.Property(GameDiscManager.ShowMenu),true)" />
-							</include>
+							<visible>String.IsEqual(Window.Property(GameDiscManager.ShowMenu),true)</visible>
 							<!-- Kodi reads the five rows by position: select, eject or insert, add, delete, resume. -->
 							<include content="tpl_modal_list">
 								<param name="id" value="3" />
@@ -61,9 +60,7 @@
 							</include>
 						</control>
 						<control type="group">
-							<include content="ani_conditional_fade0x">
-								<param name="condition" value="String.IsEqual(Window.Property(GameDiscManager.ShowDiscList),true)" />
-							</include>
+							<visible>String.IsEqual(Window.Property(GameDiscManager.ShowDiscList),true)</visible>
 							<include content="tpl_modal_list">
 								<param name="id" value="108321" />
 								<param name="ondown" value="108321" />
@@ -279,6 +276,8 @@
 						<param name="id" value="4001" />
 						<param name="label" value="$LOCALIZE[15067]" />
 						<param name="top" value="58" />
+						<!-- Signed out nothing takes focus, so Back closes and no button shows. -->
+						<param name="visible" value="$EXP[game_achievements_signed_in]" />
 						<onup>108332</onup>
 						<ondown>108333</ondown>
 						<onleft>3</onleft>
@@ -701,6 +700,8 @@
 	<include name="blk_gameindicators">
 		<!-- Modeless over the running game; an indicator not showing takes no room, so the rest close up. -->
 		<control type="grouplist">
+			<!-- Kodi keeps it open under the game menu, which it would draw over (zorder 2). -->
+			<visible>!Window.IsVisible(gameosd) + !System.HasVisibleModalDialog</visible>
 			<left>1140</left>
 			<top>15</top>
 			<width>720</width>
@@ -727,7 +728,6 @@
 				<param name="badge_visible" value="!String.IsEmpty(RetroPlayer.AchievementsIndicatorBadge)" />
 				<param name="detail" value="$INFO[RetroPlayer.AchievementsIndicatorProgress]" />
 				<param name="detail_visible" value="true" />
-				<param name="fill" value="RetroPlayer.AchievementsIndicatorPercent" />
 				<param name="title" value="RetroPlayer.AchievementsIndicatorTitle" />
 				<param name="title_offset" value="26" />
 			</include>
@@ -745,7 +745,6 @@
 		<param name="badge_visible" />
 		<param name="detail" default="" />
 		<param name="detail_visible" default="false" />
-		<param name="fill" default="" />
 		<param name="title" />
 		<param name="title_offset" default="41" />
 		<definition>
@@ -758,9 +757,6 @@
 					<param name="background_flat" value="true" />
 					<param name="left" value="0" />
 					<param name="top" value="0" />
-					<include content="blk_hud_fill">
-						<param name="info" value="$PARAM[fill]" />
-					</include>
 					<include content="blk_hud_content">
 						<param name="icon" value="icons/64/Star.png" />
 						<param name="icon_visible" value="![$PARAM[badge_visible]]" />
