@@ -214,8 +214,8 @@
 					<include content="efx_multiart_darken" condition="$PARAM[efx_art_darken]" />
 				</include>
 				<!-- On a switch the cursor is a frame late, so the old band would show here. -->
-				<!-- Item backdrop only: the others serve no icon band (icon_darken=false). -->
-				<include content="blk_blur_bands" condition="$PARAM[blur_bands] + !$EXP[effects_slideshow_blur]">
+				<!-- Label on the art only: under it, no icon band is served (icon_darken=false). -->
+				<include content="blk_blur_bands" condition="$PARAM[blur_bands] + !$EXP[effects_label_under]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fade" value="String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
 					<param name="id" value="$PARAM[blur_bands_id]" />
@@ -778,7 +778,7 @@
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$INFO[Container(9300).ListItem.Art(icon_band)]" />
 				<param name="visible" value="String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Control.IsVisible(6946) + !String.IsEmpty(Container(9300).ListItem.Art(icon_band)) + Control.IsVisible($PARAM[id])" />
-				<include content="ani_visible_fade1x">
+				<include content="ani_blur_band_fade">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
 				<!-- A new item hides it at once, so a late serve never crossfades the old band in view. -->
@@ -792,12 +792,27 @@
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$VAR[texture_multiart_band]" />
 				<param name="visible" value="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + !Control.IsVisible(6946) + [[Control.IsVisible(6964) + !String.IsEmpty(Container(9400).ListItem.Art(icon_band))] | [!Control.IsVisible(6964) + !String.IsEmpty(Container(9300).ListItem.Art(icon_band))]] + Control.IsVisible($PARAM[id])" />
-				<include content="ani_visible_fade1x">
+				<include content="ani_blur_band_fade">
 					<param name="condition" value="$PARAM[fade]" />
 				</include>
 				<include content="ani_hidden_fade1x">
 					<param name="condition" value="[$PARAM[fade]] + !Control.IsVisible(6946)" />
 				</include>
+			</include>
+		</definition>
+	</include>
+
+	<include name="ani_blur_band_fade">
+		<!-- Typed, the band eases in over 3x so the eye follows the label, not a box that lands before it. -->
+		<param name="condition" />
+		<definition>
+			<include content="ani_visible_fade1x" condition="!$EXP[effects_typing]">
+				<param name="condition" value="$PARAM[condition]" />
+			</include>
+			<include content="ani_visible_fade" condition="$EXP[effects_typing]">
+				<param name="condition" value="$PARAM[condition]" />
+				<param name="delay" value="0x" />
+				<param name="time" value="3x" />
 			</include>
 		</definition>
 	</include>
