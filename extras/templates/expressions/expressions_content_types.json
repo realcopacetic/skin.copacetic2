@@ -38,6 +38,32 @@
       "filter": "equals({layout}, strip)",
       "rules": [ { "condition": "equals({layout}, strip) + equals({art}, {item})", "type": "assign", "value": "true" } ]
     },
+    "art_{item}_view_{window}": {
+      "note": "For item layouts, which Kodi picks as the listing lands and may not pick again.",
+      "items": [ "fanart", "poster", "square" ],
+      "rules": [
+        {
+          "condition": "equals({art}, {item})",
+          "type": "append",
+          "value": "$EXP[content_landing_{window}_{index}]"
+        }
+      ],
+      "fallback_key": "window",
+      "fallbacks": {
+        "videos": {
+          "target_item": "fanart",
+          "value": "invert()"
+        },
+        "favourites": {
+          "target_item": "poster",
+          "value": "invert()"
+        },
+        "*": {
+          "target_item": "square",
+          "value": "invert()"
+        }
+      }
+    },
     "art_{item}_visible_{window}": {
       "items": [ "fanart", "poster", "square" ],
       "rules": [
@@ -100,7 +126,8 @@
     "content_landing_{window}_{index}": {
       "note": "content_here for the view containers, which Kodi reads as the listing lands, before the probe has run.",
       "rules": [
-        { "condition": "contains([{override?}], override_)", "type": "assign", "value": "{match} + String.IsEqual({override_info?},Skin.String({override?}))" },
+        { "condition": "contains([{override_alias?}], override_)", "type": "assign", "value": "{match} + Skin.String({override?}) + [String.IsEqual({override_info?},Skin.String({override?})) | String.IsEqual({override_info?},Skin.String({override_alias?}))]" },
+        { "condition": "contains([{override?}], override_)", "type": "assign", "value": "{match} + Skin.String({override?}) + String.IsEqual({override_info?},Skin.String({override?}))" },
         { "type": "assign", "value": "{match} + !$EXP[override_landing_{window}_{content_type}]" }
       ]
     },
@@ -216,6 +243,23 @@
       "fallbacks": {
         "*": {
           "target_item": "list",
+          "value": "invert()"
+        }
+      }
+    },
+    "size_{item}_view_{window}": {
+      "items": [ "small", "large" ],
+      "rules": [
+        {
+          "condition": "equals({size}, {item})",
+          "type": "append",
+          "value": "$EXP[content_landing_{window}_{index}]"
+        }
+      ],
+      "fallback_key": "window",
+      "fallbacks": {
+        "*": {
+          "target_item": "small",
           "value": "invert()"
         }
       }
