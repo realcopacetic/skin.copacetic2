@@ -15,6 +15,12 @@
 		<value>$LOCALIZE[653]</value>
 	</variable>
 
+	<!-- The infolabels the helper tells a place by, and names it with: a show on its seasons and episodes pages, else the path. -->
+	<variable name="label_viewmenu_override">
+		<value condition="!String.IsEmpty(Container.ShowTitle)">override=Container.ShowTitle,override_label=Container.ShowTitle</value>
+		<value>override=Container.FolderPath,override_label=Container.FolderName</value>
+	</variable>
+
 	<variable name="label_viewmenu_slideshow_shuffle">
 		<value condition="System.GetBool(slideshow.shuffle)">$LOCALIZE[191]  •  $LOCALIZE[16041]</value>
 		<value>$LOCALIZE[191]  •  $LOCALIZE[351]</value>
@@ -515,7 +521,22 @@
 			<!-- The editor is a dialog with no floor, so no trailer may play under the preview. -->
 			<onclick condition="$EXP[trailer_playing] | $EXP[trailer_zombie]">PlayerControl(Stop)</onclick>
 			<onclick>SetFocus(50)</onclick>
-			<onclick>RunScript(script.copacetic.helper,action=dynamic_settings_window,name=viewsettings,mapping=content_types,focus_item=$VAR[label_viewmenu_focus_item],ring=serve?lists=9370:6937&amp;mark=moved_preview&amp;wait=$VAR[serve_wait])</onclick>
+			<onclick condition="!$EXP[override_active_$PARAM[window]]">RunScript(script.copacetic.helper,action=dynamic_settings_window,name=viewsettings,mapping=content_types,focus_item=$VAR[label_viewmenu_focus_item],ring=serve?lists=9370:6937&amp;mark=moved_preview&amp;wait=$VAR[serve_wait])</onclick>
+			<include content="act_viewmenu_override">
+				<param name="condition" value="$EXP[override_active_$PARAM[window]]" />
+			</include>
+		</include>
+		<include content="btn_viewmenu">
+			<param name="id" value="3034" />
+			<param name="img" value="icons/48/Layout.png" />
+			<param name="label" value="$LOCALIZE[31342]" />
+			<param name="visible" value="$EXP[override_offer_$PARAM[window]] + !$EXP[override_active_$PARAM[window]] + !String.IsEmpty(Container.FolderPath)" />
+			<description>Own layout for this place</description>
+			<onclick condition="$EXP[trailer_playing] | $EXP[trailer_zombie]">PlayerControl(Stop)</onclick>
+			<onclick>SetFocus(50)</onclick>
+			<include content="act_viewmenu_override">
+				<param name="condition" value="true" />
+			</include>
 		</include>
 		<include content="btn_viewmenu_sort" />
 		<include content="btn_viewmenu">
@@ -528,6 +549,14 @@
 		</include>
 		<!-- Ids differ per window: 20 is library update in music, shuffle in the playlist. -->
 		<include content="viewmenu_items_$PARAM[window]" />
+	</include>
+
+	<!-- The editor on this place's own row alone; the helper adds the row when the place has none. -->
+	<include name="act_viewmenu_override">
+		<param name="condition" />
+		<definition>
+			<onclick condition="$PARAM[condition]">RunScript(script.copacetic.helper,action=dynamic_settings_window,name=viewsettings,mapping=content_types,item=$VAR[label_viewmenu_focus_item],$VAR[label_viewmenu_override],ring=serve?lists=9370:6937&amp;mark=moved_preview&amp;wait=$VAR[serve_wait])</onclick>
+		</definition>
 	</include>
 
 	<include name="viewmenu_items_addonbrowser">
