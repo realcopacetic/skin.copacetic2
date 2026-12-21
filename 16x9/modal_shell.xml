@@ -42,13 +42,11 @@
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
-	<!-- A preview shows beside the list: 451 (FileBrowser) or 6 (Select) is focused on art, not a Default icon; each window lacks the other's control. -->
-	<expression name="modal_preview">[Control.IsVisible(451) + !$EXP[modal_shape_browse_icon]] | [Control.IsVisible(6) + [!$EXP[modal_shape_select_icon] | [[String.IsEqual(Container(6).ListItem.DBType,movie) | String.IsEqual(Container(6).ListItem.DBType,videoversion)] + !String.IsEmpty(Container(6).ListItem.Art(poster))]]]</expression>
-	<!-- Held while the list moves (dly_debouncer), so a run over rows with and without art doesn't pulse at each crossing. -->
-	<expression name="modal_preview_target">[$EXP[modal_preview] + !$EXP[plugin_debouncer]] | [Control.IsVisible(5373) + $EXP[plugin_debouncer]]</expression>
+	<!-- By list, not by row, so moves never re-lay the dialog: FileBrowser's thumbs (451), or Select's 6 with art in its first rows. -->
+	<expression name="modal_preview">Control.IsVisible(451) | [Control.IsVisible(6) + $EXP[modal_preview_select]]</expression>
 	<!-- The column makes room for it 0.5x late both ways (dly_modal_preview), so it moves while dipped out. -->
 	<expression name="modal_preview_shown">Control.IsVisible(5373)</expression>
-	<expression name="modal_preview_switching">[$EXP[modal_preview_target] + !Control.IsVisible(5373)] | [!$EXP[modal_preview_target] + Control.IsVisible(5373)]</expression>
+	<expression name="modal_preview_switching">[$EXP[modal_preview] + !Control.IsVisible(5373)] | [!$EXP[modal_preview] + Control.IsVisible(5373)]</expression>
 	<!-- The skin's own icons are white glyphs: FileBrowser's 412 holds the focused path. -->
 	<expression name="modal_preview_glyph">String.StartsWith(Control.GetLabel(412),special://skin/media/icons/)</expression>
 
@@ -358,10 +356,10 @@
 		<aspectratio align="center" aligny="center" scalediffuse="true">keep</aspectratio>
 	</include>
 
-	<!-- After dly_debouncer and ahead of the column, which read it in the same frame; the column's fade takes as long as this latch. -->
+	<!-- Ahead of the column, which reads it in the same frame; the column's fade takes as long as this latch. -->
 	<include name="dly_modal_preview">
 		<include content="dly_late_both_ways">
-			<param name="condition" value="$EXP[modal_preview_target]" />
+			<param name="condition" value="$EXP[modal_preview]" />
 			<param name="id" value="5373" />
 		</include>
 	</include>
@@ -468,6 +466,20 @@
 					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_flat]" />
 					<param name="top" value="76" />
 					<param name="width" value="378" />
+				</include>
+				<!-- A row without art (a folder, Browse, None) keeps the room and shows its icon there. -->
+				<include content="img_modal_thumb">
+					<param name="aspect" value="keep" />
+					<param name="diffuse" value="" />
+					<param name="fadetime" value="transition_1x" />
+					<param name="gated" value="true" />
+					<param name="height" value="120" />
+					<param name="left" value="205" />
+					<param name="shape" value="$EXP[modal_shape_$PARAM[site]_icon] | $PARAM[switching]" />
+					<param name="still" value="false" />
+					<param name="texture" value="$VAR[texture_modal_$PARAM[site]_icon]" />
+					<param name="top" value="330" />
+					<param name="width" value="120" />
 				</include>
 			</control>
 		</definition>
