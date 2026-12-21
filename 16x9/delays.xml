@@ -28,6 +28,30 @@
 		</definition>
 	</include>
 
+	<!-- Home's blur waits until 9300 has been settled 1x with no parallax step running, so its swap misses the step (N941). -->
+	<!-- After prb_art_reads, whose probes it reads, and before every blur. -->
+	<include name="dly_blur_land">
+		<control type="group" id="6947">
+			<!-- A tab row clears the cursor, so nothing will answer: no serve is due with both empty. -->
+			<visible>[!Control.IsVisible(6946) | [String.IsEmpty(Window(home).Property(artwork_cursor_primary)) + String.IsEmpty(Window(home).Property(moved_primary))]] + !$EXP[parallax_active]</visible>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_1x">Visible</animation>
+		</control>
+		<!-- Shown, the blur is live. Hidden, the images inside keep the last pair (Kodi skips them), which blur_waiting reads. -->
+		<!-- At once for a hold, a slide, an item with no blur and the first blur after one. -->
+		<control type="group" id="6949">
+			<visible>Control.IsVisible(6947) | Control.IsVisible(6945) | $EXP[blur_hold] | String.IsEmpty(Container(9300).ListItem.Art(background)) | String.IsEmpty(Control.GetLabel(6985))</visible>
+			<!-- Images, as a label's GetLabel reads its info again; hidden, so neither loads. -->
+			<control type="image" id="6985">
+				<visible>false</visible>
+				<texture>$VAR[texture_blur]</texture>
+			</control>
+			<control type="image" id="6986">
+				<visible>false</visible>
+				<texture>$VAR[darken_blur]</texture>
+			</control>
+		</control>
+	</include>
+
 	<include name="dly_latch_mainmenu">
 		<!-- Ahead of 5300, which reads it in the same frame. -->
 		<control type="group" id="5309">
