@@ -22,6 +22,7 @@
 			<param name="width" value="983" />
 			<param name="width_max" value="872" />
 			<param name="width_max_song" value="857" />
+			<param name="window" value="$PARAM[window]" />
 		</include>
 		<include content="tpl_list" condition="$EXP[art_fanart_large_include_list_$PARAM[window]]">
 			<param name="left" value="30" />
@@ -30,6 +31,7 @@
 			<param name="width" value="1200" />
 			<param name="width_max" value="1089" />
 			<param name="width_max_song" value="1074" />
+			<param name="window" value="$PARAM[window]" />
 		</include>
 		<include content="tpl_list" condition="$EXP[art_poster_include_list_$PARAM[window]]">
 			<param name="left" value="715" />
@@ -38,6 +40,7 @@
 			<param name="width" value="1115" />
 			<param name="width_max" value="1004" />
 			<param name="width_max_song" value="989" />
+			<param name="window" value="$PARAM[window]" />
 		</include>
 		<include content="tpl_list" condition="$EXP[art_square_include_list_$PARAM[window]]">
 			<param name="left" value="735" />
@@ -46,6 +49,7 @@
 			<param name="width" value="1095" />
 			<param name="width_max" value="984" />
 			<param name="width_max_song" value="969" />
+			<param name="window" value="$PARAM[window]" />
 		</include>
 	</include>
 
@@ -112,13 +116,16 @@
 			<include content="efx_trailer_playing_hide" />
 			<include content="ani_conditional_viewmenu" />
 			<include content="blk_list_rows_above">
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="width_max_song" value="$PARAM[width_max_song]" />
+				<param name="window" value="$PARAM[window]" />
 			</include>
 			<include content="tpl_list_row">
 				<param name="textcolor" value="lemon_meringue" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="width_max_song" value="$PARAM[width_max_song]" />
+				<param name="window" value="$PARAM[window]" />
 				<include content="tpl_list_row_meta">
 					<param name="label" value="$VAR[label_list_meta_fit]" />
 					<param name="visible" value="$EXP[probe_meta_fit] + !String.IsEqual(ListItem.DBType,song)" />
@@ -130,8 +137,10 @@
 				</include>
 			</include>
 			<include content="blk_list_rows_below">
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<param name="width_max" value="$PARAM[width_max]" />
 				<param name="width_max_song" value="$PARAM[width_max_song]" />
+				<param name="window" value="$PARAM[window]" />
 			</include>
 		</control>
 		<include content="img_list_nowplaying_$PARAM[nowplaying]">
@@ -180,18 +189,21 @@
 				<control type="group">
 					<width>80</width>
 					<height>100%</height>
-					<control type="label">
-						<visible>!$EXP[nowplaying_probe_primary_$PARAM[offset]]</visible>
-						<visible>!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Label)</visible>
-						<left>15</left>
-						<right>5</right>
-						<height>100%</height>
-						<align>right</align>
-						<aligny>center</aligny>
-						<label>$VAR[label_list_track$PARAM[offset]]</label>
-						<font>info</font>
-						<textcolor>ibis</textcolor>
-					</control>
+					<!-- Kodi holds 2,499 variables, one for each window that reads it, so the rows read infolabels where they can. -->
+					<include content="txt_list_track" condition="$EXP[list_position_include_$PARAM[window]]">
+						<param name="label" value="$VAR[label_list_track$PARAM[offset]]" />
+						<param name="offset" value="$PARAM[offset]" />
+					</include>
+					<include content="txt_list_track" condition="!$EXP[list_position_include_$PARAM[window]]">
+						<param name="label" value="$INFO[ListItem($PARAM[offset]).Episode]" />
+						<param name="offset" value="$PARAM[offset]" />
+						<param name="visible" value="$EXP[list_episode_$PARAM[offset]]" />
+					</include>
+					<include content="txt_list_track" condition="!$EXP[list_position_include_$PARAM[window]]">
+						<param name="label" value="$INFO[ListItem($PARAM[offset]).TrackNumber]" />
+						<param name="offset" value="$PARAM[offset]" />
+						<param name="visible" value="!$EXP[list_episode_$PARAM[offset]]" />
+					</include>
 				</control>
 				<control type="label">
 					<visible>String.IsEqual(ListItemNoWrap($PARAM[offset]).Overlay,OverlayUnwatched.png)</visible>
@@ -203,26 +215,51 @@
 					<textcolor>$PARAM[textcolor]</textcolor>
 				</control>
 				<include content="tpl_list_row_title">
-					<param name="label" value="$VAR[label_list_title$PARAM[offset]]" />
+					<param name="label" value="$INFO[ListItem($PARAM[offset]).Title]" />
 					<param name="textcolor" value="$PARAM[textcolor]" />
-					<param name="visible" value="!String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
+					<param name="visible" value="!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title) + !String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
 					<param name="width_max" value="$PARAM[width_max]" />
 				</include>
 				<!-- Not "126r": a horizontal grouplist is 0 wide while its children load, so that max measured -126. -->
 				<include content="tpl_list_row_title">
-					<param name="label" value="$VAR[label_list_title$PARAM[offset]]" />
+					<param name="label" value="$INFO[ListItem($PARAM[offset]).Title]" />
 					<param name="textcolor" value="$PARAM[textcolor]" />
-					<param name="visible" value="String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
+					<param name="visible" value="!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title) + String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
 					<param name="width_max" value="$PARAM[width_max_song]" />
+				</include>
+				<include content="tpl_list_row_title">
+					<param name="label" value="$INFO[ListItem($PARAM[offset]).Label]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="visible" value="String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title)" />
+					<param name="width_max" value="$PARAM[width_max]" />
 				</include>
 				<nested />
 			</control>
 		</definition>
 	</include>
 
+	<include name="txt_list_track">
+		<param name="visible" default="true" />
+		<definition>
+			<control type="label">
+				<visible>$PARAM[visible]</visible>
+				<visible>!$EXP[nowplaying_probe_primary_$PARAM[offset]]</visible>
+				<visible>!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Label)</visible>
+				<left>15</left>
+				<right>5</right>
+				<height>100%</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<label>$PARAM[label]</label>
+				<font>info</font>
+				<textcolor>ibis</textcolor>
+			</control>
+		</definition>
+	</include>
+
 	<include name="tpl_list_row_title">
 		<param name="textcolor" default="ghosted" />
-		<param name="visible" default="true" />
+		<param name="visible" />
 		<definition>
 			<control type="label">
 				<visible>$PARAM[visible]</visible>
@@ -244,11 +281,11 @@
 				<width>26</width>
 				<height>100%</height>
 				<aligny>center</aligny>
-				<label>$VAR[label_list_liked$PARAM[offset]]</label>
+				<label>♥</label>
 				<font>info</font>
 				<textcolor>ibis</textcolor>
 				<include content="ani_conditional_fade0x">
-					<param name="condition" value="Container($PARAM[probe]).HasNext" />
+					<param name="condition" value="Container($PARAM[probe]).HasNext + $EXP[list_liked_$PARAM[offset]]" />
 				</include>
 			</control>
 			<control type="label">
