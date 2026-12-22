@@ -254,6 +254,52 @@
         { "condition": "true", "value": [ "ctn_widget_dual" ] }
       ]
     },
+    "folders_filter": {
+      "note": "Home row folders for a path Kodi lists: nothing until roll_seed fills library_folders_rule. xsp= passes from a list of groups to its films, but a picked path with options already holds one, so it takes filter=; Kodi reads that as a user's filter, whose first Back only clears it, so the presets hold the rule in their own xsp=.",
+      "templates_from": [ "widgets", "tabs" ],
+      "dependent_fields": [ "content", "folders_group", "folders_type" ],
+      "items": [
+        "$INFO[Skin.String(library_folders_rule),&filter=%7B%22type%22%3A%22{folders_type}%22%2C%22rules%22%3A%7B%22and%22%3A%5B,%5D%7D%7D]",
+        "$INFO[Skin.String(library_folders_rule),?xsp=%7B%22type%22%3A%22{folders_type}%22%2C%22group%22%3A%7B%22type%22%3A%22{folders_group}%22%2C%22mixed%22%3A%22false%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B,%5D%7D%7D]",
+        ""
+      ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({folders_type}, none)", "value": [ "" ] },
+        { "condition": "contains({content}, ?)", "value": [ "$INFO[Skin.String(library_folders_rule),&filter=%7B%22type%22%3A%22{folders_type}%22%2C%22rules%22%3A%7B%22and%22%3A%5B,%5D%7D%7D]" ] },
+        { "condition": "true", "value": [ "$INFO[Skin.String(library_folders_rule),?xsp=%7B%22type%22%3A%22{folders_type}%22%2C%22group%22%3A%7B%22type%22%3A%22{folders_group}%22%2C%22mixed%22%3A%22false%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B,%5D%7D%7D]" ] }
+      ]
+    },
+    "folders_group": {
+      "note": "The group a film path lists, so folders_filter drops its groups with no films left. TV groups stay: with a master lock on, Kodi joins no show path to filter them by.",
+      "templates_from": [ "widgets", "tabs" ],
+      "dependent_fields": [ "content" ],
+      "items": [ "none", "genres", "years", "actors", "directors", "studios", "sets", "countries", "tags" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({content}, videodb://movies/genres/)", "value": [ "genres" ] },
+        { "condition": "equals({content}, videodb://movies/years/)", "value": [ "years" ] },
+        { "condition": "equals({content}, videodb://movies/actors/)", "value": [ "actors" ] },
+        { "condition": "equals({content}, videodb://movies/directors/)", "value": [ "directors" ] },
+        { "condition": "equals({content}, videodb://movies/studios/)", "value": [ "studios" ] },
+        { "condition": "equals({content}, videodb://movies/sets/)", "value": [ "sets" ] },
+        { "condition": "equals({content}, videodb://movies/countries/)", "value": [ "countries" ] },
+        { "condition": "equals({content}, videodb://movies/tags/)", "value": [ "tags" ] },
+        { "condition": "true", "value": [ "none" ] }
+      ]
+    },
+    "folders_type": {
+      "templates_from": [ "widgets", "tabs" ],
+      "dependent_fields": [ "content" ],
+      "items": [ "none", "movies", "episodes", "tvshows" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "startswith({content}, videodb://movies/) | startswith({content}, videodb://recentlyaddedmovies/)", "value": [ "movies" ] },
+        { "condition": "startswith({content}, videodb://tvshows/titles/-1/-1/) | startswith({content}, videodb://recentlyaddedepisodes/)", "value": [ "episodes" ] },
+        { "condition": "startswith({content}, videodb://tvshows/) | startswith({content}, videodb://inprogresstvshows/)", "value": [ "tvshows" ] },
+        { "condition": "true", "value": [ "none" ] }
+      ]
+    },
     "grid_height": {
       "templates_from": [ "widgets", "search" ],
       "dependent_fields": [ "layout", "art", "size" ],

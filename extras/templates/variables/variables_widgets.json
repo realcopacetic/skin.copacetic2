@@ -90,7 +90,7 @@
       ]
     },
     "content_random_{runtime_id}": {
-      "note": "With autoplay, the seeded plugin keeps its order through the refetch a trailer's library update causes, where Kodi's random sort redraws. seed= is an option Kodi ignores (CVideoDatabase::GetFilter), so each roll refetches; scanned= is always there, so a rail filling never changes its path. With Set up's Home row folders, the plugin too: only it filters by folder.",
+      "note": "With autoplay, the seeded plugin keeps its order through the refetch a trailer's library update causes, where Kodi's random sort redraws. seed= is an option Kodi ignores (CVideoDatabase::GetFilter), so each roll refetches; scanned= is always there, so a rail filling never changes its path. With Home row folders set, the plugin too, which takes the folders itself.",
       "filter": "In({widget_preset}, [random_movies, random_tvshows])",
       "values": [
         {
@@ -210,9 +210,14 @@
       "values": [ { "filter": "equals({autoplay}, false)", "value": "{count}" } ]
     },
     "content_latched_{index}": {
-      "note": "N937: a rail's path only once rail_open_{index}; one-way, as a path going back to empty keeps its items and any change reloads. A seeded plugin rail keeps the scan number once seeded, so filling doesn't run the plugin again; before Home's roll its path is empty, so it takes none.",
+      "note": "N937: a rail's path only once rail_open_{index}; one-way, as a path going back to empty keeps its items and any change reloads. A seeded plugin rail keeps the scan number once seeded, so filling doesn't run the plugin again; before Home's roll its path is empty, so it takes none. In progress movies is a playlist file, which takes no folder rule, so with Home row folders it lists the same films itself; with autoplay the plugin does, as Kodi would drop the playlist's order.",
       "index": { "start": 3200 },
       "values": [
+        {
+          "filter": "equals({widget_preset}, drilldown) + not equals({folders_type?}, none) + not contains({content}, ?)",
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}0).NumItems,0) + !String.IsEmpty(Skin.String(library_folders_rule))",
+          "value": "{content}{folders_filter}$INFO[Window(home).Property(scan_version_video),&scanned=]"
+        },
         {
           "filter": "equals({widget_preset}, drilldown) + startswith({content}, videodb://) + not contains({content}, ?)",
           "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}0).NumItems,0)",
@@ -222,6 +227,11 @@
           "filter": "equals({widget_preset}, drilldown) + startswith({content}, musicdb://) + not contains({content}, ?)",
           "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}0).NumItems,0)",
           "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_music),?scanned=]"
+        },
+        {
+          "filter": "equals({widget_preset}, custom) + not equals({folders_type?}, none) + not contains({content}, ?)",
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}).NumItems,0) + !String.IsEmpty(Skin.String(library_folders_rule))",
+          "value": "{content}{folders_filter}$INFO[Window(home).Property(scan_version_video),&scanned=]"
         },
         {
           "filter": "equals({widget_preset}, custom) + startswith({content}, videodb://) + not contains({content}, ?)",
@@ -258,7 +268,17 @@
           "condition": "$EXP[rail_open_{index}] + !String.IsEmpty(Window(home).Property(random_seed))",
           "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_music),&scanned=]"
         },
-        { "condition": "$EXP[rail_open_{index}]", "value": "{content}{xsp?}" }
+        {
+          "filter": "equals({widget_preset}, in_progress_movies) + equals({autoplay}, false)",
+          "condition": "$EXP[rail_open_{index}] + !String.IsEmpty(Skin.String(library_folders_rule))",
+          "value": "$INFO[Skin.String(library_folders_rule),videodb://movies/titles/?xsp=%7B%22type%22%3A%22movies%22%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22inprogress%22%2C%22operator%22%3A%22true%22%7D%2C,%5D%7D%7D]"
+        },
+        {
+          "filter": "equals({widget_preset}, in_progress_movies) + equals({autoplay}, true)",
+          "condition": "$EXP[rail_open_{index}] + !String.IsEmpty(Skin.String(library_folders_rule))",
+          "value": "plugin://script.copacetic.helper/?info=in_progress&type=movie&limit={limit}$VAR[params_folders]"
+        },
+        { "condition": "$EXP[rail_open_{index}]", "value": "{content}{xsp?}{folders_filter?}" }
       ]
     },
     "label_home_hint_rail": {
