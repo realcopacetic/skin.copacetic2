@@ -18,3 +18,8 @@ letter.
 https://github.com/phosphor-icons/core), its 256 box scaled to 20/22 em (20 px on the
 22 px meta line), about the cap height, tip on the baseline, side bearings as the H's.
 It is the one spacing glyph wider than the 600 advance (877).
+
+22 Dec 2026: the Russian and Ukrainian letters (А-я, Ё ё, Є є, І і, Ї ї, Ґ ґ) and №. Those shaped
+like Latin letters are composites of the font's own; the rest are Geist Mono's at weight 500
+(OFL 1.1, Copyright 2024 The Geist Project Authors, https://github.com/vercel/geist-font),
+scaled to this font's cap height and x-height.
