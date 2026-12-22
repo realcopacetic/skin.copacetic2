@@ -28,6 +28,7 @@
 	<include name="blk_probes">
 		<param name="breadcrumb" default="label" />
 		<param name="mode" />
+		<param name="nowplaying" default="false" />
 		<param name="progressbar" default="false" />
 		<definition>
 			<!-- First: the textures, labels and plugin URLs below read these in the same frame. -->
@@ -127,6 +128,7 @@
 					<width>480</width>
 				</include>
 				<include content="prb_list_meta_fits_$PARAM[mode]">
+					<param name="nowplaying" value="$PARAM[nowplaying]" />
 					<param name="window" value="$PARAM[window]" />
 				</include>
 				<include content="prb_breadcrumb_fit">
@@ -477,8 +479,8 @@
 					<param name="window" value="$PARAM[window]" />
 				</include>
 			</include>
-			<!-- The other rows' fits, 6540-6560: a row reading its own HasNext sees last frame's text. -->
-			<include content="grp_wrapper" condition="$EXP[layout_list_include_$PARAM[window]]">
+			<!-- The other rows' fits, 6540-6560, only for songs: a row reading its own HasNext sees last frame's text. -->
+			<include content="grp_wrapper" condition="$PARAM[nowplaying] + $EXP[layout_list_include_$PARAM[window]]">
 				<param name="visible" value="$EXP[layout_list_visible_$PARAM[window]] + !Container.Content(genres) + !$EXP[addonbrowser_root]" />
 				<include content="prb_list_row_fits">
 					<param name="window" value="$PARAM[window]" />
@@ -503,8 +505,14 @@
 				<height>100%</height>
 			</control>
 			<include content="tpl_list_row_title">
-				<param name="label" value="$VAR[label_list_title$PARAM[offset]]" />
+				<param name="label" value="$INFO[ListItem($PARAM[offset]).Title]" />
+				<param name="visible" value="!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title)" />
 				<!-- 1110 less 21 for the unwatched dot. -->
+				<param name="width_max" value="1089" />
+			</include>
+			<include content="tpl_list_row_title">
+				<param name="label" value="$INFO[ListItem($PARAM[offset]).Label]" />
+				<param name="visible" value="String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title)" />
 				<param name="width_max" value="1089" />
 			</include>
 			<include content="tpl_list_row_meta">
