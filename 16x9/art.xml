@@ -5,6 +5,9 @@
 	<expression name="artwork_updating">[$EXP[infoscreen_context] + !$EXP[infoscreen_floor_current]] | [!$EXP[infoscreen_context] + !Control.IsEnabled(6930) + Container(9300).IsUpdating + !$EXP[artwork_current_focused]] | [!$EXP[infoscreen_context] + Control.IsEnabled(6930) + [[$EXP[secondary_onscreen] + !$EXP[artwork_answered_secondary]] | [!$EXP[secondary_onscreen] + !$EXP[artwork_answered_primary]]]]</expression>
 	<expression name="art_serve_secondary">String.StartsWith(Container(9300).ListItem.Property(identity),3100/)</expression>
 
+	<!-- Full-screen art steps aside for the backdrop: no fanart, or only the thumbnail of a video file outside the library. -->
+	<expression name="art_backdrop">String.StartsWith(Control.GetLabel(6301),common/black.png) | [Window.Is(videos) + String.IsEmpty(ListItem.DBType) + String.IsEmpty(Container.PluginName) + !String.IsEmpty(ListItem.Art(thumb)) + String.IsEqual(Control.GetLabel(6301),ListItem.Art(thumb))]</expression>
+
 	<expression name="games_launcher_path">String.StartsWith(Container.FolderPath,plugin://plugin.program.akl) | String.StartsWith(Container.FolderPath,plugin://plugin.program.advanced.emulator.launcher) | String.StartsWith(Container.FolderPath,plugin://plugin.program.AEL)</expression>
 	<expression name="art_games">[Window.Is(games) + !Container.Content(addons)] | [Window.Is(programs) + $EXP[games_launcher_path]]</expression>
 
@@ -181,6 +184,7 @@
 		<param name="addon_plate_fade" default="false" />
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
+		<param name="backdrop" default="false" />
 		<param name="blur_bands" default="false" />
 		<param name="darken_condition" default="true" />
 		<param name="diffuse" default="common/white" />
@@ -198,6 +202,7 @@
 				<include content="img_art_base">
 					<param name="ani_dim" value="$PARAM[ani_dim]" />
 					<param name="ani_dim_condition" value="$PARAM[ani_dim_condition]" />
+					<param name="backdrop" value="$PARAM[backdrop]" />
 					<param name="darken_condition" value="$PARAM[darken_condition]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
@@ -288,6 +293,7 @@
 	<include name="img_folder_backing_false"><!-- Nothing: only Pictures lists picture folders. Keep this comment: an include with no child node isn't registered. --></include>
 
 	<include name="img_art_base">
+		<param name="backdrop" default="false" />
 		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" default="false" />
 		<param name="multiart" default="false" />
@@ -303,6 +309,14 @@
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 					<param name="condition" value="$PARAM[darken_condition]" />
 					<param name="time" value="1x" />
+				</include>
+				<include content="ani_{type}_fade" condition="$PARAM[backdrop]">
+					<param name="condition" value="$EXP[art_backdrop]" />
+					<param name="end" value="0" />
+					<param name="reversible" value="true" />
+					<param name="start" value="100" />
+					<param name="time" value="1x" />
+					<param name="type" value="Conditional" />
 				</include>
 				<!-- On the image only: on grp_icon a fadediffuse would also tint the overlay, bands and berth. -->
 				<include content="$PARAM[ani_dim]">
@@ -393,6 +407,7 @@
 	</include>
 
 	<include name="tpl_art_transition">
+		<param name="backdrop" default="false" />
 		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" />
 		<param name="landing_suppressed" default="$EXP[nowplaying_landing_suppressed]" />
@@ -409,6 +424,14 @@
 				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_prev] + !Container($PARAM[id]).OnPrevious + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 					<param name="condition" value="$PARAM[darken_condition]" />
+				</include>
+				<include content="ani_{type}_fade" condition="$PARAM[backdrop]">
+					<param name="condition" value="$EXP[art_backdrop]" />
+					<param name="end" value="0" />
+					<param name="reversible" value="true" />
+					<param name="start" value="100" />
+					<param name="time" value="1x" />
+					<param name="type" value="Conditional" />
 				</include>
 				<include content="efx_ladder_prev">
 					<param name="id" value="$PARAM[id]" />
@@ -443,6 +466,14 @@
 				<param name="visible" value="$EXP[container_scrolling_$PARAM[region]_next] + !Container($PARAM[id]).OnNext + !String.IsEqual(Control.GetLabel($PARAM[texture_probe_destination]),Control.GetLabel($PARAM[texture_probe_source]))" />
 				<include content="efx_art_darken" condition="$PARAM[efx_art_darken]">
 					<param name="condition" value="$PARAM[darken_condition]" />
+				</include>
+				<include content="ani_{type}_fade" condition="$PARAM[backdrop]">
+					<param name="condition" value="$EXP[art_backdrop]" />
+					<param name="end" value="0" />
+					<param name="reversible" value="true" />
+					<param name="start" value="100" />
+					<param name="time" value="1x" />
+					<param name="type" value="Conditional" />
 				</include>
 				<include content="efx_ladder_next">
 					<param name="id" value="$PARAM[id]" />
