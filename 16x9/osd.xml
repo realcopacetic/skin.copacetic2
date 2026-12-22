@@ -22,6 +22,8 @@
 	<expression name="osd_playlist_playing">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsGreater(Playlist.Position(video),0)</expression>
 	<expression name="osd_playstart">Skin.TimerIsRunning(video_start) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_start),1)</expression>
 	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression>
+	<!-- Kodi reads a rail's path at the open, then only while its group shows: at the next video's start, and as rails_open_videoosd turns true at 2 s. -->
+	<expression name="osd_rails_live">$EXP[osd_rail_up] | $EXP[osd_rails_loading] | String.IsEmpty(Window(videoosd).Property(ready)) | !String.IsEmpty(Window(home).Property(player_start)) | Skin.TimerIsRunning(video_start) | Integer.IsLess(Skin.TimerElapsedSecs(rails_osd),4)</expression>
 	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
 	<!-- The jump label holds 2 s, the seek bar 3 (osd_seekbar_state). -->
 	<expression name="osd_skip_back">[$EXP[osd_skip_pending] + String.StartsWith(Player.SeekStepSize,-)] | [!$EXP[osd_skip_pending] + Player.HasPerformedSeek(2) + String.IsEmpty(Window(home).Property(player_seek_chapter)) + [String.StartsWith(Player.SeekOffset,-) | [String.IsEmpty(Player.SeekOffset) + String.StartsWith(Window(home).Property(player_seek_offset),-)]]]</expression>
@@ -1238,7 +1240,10 @@
 		<!-- Rails from osd_rails (mappings_osd.json); with none holding items, the relay hands focus back to the seek bar. -->
 		<definition>
 			<control type="group" id="3650">
+				<!-- Stopped once loaded, until the bookmarks rail is up; held on, so actor credits follow the cast and the art lands. -->
+				<visible allowhiddenfocus="true">$EXP[osd_rails_live]</visible>
 				<defaultcontrol always="true">3254</defaultcontrol>
+				<animation effect="slide" end="0,0" time="transition_6x" reversible="false">Hidden</animation>
 				<include content="osd_rails" />
 				<control type="button" id="4729">
 					<visible allowhiddenfocus="true">false</visible>
