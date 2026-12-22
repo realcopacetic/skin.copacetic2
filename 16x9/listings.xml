@@ -13,6 +13,12 @@
 		<value>$INFO[ListItem.Episode]</value>
 	</variable>
 
+	<!-- Kodi's place counts the ".." row, where it is shown. -->
+	<variable name="label_listings_position">
+		<value condition="Container.HasParent">$INFO[ListItem.TrackNumber]</value>
+		<value>$INFO[ListItem.CurrentItem]</value>
+	</variable>
+
 	<variable name="label_listings_title">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.DBID) + String.IsEmpty(Container.ShowTitle) + !String.IsEmpty(ListItem.TVShowTitle) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Title, • ]</value>
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
@@ -20,7 +26,18 @@
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
-	<variable name="label_listings_meta">
+	<expression name="listings_artist_shown">String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Artist) + !String.IsEqual(ListItem.Artist,Container.FolderName)</expression>
+
+	<!-- _true and _false follow the window's nowplaying: only music reaches Listings where it is true. -->
+	<variable name="label_listings_meta_true">
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Genre]</value>
+		<value condition="$EXP[listings_artist_shown]">$INFO[ListItem.Artist]$INFO[ListItem.Year, • ]$INFO[ListItem.Genre, • ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]$INFO[ListItem.Genre, • ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Genre]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
+
+	<variable name="label_listings_meta_false">
 		<value condition="Container.Content(images)">$VAR[label_pictures_eyebrow]</value>
 		<value>$INFO[ListItem.Premiered]</value>
 	</variable>
@@ -40,7 +57,17 @@
 	<expression name="video_items_atleast_15">Integer.IsGreaterOrEqual(Container.TotalWatched,15) | Integer.IsGreaterOrEqual(Container.TotalUnwatched,15) | [Integer.IsGreaterOrEqual(Container.TotalWatched,1) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,14)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,2) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,13)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,3) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,12)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,4) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,11)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,5) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,10)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,6) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,9)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,7) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,8)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,8) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,7)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,9) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,6)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,10) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,5)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,11) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,4)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,12) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,3)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,13) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,2)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,14) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,1)]</expression>
 	<expression name="video_items_atleast_16">Integer.IsGreaterOrEqual(Container.TotalWatched,16) | Integer.IsGreaterOrEqual(Container.TotalUnwatched,16) | [Integer.IsGreaterOrEqual(Container.TotalWatched,1) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,15)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,2) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,14)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,3) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,13)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,4) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,12)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,5) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,11)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,6) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,10)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,7) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,9)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,8) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,8)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,9) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,7)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,10) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,6)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,11) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,5)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,12) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,4)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,13) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,3)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,14) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,2)] | [Integer.IsGreaterOrEqual(Container.TotalWatched,15) + Integer.IsGreaterOrEqual(Container.TotalUnwatched,1)]</expression>
 
-	<variable name="label_listings_facts">
+	<variable name="label_listings_facts_true">
+		<value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(album_label)) + $EXP[listings_runtime]">$INFO[ListItem.Property(album_label)]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album) + $EXP[listings_runtime]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Property(album_label)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,artist) + $EXP[infoscreen_artist_person] + !String.IsEmpty(ListItem.Property(artist_born))">$LOCALIZE[21893] $INFO[ListItem.Property(artist_born)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,artist) + !String.IsEmpty(ListItem.Property(artist_formed))">$LOCALIZE[21894] $INFO[ListItem.Property(artist_formed)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Property(artist_born),$LOCALIZE[21894] ]</value>
+		<value>$VAR[label_duration_song]$VAR[label_list_liked, ]</value>
+	</variable>
+
+	<variable name="label_listings_facts_false">
 		<value condition="$EXP[listings_facts_own] + !String.IsEmpty(ListItem.Studio) + $EXP[listings_runtime]">$INFO[ListItem.Studio]$INFO[ListItem.mpaa, • ]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]</value>
 		<value condition="$EXP[listings_facts_own] + !String.IsEmpty(ListItem.Studio)">$INFO[ListItem.Studio]$INFO[ListItem.mpaa, • ]</value>
 		<value condition="$EXP[listings_facts_own] + !String.IsEmpty(ListItem.mpaa) + $EXP[listings_runtime]">$INFO[ListItem.mpaa]$INFO[ListItem.Duration(mins), • , $LOCALIZE[31114]]</value>
@@ -48,7 +75,12 @@
 		<value condition="$EXP[listings_runtime]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31114]]</value>
 	</variable>
 
-	<variable name="label_listings_plot">
+	<variable name="label_listings_plot_true">
+		<value condition="Container.Content(songs)">$INFO[ListItem.Artist]$INFO[ListItem.Album, • ]</value>
+		<value>$INFO[ListItem.Property(album_description)]$INFO[ListItem.Property(artist_description)]</value>
+	</variable>
+
+	<variable name="label_listings_plot_false">
 		<value condition="Container.Content(images)">$VAR[label_pictures_description]</value>
 		<value>$INFO[ListItem.Plot]</value>
 	</variable>
@@ -91,6 +123,7 @@
 				<param name="height" value="303" />
 				<param name="icon_visible" value="!$EXP[listings_thumb_own]" />
 				<param name="id" value="$PARAM[id]" />
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<!-- Three lines: the third's descenders end by 86.6, the fourth's ascenders start from 88.9 at 4K. -->
 				<param name="plot_height" value="87" />
 				<param name="ring" value="borders/focus_251" />
@@ -99,6 +132,27 @@
 				<param name="texture" value="$VAR[texture_listings]" />
 				<param name="window" value="$PARAM[window]" />
 				<param name="zoom" value="103.7" />
+			</include>
+			<include content="tpl_listings_pair" condition="$EXP[listings_songs_include_$PARAM[window]]">
+				<param name="art" value="square" />
+				<param name="art_height" value="180" />
+				<param name="art_left" value="270" />
+				<param name="art_width" value="180" />
+				<param name="condition" value="Container.Content(songs)" />
+				<param name="diffuse" value="lyrics_thumb" />
+				<param name="folder_backing" value="$PARAM[folder_backing]" />
+				<param name="height" value="210" />
+				<param name="icon_visible" value="true" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
+				<param name="plot_height" value="32" />
+				<param name="position" value="true" />
+				<param name="ring" value="borders/focus_194" />
+				<param name="slot" value="primary_square_0" />
+				<param name="text_left" value="510" />
+				<param name="texture" value="$VAR[texture_primary_square0]" />
+				<param name="window" value="$PARAM[window]" />
+				<param name="zoom" value="108.88" />
 			</include>
 			<include content="tpl_listings_layouts" condition="$EXP[art_square_include_listings_$PARAM[window]]">
 				<param name="art" value="square" />
@@ -110,6 +164,7 @@
 				<param name="height" value="390" />
 				<param name="icon_visible" value="true" />
 				<param name="id" value="$PARAM[id]" />
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<!-- Six lines: the sixth's descenders end by 170.28, the seventh's ascenders start from 171.2 at 4K. -->
 				<param name="plot_height" value="170.6" />
 				<param name="ring" value="borders/focus_338" />
@@ -129,6 +184,7 @@
 				<param name="height" value="390" />
 				<param name="icon_visible" value="true" />
 				<param name="id" value="$PARAM[id]" />
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<param name="plot_height" value="170.6" />
 				<param name="ring" value="borders/focus_338" />
 				<param name="text_left" value="400" />
@@ -168,6 +224,7 @@
 			<param name="height" value="$PARAM[height]" />
 			<param name="icon_visible" value="$PARAM[icon_visible]" />
 			<param name="id" value="$PARAM[id]" />
+			<param name="nowplaying" value="$PARAM[nowplaying]" />
 			<param name="numeral" value="true" />
 			<param name="plot_height" value="$PARAM[plot_height]" />
 			<param name="ring" value="$PARAM[ring]" />
@@ -188,6 +245,7 @@
 			<param name="height" value="$PARAM[height]" />
 			<param name="icon_visible" value="$PARAM[icon_visible]" />
 			<param name="id" value="$PARAM[id]" />
+			<param name="nowplaying" value="$PARAM[nowplaying]" />
 			<param name="numeral" value="false" />
 			<param name="plot_height" value="$PARAM[plot_height]" />
 			<param name="ring" value="$PARAM[ring]" />
@@ -200,11 +258,18 @@
 	</include>
 
 	<include name="tpl_listings_pair">
+		<param name="numeral" default="false" />
+		<param name="position" default="false" />
 		<definition>
 			<itemlayout width="1920" height="$PARAM[height]" condition="$PARAM[condition]">
 				<control type="group">
 					<top>13</top>
 					<include content="txt_listings_numeral" condition="$PARAM[numeral]">
+						<param name="label" value="$VAR[label_listings_numeral]" />
+						<param name="textcolor" value="ghosted20" />
+						<param name="window" value="$PARAM[window]" />
+					</include>
+					<include content="grp_listings_position" condition="$PARAM[position]">
 						<param name="textcolor" value="ghosted20" />
 						<param name="window" value="$PARAM[window]" />
 					</include>
@@ -223,6 +288,7 @@
 					</include>
 					<include content="grp_listings_text">
 						<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]]" />
+						<param name="nowplaying" value="$PARAM[nowplaying]" />
 						<param name="plot_color" value="ghosted50" />
 						<param name="plot_height" value="$PARAM[plot_height]" />
 						<param name="text_left" value="$PARAM[text_left]" />
@@ -240,6 +306,11 @@
 				<control type="group">
 					<top>13</top>
 					<include content="txt_listings_numeral" condition="$PARAM[numeral]">
+						<param name="label" value="$VAR[label_listings_numeral]" />
+						<param name="textcolor" value="$VAR[color_listings_numeral]" />
+						<param name="window" value="$PARAM[window]" />
+					</include>
+					<include content="grp_listings_position" condition="$PARAM[position]">
 						<param name="textcolor" value="$VAR[color_listings_numeral]" />
 						<param name="window" value="$PARAM[window]" />
 					</include>
@@ -261,6 +332,7 @@
 					</include>
 					<include content="grp_listings_text">
 						<param name="condition" value="!$EXP[overlay_modal_$PARAM[window]] + !Control.IsVisible(5348)" />
+						<param name="nowplaying" value="$PARAM[nowplaying]" />
 						<param name="plot_color" value="$VAR[color_listings_plot]" />
 						<param name="plot_height" value="$PARAM[plot_height]" />
 						<param name="text_left" value="$PARAM[text_left]" />
@@ -272,22 +344,61 @@
 	</include>
 
 	<include name="txt_listings_numeral">
-		<control type="label">
-			<!-- <visible>, not a fade: a new row starts with every Conditional false (VisibleEffect.cpp). -->
-			<visible>!$EXP[overlay_modal_$PARAM[window]]</visible>
-			<left>60</left>
-			<top>-12</top>
-			<width>180</width>
-			<height>132</height>
-			<align>right</align>
-			<aligny>top</aligny>
-			<label>$VAR[label_listings_numeral]</label>
-			<font>title_compact_l</font>
-			<textcolor>$PARAM[textcolor]</textcolor>
-			<include content="ani_visible_fade1x" />
-			<!-- Keyed on hiding, so a first draw with the menu shut plays nothing. -->
+		<param name="visible" default="true" />
+		<definition>
+			<control type="label">
+				<!-- <visible>, not a fade: a new row starts with every Conditional false (VisibleEffect.cpp). -->
+				<visible>!$EXP[overlay_modal_$PARAM[window]] + $PARAM[visible]</visible>
+				<left>60</left>
+				<top>-12</top>
+				<width>180</width>
+				<height>132</height>
+				<align>right</align>
+				<aligny>top</aligny>
+				<label>$PARAM[label]</label>
+				<font>title_compact_l</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<selectedcolor>$PARAM[textcolor]</selectedcolor>
+				<include content="ani_visible_fade1x" />
+				<!-- Keyed on hiding, so a first draw with the menu shut plays nothing. -->
+				<include content="ani_conditional_viewmenu" />
+			</control>
+		</definition>
+	</include>
+
+	<!-- A song's place in the listing, which the waveform takes over while it plays. -->
+	<include name="grp_listings_position">
+		<include content="txt_listings_numeral">
+			<param name="label" value="$VAR[label_listings_position]" />
+			<param name="textcolor" value="$PARAM[textcolor]" />
+			<param name="visible" value="!$EXP[nowplaying_cell_true_songs]" />
+			<param name="window" value="$PARAM[window]" />
+		</include>
+		<include content="img_listings_waveform">
+			<param name="texture" value="$VAR[texture_nowplaying_moving]" />
+			<param name="visible" value="!Player.Paused" />
+			<param name="window" value="$PARAM[window]" />
+		</include>
+		<include content="img_listings_waveform">
+			<param name="texture" value="icons/Waveform.png" />
+			<param name="visible" value="Player.Paused" />
+			<param name="window" value="$PARAM[window]" />
+		</include>
+	</include>
+
+	<!-- Two images, as img_grid_nowplaying_icon_true. -->
+	<include name="img_listings_waveform">
+		<include content="img_icon">
+			<param name="colordiffuse" value="ghosted" />
+			<param name="height" value="64" />
+			<param name="texture" value="$PARAM[texture]" />
+			<param name="width" value="64" />
+			<visible>$EXP[nowplaying_cell_true_songs] + !$EXP[overlay_modal_$PARAM[window]] + $PARAM[visible]</visible>
+			<left>176</left>
+			<top>14</top>
+			<include content="ani_nowplaying_entrance" />
 			<include content="ani_conditional_viewmenu" />
-		</control>
+		</include>
 	</include>
 
 	<include name="grp_listings_art">
@@ -351,21 +462,24 @@
 			<!-- Spans to the safe area's edge, so the runtime lines up on every art kind. -->
 			<right>120</right>
 			<include content="ani_visible_fade1x" />
+			<!-- Drawn as selected, a playing row's labels take selectedcolor (default lemon_meringue). -->
 			<control type="label">
-				<width>960</width>
+				<width>listings_meta_$PARAM[nowplaying]_width</width>
 				<height>30</height>
-				<label>$VAR[label_listings_meta]</label>
+				<label>$VAR[label_listings_meta_$PARAM[nowplaying]]</label>
 				<font>meta</font>
 				<textcolor>ghosted50</textcolor>
+				<selectedcolor>ghosted50</selectedcolor>
 			</control>
 			<control type="label">
 				<right>0</right>
-				<width>600</width>
+				<width>listings_facts_$PARAM[nowplaying]_width</width>
 				<height>30</height>
 				<align>right</align>
-				<label>$VAR[label_listings_facts]</label>
+				<label>$VAR[label_listings_facts_$PARAM[nowplaying]]</label>
 				<font>meta</font>
 				<textcolor>ghosted50</textcolor>
+				<selectedcolor>ghosted50</selectedcolor>
 			</control>
 			<control type="label">
 				<top>36</top>
@@ -374,6 +488,7 @@
 				<label>$VAR[label_listings_title]</label>
 				<font>title_wide_s</font>
 				<textcolor>$PARAM[title_color]</textcolor>
+				<selectedcolor>$PARAM[title_color]</selectedcolor>
 			</control>
 			<!-- No width, so it runs to the safe area; Kodi cuts it at its height, with no ellipsis. -->
 			<control type="textbox">
@@ -381,7 +496,7 @@
 				<height>$PARAM[plot_height]</height>
 				<aligny>top</aligny>
 				<autoscroll>false</autoscroll>
-				<label>$VAR[label_listings_plot]</label>
+				<label>$VAR[label_listings_plot_$PARAM[nowplaying]]</label>
 				<font>description_s</font>
 				<textcolor>$PARAM[plot_color]</textcolor>
 			</control>

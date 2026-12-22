@@ -19,9 +19,10 @@
       }
     },
     "art_{item}_include_listings_{window}": {
+      "note": "Songs have shorter rows of their own (listings_songs_include_{window}).",
       "items": [ "fanart", "poster", "square" ],
       "rules": [
-        { "condition": "equals({layout}, listings) + equals({art}, {item})", "type": "assign", "value": "true" },
+        { "condition": "equals({layout}, listings) + equals({art}, {item}) + not In({content_type}, [songs, playlist_songs])", "type": "assign", "value": "true" },
         { "condition": "equals({short_lists}, true) + equals({art}, {item})", "type": "assign", "value": "true" }
       ]
     },
@@ -156,15 +157,20 @@
         }
       ]
     },
+    "listings_songs_include_{window}": {
+      "rules": [ { "condition": "equals({layout}, listings) + In({content_type}, [songs, playlist_songs])", "type": "assign", "value": "true" } ]
+    },
     "short_list_{window}_{index}": {
       "note": "Fewer library items than the layout shows at once. Kodi checks it as the listing lands, Listings' own state still the old one, so a filter keeps the view.",
       "filter": "equals({short_lists}, true)",
       "rules": [ { "type": "assign", "value": "[Container.Filtered + Control.IsVisible({@views:listings.id})] | [!Container.Filtered + !String.StartsWith(Container.FolderPath,plugin://) + !$EXP[short_list_page_{window}_{index}]]" } ]
     },
     "short_list_page_{window}_{index}": {
-      "note": "At least one screen of the layout: the items it shows at once (mappings_views page, mappings_grid cells).",
+      "note": "At least one screen of the layout: the items it shows at once (mappings_views page, mappings_grid cells). Kodi counts only video items as watched; artists and albums from the library carry a total, and without one the layout stays.",
       "filter": "equals({short_lists}, true)",
       "rules": [
+        { "condition": "In({content_type}, [artists, albums]) + In({layout}, [list, showcase, reel, strip])", "type": "assign", "value": "String.IsEmpty(Container.Property(total)) | Integer.IsGreaterOrEqual(Container.Property(total),{@views:{layout}.screen})" },
+        { "condition": "In({content_type}, [artists, albums]) + equals({layout}, grid)", "type": "assign", "value": "String.IsEmpty(Container.Property(total)) | Integer.IsGreaterOrEqual(Container.Property(total),{@grid:{art}_{size}.cells})" },
         { "condition": "In({layout}, [list, showcase, reel, strip])", "type": "assign", "value": "$EXP[video_items_atleast_{@views:{layout}.screen}]" },
         { "condition": "equals({layout}, grid)", "type": "assign", "value": "$EXP[video_items_atleast_{@grid:{art}_{size}.cells}]" }
       ]
