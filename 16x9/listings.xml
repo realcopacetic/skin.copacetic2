@@ -13,12 +13,6 @@
 		<value>$INFO[ListItem.Episode]</value>
 	</variable>
 
-	<!-- Kodi's place counts the ".." row, where it is shown. -->
-	<variable name="label_listings_position">
-		<value condition="Container.HasParent">$INFO[ListItem.TrackNumber]</value>
-		<value>$INFO[ListItem.CurrentItem]</value>
-	</variable>
-
 	<variable name="label_listings_title">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.DBID) + String.IsEmpty(Container.ShowTitle) + !String.IsEmpty(ListItem.TVShowTitle) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Title, • ]</value>
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
@@ -76,6 +70,7 @@
 	</variable>
 
 	<variable name="label_listings_plot_true">
+		<value condition="Container.Content(songs) + String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Album]</value>
 		<value condition="Container.Content(songs)">$INFO[ListItem.Artist]$INFO[ListItem.Album, • ]</value>
 		<value>$INFO[ListItem.Property(album_description)]$INFO[ListItem.Property(artist_description)]</value>
 	</variable>
@@ -368,10 +363,17 @@
 
 	<!-- A song's place in the listing, which the waveform takes over while it plays. -->
 	<include name="grp_listings_position">
+		<!-- Kodi's place counts a ".." row. Two labels, as a row relabelled under a dialog reads Container.HasParent false. -->
 		<include content="txt_listings_numeral">
-			<param name="label" value="$VAR[label_listings_position]" />
+			<param name="label" value="$INFO[ListItem.CurrentItem]" />
 			<param name="textcolor" value="$PARAM[textcolor]" />
-			<param name="visible" value="!$EXP[nowplaying_cell_true_songs]" />
+			<param name="visible" value="!$EXP[nowplaying_cell_true_songs] + !Container.HasParent" />
+			<param name="window" value="$PARAM[window]" />
+		</include>
+		<include content="txt_listings_numeral">
+			<param name="label" value="$INFO[ListItem.TrackNumber]" />
+			<param name="textcolor" value="$PARAM[textcolor]" />
+			<param name="visible" value="!$EXP[nowplaying_cell_true_songs] + Container.HasParent" />
 			<param name="window" value="$PARAM[window]" />
 		</include>
 		<include content="img_listings_waveform">
