@@ -9,6 +9,8 @@
 	<expression name="infoscreen_page_ready">$EXP[infoscreen_floor_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen]</expression>
 	<!-- A focused rail drops this, so Up or Back to the tabs replays the stagger. -->
 	<expression name="infoscreen_page_in">$EXP[infoscreen_page_ready] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2)]</expression>
+	<!-- The details' tabs: no wait for the serves, so the block is laid out before it enters. -->
+	<expression name="infoscreen_details_up">!$EXP[container_hasfocus_infoscreen] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2)]</expression>
 	<expression name="infoscreen_gallery_shown">[Control.HasFocus(4611) | $EXP[infoscreen_gallery_focus]] + $EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery]</expression>
 	<!-- The three tile groups hold nothing else that takes focus. -->
 	<expression name="infoscreen_gallery_focus">ControlGroup(4620).HasFocus() | ControlGroup(4630).HasFocus() | ControlGroup(4640).HasFocus()</expression>
@@ -297,188 +299,195 @@
 				</include>
 				<include content="efx_infoscreen_genre_dim" />
 			</control>
-			<include content="prb_details_grid" />
-			<include content="grp_stack">
-				<param name="height" value="900" />
-				<param name="left" value="120" />
-				<param name="top" value="150" />
-				<param name="visible" value="true" />
-				<!-- Ends at the art's right edge (1800) for Genre; blocks below keep 960. -->
-				<param name="width" value="1680" />
-				<itemgap>45</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<control type="label">
-					<visible>String.IsEqual(ListItem.DBType,season) + Control.IsVisible(6973)</visible>
-					<width>960</width>
-					<height>60</height>
-					<label>$INFO[ListItem.Label]</label>
-					<font>title_wide_l</font>
-					<textcolor>ghosted</textcolor>
-					<include content="efx_infoscreen_step1" />
-				</control>
-				<include content="blk_identity">
-					<param name="clearlogo" value="true" />
-					<param name="clearlogo_height" value="240" />
-					<param name="clearlogo_id" value="4045" />
-					<param name="clearlogo_present" value="Control.IsVisible(6973) + !String.IsEqual(ListItem.DBType,episode)" />
-					<param name="clearlogo_texture" value="$VAR[texture_clearlogo_details]" />
-					<param name="entrance" value="efx_infoscreen_step1" />
-					<!-- Two title_wide_l lines: line 2's letters end at 120 px (120.5 at 4K). -->
-					<param name="height_max" value="121.5" />
-					<param name="identity_label" value="$VAR[label_identity_stack]" />
-					<param name="text_width" value="960" />
-					<param name="textcolor" value="ghosted" />
-					<param name="title_font" value="title_wide_l" />
-					<param name="title_line" value="efx_none" />
-					<param name="width" value="840" />
-				</include>
-				<control type="grouplist">
-					<width>960</width>
-					<height>45</height>
-					<orientation>horizontal</orientation>
-					<itemgap>18</itemgap>
+			<!-- The art above stays out, so a picture chosen on another tab loads there and never flashes the old one. -->
+			<include content="grp_wrapper">
+				<param name="visible" value="$EXP[infoscreen_details_up]" />
+				<include content="efx_hidden_one_frame" />
+				<include content="prb_details_grid" />
+				<include content="grp_stack">
+					<param name="height" value="900" />
+					<param name="left" value="120" />
+					<param name="top" value="150" />
+					<param name="visible" value="true" />
+					<!-- Ends at the art's right edge (1800) for Genre; blocks below keep 960. -->
+					<param name="width" value="1680" />
+					<itemgap>45</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<include content="efx_infoscreen_step2" />
-					<include content="blk_infoscreen_stars" />
 					<control type="label">
-						<width max="702">auto</width>
-						<height>45</height>
-						<label>$VAR[label_meta_details]</label>
-						<font>description_l</font>
+						<visible>String.IsEqual(ListItem.DBType,season) + Control.IsVisible(6973)</visible>
+						<width>960</width>
+						<height>60</height>
+						<label>$INFO[ListItem.Label]</label>
+						<font>title_wide_l</font>
 						<textcolor>ghosted</textcolor>
+						<include content="efx_infoscreen_step1" />
 					</control>
-				</control>
-				<!-- 30 tall for every type, bar or divider, so the grid never moves. -->
-				<control type="group">
-					<width>960</width>
-					<height>30</height>
-					<include content="efx_infoscreen_step2" />
-					<include content="blk_progressbar" condition="!$PARAM[addon]">
-						<param name="ids" value="405" />
-						<param name="textcolor" value="ghosted75" />
-						<!-- Not while 9010 is hidden: it holds the last rail row until shown. -->
-						<param name="visible" value="Control.IsVisible(6967) + Control.IsVisible(9010) + $EXP[infoscreen_bar]" />
-						<param name="window" value="$PARAM[window]" />
+					<include content="blk_identity">
+						<param name="clearlogo" value="true" />
+						<param name="clearlogo_height" value="240" />
+						<param name="clearlogo_id" value="4045" />
+						<param name="clearlogo_present" value="Control.IsVisible(6973) + !String.IsEqual(ListItem.DBType,episode)" />
+						<param name="clearlogo_texture" value="$VAR[texture_clearlogo_details]" />
+						<param name="entrance" value="efx_infoscreen_step1" />
+						<!-- Two title_wide_l lines: line 2's letters end at 120 px (120.5 at 4K). -->
+						<param name="height_max" value="121.5" />
+						<param name="identity_label" value="$VAR[label_identity_stack]" />
+						<param name="text_width" value="960" />
+						<param name="textcolor" value="ghosted" />
+						<param name="title_font" value="title_wide_l" />
+						<param name="title_line" value="efx_none" />
+						<!-- Frees the clearlogo on the group's last frame, or the old one would show on the way back. -->
+						<param name="visible" value="$EXP[infoscreen_details_up]" />
+						<param name="width" value="840" />
 					</include>
-					<include content="grp_details_divider" />
-				</control>
-				<!-- The grid and the Genre row share a group, so the row draws over the dimmed columns. -->
-				<control type="group">
-					<width>1680</width>
-					<height>$PARAM[grid_height]</height>
 					<control type="grouplist">
 						<width>960</width>
-						<height>$PARAM[grid_height]</height>
+						<height>45</height>
 						<orientation>horizontal</orientation>
-						<itemgap>30</itemgap>
-						<control type="grouplist">
-							<visible>$EXP[infoscreen_grid_left]</visible>
-							<width>570</width>
-							<orientation>vertical</orientation>
-							<itemgap>15</itemgap>
-							<!-- Each value's -15 top sits it under its caption. -->
-							<usecontrolcoords>true</usecontrolcoords>
-							<include content="efx_infoscreen_step3" />
-							<include content="efx_infoscreen_genre_dim" />
-							<include content="blk_infoscreen_slate_text">
-								<param name="slot" value="l1" />
-							</include>
-							<include content="blk_infoscreen_slate_text">
-								<param name="slot" value="l2" />
-							</include>
-							<include content="blk_infoscreen_slate_text">
-								<param name="slot" value="l3" />
-							</include>
-							<include content="blk_infoscreen_slate_text">
-								<param name="slot" value="l4" />
-							</include>
-							<include content="blk_infoscreen_slate_text">
-								<param name="slot" value="l5" />
-							</include>
-						</control>
-						<control type="grouplist">
-							<width>360</width>
-							<orientation>vertical</orientation>
-							<itemgap>15</itemgap>
-							<include content="efx_infoscreen_step4" />
-							<include content="blk_infoscreen_slate">
-								<param name="slot" value="r1" />
-							</include>
-							<include content="blk_infoscreen_slate">
-								<param name="slot" value="r2" />
-							</include>
-							<include content="blk_infoscreen_slate">
-								<param name="slot" value="r3" />
-							</include>
-							<include content="blk_infoscreen_slate">
-								<param name="slot" value="r4" />
-							</include>
-							<include content="blk_infoscreen_slate">
-								<param name="slot" value="r5" />
-							</include>
-							<include content="blk_infoscreen_slate">
-								<param name="slot" value="r6" />
-							</include>
+						<itemgap>18</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="efx_infoscreen_step2" />
+						<include content="blk_infoscreen_stars" />
+						<control type="label">
+							<width max="702">auto</width>
+							<height>45</height>
+							<label>$VAR[label_meta_details]</label>
+							<font>description_l</font>
+							<textcolor>ghosted</textcolor>
 						</control>
 					</control>
+					<!-- 30 tall for every type, bar or divider, so the grid never moves. -->
 					<control type="group">
-						<visible>$EXP[infoscreen_genre_row]</visible>
-						<top>-46</top>
-						<animation effect="slide" end="-600,0" time="0" condition="!$EXP[infoscreen_grid_left]">Conditional</animation>
-						<include content="blk_infoscreen_genre_row" />
+						<width>960</width>
+						<height>30</height>
+						<include content="efx_infoscreen_step2" />
+						<include content="blk_progressbar" condition="!$PARAM[addon]">
+							<param name="ids" value="405" />
+							<param name="textcolor" value="ghosted75" />
+							<!-- Not while 9010 is hidden: it holds the last rail row until shown. -->
+							<param name="visible" value="Control.IsVisible(6967) + Control.IsVisible(9010) + $EXP[infoscreen_bar]" />
+							<param name="window" value="$PARAM[window]" />
+						</include>
+						<include content="grp_details_divider" />
 					</control>
-				</control>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,musicvideo)" />
-					<param name="top" value="-136" />
+					<!-- The grid and the Genre row share a group, so the row draws over the dimmed columns. -->
+					<control type="group">
+						<width>1680</width>
+						<height>$PARAM[grid_height]</height>
+						<control type="grouplist">
+							<width>960</width>
+							<height>$PARAM[grid_height]</height>
+							<orientation>horizontal</orientation>
+							<itemgap>30</itemgap>
+							<control type="grouplist">
+								<visible>$EXP[infoscreen_grid_left]</visible>
+								<width>570</width>
+								<orientation>vertical</orientation>
+								<itemgap>15</itemgap>
+								<!-- Each value's -15 top sits it under its caption. -->
+								<usecontrolcoords>true</usecontrolcoords>
+								<include content="efx_infoscreen_step3" />
+								<include content="efx_infoscreen_genre_dim" />
+								<include content="blk_infoscreen_slate_text">
+									<param name="slot" value="l1" />
+								</include>
+								<include content="blk_infoscreen_slate_text">
+									<param name="slot" value="l2" />
+								</include>
+								<include content="blk_infoscreen_slate_text">
+									<param name="slot" value="l3" />
+								</include>
+								<include content="blk_infoscreen_slate_text">
+									<param name="slot" value="l4" />
+								</include>
+								<include content="blk_infoscreen_slate_text">
+									<param name="slot" value="l5" />
+								</include>
+							</control>
+							<control type="grouplist">
+								<width>360</width>
+								<orientation>vertical</orientation>
+								<itemgap>15</itemgap>
+								<include content="efx_infoscreen_step4" />
+								<include content="blk_infoscreen_slate">
+									<param name="slot" value="r1" />
+								</include>
+								<include content="blk_infoscreen_slate">
+									<param name="slot" value="r2" />
+								</include>
+								<include content="blk_infoscreen_slate">
+									<param name="slot" value="r3" />
+								</include>
+								<include content="blk_infoscreen_slate">
+									<param name="slot" value="r4" />
+								</include>
+								<include content="blk_infoscreen_slate">
+									<param name="slot" value="r5" />
+								</include>
+								<include content="blk_infoscreen_slate">
+									<param name="slot" value="r6" />
+								</include>
+							</control>
+						</control>
+						<control type="group">
+							<visible>$EXP[infoscreen_genre_row]</visible>
+							<top>-46</top>
+							<animation effect="slide" end="-600,0" time="0" condition="!$EXP[infoscreen_grid_left]">Conditional</animation>
+							<include content="blk_infoscreen_genre_row" />
+						</control>
+					</control>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,musicvideo)" />
+						<param name="top" value="-136" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,season)" />
+						<param name="top" value="-150" />
+					</include>
+					<!-- Season: 38 per two-line cell, or wrapped values push Studio past the clip. -->
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,season) + ![$EXP[slate_wrap_l1] + Container(6045).HasNext + $EXP[slate_visible_l2] + $EXP[slate_visible_l3]]" />
+						<param name="top" value="-84" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,season) + ![$EXP[slate_wrap_l2] + Container(6046).HasNext + $EXP[slate_visible_l1] + $EXP[slate_visible_l3]]" />
+						<param name="top" value="-84" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,set)" />
+						<param name="top" value="-406" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![$EXP[slate_wrap_l3] + Container(6054).HasNext + Integer.IsGreaterOrEqual(Container(6052).NumItems,Container(6053).NumItems)]" />
+						<param name="top" value="-84" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,5) + Integer.IsLess(Container(6053).NumItems,5)" />
+						<param name="top" value="-136" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,4) + Integer.IsLess(Container(6053).NumItems,4)" />
+						<param name="top" value="-136" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,3) + Integer.IsLess(Container(6053).NumItems,3)" />
+						<param name="top" value="-136" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,2) + Integer.IsLess(Container(6053).NumItems,2)" />
+						<param name="top" value="-136" />
+					</include>
+					<include content="grp_stack_spacer">
+						<param name="condition" value="String.IsEqual(ListItem.DBType,song)" />
+						<param name="top" value="-60" />
+					</include>
+					<include content="txt_details_wide">
+						<param name="caption" value="$LOCALIZE[39026]" />
+						<param name="value" value="$INFO[ListItem.Property(artist_disambiguation)]" />
+						<param name="visible" value="String.IsEqual(ListItem.DBType,artist) + !String.IsEmpty(ListItem.Property(artist_disambiguation))" />
+					</include>
+					<include content="blk_details_addon_text" condition="$PARAM[addon]" />
 				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,season)" />
-					<param name="top" value="-150" />
-				</include>
-				<!-- Season: 38 per two-line cell, or wrapped values push Studio past the clip. -->
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,season) + ![$EXP[slate_wrap_l1] + Container(6045).HasNext + $EXP[slate_visible_l2] + $EXP[slate_visible_l3]]" />
-					<param name="top" value="-84" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,season) + ![$EXP[slate_wrap_l2] + Container(6046).HasNext + $EXP[slate_visible_l1] + $EXP[slate_visible_l3]]" />
-					<param name="top" value="-84" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,set)" />
-					<param name="top" value="-406" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + ![$EXP[slate_wrap_l3] + Container(6054).HasNext + Integer.IsGreaterOrEqual(Container(6052).NumItems,Container(6053).NumItems)]" />
-					<param name="top" value="-84" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,5) + Integer.IsLess(Container(6053).NumItems,5)" />
-					<param name="top" value="-136" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,4) + Integer.IsLess(Container(6053).NumItems,4)" />
-					<param name="top" value="-136" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,3) + Integer.IsLess(Container(6053).NumItems,3)" />
-					<param name="top" value="-136" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,artist) + Integer.IsLess(Container(6052).NumItems,2) + Integer.IsLess(Container(6053).NumItems,2)" />
-					<param name="top" value="-136" />
-				</include>
-				<include content="grp_stack_spacer">
-					<param name="condition" value="String.IsEqual(ListItem.DBType,song)" />
-					<param name="top" value="-60" />
-				</include>
-				<include content="txt_details_wide">
-					<param name="caption" value="$LOCALIZE[39026]" />
-					<param name="value" value="$INFO[ListItem.Property(artist_disambiguation)]" />
-					<param name="visible" value="String.IsEqual(ListItem.DBType,artist) + !String.IsEmpty(ListItem.Property(artist_disambiguation))" />
-				</include>
-				<include content="blk_details_addon_text" condition="$PARAM[addon]" />
 			</include>
 		</definition>
 	</include>
@@ -3173,6 +3182,7 @@
 				<param name="mask_width" value="1920" />
 				<!-- The return's first frames show the zoomed video before onload sets playing. -->
 				<param name="raise" value="$EXP[infoscreen_trailer_resume]" />
+				<param name="rest" value="false" />
 				<param name="visible" value="$EXP[infoscreen_trailer_ours]" />
 			</include>
 		</control>
