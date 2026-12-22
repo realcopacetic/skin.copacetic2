@@ -1,23 +1,30 @@
 #!/bin/sh
 # release-zip.sh <skin tree> <helper checkout> <TexturePacker> <out dir>
-# Builds the release zip: factory XML from the helper, every image in
-# media/Textures.xbt, then zips the tree. Kept loose: anything the packer can't
-# hold (Waveform.apng, non-images).
+# Builds the release zip: factory XML from the helper, plus the build's pieces for a new
+# profile's first build to reuse, every image in media/Textures.xbt, then zips the tree.
+# Kept loose: anything the packer can't hold (Waveform.apng, non-images).
 set -eu
 skin=$1 helper=$2 packer=$3 out=$4
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
+grep -q -- --pieces "$helper/tests/build_offline.py" ||
+    { echo "$helper is too old: its tests/build_offline.py has no --pieces" >&2; exit 1; }
+
 # Factory XML: two fresh builds must match byte for byte before they ship.
 for run in first second; do
-    python3 "$helper/tests/build_offline.py" "$skin" "$tmp/$run" >"$tmp/$run.log" ||
+    python3 "$helper/tests/build_offline.py" "$skin" "$tmp/$run" \
+        --pieces "$tmp/$run.json" >"$tmp/$run.log" ||
         { cat "$tmp/$run.log"; exit 1; }
 done
 for f in "$tmp"/first/16x9/script-copacetic-helper_*.xml; do
     cmp "$f" "$tmp/second/16x9/${f##*/}"
 done
+cmp "$tmp/first.json" "$tmp/second.json"
 rm -f "$skin"/16x9/script-copacetic-helper_*.xml
 cp "$tmp"/first/16x9/script-copacetic-helper_*.xml "$skin/16x9/"
+mkdir -p "$skin/extras/factory"
+cp "$tmp/first.json" "$skin/extras/factory/build_pieces.json"
 
 # Pack, then drop the packed images.
 # TexturePacker skips an image it can't read and still exits 0: stop before deleting it.
