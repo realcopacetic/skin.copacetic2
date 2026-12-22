@@ -80,8 +80,8 @@
       "split_filter": "not equals({scope}, infoscreen)",
       "values": [ [
           { "condition": "{focus_gate} + [String.IsEqual({focus_listitem}.DBType,album) | String.IsEqual({focus_listitem}.DBType,artist) | String.IsEqual({focus_listitem}.DBType,song)]", "value": "" },
-          { "condition": "{focus_gate} + !String.IsEmpty({focus_listitem}.Art(clearlogo))", "value": "{focus_listitem}.Art(clearlogo)" },
-          { "condition": "{focus_gate} + {inherited_logo} + !String.IsEmpty({focus_listitem}.Art(tvshow.clearlogo))", "value": "{focus_listitem}.Art(tvshow.clearlogo)" },
+          { "condition": "{focus_gate} + !String.IsEmpty({focus_listitem}.Art(clearlogo))", "value": "$VAR[params_listitem_{region}].Art(clearlogo)" },
+          { "condition": "{focus_gate} + {inherited_logo} + !String.IsEmpty({focus_listitem}.Art(tvshow.clearlogo))", "value": "$VAR[params_listitem_{region}].Art(tvshow.clearlogo)" },
           { "filter": "{favourite_filter}", "condition": "{focus_gate} + $EXP[favourite_current_{focus_prefix}] + $EXP[art_clearlogo_favourite_present]", "value": "$VAR[art_clearlogo_source_favourite]" }
         ] ]
     },
@@ -206,7 +206,7 @@
           { "filter": "{favourite_filter}", "condition": "{rail_gate} + $EXP[active_{rail_prefix}] + !String.IsEmpty({rail_listitem}.Property(favourite.index)) + !$EXP[favourite_current_{focus_prefix}] + !$EXP[favourite_ready]",
             "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{rail_gate} + $EXP[active_{rail_prefix}] + $EXP[favourite_current_{focus_prefix}]",
-            "value": "info=metadata&identity_labels=$VAR[params_identity_{region}]&$VAR[params_focus_{region}]&target=9040&id=$INFO[Container(9040).ListItem.DBID]&type=$INFO[Container(9040).ListItem.DBType]&enrich_with_tmdb=true$VAR[params_tmdb_art_favourite]$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&truncate_probe=false&label=$INFO[Container(9040).ListItem.Label]" },
+            "value": "info=metadata&identity_labels=$VAR[params_container_{region}].CurrentItem&$VAR[params_focus_{region}]&target=9040&id=$INFO[Container(9040).ListItem.DBID]&type=$INFO[Container(9040).ListItem.DBType]&enrich_with_tmdb=true$VAR[params_tmdb_art_favourite]$VAR[params_trailer_tmdb]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&truncate_probe=false&label=$INFO[Container(9040).ListItem.Label]" },
           { "condition": "{rail_gate} + $EXP[active_{rail_prefix}] + String.IsEmpty({rail_listitem}.DBID) + [String.IsEqual({rail_listitem}.DBType,movie) | String.IsEqual({rail_listitem}.DBType,tvshow) | String.IsEqual({rail_listitem}.DBType,season) | String.IsEqual({rail_listitem}.DBType,episode) | String.IsEqual({rail_listitem}.DBType,musicvideo) | String.IsEqual({rail_listitem}.DBType,video)]",
             "value": "info=metadata&$VAR[params_focus_{region}]&type=$INFO[{rail_listitem}.DBType]&genre_aliases=Hip-Hop:Hip%20Hop&random_pick=true&tagline_quotes=single&{truncate_params}&label=$INFO[{rail_listitem}.Label]" },
           { "filter": "equals({region}, primary)", "condition": "{rail_gate} + $EXP[active_{rail_prefix}] + Window.Is(videos) + Container.Content(files) + String.IsEmpty({rail_listitem}.DBID) + !{rail_listitem}.IsFolder + !String.StartsWith({rail_listitem}.FileNameAndPath,plugin://)",
@@ -250,7 +250,7 @@
           { "filter": "{favourite_filter}", "condition": "{rail_gate} + $EXP[active_{rail_prefix}] + !String.IsEmpty({rail_listitem}.Property(favourite.index)) + !$EXP[favourite_current_{focus_prefix}] + !$EXP[favourite_ready]",
             "value": "wait" },
           { "filter": "{favourite_filter}", "condition": "{rail_gate} + $EXP[active_{rail_prefix}] + $EXP[favourite_current_{focus_prefix}] + $EXP[ready_progressbar_favourite]",
-            "value": "info=progressbar&identity_labels=$VAR[params_identity_{region}]&$VAR[params_focus_{region}]&target=9040&$VAR[params_progressbar_{scope}]&target_id=4010&centre_id=4016&img_h=2&follow_tmdb=true&short_months=3&album_days=14&new_days=$INFO[Skin.String(new_days)]&rewatch_days=$INFO[Skin.String(rewatch_days)]{bar_refresh}&resume=$INFO[Container(9040).ListItem.PercentPlayed]&playcount=$INFO[Container(9040).ListItem.PlayCount]" },
+            "value": "info=progressbar&identity_labels=$VAR[params_container_{region}].CurrentItem&$VAR[params_focus_{region}]&target=9040&$VAR[params_progressbar_{scope}]&target_id=4010&centre_id=4016&img_h=2&follow_tmdb=true&short_months=3&album_days=14&new_days=$INFO[Skin.String(new_days)]&rewatch_days=$INFO[Skin.String(rewatch_days)]{bar_refresh}&resume=$INFO[Container(9040).ListItem.PercentPlayed]&playcount=$INFO[Container(9040).ListItem.PlayCount]" },
           { "condition": "{rail_gate} + $EXP[active_{rail_prefix}]",
             "value": "none" }
         ],
@@ -398,12 +398,19 @@
         { "value": "{icon_source_fallback}" }
       ]
     },
-    "params_identity_{region}": {
-      "note": "A favourite's serve targets 9040, so its rail's cursor tells whether it is still the focused item.",
+    "params_container_{region}": {
+      "note": "For identity_labels: a favourite's serve targets 9040, so its rail's cursor tells whether it is still the focused item.",
       "templates_from": [ "regions", "widgets" ],
       "index": { "start": 3200 },
       "filter": "{favourite_filter}",
-      "values": [ [ { "condition": "{guard}", "value": "{container}.CurrentItem" } ] ]
+      "values": [ [ { "condition": "{guard}", "value": "{container}" } ] ]
+    },
+    "params_listitem_{region}": {
+      "note": "For an infolabel the helper reads itself: by then Container(0) can be another list.",
+      "templates_from": [ "regions", "widgets", "search", "infoscreen" ],
+      "index": { "start": 3200 },
+      "filter": "{region_filter}",
+      "values": [ [ { "condition": "{guard}", "value": "{listitem}" } ] ]
     },
     "params_multiart_item_{focus_prefix}": {
       "note": "A daily mix card reads 25 slides after the register's 15, as the helper keeps a param's last value.",
