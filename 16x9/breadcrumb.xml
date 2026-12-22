@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Kodi draws an image's fallback when the texture is empty, so the logo is offered only beside a label. -->
-	<variable name="texture_breadcrumb_fallback_left">
-		<value condition="$EXP[probe_breadcrumb_label_left]">icons/48/Copacetic.png</value>
-	</variable>
-
-	<variable name="texture_breadcrumb_fallback_right">
-		<value condition="$EXP[probe_breadcrumb_label_right]">icons/48/Copacetic.png</value>
-	</variable>
-
 	<variable name="texture_breadcrumb_jumpbar">
 		<value condition="$EXP[secondary_present] + !$EXP[jumpbar_hasfocus]">icons/48/CaretCircleDoubleDown.png</value>
 		<value>icons/48/CaretCircleDown.png</value>
@@ -22,12 +13,14 @@
 		<definition>
 			<include content="blk_breadcrumb">
 				<param name="fade" value="$PARAM[fade]" />
+				<param name="fallback_left" value="icons/48/Copacetic.png" />
 				<param name="jumpbar" value="$PARAM[jumpbar]" />
 				<param name="label_left" value="$VAR[label_breadcrumb_left_$PARAM[window]]" />
 				<param name="label_right" value="$VAR[label_breadcrumb_right_$PARAM[window]]" />
 				<param name="rotate_icon" value="$EXP[layout_vertical_$PARAM[window]]" />
 				<param name="texture_left" value="$VAR[texture_breadcrumb_left_$PARAM[window]]" />
 				<param name="texture_right" value="$VAR[texture_breadcrumb_right_$PARAM[window]]" />
+				<param name="visible_icon" value="$EXP[probe_breadcrumb_label_left]" />
 				<param name="visible_left" value="[$PARAM[visible]] + $EXP[breadcrumb_visible_left_$PARAM[window]] + ![[$PARAM[season_tabs]] + $EXP[season_tabs_shown]]" />
 				<param name="visible_right" value="[$PARAM[visible]] + $EXP[breadcrumb_visible_right_$PARAM[window]]" />
 				<param name="window" value="$PARAM[window]" />
@@ -54,12 +47,14 @@
 
 	<include name="blk_breadcrumb">
 		<param name="fade" default="false" />
+		<param name="fallback_left" default="" />
 		<param name="jumpbar" default="false" />
 		<param name="rotate_icon" default="false" />
 		<param name="type_left" default="label" />
 		<param name="visible" default="true" />
 		<!-- An empty label would still hold its icon's 120. -->
 		<param name="visible_hint" default="$EXP[probe_breadcrumb_label_right]" />
+		<param name="visible_icon" default="true" />
 		<param name="visible_left" default="true" />
 		<param name="visible_right" default="true" />
 		<param name="width" default="50%" />
@@ -77,8 +72,10 @@
 					<width>$PARAM[width]</width>
 					<include content="ani_visible_fade1x_delay1x" />
 					<include content="slot_breadcrumb_$PARAM[type_left]">
+						<param name="fallback" value="$PARAM[fallback_left]" />
 						<param name="label" value="$PARAM[label_left]" />
 						<param name="texture" value="$PARAM[texture_left]" />
+						<param name="visible" value="$PARAM[visible_icon]" />
 					</include>
 				</control>
 				<control type="group">
@@ -195,7 +192,6 @@
 				</include>
 				<include content="img_breadcrumb">
 					<param name="colordiffuse" value="$PARAM[color]" />
-					<param name="side" value="right" />
 					<param name="texture" value="$PARAM[texture]" />
 					<centerright>60</centerright>
 					<include content="ani_conditional_rotate90">
@@ -211,15 +207,19 @@
 
 	<include name="img_breadcrumb">
 		<param name="colordiffuse" default="ghosted" />
-		<param name="side" />
+		<!-- The logo, for a texture that is empty or missing (a genre with no icon). -->
+		<param name="fallback" default="" />
 		<param name="texture" />
+		<!-- Kodi draws the fallback for an empty texture, so a slot with the logo shows only beside a label. -->
+		<param name="visible" default="true" />
 		<definition>
 			<include content="img_icon">
 				<param name="colordiffuse" value="$PARAM[colordiffuse]" />
-				<param name="fallback" value="$VAR[texture_breadcrumb_fallback_$PARAM[side]]" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="height" value="48" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="width" value="48" />
+				<visible>$PARAM[visible]</visible>
 				<centertop>50%</centertop>
 				<nested />
 			</include>
@@ -242,12 +242,15 @@
 	</include>
 
 	<include name="slot_breadcrumb_label">
+		<param name="fallback" default="" />
 		<param name="label" />
 		<param name="texture" />
+		<param name="visible" default="true" />
 		<definition>
 			<include content="img_breadcrumb">
-				<param name="side" value="left" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="texture" value="$PARAM[texture]" />
+				<param name="visible" value="$PARAM[visible]" />
 				<centerleft>60</centerleft>
 				<!-- Home's search (3700, several profiles): half strength until focused, as a modal button. -->
 				<include content="ani_{type}_fade">
@@ -278,12 +281,15 @@
 	</include>
 
 	<include name="slot_breadcrumb_rail">
+		<param name="fallback" default="" />
 		<param name="label" />
 		<param name="texture" />
+		<param name="visible" default="true" />
 		<definition>
 			<include content="img_breadcrumb">
-				<param name="side" value="left" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="texture" value="$PARAM[texture]" />
+				<param name="visible" value="$PARAM[visible]" />
 				<centerleft>60</centerleft>
 			</include>
 			<include content="txt_breadcrumb_label">
@@ -314,7 +320,6 @@
 		<param name="texture" />
 		<definition>
 			<include content="img_breadcrumb">
-				<param name="side" value="left" />
 				<param name="texture" value="$PARAM[texture]" />
 				<centerleft>60</centerleft>
 			</include>
