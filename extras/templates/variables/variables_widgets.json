@@ -209,62 +209,57 @@
       "filter": "equals({widget_preset}, random_genre_tvshows)",
       "values": [ { "filter": "equals({autoplay}, false)", "value": "{count}" } ]
     },
-    "content_scanned_{index}": {
-      "note": "A seeded plugin rail keeps the number once seeded, so filling doesn't run the plugin again; before Home's roll its path is empty, so it takes none.",
+    "content_latched_{index}": {
+      "note": "N937: a rail's path only once rail_open_{index}; one-way, as a path going back to empty keeps its items and any change reloads. A seeded plugin rail keeps the scan number once seeded, so filling doesn't run the plugin again; before Home's roll its path is empty, so it takes none.",
       "index": { "start": 3200 },
-      "filter": "not In({widget_preset}, [favourites, group, speed_dial, video_addons])",
       "values": [
         {
           "filter": "equals({widget_preset}, drilldown) + startswith({content}, videodb://) + not contains({content}, ?)",
-          "condition": "Integer.IsEqual(Container({index}0).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version_video),?scanned=]"
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}0).NumItems,0)",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_video),?scanned=]"
         },
         {
           "filter": "equals({widget_preset}, drilldown) + startswith({content}, musicdb://) + not contains({content}, ?)",
-          "condition": "Integer.IsEqual(Container({index}0).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version_music),?scanned=]"
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}0).NumItems,0)",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_music),?scanned=]"
         },
         {
           "filter": "equals({widget_preset}, custom) + startswith({content}, videodb://) + not contains({content}, ?)",
-          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version_video),?scanned=]"
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_video),?scanned=]"
         },
         {
           "filter": "In({widget_preset}, [latest_albums, recent_albums]) | equals({widget_preset}, custom) + startswith({content}, musicdb://) + not contains({content}, ?)",
-          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version_music),?scanned=]"
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_music),?scanned=]"
         },
         {
           "filter": "In({widget_preset}, [next_up, in_progress, in_progress_episodes, latest_movies, latest_tvshows])",
-          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version_video),&scanned=]"
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_video),&scanned=]"
         },
         {
           "filter": "equals({autoplay}, true) + In({widget_preset}, [random_movies, random_tvshows, random_genre_movies, random_genre_tvshows])",
-          "condition": "!String.IsEmpty(Window(home).Property(random_seed))",
-          "value": "$INFO[Window(home).Property(scan_version_video),&scanned=]"
+          "condition": "$EXP[rail_open_{index}] + !String.IsEmpty(Window(home).Property(random_seed))",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_video),&scanned=]"
         },
         {
           "filter": "equals({autoplay}, false) + In({widget_preset}, [random_movies, random_tvshows])",
-          "condition": "!String.IsEmpty(Window(home).Property(random_seed)) + !String.IsEmpty(Skin.String(library_folders))",
-          "value": "$INFO[Window(home).Property(scan_version_video),&scanned=]"
+          "condition": "$EXP[rail_open_{index}] + !String.IsEmpty(Window(home).Property(random_seed)) + !String.IsEmpty(Skin.String(library_folders))",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_video),&scanned=]"
         },
         {
           "filter": "In({widget_preset}, [liked_songs, on_repeat, daily_mixes])",
-          "condition": "Integer.IsEqual(Container({index}).NumItems,0)",
-          "value": "$INFO[Window(home).Property(scan_version_music),&scanned=]"
+          "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}).NumItems,0)",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_music),&scanned=]"
         },
         {
           "filter": "In({widget_preset}, [random_albums, random_genre_albums, random_genre_artists, rediscover])",
-          "condition": "!String.IsEmpty(Window(home).Property(random_seed))",
-          "value": "$INFO[Window(home).Property(scan_version_music),&scanned=]"
-        }
+          "condition": "$EXP[rail_open_{index}] + !String.IsEmpty(Window(home).Property(random_seed))",
+          "value": "{content}{xsp?}$INFO[Window(home).Property(scan_version_music),&scanned=]"
+        },
+        { "condition": "$EXP[rail_open_{index}]", "value": "{content}{xsp?}" }
       ]
-    },
-    "content_latched_{index}": {
-      "note": "N937: a rail's path only once rail_open_{index}; one-way, as a path going back to empty keeps its items and any change reloads.",
-      "index": { "start": 3200 },
-      "values": [ { "condition": "$EXP[rail_open_{index}]", "value": "{content}{xsp?}{content_scanned}" } ]
     },
     "label_home_hint_rail": {
       "note": "Shows once Down would leave the rail: a grid's or marquee's Down steps down the column first (GUIPanelContainer::MoveRight), a showcase's steps items.",
