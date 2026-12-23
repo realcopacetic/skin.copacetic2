@@ -22,6 +22,8 @@
 	<!-- Shadertoy's opaque frame covers the window's blur; not into Home or a window that takes the blur over, whose close hides Shadertoy first. -->
 	<expression name="visualisation_blur_covered">$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + $EXP[visualisation_veiled] + !Window.Next(home) + !$EXP[blur_hold_next]</expression>
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression>
+	<!-- False for the frame a new song's title lands in (6049): the text dips instead of swapping in place. -->
+	<expression name="visualisation_text_steady">String.IsEqual(MusicPlayer.Title,Control.GetLabel(6049))</expression>
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression>
 	<!-- While 9300 serves a new song the cover shows, as 3400 holds the last song's slide. -->
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression>
@@ -302,15 +304,20 @@
 						</include>
 						<control type="group">
 							<include content="ani_conditional_fade1x">
-								<param name="condition" value="!$EXP[lyrics_shown]" />
+								<param name="condition" value="!$EXP[lyrics_shown] + $EXP[visualisation_text_steady]" />
 							</include>
 							<include content="blk_visualisation_text" />
 						</control>
 						<control type="group">
 							<include content="ani_conditional_fade1x">
-								<param name="condition" value="$EXP[lyrics_shown]" />
+								<param name="condition" value="$EXP[lyrics_shown] + $EXP[visualisation_text_steady]" />
 							</include>
 							<include content="blk_lyrics" />
+						</control>
+						<!-- After the text that reads it, so a new song's title lands on the frame the text is out. -->
+						<control type="image" id="6049">
+							<visible>false</visible>
+							<texture>$INFO[MusicPlayer.Title]</texture>
 						</control>
 					</control>
 				</control>

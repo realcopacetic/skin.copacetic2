@@ -601,6 +601,8 @@
 	<!-- Probes 6040/6041 measure name and artist; an overflowing line takes the width. -->
 	<expression name="nowplaying_artist_long">Container(6041).HasNext + !Container(6040).HasNext</expression>
 	<expression name="nowplaying_lines_held">!$EXP[nowplaying_split_ready] + Integer.IsLess(Player.Time(secs),3)</expression>
+	<!-- False for the frame a song's title changes in, as 6048 comes after the lines that read this. -->
+	<expression name="nowplaying_lines_steady">String.IsEmpty(Control.GetLabel(6048)) | String.IsEqual(Window(home).Property(player_title),Control.GetLabel(6048))</expression>
 	<!-- A tab row has focus: a dual rail's, Videos' seasons, settings', info dialogs'. -->
 	<!-- System.CurrentControlId reads the topmost modal or window; Control.HasFocus in 1170 reads 1170. -->
 	<!-- Skin settings' host has no focus of its own while its dialog opens or closes, so it counts too. -->
@@ -678,10 +680,10 @@
 	<include name="blk_nowplaying_lines">
 		<control type="group">
 			<include content="ani_conditional_fade0x">
-				<param name="condition" value="!$EXP[nowplaying_lines_held]" />
+				<param name="condition" value="!$EXP[nowplaying_lines_held] + $EXP[nowplaying_lines_steady]" />
 			</include>
 			<include content="ani_{type}_fade">
-				<param name="condition" value="$EXP[nowplaying_split_ready]" />
+				<param name="condition" value="$EXP[nowplaying_split_ready] + $EXP[nowplaying_lines_steady]" />
 				<param name="delay" value="0.5x" />
 				<param name="time" value="1x" />
 				<param name="type" value="Conditional" />
@@ -716,6 +718,10 @@
 				<param name="version" value="true" />
 				<param name="width" value="484" />
 			</include>
+			<control type="image" id="6048">
+				<visible>false</visible>
+				<texture>$INFO[Window(home).Property(player_title)]</texture>
+			</control>
 		</control>
 	</include>
 
