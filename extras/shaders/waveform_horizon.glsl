@@ -17,7 +17,7 @@ precision highp float;
 #define LINES 210.0
 #define TILT 0.085
 #define FLOOR 0.75
-#define CEIL 0.97
+#define CEIL 1.15
 #define SMOOTH 6.0
 #define WIDTH 2.0
 #define LINE vec3(0.941, 0.937, 0.937)
