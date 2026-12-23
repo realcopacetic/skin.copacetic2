@@ -10,13 +10,14 @@ precision highp float;
 #endif
 
 // Tuning, at 1080 lines: the lift per octave from bin 3, the levels drawn as silence
-// and as full (above 1, so only peaks reach the top), the smoothing, the edge's width,
+// and as the knee's midpoint (heights ease towards the peak instead of stopping flat),
+// the smoothing, the edge's width,
 // the colour and how bright the fills are under their edges.
 // The control's height in 1080 lines (16x9/visualisation.xml): it covers only this strip.
 #define LINES 210.0
 #define TILT 0.085
 #define FLOOR 0.75
-#define CEIL 1.05
+#define CEIL 0.97
 #define SMOOTH 6.0
 #define WIDTH 2.0
 #define LINE vec3(0.941, 0.937, 0.937)
@@ -34,7 +35,8 @@ float hill(float x, float first, float last, float peak)
   for (float i = -SMOOTH; i <= SMOOTH; i += 1.0)
     sum += texture(iChannel0, vec2((bin * exp(i * spread) + 0.5) / 512.0, 0.25)).x;
   float v = sum / (2.0 * SMOOTH + 1.0) + TILT * log2(bin / 3.0);
-  return clamp((v - FLOOR) / (CEIL - FLOOR), 0.0, 1.0) * peak;
+  float u = max(v - FLOOR, 0.0) / (CEIL - FLOOR);
+  return u / sqrt(1.0 + u * u) * peak;
 }
 
 // A hill drawn over what's behind it: its fill, darker at the foot, and its edge.
