@@ -9,8 +9,9 @@ precision highp float;
 #endif
 
 // Tuning, at 1080 lines: the tallest peak, the first and last bins shown (43 Hz each),
-// the lift per octave, the levels drawn as silence and as full (above 1, so only peaks
-// reach the top), the fill's colour and its foot.
+// the lift per octave, the levels drawn as silence and as the knee's midpoint (the
+// height eases towards the top instead of stopping flat), the fill's colour, how much
+// of it shows (the veil is thin along the bottom) and its foot.
 // The control's height in 1080 lines (16x9/visualisation.xml): it covers only this strip.
 #define LINES 210.0
 #define HEIGHT 150.0
@@ -18,8 +19,9 @@ precision highp float;
 #define LAST_BIN 400.0
 #define TILT 0.085
 #define FLOOR 0.75
-#define CEIL 1.05
+#define CEIL 0.97
 #define FILL vec3(0.941, 0.937, 0.937)
+#define BRIGHTNESS 0.55
 #define FOOT 0.3
 // The line: its centre above the bottom, half height, gain, width and smoothing.
 #define LINE_Y 75.0
@@ -38,7 +40,9 @@ float level(float x)
   for (float i = -2.0; i <= 2.0; i += 1.0)
     sum += texture(iChannel0, vec2((bin * exp(i * 0.03) + 0.5) / 512.0, 0.25)).x;
   float v = sum / 5.0 + TILT * log2(bin / FIRST_BIN);
-  return clamp((v - FLOOR) / (CEIL - FLOOR), 0.0, 1.0);
+  // Soft knee: loud songs bend towards the top instead of drawing a flat line there.
+  float u = max(v - FLOOR, 0.0) / (CEIL - FLOOR);
+  return u / sqrt(1.0 + u * u);
 }
 
 // Mixed samples sit on the audio texture's second row, 128/255 for silence (8-bit).
@@ -66,7 +70,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float x = fragCoord.x / iResolution.x;
   float top = level(x) * HEIGHT;
   float fill = 1.0 - smoothstep(top - unit * 0.5, top + unit * 0.5, y);
-  fill *= 0.8 * mix(FOOT, 1.0, clamp(y / HEIGHT, 0.0, 1.0));
+  fill *= BRIGHTNESS * mix(FOOT, 1.0, clamp(y / HEIGHT, 0.0, 1.0));
   // Distance to the line across its slope, so steep stretches keep their width.
   // Two reads either side give both the line's height and its slope.
   float dx = 1.0 / iResolution.x;
