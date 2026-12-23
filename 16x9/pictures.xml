@@ -418,18 +418,17 @@
 
 	<!-- The file turns on the move's own frame; the cursor turns a frame or more later. -->
 	<expression name="pictures_served">$EXP[progressbar_current_primary] + String.IsEqual(Container(9010).ListItem.Property(picture_path),ListItem.FileNameAndPath)</expression>
-	<!-- Only once 9010 is this picture's, so a mask never swaps on screen. -->
-	<expression name="pictures_shaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + !String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression>
-	<!-- Exhibition's: this folder's last picture holds, by 9010's shape and thumb, until the next is measured;
+	<!-- This folder's last picture holds, by 9010's shape and thumb, until the next is measured;
 	     not after a held scroll until this one is served (5347), nor on a default thumb (an old helper). -->
 	<expression name="pictures_shaped_held">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + !Control.IsVisible(5347) + String.IsEqual(Container(9010).ListItem.Property(picture_folder),ListItem.Path) + !String.IsEmpty(Container(9010).ListItem.Property(picture_aspect)) + !String.IsEmpty(Container(9010).ListItem.Art(thumb)) + !String.StartsWith(Container(9010).ListItem.Art(thumb),Default)</expression>
-	<expression name="pictures_unshaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + String.IsEmpty(Container(9010).ListItem.Property(picture_aspect))</expression>
+	<!-- Also a picture served before Kodi loaded its thumb: the live art, plain, once it lands. -->
+	<expression name="pictures_unshaped">!ListItem.IsFolder + !String.IsEmpty(Window(home).Property(helper_active)) + $EXP[pictures_served] + [String.IsEmpty(Container(9010).ListItem.Property(picture_aspect)) | String.IsEmpty(Container(9010).ListItem.Art(thumb))]</expression>
 
 	<variable name="texture_pictures_unserved">
 		<value condition="ListItem.IsFolder | String.IsEmpty(Window(home).Property(helper_active))">$VAR[texture_primary_square0]</value>
 	</variable>
-	<!-- Exhibition's shapes, by mask: each empty unless the held picture is its shape, so no shape keeps an old picture
-	     or loads its mask idle. Bands as img_pictures_shaped's, with exhibition's fill (1450 to 1700). -->
+	<!-- The shapes, by mask: each empty unless the held picture is its shape, so no shape keeps an old picture
+	     or loads its mask idle. Bands as img_pictures_shaped's, with exhibition's fill (1450 to 1700) or index's none (1633). -->
 	<variable name="texture_pictures_held_tall">
 		<value condition="$EXP[pictures_shaped_held] + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),500)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
 	</variable>
@@ -452,13 +451,13 @@
 		<value condition="$EXP[pictures_shaped_held] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1118) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1369)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
 	</variable>
 	<variable name="texture_pictures_held_3x2">
-		<value condition="$EXP[pictures_shaped_held] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1369) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1450)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
+		<value condition="$EXP[pictures_shaped_held] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1369) + [Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1450) | [$EXP[layout_index_visible_pictures] + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1633)]]">$INFO[Container(9010).ListItem.Art(thumb)]</value>
 	</variable>
 	<variable name="texture_pictures_held_full">
-		<value condition="$EXP[pictures_shaped_held] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1450) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1700)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
+		<value condition="$EXP[pictures_shaped_held] + !$EXP[layout_index_visible_pictures] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1450) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1700)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
 	</variable>
 	<variable name="texture_pictures_held_16x9">
-		<value condition="$EXP[pictures_shaped_held] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1700) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1886)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
+		<value condition="$EXP[pictures_shaped_held] + [Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1700) | [$EXP[layout_index_visible_pictures] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1633)]] + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),1886)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
 	</variable>
 	<variable name="texture_pictures_held_2x1">
 		<value condition="$EXP[pictures_shaped_held] + Integer.IsGreaterOrEqual(Container(9010).ListItem.Property(picture_aspect),1886) + Integer.IsLess(Container(9010).ListItem.Property(picture_aspect),2449)">$INFO[Container(9010).ListItem.Art(thumb)]</value>
@@ -494,17 +493,7 @@
 		</definition>
 	</include>
 
-	<!-- Index's shapes: no fadetime, as an image whose texture changes as it hides redraws the old one on reveal. -->
-	<include name="atr_pictures_switch_visible">
-		<visible>$PARAM[condition]</visible>
-		<texture background="true" diffuse="$PARAM[mask]">$PARAM[texture]</texture>
-		<include content="ani_visible_fade1x">
-			<param name="reversible" value="true" />
-		</include>
-		<include content="ani_hidden_fade" />
-	</include>
-
-	<!-- Exhibition's: never hidden, each shape with its own texture (texture names the family), so a fadetime crossfades
+	<!-- Never hidden, each shape with its own texture (texture names the family), so a fadetime crossfades
 	     a move within one shape and a shape change dips, the old shape fading to empty as the new fades in from empty. -->
 	<include name="atr_pictures_switch_alpha">
 		<texture background="true" diffuse="$PARAM[mask]">$VAR[$PARAM[texture]_$PARAM[shape]]</texture>
@@ -531,11 +520,11 @@
 		<param name="fill_from" />
 		<param name="fill_to" />
 		<param name="mask_16x9" />
-		<param name="shaped" default="pictures_shaped" />
-		<param name="switch" default="visible" />
+		<param name="shaped" />
+		<param name="switch" />
 		<param name="tall_left" />
 		<param name="tall_width" />
-		<param name="texture" default="$VAR[texture_primary_square0]" />
+		<param name="texture" />
 		<param name="view" />
 		<param name="wide_height" />
 		<param name="wide_top" />
