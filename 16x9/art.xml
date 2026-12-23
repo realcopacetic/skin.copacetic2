@@ -701,6 +701,12 @@
 		</definition>
 	</include>
 
+	<!-- A second visible, ANDed by Kodi: while the view's own condition and resident are false nothing can draw the mask, so it stops.
+		Media windows only, chosen at load: a rail's condition is its focus, and a mask woken as focus lands would tween its darken from an old item's. -->
+	<include name="atr_view_mask_stopped">
+		<visible>[$PARAM[view]] | [$PARAM[resident]]</visible>
+	</include>
+
 	<include name="blk_view_mask">
 		<!-- Instant once the backstage has settled, so it never pops over a blur still fading in. -->
 		<param name="ani_visible" default="ani_mask_primary" />
@@ -717,6 +723,8 @@
 		<param name="rest" default="Control.IsVisible(5374)" />
 		<!-- ANDed into the draw gate only, never residency, so both of showcase's cuts stay loaded across a scroll. -->
 		<param name="select" default="true" />
+		<!-- The view's own condition, for atr_view_mask_stopped. -->
+		<param name="view" default="true" />
 		<param name="visible" />
 		<definition>
 			<!-- Draws the mask at alpha 0, so the GPU upload lands on the pre-warm frame, not the raise. -->
@@ -728,6 +736,10 @@
 			</control>
 			<control type="grouplist">
 				<visible>![$PARAM[rest]]</visible>
+				<include content="atr_view_mask_stopped" condition="$EXP[window_media]">
+					<param name="resident" value="$PARAM[resident]" />
+					<param name="view" value="$PARAM[view]" />
+				</include>
 				<left>$PARAM[mask_left]</left>
 				<top>$PARAM[mask_top]</top>
 				<width>$PARAM[mask_width]</width>
@@ -735,6 +747,8 @@
 				<include content="$PARAM[ani_visible]">
 					<param name="condition" value="[$PARAM[visible]] + [$PARAM[select]] + [[Control.IsVisible(6960) + Control.IsVisible(3100)] | Control.IsVisible(6984) | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_playing]] | [$PARAM[raise]]]" />
 				</include>
+				<!-- Another view's mask stops with its images freed, so none comes back with an old blur. -->
+				<include content="efx_hidden_one_frame" />
 				<control type="group">
 					<control type="group">
 						<left>-$PARAM[mask_left]</left>
