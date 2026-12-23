@@ -221,6 +221,11 @@
 		<start reset="true">!String.IsEmpty(Window(home).Property(splash)) + [!Window.IsActive(startup) | !String.IsEqual(System.StartupWindow,10000)]</start>
 		<stop>[[!String.IsEmpty(Window(home).Property(slideshow_blur)) | !String.IsEmpty(Window(home).Property(slideshow_empty)) | String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)] + [Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),4) | [String.IsEqual(Window(home).Property(splash),held) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)]]] | [[!Window.IsActive(home) | !Window.IsActive(1185) | !String.IsEmpty(Window(home).Property(helper_reloading))] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),6)</stop>
 		<onstart>ClearProperty(rails_open,home)</onstart>
+		<!-- Info reads its XML here (as load_ahead), under the splash before its logo and dots are up. -->
+		<onstart condition="Window.IsActive(home) + String.IsEqual(Window(home).Property(load_ahead_next),movieinformation)">SetProperty(load_ahead,1,home)</onstart>
+		<onstart condition="Window.IsActive(home) + String.IsEqual(Window(home).Property(load_ahead_next),movieinformation)">ActivateWindow(movieinformation)</onstart>
+		<onstart condition="Window.IsActive(home) + String.IsEqual(Window(home).Property(load_ahead_next),movieinformation)">ClearProperty(load_ahead,home)</onstart>
+		<onstart condition="Window.IsActive(home) + String.IsEqual(Window(home).Property(load_ahead_next),movieinformation)">SetProperty(load_ahead_next,videoosd,home)</onstart>
 		<onstop>ClearProperty(splash,home)</onstop>
 		<onstop condition="String.IsEmpty(Window(home).Property(helper_profile_switching)) | String.IsEqual(System.ProfileName,Window(home).Property(splash_held))">ClearProperty(splash_held,home)</onstop>
 		<onstop>ClearProperty(splash_login,home)</onstop>
@@ -292,6 +297,8 @@
 		<start reset="true">!String.IsEmpty(Window(home).Property(helper_reloading))</start>
 		<stop>String.IsEmpty(Window(home).Property(helper_reloading)) | [String.IsEqual(Window(home).Property(helper_reloading),reload) + !Control.IsVisible(6000) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),1)] | [!String.IsEqual(Window(home).Property(helper_reloading),rebuild) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),10)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),60)</stop>
 		<onstart>ClearProperty(rails_open,home)</onstart>
+		<!-- A reload drops every loaded window, so load_ahead starts over. -->
+		<onstop condition="String.IsEqual(Window(home).Property(helper_reloading),reload) + !String.IsEmpty(Window(home).Property(load_ahead_next))">SetProperty(load_ahead_next,movieinformation,home)</onstop>
 		<onstop>ClearProperty(helper_reloading,home)</onstop>
 		<onstop condition="!System.ScreenSaverActive + !System.DPMSActive">ResetScreensaver</onstop>
 	</timer>
@@ -388,8 +395,8 @@
 
 	<timer>
 		<name>load_ahead</name>
-		<description>while Home rests, opens the dialogs load_ahead_next names (set by Startup.xml) one by one, so their first real open needn't read their XML. Each closes itself in its last onload, before a frame is drawn. Once a session: done keeps Startup.xml from starting it again. Not with a trailer asked for, as the info dialogs' onloads would cancel it</description>
-		<start>!String.IsEmpty(Window(home).Property(load_ahead_next)) + !String.IsEqual(Window(home).Property(load_ahead_next),done) + String.IsEmpty(Window(home).Property(trailer_played_item)) + String.IsEmpty(Window(home).Property(trailer_state)) + Window.IsActive(home) + !String.IsEmpty(Window(home).Property(rails_open)) + !System.HasActiveModalDialog + !Player.HasMedia + System.IdleTime(4)</start>
+		<description>while Home rests, opens the dialogs load_ahead_next names one by one, so their first real open needn't read their XML (movieinformation, set by Startup.xml, is usually opened by the splash timer). All but the video OSD wait for 30 s idle, as each can hold Home still for up to a second on the Shield. Each closes itself in its last onload, before a frame is drawn. Once a session, and again after a rebuild's reload (reload_splash): done keeps Startup.xml from starting it again. Not with a trailer asked for, as the info dialogs' onloads would cancel it</description>
+		<start>!String.IsEmpty(Window(home).Property(load_ahead_next)) + !String.IsEqual(Window(home).Property(load_ahead_next),done) + String.IsEmpty(Window(home).Property(trailer_played_item)) + String.IsEmpty(Window(home).Property(trailer_state)) + Window.IsActive(home) + !String.IsEmpty(Window(home).Property(rails_open)) + !System.HasActiveModalDialog + !Player.HasMedia + System.IdleTime(4) + [String.IsEqual(Window(home).Property(load_ahead_next),videoosd) | System.IdleTime(30)]</start>
 		<stop>true</stop>
 		<onstart>SetProperty(load_ahead,1,home)</onstart>
 		<onstart>ActivateWindow($INFO[Window(home).Property(load_ahead_next)])</onstart>
