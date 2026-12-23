@@ -21,7 +21,7 @@ precision highp float;
 #define FLOOR 0.75
 #define CEIL 1.15
 #define FILL vec3(0.941, 0.937, 0.937)
-#define BRIGHTNESS 0.4
+#define BRIGHTNESS 0.55
 #define FOOT 0.3
 // The line: its centre above the bottom, half height, gain, width and smoothing.
 #define LINE_Y 75.0
