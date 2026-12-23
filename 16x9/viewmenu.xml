@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- The cheap test first: ControlGroup() walks the whole window when false. -->
-	<expression name="viewmenu_hasfocus">!$EXP[container_hasfocus_views] + ControlGroup(3000).HasFocus</expression>
+	<!-- Read from prb_viewmenu_focus: in an expression, ControlGroup() walked the whole window on every frame. -->
+	<expression name="viewmenu_hasfocus">Control.IsVisible(5008) + Control.IsVisible(5009)</expression>
+	<!-- The media windows' other focus stops: rail, its redirects, season tabs, scrollbar and jump buttons. -->
+	<expression name="viewmenu_focus_elsewhere">Control.HasFocus(3100) | Control.HasFocus(4100) | Control.HasFocus(4101) | Control.HasFocus(4102) | Control.HasFocus(4605) | Control.HasFocus(3610) | Control.HasFocus(60) | Control.HasFocus(62) | Control.HasFocus(63)</expression>
 	<!-- Row 3010's edit and clear button, by id, as ControlGroup() searches the window on every check. -->
 	<expression name="viewmenu_hasfocus_search_row">Control.HasFocus(19) | Control.HasFocus(3012)</expression>
 	<!-- 3002, the menu's way in, counts as search, the row it hands focus on to. -->
@@ -54,6 +56,25 @@
 		<value condition="String.EndsWith(Control.GetLabel(14),(*))">icons/48/EyeClosed.png</value>
 		<value>icons/48/Eye.png</value>
 	</variable>
+
+	<!-- ControlGroup() walks the whole window, and Kodi moves a test that comes out false to the front of its group
+		(InfoAssociativeGroup::Evaluate), so no order of tests keeps it from running. Under 5008 it runs only while focus
+		rests on none of the cheap tests' controls. First in the window, so every reader reads this frame's answer. -->
+	<include name="prb_viewmenu_focus">
+		<control type="group" id="5008">
+			<visible>!$EXP[container_hasfocus_views] + !$EXP[viewmenu_focus_elsewhere]</visible>
+			<control type="group" id="5009">
+				<visible>ControlGroup(3000).HasFocus</visible>
+			</control>
+		</control>
+	</include>
+
+	<include name="prb_viewmenu_focus_media">
+		<include content="prb_viewmenu_focus" />
+	</include>
+
+	<!-- Home's 3000 is a list, never a group with focus. -->
+	<include name="prb_viewmenu_focus_hub"><!-- Keep this comment: an include with no child node isn't registered. --></include>
 
 	<include name="viewmenu">
 		<control type="group" id="5007">
