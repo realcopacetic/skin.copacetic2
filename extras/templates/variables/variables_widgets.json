@@ -210,9 +210,19 @@
       "values": [ { "filter": "equals({autoplay}, false)", "value": "{count}" } ]
     },
     "content_latched_{index}": {
-      "note": "N937: a rail's path only once rail_open_{index}; one-way, as a path going back to empty keeps its items and any change reloads. A seeded plugin rail keeps the scan number once seeded, so filling doesn't run the plugin again; before Home's roll its path is empty, so it takes none. In progress movies is a playlist file, which takes no folder rule, so with Home row folders it lists the same films itself; with autoplay the plugin does, as Kodi would drop the playlist's order.",
+      "note": "N937: a rail's path only once rail_open_{index}; one-way, as a path going back to empty keeps its items and any change reloads. A seeded plugin rail keeps the scan number once seeded, so filling doesn't run the plugin again; before Home's roll its path is empty, so it takes none. In progress movies is a playlist file, which takes no folder rule, so with Home row folders it lists the same films itself; with autoplay the plugin does, as Kodi would drop the playlist's order. Random tabs go by the day, as Daily mixes do: random_seed rolls as Home opens, which would swap the tabs' names in view.",
       "index": { "start": 3200 },
       "values": [
+        {
+          "filter": "equals({tab_order?}, random) + not startswith({content}, musicdb://) + not startswith({content}, library://music/)",
+          "condition": "$EXP[rail_open_{index}]",
+          "value": "plugin://script.copacetic.helper/?info=shuffled&randomise=$INFO[System.Date(dd)]$INFO[Window(home).Property(scan_version_video),&scanned=]&path={content}{folders_filter?}"
+        },
+        {
+          "filter": "equals({tab_order?}, random) + startswith({content}, musicdb://) | equals({tab_order?}, random) + startswith({content}, library://music/)",
+          "condition": "$EXP[rail_open_{index}]",
+          "value": "plugin://script.copacetic.helper/?info=shuffled&randomise=$INFO[System.Date(dd)]$INFO[Window(home).Property(scan_version_music),&scanned=]&path={content}"
+        },
         {
           "filter": "equals({widget_preset}, drilldown) + not equals({folders_type?}, none) + not contains({content}, ?)",
           "condition": "$EXP[rail_open_{index}] + Integer.IsEqual(Container({index}0).NumItems,0) + !String.IsEmpty(Skin.String(library_folders_rule))",
