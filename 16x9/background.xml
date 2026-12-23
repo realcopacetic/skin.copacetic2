@@ -28,6 +28,8 @@
 	<expression name="blur_hold">!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(musicosd)</expression>
 	<!-- Read only as a window closes and in its unload: Kodi names the next window before both. -->
 	<expression name="blur_hold_next">[[Window.Next(home) + String.IsEmpty(Window(home).Property(home_slideshow))] | Window.Next(videos) | Window.Next(music) | Window.Next(pictures) | Window.Next(programs) | Window.Next(games) | Window.Next(addonbrowser) | Window.Next(favouritesbrowser) | Window.Next(musicplaylist) | Window.Next(videoplaylist) | Window.Next(visualisation)] + String.IsEmpty(Window(home).Property(addoninfo_exit))</expression>
+	<!-- Home reopening on its menu: the slides replace this blur, which fades out there (img_blur_leaving). -->
+	<expression name="blur_leaving_next">Window.Next(home) + !$EXP[blur_hold_next] + !Window.Is(home)</expression>
 	<!-- An action's Container(9300) reads the topmost modal dialog's; so does Window.Is. -->
 	<expression name="blur_hold_dialog">$EXP[info_dialog_visible] | Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(musicosd)</expression>
 	<!-- The slideshow background shows its blur behind everything but info dialogs, Now playing and its OSD. -->
@@ -45,6 +47,12 @@
 		<onunload condition="!$EXP[blur_handover] + !$EXP[blur_hold_kept] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onunload>
 		<!-- Last: Kodi reads every row's condition before it runs any. -->
 		<onunload condition="!String.IsEmpty(Window(home).Property(addoninfo_exit))">ClearProperty(addoninfo_exit,home)</onunload>
+	</include>
+
+	<!-- Before the visit is cleared, as atr_blur_hold_exit. Home clears the blur as it closes. -->
+	<include name="atr_blur_leaving_exit">
+		<onunload condition="$EXP[blur_leaving_next]">SetProperty(background_darken_leaving,"$VAR[darken_blur]",home)</onunload>
+		<onunload condition="$EXP[blur_leaving_next]">SetProperty(background_blur_leaving,"$VAR[texture_blur]",home)</onunload>
 	</include>
 
 	<!-- Ends a replaced hold before the stamp moves the visit on, or it returns until a serve. -->
@@ -466,6 +474,19 @@
 				<param name="visible" value="[$PARAM[visible]] + !String.IsEmpty(Window(home).Property(background_blur_$PARAM[key]))" />
 			</include>
 		</definition>
+	</include>
+
+	<!-- Home's menu under the blur of the window just left: Kodi opens nothing until a closing fade ends, so the fade runs here. -->
+	<include name="img_blur_leaving">
+		<control type="group">
+			<!-- The first frame still reads 5302 as the last visit left it, but window_landed as empty. -->
+			<visible>[String.IsEmpty(Window(home).Property(window_landed)) | !Control.IsVisible(5302)] + !String.IsEmpty(Window(home).Property(background_blur_leaving))</visible>
+			<animation effect="fade" start="100" end="0" time="transition_1x" reversible="false">WindowOpen</animation>
+			<include content="img_blur_hop">
+				<param name="key" value="leaving" />
+				<param name="visible" value="true" />
+			</include>
+		</control>
 	</include>
 
 	<include name="img_slideshow_fanart">
