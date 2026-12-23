@@ -16,10 +16,11 @@
 	<expression name="visualisation_covered">$EXP[visualisation_rails] + Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression>
 	<!-- Info; no visualiser (else the screen is black) unless lyrics show; under the OSD. -->
 	<expression name="visualisation_info">Player.ShowInfo | [!Visualisation.Enabled + ![$EXP[lyrics_shown] + !$EXP[lyrics_plain]]] | Window.IsVisible(musicosd)</expression>
-	<!-- The veil waits for the blur to enter and land, because Waveform's lines can't fade. -->
-	<expression name="visualisation_veiled">Control.IsVisible(5320) + Control.IsVisible(5321)</expression>
-	<!-- Shadertoy's opaque frame covers the window's blur; not into a window that takes the blur over, whose close hides Shadertoy first. -->
-	<expression name="visualisation_blur_covered">$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + $EXP[visualisation_veiled] + !$EXP[blur_hold_next]</expression>
+	<!-- The veil waits for the blur to enter and land, because Waveform's lines can't fade.
+	     cover_open is still empty in the cache Kodi filled at init, so the first frame, held while Shadertoy starts, never reads the last visit's 5320. -->
+	<expression name="visualisation_veiled">!String.IsEmpty(Window.Property(cover_open)) + Control.IsVisible(5320) + Control.IsVisible(5321)</expression>
+	<!-- Shadertoy's opaque frame covers the window's blur; not into Home or a window that takes the blur over, whose close hides Shadertoy first. -->
+	<expression name="visualisation_blur_covered">$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + $EXP[visualisation_veiled] + !Window.Next(home) + !$EXP[blur_hold_next]</expression>
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression>
 	<expression name="visualisation_upnext">$EXP[visualisation_blur] + !$EXP[modal_open] + !Playlist.IsRepeatOne + !String.IsEmpty(MusicPlayer.offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + Integer.IsLessOrEqual(Player.TimeRemaining(secs),15)</expression>
 	<!-- While 9300 serves a new song the cover shows, as 3400 holds the last song's slide. -->
