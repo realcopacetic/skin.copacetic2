@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+	<!-- Experiment: trailers in the Videos views. The real build reads the saved choice (trailer_include_videos). -->
+	<expression name="light_trailers">true</expression>
 	<!-- Experiment (24 Dec 2026): Movies and film info built again from nothing. Not for main. -->
 	<!-- BBFC only here; the other systems are more rows of the same variable. -->
 	<variable name="light_blur_source">
@@ -294,6 +296,9 @@
 						<param name="mark" value="$PARAM[mark]" />
 						<param name="more" value="$PARAM[more]" />
 					</include>
+					<include content="light_trailer" condition="$EXP[light_trailers]">
+						<param name="id" value="$PARAM[id]" />
+					</include>
 				</focusedlayout>
 			</control>
 		</definition>
@@ -370,6 +375,9 @@
 				<param name="lists" value="$PARAM[lists]" />
 				<param name="mark" value="$PARAM[mark]" />
 				<param name="more" value="$PARAM[more]" />
+			</include>
+			<include content="light_trailer" condition="$EXP[light_trailers]">
+				<param name="id" value="$PARAM[id]" />
 			</include>
 		</focusedlayout>
 	</include>
@@ -688,6 +696,9 @@
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
 				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="52" />
+				</include>
 			</focusedlayout>
 		</control>
 		<control type="group">
@@ -760,6 +771,9 @@
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
 				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="50" />
+				</include>
 			</focusedlayout>
 		</control>
 	</include>
@@ -801,6 +815,9 @@
 					<param name="lists" value="9000:6900.9300:6930.9010:6910" />
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
+				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="53" />
 				</include>
 			</focusedlayout>
 		</control>
@@ -890,6 +907,9 @@
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
 				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="55" />
+				</include>
 			</focusedlayout>
 		</control>
 		<control type="group">
@@ -967,6 +987,9 @@
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
 				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="56" />
+				</include>
 			</focusedlayout>
 		</control>
 	</include>
@@ -1012,6 +1035,9 @@
 					<param name="lists" value="9000:6900.9300:6930.9010:6910" />
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
+				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="57" />
 				</include>
 			</focusedlayout>
 		</control>
@@ -1105,6 +1131,9 @@
 					<param name="lists" value="9000:6900.9300:6930.9010:6910" />
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
+				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="51" />
 				</include>
 			</focusedlayout>
 		</control>
@@ -1243,7 +1272,43 @@
 					<param name="mark" value="artwork_cursor_primary" />
 					<param name="more" value="" />
 				</include>
+				<include content="light_trailer" condition="$EXP[light_trailers]">
+					<param name="id" value="58" />
+				</include>
 			</focusedlayout>
+		</control>
+	</include>
+
+	<!-- A trailer after three seconds at rest on an item; a move away parks it. Today's states, as the helper's rules stay. -->
+	<include name="light_trailer">
+		<control type="button">
+			<visible allowhiddenfocus="true">false</visible>
+			<onfocus condition="$EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus>
+			<onfocus condition="$EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onfocus>
+			<onfocus condition="String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
+			<onfocus condition="!String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label)">ClearProperty(trailer_played_item,home)</onfocus>
+		</control>
+		<control type="button">
+			<visible allowhiddenfocus="true">false</visible>
+			<animation effect="slide" end="0,0" time="3000" reversible="false">Focus</animation>
+			<onfocus condition="[!Player.HasMedia | $EXP[trailer_file_match]] + !System.HasVisibleModalDialog + !String.IsEmpty(Container($PARAM[id]).ListItem.Trailer) + !String.IsEqual(Window(home).Property(trailer_played_item),Container($PARAM[id]).ListItem.Label) + !String.IsEmpty(Window(home).Property(helper_active))">NotifyAll(script.copacetic.helper,play_trailer?trailer_info=Container($PARAM[id]).ListItem.Trailer&amp;item_info=Container($PARAM[id]).ListItem.Label&amp;focus_ids=$PARAM[id]&amp;source_prefix=$PARAM[id]&amp;window=videos)</onfocus>
+			<onfocus condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Trailer)">SetProperty(trailer_played_item,$ESCINFO[Container($PARAM[id]).ListItem.Label],home)</onfocus>
+		</control>
+	</include>
+
+	<include name="light_trailer_window">
+		<control type="group">
+			<visible>$EXP[trailer_playing]</visible>
+			<include content="efx_trailer_playing_show" />
+			<control type="image">
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="letterbox">common/white.png</texture>
+			</control>
+			<control type="videowindow">
+				<width>1920</width>
+				<height>1080</height>
+			</control>
 		</control>
 	</include>
 </includes>
