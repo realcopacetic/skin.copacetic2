@@ -1,7 +1,295 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Showcase in Videos, the lighter way: not built yet. Its list keeps today's id, 52. -->
+	<!-- Showcase in Videos, the lighter way: Kodi scrolls the ladder, and today's focus region draws the slot at rest. -->
 	<include name="light_showcase_videos">
-		<control type="group" />
+		<definition>
+			<include content="grp_wrapper">
+				<param name="visible" value="$EXP[layout_showcase_view_videos]" />
+				<!-- The fades every view shares (tpl_vues). -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[level_switching]" />
+				</include>
+				<include content="ani_conditional_fade1x_delay1x">
+					<param name="condition" value="!$EXP[modal_bare]" />
+				</include>
+				<include content="efx_widget_conditional">
+					<param name="condition" value="!$EXP[season_tabs_stepping] + !Control.IsVisible(5003) + !$EXP[first_open_hold]" />
+				</include>
+				<animation type="Conditional" condition="!$EXP[first_open_hold]" reversible="false">
+					<effect type="fade" start="0" end="100" time="transition_1.333x" tween="sine" easing="inout" />
+				</animation>
+				<control type="group">
+					<include content="efx_jumpbar_blank" />
+					<include content="light_showcase_focus" />
+					<include content="light_showcase_list" />
+					<include content="light_showcase_top" />
+				</control>
+			</include>
+		</definition>
+	</include>
+
+	<!-- The slot is the ladder's while it moves, the focus region's at rest. -->
+	<expression name="light_showcase_moving">$EXP[container_scrolling_primary] + Control.HasFocus(52)</expression>
+	<expression name="light_showcase_over_next">!Container(52).HasPrevious + $EXP[container_scrolling_primary_next] + !$EXP[container_scrolling_primary_prev] + Control.HasFocus(52) + Integer.IsGreater(Container(52).NumItems,1)</expression>
+	<expression name="light_showcase_over_prev">Integer.IsEqual(Container(52).CurrentItem,Container(52).NumItems) + $EXP[container_scrolling_primary_prev] + !$EXP[container_scrolling_primary_next] + Control.HasFocus(52) + Integer.IsGreater(Container(52).NumItems,1)</expression>
+
+	<!-- Which side an item sits on. An item's own number counts the parent item, the list's doesn't. -->
+	<expression name="light_showcase_parent">!Integer.IsEqual(Container(52).NumItems,Container(52).NumAllItems)</expression>
+	<expression name="light_showcase_even">[Integer.IsEven(ListItem.CurrentItem) + !$EXP[light_showcase_parent]] | [Integer.IsOdd(ListItem.CurrentItem) + $EXP[light_showcase_parent]]</expression>
+
+	<!-- One step is 525: the next art's top (675) less the focused one's (150). Even items sit right, odd ones left. -->
+	<include name="light_showcase_list">
+		<control type="fixedlist" id="52">
+			<visible>$EXP[layout_showcase_view_videos]</visible>
+			<left>0</left>
+			<!-- 540 out above the screen, its items as far back in, and 480 out below: Kodi clips an item where it stands before its slide or zoom. -->
+			<top>-540</top>
+			<width>1920</width>
+			<height>2100</height>
+			<!-- No mouse target, as today's hidden list. -->
+			<hitrect x="0" y="0" w="-1" h="-1" />
+			<orientation>vertical</orientation>
+			<include content="atr_scrolltime_default" />
+			<pagecontrol>60</pagecontrol>
+			<preloaditems>2</preloaditems>
+			<focusposition>0</focusposition>
+			<viewtype label="showcase">bigwrap</viewtype>
+			<include content="atr_navigation_primary_vertical_unwrapped">
+				<param name="id" value="52" />
+				<param name="wrap_from" value="2" />
+			</include>
+			<include content="atr_region_reset">
+				<param name="region" value="primary" />
+			</include>
+			<include content="atr_info_return" />
+			<include content="atr_jumpbar_entry" />
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="$EXP[layout_showcase_visible_videos]" />
+			</include>
+			<include content="ani_conditional_fade1x_delay1x">
+				<param name="condition" value="$EXP[layout_showcase_visible_videos]" />
+			</include>
+			<include content="efx_trailer_playing_hide" />
+			<include content="ani_fadediffuse_darken33">
+				<param name="condition" value="$EXP[overlay_modal_videos]" />
+			</include>
+			<include content="light_showcase_layouts" />
+		</control>
+	</include>
+
+	<include name="light_showcase_layouts">
+		<definition>
+			<itemlayout width="1920" height="525">
+				<control type="group">
+					<left>250</left>
+					<top>690</top>
+					<width>700</width>
+					<height>700</height>
+					<animation effect="slide" end="720" time="0" condition="$EXP[light_showcase_even]">Conditional</animation>
+					<include content="light_showcase_over" />
+					<!-- Only the items after the focused one. -->
+					<include content="ani_conditional_fade0x">
+						<param name="condition" value="Integer.IsGreater(ListItem.CurrentItem,Container(52).CurrentItem)" />
+					</include>
+					<!-- It comes and goes at the screen's edge (1080), 120 short of a step. Previous: not the item that just lost focus, which is on the other side. -->
+					<animation effect="slide" start="0,-120" end="0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="$EXP[container_scrolling_primary_next] + Control.HasFocus(52)">Conditional</animation>
+					<animation effect="slide" start="0" end="0,-120" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="$EXP[container_scrolling_primary_prev] + Control.HasFocus(52) + [[$EXP[light_showcase_even] + Integer.IsEven(Container(52).CurrentItem)] | ![$EXP[light_showcase_even] | Integer.IsEven(Container(52).CurrentItem)]]">Conditional</animation>
+					<include content="light_showcase_art" />
+				</control>
+			</itemlayout>
+			<focusedlayout width="1920" height="525">
+				<include content="blk_focus_hooks_primary">
+					<param name="id" value="52" />
+					<param name="parallax" value="false" />
+					<param name="window" value="videos" />
+				</include>
+				<control type="group">
+					<include content="light_showcase_over" />
+					<include content="ani_conditional_fade0x">
+						<param name="condition" value="$EXP[light_showcase_moving]" />
+					</include>
+					<!-- One for each side, as a zoom takes fixed ends. -->
+					<include content="light_showcase_mover">
+						<param name="left" value="75" />
+						<param name="left_next" value="250" />
+						<param name="side" value="!$EXP[light_showcase_even]" />
+					</include>
+					<include content="light_showcase_mover">
+						<param name="left" value="970" />
+						<param name="left_next" value="970" />
+						<param name="side" value="$EXP[light_showcase_even]" />
+					</include>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<include name="light_showcase_mover">
+		<definition>
+			<!-- Next: up from the next slot, and the last one off the top. Previous: the reverse.
+				A focus resets only a control's first Unfocus animation, so each group has one of each. -->
+			<control type="group">
+				<visible>$PARAM[side]</visible>
+				<animation effect="slide" start="0,-500" end="0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!$EXP[container_scrolling_primary_next]">Focus</animation>
+				<animation effect="slide" start="0" end="0,-500" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="$EXP[container_scrolling_primary_next]">Unfocus</animation>
+				<control type="group">
+					<left>$PARAM[left]</left>
+					<top>690</top>
+					<width>875</width>
+					<height>875</height>
+					<animation effect="zoom" start="$PARAM[left_next],690,700,700" end="$PARAM[left],690,875,875" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="$EXP[container_scrolling_primary_next]">Focus</animation>
+					<animation effect="zoom" start="$PARAM[left],690,875,875" end="$PARAM[left_next],690,700,700" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!$EXP[container_scrolling_primary_next]">Unfocus</animation>
+					<include content="light_showcase_art" />
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Kodi runs a move over either end backwards, so the items start two steps the other way. -->
+	<include name="light_showcase_over">
+		<animation effect="slide" start="0,1050" end="0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="$EXP[light_showcase_over_next]">Conditional</animation>
+		<animation effect="slide" start="0,-1050" end="0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="$EXP[light_showcase_over_prev]">Conditional</animation>
+	</include>
+
+	<include name="light_showcase_art">
+		<control type="image">
+			<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+			<texture background="true" diffuse="diffuses/showcase_square.png" fallback="common/black.png">$VAR[texture_primary_square0]</texture>
+		</control>
+		<!-- The stand-in for an item with no picture. -->
+		<include content="img_icon">
+			<param name="colordiffuse" value="lemon_meringue" />
+			<param name="texture" value="$VAR[texture_primary_square_fallback0]" />
+			<centerleft>50%</centerleft>
+			<centertop>50%</centertop>
+		</include>
+	</include>
+
+	<!-- The slot at rest: the focused art with its extra artwork, the second row, as vue_showcase_square. -->
+	<include name="light_showcase_focus">
+		<include content="grp_art_anchor">
+			<param name="ani_visible" value="ani_conditional_fade1x_delay1x" />
+			<param name="height" value="875" />
+			<param name="left" value="75" />
+			<param name="top" value="150" />
+			<param name="visible" value="$EXP[layout_showcase_visible_videos]" />
+			<param name="width" value="875" />
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="![$EXP[light_showcase_moving]]" />
+			</include>
+			<include content="tpl_focus_region">
+				<param name="addon_icon" value="false" />
+				<param name="diffuse" value="diffuses/showcase_square" />
+				<param name="height" value="875" />
+				<param name="nowplaying" value="false" />
+				<param name="orientation" value="horizontal" />
+				<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+				<param name="secondary" value="true" />
+				<param name="texture_stub_secondary" value="secondary_square" />
+				<param name="width" value="875" />
+				<param name="zoom_center_next" value="0,438" />
+				<param name="zoom_center_prev" value="875,438" />
+				<animation effect="slide" end="895" time="0" condition="Integer.IsEven(Container(52).CurrentItem)">Conditional</animation>
+				<include content="tpl_art_focused">
+					<param name="addon_icon" value="false" />
+					<param name="diffuse" value="diffuses/showcase_square" />
+					<param name="folder_backing" value="false" />
+					<param name="height" value="875" />
+					<param name="id" value="52" />
+					<param name="multiart" value="!$EXP[container_scrolling_primary] + Control.IsVisible(6963)" />
+					<param name="nowplaying" value="false" />
+					<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+					<param name="texture_stub" value="primary_square" />
+					<param name="width" value="875" />
+					<include content="btn_secondary_redirect" />
+				</include>
+			</include>
+		</include>
+		<include content="light_showcase_mask">
+			<param name="left" value="900" />
+			<param name="side" value="even" />
+		</include>
+		<include content="light_showcase_mask">
+			<param name="left" value="5" />
+			<param name="side" value="odd" />
+		</include>
+	</include>
+
+	<!-- Over the ladder. -->
+	<include name="light_showcase_top">
+		<include content="grp_wrapper">
+			<param name="visible" value="$EXP[layout_showcase_visible_videos]" />
+			<include content="ani_conditional_fade1x_delay1x">
+				<param name="condition" value="$EXP[layout_showcase_visible_videos]" />
+			</include>
+			<include content="efx_trailer_playing_hide" />
+			<!-- The extra artwork a leaving item was on, riding out with it: next off the top, previous into the next slot. -->
+			<include content="light_showcase_leaving" condition="$EXP[multiart_window]">
+				<param name="dir" value="next" />
+				<param name="left" value="970" />
+				<param name="visible" value="Integer.IsOdd(Container(52).CurrentItem)" />
+				<animation effect="slide" end="0,-1025" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!Container(52).OnNext">Hidden</animation>
+			</include>
+			<include content="light_showcase_leaving" condition="$EXP[multiart_window]">
+				<param name="dir" value="next" />
+				<param name="left" value="75" />
+				<param name="visible" value="Integer.IsEven(Container(52).CurrentItem)" />
+				<animation effect="slide" end="0,-1025" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!Container(52).OnNext">Hidden</animation>
+			</include>
+			<include content="light_showcase_leaving" condition="$EXP[multiart_window]">
+				<param name="dir" value="previous" />
+				<param name="left" value="970" />
+				<param name="visible" value="Integer.IsOdd(Container(52).CurrentItem)" />
+				<animation effect="zoom" end="970,675,700,700" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!Container(52).OnPrevious">Hidden</animation>
+			</include>
+			<include content="light_showcase_leaving" condition="$EXP[multiart_window]">
+				<param name="dir" value="previous" />
+				<param name="left" value="75" />
+				<param name="visible" value="Integer.IsEven(Container(52).CurrentItem)" />
+				<animation effect="zoom" end="250,675,700,700" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!Container(52).OnPrevious">Hidden</animation>
+			</include>
+			<include content="blk_showcase_body">
+				<param name="even" value="Integer.IsEven(Container(52).CurrentItem)" />
+				<param name="steady" value="!Container(52).OnNext + !Container(52).OnPrevious + !$EXP[container_scrolling_primary]" />
+				<param name="window" value="videos" />
+				<include content="ani_conditional_viewmenu" />
+			</include>
+		</include>
+	</include>
+
+	<include name="light_showcase_leaving">
+		<definition>
+			<control type="group">
+				<visible>Container(52).On$PARAM[dir] + $PARAM[visible]</visible>
+				<left>$PARAM[left]</left>
+				<top>150</top>
+				<width>875</width>
+				<height>875</height>
+				<nested />
+				<include content="img_multiart_left">
+					<param name="diffuse" value="diffuses/showcase_square" />
+					<param name="dir" value="$PARAM[dir]" />
+					<param name="id" value="52" />
+					<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Draws only on the second row's moves. -->
+	<include name="light_showcase_mask">
+		<definition>
+			<include content="blk_view_mask">
+				<param name="diffuse" value="masks/showcase_square_$PARAM[side].png" />
+				<param name="mask_height" value="945" />
+				<param name="mask_left" value="$PARAM[left]" />
+				<param name="mask_top" value="115" />
+				<param name="mask_width" value="1015" />
+				<param name="region" value="primary" />
+				<param name="select" value="Integer.Is$PARAM[side](Container(52).CurrentItem)" />
+				<param name="view" value="$EXP[layout_showcase_visible_videos]" />
+				<param name="visible" value="$EXP[layout_showcase_visible_videos]" />
+			</include>
+		</definition>
 	</include>
 </includes>
