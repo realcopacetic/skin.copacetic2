@@ -2,6 +2,15 @@
 <includes>
 	<!-- Experiment (24 Dec 2026): Movies and film info built again from nothing. Not for main. -->
 	<!-- BBFC only here; the other systems are more rows of the same variable. -->
+	<variable name="light_blur_source">
+		<value condition="Container.Content(episodes)">ListItem.Art(thumb)</value>
+		<value condition="Container.Content(tvshows)">ListItem.Art(fanart)</value>
+		<value>ListItem.Art(poster)</value>
+	</variable>
+	<variable name="light_wide_texture">
+		<value condition="Container.Content(episodes)">$INFO[ListItem.Art(thumb)]</value>
+		<value>$INFO[ListItem.Art(fanart)]</value>
+	</variable>
 	<variable name="light_flag_mpaa">
 		<value condition="Control.HasFocus(3100)">$INFO[Container(3100).ListItem.Mpaa]</value>
 		<value>$INFO[ListItem.Mpaa]</value>
@@ -44,11 +53,14 @@
 
 	<variable name="light_header_label">
 		<value condition="Control.HasFocus(3100)">$INFO[Container(9000).ListItem.Property(genre_query)]</value>
-		<value>$LOCALIZE[342]</value>
+		<value condition="Container.Content(movies)">$LOCALIZE[342]</value>
+		<value condition="Container.Content(tvshows)">$LOCALIZE[20343]</value>
+		<value>$INFO[Container.FolderName]</value>
 	</variable>
 	<variable name="light_header_icon">
 		<value condition="Control.HasFocus(3100)">icons/48/PencilSimple.png</value>
-		<value>icons/48/Ticket.png</value>
+		<value condition="Container.Content(movies)">icons/48/Ticket.png</value>
+		<value>icons/48/Television.png</value>
 	</variable>
 	<variable name="light_hint">
 		<value condition="Control.HasFocus(3100)">$LOCALIZE[31639]</value>
@@ -110,8 +122,9 @@
 				<itemgap>20</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<nested />
-				<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Container(9010).ListItem.Property(time_left))">Conditional</animation>
-				<animation effect="fade" start="0" end="100" time="300" tween="sine" easing="inout" condition="!String.IsEmpty(Container(9010).ListItem.Property(time_left))">Conditional</animation>
+				<animation effect="slide" end="0,-54" time="0" condition="Container.Content(tvshows) | Container.Content(episodes)">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="0" condition="!String.StartsWith(Container(9010).ListItem.FileNameAndPath,plugin://)">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="300" tween="sine" easing="inout" condition="String.StartsWith(Container(9010).ListItem.FileNameAndPath,plugin://)">Conditional</animation>
 				<control type="progress">
 					<top>13</top>
 					<width>300</width>
@@ -119,15 +132,28 @@
 					<info>Container(9010).ListItem.PercentPlayed</info>
 					<texturebg colordiffuse="ghosted10">common/white.png</texturebg>
 				</control>
+				<!-- How many episodes are still to watch. -->
+				<control type="button">
+					<visible>Integer.IsGreater(Container(9010).ListItem.Property(UnwatchedEpisodes),0)</visible>
+					<width>45</width>
+					<height>30</height>
+					<align>center</align>
+					<textoffsetx>0</textoffsetx>
+					<label>$INFO[Container(9010).ListItem.Property(UnwatchedEpisodes)]</label>
+					<font>scroll_letter</font>
+					<textcolor>gunmetal</textcolor>
+					<texturenofocus colordiffuse="ghosted">controls/ScrollIndicator.png</texturenofocus>
+				</control>
 				<control type="label">
 					<width>auto</width>
 					<height>30</height>
 					<aligny>center</aligny>
-					<label>$INFO[Container(9010).ListItem.Property(time_left),, $LOCALIZE[31922]]</label>
+					<label>$VAR[label_progress_context]</label>
 					<font>meta</font>
 					<textcolor>ghosted50</textcolor>
 				</control>
 				<control type="image">
+					<visible>$EXP[progressbar_context_second]</visible>
 					<width>90</width>
 					<height>30</height>
 					<aspectratio>keep</aspectratio>
@@ -137,7 +163,7 @@
 					<width>auto</width>
 					<height>30</height>
 					<aligny>center</aligny>
-					<label>$LOCALIZE[31100] $INFO[Container(9010).ListItem.EndTimeResume]</label>
+					<label>$VAR[label_progress_context_second]</label>
 					<font>meta</font>
 					<textcolor>ghosted50</textcolor>
 				</control>
@@ -190,6 +216,8 @@
 		<param name="pitch_focus" default="495" />
 		<param name="position" default="3" />
 		<param name="top" default="180" />
+		<!-- Layouts for another shape of picture, tried before the ones below. -->
+		<param name="shapes" default="light_none" />
 		<param name="width" default="3400" />
 		<definition>
 			<control type="fixedlist" id="$PARAM[id]">
@@ -204,6 +232,12 @@
 				<onleft>$PARAM[id]</onleft>
 				<onright>$PARAM[id]</onright>
 				<nested />
+				<include content="$PARAM[shapes]">
+					<param name="id" value="$PARAM[id]" />
+					<param name="lists" value="$PARAM[lists]" />
+					<param name="mark" value="$PARAM[mark]" />
+					<param name="more" value="$PARAM[more]" />
+				</include>
 				<itemlayout width="$PARAM[pitch]" height="$PARAM[focus_h]">
 					<control type="group">
 					<visible>$PARAM[gate]</visible>
@@ -271,6 +305,66 @@
 
 	<include name="light_none">
 		<visible>true</visible>
+	</include>
+
+	<!-- Episodes: wide pictures in the same list. The list is laid out for posters (focus 3 x 415 in),
+	     so each wide picture sits 1696 left of its slot: focus at 416, neighbours 879 apart. -->
+	<include name="light_shapes_wide">
+		<itemlayout condition="Container.Content(tvshows) | Container.Content(episodes)" width="879" height="720">
+			<control type="image">
+				<left>-1696</left>
+				<top>117</top>
+				<width>864</width>
+				<height>486</height>
+				<texture background="true" diffuse="diffuses/strip_fanart.png" fallback="common/black.png">$VAR[light_wide_texture]</texture>
+				<aspectratio>scale</aspectratio>
+				<animation effect="zoom" start="-1696,54,1088,612" end="-1696,117,864,486" time="300" tween="sine" easing="inout" reversible="false">Unfocus</animation>
+			</control>
+			<control type="group">
+				<visible>Player.HasMedia</visible>
+				<left>-1696</left>
+				<top>117</top>
+				<width>864</width>
+				<height>486</height>
+				<include content="light_playing" />
+			</control>
+		</itemlayout>
+		<focusedlayout condition="Container.Content(tvshows) | Container.Content(episodes)" width="1103" height="720">
+			<control type="image">
+				<left>-1696</left>
+				<top>54</top>
+				<width>1088</width>
+				<height>612</height>
+				<texture background="true" diffuse="diffuses/strip_fanart.png" fallback="common/black.png">$VAR[light_wide_texture]</texture>
+				<aspectratio>scale</aspectratio>
+				<animation effect="zoom" start="-1472,117,864,486" end="-1696,54,1088,612" time="300" tween="sine" easing="inout" reversible="false">Focus</animation>
+			</control>
+			<!-- The title on the picture, bottom left. -->
+			<control type="label">
+				<left>-1676</left>
+				<top>605</top>
+				<width>1048</width>
+				<height>41</height>
+				<font>description_l</font>
+				<textcolor>ghosted</textcolor>
+				<label>$INFO[ListItem.Label]$INFO[ListItem.Year, • ]</label>
+				<animation effect="fade" start="0" end="100" time="300" delay="300" reversible="false">Focus</animation>
+			</control>
+			<control type="group">
+				<visible>Player.HasMedia</visible>
+				<left>-1696</left>
+				<top>54</top>
+				<width>1088</width>
+				<height>612</height>
+				<include content="light_playing" />
+			</control>
+			<include content="light_ring">
+				<param name="id" value="$PARAM[id]" />
+				<param name="lists" value="$PARAM[lists]" />
+				<param name="mark" value="$PARAM[mark]" />
+				<param name="more" value="$PARAM[more]" />
+			</include>
+		</focusedlayout>
 	</include>
 
 	<include name="light_art">
