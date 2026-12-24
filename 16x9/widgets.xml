@@ -717,6 +717,111 @@
 		</definition>
 	</include>
 
+	<!-- grp_upload_ahead for a row not shown yet, read from its own list. The neighbour goes later, so the two don't share a frame. -->
+	<include name="grp_row_upload_ahead">
+		<param name="delay" default="transition_4x" />
+		<param name="position" default="0" />
+		<definition>
+			<control type="group">
+				<left>1919</left>
+				<visible>Control.IsVisible($PARAM[id]) + [Control.HasFocus($PARAM[prev]) | [Control.HasFocus(3000) + !Control.IsVisible($PARAM[prev])]]</visible>
+				<animation effect="fade" start="100" end="100" time="0" delay="$PARAM[delay]">WindowOpen</animation>
+				<animation effect="fade" start="100" end="100" time="0" delay="$PARAM[delay]">Visible</animation>
+				<!-- One picture, as the row will pick it: an episode's fanart can fall back to its show's, so each waits for those before it to be empty. -->
+				<include content="img_row_upload_ahead" condition="$PARAM[landscape]">
+					<param name="art" value="landscape" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="position" value="$PARAM[position]" />
+					<param name="visible" value="true" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="img_row_upload_ahead">
+					<param name="art" value="fanart" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="position" value="$PARAM[position]" />
+					<param name="visible" value="!$PARAM[landscape] | String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(landscape))" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="img_row_upload_ahead" condition="!$PARAM[landscape]">
+					<param name="art" value="tvshow.fanart" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="position" value="$PARAM[position]" />
+					<param name="visible" value="String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(fanart))" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+				<include content="img_row_upload_ahead" condition="$PARAM[landscape]">
+					<param name="art" value="tvshow.landscape" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="position" value="$PARAM[position]" />
+					<param name="visible" value="String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(fanart)) + String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(landscape))" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="img_row_upload_ahead">
+		<include content="img_layout_preload">
+			<param name="colordiffuse" value="00ffffff" />
+			<param name="height" value="$PARAM[height]" />
+			<param name="texture" value="$INFO[Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art($PARAM[art])]" />
+			<param name="width" value="$PARAM[width]" />
+			<visible>$PARAM[visible]</visible>
+		</include>
+	</include>
+
+	<include name="blk_row_upload_ahead_billboard">
+		<include content="grp_row_upload_ahead">
+			<param name="height" value="billboard_fanart_focus_height" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="landscape" value="$PARAM[landscape]" />
+			<param name="prev" value="$PARAM[prev]" />
+			<param name="width" value="billboard_fanart_focus_width" />
+		</include>
+	</include>
+
+	<include name="blk_row_upload_ahead_panorama">
+		<include content="grp_row_upload_ahead">
+			<param name="height" value="panorama_fanart_focus_height" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="landscape" value="$PARAM[landscape]" />
+			<param name="prev" value="$PARAM[prev]" />
+			<param name="width" value="panorama_fanart_focus_width" />
+		</include>
+		<include content="grp_row_upload_ahead">
+			<param name="delay" value="transition_5x" />
+			<param name="height" value="627" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="landscape" value="$PARAM[landscape]" />
+			<param name="position" value="1" />
+			<param name="prev" value="$PARAM[prev]" />
+			<param name="width" value="1114" />
+		</include>
+	</include>
+
+	<include name="blk_row_upload_ahead_strip">
+		<include content="grp_row_upload_ahead">
+			<param name="height" value="strip_fanart_focus_height" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="landscape" value="$PARAM[landscape]" />
+			<param name="prev" value="$PARAM[prev]" />
+			<param name="width" value="strip_fanart_focus_width" />
+		</include>
+		<include content="grp_row_upload_ahead">
+			<param name="delay" value="transition_5x" />
+			<param name="height" value="486" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="landscape" value="$PARAM[landscape]" />
+			<param name="position" value="1" />
+			<param name="prev" value="$PARAM[prev]" />
+			<param name="width" value="864" />
+		</include>
+	</include>
+
 	<expression name="autoscroll_ghost_next">Control.IsVisible(5341) + !String.IsEmpty(ListItemNoWrap(-3).Label) + !String.IsEmpty(ListItemNoWrap(2).Label)</expression>
 	<expression name="autoscroll_ghost_prev">Control.IsVisible(5340) + !String.IsEmpty(ListItemNoWrap(3).Label) + !String.IsEmpty(ListItemNoWrap(-2).Label)</expression>
 
