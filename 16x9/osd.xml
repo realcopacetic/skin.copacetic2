@@ -193,6 +193,17 @@
 		<value>$INFO[Window(home).Property(player_seek_offset)]</value>
 	</variable>
 
+	<!-- One picture for each 10 s of the video, named hhmm and the tens of its seconds. -->
+	<variable name="img_osd_seek">
+		<value condition="!$EXP[osd_skip_pending]"></value>
+		<value condition="Integer.IsLess(Player.SeekTime(ss),10)">$INFO[Window(home).Property(player_seek_pictures)]$INFO[Player.SeekTime(hh)]$INFO[Player.SeekTime(mm)]0.jpg</value>
+		<value condition="Integer.IsLess(Player.SeekTime(ss),20)">$INFO[Window(home).Property(player_seek_pictures)]$INFO[Player.SeekTime(hh)]$INFO[Player.SeekTime(mm)]1.jpg</value>
+		<value condition="Integer.IsLess(Player.SeekTime(ss),30)">$INFO[Window(home).Property(player_seek_pictures)]$INFO[Player.SeekTime(hh)]$INFO[Player.SeekTime(mm)]2.jpg</value>
+		<value condition="Integer.IsLess(Player.SeekTime(ss),40)">$INFO[Window(home).Property(player_seek_pictures)]$INFO[Player.SeekTime(hh)]$INFO[Player.SeekTime(mm)]3.jpg</value>
+		<value condition="Integer.IsLess(Player.SeekTime(ss),50)">$INFO[Window(home).Property(player_seek_pictures)]$INFO[Player.SeekTime(hh)]$INFO[Player.SeekTime(mm)]4.jpg</value>
+		<value>$INFO[Window(home).Property(player_seek_pictures)]$INFO[Player.SeekTime(hh)]$INFO[Player.SeekTime(mm)]5.jpg</value>
+	</variable>
+
 	<variable name="label_osd_stream_chips">
 		<value condition="$EXP[osd_subtitles_on]">$INFO[VideoPlayer.VideoResolution]|$INFO[VideoPlayer.HDRType]|$INFO[VideoPlayer.VideoCodec]|$INFO[VideoPlayer.AudioCodec]|$INFO[VideoPlayer.AudioChannels]|$INFO[VideoPlayer.AudioLanguage]|$INFO[VideoPlayer.SubtitlesLanguage]|$INFO[Window(home).Property(player_subtitle_kind)]</value>
 		<value>$INFO[VideoPlayer.VideoResolution]|$INFO[VideoPlayer.HDRType]|$INFO[VideoPlayer.VideoCodec]|$INFO[VideoPlayer.AudioCodec]|$INFO[VideoPlayer.AudioChannels]|$INFO[VideoPlayer.AudioLanguage]</value>
@@ -728,6 +739,30 @@
 				</include>
 			</control>
 		</definition>
+	</include>
+
+	<!-- Where a pending skip will land. It keeps still: a place following the bar would jump back with it as the seek starts. -->
+	<include name="grp_osd_seek_picture">
+		<control type="group">
+			<visible>!String.IsEmpty(Window(home).Property(player_seek_pictures))</visible>
+			<control type="image">
+				<visible>$EXP[osd_skip_pending]</visible>
+				<left>720</left>
+				<top>690</top>
+				<width>480</width>
+				<height>270</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture diffuse="diffuses/grid_fanart_large.png">$VAR[img_osd_seek]</texture>
+				<include content="ani_visible_fade">
+					<param name="time" value="0.5x" />
+				</include>
+				<!-- Kodi keeps the picture through this, so it covers the jump back until the film lands. -->
+				<include content="ani_hidden_fade">
+					<param name="delay" value="1x" />
+					<param name="time" value="0.5x" />
+				</include>
+			</control>
+		</control>
 	</include>
 
 	<include name="grp_osd_track_livetv">
