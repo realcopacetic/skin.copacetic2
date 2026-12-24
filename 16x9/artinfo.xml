@@ -71,10 +71,12 @@
 	<!-- The portrait's blur uses 9302, as 9300 serves the rails' focused item. -->
 	<expression name="artist_answered">!String.IsEmpty(Window(home).Property(art_artist_moved)) + String.IsEqual(Container(9000).ListItem.Property(current),Window(home).Property(art_artist_moved))</expression>
 	<expression name="artist_ready">$EXP[artist_answered] + !String.IsEmpty(Container(9000).ListItem.Property(art_name))</expression>
-	<!-- Waits while 9302 updates: the kept dialog's list holds the last artist's items. -->
-	<expression name="artist_landed">$EXP[artist_ready] + [[String.IsEmpty(Container(9000).ListItem.Art(thumb)) + String.IsEmpty(Container(9000).ListItem.Property(art_portrait_pending))] | [!String.IsEmpty(Container(9302).ListItem.Art(background)) + !Container(9302).IsUpdating] | Control.IsVisible(5314)]</expression>
+	<!-- Waits for 9302's own answer: the kept dialog's list holds the last artist's. -->
+	<expression name="artist_landed">$EXP[artist_ready] + [[String.IsEqual(Container(9302).ListItem.Property(current),Window(home).Property(art_artist_moved)) + [[String.IsEmpty(Container(9000).ListItem.Art(thumb)) + String.IsEmpty(Container(9000).ListItem.Property(art_portrait_pending))] | !String.IsEmpty(Container(9302).ListItem.Art(background))]] | Control.IsVisible(5314)]</expression>
 	<!-- Timers 5315 and 5317 end a wait with no answer, or a move whose token never comes. -->
 	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315) | Control.IsVisible(5317)</expression>
+	<!-- Held through a step to another artist (art_artist_stepping lasts the visit), so the painting's page never shows between two. -->
+	<expression name="artist_floor">$EXP[artist_shown] | !String.IsEmpty(Window(home).Property(art_artist_stepping))</expression>
 	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + Control.HasFocus(4611)</expression>
 	<expression name="artist_biography">$EXP[artist_ready] + Container(4611).HasFocus(2) + $EXP[artinfo_page_focus] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="artist_band_row">$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
@@ -104,9 +106,9 @@
 	<expression name="artist_rails">ControlGroup(3600).HasFocus()</expression>
 	<expression name="artist_rails_floor">!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression>
 
-	<!-- The details come first, as the text reads them and goes last. -->
+	<!-- The details come first, as the portrait's blur, which the page waits for, and the text read them; the text goes last. The blur is served again with them (follow=9000:9302), as a new artist's land late. -->
 	<variable name="serve_lists_artist">
-		<value>9000:6900.9410:6941.9420:6942.9430:6943.9360:6936</value>
+		<value>9000:6900.9302:6929.9410:6941.9420:6942.9430:6943.9360:6936</value>
 	</variable>
 
 	<variable name="params_art_rail_focused_3225">
@@ -134,8 +136,9 @@
 	<expression name="artist_tight">$EXP[infoscreen_heading_two] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_member_of))</expression>
 
 	<variable name="content_artwork_artist">
-		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Art(thumb))">plugin://script.copacetic.helper/?info=artwork&amp;$VAR[params_background_blur]$INFO[Window(home).Property(cache_version),&amp;cache_version=]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_var=texture_artist_portrait&amp;background_url=$VAR[texture_artist_portrait]</value>
-		<value>special://skin/extras/empty/</value>
+		<value condition="$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Art(thumb)) + String.IsEmpty(Container(9000).ListItem.Property(art_portrait_pending))">info=artwork&amp;$VAR[params_background_blur]&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;background_palette=true&amp;background_palette_ratio=3&amp;background_url=$VAR[texture_artist_portrait]</value>
+		<value condition="$EXP[artist_answered]">none</value>
+		<value>wait</value>
 	</variable>
 
 	<variable name="texture_artist_portrait">
@@ -154,7 +157,7 @@
 
 	<!-- 11192 is a custom window's id: Kodi adds 10000 to the number in its file name. -->
 	<variable name="ring_artist">
-		<value>serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;window=11192</value>
+		<value>serve?lists=$VAR[serve_lists_artist]&amp;follow=9000:9302&amp;mark=art_artist_moved&amp;window=11192</value>
 	</variable>
 
 	<expression name="artinfo_page_focus">Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]</expression>
@@ -184,8 +187,6 @@
 	</variable>
 
 	<include name="blk_artinfo_served">
-		<param name="art" default="9300" />
-		<param name="artwork" />
 		<param name="details" />
 		<param name="text" />
 		<definition>
@@ -198,10 +199,6 @@
 				<param name="id" value="9360" />
 				<param name="label" value="$PARAM[text]" />
 				<param name="probe" value="6936" />
-			</include>
-			<include content="ctn_helper">
-				<param name="content" value="$PARAM[artwork]" />
-				<param name="id" value="$PARAM[art]" />
 			</include>
 		</definition>
 	</include>
@@ -575,11 +572,7 @@
 				<param name="condition" value="$EXP[pictureinfo_landed]" />
 			</include>
 			<include content="efx_window_depart" />
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="!Window.IsVisible(1192)" />
-				<param name="fadeout_time" value="0.5x" />
-			</include>
-			<!-- Steps back under a modal, as the artist page does, so its box sits on the floor's blur; the fade above handles the artist page. -->
+			<!-- Steps back under a modal, as the artist page does, so its box sits on the floor's blur; the artist page covers it with its own floor. -->
 			<include content="ani_conditional_fade1x_delay1x">
 				<param name="condition" value="Window.IsModalDialogTopmost(pictureinfo) | $EXP[dialog_passthrough] | Window.IsVisible(1192)" />
 			</include>
@@ -660,7 +653,7 @@
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">SetProperty(art_artist_stepping,true,home)</onback>
 		<!-- An empty visit always stamps, so the next artist's row, on the same place, isn't held as this one's (visit_held_artist). -->
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">ClearProperty(artwork_visit,home)</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;ring=serve?lists=$VAR[serve_lists_artist]%26mark=art_artist_moved%26window=11192)</onback>
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;ring=serve?lists=$VAR[serve_lists_artist]%26follow=9000:9302%26mark=art_artist_moved%26window=11192)</onback>
 		<!-- A bare control id consumes the Back press, as the info dialogs' tabs do. -->
 		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback>
 		<!-- Rings the page on return from a rail, so a short or late rail is served now. -->
@@ -812,7 +805,7 @@
 			<!-- Cleared before the step's token, so the tab row's focus doesn't ring the page. -->
 			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">ClearProperty(art_artist_moved,home)</onclick>
 			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">SetProperty(art_artist_stepping,true,home)</onclick>
-			<onclick>NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;qid=$INFO[Container($PARAM[id]).ListItem.Property(qid)]&amp;ring=serve?lists=$VAR[serve_lists_artist]%26mark=art_artist_moved%26window=11192)</onclick>
+			<onclick>NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;qid=$INFO[Container($PARAM[id]).ListItem.Property(qid)]&amp;ring=serve?lists=$VAR[serve_lists_artist]%26follow=9000:9302%26mark=art_artist_moved%26window=11192)</onclick>
 			<onclick>SetFocus(4611,0,absolute)</onclick>
 			<!-- As atr_artist_tab_actions' step. -->
 			<onclick>ClearProperty(artwork_visit,home)</onclick>
