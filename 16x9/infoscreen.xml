@@ -48,7 +48,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
 		<!-- The helper reads each opt-in only for the types it serves; the rest ignore it. -->
-		<value>info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;one_track_album=true&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]&amp;album_count=true$VAR[params_story_plot]</value>
+		<value>info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;random_pick=genre&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;one_track_album=true&amp;artist_links=7&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]&amp;album_count=true$VAR[params_story_plot]</value>
 	</variable>
 
 	<variable name="content_popularity_label_item">
@@ -906,6 +906,13 @@
 			<!-- Read while the dialog is still up; a genre the helper found no listing for opens its library's Genres. -->
 			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$INFO[Container(9000).ListItem.Property($PARAM[property]_path)],home)</onclick>
 			<onclick condition="String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$VAR[path_genres_item],home)</onclick>
+			<!-- For Back (atr_info_return). An OSD's window has no landing; the helper can't open a season. -->
+			<onclick>ClearProperty(info_return,home)</onclick>
+			<onclick condition="Integer.IsGreater(ListItem.DBID,0) + !String.IsEqual(ListItem.DBType,season) + !Window.IsActive(musicosd) + !Window.IsActive(videoosd)">SetProperty(info_return,dbtype=$INFO[ListItem.DBType]&amp;dbid=$INFO[ListItem.DBID],home)</onclick>
+			<!-- Home rests from the press, or its rail shows for a frame; a view in the same window must take focus first. -->
+			<onclick>ClearProperty(info_return_hop,home)</onclick>
+			<onclick condition="Window.IsActive(home)">SetProperty(info_return_hop,back,home)</onclick>
+			<onclick>SetProperty(info_return_path,"$INFO[Window(home).Property(infoscreen_browse)]",home)</onclick>
 			<include content="atr_infoscreen_browse">
 				<param name="condition" value="!Control.IsVisible(6972)" />
 				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
@@ -935,11 +942,12 @@
 	</variable>
 
 	<include name="atr_chip_click_band">
+		<param name="condition" default="true" />
 		<param name="property" />
 		<definition>
-			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,forward,home)</onclick>
-			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop)) + !String.IsEmpty(Window(home).Property(helper_active))">NotifyAll(script.copacetic.helper,info?dbtype=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbtype)]&amp;dbid=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbid)])</onclick>
-			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEmpty(Window(home).Property(helper_active))">RunScript(script.copacetic.helper,action=info,"dbtype=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbtype)]","dbid=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbid)]")</onclick>
+			<onclick condition="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,forward,home)</onclick>
+			<onclick condition="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop)) + !String.IsEmpty(Window(home).Property(helper_active))">NotifyAll(script.copacetic.helper,info?dbtype=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbtype)]&amp;dbid=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbid)])</onclick>
+			<onclick condition="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEmpty(Window(home).Property(helper_active))">RunScript(script.copacetic.helper,action=info,"dbtype=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbtype)]","dbid=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbid)]")</onclick>
 		</definition>
 	</include>
 
@@ -1119,6 +1127,10 @@
 	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | [!String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Property(artist_description))] | !String.IsEmpty(ListItem.Property(album_description))</expression>
 	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
 	<expression name="infoscreen_tab_tracks">Container(4611).HasFocus(7)</expression>
+	<expression name="infoscreen_tab_artists">Container(4611).HasFocus(10)</expression>
+	<!-- Until its own serve, 9000 still holds the last item's artists. -->
+	<expression name="infoscreen_artists">[String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)] + $EXP[infoscreen_metadata_current] + [!String.IsEmpty(Container(9000).ListItem.Property(artist_1)) | !String.IsEmpty(Container(9000).ListItem.Property(album_1))]</expression>
+	<expression name="infoscreen_artists_one">String.IsEmpty(Container(9000).ListItem.Property(artist_2)) + String.IsEmpty(Container(9000).ListItem.Property(album_1))</expression>
 	<expression name="infoscreen_tracks">String.IsEqual(ListItem.DBType,album) + Integer.IsGreater(ListItem.DBID,0)</expression>
 	<expression name="infoscreen_tracks_shown">[Control.HasFocus(4611) | Control.HasFocus(4614)] + $EXP[infoscreen_tab_tracks]</expression>
 	<expression name="infoscreen_trailer">Window.Is(movieinformation) + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Trailer) + [!String.StartsWith(Container(9000).ListItem.Trailer,plugin://plugin.video.youtube/) | System.AddonIsEnabled(plugin.video.youtube)]</expression>
@@ -1142,7 +1154,7 @@
 
 	<include name="blk_infoscreen_tabs">
 		<param name="buttons" default="blk_infoscreen_kodi_buttons" />
-		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !Control.HasFocus(4616) + !$EXP[infoscreen_gallery_focus] + !$EXP[infoscreen_genre_focus] + !$EXP[infoscreen_band_focus]" />
+		<param name="expanded" default="!Control.HasFocus(4613) + !Control.HasFocus(4614) + !Control.HasFocus(4616) + !Control.HasFocus(4619) + !$EXP[infoscreen_gallery_focus] + !$EXP[infoscreen_genre_focus] + !$EXP[infoscreen_band_focus]" />
 		<param name="items" default="infoscreen_tab_items" />
 		<definition>
 			<control type="group" id="4612">
@@ -1171,6 +1183,7 @@
 					</focusedlayout>
 					<ondown condition="$EXP[infoscreen_tab_manage]">4613</ondown>
 					<ondown condition="$EXP[infoscreen_tab_tracks]">4614</ondown>
+					<ondown condition="$EXP[infoscreen_tab_artists]">4619</ondown>
 					<ondown condition="$EXP[infoscreen_tab_lyrics] + $EXP[infoscreen_lyrics_lines]">4616</ondown>
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + $EXP[infoscreen_gallery_keyart]">4621</ondown>
 					<ondown condition="$EXP[infoscreen_tab_gallery] + $EXP[infoscreen_gallery_bento] + !$EXP[infoscreen_gallery_keyart]">4631</ondown>
@@ -1274,6 +1287,16 @@
 			<icon>icons/48/MusicNote.png</icon>
 			<onclick>SetFocus(4614)</onclick>
 		</item>
+		<item id="10">
+			<visible>$EXP[infoscreen_artists]</visible>
+			<label>$VAR[label_infoscreen_artists_tab]</label>
+			<icon>icons/48/MicrophoneStage.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="condition" value="$EXP[infoscreen_artists_one]" />
+				<param name="property" value="artist_1" />
+			</include>
+			<onclick condition="![$EXP[infoscreen_artists_one]]">SetFocus(4619)</onclick>
+		</item>
 		<item id="6">
 			<visible>$EXP[infoscreen_trailer] + [$EXP[infoscreen_trailer_inset] | !String.IsEmpty(Window(home).Property(info_current))]</visible>
 			<label>$LOCALIZE[20410]</label>
@@ -1313,6 +1336,13 @@
 		<control type="button" id="7" />
 		<control type="button" id="10" />
 	</include>
+
+	<variable name="label_infoscreen_artists_tab">
+		<value condition="String.IsEmpty(Container(9000).ListItem.Property(artist_1))">$LOCALIZE[558]</value>
+		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(album_1))">$LOCALIZE[557] • $LOCALIZE[558]</value>
+		<value condition="$EXP[infoscreen_artists_one]">$LOCALIZE[557]</value>
+		<value>$LOCALIZE[133]</value>
+	</variable>
 
 	<variable name="label_infoscreen_tab_compact">
 		<value condition="Control.HasFocus(4614)">$INFO[Container(4611).ListItem.Label]$INFO[Container(4614).CurrentItem, • ]$INFO[Container(4614).NumItems,/, $LOCALIZE[31622]]</value>
@@ -3003,6 +3033,93 @@
 				<disabledcolor>transparent</disabledcolor>
 			</control>
 		</definition>
+	</include>
+
+	<!-- A hidden group, so its list costs nothing on the other tabs. -->
+	<include name="blk_infoscreen_artists">
+		<control type="group">
+			<visible>$EXP[infoscreen_tab_artists]</visible>
+			<include content="efx_txt_entrance" />
+			<include content="ctn_marquee_vertical">
+				<param name="icon_color_focused" value="lemon_meringue" />
+				<param name="icon_texture" value="$INFO[ListItem.Icon]" />
+				<param name="icon_unfocused" value="true" />
+				<param name="id" value="4619" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+				<content>
+					<include content="infoscreen_artist_items" />
+				</content>
+				<onup>4611</onup>
+				<onback>4611</onback>
+			</include>
+		</control>
+	</include>
+
+	<include name="infoscreen_artist_items">
+		<item id="1">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(artist_1))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(artist_1)]</label>
+			<icon>icons/64/User.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="artist_1" />
+			</include>
+		</item>
+		<item id="2">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(artist_2))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(artist_2)]</label>
+			<icon>icons/64/User.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="artist_2" />
+			</include>
+		</item>
+		<item id="3">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(artist_3))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(artist_3)]</label>
+			<icon>icons/64/User.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="artist_3" />
+			</include>
+		</item>
+		<item id="4">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(artist_4))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(artist_4)]</label>
+			<icon>icons/64/User.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="artist_4" />
+			</include>
+		</item>
+		<item id="5">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(artist_5))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(artist_5)]</label>
+			<icon>icons/64/User.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="artist_5" />
+			</include>
+		</item>
+		<item id="6">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(artist_6))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(artist_6)]</label>
+			<icon>icons/64/User.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="artist_6" />
+			</include>
+		</item>
+		<item id="7">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(artist_7))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(artist_7)]</label>
+			<icon>icons/64/User.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="artist_7" />
+			</include>
+		</item>
+		<item id="8">
+			<visible>!String.IsEmpty(Container(9000).ListItem.Property(album_1))</visible>
+			<label>$INFO[Container(9000).ListItem.Property(album_1)]</label>
+			<icon>icons/64/Disc.png</icon>
+			<include content="atr_chip_click_band">
+				<param name="property" value="album_1" />
+			</include>
+		</item>
 	</include>
 
 	<!-- Else the empty playlist: the dialog stays in memory and would open on these songs. -->

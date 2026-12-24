@@ -16,8 +16,19 @@
 		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(folder_path)) + !String.IsEmpty(Window(home).Property(videos_start))">ClearProperty(videos_start,home)</onfocus>
 		<!-- Quoted: a plugin path's comma would split the builtin's params. -->
 		<onfocus condition="$EXP[folder_changed]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onfocus>
+		<!-- Back from a genre chip's listing: its item's info reopens over the listing below, whose view is still hidden. -->
+		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">SetProperty(info_hop,back,home)</onfocus>
+		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">NotifyAll(script.copacetic.helper,info?$INFO[Window(home).Property(info_returning)])</onfocus>
+		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">ClearProperty(info_returning,home)</onfocus>
 		<!-- Not folder_path: the root (sources) writes an empty path. -->
 		<include content="atr_window_landing" />
+	</include>
+
+	<!-- With no control id, Kodi goes Back as well (GUIWindow.cpp, OnMove). In a filtered listing that Back only clears the filter. -->
+	<include name="atr_info_return">
+		<onback condition="!String.IsEmpty(Window(home).Property(info_return)) + String.IsEqual(Container.FolderPath,Window(home).Property(info_return_path)) + !Container.Filtered">SetProperty(info_returning,$INFO[Window(home).Property(info_return)],home)</onback>
+		<onback condition="!String.IsEmpty(Window(home).Property(info_return)) + String.IsEqual(Container.FolderPath,Window(home).Property(info_return_path)) + !Container.Filtered">SetProperty(info_hop,$INFO[Window(home).Property(info_return_hop)],home)</onback>
+		<onback condition="!String.IsEmpty(Window(home).Property(info_return)) + String.IsEqual(Container.FolderPath,Window(home).Property(info_return_path)) + !Container.Filtered">ClearProperty(info_return,home)</onback>
 	</include>
 
 	<include name="tpl_vues">
@@ -101,6 +112,7 @@
 				<include content="atr_region_reset">
 					<param name="region" value="primary" />
 				</include>
+				<include content="atr_info_return" />
 				<include content="atr_jumpbar_entry" />
 				<include content="atr_parallax_unfocus" condition="$PARAM[parallax]" />
 				<nested />

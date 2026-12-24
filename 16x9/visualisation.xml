@@ -21,6 +21,8 @@
 	<expression name="visualisation_veiled">!String.IsEmpty(Window.Property(cover_open)) + Control.IsVisible(5320) + Control.IsVisible(5321)</expression>
 	<!-- Shadertoy's opaque frame covers the window's blur; not into Home or a window that takes the blur over, whose close hides Shadertoy first. -->
 	<expression name="visualisation_blur_covered">$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + $EXP[visualisation_veiled] + !Window.Next(home) + !$EXP[blur_hold_next]</expression>
+	<!-- The veil is thinner round the cover only while the cover shows, or it leaves an empty frame; the glow draws there either way. -->
+	<expression name="visualisation_ring">!$EXP[lyrics_stage] + [$EXP[visualisation_info] | $EXP[visualisation_glow_style]]</expression>
 	<expression name="visualisation_blur">$EXP[visualisation_waveform] | $EXP[visualisation_info] | $EXP[lyrics_stage]</expression>
 	<!-- False for the frame a new song's title lands in (6049): the text dips instead of swapping in place. -->
 	<expression name="visualisation_text_steady">String.IsEqual(MusicPlayer.Title,Control.GetLabel(6049))</expression>
@@ -74,6 +76,7 @@
 	</variable>
 
 	<variable name="label_visualisation_artist">
+		<value condition="$EXP[nowplaying_station]">$INFO[MusicPlayer.ChannelName]</value>
 		<value condition="!String.IsEmpty(MusicPlayer.Artist)">$INFO[MusicPlayer.Artist]$INFO[MusicPlayer.Album, • ]</value>
 		<value>$INFO[MusicPlayer.Album]</value>
 	</variable>
@@ -138,9 +141,10 @@
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<include content="dly_visualisation_cover" />
-		<!-- Waits for this song's cover size: Kodi keeps this window, so the size may be stale. -->
+		<!-- Waits for this song's cover size: Kodi keeps this window, so the size may be stale.
+		     cover_open is empty on the first frame, so a return on the same song fades in too. -->
 		<control type="group" id="5325">
-			<visible>$EXP[visualisation_cover_current] | [!String.IsEmpty(Window.Property(cover_open)) + [!Container(9300).IsUpdating | Control.IsVisible(5325)]]</visible>
+			<visible>!String.IsEmpty(Window.Property(cover_open)) + [$EXP[visualisation_cover_current] | !Container(9300).IsUpdating | Control.IsVisible(5325)]</visible>
 		</control>
 		<control type="group" id="5510">
 			<visible>$EXP[lyrics_on] + [$EXP[lyrics_missing] | $EXP[lyrics_instrumental]]</visible>
@@ -221,11 +225,14 @@
 		</control>
 		<!-- Shadertoy's black is opaque, so its veil keeps the dip filler drawn at rest too: about 95 % steady, at rest and
 		     mid-crossfade alike (a filler shown only during a change dimmed the visualiser for those seconds).
-		     Two groups, as a mask is fixed: the lyrics stage has text where the cover ring would be. -->
+		     Two groups, as a mask is fixed: the lyrics stage has text where the cover ring would be, and with the info hidden there is no cover.
+		     The one leaving starts late, or the black shows between them; much later, and the two together hide the visualiser. -->
 		<control type="group">
 			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
 			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_blur] + !$EXP[lyrics_stage]" />
+				<param name="condition" value="$EXP[visualisation_blur] + $EXP[visualisation_ring]" />
+				<param name="fadeout_delay" value="0.25x" />
+				<param name="fadeout_time" value="1x" />
 			</include>
 			<include content="img_blur_background">
 				<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
@@ -241,7 +248,9 @@
 		<control type="group">
 			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
 			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_blur] + $EXP[lyrics_stage]" />
+				<param name="condition" value="$EXP[visualisation_blur] + !$EXP[visualisation_ring]" />
+				<param name="fadeout_delay" value="0.25x" />
+				<param name="fadeout_time" value="1x" />
 			</include>
 			<include content="img_blur_background">
 				<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
