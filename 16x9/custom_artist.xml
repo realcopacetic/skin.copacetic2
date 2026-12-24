@@ -5,7 +5,7 @@
 	<zorder>2</zorder>
 	<onload>SetProperty(art_artist_moved,m$INFO[System.Time(hh:mm:ss)]Artist,home)</onload>
 	<!-- The id the helper reads: 1192 + 10000. -->
-	<onload>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_artist]&amp;mark=art_artist_moved&amp;is=$INFO[Window(home).Property(art_artist_moved)]&amp;window=11192)</onload>
+	<onload>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_artist]&amp;follow=9000:9302&amp;mark=art_artist_moved&amp;is=$INFO[Window(home).Property(art_artist_moved)]&amp;window=11192)</onload>
 	<onload>SetProperty(infoscreen_focus_region,$INFO[Window(home).Property(focus_region)],home)</onload>
 	<onload>SetProperty(moved_from_primary,$INFO[Window(home).Property(artwork_cursor_primary)],home)</onload>
 	<onload>SetProperty(moved_from_secondary,$INFO[Window(home).Property(artwork_cursor_secondary)],home)</onload>
@@ -30,10 +30,13 @@
 	<onunload condition="$EXP[artist_rails_visited] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
 	<controls>
 		<include content="blk_artinfo_served">
-			<param name="art" value="9302" />
-			<param name="artwork" value="$VAR[content_artwork_artist]" />
 			<param name="details" value="info=art_artist&amp;qid=$INFO[Window(home).Property(art_artist)]$VAR[params_story_plot]" />
 			<param name="text" value="$VAR[content_textrenderer_artist]" />
+		</include>
+		<include content="ctn_served">
+			<param name="id" value="9302" />
+			<param name="label" value="$VAR[content_artwork_artist]" />
+			<param name="probe" value="6929" />
 		</include>
 		<include content="ctn_served">
 			<param name="id" value="9410" />
@@ -87,18 +90,37 @@
 			<visible>false</visible>
 			<label>$VAR[darken_hud_glass_artist]</label>
 		</control>
-		<control type="image">
-			<visible>Window.IsVisible(slideshow)</visible>
-			<texture colordiffuse="letterbox">common/white.png</texture>
-			<include content="ani_windowopen/close_fade1x">
-				<param name="close_time" value="1x" />
+		<!-- The painting's page stays on screen until the artist's is ready: its own floor, black and blur, then covers it, and lifts off it on the way back. -->
+		<control type="group">
+			<include content="ani_{type}_fade">
+				<param name="condition" value="![$EXP[artist_floor]]" />
+				<param name="end" value="0" />
+				<param name="start" value="100" />
+				<param name="time" value="0x" />
+				<param name="type" value="Conditional" />
+			</include>
+			<include content="ani_{type}_fade">
+				<param name="condition" value="$EXP[artist_floor]" />
+				<param name="time" value="0.5x" />
+				<param name="type" value="Conditional" />
+			</include>
+			<include content="ani_{type}_fade">
+				<param name="delay" value="0.5x" />
+				<param name="end" value="0" />
+				<param name="start" value="100" />
+				<param name="time" value="0.5x" />
+				<param name="type" value="WindowClose" />
+			</include>
+			<!-- Only under no blur: half faded, the two would darken the page below. -->
+			<control type="image">
+				<visible>String.IsEmpty(Window(home).Property(background_blur_painting))</visible>
+				<texture colordiffuse="ff000000">common/white.png</texture>
+			</control>
+			<include content="img_blur_hop">
+				<param name="key" value="painting" />
+				<param name="visible" value="true" />
 			</include>
 		</control>
-		<!-- The painting's blur, as picture info's floor, holds until the portrait's lands over it. -->
-		<include content="img_blur_hop">
-			<param name="key" value="painting" />
-			<param name="visible" value="true" />
-		</include>
 		<control type="group">
 			<include content="ani_conditional_fade1x">
 				<param name="condition" value="$EXP[artist_shown]" />
