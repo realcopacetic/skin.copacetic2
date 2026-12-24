@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <timers>
+	<!-- Each start, stop and new whole second makes Kodi 22 message every control of every loaded window (SkinTimerManager.cpp:239-247), so a timer stops once it has counted far enough, and none counts while keys are pressed if it can wait. A stopped timer keeps its time, which its reset zeroes. -->
 	<timer>
 		<name>blur_hold</name>
 		<description>Ends the blur hold (background.xml) once the window's own blur is ready: a serve of this visit has landed (blur_held, spelled out: no $EXP here), or in the visualisation, which stamps no visit, its 9300 is at rest (it is hidden, and fetches nothing, under the busy dialog). After it a later item with no art melts to the floor as anywhere else. Not while an info dialog or the music OSD is visible, closing ones too (blur_hold_dialog, spelled out): Container(9300) here reads the topmost modal dialog's, and an info dialog's close ends the hold itself (loads.xml); once the OSD has gone, 9300 is the visualisation's own again. It stops on the next tick, as a running timer reads only its stop test: a hold written before then (Back into the visualisation) is released on the next start</description>
@@ -11,8 +12,8 @@
 
 	<timer>
 		<name>blur_land</name>
-		<description>Holds the blur's dip filler (img_blur_copies) up for 2 s after the blur path (label 6948) changes, so the 900 ms crossfade has it underneath; at rest the filler sits at alpha 0 and is not drawn. A change during the hold leaves landed short of the live path, so the timer runs again; the filler also stays up while the timer runs (a change and back) and for 2 s after the window changes (a fresh copy fades in from nothing).</description>
-		<start>!String.IsEqual(Window(home).Property(blur_landed),Control.GetLabel(6948)) | !String.IsEqual(Window(home).Property(blur_landed_window),System.CurrentWindow)</start>
+		<description>Holds the blur's dip filler (img_blur_copies) up for 2 s after the blur path (label 6948) changes, so the 900 ms crossfade has it underneath; at rest the filler sits at alpha 0 and is not drawn. A change during the hold leaves landed short of the live path, so the timer runs again; it waits for a second with no key, as the filler is also up for 3 s after one, which covers a change and back. The filler stays up while the timer runs too, and for 2 s after the window changes (a fresh copy fades in from nothing).</description>
+		<start>System.IdleTime(1) + [!String.IsEqual(Window(home).Property(blur_landed),Control.GetLabel(6948)) | !String.IsEqual(Window(home).Property(blur_landed_window),System.CurrentWindow)]</start>
 		<stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(blur_land),2)</stop>
 		<onstart>SetProperty(blur_pending,$ESCINFO[Control.GetLabel(6948)],home)</onstart>
 		<onstart>SetProperty(blur_pending_window,$INFO[System.CurrentWindow],home)</onstart>
@@ -58,8 +59,8 @@
 
 	<timer>
 		<name>serve_net</name>
-		<description>The net under the served lists' rings: a probe of the window or dialog on top no longer reads as the params its list was served with (prb_serve_net, 6939: late art, a rail that landed, a setting changed at rest), so ring the bare serve, which serves those lists of its last request again. Under a menu or the busy dialog 6939 is theirs, and reads false. One-shot, as secondary_hold_retry: at most a ring a second while it holds; the helper lets be a ring a serve in hand answers, and a list its handler stopped on with that text</description>
-		<start>Control.IsVisible(6939)</start>
+		<description>The net under the served lists' rings: a probe of the window or dialog on top no longer reads as the params its list was served with (prb_serve_net, 6939: late art, a rail that landed, a setting changed at rest), so ring the bare serve, which serves those lists of its last request again. Not within a second of a key, whose own rings are still landing. Under a menu or the busy dialog 6939 is theirs, and reads false. One-shot, as secondary_hold_retry: at most a ring a second while it holds; the helper lets be a ring a serve in hand answers, and a list its handler stopped on with that text</description>
+		<start>Control.IsVisible(6939) + System.IdleTime(1)</start>
 		<stop>true</stop>
 		<onstart>NotifyAll(script.copacetic.helper,serve)</onstart>
 	</timer>
@@ -138,11 +139,12 @@
 			A stamp that came to nothing (a refused request, or one held behind another's resolve: trailer_flight set, not the request) gets 8 s, so a slow script start isn't read as a refusal; a pending request waits. A failed or retired request clears the stamp: 5 s.
 			Waits for a video on screen, full screen included, not for our hidden trailer (paused or opening: trailer_file, state neither playing nor fullscreen).
 			Also waits while the device sleeps (the helper's helper_asleep, System.OnSleep to System.OnWake, or while the display is off): Kodi's sleep busy dialog holds it only until DialogBusy.xml closes it for a pending trailer; the first step comes a full wait after the wake.
+			A press holds it at 0 for a second, so 4 and 7 s count as 5 and 8 in the second they fall due after one.
 			Control.Move wraps from the last item to the first (MoveDown(true)); a rail of one item, with no neighbour either side, never steps</description>
 		<start reset="true">!String.IsEmpty(Window(home).Property(autoscroll_id))</start>
-		<reset>[Player.HasVideo + [!String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file)) | String.IsEqual(Window(home).Property(trailer_state),playing) | String.IsEqual(Window(home).Property(trailer_state),fullscreen)]] | !String.IsEmpty(Window(home).Property(helper_asleep))</reset>
-		<stop>!String.IsEmpty(Window(home).Property(autoscroll_id)) + ![Player.HasVideo + [!String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file)) | String.IsEqual(Window(home).Property(trailer_state),playing) | String.IsEqual(Window(home).Property(trailer_state),fullscreen)]] + !System.HasVisibleModalDialog + [!String.IsEmpty(ListItemNoWrap(1).Label) | !String.IsEmpty(ListItemNoWrap(-1).Label)] + [[!String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),5) + System.IdleTime(5)] | [String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label) + [!String.IsEqual(Window(home).Property(trailer_state),pending) | [!String.IsEmpty(Window(home).Property(trailer_flight)) + !String.IsEqual(Window(home).Property(trailer_flight),Window(home).Property(trailer_request))]] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),8) + System.IdleTime(8)] | [String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label) + String.IsEqual(Window(home).Property(trailer_item),ListItem.Label) + String.IsEqual(Window(home).Property(trailer_state),orphaned) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),1) + System.IdleTime(1)]]</stop>
-		<onstop>Control.Move($INFO[Window(home).Property(autoscroll_id)],1)</onstop>
+		<reset>[Player.HasVideo + [!String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file)) | String.IsEqual(Window(home).Property(trailer_state),playing) | String.IsEqual(Window(home).Property(trailer_state),fullscreen)]] | !String.IsEmpty(Window(home).Property(helper_asleep)) | !System.IdleTime(1)</reset>
+		<stop>String.IsEmpty(Window(home).Property(autoscroll_id)) | [![Player.HasVideo + [!String.IsEqual(Player.Filenameandpath,Window(home).Property(trailer_file)) | String.IsEqual(Window(home).Property(trailer_state),playing) | String.IsEqual(Window(home).Property(trailer_state),fullscreen)]] + !System.HasVisibleModalDialog + [!String.IsEmpty(ListItemNoWrap(1).Label) | !String.IsEmpty(ListItemNoWrap(-1).Label)] + [[!String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label) + System.IdleTime(5) + [Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),5) | [Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),4) + !System.IdleTime(6)]]] | [String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label) + [!String.IsEqual(Window(home).Property(trailer_state),pending) | [!String.IsEmpty(Window(home).Property(trailer_flight)) + !String.IsEqual(Window(home).Property(trailer_flight),Window(home).Property(trailer_request))]] + System.IdleTime(8) + [Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),8) | [Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),7) + !System.IdleTime(9)]]] | [String.IsEqual(Window(home).Property(trailer_played_item),ListItem.Label) + String.IsEqual(Window(home).Property(trailer_item),ListItem.Label) + String.IsEqual(Window(home).Property(trailer_state),orphaned) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(widget_autoscroll),1) + System.IdleTime(1)]]]</stop>
+		<onstop condition="!String.IsEmpty(Window(home).Property(autoscroll_id))">Control.Move($INFO[Window(home).Property(autoscroll_id)],1)</onstop>
 	</timer>
 
 	<timer>
@@ -156,16 +158,17 @@
 
 	<timer>
 		<name>home_shown</name>
-		<description>how long Home has been in view, with no splash or rebuild cover: Kodi's idle clock runs on through a cover, which would hand Home straight to its idle mode with the menu hidden (home_screensaver)</description>
-		<start reset="true">Window.IsActive(home) + String.IsEmpty(Window(home).Property(splash)) + String.IsEmpty(Window(home).Property(helper_reloading))</start>
-		<stop>!Window.IsActive(home) | !String.IsEmpty(Window(home).Property(splash)) | !String.IsEmpty(Window(home).Property(helper_reloading))</stop>
+		<description>how long Home's menu has had focus in view, up to 9 s, with no splash or rebuild cover: Kodi's idle clock runs on through a cover, which would hand Home straight to its idle mode with the menu hidden (home_screensaver)</description>
+		<start reset="true">Window.IsActive(home) + String.IsEmpty(Window(home).Property(splash)) + String.IsEmpty(Window(home).Property(helper_reloading)) + !System.HasActiveModalDialog + Control.HasFocus(3000) + Integer.IsLess(Skin.TimerElapsedSecs(home_shown),9)</start>
+		<reset>!Window.IsActive(home) | !String.IsEmpty(Window(home).Property(splash)) | !String.IsEmpty(Window(home).Property(helper_reloading)) | System.HasActiveModalDialog | !Control.HasFocus(3000)</reset>
+		<stop>!Window.IsActive(home) | !String.IsEmpty(Window(home).Property(splash)) | !String.IsEmpty(Window(home).Property(helper_reloading)) | System.HasActiveModalDialog | !Control.HasFocus(3000) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(home_shown),9)</stop>
 	</timer>
 
 	<timer>
 		<name>home_screensaver</name>
-		<description>Home's idle mode (blk_screensaver): runs from 10 s idle on the main menu, and 10 s in view (home_shown), noting the slideshow's slot; the next slide moves focus to the hidden button 4300, and any input first stops it.
+		<description>Home's idle mode (blk_screensaver): runs from 10 s idle on the main menu, and 9 s with the menu in view (home_shown, a tick or two behind the idle clock), noting the slideshow's slot; the next slide moves focus to the hidden button 4300, and any input first stops it.
 			Control.HasFocus reads the topmost modal first, and the shutdown menu's list is 3000 too, hence no modal; Window.IsActive(home) for the settings window's 3000</description>
-		<start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + System.IdleTime(10) + Skin.TimerIsRunning(home_shown) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(home_shown),10) + !String.IsEmpty(Window(home).Property(slideshow_slot))</start>
+		<start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + System.IdleTime(10) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(home_shown),9) + !String.IsEmpty(Window(home).Property(slideshow_slot))</start>
 		<stop>!Window.IsActive(home) | System.HasActiveModalDialog | !Control.HasFocus(3000) | !System.IdleTime(10) | !String.IsEqual(Window(home).Property(slideshow_slot),Window(home).Property(screensaver_slot))</stop>
 		<!-- The stop test is first read on the next pass, 500 ms on, when this write is in. -->
 		<onstart>SetProperty(screensaver_slot,$INFO[Window(home).Property(slideshow_slot)],home)</onstart>
@@ -376,30 +379,33 @@
 
 	<timer>
 		<name>rails_early</name>
-		<description>Loads the other hubs' rails while Home's menu or its screensaver (4300) has focus, one a second (rail_early_N, probe 5342), so a hub's first visit starts few. A key press skips its second, and each return to the menu starts again from the first rail, as Kodi has no pause; the probe stops at 60. Control.HasFocus reads the topmost modal first, hence no modal</description>
-		<start reset="true">Skin.HasSetting(widgets_per_menu) + !String.IsEmpty(Window(home).Property(rails_open)) + Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000)</start>
-		<stop>String.IsEmpty(Window(home).Property(rails_open)) | !Window.IsActive(home) | System.HasActiveModalDialog | [!Control.HasFocus(3000) + !Control.HasFocus(4300)]</stop>
+		<description>Loads the other hubs' rails while Home's menu or its screensaver (4300) has focus, one a second (rail_early_N, probe 5342), so a hub's first visit starts few. A key press skips its second, and each return to the menu starts again from the first rail, as Kodi has no pause; it stops at 60. Control.HasFocus reads the topmost modal first, hence no modal</description>
+		<start reset="true">Skin.HasSetting(widgets_per_menu) + !String.IsEmpty(Window(home).Property(rails_open)) + Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(3000) + Integer.IsLess(Skin.TimerElapsedSecs(rails_early),60)</start>
+		<reset>String.IsEmpty(Window(home).Property(rails_open)) | !Window.IsActive(home) | System.HasActiveModalDialog | [!Control.HasFocus(3000) + !Control.HasFocus(4300)]</reset>
+		<stop>String.IsEmpty(Window(home).Property(rails_open)) | !Window.IsActive(home) | System.HasActiveModalDialog | [!Control.HasFocus(3000) + !Control.HasFocus(4300)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_early),60)</stop>
 	</timer>
 
 	<timer>
 		<name>rails_info</name>
-		<description>N942: runs while an info dialog is up; rails_open_movieinformation (helpers.xml) gives its rails their paths 2 s in, after the dialog's serves. Read with Skin.TimerIsRunning, so a reopen starts empty until this restarts (one on the same item refetches); a hop that reopens within a check keeps it running and loads at once, as before. The seasons and collection rail is exempt: disabled while empty, it reads its path only at the open (widgets.xml). Timers check every 0.5 s</description>
-		<start reset="true">Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation)</start>
-		<stop>![Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation)]</stop>
+		<description>N942: runs for an info dialog's first 2 s; rails_open_movieinformation (helpers.xml) gives its rails their paths 2 s in, after the dialog's serves. Closing zeroes it, so a reopen starts empty until this restarts (one on the same item refetches); a hop that reopens within a check keeps its time and loads at once, as before. The seasons and collection rail is exempt: disabled while empty, it reads its path only at the open (widgets.xml). Timers check every 0.5 s</description>
+		<start reset="true">[Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation)] + Integer.IsLess(Skin.TimerElapsedSecs(rails_info),2)</start>
+		<reset>![Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation)]</reset>
+		<stop>![Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_info),2)</stop>
 	</timer>
 
 	<timer>
 		<name>rails_osd</name>
-		<description>N942: as rails_info, for the video and music OSD's rails (all but the music OSD's play queue), so a quick look at the OSD starts no plugin. Runs on to the end of playback, so a reopen keeps its rails' paths and refetches nothing</description>
-		<start reset="true">Window.IsActive(videoosd) | Window.IsActive(musicosd)</start>
-		<stop>!Player.HasMedia</stop>
+		<description>N942: as rails_info, for the video and music OSD's rails (all but the music OSD's play queue), so a quick look at the OSD starts no plugin. Stops at 4 s (osd_rails_live reads that) and keeps its time to the end of playback, so a reopen keeps its rails' paths and refetches nothing</description>
+		<start reset="true">[Window.IsActive(videoosd) | Window.IsActive(musicosd)] + Integer.IsLess(Skin.TimerElapsedSecs(rails_osd),4)</start>
+		<reset>!Player.HasMedia</reset>
+		<stop>!Player.HasMedia | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_osd),4)</stop>
 	</timer>
 
 	<timer>
 		<name>rails_search</name>
-		<description>N942: search's rails past the first two take their no-query lists 2 s after its first open (search_rail_open_N). Never stops: a later open's lists have the same paths, so Kodi keeps their items and refetches nothing. Timers check every 0.5 s</description>
-		<start>Window.IsActive(1180)</start>
-		<stop>false</stop>
+		<description>N942: search's rails past the first two take their no-query lists 2 s after its first open (search_rail_open_N). Never zeroed: a later open's lists have the same paths, so Kodi keeps their items and refetches nothing. Timers check every 0.5 s</description>
+		<start>Window.IsActive(1180) + Integer.IsLess(Skin.TimerElapsedSecs(rails_search),2)</start>
+		<stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_search),2)</stop>
 	</timer>
 
 	<timer>
