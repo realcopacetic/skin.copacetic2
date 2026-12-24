@@ -8,9 +8,19 @@
 		<!-- What the helper's service reads and fills: the blur's params, and the list its answer lands in. -->
 		<control type="group">
 			<visible>false</visible>
+			<control type="label" id="6900">
+				<label>info=metadata&amp;focus_guard=$INFO[Container.CurrentItem]&amp;id=$INFO[ListItem.DBID]&amp;type=movie&amp;genre_aliases=Hip-Hop:Hip%20Hop&amp;random_pick=true&amp;label=$INFO[ListItem.Label]</label>
+			</control>
 			<control type="label" id="6930">
 				<label>info=artwork&amp;ahead=3&amp;focus_guard=$INFO[Container.CurrentItem]&amp;background_blur=true&amp;background_blur_radius=50&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;cursor_key=primary&amp;prop_key=9300&amp;background_source=ListItem.Art(poster)</label>
 			</control>
+			<control type="label" id="6931">
+				<label>info=artwork&amp;ahead=3&amp;target=3100&amp;focus_guard=$INFO[Container(3100).CurrentItem]&amp;focus_ids=3100&amp;background_blur=true&amp;background_blur_radius=50&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;cursor_key=primary&amp;prop_key=9300&amp;background_source=Container(3100).ListItem.Art(poster)</label>
+			</control>
+		</control>
+		<control type="list" id="9000">
+			<itemlayout />
+			<focusedlayout />
 		</control>
 		<control type="list" id="9300">
 			<itemlayout />
@@ -32,7 +42,7 @@
 				<top>51</top>
 				<width>48</width>
 				<height>48</height>
-				<texture colordiffuse="ghosted">icons/48/Ticket.png</texture>
+				<texture colordiffuse="ghosted">$VAR[light_header_icon]</texture>
 			</control>
 			<control type="label">
 				<left>120</left>
@@ -40,44 +50,71 @@
 				<width>900</width>
 				<height>60</height>
 				<aligny>center</aligny>
-				<font>info</font>
+				<font>default</font>
 				<textcolor>ghosted</textcolor>
-				<label>$LOCALIZE[342]</label>
+				<label>$VAR[light_header]</label>
 			</control>
 
-			<!-- The films -->
-			<control type="fixedlist" id="54">
-				<left>-525</left>
+			<control type="label">
+				<right>120</right>
+				<top>45</top>
+				<width>600</width>
+				<height>60</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>chrome</font>
+				<textcolor>ghosted50</textcolor>
+				<label>$VAR[light_hint]</label>
+			</control>
+			<control type="image">
+				<right>36</right>
+				<top>51</top>
+				<width>48</width>
+				<height>48</height>
+				<texture colordiffuse="ghosted50">$VAR[light_hint_icon]</texture>
+			</control>
+
+			<!-- The films, and under them the row of more like the focused one -->
+			<include content="light_strip">
+				<param name="id" value="54" />
+				<param name="lists" value="9000:6900.9300:6930" />
+				<viewtype label="strip">wrap</viewtype>
+				<ondown>3100</ondown>
+			</include>
+			<!-- Only its focused film shows, over the first row's: a look through more like it. -->
+			<control type="fixedlist" id="3100">
+				<left>720</left>
 				<top>180</top>
-				<width>3400</width>
+				<width>480</width>
 				<height>720</height>
 				<orientation>horizontal</orientation>
-				<focusposition>3</focusposition>
+				<focusposition>0</focusposition>
 				<scrolltime tween="sine" easing="inout">300</scrolltime>
-				<preloaditems>2</preloaditems>
-				<viewtype label="strip">wrap</viewtype>
-				<onleft>54</onleft>
-				<onright>54</onright>
-				<itemlayout width="415" height="720">
-					<include content="light_poster">
-						<param name="height" value="600" />
-						<param name="left" value="0" />
-						<param name="top" value="60" />
-						<param name="width" value="400" />
-						<animation effect="zoom" start="0,0,480,720" end="0,60,400,600" time="300" tween="sine" easing="inout" reversible="false">Unfocus</animation>
-					</include>
-				</itemlayout>
-				<focusedlayout width="495" height="720">
+				<preloaditems>1</preloaditems>
+				<onleft>3100</onleft>
+				<onright>3100</onright>
+				<onup>54</onup>
+				<onback>54</onback>
+				<content target="videos" browse="never" limit="25">plugin://script.copacetic.helper/?info=genre_credits&amp;type=movie&amp;sort=random&amp;limit=25&amp;randomise=$INFO[Container(9000).ListItem.Property(dbid),-,]&amp;label=$INFO[Container(9000).ListItem.Property(genre_query)]&amp;exclude_value=$INFO[Container(9000).ListItem.Title]</content>
+				<animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout" condition="!Control.HasFocus(3100)">Conditional</animation>
+				<itemlayout width="480" height="720">
 					<include content="light_poster">
 						<param name="height" value="720" />
 						<param name="left" value="0" />
 						<param name="top" value="0" />
 						<param name="width" value="480" />
-						<animation effect="zoom" start="80,60,400,600" end="0,0,480,720" time="300" tween="sine" easing="inout" reversible="false">Focus</animation>
+					</include>
+				</itemlayout>
+				<focusedlayout width="480" height="720">
+					<include content="light_poster">
+						<param name="height" value="720" />
+						<param name="left" value="0" />
+						<param name="top" value="0" />
+						<param name="width" value="480" />
 					</include>
 					<include content="light_ring">
-						<param name="id" value="54" />
-						<param name="lists" value="9300:6930" />
+						<param name="id" value="3100" />
+						<param name="lists" value="9300:6931" />
 						<param name="mark" value="artwork_cursor_primary" />
 						<param name="more" value="" />
 					</include>
