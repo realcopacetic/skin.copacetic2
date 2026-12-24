@@ -11,6 +11,13 @@
 		<value condition="Container.Content(episodes)">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
 	</variable>
+	<variable name="light_meta">
+		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), • ,m]$INFO[ListItem.VideoResolution, • ]</value>
+	</variable>
+	<!-- The dot before a name not yet watched. -->
+	<variable name="light_list_dot">
+		<value condition="String.IsEqual(ListItem.Overlay,OverlayUnwatched.png)">· </value>
+	</variable>
 	<variable name="light_flag_mpaa">
 		<value condition="Control.HasFocus(3100)">$INFO[Container(3100).ListItem.Mpaa]</value>
 		<value>$INFO[ListItem.Mpaa]</value>
@@ -589,4 +596,246 @@
 		</definition>
 	</include>
 
+	<!-- ===== The other layouts: each is its own list, and Kodi shows only the one whose layout is chosen. ===== -->
+
+	<!-- A picture with a pale rim when focused. -->
+	<include name="light_tile">
+		<param name="rim" default="false" />
+		<definition>
+			<control type="image">
+				<visible>$PARAM[rim]</visible>
+				<left>$PARAM[rim_left]</left>
+				<top>$PARAM[rim_top]</top>
+				<width>$PARAM[rim_width]</width>
+				<height>$PARAM[rim_height]</height>
+				<texture colordiffuse="ghosted" diffuse="diffuses/grid_poster_small.png">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>220</width>
+				<height>330</height>
+				<texture background="true" diffuse="diffuses/grid_poster_small.png" fallback="common/black.png">$INFO[ListItem.Art(poster)]</texture>
+				<aspectratio>scale</aspectratio>
+			</control>
+			<control type="group">
+				<visible>Player.HasMedia</visible>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>220</width>
+				<height>330</height>
+				<include content="light_playing" />
+			</control>
+		</definition>
+	</include>
+
+	<!-- Grid: two rows of posters that scroll sideways, the focused film's name below. -->
+	<include name="light_grid">
+		<control type="panel" id="52">
+			<visible>$EXP[layout_grid_visible_videos]</visible>
+			<left>55</left>
+			<top>175</top>
+			<width>1870</width>
+			<height>905</height>
+			<orientation>horizontal</orientation>
+			<preloaditems>2</preloaditems>
+			<scrolltime tween="sine" easing="out">300</scrolltime>
+			<viewtype label="grid">icon</viewtype>
+			<itemlayout width="249" height="385">
+				<include content="light_tile">
+					<param name="left" value="5" />
+					<param name="top" value="5" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="249" height="385">
+				<include content="light_tile">
+					<param name="left" value="5" />
+					<param name="rim" value="true" />
+					<param name="rim_height" value="338" />
+					<param name="rim_left" value="1" />
+					<param name="rim_top" value="1" />
+					<param name="rim_width" value="228" />
+					<param name="top" value="5" />
+				</include>
+				<control type="grouplist">
+					<left>5</left>
+					<top>345</top>
+					<width>240</width>
+					<height>30</height>
+					<orientation>horizontal</orientation>
+					<itemgap>20</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<animation effect="fade" start="100" end="0" time="0" condition="String.IsEmpty(Container(9010).ListItem.Property(time_left))">Conditional</animation>
+					<control type="progress">
+						<top>13</top>
+						<width>75</width>
+						<height>4</height>
+						<info>Container(9010).ListItem.PercentPlayed</info>
+						<texturebg colordiffuse="ghosted10">common/white.png</texturebg>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<label>$INFO[Container(9010).ListItem.Property(time_left),, $LOCALIZE[31922]]</label>
+						<font>meta</font>
+						<textcolor>ghosted50</textcolor>
+					</control>
+				</control>
+				<include content="light_ring">
+					<param name="id" value="52" />
+					<param name="lists" value="9000:6900.9300:6930.9010:6910" />
+					<param name="mark" value="artwork_cursor_primary" />
+					<param name="more" value="" />
+				</include>
+			</focusedlayout>
+		</control>
+		<control type="group">
+			<visible>Control.HasFocus(52)</visible>
+			<left>60</left>
+			<top>939</top>
+			<control type="label">
+				<width>1320</width>
+				<height>72</height>
+				<aligny>center</aligny>
+				<label>$INFO[ListItem.Label]</label>
+				<font>title_wide_l</font>
+				<textcolor>ibis</textcolor>
+			</control>
+			<control type="label">
+				<top>69</top>
+				<width>1320</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<label>$VAR[light_meta]</label>
+				<font>meta</font>
+				<textcolor>ghosted50</textcolor>
+			</control>
+		</control>
+	</include>
+
+	<!-- List: names down the right, the focused one's picture large on the left. -->
+	<include name="light_list">
+		<control type="image">
+			<visible>Control.HasFocus(50)</visible>
+			<left>8</left>
+			<top>8</top>
+			<width>700</width>
+			<height>1050</height>
+			<texture background="true" diffuse="diffuses/strip_poster.png">$INFO[ListItem.Art(poster)]</texture>
+			<aspectratio>scale</aspectratio>
+			<fadetime>300</fadetime>
+		</control>
+		<control type="list" id="50">
+			<visible>$EXP[layout_list_visible_videos]</visible>
+			<left>810</left>
+			<top>230</top>
+			<width>1110</width>
+			<height>660</height>
+			<orientation>vertical</orientation>
+			<scrolltime tween="sine" easing="out">300</scrolltime>
+			<viewtype label="list">list</viewtype>
+			<itemlayout width="1110" height="60">
+				<control type="label">
+					<width>1089</width>
+					<height>60</height>
+					<aligny>center</aligny>
+					<label>$VAR[light_list_dot]$INFO[ListItem.Label]</label>
+					<font>title_compact_s</font>
+					<textcolor>ghosted</textcolor>
+				</control>
+			</itemlayout>
+			<focusedlayout width="1110" height="60">
+				<control type="label">
+					<width>1089</width>
+					<height>60</height>
+					<aligny>center</aligny>
+					<label>$VAR[light_list_dot]$INFO[ListItem.Label]$VAR[light_meta,  • ]</label>
+					<font>title_compact_s</font>
+					<textcolor>lemon_meringue</textcolor>
+				</control>
+				<include content="light_ring">
+					<param name="id" value="50" />
+					<param name="lists" value="9000:6900.9300:6930.9010:6910" />
+					<param name="mark" value="artwork_cursor_primary" />
+					<param name="more" value="" />
+				</include>
+			</focusedlayout>
+		</control>
+	</include>
+
+	<!-- Listings: one film a row, with its plot. -->
+	<include name="light_listings">
+		<control type="fixedlist" id="53">
+			<visible>$EXP[layout_listings_visible_videos]</visible>
+			<top>183</top>
+			<width>1920</width>
+			<height>1170</height>
+			<orientation>vertical</orientation>
+			<focusposition>1</focusposition>
+			<scrolltime tween="sine" easing="out">300</scrolltime>
+			<viewtype label="listings">list</viewtype>
+			<itemlayout width="1920" height="390">
+				<control type="group">
+					<animation effect="fade" end="40" time="0" condition="true">Conditional</animation>
+					<include content="light_tile">
+						<param name="left" value="120" />
+						<param name="top" value="5" />
+					</include>
+					<include content="light_listing_text" />
+				</control>
+			</itemlayout>
+			<focusedlayout width="1920" height="390">
+				<include content="light_tile">
+					<param name="left" value="120" />
+					<param name="rim" value="true" />
+					<param name="rim_height" value="338" />
+					<param name="rim_left" value="116" />
+					<param name="rim_top" value="1" />
+					<param name="rim_width" value="228" />
+					<param name="top" value="5" />
+				</include>
+				<include content="light_listing_text" />
+				<include content="light_ring">
+					<param name="id" value="53" />
+					<param name="lists" value="9000:6900.9300:6930.9010:6910" />
+					<param name="mark" value="artwork_cursor_primary" />
+					<param name="more" value="" />
+				</include>
+			</focusedlayout>
+		</control>
+	</include>
+
+	<include name="light_listing_text">
+		<control type="label">
+			<left>400</left>
+			<top>36</top>
+			<width>1100</width>
+			<height>60</height>
+			<aligny>center</aligny>
+			<label>$INFO[ListItem.Label]</label>
+			<font>title_wide_m</font>
+			<textcolor>ibis</textcolor>
+		</control>
+		<control type="label">
+			<right>120</right>
+			<top>0</top>
+			<width>600</width>
+			<height>30</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<label>$INFO[ListItem.Studio]$INFO[ListItem.Mpaa, • ]</label>
+			<font>meta</font>
+			<textcolor>ghosted50</textcolor>
+		</control>
+		<control type="textbox">
+			<left>400</left>
+			<top>96</top>
+			<width>1400</width>
+			<height>171</height>
+			<label>$INFO[ListItem.Plot]</label>
+			<font>description_s</font>
+			<textcolor>ghosted</textcolor>
+		</control>
+	</include>
 </includes>
