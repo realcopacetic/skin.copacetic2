@@ -110,9 +110,7 @@
 		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_2x3] + !String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_2x3] + !String.IsEmpty(ListItem.Art(keyart))">$INFO[ListItem.Art(keyart)]</value>
 		<value condition="$EXP[contextmenu_live] + $EXP[contextmenu_content_2x3]">$INFO[ListItem.Art(tvshow.poster)]</value>
-		<value condition="$EXP[contextmenu_content_2x3] + !String.IsEmpty(Window(home).Property(contextmenu_poster))">$INFO[Window(home).Property(contextmenu_poster)]</value>
-		<value condition="$EXP[contextmenu_content_2x3] + !String.IsEmpty(Window(home).Property(contextmenu_keyart))">$INFO[Window(home).Property(contextmenu_keyart)]</value>
-		<value condition="$EXP[contextmenu_content_2x3]">$INFO[Window(home).Property(contextmenu_tvshow_poster)]</value>
+		<value condition="$EXP[contextmenu_content_2x3]">$INFO[Window(home).Property(contextmenu_poster)]</value>
 	</variable>
 
 	<variable name="texture_contextmenu_16x9">
@@ -170,32 +168,36 @@
 		<value>$INFO[Container(50).ListItem.Art(fanart)]</value>
 	</variable>
 
-	<include name="atr_contextmenu_stash">
+	<include name="atr_contextmenu_region">
 		<param name="id" />
 		<param name="region" />
 		<definition>
-			<onfocus>SetProperty(contextmenu_region,$PARAM[region],home)</onfocus>
-			<include content="atr_contextmenu_stash_$PARAM[region]">
-				<param name="id" value="$PARAM[id]" />
-			</include>
+			<onfocus condition="![Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext] | !String.IsEqual(Window(home).Property(contextmenu_region),$PARAM[region])">SetProperty(contextmenu_region,$PARAM[region],home)</onfocus>
 		</definition>
 	</include>
 
-	<include name="atr_contextmenu_stash_primary"><!-- The menu reads the view's item live: nothing to stash. --></include>
+	<include name="btn_contextmenu_stash_primary"><!-- The menu reads the view's item live: nothing to stash. --></include>
 
-	<include name="atr_contextmenu_stash_other">
+	<include name="btn_contextmenu_stash_other">
 		<param name="id" />
 		<definition>
-			<onfocus>SetProperty(contextmenu_dbtype,$INFO[Container($PARAM[id]).ListItem.DBType],home)</onfocus>
-			<onfocus>SetProperty(contextmenu_poster,"$INFO[Container($PARAM[id]).ListItem.Art(poster)]",home)</onfocus>
-			<onfocus>SetProperty(contextmenu_keyart,"$INFO[Container($PARAM[id]).ListItem.Art(keyart)]",home)</onfocus>
-			<onfocus>SetProperty(contextmenu_tvshow_poster,"$INFO[Container($PARAM[id]).ListItem.Art(tvshow.poster)]",home)</onfocus>
-			<onfocus>SetProperty(contextmenu_thumb,"$INFO[Container($PARAM[id]).ListItem.Art(thumb)]",home)</onfocus>
-			<!-- Escaped, as a title can hold a quote. -->
-			<onfocus>SetProperty(contextmenu_label,$ESCINFO[Container($PARAM[id]).ListItem.Label],home)</onfocus>
-			<onfocus>SetProperty(contextmenu_title,$ESCINFO[Container($PARAM[id]).ListItem.Title],home)</onfocus>
-			<onfocus>SetProperty(contextmenu_album,$ESCINFO[Container($PARAM[id]).ListItem.Album],home)</onfocus>
-			<onfocus>SetProperty(contextmenu_artist,$ESCINFO[Container($PARAM[id]).ListItem.Artist],home)</onfocus>
+			<control type="button">
+				<visible allowhiddenfocus="true">false</visible>
+				<!-- A dialog on top reads no items here: keep the stash it was opened on. -->
+				<onfocus condition="Integer.IsGreater(Container($PARAM[id]).NumItems,0)">SetProperty(contextmenu_dbtype,$INFO[Container($PARAM[id]).ListItem.DBType],home)</onfocus>
+				<!-- Escaped, as a title can hold a quote. -->
+				<onfocus condition="Integer.IsGreater(Container($PARAM[id]).NumItems,0)">SetProperty(contextmenu_label,$ESCINFO[Container($PARAM[id]).ListItem.Label],home)</onfocus>
+				<onfocus condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Art(poster))">SetProperty(contextmenu_poster,"$INFO[Container($PARAM[id]).ListItem.Art(poster)]",home)</onfocus>
+				<onfocus condition="String.IsEmpty(Container($PARAM[id]).ListItem.Art(poster)) + !String.IsEmpty(Container($PARAM[id]).ListItem.Art(keyart))">SetProperty(contextmenu_poster,"$INFO[Container($PARAM[id]).ListItem.Art(keyart)]",home)</onfocus>
+				<onfocus condition="Integer.IsGreater(Container($PARAM[id]).NumItems,0) + String.IsEmpty(Container($PARAM[id]).ListItem.Art(poster)) + String.IsEmpty(Container($PARAM[id]).ListItem.Art(keyart))">SetProperty(contextmenu_poster,"$INFO[Container($PARAM[id]).ListItem.Art(tvshow.poster)]",home)</onfocus>
+				<!-- Each read only for the types tested here: see texture_ and label_contextmenu_item. -->
+				<onfocus condition="String.IsEqual(Container($PARAM[id]).ListItem.DBType,episode) | String.IsEqual(Container($PARAM[id]).ListItem.DBType,album) | String.IsEqual(Container($PARAM[id]).ListItem.DBType,song) | String.IsEqual(Container($PARAM[id]).ListItem.DBType,artist)">SetProperty(contextmenu_thumb,"$INFO[Container($PARAM[id]).ListItem.Art(thumb)]",home)</onfocus>
+				<onfocus condition="String.IsEqual(Container($PARAM[id]).ListItem.DBType,song)">SetProperty(contextmenu_title,$ESCINFO[Container($PARAM[id]).ListItem.Title],home)</onfocus>
+				<onfocus condition="String.IsEqual(Container($PARAM[id]).ListItem.DBType,song)">SetProperty(contextmenu_album,$ESCINFO[Container($PARAM[id]).ListItem.Album],home)</onfocus>
+				<onfocus condition="String.IsEqual(Container($PARAM[id]).ListItem.DBType,song) | String.IsEqual(Container($PARAM[id]).ListItem.DBType,album)">SetProperty(contextmenu_artist,$ESCINFO[Container($PARAM[id]).ListItem.Artist],home)</onfocus>
+				<!-- Clear of the press's own heavy frame, yet too soon for anyone to have opened the menu: under it no row runs. -->
+				<animation effect="slide" end="0,0" time="40" reversible="false">Focus</animation>
+			</control>
 		</definition>
 	</include>
 
