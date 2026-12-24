@@ -7,6 +7,8 @@
 	<expression name="trailer_playing">String.IsEqual(Window(home).Property(trailer_state),playing) + Player.HasVideo + $EXP[trailer_file_match]</expression>
 	<!-- Armed from resolve to stop, so an inset trailer's mask loads at pending. -->
 	<expression name="trailer_armed">$EXP[trailer_playing] | String.IsEqual(Window(home).Property(trailer_state),pending)</expression>
+	<!-- Full screen opening on a video it hasn't shown yet, nor a trailer already on screen (fullscreen_file, VideoFullScreen.xml). -->
+	<expression name="fullscreen_starting">!String.IsEqual(Player.Filenameandpath,Window(home).Property(fullscreen_file)) + !$EXP[trailer_playing] + !String.IsEqual(Window(home).Property(trailer_state),fullscreen)</expression>
 	<!-- A zombie is a paused, hidden trailer waiting to be reaped or replaced. -->
 	<expression name="trailer_zombie">Player.HasVideo + $EXP[trailer_file_match] + [String.IsEqual(Window(home).Property(trailer_state),interrupted) | String.IsEqual(Window(home).Property(trailer_state),orphaned)]</expression>
 	<!-- Uses HasMedia, as HasVideo waits for the video stream. -->
@@ -169,9 +171,10 @@
 
 	<include name="efx_trailer_playing_hide">
 		<param name="condition" default="true" />
+		<param name="delay" default="transition_1x" />
 		<param name="playing" default="$EXP[trailer_playing]" />
 		<definition>
-			<animation effect="fade" start="100" end="0" time="transition_1x" delay="transition_1x" tween="circle" easing="inout" reversible="false" condition="[$PARAM[playing]] + [$PARAM[condition]]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="transition_1x" delay="$PARAM[delay]" tween="circle" easing="inout" reversible="false" condition="[$PARAM[playing]] + [$PARAM[condition]]">Conditional</animation>
 			<animation effect="fade" start="0" end="100" time="0" reversible="false" condition="![$PARAM[playing]] | ![$PARAM[condition]]">Conditional</animation>
 		</definition>
 	</include>

@@ -16,6 +16,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(boxfront))">$INFO[ListItem.Art(boxfront)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.EpgEventIcon)">$INFO[ListItem.EpgEventIcon]</value>
+		<value condition="Window.Is(home) + String.StartsWith(ListItem.FolderPath,pvr://) + [String.StartsWith(ListItem.Art(thumb),image://pvrchannel) | String.IsEmpty(ListItem.Art(thumb)) + String.StartsWith(ListItem.Art(icon),image://pvrchannel)]">common/black.png</value>
 		<value condition="[!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)] + String.IsEmpty(ListItem.DBID)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="String.StartsWith(ListItem.FolderPath,pvr://) + !String.IsEmpty(ListItem.Art(icon)) + !String.StartsWith(ListItem.Art(icon),Default)">$INFO[ListItem.Art(icon)]</value>
 		<value condition="!String.IsEmpty(ListItem.Label)">common/black.png</value>
@@ -38,6 +39,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart))">$INFO[ListItem.Art(artist.fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(artist.landscape))">$INFO[ListItem.Art(artist.landscape)]</value>
 		<value condition="!String.IsEmpty(ListItem.EpgEventIcon)">$INFO[ListItem.EpgEventIcon]</value>
+		<value condition="Window.Is(home) + String.StartsWith(ListItem.FolderPath,pvr://) + [String.StartsWith(ListItem.Art(thumb),image://pvrchannel) | String.IsEmpty(ListItem.Art(thumb)) + String.IsEmpty(ListItem.Art(fanart)) + String.StartsWith(ListItem.Art(icon),image://pvrchannel)]">common/black.png</value>
 		<value condition="[!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)] + String.IsEmpty(ListItem.DBID)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="String.StartsWith(ListItem.FolderPath,pvr://) + !String.IsEmpty(ListItem.Art(icon)) + !String.StartsWith(ListItem.Art(icon),Default)">$INFO[ListItem.Art(icon)]</value>
 		<value condition="!String.IsEmpty(ListItem.Label)">common/black.png</value>
@@ -127,8 +129,18 @@
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="!$EXP[modal_bare]" />
 				</include>
+				<include content="atr_icon_logo" condition="$EXP[icon_logo_$PARAM[addon_icon]]">
+					<param name="logo" value="channel_logo_$PARAM[texture_stub]_$PARAM[position]" />
+				</include>
 			</include>
 			<include content="img_nowplaying_addon_$PARAM[addon_icon]">
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="position" value="$PARAM[position]" />
+				<param name="texture_stub" value="$PARAM[texture_stub]" />
+			</include>
+			<include content="img_nowplaying_logo" condition="$EXP[icon_logo_$PARAM[addon_icon]]">
+				<param name="id" value="$PARAM[id]" />
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="position" value="$PARAM[position]" />
 				<param name="texture_stub" value="$PARAM[texture_stub]" />
@@ -182,6 +194,26 @@
 		</definition>
 	</include>
 
+	<include name="img_nowplaying_logo">
+		<definition>
+			<include content="img_channel_logo">
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback$PARAM[position]]" />
+				<visible>$EXP[channel_logo_$PARAM[texture_stub]_$PARAM[position]] + !$EXP[nowplaying_shown_$PARAM[nowplaying]_$PARAM[texture_stub]_$PARAM[position]]</visible>
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<include content="ani_nowplaying_fade">
+					<param name="id" value="$PARAM[id]" />
+				</include>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[modal_bare]" />
+				</include>
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_nowplaying_addon_channel"><!-- Nothing, as img_nowplaying_addon_false: atr_icon_logo's rows draw img_nowplaying_logo. --></include>
+
 	<include name="img_nowplaying_addon_false"><!-- Nothing: off a media window a bare Container.Content is never addons. Keep this comment: an include with no child node isn't registered. --></include>
 
 	<include name="tpl_art_focused">
@@ -193,6 +225,7 @@
 		<param name="darken_condition" default="true" />
 		<param name="diffuse" default="common/white" />
 		<param name="efx_art_darken" default="false" />
+		<param name="fallback" default="common/black.png" />
 		<param name="nowplaying_hold" default="false" />
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
@@ -210,6 +243,7 @@
 					<param name="darken_condition" value="$PARAM[darken_condition]" />
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="efx_art_darken" value="$PARAM[efx_art_darken]" />
+					<param name="fallback" value="$PARAM[fallback]" />
 					<param name="folder_backing" value="$PARAM[folder_backing]" />
 					<param name="multiart" value="$PARAM[multiart]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
@@ -260,6 +294,8 @@
 		</definition>
 	</include>
 
+	<include name="img_addon_plate_channel"><!-- Nothing, as img_nowplaying_addon_channel. --></include>
+
 	<include name="img_addon_plate_false"><!-- Nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered. --></include>
 
 	<include name="img_folder_backing">
@@ -300,10 +336,12 @@
 		<param name="backdrop" default="false" />
 		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" default="false" />
+		<param name="fallback" default="common/black.png" />
 		<param name="multiart" default="false" />
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="slot" value="$PARAM[texture_stub]_0" />
@@ -350,7 +388,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
-				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="transition_1x" delay="0" tween="sine" easing="inout" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
+				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="transition_1x" delay="0" tween="quadratic" easing="out" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
 				<nested />
 			</include>
 		</definition>
@@ -375,6 +413,7 @@
 				<include content="img_art$PARAM[detour]">
 					<param name="diffuse" value="$PARAM[diffuse]" />
 					<param name="fadetime" value="$PARAM[fadetime]" />
+					<param name="fallback" value="common/black.png" />
 					<param name="folder_backing" value="$PARAM[folder_backing]" />
 					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 					<param name="slot" value="$PARAM[texture_stub]_$PARAM[position]" />
@@ -414,6 +453,7 @@
 		<param name="backdrop" default="false" />
 		<param name="darken_condition" default="true" />
 		<param name="efx_art_darken" />
+		<param name="fallback" default="common/black.png" />
 		<param name="landing_suppressed" default="$EXP[nowplaying_landing_suppressed]" />
 		<param name="overlay_dim" default="false" />
 		<param name="texture_probe_destination" default="6301" />
@@ -421,6 +461,7 @@
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="slot" value="$PARAM[texture_stub]_0" />
@@ -463,6 +504,7 @@
 			</include>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="slot" value="$PARAM[texture_stub]_0" />
@@ -521,6 +563,19 @@
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="zoom_start" value="$PARAM[zoom_start]" />
 			</include>
+			<include content="grp_art_transition_logo" condition="$EXP[icon_logo_$PARAM[addon_icon]]">
+				<param name="id" value="$PARAM[id]" />
+				<param name="ladder" value="$PARAM[ladder]" />
+				<param name="landing_suppressed" value="$PARAM[landing_suppressed]" />
+				<param name="nowplaying" value="$PARAM[nowplaying]" />
+				<param name="orientation" value="$PARAM[orientation]" />
+				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+				<param name="region" value="$PARAM[region]" />
+				<param name="texture_prefix" value="$PARAM[texture_prefix]" />
+				<param name="texture_stub" value="$PARAM[texture_stub]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="zoom_start" value="$PARAM[zoom_start]" />
+			</include>
 			<include content="img_icon">
 				<param name="colordiffuse" value="lemon_meringue" />
 				<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback0]" />
@@ -537,6 +592,9 @@
 				</include>
 				<include content="ani_fadediffuse_darken33">
 					<param name="condition" value="$PARAM[overlay_dim]" />
+				</include>
+				<include content="atr_icon_logo" condition="$EXP[icon_logo_$PARAM[addon_icon]]">
+					<param name="logo" value="channel_logo_$PARAM[texture_stub]_0" />
 				</include>
 			</include>
 		</definition>
@@ -572,6 +630,33 @@
 		</definition>
 	</include>
 
+	<include name="grp_art_transition_logo">
+		<definition>
+			<control type="group">
+				<left>20%</left>
+				<top>25%</top>
+				<width>60%</width>
+				<height>50%</height>
+				<include content="img_channel_logo">
+					<param name="height" value="100%" />
+					<param name="overlay_dim" value="$PARAM[overlay_dim]" />
+					<param name="texture" value="$VAR[texture_$PARAM[texture_stub]_fallback0]" />
+					<param name="width" value="100%" />
+					<visible>$EXP[channel_logo_$PARAM[texture_stub]_0] + ![$EXP[nowplaying_live_$PARAM[nowplaying]_$PARAM[texture_prefix]] + ![$PARAM[landing_suppressed]]] + [$PARAM[visible]]</visible>
+					<include content="efx_ladder_$PARAM[ladder]">
+						<param name="id" value="$PARAM[id]" />
+						<param name="region" value="$PARAM[region]" />
+					</include>
+					<include content="ani_hole_zoom_$PARAM[orientation]_$PARAM[ladder]">
+						<param name="zoom_start" value="$PARAM[zoom_start]" />
+					</include>
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<include name="grp_art_transition_addon_channel"><!-- Nothing, as img_nowplaying_addon_channel. --></include>
+
 	<include name="grp_art_transition_addon_false"><!-- Nothing, as img_nowplaying_addon_false. Keep this comment: an include with no child node isn't registered. --></include>
 
 	<!-- A zoom centre's % is of the icon's own size, so the add-on icon sits at its group's origin. -->
@@ -581,7 +666,7 @@
 		<definition>
 			<animation type="Visible" reversible="false">
 				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
-				<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[center]" time="transition_1x" tween="sine" easing="inout" />
+				<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[center]" time="transition_1x" tween="quadratic" easing="out" />
 			</animation>
 		</definition>
 	</include>
@@ -671,6 +756,38 @@
 				<nested />
 			</control>
 		</definition>
+	</include>
+
+	<!-- A second image, not the icon enlarged: Kodi decodes a picture at its control's size, so a zoomed icon would blur. -->
+	<include name="img_channel_logo">
+		<param name="fadetime" default="0" />
+		<param name="fallback" default="" />
+		<param name="height" default="50%" />
+		<param name="width" default="60%" />
+		<definition>
+			<include content="img_icon">
+				<param name="background" value="true" />
+				<param name="colordiffuse" value="ffffffff" />
+				<param name="fadetime" value="$PARAM[fadetime]" />
+				<param name="fallback" value="$PARAM[fallback]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="texture" value="$PARAM[texture]" />
+				<param name="width" value="$PARAM[width]" />
+				<nested />
+				<include content="ani_fadediffuse_darken33">
+					<param name="condition" value="$PARAM[overlay_dim]" />
+				</include>
+			</include>
+		</definition>
+	</include>
+
+	<!-- By addon_icon: only a row that can list channels builds the logo. -->
+	<expression name="icon_logo_channel">true</expression>
+	<expression name="icon_logo_false">false</expression>
+	<expression name="icon_logo_true">false</expression>
+
+	<include name="atr_icon_logo">
+		<visible>!$EXP[$PARAM[logo]]</visible>
 	</include>
 
 	<include name="img_multiart_unfocused">
@@ -906,6 +1023,7 @@
 		<definition>
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="visible" value="[$PARAM[visible]] + $EXP[home_detour_landing]" />
@@ -914,6 +1032,7 @@
 			<include content="img_art">
 				<param name="diffuse" value="$PARAM[diffuse]" />
 				<param name="fadetime" value="$PARAM[fadetime]" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="overlay_dim" value="$PARAM[overlay_dim]" />
 				<param name="texture" value="$PARAM[texture]" />
 				<param name="visible" value="$PARAM[visible]" />
@@ -925,6 +1044,7 @@
 	<include name="img_art">
 		<param name="diffuse" default="common/white" />
 		<param name="fadetime" default="0" />
+		<param name="fallback" default="" />
 		<param name="flipx" default="false" />
 		<param name="flipy" default="false" />
 		<param name="overlay_dim" default="false" />
@@ -940,7 +1060,7 @@
 			<control type="image">
 				<visible>$PARAM[visible]</visible>
 				<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
-				<texture background="true" diffuse="$PARAM[diffuse].png" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
+				<texture background="true" diffuse="$PARAM[diffuse].png" fallback="$PARAM[fallback]" flipx="$PARAM[flipx]" flipy="$PARAM[flipy]">$PARAM[texture]</texture>
 				<fadetime>$PARAM[fadetime]</fadetime>
 				<include content="ani_fadediffuse_darken33">
 					<param name="condition" value="$PARAM[overlay_dim]" />

@@ -143,7 +143,8 @@
 		<param name="up_target" default="0" />
 		<definition>
 			<onup condition="Control.IsVisible($PARAM[up_target])">$PARAM[up_target]</onup>
-			<onup condition="Control.IsVisible($PARAM[prev])">$PARAM[prev]</onup>
+			<!-- Kodi walks on past a hidden row, another hub's, to the one above; the first row has none. -->
+			<onup condition="Integer.IsGreater(Integer.ValueOf($PARAM[prev]),3199)">$PARAM[prev]</onup>
 			<onup condition="[$PARAM[bar_fallback]]">3000</onup>
 			<ondown condition="Control.IsVisible($PARAM[next]0)">$PARAM[next]0</ondown>
 			<ondown>$PARAM[next]</ondown>
@@ -158,11 +159,11 @@
 		<animation type="Visible" reversible="false" condition="$EXP[entrance_hold_home]">
 			<!-- Undelayed, so it is drawn through the hold: a delayed Visible animation hides it and breaks the 6300 lookup. -->
 			<effect type="fade" start="100" end="100" time="transition_1x" />
-			<effect type="slide" start="0,660" end="0" delay="transition_1x" time="transition_0.75x" tween="circle" easing="inout" />
+			<effect type="slide" start="0,660" end="0" delay="transition_1x" time="transition_0.75x" tween="quadratic" easing="out" />
 			<effect type="fade" start="2" end="100" delay="transition_1x" time="transition_0.75x" tween="sine" easing="inout" />
 		</animation>
 		<animation type="Visible" reversible="false">
-			<effect type="slide" start="0,660" end="0" time="transition_0.75x" tween="circle" easing="inout" />
+			<effect type="slide" start="0,660" end="0" time="transition_0.75x" tween="quadratic" easing="out" />
 			<effect type="fade" start="0" end="100" time="transition_0.75x" tween="sine" easing="inout" />
 		</animation>
 	</include>
@@ -182,7 +183,7 @@
 				<effect type="fade" start="2" end="2" time="0" />
 			</animation>
 			<animation type="Conditional" condition="[$PARAM[condition]] + ![$PARAM[hold]]" reversible="false">
-				<effect type="slide" start="0,660" end="0,0" time="transition_$PARAM[time]" tween="circle" easing="inout" />
+				<effect type="slide" start="0,660" end="0,0" time="transition_$PARAM[time]" tween="quadratic" easing="out" />
 				<effect type="fade" start="0" end="100" time="transition_$PARAM[time]" tween="sine" easing="inout" />
 			</animation>
 		</definition>
@@ -230,6 +231,8 @@
 		<param name="parallax" default="false" />
 		<!-- False for an info dialog's list 50: no <content>, so Kodi binds its own items and runs its own click. -->
 		<param name="provider" default="true" />
+		<!-- Back also puts the rail at its start: in Search, the card before the current one would cover the keyboard. -->
+		<param name="rewind" default="false" />
 		<param name="sortby" />
 		<param name="sortorder" default="descending" />
 		<param name="wrap_from" default="2" />
@@ -263,6 +266,8 @@
 				<onleft condition="[$PARAM[onleft_when]] + String.IsEqual(Skin.String(menu_style),vertical)">$PARAM[onleft_vertical]</onleft>
 				<!-- No wrap onto itself, which still pulses OnNext. -->
 				<onright condition="Integer.IsLess(Container($PARAM[id]).NumItems,$PARAM[wrap_from])">noop</onright>
+				<onback condition="$PARAM[rewind] + Integer.IsGreater(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],$INFO[Container($PARAM[id]).CurrentItem,-])</onback>
+				<onback condition="$PARAM[rewind] + Integer.IsGreater(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],1)</onback>
 				<onback>$PARAM[onback]</onback>
 				<include content="atr_widget_content" condition="$PARAM[provider]">
 					<param name="content" value="$PARAM[content]" />
@@ -274,6 +279,8 @@
 				<include content="atr_offscreen">
 					<param name="height" value="1080" />
 					<param name="width" value="1920" />
+					<!-- Takes no room in grouplist 3600: Kodi scrolls to the list's end for its last focusable rail, so an empty rail below a grid scrolled the grid off. -->
+					<top>-1080</top>
 				</include>
 				<include content="atr_widget_hide_$PARAM[hide]">
 					<param name="id" value="$PARAM[id]" />
@@ -452,8 +459,9 @@
 	</include>
 
 	<include name="atr_dual_tab_content_path">
-		<!-- A sort of none re-fetches on every player event. -->
-		<content sortby="$VAR[sortby_$PARAM[id]0]" browse="never">$PARAM[content]</content>
+		<include content="tab_content_$PARAM[id]">
+			<param name="content" value="$PARAM[content]" />
+		</include>
 	</include>
 
 	<include name="atr_dual_tab_content_items">
@@ -480,7 +488,8 @@
 				<param name="view" value="tab" />
 				<param name="viewtype" value="tab" />
 				<param name="visible" value="true" />
-				<onup condition="Control.IsVisible($PARAM[prev])">$PARAM[prev]</onup>
+				<!-- As atr_hosted_exits. -->
+				<onup condition="Integer.IsGreater(Integer.ValueOf($PARAM[prev]),3199)">$PARAM[prev]</onup>
 				<onup>3000</onup>
 				<ondown>$PARAM[id]</ondown>
 				<include content="atr_dual_tab_nav">
@@ -524,6 +533,7 @@
 					<param name="tab_path" value="$PARAM[tab_path]" />
 				</include>
 				<include content="$PARAM[widget]">
+					<param name="addon_icon" value="$PARAM[addon_icon]" />
 					<param name="art" value="$PARAM[art]" />
 					<param name="autoplay" value="$PARAM[autoplay]" />
 					<param name="bar_fallback" value="true" />
@@ -565,6 +575,7 @@
 		<param name="widget" default="ctn_widget" />
 		<definition>
 			<include content="$PARAM[dual]">
+				<param name="addon_icon" value="$PARAM[addon_icon]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
@@ -605,7 +616,9 @@
 				<param name="window" value="$PARAM[window]" />
 				<param name="wrap_from" value="$PARAM[wrap_from]" />
 				<!-- Plain path only: dropped when hosted, as nesting is one level deep. -->
-				<content sortby="$VAR[sortby_$PARAM[id]0]" browse="never">$PARAM[content]</content>
+				<include content="tab_content_$PARAM[id]">
+					<param name="content" value="$PARAM[content]" />
+				</include>
 			</include>
 		</definition>
 	</include>
@@ -617,6 +630,7 @@
 		<param name="widget" default="ctn_widget" />
 		<definition>
 			<include content="$PARAM[dual]">
+				<param name="addon_icon" value="$PARAM[addon_icon]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="autoplay" value="$PARAM[autoplay]" />
 				<param name="autoscroll" value="$PARAM[autoscroll]" />
@@ -731,7 +745,7 @@
 					<left>12</left>
 					<centertop>50%</centertop>
 					<animation type="Hidden" reversible="false">
-						<effect type="slide" end="-16,0" time="transition_1x" tween="sine" easing="inout" />
+						<effect type="slide" end="-16,0" time="transition_1x" tween="quadratic" easing="out" />
 						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
 					</animation>
 				</include>
@@ -741,7 +755,7 @@
 					<left>84</left>
 					<centertop>50%</centertop>
 					<animation type="Hidden" reversible="false">
-						<effect type="slide" end="16,0" time="transition_1x" tween="sine" easing="inout" />
+						<effect type="slide" end="16,0" time="transition_1x" tween="quadratic" easing="out" />
 						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
 					</animation>
 				</include>
@@ -753,8 +767,8 @@
 					<orientation>horizontal</orientation>
 					<align>center</align>
 					<itemgap>8</itemgap>
-					<animation effect="slide" start="16,0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!$EXP[autoscroll_ghost_next]">Conditional</animation>
-					<animation effect="slide" start="-16,0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!$EXP[autoscroll_ghost_prev]">Conditional</animation>
+					<animation effect="slide" start="16,0" end="0,0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!$EXP[autoscroll_ghost_next]">Conditional</animation>
+					<animation effect="slide" start="-16,0" end="0,0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!$EXP[autoscroll_ghost_prev]">Conditional</animation>
 					<include content="tpl_dot">
 						<param name="offset" value="-4" />
 						<param name="visible" value="String.IsEmpty(ListItemNoWrap(1).Label)" />

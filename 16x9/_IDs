@@ -78,7 +78,7 @@ LISTS
 3700          button · Home, with more than one profile: search's way in from the menu's Up (btn_home_search, profiles.xml); the breadcrumb draws its icon, OK opens 1180, Right goes to 3710
 3709          grouplist · Home's clock row (blk_clock): the profile row and the clock; the profile buttons name their own neighbours (grp_clock_profiles)
 3710          button · Home's profile row: your profile (grp_clock_profiles); OK logs off to the login screen (profile_switch true, Timers.xml)
-3711-3714     button · Home's profile row: the other profiles, the helper's other_profile.1-4 properties; OK loads that profile (profile_switch, Timers.xml)
+3711-3714     button · Home's profile row: the other profiles, the helper's other_profile.1-4 properties; OK loads that profile (atr_profile_load)
 3610          list · Videos, a library show's season tabs (helper info=seasons) and the tab row's focus: draws nothing, blk_tab reads it; a step settles 600 ms in its focused layout (btn_season_tabs_settle); Down and OK apply one still settling (blk_season_tabs, tab.xml); the music pill (1170) hides while it has focus (nowplaying_over_tabs, hud.xml)
 3650          group · video OSD rails 3250-3255 and relay 4729 (blk_osd_rails; focusing it lands on the first rail with items)
 350X          list · music/video player OSD
@@ -142,6 +142,7 @@ BUTTONS / CONTROLS
 4615          scrollbar · add-on info's What's new page (blk_addoninfo_news; pages the changelog)
 4616          btn · song info's Lyrics page: Up and Down step 9361 a line, Up from the first and Back to 4611 (blk_infoscreen_lyrics)
 4617          scrollbar · song info's Lyrics page: 9361's place, shown only past one page, never focusable
+4619          list · album and song info's Artist page (blk_infoscreen_artists; Select opens the artist, or the song's album)
 4620          group · info Gallery tiles, keyart bento (tiles 4621-4624; Back's target while zoomed)
 4630          group · info Gallery tiles, no-keyart bento (tiles 4631-4634; Back's target while zoomed)
 4640          group · info Gallery tiles, artist (tiles 4641 thumb, 4642 fanart; Back's target while zoomed)
@@ -225,12 +226,16 @@ DELAYS
 5346          probe · a Plot band chip has focus (infoscreen_band_focus, prb_chip_band: the info dialogs, picture info and the artist page); a new chip's id joins its window's focus param
 5347          dly, latch · Pictures, a held scroll, 1x past Kodi's own threshold, until its last picture is served (pictures_shaped_held)
 5348          probe · Pictures, art details show or are awaited: Listings' focused row hides its own text
+5350          img · Home's wallpaper; visible until its fade out ends, which keeps its zoom (img_slideshow_fanart)
+5351          dly · artist page, faded out for the artist a step asked for (artist_leaving); its rails are disabled, so the tabs take the step
+5354          latch · artist page, 5316 held on through a step from a rail, till the next artist shows
 5370          dly · view settings preview, the row's clearlogo setting 0.5x late both ways (preview_shows_clearlogo, preview_switching_clearlogo)
 5371          dly · view settings preview, the row's landscape setting 0.5x late both ways (preview_prefers_landscape, preview_switching_landscape)
 5372          dly · view settings preview, the row's keyart setting 0.5x late both ways (preview_prefers_keyart, preview_switching_keyart)
 5373          dly · FileBrowser and Select, a preview beside the list 0.5x late both ways: the column makes room while dipped out (dly_modal_preview; modal_preview_shown, modal_preview_switching)
 5374          dly · info dialogs, a tab up, the blur showing and landed 8x ago: the rails' masks stop (dly_latch_infoscreen_rest; blk_view_mask's rest)
 5375          dly · windows, covered by an info dialog for 8x: their latches and probes rest (dly_latch_covered_rest; tpl_window)
+5376          probe · the live blur is fading in over the floor, until 5307 (dly_latch_payload): List's mask waits (tpl_list_art)
 5500          dly · reel, focus lit
 5501          dly · reel, spotlight delay (chained off 5500)
 5502          dly · reel, tab dwell (tab-driven rebinds)
@@ -315,6 +320,7 @@ PROBES
 6830-6831     prb_label · context menu berth icons, helper row labels 32847, 32848: a Pictures folder's art details (DialogContextMenu.xml)
 6832-6833     prb_label · context menu berth icons, helper row labels 32851, 32852: a work on the artist page's gallery rail, saved (DialogContextMenu.xml)
 6834          prb_label · context menu berth icon, helper row label 32853: a Pictures folder's Make details file (DialogContextMenu.xml)
+6835          prb_label · context menu berth icon, helper row label 32865: a daily mix card's Save as playlist (DialogContextMenu.xml)
 6900-6939     prb_served · served probes: a served list's params, read by the service when the list's turn comes (the rings name each list's: buttons.xml serve_lists_*)
 6900          prb_served · 9000's params (ctn_metadata_primary_served; the info dialogs' item too)
 6901          prb_served · 9100's params (ctn_metadata_secondary_served; the info dialogs' and the music OSD's rails too)
@@ -328,7 +334,7 @@ PROBES
 6920          prb_served · 9020's params, the typewriter's line, read last (ctn_typewriter_served; the info dialogs' and the music OSD's rails too)
 6921          group · hidden: typing off, 6920 reads plain, so the focused art's line can show (ctn_typewriter_served; read by txt_typewriter_plain, txt_typewriter_quote)
 6922          group · hidden: typing on, shows once 9000 has waited on TMDb for transition_4x, ending the typewriter line's wait for a tagline (ctn_typewriter_served; read by content_typewriter)
-6923          group · hidden: the label under the art, shows transition_1x after the flags' gate opens, so the label comes in with them (ctn_typewriter_served; read by lbl_light_caption)
+6923          group · hidden: the label under the art, shows the flags' delay after their gate opens, so the label comes in with them (ctn_typewriter_served; read by lbl_light_caption)
 6930          prb_served · 9300's params (ctn_artwork_served; the info dialogs' rails too, content_artwork_dialog_rails; the music OSD's, content_artwork_musicosd)
 6931          prb_served · 9301's params (ctn_artwork_clearlogo)
 6932          prb_served · 9400's slide params, read for each slide the service turns (ctn_multiart_served)
@@ -340,7 +346,7 @@ PROBES
 6938          prb_served · song info: 9361's params, the Lyrics page's lines (content_lyrics_item, blk_infoscreen_lyrics)
 6939          prb_serve_net · the net: shows while a mounted probe no longer reads as its list's Property(params); Timers.xml serve_net rings (windows.xml, blk_musicosd_backstage, ctn_preview_source)
 6940, 6952    group, latch · a new second, for one frame, and while 6939 inside it shows: the net is tested then, not every frame (prb_serve_net)
-6947          dly · Home, 9300 settled 1x ago with no parallax step running: the new blur may land (dly_blur_land)
+6947          dly · Home, 9300 settled 0.5x ago with no parallax step running: the new blur may land (dly_blur_land)
 6949          group · Home, shows while the blur is live; hidden, 6985 and 6986 keep the last pair (blur_waiting)
 6985, 6986    img · hidden: Home's blur path and its darken, kept while 6949 hides (texture_blur and darken_blur read Control.GetLabel)
 6987          img · hidden: the blur's path once a frame, read by the window's blur copies (prb_blur_path)
@@ -367,6 +373,7 @@ PLUGINS
 
 OTHER
 1             img · menu dim (VideoFullScreen.xml): any non-zero id, as Kodi hides every id-0 control there (BLUE_BAR)
+2             img · black over the picture, gone 1x after it opens (VideoFullScreen.xml)
 60            seekbar slider: the video OSD's scrubbing slider (btn_osd_scrub, osd.xml), Down from 4000; its Down opens the bookmarks rail
 64            seekbar slider: the music OSD's (60 is its rails' grids' pagecontrol), Down from 4000; its Down enters the rails 3600
 11            list · Kodi's bookmarks and chapters (VideoOSDBookmarks.xml), the video OSD's first rail (ctn_storyboard); 4601 relays focus to it
@@ -495,6 +502,9 @@ ARTIST PAGE (custom_artist.xml, artinfo.xml)
 5316          dly · the rails' floor: 9300 has answered this visit to the rails, held 1x past it (as the music OSD's 5326)
 5327-5329     latch · 3225-3227 has had focus this artist: its probe fetches its pictures past the first two screens (focused=true)
 5330, 5331    dly · the centre and right glass are down (blk_hud_centre_glass, blk_hud_right_glass latches, as the host's)
+5351          dly · the page has faded out for a step's artist: its rails are disabled, so the tabs take the step
+5353          btn · never drawn: holds focus 0.5x, as Back's page fades out, then moves the page to the artist asked for or back to the one before (btn_artist_step)
+5354          latch · 5316 held on through a step from a rail, till the next artist shows, so the rail's blur goes straight to that artist's
 4609          btn · ↓↓'s gate (btn_chips_gate), never drawn: Down from the Biography tab while the band runs past the edge and a rail can take focus; Down again inside 1x takes the band, else the rails (M500)
 4611, 4612    list, group · the tab list (Information, Biography; drives blk_tab), Back's target
 4680          grouplist · the Biography band (grp_story_band), one row across the screen that Kodi scrolls as its chips take focus; ↓↓ from the Biography tab, Down alone while no rail can take focus
@@ -508,7 +518,8 @@ ARTIST PAGE (custom_artist.xml, artinfo.xml)
 9000          served · the artist's details (info=art_artist), answering art_artist_moved
 6920, 9020    prb_served, served · the rails' typewriter line (ctn_typewriter_served, scope infoscreen)
 6930, 6934, 9300  prb_served, served · the focused rail item's blur, the floor on the rails (ctn_artwork_served, scope infoscreen; btn_serve_settle_artist)
-9302          ctn_helper · the portrait, blurred, with its palette (content_artwork_artist)
+6929, 9302    prb_served, served · the portrait, blurred, with its palette (content_artwork_artist)
+6928, 9305    prb_served, served · hidden: the artist a step asks for (info=art_artist), fetched before the page moves to it
 9360          served · the Biography page's text image (info=text)
 9410-9430     served · hidden: the rails' items (info=art_rail), answering art_artist_moved; only a serve asks Wikidata
 

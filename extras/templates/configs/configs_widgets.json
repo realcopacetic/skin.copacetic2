@@ -220,6 +220,16 @@
       "rules": [ { "condition": "equals({@copacetic:home.effects_reel_slide}, false)", "value": [ "reel" ] } ],
       "defaults": { "*": "reel" }
     },
+    "addon_icon": {
+      "note": "Which picture a card can swap for its stand-in icon: a channel's logo, only on a row that can list channels (a group's tabs can hold any path).",
+      "dependent_fields": [ "content" ],
+      "items": [ "channel", "false" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({widget_preset}, group) | In({widget_preset}, [custom, drilldown]) + startswith({content}, pvr://)", "value": [ "channel" ] },
+        { "condition": "true", "value": [ "false" ] }
+      ]
+    },
     "base": {
       "dependent_fields": [ "layout" ],
       "items": [ "ctn_grid_widget", "ctn_widget_hosted", "ctn_widget" ],
@@ -341,23 +351,23 @@
     "marquee_height": {
       "templates_from": [ "widgets", "search" ],
       "dependent_fields": [ "rows" ],
-      "items": [ "300", "400", "500" ],
+      "items": [ "314", "414", "514" ],
       "filter_mode": "include",
       "rules": [
-        { "condition": "equals({rows}, 4)", "value": [ "400" ] },
-        { "condition": "equals({rows}, 5)", "value": [ "500" ] },
-        { "condition": "true", "value": [ "300" ] }
+        { "condition": "equals({rows}, 4)", "value": [ "414" ] },
+        { "condition": "equals({rows}, 5)", "value": [ "514" ] },
+        { "condition": "true", "value": [ "314" ] }
       ]
     },
     "marquee_top": {
       "templates_from": [ "widgets", "search" ],
       "dependent_fields": [ "rows" ],
-      "items": [ "780", "680", "580" ],
+      "items": [ "766", "666", "566" ],
       "filter_mode": "include",
       "rules": [
-        { "condition": "equals({rows}, 4)", "value": [ "680" ] },
-        { "condition": "equals({rows}, 5)", "value": [ "580" ] },
-        { "condition": "true", "value": [ "780" ] }
+        { "condition": "equals({rows}, 4)", "value": [ "666" ] },
+        { "condition": "equals({rows}, 5)", "value": [ "566" ] },
+        { "condition": "true", "value": [ "766" ] }
       ]
     },
     "marquee_offset": {
@@ -425,6 +435,20 @@
       "defaults": {
         "*": "ascending"
       }
+    },
+    "tab_kind": {
+      "note": "What a drilldown's tabs are. item_type is what the first tab holds, so seasons or episodes means the tabs are shows, and songs means albums.",
+      "dependent_fields": [ "content", "item_type" ],
+      "items": [ "years", "sets", "shows", "groups", "titles", "other" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "startswith({content}, videodb://) + endswith({content}, /years/) | startswith({content}, musicdb://) + endswith({content}, /years/) | startswith({content}, musicdb://) + endswith({content}, /originalyears/)", "value": [ "years" ] },
+        { "condition": "startswith({content}, videodb://) + endswith({content}, /sets/) | equals({content}, library://video/movies/sets.xml/)", "value": [ "sets" ] },
+        { "condition": "equals({content}, library://video/tvshows/titles.xml/)", "value": [ "shows" ] },
+        { "condition": "startswith({content}, videodb://) + endswith({content}, /genres/) | startswith({content}, videodb://) + endswith({content}, /actors/) | startswith({content}, videodb://) + endswith({content}, /directors/) | startswith({content}, videodb://) + endswith({content}, /studios/) | startswith({content}, videodb://) + endswith({content}, /countries/) | startswith({content}, videodb://) + endswith({content}, /tags/) | startswith({content}, videodb://) + endswith({content}, /videoversions/) | startswith({content}, videodb://) + endswith({content}, /artists/) | startswith({content}, videodb://) + endswith({content}, /albums/) | startswith({content}, musicdb://) + endswith({content}, /genres/) | startswith({content}, musicdb://) + endswith({content}, /roles/) | startswith({content}, musicdb://) + endswith({content}, /sources/)", "value": [ "groups" ] },
+        { "condition": "not startswith({content}, plugin://) + In({item_type}, [episodes, seasons, songs])", "value": [ "titles" ] },
+        { "condition": "true", "value": [ "other" ] }
+      ]
     },
     "tab_left": {
       "templates_from": [ "widgets", "content_types" ],
@@ -500,6 +524,56 @@
           "condition": "true",
           "value": [ "840" ]
         }
+      ]
+    },
+    "tab_order": {
+      "dependent_fields": [ "content", "tab_kind" ],
+      "items": {
+        "oldest": "$LOCALIZE[31159]",
+        "default": "$LOCALIZE[571]",
+        "name": "$LOCALIZE[31157]",
+        "name_desc": "$LOCALIZE[31158]",
+        "newest": "$LOCALIZE[31160]",
+        "rating": "$LOCALIZE[31161]",
+        "random": "$LOCALIZE[590]"
+      },
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "equals({tab_kind}, years)", "value": [ "oldest" ] },
+        { "condition": "In({tab_kind}, [titles, other])", "value": [ "default" ] },
+        { "condition": "not equals({tab_kind}, years)", "value": [ "name", "name_desc" ] },
+        { "condition": "In({tab_kind}, [years, sets, shows, titles])", "value": [ "newest" ] },
+        { "condition": "equals({tab_kind}, sets)", "value": [ "rating" ] },
+        { "condition": "not startswith({content}, plugin://)", "value": [ "random" ] }
+      ],
+      "default_key": "tab_kind",
+      "defaults": {
+        "years": "oldest",
+        "titles": "default",
+        "other": "default",
+        "*": "name"
+      }
+    },
+    "tab_sortby": {
+      "note": "A videodb:// or musicdb:// list of groups comes in database order, so it sorts by label, as its library:// node did (CSmartPlaylistDirectory). A years item has no year field. userpreference keeps the list's own order, which the TV shows node sorts by sort title; a sort of none re-fetches on every player event.",
+      "dependent_fields": [ "tab_kind", "tab_order" ],
+      "items": [ "userpreference", "sorttitle", "year", "rating", "label" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "In({tab_order}, [default, random]) | equals({tab_kind}, shows) + equals({tab_order}, name)", "value": [ "userpreference" ] },
+        { "condition": "equals({tab_kind}, shows) + equals({tab_order}, name_desc)", "value": [ "sorttitle" ] },
+        { "condition": "not equals({tab_kind}, years) + equals({tab_order}, newest)", "value": [ "year" ] },
+        { "condition": "equals({tab_order}, rating)", "value": [ "rating" ] },
+        { "condition": "true", "value": [ "label" ] }
+      ]
+    },
+    "tab_sortorder": {
+      "dependent_fields": [ "tab_order" ],
+      "items": [ "descending", "ascending" ],
+      "filter_mode": "include",
+      "rules": [
+        { "condition": "In({tab_order}, [name_desc, newest, rating])", "value": [ "descending" ] },
+        { "condition": "true", "value": [ "ascending" ] }
       ]
     },
     "vue_art": {

@@ -243,7 +243,7 @@
 		</include>
 	</include>
 
-	<!-- A grouplist links only its direct children and these buttons sit in groups, so each names its neighbours; profile_switch: Timers.xml. -->
+	<!-- A grouplist links only its direct children and these buttons sit in groups, so each names its neighbours. -->
 	<include name="grp_clock_profiles">
 		<!-- One right-aligned slot left of the pictures holds the focused profile's name, so the row
 			never reflows as focus moves; one name fades out, then the next in. -->
@@ -274,7 +274,7 @@
 		</control>
 		<include content="grp_clock_profile">
 			<param name="id" value="3711" />
-			<param name="onclick" value="SetProperty(profile_switch,$ESCINFO[Window(home).Property(other_profile.1.label)],home)" />
+			<param name="name" value="$ESCINFO[Window(home).Property(other_profile.1.label)]" />
 			<param name="onleft" value="3700" />
 			<param name="onright" value="3712" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.1.thumb)]" />
@@ -283,7 +283,7 @@
 		</include>
 		<include content="grp_clock_profile">
 			<param name="id" value="3712" />
-			<param name="onclick" value="SetProperty(profile_switch,$ESCINFO[Window(home).Property(other_profile.2.label)],home)" />
+			<param name="name" value="$ESCINFO[Window(home).Property(other_profile.2.label)]" />
 			<param name="onleft" value="3711" />
 			<param name="onright" value="3713" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.2.thumb)]" />
@@ -292,7 +292,7 @@
 		</include>
 		<include content="grp_clock_profile">
 			<param name="id" value="3713" />
-			<param name="onclick" value="SetProperty(profile_switch,$ESCINFO[Window(home).Property(other_profile.3.label)],home)" />
+			<param name="name" value="$ESCINFO[Window(home).Property(other_profile.3.label)]" />
 			<param name="onleft" value="3712" />
 			<param name="onright" value="3714" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.3.thumb)]" />
@@ -301,18 +301,18 @@
 		</include>
 		<include content="grp_clock_profile">
 			<param name="id" value="3714" />
-			<param name="onclick" value="SetProperty(profile_switch,$ESCINFO[Window(home).Property(other_profile.4.label)],home)" />
+			<param name="name" value="$ESCINFO[Window(home).Property(other_profile.4.label)]" />
 			<param name="onleft" value="3713" />
 			<param name="onright" value="3710" />
 			<param name="thumb" value="$INFO[Window(home).Property(other_profile.4.thumb)]" />
 			<param name="visible" value="$EXP[profiles_several] + !String.IsEmpty(Window(home).Property(other_profile.4.label))" />
 			<include content="ani_profile_slide" />
 		</include>
-		<!-- Yours: OK logs off to the login screen. -->
+		<!-- Yours: OK logs off to the login screen (profile_switch, Timers.xml). -->
 		<include content="grp_clock_profile">
 			<param name="dim" value="false" />
 			<param name="id" value="3710" />
-			<param name="onclick" value="SetProperty(profile_switch,true,home)" />
+			<param name="name" value="" />
 			<param name="onleft" value="3714" />
 			<param name="onright" value="noop" />
 			<param name="thumb" value="$INFO[System.ProfileThumb]" />
@@ -354,11 +354,24 @@
 		</animation>
 	</include>
 
+	<!-- splash_held names the profile through Kodi's two skin loads; the splash timer clears it in the new profile, the helper if the code is cancelled. -->
+	<include name="atr_profile_load">
+		<param name="name" />
+		<definition>
+			<onclick condition="Player.HasMedia">PlayerControl(Stop)</onclick>
+			<onclick>SetProperty(switch_step,0,home)</onclick>
+			<onclick>SetProperty(splash_held,$PARAM[name],home)</onclick>
+			<onclick>SetProperty(splash,1,home)</onclick>
+			<onclick condition="!String.IsEmpty(Window(home).Property(helper_active))">NotifyAll(script.copacetic.helper,load_profile?held=splash_held)</onclick>
+			<onclick condition="String.IsEmpty(Window(home).Property(helper_active))">RunScript(script.copacetic.helper,action=load_profile,held=splash_held)</onclick>
+		</definition>
+	</include>
+
 	<!-- Another profile is dimmed until focused, at full size like yours. -->
 	<include name="grp_clock_profile">
 		<param name="dim" default="true" />
 		<param name="id" />
-		<param name="onclick" />
+		<param name="name" />
 		<param name="onleft" />
 		<param name="onright" />
 		<param name="thumb" />
@@ -403,7 +416,10 @@
 					<onleft>$PARAM[onleft]</onleft>
 					<onright>$PARAM[onright]</onright>
 					<onback>3000</onback>
-					<onclick>$PARAM[onclick]</onclick>
+					<include content="atr_profile_load" condition="$PARAM[dim]">
+						<param name="name" value="$PARAM[name]" />
+					</include>
+					<onclick condition="![$PARAM[dim]]">SetProperty(profile_switch,true,home)</onclick>
 					<!-- A skin reload with the row in focus comes back to it, so content shows without a key. -->
 					<include content="atr_window_landing" />
 				</control>

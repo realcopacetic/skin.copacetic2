@@ -18,36 +18,45 @@
 	<include name="efx_window_arrive">
 		<!-- Read when the open is queued, before onload. -->
 		<param name="condition" />
+		<param name="fade_delay" default="0.5x" />
 		<param name="reversible" default="true" />
 		<param name="type" default="WindowOpen" />
+		<param name="zoom_delay" default="0.75x" />
 		<definition>
 			<animation type="$PARAM[type]" condition="$PARAM[condition]" reversible="$PARAM[reversible]">
-				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_0.5x" tween="quadratic" easing="out" />
-				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_0.75x" tween="quadratic" easing="out" />
+				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_$PARAM[fade_delay]" tween="quadratic" easing="out" />
+				<effect type="zoom" start="98,98" end="100,100" center="auto" time="transition_0.75x" delay="transition_$PARAM[zoom_delay]" tween="quadratic" easing="out" />
 			</animation>
 		</definition>
 	</include>
 
+	<!-- Only where a blur or Home's wallpaper is closing too: Kodi opens nothing until a close ends, so elsewhere the content cuts. -->
+	<expression name="window_depart_fades">!$EXP[blur_leaving_next] + [!$EXP[blur_hold_next] | $EXP[backstage_slideshow]]</expression>
 	<include name="efx_window_depart">
 		<include content="ani_windowopen/close_fade1x">
-			<param name="close_time" value="0x" />
+			<param name="close_time" value="0.5x" />
 			<param name="fadein" value="false" />
 			<!-- Any WindowClose makes Kodi draw a closing frame, and Home's Back detour reopens at once. -->
-			<param name="fadeout" value="!$EXP[home_detour]" />
+			<param name="fadeout" value="!$EXP[home_detour] + $EXP[window_depart_fades]" />
 		</include>
+		<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[home_detour] + !$EXP[window_depart_fades]">WindowClose</animation>
 	</include>
 
 	<!-- At window open a Conditional is only applied or reset, so it must be false then. -->
 	<include name="efx_window_arrive_conditional">
 		<param name="condition" />
+		<param name="fade_delay" default="0.5x" />
+		<param name="zoom_delay" default="0.75x" />
 		<definition>
 			<include content="ani_conditional_fade0x">
 				<param name="condition" value="$PARAM[condition]" />
 			</include>
 			<include content="efx_window_arrive">
 				<param name="condition" value="$PARAM[condition]" />
+				<param name="fade_delay" value="$PARAM[fade_delay]" />
 				<param name="reversible" value="false" />
 				<param name="type" value="Conditional" />
+				<param name="zoom_delay" value="$PARAM[zoom_delay]" />
 			</include>
 		</definition>
 	</include>
@@ -230,6 +239,8 @@
 				<!-- The open's clock is stamped before load, so a first open's arrive is spent. -->
 				<include content="efx_window_arrive_conditional" condition="$PARAM[landing]">
 					<param name="condition" value="!String.IsEmpty(Window(home).Property(window_landed))" />
+					<param name="fade_delay" value="0x" />
+					<param name="zoom_delay" value="0.25x" />
 				</include>
 				<include content="efx_window_transition">
 					<param name="arrive" value="!$PARAM[landing]" />
@@ -280,18 +291,25 @@
 					<include content="blk_spotlight_phased" condition="$EXP[spotlight_phased_include_$PARAM[window]]">
 						<param name="window" value="$PARAM[window]" />
 					</include>
-					<include content="blk_progressbar" condition="$PARAM[progressbar] + !$PARAM[item]">
-						<param name="backing" value="$VAR[color_progressbar_backing_$PARAM[window]]" />
-						<param name="textcolor" value="$VAR[color_meta]" />
-						<param name="visible" value="!$EXP[progressbar_hidden_$PARAM[window]]" />
-						<param name="window" value="$PARAM[window]" />
-					</include>
-					<include content="blk_flags" condition="$PARAM[flags]">
-						<param name="billboard" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
-						<param name="scope" value="$PARAM[scope]" />
-						<param name="split_flags" value="[[$EXP[layout_billboard_visible_$PARAM[window]] + !$EXP[billboard_slide_$PARAM[window]] + $EXP[art_clearlogo_present_probe_$PARAM[window]]] | $EXP[layout_panorama_visible_$PARAM[window]] | [$EXP[effects_label_under] + [$EXP[vue_strip_poster_visible_$PARAM[window]] | $EXP[vue_strip_square_visible_$PARAM[window]]]]]" />
-						<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + !$EXP[layout_listings_visible_$PARAM[window]] + !$EXP[container_hasfocus_widgets_dual_tab_hosted] + !$EXP[season_tabs_hosted] + !$EXP[jumpbar_hosted_$PARAM[window]]" />
-					</include>
+					<!-- Out when a trailer takes the full screen, ahead of the art so no trailer bar shows first; an inset one keeps both. -->
+					<control type="group">
+						<include content="efx_trailer_playing_hide" condition="$PARAM[trailer]">
+							<param name="condition" value="!$EXP[trailer_inset_$PARAM[window]]" />
+							<param name="delay" value="0" />
+						</include>
+						<include content="blk_progressbar" condition="$PARAM[progressbar] + !$PARAM[item]">
+							<param name="backing" value="$VAR[color_progressbar_backing_$PARAM[window]]" />
+							<param name="textcolor" value="$VAR[color_meta]" />
+							<param name="visible" value="!$EXP[progressbar_hidden_$PARAM[window]]" />
+							<param name="window" value="$PARAM[window]" />
+						</include>
+						<include content="blk_flags" condition="$PARAM[flags]">
+							<param name="billboard" value="$EXP[layout_billboard_visible_$PARAM[window]]" />
+							<param name="scope" value="$PARAM[scope]" />
+							<param name="split_flags" value="[[$EXP[layout_billboard_visible_$PARAM[window]] + !$EXP[billboard_slide_$PARAM[window]] + $EXP[art_clearlogo_present_probe_$PARAM[window]]] | $EXP[layout_panorama_visible_$PARAM[window]] | [$EXP[effects_label_under] + [$EXP[vue_strip_poster_visible_$PARAM[window]] | $EXP[vue_strip_square_visible_$PARAM[window]]]]]" />
+							<param name="visible" value="!$EXP[layout_showcase_visible_$PARAM[window]] + !$EXP[layout_listings_visible_$PARAM[window]] + !$EXP[container_hasfocus_widgets_dual_tab_hosted] + !$EXP[season_tabs_hosted] + !$EXP[jumpbar_hosted_$PARAM[window]]" />
+						</include>
+					</control>
 				</include>
 				<!-- Typing off, txt_typewriter_plain shows the line. -->
 				<include content="txt_typewriter" condition="$EXP[effects_typing]">

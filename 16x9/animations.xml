@@ -225,10 +225,12 @@
 
 	<include name="ani_conditional_fade1x">
 		<param name="delay" default="0x" />
+		<param name="fadeout_delay" default="0x" />
 		<param name="fadeout_time" default="0x" />
 		<definition>
 			<include content="ani_{type}_fade">
 				<param name="condition" value="![$PARAM[condition]]" />
+				<param name="delay" value="$PARAM[fadeout_delay]" />
 				<param name="end" value="0" />
 				<param name="start" value="100" />
 				<param name="time" value="$PARAM[fadeout_time]" />
@@ -360,7 +362,7 @@
 		<param name="delay_fade" default="0x" />
 		<param name="delay_zoom_slide" default="0.25x" />
 		<definition>
-			<effect type="fade" start="0" end="100" time="transition_2x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
+			<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_$PARAM[delay_fade]" tween="quadratic" easing="out" />
 			<effect type="zoom" start="98,98" end="100,100" center="$PARAM[center]" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
 			<effect type="slide" start="0,-10" end="0" time="transition_0.75x" delay="transition_$PARAM[delay_zoom_slide]" tween="quadratic" easing="out" />
 		</definition>
@@ -427,8 +429,8 @@
 			<animation type="$PARAM[type]" reversible="false" condition="$PARAM[condition]">
 				<effect type="fade" start="100" end="100" time="0" />
 				<effect type="fade" start="0" end="100" time="transition_1x" delay="transition_$PARAM[delay]" tween="cubic" easing="out" />
-				<effect type="slide" start="30,0" end="0,0" time="transition_1x" delay="transition_$PARAM[delay]" tween="cubic" easing="out" />
-				<effect type="zoom" start="102" end="100" center="$PARAM[center]" time="transition_1x" delay="transition_$PARAM[delay]" tween="cubic" easing="out" />
+				<effect type="slide" start="30,0" end="0,0" time="transition_1x" delay="transition_$PARAM[delay]" tween="quadratic" easing="out" />
+				<effect type="zoom" start="102" end="100" center="$PARAM[center]" time="transition_1x" delay="transition_$PARAM[delay]" tween="quadratic" easing="out" />
 			</animation>
 		</definition>
 	</include>
@@ -445,8 +447,8 @@
 		<definition>
 			<animation type="Hidden" reversible="false">
 				<effect type="fade" start="100" end="0" time="transition_0.75x" tween="quadratic" easing="out" />
-				<effect type="slide" start="0,0" end="-30,0" time="transition_0.75x" tween="cubic" easing="in" />
-				<effect type="zoom" start="100" end="98" center="$PARAM[center]" time="transition_0.75x" tween="cubic" easing="in" />
+				<effect type="slide" start="0,0" end="-30,0" time="transition_0.75x" tween="quadratic" easing="in" />
+				<effect type="zoom" start="100" end="98" center="$PARAM[center]" time="transition_0.75x" tween="quadratic" easing="in" />
 			</animation>
 		</definition>
 	</include>
@@ -454,13 +456,16 @@
 	<include name="efx_txt_entrance_conditional">
 		<param name="center" default="960,540" />
 		<param name="condition" />
+		<!-- An exit that fades needs the entrance reversible, or one cut short jumps to full first. -->
+		<param name="exit" default="0x" />
+		<param name="reversible" default="false" />
 		<definition>
 			<animation type="Conditional" condition="![$PARAM[condition]]" reversible="false">
-				<effect type="fade" start="100" end="0" time="0" />
-				<effect type="zoom" start="100,100" end="98,98" center="$PARAM[center]" time="0" />
-				<effect type="slide" start="0,0" end="0,-10" time="0" />
+				<effect type="fade" start="100" end="0" time="transition_$PARAM[exit]" />
+				<effect type="zoom" start="100,100" end="98,98" center="$PARAM[center]" delay="transition_$PARAM[exit]" time="0" />
+				<effect type="slide" start="0,0" end="0,-10" delay="transition_$PARAM[exit]" time="0" />
 			</animation>
-			<animation type="Conditional" condition="$PARAM[condition]" reversible="false">
+			<animation type="Conditional" condition="$PARAM[condition]" reversible="$PARAM[reversible]">
 				<include content="efx_txt_entrance_effects">
 					<param name="center" value="$PARAM[center]" />
 					<param name="delay_fade" value="$PARAM[delay_fade]" />
@@ -473,6 +478,8 @@
 	<include name="efx_txt_entrance_conditional_delay0.5x">
 		<include content="efx_txt_entrance_conditional">
 			<param name="condition" value="$PARAM[condition]" />
+			<param name="exit" value="$PARAM[exit]" />
+			<param name="reversible" value="$PARAM[reversible]" />
 			<param name="delay_fade" value="0.5x" />
 			<param name="delay_zoom_slide" value="0.75x" />
 		</include>

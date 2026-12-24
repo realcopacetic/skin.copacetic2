@@ -73,6 +73,14 @@
 	</timer>
 
 	<timer>
+		<name>artist_step_wait</name>
+		<description>Started by each press (atr_widget_click_artist_hop): a step not taken in 6 s (offline, or Wikidata is busy) is given up, and the page stays.</description>
+		<start reset="true">false</start>
+		<stop>String.IsEmpty(Window(home).Property(art_artist_next)) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(artist_step_wait),6)</stop>
+		<onstop>ClearProperty(art_artist_next,home)</onstop>
+	</timer>
+
+	<timer>
 		<name>level_switch_focus</name>
 		<description>The net under a level switch (level_switching spelled out: no $EXP here; folder_changed's season tabs test holds with nothing focused): Kodi's flatten of a one-season show lists again with nothing focused, so no view's hook records the listing and every view stays hidden until a key. Still so after 1 s with no modal dialog (SetFocus and System.CurrentControlId read the topmost modal), focus the view: SetFocus(50) follows the current view. An empty view can't take focus (CGUIBaseContainer::CanFocus), so it isn't asked</description>
 		<start reset="true">Window.IsMedia + !String.IsEmpty(Window(home).Property(folder_path)) + !String.IsEqual(Container.FolderPath,Window(home).Property(folder_path)) + String.IsEmpty(System.CurrentControlId) + !System.HasVisibleModalDialog + Integer.IsGreater(Container.NumAllItems,0)</start>
@@ -82,8 +90,8 @@
 
 	<timer>
 		<name>playnext</name>
-		<description>Play next's card: inside the lead, or from where the helper says credits run to the end (player_credits, with the skip setting on)</description>
-		<start reset="true">Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]</start>
+		<description>Play next's card: inside the lead, or from where the helper says credits run to the end (player_credits, with the skip setting on). It opens 2 s after a seek at the earliest, so it takes no key from someone skipping along</description>
+		<start reset="true">Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + !Player.Seeking + !Player.HasPerformedSeek(2) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]</start>
 		<stop>![Skin.HasSetting(playnext_enabled) + Window.IsVisible(fullscreenvideo) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Offset(1).Title) + Integer.IsGreater(Player.TimeRemaining(secs),0) + [Integer.IsLess(Player.TimeRemaining(secs),Skin.String(playnext_lead)) | [Skin.HasSetting(skip_segments) + !String.IsEmpty(Window(home).Property(player_credits)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_credits))]]]</stop>
 		<onstart>ActivateWindow(1190)</onstart>
 		<onstop>Dialog.Close(1190)</onstop>
@@ -91,8 +99,8 @@
 
 	<timer>
 		<name>skip</name>
-		<description>The skip button (custom_skip.xml, skip.xml): open while the playhead is in the helper's skip segment, full screen and playing (a pause shows the pause screen, the button back on resume) with no OSD, info screen or Play next card over it, unless dismissed for that segment (player_skip_dismissed holds its start); it stops when the button isn't up (a close it didn't make) or the helper publishes another segment while open (a seek forward, a named chapter of another kind), so the next pass opens it afresh on that one</description>
-		<start reset="true">Skin.HasSetting(skip_segments) + Window.IsVisible(fullscreenvideo) + !Player.Paused + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo) + !Window.IsVisible(1190) + !String.IsEmpty(Window(home).Property(player_skip_start)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_skip_start)) + Integer.IsLess(Player.Time(secs),Window(home).Property(player_skip_end)) + !String.IsEqual(Window(home).Property(player_skip_dismissed),Window(home).Property(player_skip_start))</start>
+		<description>The skip button (custom_skip.xml, skip.xml): open while the playhead is in the helper's skip segment, full screen and playing (a pause shows the pause screen, the button back on resume) with no OSD, info screen or Play next card over it, unless dismissed for that segment (player_skip_dismissed holds its start); it stops when the button isn't up (a close it didn't make) or the helper publishes another segment while open (a seek forward, a named chapter of another kind), so the next pass opens it afresh on that one. As playnext, it waits after a seek, but 3 s, so playnext's card is up first and keeps this one closed</description>
+		<start reset="true">Skin.HasSetting(skip_segments) + Window.IsVisible(fullscreenvideo) + !Player.Paused + !Player.Seeking + !Player.HasPerformedSeek(3) + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo) + !Window.IsVisible(1190) + !String.IsEmpty(Window(home).Property(player_skip_start)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_skip_start)) + Integer.IsLess(Player.Time(secs),Window(home).Property(player_skip_end)) + !String.IsEqual(Window(home).Property(player_skip_dismissed),Window(home).Property(player_skip_start))</start>
 		<stop>![Skin.HasSetting(skip_segments) + Window.IsVisible(fullscreenvideo) + !Player.Paused + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo) + !Window.IsVisible(1190) + !String.IsEmpty(Window(home).Property(player_skip_start)) + Integer.IsGreaterOrEqual(Player.Time(secs),Window(home).Property(player_skip_start)) + Integer.IsLess(Player.Time(secs),Window(home).Property(player_skip_end)) + !String.IsEqual(Window(home).Property(player_skip_dismissed),Window(home).Property(player_skip_start))] | !Window.IsVisible(1191) | !String.IsEqual(Window(1191).Property(skip_start),Window(home).Property(player_skip_start))</stop>
 		<onstart>ActivateWindow(1191)</onstart>
 		<onstop>Dialog.Close(1191)</onstop>
@@ -213,13 +221,14 @@
 
 	<timer>
 		<name>splash</name>
-		<description>holds the start-up splash at least 4 s (the logo's sweep and the dots' pop), then until Home has a backdrop: the helper's first slideshow blur (behind the menu)
+		<description>holds the start-up splash at least 3 s (the logo's sweep and the dots' pop), then until Home has a backdrop: the helper's first slideshow blur (behind the menu)
 			or a served item in 9300 (behind a widget), or the helper finds no slides (slideshow_empty); after 1 s once Home is no longer active (fullscreen video), a modal has closed the splash,
 			or helper_reloading is set (a reload makes new timers but keeps Home's splash, so the timer would start again); 6 s at most. When the helper's start-up check will build,
-			it sets helper_reloading to rebuild before its first slide, so 1185 stays up past this under reload_splash. After a profile switch (held, from startup_held) the logo is already up, so 1 s is enough,
-			counted from Home's opening, not Startup's hold. splash_held stays while the switch waits on a profile's code, which closes the splash. Timers check every 0.5 s</description>
+			it sets helper_reloading to rebuild before its first slide, so 1185 stays up past this under reload_splash. After a profile switch (held, from Startup.xml or startup_held) the logo has been up long enough,
+			and Home shows the same blur until the first slide, so it leaves at once
+			if the helper put the profile's outputs back (no build to come), else with the first slide. splash_held stays while the switch waits on a profile's code, which closes the splash. Timers check every 0.5 s</description>
 		<start reset="true">!String.IsEmpty(Window(home).Property(splash)) + [!Window.IsActive(startup) | !String.IsEqual(System.StartupWindow,10000)]</start>
-		<stop>[[!String.IsEmpty(Window(home).Property(slideshow_blur)) | !String.IsEmpty(Window(home).Property(slideshow_empty)) | String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)] + [Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),4) | [String.IsEqual(Window(home).Property(splash),held) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)]]] | [[!Window.IsActive(home) | !Window.IsActive(1185) | !String.IsEmpty(Window(home).Property(helper_reloading))] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),6)</stop>
+		<stop>[String.IsEqual(Window(home).Property(splash),held) + String.IsEqual(System.ProfileName,Window(home).Property(helper_profile_restored))] | [[!String.IsEmpty(Window(home).Property(slideshow_blur)) | !String.IsEmpty(Window(home).Property(slideshow_empty)) | String.StartsWith(Container(9300).ListItem.FileNameAndPath,plugin://)] + [Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),3) | String.IsEqual(Window(home).Property(splash),held)]] | [[!Window.IsActive(home) | !Window.IsActive(1185) | !String.IsEmpty(Window(home).Property(helper_reloading))] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),6)</stop>
 		<onstart>ClearProperty(rails_open,home)</onstart>
 		<!-- Info reads its XML here (as load_ahead), under the splash before its logo and dots are up. -->
 		<onstart condition="Window.IsActive(home) + String.IsEqual(Window(home).Property(load_ahead_next),movieinformation)">SetProperty(load_ahead,1,home)</onstart>
@@ -234,7 +243,7 @@
 
 	<timer>
 		<name>startup_held</name>
-		<description>opens Home once a profile switch's skin loads are over. Kodi reloads the skin twice per switch and brings back the active window each time, so Startup.xml stays up while splash_held
+		<description>opens Home once a login's skin loads are over, and after a switch from Home's row if Startup.xml couldn't (a dialog, or one reload only). Kodi reloads the skin twice per switch and brings back the active window each time, so Startup.xml stays up while splash_held
 			names a profile, and Home loads once, not three times. The second reload comes on the frame after the first and makes new timers, so only the last load's timer lives to its stop, 0.5 s on.
 			Kodi refuses the window under a modal, hence the wait; another start-up window may ask for the master code on each try, so Startup.xml opens those itself</description>
 		<start>Window.IsActive(startup) + String.IsEqual(System.StartupWindow,10000)</start>
@@ -273,20 +282,13 @@
 
 	<timer>
 		<name>profile_switch</name>
-		<description>the Switch profile shortcut (the menu editor's preset) and Home's profile row (grp_clock_profiles): profile_switch brings up the splash (custom_splash.xml), and
-			the timer, not the key press (which on the Shield stalled 5 s per service), runs System.LogOff for true a second later, as it freezes the frame, else on its next check, 0.5 s on, the helper's load_profile on the profile it names (it puts back that profile's own builder outputs, then runs LoadProfile with prompt, so the profile starts without a rebuild and a second reload). Dialogs close as it starts, as a modal one
-			refuses LogOff's login screen, and closing them later would take the splash down too, with no frame to reopen before the load's freeze. splash_held names the profile being loaded through both of Kodi's skin loads (the new profile's
-			blur, the logo and dots shown at once); the splash timer clears it in the new profile, the helper if the code is cancelled. The login screen clears true (LoginScreen.xml), retried while set; a name is cleared at once, the splash property keeping the cover up over the load
-			(Startup.xml raises it again in the new profile). Kodi tests every condition before the first action runs, so the clear comes last, after RunScript has read the name</description>
+		<description>a log off to the login screen, from the Switch profile shortcut (the menu editor's preset) or your own picture in Home's row (grp_clock_profiles): profile_switch brings up the splash (custom_splash.xml), and
+			the timer, not the key press (which on the Shield stalled 5 s per service), runs System.LogOff a second later, as it freezes the frame. Dialogs close as it starts, as a modal one refuses the login screen, and closing them later
+			would take the splash down too, with no frame to reopen before the freeze. The login screen clears it (LoginScreen.xml); retried while set. The row's other profiles load at once (atr_profile_load)</description>
 		<start reset="true">!String.IsEmpty(Window(home).Property(profile_switch))</start>
-		<stop>!String.IsEqual(Window(home).Property(profile_switch),true) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(profile_switch),1)</stop>
+		<stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(profile_switch),1)</stop>
 		<onstart>Dialog.Close(all,true)</onstart>
-		<onstart condition="!String.IsEqual(Window(home).Property(profile_switch),true)">SetProperty(splash_held,$ESCINFO[Window(home).Property(profile_switch)],home)</onstart>
-		<onstop condition="String.IsEqual(Window(home).Property(profile_switch),true)">System.LogOff</onstop>
-		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true) + Player.HasMedia">PlayerControl(Stop)</onstop>
-		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">SetProperty(splash,1,home)</onstop>
-		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">RunScript(script.copacetic.helper,action=load_profile,held=splash_held,name=$ESCINFO[Window(home).Property(profile_switch)])</onstop>
-		<onstop condition="!String.IsEmpty(Window(home).Property(profile_switch)) + !String.IsEqual(Window(home).Property(profile_switch),true)">ClearProperty(profile_switch,home)</onstop>
+		<onstop>System.LogOff</onstop>
 	</timer>
 
 	<timer>
@@ -395,8 +397,8 @@
 
 	<timer>
 		<name>load_ahead</name>
-		<description>while Home rests, opens the dialogs load_ahead_next names one by one, so their first real open needn't read their XML (movieinformation, set by Startup.xml, is usually opened by the splash timer). All but the video OSD wait for 30 s idle, as each can hold Home still for up to a second on the Shield. Each closes itself in its last onload, before a frame is drawn. Once a session, and again after a rebuild's reload (reload_splash): done keeps Startup.xml from starting it again. Not with a trailer asked for, as the info dialogs' onloads would cancel it</description>
-		<start>!String.IsEmpty(Window(home).Property(load_ahead_next)) + !String.IsEqual(Window(home).Property(load_ahead_next),done) + String.IsEmpty(Window(home).Property(trailer_played_item)) + String.IsEmpty(Window(home).Property(trailer_state)) + Window.IsActive(home) + !String.IsEmpty(Window(home).Property(rails_open)) + !System.HasActiveModalDialog + !Player.HasMedia + System.IdleTime(4) + [String.IsEqual(Window(home).Property(load_ahead_next),videoosd) | System.IdleTime(30)]</start>
+		<description>while Home rests, opens the dialogs load_ahead_next names one by one, so their first real open needn't read their XML (movieinformation, set by Startup.xml, is usually opened by the splash timer). All but the video OSD wait for 100 s idle, as each can hold Home still for up to a second on the Shield and a press then waits. Not over a screensaver, as opening a window wakes it. Each closes itself in its last onload, before a frame is drawn. Once a session, and again after a rebuild's reload (reload_splash): done keeps Startup.xml from starting it again. Not with a trailer asked for, as the info dialogs' onloads would cancel it</description>
+		<start>!String.IsEmpty(Window(home).Property(load_ahead_next)) + !String.IsEqual(Window(home).Property(load_ahead_next),done) + String.IsEmpty(Window(home).Property(trailer_played_item)) + String.IsEmpty(Window(home).Property(trailer_state)) + Window.IsActive(home) + !String.IsEmpty(Window(home).Property(rails_open)) + !System.HasActiveModalDialog + !Player.HasMedia + System.IdleTime(4) + [String.IsEqual(Window(home).Property(load_ahead_next),videoosd) | System.IdleTime(100) + !System.ScreenSaverActive]</start>
 		<stop>true</stop>
 		<onstart>SetProperty(load_ahead,1,home)</onstart>
 		<onstart>ActivateWindow($INFO[Window(home).Property(load_ahead_next)])</onstart>

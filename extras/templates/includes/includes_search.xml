@@ -21,6 +21,8 @@
 					<param name="content" value="$VAR[search_path_{index}]" />
 					<param name="grid_height" value="{grid_height}" />
 					<param name="grid_top" value="{grid_top}" />
+					<!-- A grid or marquee row is a whole page of the list: an empty one would scroll the results off. -->
+					<param name="hide" value="empty" />
 					<param name="id" value="{index}" />
 					<param name="limit" value="{limit}" />
 					<param name="marquee_height" value="{marquee_height}" />
@@ -28,11 +30,13 @@
 					<param name="marquee_top" value="{marquee_top}" />
 					<param name="nowplaying" value="{nowplaying}" />
 					<param name="nowplaying_match" value="{nowplaying_match}" />
-					<param name="onback" value="SetFocus($INFO[Skin.String(search_optimise_focus)])" />
+					<!-- An id: Kodi runs a builtin here, then leaves the window anyway. -->
+					<param name="onback" value="{@copacetic:search.search_optimise_focus}" />
 					<param name="onleft" value="SetFocus($INFO[Skin.String(search_optimise_focus)])" />
 					<param name="onleft_vertical" value="SetFocus($INFO[Skin.String(search_optimise_focus)])" />
 					<param name="preview" value="$EXP[search_preview_{index}]" />
 					<param name="ready_artwork" value="$EXP[ready_artwork_search_{index}]" />
+					<param name="rewind" value="true" />
 					<param name="runtime_id" value="{runtime_id}" />
 					<param name="size" value="{size}" />
 					<param name="sortby" value="{sortby}" />
@@ -84,13 +88,22 @@
 				<onright condition="$EXP[search_preview_live_{index}]">SetFocus({index})</onright>
 			</include>
 		</template>
-		<!-- The keyboard shows with rails at their start; a grid rail resets at next open. -->
+		<!-- From the keys, Right reaches the likely letters first when they show. -->
+		<template>
+			<index start="3200" />
+			<include name="atr_search_keys_right">
+				<onright condition="!String.IsEmpty(Window(home).Property(search_next.1))">216</onright>
+				<onright condition="String.IsEmpty(Window(home).Property(search_next.1)) + $EXP[search_preview_live]">SetProperty(from_search_edit,true,home)</onright>
+				<onright condition="String.IsEmpty(Window(home).Property(search_next.1)) + $EXP[search_preview_live_{index}]">SetFocus({index})</onright>
+			</include>
+		</template>
+		<!-- Opened from Home, rails show at their start; coming back from a result keeps the place. -->
 		<template>
 			<index start="3200" />
 			<include name="atr_search_rail_reset">
-				<onunload condition="String.IsEmpty(Container({index}).Row) + !String.IsEqual(Container({index}).CurrentItem,1)">Control.Move({index},$INFO[Container({index}).CurrentItem,-])</onunload>
-				<onunload condition="String.IsEmpty(Container({index}).Row) + !String.IsEqual(Container({index}).CurrentItem,1)">Control.Move({index},1)</onunload>
-				<onload condition="Integer.IsGreater(Container({index}).CurrentItem,1)">NotifyAll(script.copacetic.helper,container_reset?id={index})</onload>
+				<onload condition="Window.Previous(home) + String.IsEmpty(Container({index}).Row) + Integer.IsGreater(Container({index}).CurrentItem,1)">Control.Move({index},$INFO[Container({index}).CurrentItem,-])</onload>
+				<onload condition="Window.Previous(home) + String.IsEmpty(Container({index}).Row) + Integer.IsGreater(Container({index}).CurrentItem,1)">Control.Move({index},1)</onload>
+				<onload condition="Window.Previous(home) + !String.IsEmpty(Container({index}).Row) + Integer.IsGreater(Container({index}).CurrentItem,1)">NotifyAll(script.copacetic.helper,container_reset?id={index})</onload>
 			</include>
 		</template>
 	</includes>
