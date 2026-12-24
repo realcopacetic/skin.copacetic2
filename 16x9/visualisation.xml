@@ -12,8 +12,13 @@
 	<expression name="visualisation_glow_style">$EXP[visualisation_shadertoy] + String.IsEqual(Skin.String(waveform_style),glow)</expression>
 	<!-- A music OSD rail has focus, the OSD not closing: System.CurrentControlId reads the topmost modal dialog, from any window. -->
 	<expression name="visualisation_rails">Window.IsActive(musicosd) + Window.IsModalDialogTopmost(musicosd) + $EXP[musicosd_rail_focused]</expression>
-	<!-- The timer stops on a 500 ms tick, so the live rails test ends the cover the frame a rail loses focus. -->
-	<expression name="visualisation_covered">$EXP[visualisation_rails] + Skin.TimerIsRunning(musicosd_rails) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(musicosd_rails),1)</expression>
+	<!-- An info dialog over this window or the music OSD, not closing. Its blur, cleared as it opens, is up: with none (no art) the window behind shows. -->
+	<expression name="visualisation_under_info">!String.IsEmpty(Window(home).Property(background_blur_9300)) + [Window.IsActive(songinformation) | Window.IsActive(musicinformation) | Window.IsActive(movieinformation)]</expression>
+	<!-- The timer resets on a 500 ms tick, so the live tests end the cover the frame a rail loses focus or an info dialog starts to close. -->
+	<expression name="visualisation_covered">[$EXP[visualisation_rails] | $EXP[visualisation_under_info]] + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(visualisation_covered),1)</expression>
+	<!-- A new song shows until its art lands. A stream's art changes unannounced, and the slideshow background shows through the rails, so neither rests. -->
+	<expression name="visualisation_rested">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(visualisation_covered),3) + Player.HasDuration + Integer.IsGreater(Player.Time(secs),5) + !$EXP[effects_slideshow_blur]</expression>
+	<expression name="visualisation_resting">$EXP[visualisation_rested] + $EXP[visualisation_covered] + !Container(9300).IsUpdating</expression>
 	<!-- Info; no visualiser (else the screen is black) unless lyrics show; under the OSD. -->
 	<expression name="visualisation_info">Player.ShowInfo | [!Visualisation.Enabled + ![$EXP[lyrics_shown] + !$EXP[lyrics_plain]]] | Window.IsVisible(musicosd)</expression>
 	<!-- The veil waits for the blur to enter and land, because Waveform's lines can't fade.
@@ -86,6 +91,11 @@
 		<value>$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitRate, ]</value>
 	</variable>
 
+	<!-- A cover may still be fading in when the rest starts (a rail left and refocused, a dialog's blur just served). -->
+	<include name="ani_cover_hold">
+		<animation effect="slide" end="0,0" time="transition_5x" reversible="false">Hidden</animation>
+	</include>
+
 	<include name="blk_visualisation">
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_artwork_visualisation]" />
@@ -105,28 +115,34 @@
 		<include content="prb_art_reads">
 			<param name="updating" value="false" />
 		</include>
-		<!-- Kept running under the opaque info layer, because Kodi frees a hidden visualiser. -->
-		<control type="visualisation" id="2">
-			<visible>!$EXP[visualisation_waveform] + ![Player.ShowInfo + System.GetBool(mymusic.songthumbinvis)]</visible>
-			<width>1920</width>
-			<height>1080</height>
-		</control>
+		<!-- What the rails or an info dialog cover rests. The visualiser keeps running for its return, as Kodi frees only one hidden by its own visible.
+		     The latches between these groups and the lyrics list stay live. -->
 		<control type="group">
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_blur]" />
-			</include>
-			<!-- Alpha, so its pictures stay loaded for the close; at alpha 0 Kodi draws none of its three full-screen layers (N960). -->
-			<include content="ani_conditional_fade0x">
-				<param name="condition" value="!$EXP[visualisation_blur_covered]" />
-			</include>
-			<include content="img_blur_slideshow">
-				<param name="grain" value="false" />
-			</include>
-			<include content="img_blur_background">
-				<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-				<param name="entry_condition" value="!$EXP[blur_hold]" />
-				<param name="window_fades" value="true" />
-			</include>
+			<visible>!$EXP[visualisation_resting]</visible>
+			<include content="ani_cover_hold" />
+			<!-- Kept running under the opaque info layer, because Kodi frees a hidden visualiser. -->
+			<control type="visualisation" id="2">
+				<visible>!$EXP[visualisation_waveform] + ![Player.ShowInfo + System.GetBool(mymusic.songthumbinvis)]</visible>
+				<width>1920</width>
+				<height>1080</height>
+			</control>
+			<control type="group">
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[visualisation_blur]" />
+				</include>
+				<!-- Alpha, so its pictures stay loaded for the close; at alpha 0 Kodi draws none of its three full-screen layers (N960). -->
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="!$EXP[visualisation_blur_covered]" />
+				</include>
+				<include content="img_blur_slideshow">
+					<param name="grain" value="false" />
+				</include>
+				<include content="img_blur_background">
+					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
+					<param name="entry_condition" value="!$EXP[blur_hold]" />
+					<param name="window_fades" value="true" />
+				</include>
+			</control>
 		</control>
 		<control type="group" id="5320">
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_5x" condition="!$EXP[blur_hold]">WindowOpen</animation>
@@ -165,189 +181,197 @@
 			<visible>Window.IsActive(musicosd)</visible>
 			<animation effect="fade" start="100" end="100" time="0" delay="transition_1.75x">Visible</animation>
 		</control>
-		<!-- At alpha 0 Kodi skips drawing Waveform but keeps it running, so it doesn't restart. -->
-		<control type="visualisation" id="2">
-			<visible>$EXP[visualisation_waveform] + !$EXP[visualisation_shadertoy]</visible>
-			<include content="ani_conditional_fade0x">
-				<param name="condition" value="$EXP[visualisation_veiled]" />
-			</include>
-			<!-- The window stays active through its close while the veil melts. -->
-			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
-			<top>270</top>
-			<width>1920</width>
-			<height>540</height>
-		</control>
-		<!-- Shadertoy shades every pixel of its control, so each style gets only its area; outside is black, as the shader's was (N960).
-		     Each area starts at the screen's bottom left, as gl_FragCoord does (Shadertoy main.cpp). -->
-		<control type="visualisation" id="2">
-			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_bottom_style] + !$EXP[visualisation_glow_style]</visible>
-			<include content="ani_conditional_fade0x">
-				<param name="condition" value="$EXP[visualisation_veiled]" />
-			</include>
-			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
-			<width>1920</width>
-			<height>1080</height>
-		</control>
-		<!-- 210 lines: LINES in waveform_spectrum, _both and _horizon.glsl, whose tallest peak is 200. -->
-		<control type="visualisation" id="2">
-			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_bottom_style]</visible>
-			<include content="ani_conditional_fade0x">
-				<param name="condition" value="$EXP[visualisation_veiled]" />
-			</include>
-			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
-			<top>870</top>
-			<width>1920</width>
-			<height>210</height>
-		</control>
-		<!-- 1380 wide: three of waveform_glow.glsl's REACH past the cover's right edge, where the glow is 1%. -->
-		<control type="visualisation" id="2">
-			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_glow_style]</visible>
-			<include content="ani_conditional_fade0x">
-				<param name="condition" value="$EXP[visualisation_veiled]" />
-			</include>
-			<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
-			<width>1380</width>
-			<height>1080</height>
-		</control>
-		<!-- One blur copy at 95% over Waveform's opaque lines ghosts them in the art's colour. -->
 		<control type="group">
-			<visible>$EXP[visualisation_waveform] + !$EXP[visualisation_shadertoy]</visible>
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_blur]" />
-			</include>
-			<include content="img_blur_background">
-				<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-				<param name="colordiffuse" value="veil95" />
-				<param name="copy_0x" value="false" />
-				<param name="entry_condition" value="!$EXP[blur_hold]" />
-				<param name="window_fades" value="true" />
-			</include>
-		</control>
-		<!-- Shadertoy's black is opaque, so its veil keeps the dip filler drawn at rest too: about 95 % steady, at rest and
-		     mid-crossfade alike (a filler shown only during a change dimmed the visualiser for those seconds).
-		     Two groups, as a mask is fixed: the lyrics stage has text where the cover ring would be, and with the info hidden there is no cover.
-		     The one leaving starts late, or the black shows between them; much later, and the two together hide the visualiser. -->
-		<control type="group">
-			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_blur] + $EXP[visualisation_ring]" />
-				<param name="fadeout_delay" value="0.25x" />
-				<param name="fadeout_time" value="1x" />
-			</include>
-			<include content="img_blur_background">
-				<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-				<param name="colordiffuse" value="veil50" />
-				<param name="colordiffuse_0x" value="veil90" />
-				<param name="dip_rest" value="false" />
-				<!-- Thinner in a ring round the cover and along the bottom, where the glow and fills draw. -->
-				<param name="diffuse" value="masks/veil_shadertoy.png" />
-				<param name="entry_condition" value="!$EXP[blur_hold]" />
-				<param name="window_fades" value="true" />
-			</include>
-		</control>
-		<control type="group">
-			<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_blur] + !$EXP[visualisation_ring]" />
-				<param name="fadeout_delay" value="0.25x" />
-				<param name="fadeout_time" value="1x" />
-			</include>
-			<include content="img_blur_background">
-				<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-				<param name="colordiffuse" value="veil50" />
-				<param name="colordiffuse_0x" value="veil90" />
-				<param name="dip_rest" value="false" />
-				<!-- Thinner along the bottom only, so lyrics keep the full veil. -->
-				<param name="diffuse" value="masks/veil_shadertoy_stage.png" />
-				<param name="entry_condition" value="!$EXP[blur_hold]" />
-				<param name="window_fades" value="true" />
-			</include>
-		</control>
-		<control type="group">
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_blur]" />
-			</include>
-			<include content="blk_visualisation_progress" />
-		</control>
-		<control type="group">
-			<!-- Without the stage, so it leaves as a music OSD starts closing into the stage. -->
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="$EXP[visualisation_info] + !$EXP[lyrics_stage]" />
-			</include>
-			<!-- From the stage it waits a beat, as the stage leaves at once. -->
-			<include content="efx_txt_entrance_conditional_delay0.5x">
-				<param name="condition" value="!$EXP[lyrics_stage]" />
-			</include>
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
-			</include>
+			<visible>!$EXP[visualisation_resting]</visible>
+			<include content="ani_cover_hold" />
+			<!-- At alpha 0 Kodi skips drawing Waveform but keeps it running, so it doesn't restart. -->
+			<control type="visualisation" id="2">
+				<visible>$EXP[visualisation_waveform] + !$EXP[visualisation_shadertoy]</visible>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$EXP[visualisation_veiled]" />
+				</include>
+				<!-- The window stays active through its close while the veil melts. -->
+				<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
+				<top>270</top>
+				<width>1920</width>
+				<height>540</height>
+			</control>
+			<!-- Shadertoy shades every pixel of its control, so each style gets only its area; outside is black, as the shader's was (N960).
+			     Each area starts at the screen's bottom left, as gl_FragCoord does (Shadertoy main.cpp). -->
+			<control type="visualisation" id="2">
+				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_bottom_style] + !$EXP[visualisation_glow_style]</visible>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$EXP[visualisation_veiled]" />
+				</include>
+				<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
+				<width>1920</width>
+				<height>1080</height>
+			</control>
+			<!-- 210 lines: LINES in waveform_spectrum, _both and _horizon.glsl, whose tallest peak is 200. -->
+			<control type="visualisation" id="2">
+				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_bottom_style]</visible>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$EXP[visualisation_veiled]" />
+				</include>
+				<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
+				<top>870</top>
+				<width>1920</width>
+				<height>210</height>
+			</control>
+			<!-- 1380 wide: three of waveform_glow.glsl's REACH past the cover's right edge, where the glow is 1%. -->
+			<control type="visualisation" id="2">
+				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_glow_style]</visible>
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="$EXP[visualisation_veiled]" />
+				</include>
+				<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
+				<width>1380</width>
+				<height>1080</height>
+			</control>
+			<!-- One blur copy at 95% over Waveform's opaque lines ghosts them in the art's colour. -->
+			<control type="group">
+				<visible>$EXP[visualisation_waveform] + !$EXP[visualisation_shadertoy]</visible>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[visualisation_blur]" />
+				</include>
+				<include content="img_blur_background">
+					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
+					<param name="colordiffuse" value="veil95" />
+					<param name="copy_0x" value="false" />
+					<param name="entry_condition" value="!$EXP[blur_hold]" />
+					<param name="window_fades" value="true" />
+				</include>
+			</control>
+			<!-- Shadertoy's black is opaque, so its veil keeps the dip filler drawn at rest too: about 95 % steady, at rest and
+			     mid-crossfade alike (a filler shown only during a change dimmed the visualiser for those seconds).
+			     Two groups, as a mask is fixed: the lyrics stage has text where the cover ring would be, and with the info hidden there is no cover.
+			     The one leaving starts late, or the black shows between them; much later, and the two together hide the visualiser. -->
+			<control type="group">
+				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[visualisation_blur] + $EXP[visualisation_ring]" />
+					<param name="fadeout_delay" value="0.25x" />
+					<param name="fadeout_time" value="1x" />
+				</include>
+				<include content="img_blur_background">
+					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
+					<param name="colordiffuse" value="veil50" />
+					<param name="colordiffuse_0x" value="veil90" />
+					<param name="dip_rest" value="false" />
+					<!-- Thinner in a ring round the cover and along the bottom, where the glow and fills draw. -->
+					<param name="diffuse" value="masks/veil_shadertoy.png" />
+					<param name="entry_condition" value="!$EXP[blur_hold]" />
+					<param name="window_fades" value="true" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy]</visible>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[visualisation_blur] + !$EXP[visualisation_ring]" />
+					<param name="fadeout_delay" value="0.25x" />
+					<param name="fadeout_time" value="1x" />
+				</include>
+				<include content="img_blur_background">
+					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
+					<param name="colordiffuse" value="veil50" />
+					<param name="colordiffuse_0x" value="veil90" />
+					<param name="dip_rest" value="false" />
+					<!-- Thinner along the bottom only, so lyrics keep the full veil. -->
+					<param name="diffuse" value="masks/veil_shadertoy_stage.png" />
+					<param name="entry_condition" value="!$EXP[blur_hold]" />
+					<param name="window_fades" value="true" />
+				</include>
+			</control>
 			<control type="group">
 				<include content="ani_conditional_fade1x">
-					<param name="condition" value="Control.IsVisible(5325)" />
+					<param name="condition" value="$EXP[visualisation_blur]" />
 				</include>
-				<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation>
-				<include content="img_visualisation_art" />
-				<control type="grouplist">
-					<width>1920</width>
-					<height>1080</height>
-					<orientation>horizontal</orientation>
-					<align>center</align>
-					<itemgap>180</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<!-- No Visible/Hidden animation: a grouplist keeps a hiding child's width. -->
-					<control type="group">
-						<visible>Control.IsVisible(5324)</visible>
-						<width>780</width>
-					</control>
-					<control type="group">
-						<visible>!Control.IsVisible(5324)</visible>
-						<width>390</width>
-					</control>
-					<control type="group">
-						<top>150</top>
-						<width>660</width>
-						<height>780</height>
-						<include content="efx_txt_entrance_conditional">
-							<!-- A grouplist child's zoom centre is measured within its slot. -->
-							<param name="center" value="330,540" />
-							<param name="condition" value="!$EXP[visualisation_rails]" />
-							<param name="delay_fade" value="0.5x" />
-							<param name="delay_zoom_slide" value="0.75x" />
-						</include>
+				<include content="blk_visualisation_progress" />
+			</control>
+			<control type="group">
+				<!-- Without the stage, so it leaves as a music OSD starts closing into the stage. -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$EXP[visualisation_info] + !$EXP[lyrics_stage]" />
+				</include>
+				<!-- From the stage it waits a beat, as the stage leaves at once. -->
+				<include content="efx_txt_entrance_conditional_delay0.5x">
+					<param name="condition" value="!$EXP[lyrics_stage]" />
+				</include>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[modal_open] | Window.IsVisible(musicosd)" />
+				</include>
+				<control type="group">
+					<include content="ani_conditional_fade1x">
+						<param name="condition" value="Control.IsVisible(5325)" />
+					</include>
+					<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="$EXP[visualisation_cover_switching]">Conditional</animation>
+					<include content="img_visualisation_art" />
+					<control type="grouplist">
+						<width>1920</width>
+						<height>1080</height>
+						<orientation>horizontal</orientation>
+						<align>center</align>
+						<itemgap>180</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<!-- No Visible/Hidden animation: a grouplist keeps a hiding child's width. -->
 						<control type="group">
-							<include content="ani_conditional_fade1x">
-								<param name="condition" value="!$EXP[lyrics_shown] + $EXP[visualisation_text_steady]" />
-							</include>
-							<include content="blk_visualisation_text" />
+							<visible>Control.IsVisible(5324)</visible>
+							<width>780</width>
 						</control>
 						<control type="group">
-							<include content="ani_conditional_fade1x">
-								<param name="condition" value="$EXP[lyrics_shown] + $EXP[visualisation_text_steady]" />
+							<visible>!Control.IsVisible(5324)</visible>
+							<width>390</width>
+						</control>
+						<control type="group">
+							<top>150</top>
+							<width>660</width>
+							<height>780</height>
+							<include content="efx_txt_entrance_conditional">
+								<!-- A grouplist child's zoom centre is measured within its slot. -->
+								<param name="center" value="330,540" />
+								<param name="condition" value="!$EXP[visualisation_rails]" />
+								<param name="delay_fade" value="0.5x" />
+								<param name="delay_zoom_slide" value="0.75x" />
 							</include>
-							<include content="blk_lyrics" />
+							<control type="group">
+								<include content="ani_conditional_fade1x">
+									<param name="condition" value="!$EXP[lyrics_shown] + $EXP[visualisation_text_steady]" />
+								</include>
+								<include content="blk_visualisation_text" />
+							</control>
+							<control type="group">
+								<include content="ani_conditional_fade1x">
+									<param name="condition" value="$EXP[lyrics_shown] + $EXP[visualisation_text_steady]" />
+								</include>
+								<include content="blk_lyrics" />
+							</control>
 						</control>
 					</control>
 				</control>
 			</control>
-		</control>
-		<control type="group">
-			<!-- A beat after the cover view leaves; lyrics_stage already counts a closing music OSD as gone. -->
-			<include content="efx_txt_entrance_conditional_delay0.5x">
-				<param name="condition" value="$EXP[lyrics_stage]" />
-			</include>
-			<!-- Apart, so another dialog's close brings the stage back with the lines, not as a switch. -->
-			<include content="ani_conditional_fade1x">
-				<param name="condition" value="!$EXP[modal_open] | Window.IsModalDialogTopmost(musicosd)" />
-			</include>
-			<include content="blk_lyrics_stage" />
-		</control>
-		<!-- After the text that reads it, so a new song's title lands on the frame the text is out. -->
-		<control type="image" id="6049">
-			<visible>false</visible>
-			<texture>$INFO[MusicPlayer.Title]</texture>
+			<control type="group">
+				<!-- A beat after the cover view leaves; lyrics_stage already counts a closing music OSD as gone. -->
+				<include content="efx_txt_entrance_conditional_delay0.5x">
+					<param name="condition" value="$EXP[lyrics_stage]" />
+				</include>
+				<!-- Apart, so another dialog's close brings the stage back with the lines, not as a switch. -->
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="!$EXP[modal_open] | Window.IsModalDialogTopmost(musicosd)" />
+				</include>
+				<include content="blk_lyrics_stage" />
+			</control>
+			<!-- After the text that reads it, so a new song's title lands on the frame the text is out. -->
+			<control type="image" id="6049">
+				<visible>false</visible>
+				<texture>$INFO[MusicPlayer.Title]</texture>
+			</control>
 		</control>
 		<include content="blk_lyrics_lines" />
-		<include content="blk_visualisation_upnext" />
+		<control type="group">
+			<visible>!$EXP[visualisation_resting]</visible>
+			<include content="ani_cover_hold" />
+			<include content="blk_visualisation_upnext" />
+		</control>
 	</include>
 
 	<include name="dly_visualisation_cover">

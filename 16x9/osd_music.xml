@@ -401,6 +401,8 @@
 	<expression name="musicosd_rails">ControlGroup(3600).HasFocus()</expression>
 	<!-- False through MusicOSD's first frame, which a first open leaves on a stale clock. -->
 	<expression name="musicosd_ready">!String.IsEmpty(Window(musicosd).Property(ready))</expression>
+	<!-- Under an info dialog, as the visualisation: hidden groups keep their lists, pictures and focus. -->
+	<expression name="musicosd_resting">$EXP[visualisation_rested] + $EXP[visualisation_under_info]</expression>
 	<!-- The helper's music properties hold the last song's values until the new one starts. -->
 	<expression name="musicosd_song_ready">String.IsEqual(Window(home).Property(player_songid),MusicPlayer.DBID)</expression>
 
@@ -486,9 +488,12 @@
 			</control>
 		</include>
 		<control type="group">
+			<visible>!$EXP[musicosd_resting]</visible>
 			<include content="ani_windowopen/close_fade1x">
 				<param name="fadeout" value="!$EXP[musicosd_stage_next]" />
 			</include>
+			<!-- After the WindowOpen fade, which would end the hold. -->
+			<include content="ani_cover_hold" />
 			<!-- As MusicOSD.xml's content: into the lyrics stage it goes at once. -->
 			<include content="ani_{type}_fade">
 				<param name="condition" value="$EXP[musicosd_stage_next]" />
