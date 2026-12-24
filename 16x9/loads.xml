@@ -6,6 +6,10 @@
 	<!-- Held 4x: art whose textures Home freed shows a no-fadetime twin until it fades. -->
 	<expression name="home_detour_landing">Control.IsVisible(5308)</expression>
 
+	<!-- A profile load holds this window; switch_done: Kodi's last skin reload is over. -->
+	<expression name="startup_switching">!String.IsEmpty(Window(home).Property(splash_held)) + String.IsEqual(System.StartupWindow,10000)</expression>
+	<expression name="switch_done">$EXP[startup_switching] + String.IsEqual(Window(home).Property(switch_step),2)</expression>
+
 	<!-- A normal start on Home. With a master lock, opening Videos could ask for a code. -->
 	<expression name="load_ahead_start">String.IsEmpty(Window(home).Property(splash_held)) + String.IsEqual(System.StartupWindow,10000) + String.IsEmpty(Window(home).Property(load_ahead_next)) + !System.HasLocks</expression>
 
@@ -184,6 +188,12 @@
 			<onload condition="!$EXP[search_landing] + String.IsEmpty(Control.GetLabel(4200).index(1)) + !String.IsEmpty(Window(home).Property(search_query))">ClearProperty(search_query,home)</onload>
 			<onload condition="!$EXP[search_landing]">ClearProperty(search_log,home)</onload>
 			<onload condition="$EXP[search_landing] + String.IsEmpty(Window(home).Property(search_log)) + !String.IsEmpty(Window(home).Property(search_query))">ClearProperty(search_query,home)</onload>
+			<!-- From Home, Search opens empty; only the helper can empty keyboard mode's edit. -->
+			<onload condition="Window.Previous(home)">ClearProperty(search_query,home)</onload>
+			<onload condition="Window.Previous(home)">ClearProperty(search_log,home)</onload>
+			<onload condition="Window.Previous(home) + !String.IsEmpty(Control.GetLabel(4200).index(1))">NotifyAll(script.copacetic.helper,set_edit?id=4200&amp;mode=clear)</onload>
+			<!-- The likely letters follow the query, here emptied or kept. -->
+			<onload condition="$EXP[search_landing]">NotifyAll(script.copacetic.helper,search_next?prefix=search_next&amp;slots=5)</onload>
 			<!-- Last, and quoted so a trailing space survives. -->
 			<onload>SetProperty(search_opened_query,"$INFO[Window(home).Property(search_query)]",home)</onload>
 			<onunload>ClearProperty(from_search_edit,home)</onunload>
