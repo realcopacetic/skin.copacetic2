@@ -200,12 +200,27 @@
 	<!-- Piers decodes background art per drawn size (scale and stretch alike), and a box under
 	     8 px asks for the full image: a sized preload gives the drawn size and sits off screen. -->
 	<include name="img_layout_preload">
+		<param name="colordiffuse" default="ffffffff" />
 		<param name="texture" />
 		<definition>
 			<control type="image">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<texture background="true">$PARAM[texture]</texture>
+				<texture background="true" colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<!-- Kodi sends a picture to the graphics chip when it first draws it, so one held off screen is sent on the press that shows it.
+	     Once the row rests, this draws a see-through 1 px edge of the pictures the next press shows. Each box must be the size it will show at. -->
+	<include name="grp_upload_ahead">
+		<definition>
+			<control type="group">
+				<left>1919</left>
+				<visible>[$PARAM[visible]] + $EXP[view_settled] + Control.HasFocus($PARAM[id]) + !Container($PARAM[id]).OnNext + !Container($PARAM[id]).OnPrevious</visible>
+				<animation effect="fade" start="100" end="100" time="0" delay="transition_3x">WindowOpen</animation>
+				<animation effect="fade" start="100" end="100" time="0" delay="transition_2x">Visible</animation>
 				<nested />
 			</control>
 		</definition>
