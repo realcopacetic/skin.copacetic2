@@ -77,23 +77,34 @@
 	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315) | Control.IsVisible(5317)</expression>
 	<!-- Held through a step to another artist (art_artist_stepping lasts the visit), so the painting's page never shows between two. -->
 	<expression name="artist_floor">$EXP[artist_shown] | !String.IsEmpty(Window(home).Property(art_artist_stepping))</expression>
-	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + Control.HasFocus(4611)</expression>
+	<!-- A step to another artist: asked for (art_artist_next, its id, or back for the one before); its page may leave once the next is in hand, or as btn_artist_step takes it. -->
+	<expression name="artist_next">!String.IsEmpty(Window(home).Property(art_artist_next))</expression>
+	<expression name="artist_leaving">$EXP[artist_next] + [Control.HasFocus(5353) | [String.IsEqual(Container(9305).ListItem.Property(params),Control.GetLabel(6928)) + !String.IsEmpty(Container(9305).ListItem.Property(art_name))]]</expression>
+	<!-- Back's step fades the tabs' page out as it was. -->
+	<expression name="artist_step_back">Control.HasFocus(5353) + String.IsEqual(Window(home).Property(art_artist_next),back)</expression>
+	<expression name="artist_information">$EXP[artist_ready] + Container(4611).HasFocus(1) + [Control.HasFocus(4611) | $EXP[artist_step_back]]</expression>
 	<expression name="artist_biography">$EXP[artist_ready] + Container(4611).HasFocus(2) + $EXP[artinfo_page_focus] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936)) + !String.IsEmpty(Container(9360).ListItem.Art(text))</expression>
 	<expression name="artist_band_row">$EXP[artist_ready] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
 	<expression name="artist_chips_reachable">$EXP[artist_biography] + $EXP[artist_band_row]</expression>
 	<expression name="artist_rails_ready">$EXP[artist_shown] + $EXP[artist_rail_any]</expression>
 
 	<!-- The page's backdrop, which the HUD glass follows: a rail's work over the portrait over the painting's blur. -->
-	<expression name="artist_backdrop_rail">$EXP[artist_shown] + Control.IsVisible(5316) + !String.IsEmpty(Container(9300).ListItem.Art(background))</expression>
-	<expression name="artist_backdrop_portrait">$EXP[artist_shown] + !String.IsEmpty(Container(9302).ListItem.Art(background))</expression>
+	<expression name="artist_backdrop_rail">$EXP[artist_floor] + Control.IsVisible(5354) + !String.IsEmpty(Container(9300).ListItem.Art(background))</expression>
+	<expression name="artist_backdrop_portrait">$EXP[artist_floor] + !String.IsEmpty(Container(9302).ListItem.Art(background))</expression>
 	<!-- A stepped-to artist with no portrait sits on black, so the glass is flat. -->
-	<expression name="artist_backdrop_plate">$EXP[artist_shown] + !String.IsEqual(Window(home).Property(art_artist),Window(home).Property(art_painting_artist))</expression>
+	<expression name="artist_backdrop_plate">$EXP[artist_floor] + !String.IsEqual(Window(home).Property(art_artist),Window(home).Property(art_painting_artist))</expression>
 
 	<variable name="texture_hud_glass_artist">
 		<value condition="$EXP[artist_backdrop_rail]">$INFO[Container(9300).ListItem.Art(background)]</value>
 		<value condition="$EXP[artist_backdrop_portrait]">$INFO[Container(9302).ListItem.Art(background)]</value>
 		<value condition="$EXP[artist_backdrop_plate]" />
 		<value>$INFO[Window(home).Property(background_blur_painting)]</value>
+	</variable>
+
+	<!-- The busy pill leaves a first open on the painting's blur it came in on. -->
+	<variable name="texture_busy_glass_artist">
+		<value condition="String.IsEmpty(Window(home).Property(art_artist_asked))">$INFO[Window(home).Property(background_blur_painting)]</value>
+		<value>$INFO[Control.GetLabel(6305)]</value>
 	</variable>
 
 	<variable name="darken_hud_glass_artist">
@@ -160,7 +171,7 @@
 		<value>serve?lists=$VAR[serve_lists_artist]&amp;follow=9000:9302&amp;mark=art_artist_moved&amp;window=11192</value>
 	</variable>
 
-	<expression name="artinfo_page_focus">Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]</expression>
+	<expression name="artinfo_page_focus">Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[artist_step_back] | $EXP[infoscreen_band_focus]</expression>
 
 	<variable name="params_textrenderer_artinfo">
 		<value>info=text&amp;text_font=plot&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280</value>
@@ -641,23 +652,12 @@
 		<ondown condition="$EXP[artist_chips_reachable] + $EXP[artist_rails_ready]">4609</ondown>
 		<ondown condition="$EXP[artist_rails_ready]">3600</ondown>
 		<ondown condition="$EXP[artist_chips_reachable]">4680</ondown>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3225).CurrentItem,1)">Control.Move(3225,$INFO[Container(3225).CurrentItem,-])</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3225).CurrentItem,1)">Control.Move(3225,1)</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3226).CurrentItem,1)">Control.Move(3226,$INFO[Container(3226).CurrentItem,-])</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3226).CurrentItem,1)">Control.Move(3226,1)</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3227).CurrentItem,1)">Control.Move(3227,$INFO[Container(3227).CurrentItem,-])</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back)) + Integer.IsGreater(Container(3227).CurrentItem,1)">Control.Move(3227,1)</onback>
-		<!-- Clears the outgoing token first, so Down waits for the new artist's answer. -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">ClearProperty(art_artist_moved,home)</onback>
-		<!-- Marks a step as asked, so timer 5317 can end the wait if no token comes. -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">SetProperty(art_artist_stepping,true,home)</onback>
-		<!-- The last row's cursor would match its blur for a frame as the next artist's row takes focus, and 5316 would hold it. Not cleared, as artist_rails_visited reads it. -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">SetProperty(artwork_cursor_primary,3225/,home)</onback>
-		<!-- An empty visit always stamps, so the next artist's row, on the same place, isn't held as this one's (visit_held_artist). -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">ClearProperty(artwork_visit,home)</onback>
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;ring=serve?lists=$VAR[serve_lists_artist]%26follow=9000:9302%26mark=art_artist_moved%26window=11192)</onback>
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">SetProperty(art_artist_next,back,home)</onback>
 		<!-- A bare control id consumes the Back press, as the info dialogs' tabs do. -->
-		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">4612</onback>
+		<onback condition="!String.IsEmpty(Window(home).Property(art_artist_back))">5353</onback>
+		<!-- Back to the tabs from a rail takes back a step still waiting for its artist; Kodi's own move, off a rail 5351 disabled, takes the step. -->
+		<onfocus condition="!Control.IsVisible(5351)">ClearProperty(art_artist_next,home)</onfocus>
+		<onfocus condition="Control.IsVisible(5351)">SetFocus(5353)</onfocus>
 		<!-- Rings the page on return from a rail, so a short or late rail is served now. -->
 		<onfocus condition="$EXP[artist_rails_visited] + $EXP[artist_answered]">NotifyAll(script.copacetic.helper,$VAR[ring_artist]&amp;is=$INFO[Window(home).Property(art_artist_moved)])</onfocus>
 	</include>
@@ -774,6 +774,10 @@
 				<visible>$EXP[artist_rails] + [$EXP[artist_rails_floor] | Control.IsVisible(5316)]</visible>
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
+			<!-- Held on through a step from a rail, so its blur goes straight to the next artist's. -->
+			<control type="group" id="5354">
+				<visible>Control.IsVisible(5316) | [Control.IsVisible(5354) + !$EXP[artist_shown] + $EXP[artist_floor]]</visible>
+			</control>
 		</include>
 	</include>
 
@@ -781,9 +785,10 @@
 	<include name="atr_widget_hide_artist">
 		<param name="id" />
 		<definition>
+			<!-- Disabled once a step's artist is in hand and the page has faded out (5351): Kodi then focuses the tabs, which take the step. -->
 			<!-- Always true: the rails' visible is an $EXP, which Kodi leaves unexpanded in this attribute. -->
 			<visible allowhiddenfocus="true">Integer.IsGreater(Container($PARAM[id]).NumItems,0) | Container($PARAM[id]).IsUpdating</visible>
-			<enable>$EXP[artist_rail_$PARAM[id]] | [!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating] | Control.HasFocus($PARAM[id])</enable>
+			<enable>[$EXP[artist_rail_$PARAM[id]] | [!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating] | Control.HasFocus($PARAM[id])] + !Control.IsVisible(5351)</enable>
 		</definition>
 	</include>
 
@@ -801,24 +806,53 @@
 		</definition>
 	</include>
 
+	<!-- Never drawn: holding focus 0.5x, as Back's page fades out, it moves the page to the artist asked for, or back to the one before. -->
+	<include name="btn_artist_step">
+		<definition>
+			<control type="button" id="5353">
+				<left>-10</left>
+				<width>1</width>
+				<height>1</height>
+				<texturefocus />
+				<texturenofocus />
+				<!-- A dialog opened over the fade takes the focus meant for the tabs: disabled, Kodi gives it them. -->
+				<enable>!Control.HasFocus(5353) | $EXP[artist_next]</enable>
+				<onback>noop</onback>
+				<!-- Clears the outgoing token first, so the tab row's focus doesn't ring the page and Down waits for the new artist's answer. -->
+				<onfocus>ClearProperty(art_artist_moved,home)</onfocus>
+				<!-- Marks a step as asked, so timer 5317 can end the wait if no token comes. -->
+				<onfocus>SetProperty(art_artist_stepping,true,home)</onfocus>
+				<!-- The last row's cursor would match its blur for a frame as the next artist's row takes focus, and 5316 would hold it. Not cleared, as artist_rails_visited reads it. -->
+				<onfocus>SetProperty(artwork_cursor_primary,3225/,home)</onfocus>
+				<!-- An empty visit always stamps, so the next artist's row, on the same place, isn't held as this one's (visit_held_artist). -->
+				<onfocus>ClearProperty(artwork_visit,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(art_artist_next),back)">NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;ring=serve?lists=$VAR[serve_lists_artist]%26follow=9000:9302%26mark=art_artist_moved%26window=11192)</onfocus>
+				<onfocus condition="!String.IsEqual(Window(home).Property(art_artist_next),back)">NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;qid=$INFO[Window(home).Property(art_artist_next)]&amp;ring=serve?lists=$VAR[serve_lists_artist]%26follow=9000:9302%26mark=art_artist_moved%26window=11192)</onfocus>
+				<!-- Back to item one, as Kodi keeps a list's place. -->
+				<onfocus condition="Integer.IsGreater(Container(3225).CurrentItem,1)">Control.Move(3225,$INFO[Container(3225).CurrentItem,-])</onfocus>
+				<onfocus condition="Integer.IsGreater(Container(3225).CurrentItem,1)">Control.Move(3225,1)</onfocus>
+				<onfocus condition="Integer.IsGreater(Container(3226).CurrentItem,1)">Control.Move(3226,$INFO[Container(3226).CurrentItem,-])</onfocus>
+				<onfocus condition="Integer.IsGreater(Container(3226).CurrentItem,1)">Control.Move(3226,1)</onfocus>
+				<onfocus condition="Integer.IsGreater(Container(3227).CurrentItem,1)">Control.Move(3227,$INFO[Container(3227).CurrentItem,-])</onfocus>
+				<onfocus condition="Integer.IsGreater(Container(3227).CurrentItem,1)">Control.Move(3227,1)</onfocus>
+				<onfocus>ClearProperty(art_artist_next,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(art_artist_next),back)">SetFocus(4611)</onfocus>
+				<onfocus condition="!String.IsEqual(Window(home).Property(art_artist_next),back)">SetFocus(4611,0,absolute)</onfocus>
+				<!-- Always held: run at once, the tabs' focus and this one would call each other for ever. -->
+				<animation effect="fade" start="100" end="100" time="transition_0.5x">Focus</animation>
+			</control>
+		</definition>
+	</include>
+
 	<include name="atr_widget_click_artist_hop">
 		<param name="id" />
 		<definition>
-			<!-- Cleared before the step's token, so the tab row's focus doesn't ring the page. -->
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">ClearProperty(art_artist_moved,home)</onclick>
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.Property(qid),Window(home).Property(art_artist))">SetProperty(art_artist_stepping,true,home)</onclick>
-			<onclick>NotifyAll(script.copacetic.helper,art_artist?prop=art_artist&amp;qid=$INFO[Container($PARAM[id]).ListItem.Property(qid)]&amp;ring=serve?lists=$VAR[serve_lists_artist]%26follow=9000:9302%26mark=art_artist_moved%26window=11192)</onclick>
-			<onclick>SetFocus(4611,0,absolute)</onclick>
-			<!-- As atr_artist_tab_actions' step. -->
-			<onclick>ClearProperty(artwork_visit,home)</onclick>
-			<onclick>SetProperty(artwork_cursor_primary,3225/,home)</onclick>
-			<!-- Back to item one, as Kodi keeps a list's place: after the rows reading the clicked item, off focus. -->
-			<onclick condition="Integer.IsGreater(Container(3225).CurrentItem,1)">Control.Move(3225,$INFO[Container(3225).CurrentItem,-])</onclick>
-			<onclick condition="Integer.IsGreater(Container(3225).CurrentItem,1)">Control.Move(3225,1)</onclick>
-			<onclick condition="Integer.IsGreater(Container(3226).CurrentItem,1)">Control.Move(3226,$INFO[Container(3226).CurrentItem,-])</onclick>
-			<onclick condition="Integer.IsGreater(Container(3226).CurrentItem,1)">Control.Move(3226,1)</onclick>
-			<onclick condition="Integer.IsGreater(Container(3227).CurrentItem,1)">Control.Move(3227,$INFO[Container(3227).CurrentItem,-])</onclick>
-			<onclick condition="Integer.IsGreater(Container(3227).CurrentItem,1)">Control.Move(3227,1)</onclick>
+			<!-- Asks for the artist and stays on this page meanwhile (artist_leaving). -->
+			<onclick>SetProperty(art_artist_next,$INFO[Container($PARAM[id]).ListItem.Property(qid)],home)</onclick>
+			<!-- Each press waits its own 6 s, under its own token, so one after a step given up asks again. -->
+			<onclick>Skin.TimerStart(artist_step_wait)</onclick>
+			<onclick>SetProperty(art_artist_asked,a$INFO[System.Time(hh:mm:ss)],home)</onclick>
+			<onclick>NotifyAll(script.copacetic.helper,serve?lists=9305:6928&amp;mark=art_artist_asked&amp;is=$INFO[Window(home).Property(art_artist_asked)]&amp;window=11192)</onclick>
 		</definition>
 	</include>
 </includes>
