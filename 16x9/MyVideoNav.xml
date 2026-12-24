@@ -1,33 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<window><!-- videos -->
-	<defaultcontrol always="true">50</defaultcontrol>
-	<menucontrol>3000</menucontrol>
-	<views>50,51,52,53,54,55,56,57,58</views>
+<!-- Experiment (24 Dec 2026): Movies in the Strip view, built again from nothing. Films only; not for main. -->
+<window>
+	<defaultcontrol always="true">54</defaultcontrol>
+	<views>54</views>
 	<backgroundcolor>squidink</backgroundcolor>
-	<onload condition="!Window.Previous(fullscreenvideo)">ClearProperty(videos_start,home)</onload>
-	<!-- Opened at a season with return, the season tabs' Back leaves from there (atr_season_tabs_back). -->
-	<onload condition="!Window.Previous(fullscreenvideo) + Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)">SetProperty(videos_start,$ESCINFO[Container.FolderPath],home)</onload>
-	<include content="atr_window_loads">
-		<param name="refresh_root" value="true" />
-		<param name="secondary" value="true" />
-		<param name="trailer" value="true" />
-		<param name="window" value="videos" />
-	</include>
 	<controls>
-		<!-- Hidden at start-up's load (Startup.xml): a WindowClose on any shown control would draw frames of this window. -->
+		<!-- What the helper's service reads and fills: the blur's params, and the list its answer lands in. -->
 		<control type="group">
-			<visible>String.IsEmpty(Window(home).Property(load_ahead))</visible>
-			<include content="tpl_window">
-				<param name="flags" value="true" />
-				<param name="multiart" value="true" />
-				<param name="nowplaying" value="false" />
-				<param name="progressbar" value="true" />
-				<param name="season_tabs" value="true" />
-				<param name="secondary" value="true" />
-				<param name="sets" value="true" />
-				<param name="trailer" value="true" />
-				<param name="window" value="videos" />
-			</include>
+			<visible>false</visible>
+			<control type="label" id="6930">
+				<label>info=artwork&amp;ahead=3&amp;focus_guard=$INFO[Container.CurrentItem]&amp;background_blur=true&amp;background_blur_radius=50&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,0,1920,1080&amp;background_darken_surface=blur&amp;background_ratio=5&amp;cursor_key=primary&amp;prop_key=9300&amp;background_source=ListItem.Art(poster)</label>
+			</control>
+		</control>
+		<control type="list" id="9300">
+			<itemlayout />
+			<focusedlayout />
+		</control>
+
+		<include content="light_backdrop">
+			<param name="darken" value="$INFO[Container(9300).ListItem.Art(background_darken)]" />
+			<param name="texture" value="$INFO[Container(9300).ListItem.Art(background)]" />
+		</include>
+
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="300" delay="300" tween="sine" easing="inout">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout">WindowClose</animation>
+
+			<!-- Header -->
+			<control type="image">
+				<left>36</left>
+				<top>51</top>
+				<width>48</width>
+				<height>48</height>
+				<texture colordiffuse="ghosted">icons/48/Ticket.png</texture>
+			</control>
+			<control type="label">
+				<left>120</left>
+				<top>45</top>
+				<width>900</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>info</font>
+				<textcolor>ghosted</textcolor>
+				<label>$LOCALIZE[342]</label>
+			</control>
+
+			<!-- The films -->
+			<control type="fixedlist" id="54">
+				<left>-525</left>
+				<top>180</top>
+				<width>3400</width>
+				<height>720</height>
+				<orientation>horizontal</orientation>
+				<focusposition>3</focusposition>
+				<scrolltime tween="sine" easing="inout">300</scrolltime>
+				<preloaditems>2</preloaditems>
+				<viewtype label="strip">wrap</viewtype>
+				<onleft>54</onleft>
+				<onright>54</onright>
+				<itemlayout width="415" height="720">
+					<include content="light_poster">
+						<param name="height" value="600" />
+						<param name="left" value="0" />
+						<param name="top" value="60" />
+						<param name="width" value="400" />
+						<animation effect="zoom" start="0,0,480,720" end="0,60,400,600" time="300" tween="sine" easing="inout" reversible="false">Unfocus</animation>
+					</include>
+				</itemlayout>
+				<focusedlayout width="495" height="720">
+					<include content="light_poster">
+						<param name="height" value="720" />
+						<param name="left" value="0" />
+						<param name="top" value="0" />
+						<param name="width" value="480" />
+						<animation effect="zoom" start="80,60,400,600" end="0,0,480,720" time="300" tween="sine" easing="inout" reversible="false">Focus</animation>
+					</include>
+					<include content="light_ring">
+						<param name="id" value="54" />
+						<param name="lists" value="9300:6930" />
+						<param name="mark" value="artwork_cursor_primary" />
+						<param name="more" value="" />
+					</include>
+				</focusedlayout>
+			</control>
+
+			<!-- Certificate -->
+			<control type="image">
+				<right>120</right>
+				<top>960</top>
+				<width>90</width>
+				<height>60</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="ghosted">$VAR[light_mpaa]</texture>
+				<fadetime>150</fadetime>
+			</control>
 		</control>
 	</controls>
 </window>
