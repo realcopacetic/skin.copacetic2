@@ -3,8 +3,8 @@
 	<!-- Reel in Videos, the lighter way: Kodi scrolls the row, and today's focus region draws the slot at rest. -->
 	<include name="light_reel_videos">
 		<definition>
-			<include content="light_reel_view" condition="$EXP[transition_reel_include_videos]" />
-			<!-- The zoom transition keeps today's view: it has no row to scroll. -->
+			<include content="light_reel_view" condition="!$EXP[transition_zoom_include_videos]" />
+			<!-- The zoom transition has no row to scroll. Today's view serves it, and the slide with it if a set-up uses both: Kodi keeps one list per id. -->
 			<include content="tpl_vues" condition="$EXP[transition_zoom_include_videos]">
 				<param name="addon_icon" value="true" />
 				<param name="folder_backing" value="false" />
@@ -13,8 +13,8 @@
 				<param name="layout" value="reel" />
 				<param name="nowplaying" value="false" />
 				<param name="secondary" value="true" />
-				<param name="view_visible" value="$EXP[layout_reel_view_videos] + $EXP[transition_zoom_visible_videos]" />
-				<param name="visible" value="$EXP[layout_reel_visible_videos] + $EXP[transition_zoom_visible_videos]" />
+				<param name="view_visible" value="$EXP[layout_reel_view_videos]" />
+				<param name="visible" value="$EXP[layout_reel_visible_videos]" />
 				<param name="window" value="videos" />
 			</include>
 		</definition>
@@ -39,6 +39,11 @@
 			</animation>
 			<control type="group">
 				<include content="efx_jumpbar_blank" />
+				<!-- Up until the neighbours have faded out. -->
+				<control type="group" id="5505">
+					<visible>![$EXP[reel_focus_lit]] + [$EXP[light_reel_held]]</visible>
+					<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+				</control>
 				<include content="light_reel_list" />
 				<include content="light_reel_focus" condition="$EXP[art_poster_include_reel_videos]">
 					<param name="art" value="poster" />
@@ -68,7 +73,6 @@
 			</control>
 		</include>
 	</include>
-	<expression name="light_reel_here">$EXP[layout_reel_visible_videos] + $EXP[transition_reel_visible_videos]</expression>
 	<!-- The row keeps its look through the second row's entry hold and the view menu's search. -->
 	<expression name="light_reel_held">Control.HasFocus(53) | $EXP[secondary_holding] | $EXP[viewmenu_hasfocus_search]</expression>
 	<!-- The slot is the row's while it moves, the focus region's at rest. -->
@@ -78,7 +82,7 @@
 
 	<include name="light_reel_list">
 		<control type="fixedlist" id="53">
-			<visible>$EXP[layout_reel_view_videos] + $EXP[transition_reel_visible_videos]</visible>
+			<visible>$EXP[layout_reel_view_videos]</visible>
 			<!-- 1080 out to the left and its items as far back in, as Kodi clips an item where it stands before light_reel_over's slide. -->
 			<left>-1080</left>
 			<top>0</top>
@@ -101,10 +105,14 @@
 			<include content="atr_info_return" />
 			<include content="atr_jumpbar_entry" />
 			<include content="ani_conditional_fade0x">
-				<param name="condition" value="$EXP[light_reel_here]" />
+				<param name="condition" value="$EXP[layout_reel_visible_videos]" />
 			</include>
 			<include content="ani_conditional_fade1x_delay1x">
-				<param name="condition" value="$EXP[light_reel_here]" />
+				<param name="condition" value="$EXP[layout_reel_visible_videos]" />
+			</include>
+			<!-- At rest it draws nothing, so a refresh, which makes new items with their fades still to run, doesn't show. -->
+			<include content="ani_conditional_fade0x">
+				<param name="condition" value="$EXP[light_reel_moving] | Control.IsVisible(5505)" />
 			</include>
 			<include content="efx_trailer_playing_hide" />
 			<include content="ani_fadediffuse_darken33">
@@ -163,22 +171,6 @@
 					<include content="light_reel_over">
 						<param name="over" value="$PARAM[over]" />
 					</include>
-					<!-- Drawn first, under the art. -->
-					<control type="group">
-						<left>9</left>
-						<top>9</top>
-						<width>$PARAM[width]</width>
-						<height>1062</height>
-						<include content="light_reel_arrive" />
-						<control type="group">
-							<right>-12</right>
-							<include content="img_ring">
-								<param name="cap" value="18" />
-								<param name="color" value="lemon_meringue" />
-								<param name="ring" value="borders/focus_1062" />
-							</include>
-						</control>
-					</control>
 					<control type="group">
 						<left>15</left>
 						<top>15</top>
@@ -187,6 +179,11 @@
 						<include content="ani_conditional_fade0x">
 							<param name="condition" value="$EXP[light_reel_moving]" />
 						</include>
+						<!-- Drawn first, under the art. -->
+						<control type="group">
+							<include content="light_reel_arrive" />
+							<include content="light_reel_ring" />
+						</control>
 						<!-- A focus resets only a control's first Unfocus animation, so each has one. 5504: it was bright when the press came. -->
 						<control type="group">
 							<animation effect="fadediffuse" start="ffffffff" end="ff808080" time="transition_1x" tween="sine" easing="inout" condition="Control.IsVisible(5504)">Unfocus</animation>
@@ -229,6 +226,20 @@
 		<animation effect="fade" start="100" end="0" time="0">Unfocus</animation>
 	</include>
 
+	<include name="light_reel_ring">
+		<control type="group">
+			<left>-6</left>
+			<right>-6</right>
+			<top>-6</top>
+			<bottom>-6</bottom>
+			<include content="img_ring">
+				<param name="cap" value="18" />
+				<param name="color" value="lemon_meringue" />
+				<param name="ring" value="borders/focus_1062" />
+			</include>
+		</control>
+	</include>
+
 	<include name="light_reel_title">
 		<definition>
 			<control type="label">
@@ -262,12 +273,33 @@
 	<!-- The slot at rest: the focused art with its extra artwork, and the second row, as tpl_reel. -->
 	<include name="light_reel_focus">
 		<definition>
+			<!-- The ring while the region holds the slot, under its art. -->
+			<control type="group">
+				<visible>$EXP[layout_reel_visible_videos] + $EXP[art_$PARAM[art]_visible_videos]</visible>
+				<left>15</left>
+				<top>15</top>
+				<width>$PARAM[width]</width>
+				<height>1050</height>
+				<include content="ani_conditional_fade1x_delay1x">
+					<param name="condition" value="$EXP[layout_reel_visible_videos] + $EXP[art_$PARAM[art]_visible_videos]" />
+				</include>
+				<include content="efx_trailer_playing_hide" />
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="![$EXP[light_reel_moving]]" />
+				</include>
+				<control type="group">
+					<include content="efx_reel_context_fade">
+						<param name="id" value="53" />
+					</include>
+					<include content="light_reel_ring" />
+				</control>
+			</control>
 			<include content="grp_art_anchor">
 				<param name="ani_visible" value="ani_conditional_fade1x_delay1x" />
 				<param name="height" value="1050" />
 				<param name="left" value="15" />
 				<param name="top" value="15" />
-				<param name="visible" value="$EXP[light_reel_here] + $EXP[art_$PARAM[art]_visible_videos]" />
+				<param name="visible" value="$EXP[layout_reel_visible_videos] + $EXP[art_$PARAM[art]_visible_videos]" />
 				<param name="width" value="$PARAM[width]" />
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="![$EXP[light_reel_moving]]" />
@@ -307,17 +339,17 @@
 				<param name="mask_top" value="0" />
 				<param name="mask_width" value="$PARAM[mask_width]" />
 				<param name="region" value="primary" />
-				<param name="view" value="$EXP[light_reel_here] + $EXP[art_$PARAM[art]_visible_videos]" />
-				<param name="visible" value="$EXP[light_reel_here] + $EXP[art_$PARAM[art]_visible_videos]" />
+				<param name="view" value="$EXP[layout_reel_visible_videos] + $EXP[art_$PARAM[art]_visible_videos]" />
+				<param name="visible" value="$EXP[layout_reel_visible_videos] + $EXP[art_$PARAM[art]_visible_videos]" />
 			</include>
 			<control type="group">
-				<visible>$EXP[light_reel_here] + $EXP[art_$PARAM[art]_visible_videos]</visible>
+				<visible>$EXP[layout_reel_visible_videos] + $EXP[art_$PARAM[art]_visible_videos]</visible>
 				<left>15</left>
 				<top>15</top>
 				<width>$PARAM[width]</width>
 				<height>1050</height>
 				<include content="ani_conditional_fade1x_delay1x">
-					<param name="condition" value="$EXP[light_reel_here] + $EXP[art_$PARAM[art]_visible_videos]" />
+					<param name="condition" value="$EXP[layout_reel_visible_videos] + $EXP[art_$PARAM[art]_visible_videos]" />
 				</include>
 				<include content="efx_trailer_playing_hide" />
 				<!-- The title, while the region holds the slot. -->
