@@ -9,6 +9,7 @@
 			<include content="atr_region_reset">
 				<param name="region" value="$PARAM[id]" />
 			</include>
+			<include content="atr_contextmenu_answer" condition="Window.Is(home)" />
 			<include content="atr_widget_click_$PARAM[click]">
 				<param name="id" value="$PARAM[id]" />
 			</include>
@@ -79,7 +80,7 @@
 	<include name="atr_widget_click_open_album">
 		<param name="condition" default="true" />
 		<definition>
-			<onclick condition="$PARAM[condition]">ActivateWindow(music,"musicdb://albums/$INFO[ListItem.DBID]/",return)</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + [$PARAM[condition]]">ActivateWindow(music,"musicdb://albums/$INFO[ListItem.DBID]/",return)</onclick>
 		</definition>
 	</include>
 
@@ -87,7 +88,7 @@
 		<param name="condition" default="true" />
 		<param name="id" />
 		<definition>
-			<onclick condition="$PARAM[condition]">NotifyAll(script.copacetic.helper,play_items?id=$PARAM[id]&amp;type=music&amp;method=from_here)</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,play_items?id=$PARAM[id]&amp;type=music&amp;method=from_here)</onclick>
 		</definition>
 	</include>
 
@@ -110,7 +111,7 @@
 	<include name="atr_widget_click_speed_dial">
 		<param name="id" />
 		<definition>
-			<onclick condition="String.IsEqual(Container($PARAM[id]).ListItem.DBType,song)">NotifyAll(script.copacetic.helper,start_mix?type=song&amp;id=$INFO[ListItem.DBID])</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + String.IsEqual(Container($PARAM[id]).ListItem.DBType,song)">NotifyAll(script.copacetic.helper,start_mix?type=song&amp;id=$INFO[ListItem.DBID])</onclick>
 		</definition>
 	</include>
 
@@ -118,7 +119,7 @@
 	<include name="atr_widget_click_daily_mix">
 		<param name="id" />
 		<definition>
-			<onclick>NotifyAll(script.copacetic.helper,start_mix?type=daily&amp;id=$INFO[Container($PARAM[id]).ListItem.Property(mix_genreid)])</onclick>
+			<onclick condition="!$EXP[contextmenu_asking]">NotifyAll(script.copacetic.helper,start_mix?type=daily&amp;id=$INFO[Container($PARAM[id]).ListItem.Property(mix_genreid)])</onclick>
 		</definition>
 	</include>
 
@@ -198,6 +199,8 @@
 		<definition>
 			<include content="btn_hidden_focus">
 				<param name="constructed" value="$PARAM[constructed]" />
+				<!-- Home's rows answer the menu as it opens (atr_contextmenu_answer). -->
+				<param name="contextmenu_stash" value="!Window.Is(home)" />
 				<param name="cursor_covered" value="$EXP[serve_covered_$PARAM[serve]]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="parallax" value="$PARAM[parallax]" />
