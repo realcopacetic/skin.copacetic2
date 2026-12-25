@@ -1,51 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- parallax_layer names the one layer that runs: na-nc, pa-pc, nf or pf. -->
+	<!-- parallax_layer names the one layer that runs: na-nc, pa-pc, or nf / pf with the letter it follows. -->
 	<expression name="parallax_active">!String.IsEmpty(Window(home).Property(parallax_layer))</expression>
+	<!-- The pacer copies the layer to parallax_cool, so while the two differ the last press is under 300 ms old. -->
+	<expression name="parallax_cooled">String.IsEmpty(Window(home).Property(parallax_layer)) | String.IsEqual(Window(home).Property(parallax_layer),Window(home).Property(parallax_cool))</expression>
+
+	<!-- Never the last channel used, which may still be scrolling back. -->
+	<variable name="parallax_letter">
+		<value condition="String.EndsWith(Window(home).Property(parallax_cool),a)">b</value>
+		<value condition="String.EndsWith(Window(home).Property(parallax_cool),b)">c</value>
+		<value>a</value>
+	</variable>
 
 	<!-- Clears on any focus loss, so a transition cut short can't hold its layers up or replay on return. -->
 	<include name="atr_parallax_unfocus">
 		<onunfocus>ClearProperty(parallax_layer,home)</onunfocus>
-		<onunfocus>ClearProperty(parallax_hot,home)</onunfocus>
-		<onunfocus>ClearProperty(parallax_armed,home)</onunfocus>
 	</include>
 
 	<include name="atr_parallax_unload">
 		<definition>
 			<onunload>ClearProperty(parallax_layer,home)</onunload>
-			<onunload>ClearProperty(parallax_hot,home)</onunload>
-			<onunload>ClearProperty(parallax_armed,home)</onunload>
-			<onunload>ClearProperty(parallax_next_p,home)</onunload>
-			<onunload>ClearProperty(parallax_next_n,home)</onunload>
+			<onunload>ClearProperty(parallax_cool,home)</onunload>
 		</definition>
 	</include>
 
 	<!-- An info dialog over Home leaves Home's rail focused, so clear on opening or a wipe in flight plays on it. -->
 	<include name="atr_parallax_dialog_load">
 		<onload>ClearProperty(parallax_layer,home)</onload>
-		<onload>ClearProperty(parallax_hot,home)</onload>
-		<onload>ClearProperty(parallax_armed,home)</onload>
 	</include>
 
 	<!-- Every condition here reads the state from before this press. -->
 	<include name="atr_parallax_select">
 		<definition>
-			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious]">SetProperty(parallax_hot,1,home)</onfocus>
-			<onfocus condition="[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_armed,1,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnNext + !String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_layer,nf,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnPrevious + !String.IsEmpty(Window(home).Property(parallax_hot))">SetProperty(parallax_layer,pf,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">SetProperty(parallax_layer,na,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_n)) | String.IsEqual(Window(home).Property(parallax_next_n),a)]">SetProperty(parallax_next_n,b,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">SetProperty(parallax_layer,nb,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),b)">SetProperty(parallax_next_n,c,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">SetProperty(parallax_layer,nc,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnNext + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_n),c)">SetProperty(parallax_next_n,a,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">SetProperty(parallax_layer,pa,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + [String.IsEmpty(Window(home).Property(parallax_next_p)) | String.IsEqual(Window(home).Property(parallax_next_p),a)]">SetProperty(parallax_next_p,b,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">SetProperty(parallax_layer,pb,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),b)">SetProperty(parallax_next_p,c,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">SetProperty(parallax_layer,pc,home)</onfocus>
-			<onfocus condition="Container($PARAM[id]).OnPrevious + String.IsEmpty(Window(home).Property(parallax_hot)) + String.IsEqual(Window(home).Property(parallax_next_p),c)">SetProperty(parallax_next_p,a,home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + $EXP[parallax_cooled]">SetProperty(parallax_layer,n$VAR[parallax_letter],home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + $EXP[parallax_cooled]">SetProperty(parallax_layer,p$VAR[parallax_letter],home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnNext + !$EXP[parallax_cooled] + !String.StartsWith(Window(home).Property(parallax_layer),nf)">SetProperty(parallax_layer,nf$VAR[parallax_letter],home)</onfocus>
+			<onfocus condition="Container($PARAM[id]).OnPrevious + !$EXP[parallax_cooled] + !String.StartsWith(Window(home).Property(parallax_layer),pf)">SetProperty(parallax_layer,pf$VAR[parallax_letter],home)</onfocus>
 		</definition>
 	</include>
 
@@ -65,13 +55,12 @@
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),pa)">PageDown($PARAM[id]911)</onfocus>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),pb)">PageDown($PARAM[id]913)</onfocus>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),pc)">PageDown($PARAM[id]915)</onfocus>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),na)">PageDown($PARAM[id]921)</onfocus>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),nb)">PageDown($PARAM[id]923)</onfocus>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed)) + String.IsEqual(Window(home).Property(parallax_layer),nc)">PageDown($PARAM[id]925)</onfocus>
-				<onfocus>ClearProperty(parallax_armed,home)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(parallax_layer),pa)">PageDown($PARAM[id]911)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(parallax_layer),pb)">PageDown($PARAM[id]913)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(parallax_layer),pc)">PageDown($PARAM[id]915)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(parallax_layer),na)">PageDown($PARAM[id]921)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(parallax_layer),nb)">PageDown($PARAM[id]923)</onfocus>
+				<onfocus condition="String.IsEqual(Window(home).Property(parallax_layer),nc)">PageDown($PARAM[id]925)</onfocus>
 				<!-- 20 ms is a look value: how long the scroll lags the slide. More, and the old art lurches with the press. -->
 				<animation effect="slide" end="0,0" time="20" reversible="false">Focus</animation>
 			</control>
@@ -82,8 +71,8 @@
 		<definition>
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus>ClearProperty(parallax_hot,home)</onfocus>
-				<!-- 300 ms after the last press clears parallax_hot; undershooting it corrupts the transition. -->
+				<onfocus condition="!$EXP[parallax_cooled]">SetProperty(parallax_cool,$INFO[Window(home).Property(parallax_layer)],home)</onfocus>
+				<!-- 300 ms after the last press; undershooting it corrupts the transition. -->
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Focus</animation>
 			</control>
 		</definition>
@@ -94,8 +83,6 @@
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_layer))">ClearProperty(parallax_layer,home)</onfocus>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_hot))">ClearProperty(parallax_hot,home)</onfocus>
-				<onfocus condition="!String.IsEmpty(Window(home).Property(parallax_armed))">ClearProperty(parallax_armed,home)</onfocus>
 				<!-- 525 ms outlasts fire plus scrolltime (about 475) on most presses; the idle gate's hold covers the rest. -->
 				<animation effect="slide" end="0,0" time="transition_1.75x" reversible="false">Focus</animation>
 			</control>
@@ -276,16 +263,16 @@
 				<visible>true</visible>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<animation effect="fade" start="100" end="0" time="0" condition="[!String.IsEqual(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]] | [String.IsEqual(Window(home).Property(parallax_layer),$PARAM[dir]f) + [Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious]] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
-				<animation effect="slide" start="0" end="$PARAM[end]" time="transition_1x" tween="quadratic" easing="out" condition="String.IsEqual(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="0" condition="[!String.StartsWith(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]] | [String.StartsWith(Window(home).Property(parallax_layer),$PARAM[dir]f) + [Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious]] | $EXP[jumpbar_hasfocus]" reversible="false">Conditional</animation>
+				<animation effect="slide" start="0" end="$PARAM[end]" time="transition_1x" tween="quadratic" easing="out" condition="String.StartsWith(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
 				<include content="img_art">
 					<param name="texture" value="$PARAM[texture]" />
-					<animation effect="fadediffuse" end="ff323232" time="transition_1x" tween="quadratic" easing="out" condition="String.IsEqual(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1x" tween="quadratic" easing="out" condition="String.StartsWith(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
 				</include>
 				<include content="img_multiart_unfocused" condition="$EXP[multiart_window]">
 					<param name="ani" value="ani_hidden_fade0x" />
 					<param name="visible" value="[[Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + Control.IsVisible(6963)] | [![Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious] + !String.IsEmpty(Container(9300).ListItem.Art(multiart)) + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/) + [String.IsEqual(Container(9300).ListItem.Property(next_pos),Container($PARAM[id]).CurrentItem) | String.IsEqual(Container(9300).ListItem.Property(previous_pos),Container($PARAM[id]).CurrentItem)]]" />
-					<animation effect="fadediffuse" end="ff323232" time="transition_1x" tween="quadratic" easing="out" condition="String.IsEqual(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
+					<animation effect="fadediffuse" end="ff323232" time="transition_1x" tween="quadratic" easing="out" condition="String.StartsWith(Window(home).Property(parallax_layer),$PARAM[dir]f) + !Container($PARAM[id]).$PARAM[pulse]" reversible="false">Conditional</animation>
 				</include>
 			</control>
 		</definition>
