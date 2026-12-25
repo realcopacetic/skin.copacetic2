@@ -62,10 +62,12 @@
 	<include name="atr_artwork_cursor">
 		<param name="covered" />
 		<param name="cursor" />
+		<param name="hold" />
 		<definition>
 			<!-- A move's cursor carries its own stamp, so it writes one property, not the visit too. -->
 			<onfocus condition="![$PARAM[covered]] + [Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext]">SetProperty(artwork_cursor_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[System.Time(hh:mm:ss)]$INFO[Window(home).Property(LastScroll)]$INFO[Window(home).Property(artwork_holds)],home)</onfocus>
-			<onfocus condition="![$PARAM[covered]] + ![Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext]">SetProperty(artwork_cursor_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
+			<!-- Back with the visit held, on the item 9300 was served for, it stands: rewritten, the art would leave and come again. -->
+			<onfocus condition="![$PARAM[covered]] + ![Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext] + ![[[$PARAM[hold]] | !String.IsEmpty(Window(home).Property(from_tab_$PARAM[id])) | !String.IsEmpty(Window(home).Property(from_search_edit)) | !String.IsEmpty(Window(home).Property(from_interlude))] + !String.IsEmpty(Container(9300).ListItem.Property(identity)) + String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_$PARAM[cursor])) + String.IsEqual(Container(9300).ListItem.Property(current_pos),Container($PARAM[id]).CurrentItem)]">SetProperty(artwork_cursor_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
 			<!-- A layout rebuilt under the info dialog writes the cursor its close restores (atr_infoscreen_loads). -->
 			<onfocus condition="$PARAM[covered]">SetProperty(moved_from_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
 			<!-- An arrival ends the last move's token, so a served list bound for it no longer reads as current. -->
