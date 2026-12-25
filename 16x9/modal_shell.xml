@@ -204,14 +204,19 @@
 		the row's own window with the item to hand. The row's name for its window holds only while it has the focus, as a Select anywhere else would
 		press what it met. Home's own stays, as Home's row keeps the focus under a dialog. -->
 	<expression name="contextmenu_asking">!String.IsEmpty(Window(home).Property(contextmenu_ask))</expression>
-	<expression name="contextmenu_ask_home">!String.IsEmpty(Window(home).Property(contextmenu_row)) + Window.IsActive(home) + !$EXP[info_dialog_visible] + !Window.IsVisible(musicosd)</expression>
-	<expression name="contextmenu_ask_info">!String.IsEmpty(Window(home).Property(contextmenu_row_info)) + [Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation)]</expression>
+	<expression name="contextmenu_ask_home">!String.IsEmpty(Window(home).Property(contextmenu_row)) + Window.IsActive(home) + !$EXP[info_dialog_visible] + !Window.IsVisible(musicosd) + String.IsEmpty(Window(home).Property(infoscreen_play))</expression>
+	<expression name="contextmenu_ask_info">!String.IsEmpty(Window(home).Property(contextmenu_row_info)) + [Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation)] + !Window.IsVisible(songinformation)</expression>
 
 	<include name="atr_contextmenu_ask">
 		<onload condition="$EXP[contextmenu_ask_home] | $EXP[contextmenu_ask_info]">SetProperty(contextmenu_ask,1,home)</onload>
 		<onload condition="$EXP[contextmenu_ask_home]">Action(Select,home)</onload>
 		<onload condition="$EXP[contextmenu_ask_info]">Action(Select,$INFO[Window(home).Property(contextmenu_row_info)])</onload>
 		<onload>ClearProperty(contextmenu_ask,home)</onload>
+	</include>
+
+	<!-- Not song info's close: the music info row under it keeps the focus. -->
+	<include name="atr_contextmenu_row_clear">
+		<onunload condition="!String.IsEmpty(Window(home).Property(contextmenu_row_info))">ClearProperty(contextmenu_row_info,home)</onunload>
 	</include>
 
 	<!-- With this on a row, its every other onclick needs !contextmenu_asking. -->
