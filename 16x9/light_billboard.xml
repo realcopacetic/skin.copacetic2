@@ -1,7 +1,325 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Billboard in Videos, the lighter way: not built yet. Its list keeps today's id, 51. -->
+	<!-- Billboard in Videos, the lighter way: today's list (51), parallax and effects, with each part that isn't showing at rest. -->
 	<include name="light_billboard_videos">
-		<control type="group" />
+		<control type="group">
+			<visible>$EXP[layout_billboard_visible_videos]</visible>
+			<!-- A last look on the way out, or 6300 stays "visible" here and the helper measures the wrong art. -->
+			<include content="efx_hidden_one_frame" />
+			<control type="group">
+				<include content="ani_light_vue" />
+				<control type="group">
+					<include content="efx_jumpbar_blank" />
+					<include content="light_billboard_art" />
+					<control type="group">
+						<include content="ani_conditional_fade1x_delay1x">
+							<param name="condition" value="$EXP[layout_billboard_visible_videos]" />
+						</include>
+						<include content="efx_trailer_playing_hide" />
+						<include content="light_billboard_body" />
+					</control>
+					<include content="grp_upload_ahead">
+						<param name="id" value="51" />
+						<param name="visible" value="!$EXP[parallax_active]" />
+						<include content="img_layout_preload">
+							<param name="colordiffuse" value="00ffffff" />
+							<param name="height" value="1080" />
+							<param name="texture" value="$VAR[texture_primary_fanart_wrap1]" />
+							<param name="width" value="1920" />
+						</include>
+					</include>
+				</control>
+				<include content="ctn_billboard">
+					<param name="id" value="51" />
+					<param name="visible" value="$EXP[layout_billboard_view_videos]" />
+					<param name="window" value="videos" />
+				</include>
+			</control>
+		</control>
+	</include>
+
+	<!-- As tpl_vues: out while a level or a season tab switches, in once the first picture is served. -->
+	<include name="ani_light_vue">
+		<include content="ani_conditional_fade1x">
+			<param name="condition" value="!$EXP[level_switching]" />
+		</include>
+		<include content="efx_widget_conditional">
+			<param name="condition" value="!$EXP[season_tabs_stepping] + !Control.IsVisible(5003) + !$EXP[first_open_hold]" />
+		</include>
+		<animation effect="fade" start="0" end="100" time="transition_1.333x" tween="sine" easing="inout" condition="!$EXP[first_open_hold]" reversible="false">Conditional</animation>
+	</include>
+
+	<!-- The picture, and under it the rail's: Down scrolls from one to the other. -->
+	<include name="light_billboard_art">
+		<include content="grp_art_anchor">
+			<param name="ani_visible" value="ani_conditional_fade1x_delay1x" />
+			<param name="height" value="1080" />
+			<param name="left" value="0" />
+			<param name="top" value="0" />
+			<param name="visible" value="$EXP[layout_billboard_visible_videos]" />
+			<param name="width" value="1920" />
+			<include content="efx_kenburns_fullscreen">
+				<param name="gate" value="$EXP[layout_billboard_visible_videos] + $EXP[view_settled] + !Container.Content(addons)" />
+			</include>
+			<include content="tpl_focus_region">
+				<param name="height" value="1080" />
+				<param name="orientation" value="vertical" />
+				<param name="secondary" value="false" />
+				<param name="width" value="1920" />
+				<include content="light_fanart_picture">
+					<param name="darken" value="true" />
+					<param name="darken_condition" value="String.StartsWith(Container(9300).ListItem.Property(identity),51/) | $EXP[art_serve_secondary] | String.IsEmpty(Container(9300).ListItem.Property(identity))" />
+					<param name="diffuse" value="common/white" />
+					<param name="height" value="1080" />
+					<param name="id" value="51" />
+					<param name="multiart" value="!$EXP[parallax_active] + Control.IsVisible(6963)" />
+					<param name="stub" value="primary_fanart" />
+					<param name="width" value="1920" />
+					<include content="btn_secondary_redirect" />
+				</include>
+				<include content="light_fanart_secondary">
+					<param name="center" value="960" />
+					<param name="darken" value="true" />
+					<param name="diffuse" value="common/white" />
+					<param name="height" value="1080" />
+					<param name="width" value="1920" />
+				</include>
+			</include>
+			<include content="blk_parallax_transition" condition="$EXP[effects_parallax]">
+				<param name="darken_condition" value="String.StartsWith(Container(9300).ListItem.Property(identity),51/) | $EXP[art_serve_secondary] | String.IsEmpty(Container(9300).ListItem.Property(identity))" />
+				<param name="efx_art_darken" value="true" />
+				<param name="floor" value="$VAR[texture_primary_fanart0]" />
+				<param name="id" value="51" />
+				<param name="outgoing_next" value="$VAR[texture_primary_fanart_wrap-1]" />
+				<param name="outgoing_prev" value="$VAR[texture_primary_fanart_wrap1]" />
+				<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+			</include>
+		</include>
+	</include>
+
+	<!-- As tpl_art_focused, but the slides of extra artwork and the stand-in icon rest until an item has them. Panorama's too. -->
+	<include name="light_fanart_picture">
+		<param name="bands" default="false" />
+		<param name="darken" default="false" />
+		<param name="darken_condition" default="true" />
+		<definition>
+			<include content="grp_icon">
+				<param name="height" value="$PARAM[height]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="position" value="0" />
+				<param name="visible" value="true" />
+				<param name="width" value="$PARAM[width]" />
+				<include content="img_art_base">
+					<param name="ani_dim" value="ani_fadediffuse_darken50_hold" />
+					<param name="ani_dim_condition" value="false" />
+					<param name="darken_condition" value="$PARAM[darken_condition]" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="efx_art_darken" value="$PARAM[darken]" />
+					<param name="multiart" value="$PARAM[multiart]" />
+					<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+					<param name="texture_stub" value="$PARAM[stub]" />
+				</include>
+				<control type="group">
+					<visible>!String.IsEmpty(Container(9300).ListItem.Art(multiart))</visible>
+					<include content="efx_hidden_one_frame" />
+					<include content="img_multiart_focused">
+						<param name="diffuse" value="$PARAM[diffuse]" />
+						<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+						<param name="visible" value="!String.IsEmpty(Container(9300).ListItem.Art(multiart)) + [$PARAM[multiart]] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
+						<include content="efx_multiart_darken" condition="$PARAM[darken]" />
+					</include>
+				</control>
+				<include content="blk_blur_bands" condition="$PARAM[bands] + !$EXP[effects_label_under]">
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="fade" value="String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
+					<param name="id" value="$PARAM[bands_id]" />
+					<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+					<param name="visible" value="[$PARAM[bands_visible]] + String.StartsWith(Container(9300).ListItem.Property(identity),$PARAM[id]/)" />
+				</include>
+				<include content="light_fanart_icon">
+					<param name="id" value="$PARAM[id]" />
+					<param name="position" value="0" />
+					<param name="stub" value="$PARAM[stub]" />
+				</include>
+				<nested />
+				<control type="group">
+					<visible>Container.Content(addons)</visible>
+					<include content="img_addon_plate_true">
+						<param name="diffuse" value="$PARAM[diffuse]" />
+						<param name="fade" value="false" />
+					</include>
+				</control>
+			</include>
+		</definition>
+	</include>
+
+	<!-- The stand-in icon: every item with one has no fanart (texture_primary_fanart_fallback). -->
+	<include name="light_fanart_icon">
+		<definition>
+			<control type="group">
+				<visible>String.IsEmpty(Container($PARAM[id]).ListItemNoWrap($PARAM[position]).Art(fanart)) | Container.Content(addons)</visible>
+				<include content="blk_nowplaying_berth">
+					<param name="addon_icon" value="true" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="nowplaying" value="false" />
+					<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+					<param name="position" value="$PARAM[position]" />
+					<param name="texture_stub" value="$PARAM[stub]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- As blk_secondary_art: the rail's picture, below the view's own. Its moves rest until it's on screen or coming and going. -->
+	<include name="light_fanart_secondary">
+		<param name="bands" default="false" />
+		<param name="darken" default="false" />
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<include content="light_fanart_picture">
+					<param name="bands" value="$PARAM[bands]" />
+					<param name="bands_id" value="$PARAM[bands_id]" />
+					<param name="bands_visible" value="$EXP[artwork_current_secondary] + $EXP[ready_typewriter_secondary_0] + !$EXP[container_scrolling_secondary]" />
+					<param name="darken" value="$PARAM[darken]" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="height" value="$PARAM[height]" />
+					<param name="id" value="3100" />
+					<param name="multiart" value="$EXP[multiart_current_secondary] | [$EXP[container_scrolling_secondary] + !Container(3100).OnPrevious + !Container(3100).OnNext + !String.IsEmpty(Container(9300).ListItem.Art(multiart)) + $EXP[art_serve_secondary] + [String.IsEqual(Container(9300).ListItem.Property(next_pos),Container(3100).CurrentItem) | String.IsEqual(Container(9300).ListItem.Property(previous_pos),Container(3100).CurrentItem)]]" />
+					<param name="stub" value="secondary_fanart_base" />
+					<param name="width" value="$PARAM[width]" />
+					<control type="button" id="4101">
+						<visible allowhiddenfocus="true">false</visible>
+						<hitrect x="0" y="0" w="-1" h="-1" />
+						<include content="atr_region_reset">
+							<param name="region" value="secondary" />
+						</include>
+						<onfocus>SetFocus(3100,0)</onfocus>
+					</control>
+				</include>
+				<control type="group">
+					<visible>$EXP[container_hasfocus_secondary] | Control.IsVisible(6960) | Control.IsVisible(6984)</visible>
+					<include content="efx_hidden_one_frame" />
+					<include content="tpl_art_transition">
+						<param name="addon_icon" value="true" />
+						<param name="diffuse" value="$PARAM[diffuse]" />
+						<param name="efx_art_darken" value="$PARAM[darken]" />
+						<param name="id" value="3100" />
+						<param name="landing_suppressed" value="false" />
+						<param name="nowplaying" value="false" />
+						<param name="orientation" value="vertical" />
+						<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+						<param name="region" value="secondary" />
+						<param name="texture_prefix" value="secondary" />
+						<param name="texture_probe_destination" value="6303" />
+						<param name="texture_probe_source" value="6304" />
+						<param name="texture_stub" value="secondary_fanart" />
+						<param name="zoom_center_next" value="$PARAM[center],0" />
+						<param name="zoom_center_prev" value="$PARAM[center],$PARAM[height]" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- As blk_identity_body_bottom, but the logo in the middle and the text at the left are two lists, and only one works. -->
+	<!-- Both rest from a press until the new item's art is in: every part waits for it anyway. -->
+	<include name="light_billboard_body">
+		<control type="group">
+			<visible>Control.IsVisible(6361)</visible>
+			<include content="efx_hidden_one_frame" />
+			<include content="grp_spotlight_window">
+				<param name="window" value="videos" />
+				<include content="ani_conditional_viewmenu" />
+				<control type="group">
+					<visible>![$EXP[light_billboard_slid]]</visible>
+					<include content="efx_hidden_one_frame" />
+					<control type="grouplist">
+						<include content="atr_light_billboard_body" />
+						<centerleft>50%</centerleft>
+						<include content="light_billboard_meta">
+							<param name="align" value="center" />
+							<param name="width" value="840" />
+							<param name="width_liked" value="807" />
+						</include>
+						<include content="img_clearlogo">
+							<param name="align" value="center" />
+							<param name="height" value="200" />
+							<param name="id" value="4044" />
+							<param name="visible" value="Control.IsVisible(6361) + ![$EXP[light_billboard_slid]]" />
+							<param name="width" value="840" />
+							<include content="efx_txt_entrance_conditional">
+								<param name="condition" value="$EXP[spotlight_body_ready_videos]" />
+							</include>
+						</include>
+					</control>
+				</control>
+				<control type="group">
+					<visible>$EXP[light_billboard_slid]</visible>
+					<include content="efx_hidden_one_frame" />
+					<control type="grouplist">
+						<include content="atr_light_billboard_body" />
+						<left>120</left>
+						<include content="light_billboard_meta">
+							<param name="align" value="left" />
+							<param name="width" value="720" />
+							<param name="width_liked" value="687" />
+						</include>
+						<include content="blk_identity">
+							<param name="clearlogo" value="$EXP[billboard_clearlogo_videos]" />
+							<param name="clearlogo_height" value="200" />
+							<param name="clearlogo_id" value="4043" />
+							<param name="clearlogo_present" value="$EXP[art_clearlogo_present_probe_videos]" />
+							<param name="entrance" value="efx_txt_entrance_conditional" />
+							<param name="entrance_on" value="$EXP[spotlight_body_ready_videos]" />
+							<param name="identity_label" value="$VAR[label_identity_truncated]" />
+							<param name="text_width" value="720" />
+							<param name="textcolor" value="ghosted" />
+							<param name="visible" value="Control.IsVisible(6361)" />
+							<param name="width" value="840" />
+						</include>
+						<include content="txt_textbox">
+							<param name="height_max" value="143" />
+							<param name="height_min" value="30" />
+							<param name="label" value="$VAR[label_plot_only]" />
+							<param name="visible" value="$EXP[billboard_body_visible_videos] + $EXP[probe_plot_only]" />
+							<width>720</width>
+							<include content="efx_txt_entrance_conditional_delay0.5x">
+								<param name="condition" value="$EXP[spotlight_body_ready_videos]" />
+							</include>
+						</include>
+					</control>
+				</control>
+			</include>
+		</control>
+	</include>
+
+	<!-- The text sits at the left under a title or a plot, and in the middle under a lone logo. -->
+	<expression name="light_billboard_slid">$EXP[billboard_body_visible_videos] | ![$EXP[billboard_clearlogo_videos] + $EXP[art_clearlogo_present_probe_videos]]</expression>
+
+	<include name="atr_light_billboard_body">
+		<bottom>90</bottom>
+		<width>840</width>
+		<height>600</height>
+		<orientation>vertical</orientation>
+		<align>right</align>
+		<itemgap>30</itemgap>
+		<!-- Keeps the title's top -11 (atr_title_identity_line). -->
+		<usecontrolcoords>true</usecontrolcoords>
+	</include>
+
+	<include name="light_billboard_meta">
+		<definition>
+			<include content="grp_identity_meta">
+				<param name="align" value="$PARAM[align]" />
+				<param name="entrance" value="ani_conditional_fade1x" />
+				<param name="entrance_on" value="$EXP[spotlight_body_ready_videos]" />
+				<param name="label" value="$VAR[label_meta_inline]" />
+				<param name="textcolor" value="ghosted75" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="width_liked" value="$PARAM[width_liked]" />
+			</include>
+		</definition>
 	</include>
 </includes>
