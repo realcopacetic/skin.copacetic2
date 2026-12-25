@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<!-- Kodi takes Back on Home to full screen while anything plays; the unload notes it, so Home reopens unchanged. -->
-	<expression name="home_detour">$EXP[trailer_detour] | $EXP[trailer_detour_paused] | $EXP[music_detour]</expression>
+	<expression name="home_detour">$EXP[trailer_detour] | $EXP[trailer_detour_paused] | $EXP[music_detour] | $EXP[ahead_detour]</expression>
+	<!-- The timer load_ahead opens Search or Music only to read it, then Home again in the same frame. -->
+	<expression name="ahead_detour">!String.IsEmpty(Window(home).Property(load_ahead))</expression>
+	<expression name="ahead_detour_return">String.IsEqual(Window(home).Property(home_detour),load_ahead)</expression>
 	<expression name="home_detour_return">!String.IsEmpty(Window(home).Property(home_detour))</expression>
 	<!-- Held 4x: art whose textures Home freed shows a no-fadetime twin until it fades. -->
 	<expression name="home_detour_landing">Control.IsVisible(5308)</expression>
@@ -97,7 +100,7 @@
 			<!-- Home without Back leaves the chip's listing for good. -->
 			<onload condition="!String.IsEmpty(Window(home).Property(info_return))">ClearProperty(info_return,home)</onload>
 			<!-- Measured on the sharp fanart: one slideshow_darken fits the slide and its blur. -->
-			<onload>SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_menu]",home)</onload>
+			<onload condition="!$EXP[ahead_detour_return]">SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_menu]",home)</onload>
 			<!-- The item's blur, settled (5307), hides the slideshow, so the helper leaves the slide be. The menu and the header keep 5307 from a rail (backstage_slideshow, spelled out as $EXP can't go in an action). -->
 			<onload>SetProperty(slideshow_covered,Control.IsVisible(5307) + ![Control.HasFocus(3000) | Control.HasFocus(3299) | Control.HasFocus(3700) | Control.HasFocus(3710) | Control.HasFocus(3711) | Control.HasFocus(3712) | Control.HasFocus(3713) | Control.HasFocus(3714) | Control.HasFocus(4300)],home)</onload>
 			<!-- With a plain backdrop only Home shows the slideshow, so the helper holds it elsewhere. -->
@@ -107,7 +110,7 @@
 			<!-- Not on the detour's return, where a new seed would reshuffle the random rails. -->
 			<onload condition="!$EXP[home_detour_return]">RunScript(script.copacetic.helper,action=roll_seed,prop=random_seed,genres=movie:$VAR[random_genre_slots_movie]|tvshow:$VAR[random_genre_slots_tvshow],"folders=$INFO[Skin.String(library_folders)]",folders_mode=$INFO[Skin.String(library_folders_mode)],folders_rule=library_folders_rule)</onload>
 			<!-- Home reopens on its last control, so off the screensaver or back from an off-rail detour it goes to the menu. -->
-			<onload condition="Control.HasFocus(4300) | $EXP[music_detour_return] | String.IsEqual(Window(home).Property(home_detour),trailer_menu)">SetFocus(3000)</onload>
+			<onload condition="[Control.HasFocus(4300) + !$EXP[ahead_detour_return]] | $EXP[music_detour_return] | String.IsEqual(Window(home).Property(home_detour),trailer_menu)">SetFocus(3000)</onload>
 			<!-- Home can land on its menu with a hold set, and no serve ends it before a rail. -->
 			<onload condition="$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onload>
 			<onload condition="$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(blur_hold_darken))">ClearProperty(blur_hold_darken,home)</onload>
@@ -122,7 +125,7 @@
 			<include content="atr_tab_unloads_home" />
 			<onunload condition="$EXP[backstage_slideshow]">SetProperty(home_slideshow,1,home)</onunload>
 			<onunload condition="!$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(home_slideshow))">ClearProperty(home_slideshow,home)</onunload>
-			<onunload>SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_away]",home)</onunload>
+			<onunload condition="!$EXP[ahead_detour]">SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_away]",home)</onunload>
 			<onunload condition="$EXP[effects_plain_backdrop]">SetProperty(slideshow_hold,true,home)</onunload>
 			<include content="atr_home_detour" />
 		</definition>
@@ -130,11 +133,12 @@
 
 	<include name="atr_home_detour">
 		<onload condition="$EXP[home_detour_return]">ClearProperty(home_detour,home)</onload>
-		<!-- The value steers the return: fullscreenvideo, trailer_rail or trailer_menu (paused or opening trailer), visualisation. -->
+		<!-- The value steers the return: fullscreenvideo, trailer_rail or trailer_menu (paused or opening trailer), visualisation, load_ahead. -->
 		<onunload condition="$EXP[trailer_detour]">SetProperty(home_detour,fullscreenvideo,home)</onunload>
 		<onunload condition="$EXP[trailer_detour_paused] + $EXP[trailer_detour_rail]">SetProperty(home_detour,trailer_rail,home)</onunload>
 		<onunload condition="$EXP[trailer_detour_paused] + !$EXP[trailer_detour_rail]">SetProperty(home_detour,trailer_menu,home)</onunload>
 		<onunload condition="$EXP[music_detour]">SetProperty(home_detour,visualisation,home)</onunload>
+		<onunload condition="$EXP[ahead_detour]">SetProperty(home_detour,load_ahead,home)</onunload>
 	</include>
 
 	<include name="atr_loads_music">
