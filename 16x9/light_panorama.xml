@@ -1,7 +1,224 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Panorama in Videos, the lighter way: not built yet. Its list keeps today's id, 55. -->
+	<!-- Panorama in Videos, the lighter way: today's list (55), parallax, masks and effects, with each part that isn't showing at rest. -->
+	<!-- The pictures are light_billboard.xml's. An inset trailer plays in blk_videowindow, under the masks. -->
 	<include name="light_panorama_videos">
-		<control type="group" />
+		<control type="group">
+			<visible>$EXP[layout_panorama_visible_videos]</visible>
+			<!-- A last look on the way out, or 6300 stays "visible" here and the helper measures the wrong art. -->
+			<include content="efx_hidden_one_frame" />
+			<!-- A closing menu still shows its rows for a moment, so the view waits. -->
+			<include content="ani_conditional_fade1x_delay1x">
+				<param name="condition" value="!$EXP[modal_bare] | $EXP[hud_art_fullscreen_videos]" />
+			</include>
+			<include content="ani_light_vue" />
+			<control type="group">
+				<include content="efx_jumpbar_blank" />
+				<include content="light_panorama_art" />
+				<include content="light_panorama_masks" />
+				<control type="group">
+					<include content="ani_conditional_fade1x_delay1x">
+						<param name="condition" value="$EXP[layout_panorama_visible_videos]" />
+					</include>
+					<include content="light_panorama_side">
+						<param name="left" value="-886" />
+						<param name="position" value="-1" />
+					</include>
+					<include content="light_panorama_side">
+						<param name="left" value="1692" />
+						<param name="position" value="1" />
+					</include>
+					<!-- Warms the art a Left press brings in: the container preloads only one item before the cursor. -->
+					<include content="img_layout_preload">
+						<param name="height" value="627" />
+						<param name="texture" value="$VAR[texture_primary_fanart-2]" />
+						<param name="width" value="1114" />
+						<left>3840</left>
+					</include>
+				</control>
+				<include content="grp_upload_ahead">
+					<param name="id" value="55" />
+					<param name="visible" value="!$EXP[parallax_active]" />
+					<include content="img_layout_preload">
+						<param name="colordiffuse" value="00ffffff" />
+						<param name="height" value="790" />
+						<param name="texture" value="$VAR[texture_primary_fanart1]" />
+						<param name="width" value="1404" />
+					</include>
+					<include content="img_layout_preload">
+						<param name="colordiffuse" value="00ffffff" />
+						<param name="height" value="627" />
+						<param name="texture" value="$VAR[texture_primary_fanart2]" />
+						<param name="width" value="1114" />
+					</include>
+				</include>
+			</control>
+			<include content="ctn_panorama">
+				<param name="id" value="55" />
+				<param name="visible" value="$EXP[layout_panorama_view_videos]" />
+				<param name="window" value="videos" />
+			</include>
+		</control>
+	</include>
+
+	<!-- The picture with its title, and under it the rail's: Down scrolls from one to the other. -->
+	<include name="light_panorama_art">
+		<include content="grp_art_anchor">
+			<param name="ani_visible" value="ani_conditional_fade1x_delay1x" />
+			<param name="height" value="790" />
+			<param name="left" value="258" />
+			<param name="top" value="150" />
+			<param name="visible" value="$EXP[layout_panorama_visible_videos]" />
+			<param name="width" value="1404" />
+			<include content="tpl_focus_region">
+				<param name="height" value="790" />
+				<param name="orientation" value="vertical" />
+				<param name="secondary" value="false" />
+				<param name="width" value="1404" />
+				<include content="light_fanart_picture">
+					<param name="bands" value="true" />
+					<param name="bands_id" value="85510" />
+					<param name="bands_visible" value="$EXP[artwork_current_primary] + $EXP[ready_typewriter_primary_0] + !$EXP[container_scrolling_primary]" />
+					<param name="diffuse" value="diffuses/panorama_fanart" />
+					<param name="height" value="790" />
+					<param name="id" value="55" />
+					<param name="multiart" value="!$EXP[parallax_active] + Control.IsVisible(6963)" />
+					<param name="stub" value="primary_fanart" />
+					<param name="width" value="1404" />
+					<include content="btn_secondary_redirect" />
+				</include>
+				<include content="light_fanart_secondary">
+					<param name="bands" value="true" />
+					<param name="bands_id" value="85513" />
+					<param name="center" value="702" />
+					<param name="diffuse" value="diffuses/panorama_fanart" />
+					<param name="height" value="790" />
+					<param name="width" value="1404" />
+				</include>
+			</include>
+			<include content="txt_typewriter_plain" condition="!$EXP[effects_typing] + !$EXP[effects_label_under]">
+				<param name="id" value="55" />
+				<param name="ready" value="primary" />
+				<param name="region" value="primary" />
+				<param name="secondary" value="true" />
+			</include>
+			<include content="lbl_light_caption" condition="$EXP[effects_label_under]">
+				<param name="bottom" value="-51" />
+				<param name="ready" value="primary" />
+				<param name="region" value="primary" />
+				<param name="texture_prefix" value="primary" />
+			</include>
+			<include content="blk_parallax_transition" condition="$EXP[effects_parallax]">
+				<param name="floor" value="$VAR[texture_primary_fanart0]" />
+				<param name="height" value="790" />
+				<param name="id" value="55" />
+				<param name="outgoing_next" value="$VAR[texture_primary_fanart_wrap-1]" />
+				<param name="outgoing_prev" value="$VAR[texture_primary_fanart_wrap1]" />
+				<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+				<param name="settle" value="527" />
+				<param name="width" value="1404" />
+			</include>
+		</include>
+	</include>
+
+	<!-- Today's four, each putting the background back over art that slides or grows past its frame. -->
+	<include name="light_panorama_masks">
+		<!-- The rail's moves. -->
+		<include content="light_panorama_mask">
+			<param name="height" value="916" />
+			<param name="left" value="0" />
+			<param name="top" value="87" />
+			<param name="visible" value="!$EXP[trailer_playing]" />
+			<param name="width" value="1920" />
+		</include>
+		<!-- Parallax slides along x, so it spills only beside the hole. On the press pulse too, as that frame's layers have square corners. -->
+		<include content="light_panorama_mask">
+			<param name="height" value="790" />
+			<param name="left" value="0" />
+			<param name="raise" value="true" />
+			<param name="select" value="$EXP[parallax_active] | Container(55).OnNext | Container(55).OnPrevious" />
+			<param name="top" value="150" />
+			<param name="visible" value="!$EXP[trailer_playing]" />
+			<param name="width" value="270" />
+		</include>
+		<include content="light_panorama_mask">
+			<param name="height" value="790" />
+			<param name="left" value="1650" />
+			<param name="raise" value="true" />
+			<param name="select" value="$EXP[parallax_active] | Container(55).OnNext | Container(55).OnPrevious" />
+			<param name="top" value="150" />
+			<param name="visible" value="!$EXP[trailer_playing]" />
+			<param name="width" value="270" />
+		</include>
+		<!-- Full screen while a trailer plays, for its zoom; at rest until one is near. -->
+		<control type="group">
+			<visible>$EXP[trailer_playing] | Control.IsVisible(6961)</visible>
+			<include content="efx_hidden_one_frame" />
+			<include content="blk_view_mask">
+				<param name="diffuse" value="masks/panorama_fanart.png" />
+				<param name="dip_rest" value="false" />
+				<param name="hide_on_trailer_playing" value="false" />
+				<param name="mask_height" value="1080" />
+				<param name="mask_left" value="0" />
+				<param name="mask_top" value="0" />
+				<param name="mask_width" value="1920" />
+				<param name="region" value="primary" />
+				<param name="view" value="true" />
+				<param name="visible" value="$EXP[trailer_playing]" />
+			</include>
+		</control>
+	</include>
+
+	<include name="light_panorama_mask">
+		<param name="raise" default="false" />
+		<param name="select" default="true" />
+		<definition>
+			<include content="blk_view_mask">
+				<param name="diffuse" value="masks/panorama_fanart.png" />
+				<param name="hide_on_trailer_playing" value="false" />
+				<param name="mask_height" value="$PARAM[height]" />
+				<param name="mask_left" value="$PARAM[left]" />
+				<param name="mask_top" value="$PARAM[top]" />
+				<param name="mask_width" value="$PARAM[width]" />
+				<param name="raise" value="$PARAM[raise]" />
+				<param name="region" value="primary" />
+				<!-- Loaded all the while, so the first press needn't wait for a decode. -->
+				<param name="resident" value="true" />
+				<param name="select" value="$PARAM[select]" />
+				<param name="view" value="true" />
+				<param name="visible" value="$PARAM[visible]" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- As tpl_art_unfocused, but the stand-in icon rests until an item has one. -->
+	<include name="light_panorama_side">
+		<definition>
+			<include content="grp_icon">
+				<param name="height" value="627" />
+				<param name="id" value="55" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="position" value="$PARAM[position]" />
+				<param name="top" value="232" />
+				<param name="visible" value="true" />
+				<param name="width" value="1114" />
+				<include content="img_art_detour">
+					<param name="diffuse" value="diffuses/panorama_fanart" />
+					<param name="fadetime" value="transition_1.5x" />
+					<param name="fallback" value="common/black.png" />
+					<param name="overlay_dim" value="$EXP[overlay_modal_videos]" />
+					<param name="texture" value="$VAR[texture_primary_fanart$PARAM[position]]" />
+				</include>
+				<include content="ani_visible/hidden_fade">
+					<param name="hidden_time" value="1.5x" />
+					<param name="visible_time" value="1.5x" />
+				</include>
+				<include content="light_fanart_icon">
+					<param name="id" value="55" />
+					<param name="position" value="$PARAM[position]" />
+					<param name="stub" value="primary_fanart" />
+				</include>
+			</include>
+		</definition>
 	</include>
 </includes>
