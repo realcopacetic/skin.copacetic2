@@ -1,7 +1,258 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- List in Videos, the lighter way: not built yet. Its list keeps today's id, 50. -->
+	<!-- List in Videos, the lighter way: today's art and details, with the rows drawn by the list itself. -->
 	<include name="light_list_videos">
-		<control type="group" />
+		<include content="tpl_vues">
+			<param name="addon_icon" value="true" />
+			<param name="folder_backing" value="false" />
+			<param name="id" value="50" />
+			<param name="jumpbar_blank" value="true" />
+			<param name="layout" value="light_list" />
+			<param name="nowplaying" value="false" />
+			<param name="secondary" value="true" />
+			<param name="view_visible" value="$EXP[layout_list_view_videos] + !Container.Content(genres) + !$EXP[addonbrowser_root]" />
+			<param name="visible" value="$EXP[layout_list_visible_videos] + !Container.Content(genres) + !$EXP[addonbrowser_root]" />
+			<param name="window" value="videos" />
+		</include>
+	</include>
+
+	<variable name="label_light_list_number">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Episode]</value>
+		<value>$INFO[ListItem.TrackNumber]</value>
+	</variable>
+
+	<variable name="label_light_list_title">
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+
+	<include name="vue_light_list">
+		<include content="vue_list">
+			<param name="addon_icon" value="$PARAM[addon_icon]" />
+			<param name="folder_backing" value="$PARAM[folder_backing]" />
+			<param name="id" value="$PARAM[id]" />
+			<param name="nowplaying" value="$PARAM[nowplaying]" />
+			<param name="secondary" value="$PARAM[secondary]" />
+			<param name="visible" value="$PARAM[visible]" />
+			<param name="window" value="$PARAM[window]" />
+		</include>
+	</include>
+
+	<include name="ctn_light_list">
+		<control type="group">
+			<!-- By alpha, as the list must keep focus. -->
+			<include content="efx_txt_entrance_conditional">
+				<param name="condition" value="[$PARAM[visible]] + $EXP[content_visible_$PARAM[window]] + $EXP[list_rows_held] + !$EXP[level_switching]" />
+				<param name="delay_fade" value="1.5x" />
+				<param name="delay_zoom_slide" value="1.75x" />
+			</include>
+			<include content="efx_trailer_playing_hide" />
+			<include content="ani_conditional_viewmenu" />
+			<control type="group">
+				<!-- Kodi centres an even number of rows half a row low. -->
+				<animation effect="slide" end="0,-30" time="0" reversible="false" condition="Integer.IsEqual(Container($PARAM[id]).NumAllItems,2) | Integer.IsEqual(Container($PARAM[id]).NumAllItems,4) | Integer.IsEqual(Container($PARAM[id]).NumAllItems,6) | Integer.IsEqual(Container($PARAM[id]).NumAllItems,8) | Integer.IsEqual(Container($PARAM[id]).NumAllItems,10)">Conditional</animation>
+				<control type="fixedlist" id="$PARAM[id]">
+					<visible>$PARAM[visible]</visible>
+					<left>0</left>
+					<top>202</top>
+					<width>1920</width>
+					<!-- Eleven rows, and room for the last one's descenders but not a twelfth's text. -->
+					<height>668</height>
+					<orientation>vertical</orientation>
+					<scrolltime>0</scrolltime>
+					<pagecontrol>60</pagecontrol>
+					<preloaditems>0</preloaditems>
+					<focusposition>5</focusposition>
+					<movement>5</movement>
+					<viewtype label="list">list</viewtype>
+					<!-- First: Kodi falls back to the first layout. -->
+					<include content="tpl_light_list_rows" condition="$EXP[art_fanart_small_include_list_$PARAM[window]]">
+						<param name="condition" value="$EXP[art_fanart_view_$PARAM[window]] + $EXP[size_small_view_$PARAM[window]]" />
+						<param name="left" value="847" />
+						<param name="preload_height" value="468" />
+						<param name="preload_texture" value="$VAR[texture_primary_fanart0]" />
+						<param name="preload_width" value="832" />
+						<param name="width_max" value="872" />
+					</include>
+					<include content="tpl_light_list_rows" condition="$EXP[art_fanart_large_include_list_$PARAM[window]]">
+						<param name="condition" value="$EXP[art_fanart_view_$PARAM[window]] + $EXP[size_large_view_$PARAM[window]]" />
+						<param name="left" value="30" />
+						<param name="preload_height" value="1080" />
+						<param name="preload_texture" value="$VAR[texture_primary_fanart0]" />
+						<param name="preload_width" value="1920" />
+						<param name="width_max" value="1089" />
+					</include>
+					<include content="tpl_light_list_rows" condition="$EXP[art_poster_include_list_$PARAM[window]]">
+						<param name="condition" value="$EXP[art_poster_view_$PARAM[window]]" />
+						<param name="left" value="715" />
+						<param name="preload_height" value="1050" />
+						<param name="preload_texture" value="$VAR[texture_primary_poster0]" />
+						<param name="preload_width" value="700" />
+						<param name="width_max" value="1004" />
+					</include>
+					<include content="tpl_light_list_rows" condition="$EXP[art_square_include_list_$PARAM[window]]">
+						<param name="condition" value="$EXP[art_square_view_$PARAM[window]]" />
+						<param name="left" value="735" />
+						<param name="preload_height" value="720" />
+						<param name="preload_texture" value="$VAR[texture_primary_square0]" />
+						<param name="preload_width" value="720" />
+						<param name="width_max" value="984" />
+					</include>
+					<focusedlayout width="1920" height="60">
+						<include content="blk_focus_hooks_primary">
+							<param name="id" value="$PARAM[id]" />
+							<param name="window" value="$PARAM[window]" />
+						</include>
+					</focusedlayout>
+					<include content="atr_navigation_primary_vertical_unwrapped">
+						<param name="id" value="$PARAM[id]" />
+						<param name="wrap_from" value="2" />
+					</include>
+					<include content="atr_region_reset">
+						<param name="region" value="primary" />
+					</include>
+					<include content="atr_info_return" />
+					<include content="atr_jumpbar_entry" />
+				</control>
+				<!-- The focused row, outside the list as its details follow the title's width: a row's layout takes no grouplist. -->
+				<control type="group">
+					<visible>$PARAM[visible]</visible>
+					<top>502</top>
+					<height>76</height>
+					<include content="efx_light_list_cursor">
+						<param name="id" value="$PARAM[id]" />
+					</include>
+					<include content="tpl_light_list_focused" condition="$EXP[art_fanart_small_include_list_$PARAM[window]]">
+						<param name="left" value="847" />
+						<param name="visible" value="$EXP[art_fanart_visible_$PARAM[window]] + $EXP[size_small_visible_$PARAM[window]]" />
+						<param name="width" value="983" />
+						<param name="width_max" value="872" />
+						<param name="window" value="$PARAM[window]" />
+					</include>
+					<include content="tpl_light_list_focused" condition="$EXP[art_fanart_large_include_list_$PARAM[window]]">
+						<param name="left" value="30" />
+						<param name="visible" value="$EXP[art_fanart_visible_$PARAM[window]] + $EXP[size_large_visible_$PARAM[window]]" />
+						<param name="width" value="1200" />
+						<param name="width_max" value="1089" />
+						<param name="window" value="$PARAM[window]" />
+					</include>
+					<include content="tpl_light_list_focused" condition="$EXP[art_poster_include_list_$PARAM[window]]">
+						<param name="left" value="715" />
+						<param name="visible" value="$EXP[art_poster_visible_$PARAM[window]]" />
+						<param name="width" value="1115" />
+						<param name="width_max" value="1004" />
+						<param name="window" value="$PARAM[window]" />
+					</include>
+					<include content="tpl_light_list_focused" condition="$EXP[art_square_include_list_$PARAM[window]]">
+						<param name="left" value="735" />
+						<param name="visible" value="$EXP[art_square_visible_$PARAM[window]]" />
+						<param name="width" value="1095" />
+						<param name="width_max" value="984" />
+						<param name="window" value="$PARAM[window]" />
+					</include>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<!-- A row as tpl_list_row lays it out: an 80 px number column, the unwatched dot, then the title. -->
+	<include name="tpl_light_list_rows">
+		<itemlayout width="1920" height="60" condition="$PARAM[condition]">
+			<!-- The row's picture at the size it shows once focused, loaded ahead and past the list's edge. -->
+			<control type="group">
+				<left>1920</left>
+				<include content="img_layout_preload">
+					<param name="height" value="$PARAM[preload_height]" />
+					<param name="texture" value="$PARAM[preload_texture]" />
+					<param name="width" value="$PARAM[preload_width]" />
+				</include>
+			</control>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<height>76</height>
+				<control type="label">
+					<left>15</left>
+					<width>60</width>
+					<height>76</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$VAR[label_light_list_number]</label>
+					<font>info</font>
+					<textcolor>ibis</textcolor>
+					<selectedcolor>ibis</selectedcolor>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(ListItem.Overlay,OverlayUnwatched.png)</visible>
+					<control type="label">
+						<left>90</left>
+						<width>11</width>
+						<height>76</height>
+						<aligny>center</aligny>
+						<label>•</label>
+						<font>info</font>
+						<textcolor>ghosted</textcolor>
+						<selectedcolor>ghosted</selectedcolor>
+					</control>
+					<include content="txt_light_list_title">
+						<param name="left" value="111" />
+						<param name="width" value="$PARAM[width_max]" />
+					</include>
+				</control>
+				<include content="txt_light_list_title">
+					<param name="left" value="90" />
+					<param name="width" value="$PARAM[width_max]" />
+					<visible>!String.IsEqual(ListItem.Overlay,OverlayUnwatched.png)</visible>
+				</include>
+			</control>
+		</itemlayout>
+	</include>
+
+	<include name="txt_light_list_title">
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<width>$PARAM[width]</width>
+				<height>76</height>
+				<aligny>center</aligny>
+				<scroll>false</scroll>
+				<label>$VAR[label_light_list_title]</label>
+				<font>title_compact_s</font>
+				<textcolor>ghosted</textcolor>
+				<selectedcolor>ghosted</selectedcolor>
+				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="tpl_light_list_focused">
+		<control type="group">
+			<visible>$PARAM[visible]</visible>
+			<left>$PARAM[left]</left>
+			<width>$PARAM[width]</width>
+			<include content="tpl_list_row">
+				<param name="textcolor" value="lemon_meringue" />
+				<param name="width_max" value="$PARAM[width_max]" />
+				<param name="width_max_song" value="$PARAM[width_max]" />
+				<param name="window" value="$PARAM[window]" />
+				<include content="tpl_list_row_meta">
+					<param name="label" value="$VAR[label_list_meta_fit]" />
+					<param name="visible" value="$EXP[probe_meta_fit]" />
+				</include>
+			</include>
+		</control>
+	</include>
+
+	<!-- The focused row sits sixth, and moves off it near either end of the list. -->
+	<include name="efx_light_list_cursor">
+		<animation effect="slide" end="0,-300" time="0" reversible="false" condition="Container($PARAM[id]).Position(0)">Conditional</animation>
+		<animation effect="slide" end="0,-240" time="0" reversible="false" condition="Container($PARAM[id]).Position(1)">Conditional</animation>
+		<animation effect="slide" end="0,-180" time="0" reversible="false" condition="Container($PARAM[id]).Position(2)">Conditional</animation>
+		<animation effect="slide" end="0,-120" time="0" reversible="false" condition="Container($PARAM[id]).Position(3)">Conditional</animation>
+		<animation effect="slide" end="0,-60" time="0" reversible="false" condition="Container($PARAM[id]).Position(4)">Conditional</animation>
+		<animation effect="slide" end="0,60" time="0" reversible="false" condition="Container($PARAM[id]).Position(6)">Conditional</animation>
+		<animation effect="slide" end="0,120" time="0" reversible="false" condition="Container($PARAM[id]).Position(7)">Conditional</animation>
+		<animation effect="slide" end="0,180" time="0" reversible="false" condition="Container($PARAM[id]).Position(8)">Conditional</animation>
+		<animation effect="slide" end="0,240" time="0" reversible="false" condition="Container($PARAM[id]).Position(9)">Conditional</animation>
+		<animation effect="slide" end="0,300" time="0" reversible="false" condition="Container($PARAM[id]).Position(10)">Conditional</animation>
 	</include>
 </includes>
