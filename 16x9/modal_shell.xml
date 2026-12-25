@@ -200,31 +200,38 @@
 		</definition>
 	</include>
 
-	<!-- Home's rows write nothing for the menu on a press. As it opens it sends the focused row a Select, whose onclick runs in Home with the item to
-		hand. contextmenu_row holds only while a row has the focus, as a Select anywhere else would press what it met. -->
+	<!-- Home's and the info dialogs' rows write nothing for the menu on a press. As it opens it sends the focused row a Select, whose onclick runs in
+		the row's own window with the item to hand. The row's name for its window holds only while it has the focus, as a Select anywhere else would
+		press what it met. Home's own stays, as Home's row keeps the focus under a dialog. -->
 	<expression name="contextmenu_asking">!String.IsEmpty(Window(home).Property(contextmenu_ask))</expression>
-	<expression name="contextmenu_ask_row">!String.IsEmpty(Window(home).Property(contextmenu_row)) + Window.IsActive(home) + !$EXP[info_dialog_visible] + !Window.IsVisible(musicosd)</expression>
+	<expression name="contextmenu_ask_home">!String.IsEmpty(Window(home).Property(contextmenu_row)) + Window.IsActive(home) + !$EXP[info_dialog_visible] + !Window.IsVisible(musicosd)</expression>
+	<expression name="contextmenu_ask_info">!String.IsEmpty(Window(home).Property(contextmenu_row_info)) + [Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation)]</expression>
 
 	<include name="atr_contextmenu_ask">
-		<onload condition="$EXP[contextmenu_ask_row]">SetProperty(contextmenu_ask,1,home)</onload>
-		<onload condition="$EXP[contextmenu_ask_row]">Action(Select,home)</onload>
+		<onload condition="$EXP[contextmenu_ask_home] | $EXP[contextmenu_ask_info]">SetProperty(contextmenu_ask,1,home)</onload>
+		<onload condition="$EXP[contextmenu_ask_home]">Action(Select,home)</onload>
+		<onload condition="$EXP[contextmenu_ask_info]">Action(Select,$INFO[Window(home).Property(contextmenu_row_info)])</onload>
 		<onload>ClearProperty(contextmenu_ask,home)</onload>
 	</include>
 
 	<!-- With this on a row, its every other onclick needs !contextmenu_asking. -->
 	<include name="atr_contextmenu_answer">
-		<onfocus>SetProperty(contextmenu_row,1,home)</onfocus>
-		<onunfocus>ClearProperty(contextmenu_row,home)</onunfocus>
-		<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_dbtype,$INFO[ListItem.DBType],home)</onclick>
-		<!-- Escaped, as a title can hold a quote. -->
-		<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_label,$ESCINFO[ListItem.Label],home)</onclick>
-		<onclick condition="$EXP[contextmenu_asking] + !String.IsEmpty(ListItem.Art(poster))">SetProperty(contextmenu_poster,"$INFO[ListItem.Art(poster)]",home)</onclick>
-		<onclick condition="$EXP[contextmenu_asking] + String.IsEmpty(ListItem.Art(poster)) + !String.IsEmpty(ListItem.Art(keyart))">SetProperty(contextmenu_poster,"$INFO[ListItem.Art(keyart)]",home)</onclick>
-		<onclick condition="$EXP[contextmenu_asking] + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(keyart))">SetProperty(contextmenu_poster,"$INFO[ListItem.Art(tvshow.poster)]",home)</onclick>
-		<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_thumb,"$INFO[ListItem.Art(thumb)]",home)</onclick>
-		<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_title,$ESCINFO[ListItem.Title],home)</onclick>
-		<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_album,$ESCINFO[ListItem.Album],home)</onclick>
-		<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_artist,$ESCINFO[ListItem.Artist],home)</onclick>
+		<param name="row" />
+		<param name="value" />
+		<definition>
+			<onfocus>SetProperty($PARAM[row],$PARAM[value],home)</onfocus>
+			<onunfocus>ClearProperty($PARAM[row],home)</onunfocus>
+			<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_dbtype,$INFO[ListItem.DBType],home)</onclick>
+			<!-- Escaped, as a title can hold a quote. -->
+			<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_label,$ESCINFO[ListItem.Label],home)</onclick>
+			<onclick condition="$EXP[contextmenu_asking] + !String.IsEmpty(ListItem.Art(poster))">SetProperty(contextmenu_poster,"$INFO[ListItem.Art(poster)]",home)</onclick>
+			<onclick condition="$EXP[contextmenu_asking] + String.IsEmpty(ListItem.Art(poster)) + !String.IsEmpty(ListItem.Art(keyart))">SetProperty(contextmenu_poster,"$INFO[ListItem.Art(keyart)]",home)</onclick>
+			<onclick condition="$EXP[contextmenu_asking] + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(keyart))">SetProperty(contextmenu_poster,"$INFO[ListItem.Art(tvshow.poster)]",home)</onclick>
+			<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_thumb,"$INFO[ListItem.Art(thumb)]",home)</onclick>
+			<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_title,$ESCINFO[ListItem.Title],home)</onclick>
+			<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_album,$ESCINFO[ListItem.Album],home)</onclick>
+			<onclick condition="$EXP[contextmenu_asking]">SetProperty(contextmenu_artist,$ESCINFO[ListItem.Artist],home)</onclick>
+		</definition>
 	</include>
 
 	<include name="ani_{in}/{out}_modal">

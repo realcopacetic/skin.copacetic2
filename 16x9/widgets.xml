@@ -5,11 +5,24 @@
 		<param name="click" default="none" />
 		<!-- False for rails in a dialog: Home's and Search's props belong to the window underneath. -->
 		<param name="hub_props" default="true" />
+		<!-- False for an info dialog's list 50, whose click is Kodi's own: it has no options menu to answer. -->
+		<param name="provider" default="true" />
 		<definition>
 			<include content="atr_region_reset">
 				<param name="region" value="$PARAM[id]" />
 			</include>
-			<include content="atr_contextmenu_answer" condition="Window.Is(home)" />
+			<include content="atr_contextmenu_answer" condition="Window.Is(home)">
+				<param name="row" value="contextmenu_row" />
+				<param name="value" value="home" />
+			</include>
+			<include content="atr_contextmenu_answer" condition="$PARAM[provider] + Window.Is(movieinformation)">
+				<param name="row" value="contextmenu_row_info" />
+				<param name="value" value="movieinformation" />
+			</include>
+			<include content="atr_contextmenu_answer" condition="$PARAM[provider] + Window.Is(musicinformation)">
+				<param name="row" value="contextmenu_row_info" />
+				<param name="value" value="musicinformation" />
+			</include>
 			<include content="atr_widget_click_$PARAM[click]">
 				<param name="id" value="$PARAM[id]" />
 			</include>
@@ -50,15 +63,15 @@
 		<definition>
 			<!-- Seasons can't be opened from the helper. -->
 			<include content="atr_infoscreen_browse">
-				<param name="condition" value="String.IsEqual(Container($PARAM[id]).ListItem.DBType,season)" />
+				<param name="condition" value="!$EXP[contextmenu_asking] + String.IsEqual(Container($PARAM[id]).ListItem.DBType,season)" />
 				<param name="path" value="$INFO[ListItem.FolderPath]" />
 			</include>
 			<!-- An onclick reads the topmost dialog's properties, so info_dbid and info_key are the dialog's. -->
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)">SetFocus(4611)</onclick>
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)]">SetProperty(info_hop,forward,home)</onclick>
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)] + !String.IsEmpty(Window(home).Property(helper_active))">NotifyAll(script.copacetic.helper,info?dbtype=$INFO[ListItem.DBType]&amp;dbid=$INFO[ListItem.DBID])</onclick>
-			<onclick condition="!String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)] + String.IsEmpty(Window(home).Property(helper_active))">RunScript(script.copacetic.helper,action=info,"dbtype=$INFO[ListItem.DBType]","dbid=$INFO[ListItem.DBID]")</onclick>
-			<onclick condition="!String.IsEmpty(Window(home).Property(info_hop))">noop</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + !String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)">SetFocus(4611)</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + !String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)]">SetProperty(info_hop,forward,home)</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + !String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)] + !String.IsEmpty(Window(home).Property(helper_active))">NotifyAll(script.copacetic.helper,info?dbtype=$INFO[ListItem.DBType]&amp;dbid=$INFO[ListItem.DBID])</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + !String.IsEqual(Container($PARAM[id]).ListItem.DBType,season) + Integer.IsGreater(Container($PARAM[id]).ListItem.DBID,0) + String.IsEmpty(Window(home).Property(info_hop)) + ![String.IsEqual(Container($PARAM[id]).ListItem.DBID,Window.Property(info_dbid)) + String.StartsWith(Window.Property(info_key),Container($PARAM[id]).ListItem.DBType)] + String.IsEmpty(Window(home).Property(helper_active))">RunScript(script.copacetic.helper,action=info,"dbtype=$INFO[ListItem.DBType]","dbid=$INFO[ListItem.DBID]")</onclick>
+			<onclick condition="!$EXP[contextmenu_asking] + !String.IsEmpty(Window(home).Property(info_hop))">noop</onclick>
 		</definition>
 	</include>
 
@@ -199,8 +212,8 @@
 		<definition>
 			<include content="btn_hidden_focus">
 				<param name="constructed" value="$PARAM[constructed]" />
-				<!-- Home's rows answer the menu as it opens (atr_contextmenu_answer). -->
-				<param name="contextmenu_stash" value="!Window.Is(home)" />
+				<!-- Home's and film and music info's rows answer the menu as it opens (atr_contextmenu_answer). -->
+				<param name="contextmenu_stash" value="!Window.Is(home) + !Window.Is(movieinformation) + !Window.Is(musicinformation)" />
 				<param name="cursor_covered" value="$EXP[serve_covered_$PARAM[serve]]" />
 				<param name="id" value="$PARAM[id]" />
 				<param name="parallax" value="$PARAM[parallax]" />
@@ -294,6 +307,7 @@
 					<param name="click" value="$PARAM[click]" />
 					<param name="hub_props" value="$PARAM[hub_props]" />
 					<param name="id" value="$PARAM[id]" />
+					<param name="provider" value="$PARAM[provider]" />
 				</include>
 				<include content="atr_parallax_unfocus" condition="$PARAM[parallax]" />
 			</control>
