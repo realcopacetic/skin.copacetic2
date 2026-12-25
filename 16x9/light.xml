@@ -3,10 +3,6 @@
 	<!-- The light Videos views (draft): a view that draws itself, shown while today's frame rests. -->
 	<!-- Trailers follow the saved choice for Videos. -->
 	<expression name="light_trailers">$EXP[trailer_include_videos]</expression>
-	<variable name="light_wide_texture">
-		<value condition="Container.Content(episodes)">$INFO[ListItem.Art(thumb)]</value>
-		<value>$INFO[ListItem.Art(fanart)]</value>
-	</variable>
 	<!-- On the picture of whatever is playing. -->
 	<include name="light_playing">
 		<control type="image">
@@ -141,6 +137,34 @@
 		</include>
 	</include>
 
+	<!-- Today's icon for an item with no artwork (the parent folder's arrow, a genre, a file kind), in the picture's box. -->
+	<include name="light_icon">
+		<control type="group">
+			<left>$PARAM[left]</left>
+			<top>$PARAM[top]</top>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+			<control type="image">
+				<visible>!Container.Content(addons)</visible>
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<width>20%</width>
+				<height>20%</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="lemon_meringue">$VAR[texture_primary_$PARAM[art]_fallback0]</texture>
+			</control>
+			<control type="image">
+				<visible>Container.Content(addons)</visible>
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<width>50%</width>
+				<height>50%</height>
+				<aspectratio>keep</aspectratio>
+				<texture background="true" diffuse="diffuses/addon_icon.png">$VAR[texture_primary_$PARAM[art]_fallback0]</texture>
+			</control>
+		</control>
+	</include>
+
 	<include name="light_none">
 		<visible>true</visible>
 	</include>
@@ -148,16 +172,23 @@
 	<!-- Episodes: wide pictures in the same list. The list is laid out for posters (focus 3 x 415 in),
 	     so each wide picture sits 1696 left of its slot: focus at 416, neighbours 879 apart. -->
 	<include name="light_shapes_wide">
-		<itemlayout condition="Container.Content(tvshows) | Container.Content(episodes)" width="879" height="720">
+		<itemlayout condition="$EXP[art_fanart_visible_videos]" width="879" height="720">
 			<control type="image">
 				<left>-1696</left>
 				<top>117</top>
 				<width>864</width>
 				<height>486</height>
-				<texture background="true" diffuse="diffuses/strip_fanart.png" fallback="common/black.png">$VAR[light_wide_texture]</texture>
+				<texture background="true" diffuse="diffuses/strip_fanart.png" fallback="common/black.png">$VAR[texture_primary_fanart0]</texture>
 				<aspectratio>scale</aspectratio>
 				<animation effect="zoom" start="-1696,54,1088,612" end="-1696,117,864,486" time="300" tween="sine" easing="inout" reversible="false">Unfocus</animation>
 			</control>
+			<include content="light_icon">
+				<param name="art" value="fanart"/>
+				<param name="height" value="486"/>
+				<param name="left" value="-1696"/>
+				<param name="top" value="117"/>
+				<param name="width" value="864"/>
+			</include>
 			<control type="group">
 				<visible>Player.HasMedia</visible>
 				<left>-1696</left>
@@ -167,16 +198,23 @@
 				<include content="light_playing"/>
 			</control>
 		</itemlayout>
-		<focusedlayout condition="Container.Content(tvshows) | Container.Content(episodes)" width="1103" height="720">
+		<focusedlayout condition="$EXP[art_fanart_visible_videos]" width="1103" height="720">
 			<control type="image">
 				<left>-1696</left>
 				<top>54</top>
 				<width>1088</width>
 				<height>612</height>
-				<texture background="true" diffuse="diffuses/strip_fanart.png" fallback="common/black.png">$VAR[light_wide_texture]</texture>
+				<texture background="true" diffuse="diffuses/strip_fanart.png" fallback="common/black.png">$VAR[texture_primary_fanart0]</texture>
 				<aspectratio>scale</aspectratio>
 				<animation effect="zoom" start="-1472,117,864,486" end="-1696,54,1088,612" time="300" tween="sine" easing="inout" reversible="false">Focus</animation>
 			</control>
+			<include content="light_icon">
+				<param name="art" value="fanart"/>
+				<param name="height" value="612"/>
+				<param name="left" value="-1696"/>
+				<param name="top" value="54"/>
+				<param name="width" value="1088"/>
+			</include>
 			<!-- The title on the picture, bottom left. -->
 			<control type="label">
 				<left>-1676</left>
@@ -211,10 +249,17 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<texture background="true" diffuse="$PARAM[diffuse]" fallback="common/black.png">$INFO[ListItem.Art($PARAM[art])]</texture>
+				<texture background="true" diffuse="$PARAM[diffuse]" fallback="common/black.png">$VAR[texture_primary_$PARAM[art]0]</texture>
 				<aspectratio>scale</aspectratio>
 				<nested/>
 			</control>
+			<include content="light_icon">
+				<param name="art" value="$PARAM[art]"/>
+				<param name="height" value="$PARAM[height]"/>
+				<param name="left" value="$PARAM[left]"/>
+				<param name="top" value="$PARAM[top]"/>
+				<param name="width" value="$PARAM[width]"/>
+			</include>
 		</definition>
 	</include>
 
