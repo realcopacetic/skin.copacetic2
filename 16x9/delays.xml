@@ -177,13 +177,33 @@
 		</control>
 	</include>
 
+	<!-- Strip's fanart slides for 1.333x, so its latches hold 0.25x longer. A frame or two under, so the resting art is there before the sliding copies go. -->
+	<!-- Their own controls, ahead of the latches: of two Hidden animations on one, Kodi resets only the first when a press shows it again. -->
+	<include name="dly_latch_strip_fanart">
+		<control type="group" id="$PARAM[id_prev]">
+			<visible>[$PARAM[prev]] + $EXP[vue_strip_fanart_visible_$PARAM[window]]</visible>
+			<animation effect="slide" end="0,0" time="transition_0.25x" reversible="false">Hidden</animation>
+		</control>
+		<control type="group" id="$PARAM[id_next]">
+			<visible>[$PARAM[next]] + $EXP[vue_strip_fanart_visible_$PARAM[window]]</visible>
+			<animation effect="slide" end="0,0" time="transition_0.25x" reversible="false">Hidden</animation>
+		</control>
+	</include>
+
 	<include name="dly_latches_primary">
+		<include content="dly_latch_strip_fanart" condition="$EXP[layout_strip_include_$PARAM[window]]">
+			<param name="id_next" value="5378" />
+			<param name="id_prev" value="5377" />
+			<param name="next" value="$EXP[container_onnext_primary]" />
+			<param name="prev" value="$EXP[container_onprev_primary]" />
+			<param name="window" value="$PARAM[window]" />
+		</include>
 		<control type="group" id="5000">
-			<visible>$EXP[container_onprev_primary]</visible>
+			<visible>$EXP[container_onprev_primary] | Control.IsVisible(5377)</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5001">
-			<visible>$EXP[container_onnext_primary]</visible>
+			<visible>$EXP[container_onnext_primary] | Control.IsVisible(5378)</visible>
 			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 		</control>
 		<control type="group" id="5002">
@@ -246,12 +266,19 @@
 			<control type="group" id="5341">
 				<visible>$EXP[container_onnext_$PARAM[scope]]</visible>
 			</control>
+			<include content="dly_latch_strip_fanart" condition="$EXP[layout_strip_include_$PARAM[window]]">
+				<param name="id_next" value="5380" />
+				<param name="id_prev" value="5379" />
+				<param name="next" value="Control.IsVisible(5341)" />
+				<param name="prev" value="Control.IsVisible(5340)" />
+				<param name="window" value="$PARAM[window]" />
+			</include>
 			<control type="group" id="5200">
-				<visible>Control.IsVisible(5340)</visible>
+				<visible>Control.IsVisible(5340) | Control.IsVisible(5379)</visible>
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
 			<control type="group" id="5201">
-				<visible>Control.IsVisible(5341)</visible>
+				<visible>Control.IsVisible(5341) | Control.IsVisible(5380)</visible>
 				<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
 			</control>
 			<!-- A held entrance's slide (efx_widget_visible), which starts as the hold ends. -->
@@ -299,7 +326,9 @@
 			<param name="landing" value="$PARAM[landing]" />
 			<param name="window" value="$PARAM[window]" />
 		</include>
-		<include content="dly_latches_primary" />
+		<include content="dly_latches_primary">
+			<param name="window" value="$PARAM[window]" />
+		</include>
 		<include content="dly_latches_secondary" />
 		<include content="dly_latch_nowplaying" />
 		<include content="dly_debouncer">
