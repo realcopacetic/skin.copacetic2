@@ -154,7 +154,7 @@
 	<!-- Home's focused rail loaded within 1x (its updating latch); not under a modal, whose rails' latches don't line up with Home's. -->
 	<expression name="entrance_hold_home">$EXP[container_updating_widgets] + Window.IsActive(home) + !System.HasVisibleModalDialog</expression>
 
-	<!-- A just-loaded rail is drawn at 2% for 1x first: Kodi animates on the clock, so its first-draw stall lands there (N946). -->
+	<!-- A just-loaded rail is drawn at 2% for 1x first: Kodi animates on the clock, so its first-draw stall lands there. -->
 	<include name="efx_widget_visible">
 		<animation type="Visible" reversible="false" condition="$EXP[entrance_hold_home]">
 			<!-- Undelayed, so it is drawn through the hold: a delayed Visible animation hides it and breaks the 6300 lookup. -->
@@ -168,7 +168,7 @@
 		</animation>
 	</include>
 
-	<!-- hold: drawn at 2% at the slide's start while it holds, then the slide (N946). -->
+	<!-- hold: drawn at 2% at the slide's start while it holds, then the slide. -->
 	<include name="efx_widget_conditional">
 		<param name="condition" />
 		<param name="hold" default="false" />
@@ -721,6 +721,55 @@
 			</control>
 			<nested />
 		</definition>
+	</include>
+
+	<!-- A row's corner mask is read and unpacked in its press's own picture, again after every return to Home: 6 to 19 ms on the Shield.
+	     Read here at rest instead, the default layout's first, it stays loaded: Kodi keeps the textures of a hidden group. -->
+	<include name="blk_mask_hold_home">
+		<control type="group">
+			<!-- Up to 60 s, so it costs a long rest nothing, yet reads them again if Home closes and reopens unseen; under the splash the rest is already longer. -->
+			<visible>System.IdleTime(1) + [!System.IdleTime(60) | !$EXP[splash_settled]]</visible>
+			<include content="img_mask_hold" condition="$EXP[layout_strip_include_home]">
+				<param name="idle" value="1" />
+				<param name="mask" value="strip_fanart" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_strip_include_home]">
+				<param name="idle" value="1" />
+				<param name="mask" value="strip_poster" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_panorama_include_home]">
+				<param name="idle" value="2" />
+				<param name="mask" value="panorama_fanart" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_reel_include_home]">
+				<param name="idle" value="3" />
+				<param name="mask" value="reel_poster" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_showcase_include_home]">
+				<param name="idle" value="4" />
+				<param name="mask" value="showcase_square" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_reel_include_home]">
+				<param name="idle" value="5" />
+				<param name="mask" value="reel_square" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_strip_include_home]">
+				<param name="idle" value="5" />
+				<param name="mask" value="strip_square" />
+			</include>
+		</control>
+	</include>
+
+	<include name="img_mask_hold">
+		<control type="group">
+			<visible>System.IdleTime($PARAM[idle])</visible>
+			<control type="image">
+				<left>3840</left>
+				<width>1</width>
+				<height>1</height>
+				<texture>diffuses/$PARAM[mask].png</texture>
+			</control>
+		</control>
 	</include>
 
 	<expression name="autoscroll_ghost_next">Control.IsVisible(5341) + !String.IsEmpty(ListItemNoWrap(-3).Label) + !String.IsEmpty(ListItemNoWrap(2).Label)</expression>
