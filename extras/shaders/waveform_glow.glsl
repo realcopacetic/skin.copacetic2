@@ -12,15 +12,15 @@ precision highp float;
 // The helper rewrites these two for each song: the cover's colour, vivid (this grey, no
 // brighter than the colours, for a cover with none), and 1.0 where the skin draws the
 // small cover.
-#define ACCENT vec3(0.6, 0.6, 0.6)
+#define ACCENT vec3(0.537, 0.537, 0.537)
 #define COVER_SMALL 0.0
 
 // Tuning, at 1080 lines: the covers' centre from the bottom left, the large and small
 // one's half size, the glow's reach past the edge (longer on the right, so it has no
 // edge there; half that by the small cover, whose text sits nearer), the bass bins
 // averaged (43 Hz each; the add-on clips the first two at 255), the levels drawn as
-// silence and as full, the glow at each, and the light the thinner veil needs to look no
-// darker than the blur, which ends with the mask.
+// silence and as full, the glow at each, and the light that stops the thinner veil
+// darkening a dark blur, which ends with the mask.
 #define CENTRE vec2(540.0, 540.0)
 #define HALF 390.0
 #define HALF_SMALL 195.0
