@@ -8,10 +8,15 @@
 precision highp float;
 #endif
 
+// The helper rewrites this for each song: the cover's colour, vivid (this near-white for
+// a cover with none).
+#define ACCENT vec3(0.941, 0.937, 0.937)
+
 // Tuning, at 1080 lines: the tallest peak, the first and last bins shown (43 Hz each),
 // the lift per octave, the levels drawn as silence and as the knee's midpoint (the
-// height eases towards the top instead of stopping flat), the fill's colour, how much
-// of it shows (the veil is thin along the bottom) and its foot.
+// height eases towards the top instead of stopping flat), how much of the fill
+// shows in near-white and in a full colour, which reads darker (the veil is thin along
+// the bottom), and its foot.
 // The control's height in 1080 lines (16x9/visualisation.xml): it covers only this strip.
 #define LINES 210.0
 #define HEIGHT 150.0
@@ -20,10 +25,11 @@ precision highp float;
 #define TILT 0.085
 #define FLOOR 0.75
 #define CEIL 1.15
-#define FILL vec3(0.941, 0.937, 0.937)
 #define BRIGHTNESS 0.55
+#define BRIGHTNESS_COLOUR 0.95
 #define FOOT 0.3
-// The line: its centre above the bottom, half height, gain, width and smoothing.
+// The line: its colour, centre above the bottom, half height, gain, width and smoothing.
+#define LINE vec3(0.941, 0.937, 0.937)
 #define LINE_Y 75.0
 #define BAND 30.0
 #define GAIN 1.2
@@ -57,6 +63,13 @@ float wave(float x)
   return s / (1.0 + abs(s));
 }
 
+// The fill's colour: the less grey in it, the more of it shows.
+vec3 tint()
+{
+  float grey = min(ACCENT.r, min(ACCENT.g, ACCENT.b));
+  return ACCENT * mix(BRIGHTNESS_COLOUR, BRIGHTNESS, smoothstep(0.5, 0.9, grey));
+}
+
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
   float unit = LINES / iResolution.y;
@@ -70,7 +83,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float x = fragCoord.x / iResolution.x;
   float top = level(x) * HEIGHT;
   float fill = 1.0 - smoothstep(top - unit * 0.5, top + unit * 0.5, y);
-  fill *= BRIGHTNESS * mix(FOOT, 1.0, clamp(y / HEIGHT, 0.0, 1.0));
+  fill *= mix(FOOT, 1.0, clamp(y / HEIGHT, 0.0, 1.0));
   // Distance to the line across its slope, so steep stretches keep their width.
   // Two reads either side give both the line's height and its slope.
   float dx = 1.0 / iResolution.x;
@@ -80,5 +93,5 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float slope = (after - before) * BAND / (2.0 * unit);
   float d = abs(y - here) / sqrt(1.0 + slope * slope);
   float line = 1.0 - smoothstep(WIDTH * 0.5 - unit * 0.5, WIDTH * 0.5 + unit * 0.5, d);
-  fragColor = vec4(FILL * max(fill, line), 1.0);
+  fragColor = vec4(max(tint() * fill, LINE * line), 1.0);
 }
