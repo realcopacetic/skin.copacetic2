@@ -62,7 +62,7 @@
 		<value>9040:6904.9000:6900.9010:6910.9300:6930.9020:6920.9301:6931</value>
 	</variable>
 
-	<!-- A ring's settle in ms: the longer detail delay (Effects) gives a slower box more time. -->
+	<!-- The wait of a ring with no slide to sit out, in ms: the longer detail delay (Effects) gives a slower box more time. -->
 	<variable name="serve_wait">
 		<value condition="$EXP[effects_quick_details]">225</value>
 		<value>350</value>
@@ -103,40 +103,73 @@
 		<!-- Not under an info dialog: the action is read against the topmost modal. -->
 		<param name="context" default="!$EXP[infoscreen_context]" />
 		<param name="cursor" default="primary" />
+		<!-- True while the view is Strip fanart, whose slide is 1.25x. -->
+		<param name="fanart" default="false" />
 		<param name="fields" default="" />
 		<param name="lists" default="$VAR[serve_lists_primary]" />
 		<!-- A view's parallax condition: its ring waits out the slide. -->
 		<param name="parallax" default="false" />
 		<definition>
-			<control type="button" id="4099">
-				<visible allowhiddenfocus="true">false</visible>
-				<!-- A menu opening on the settle still rings, and is waited out. -->
-				<!-- An empty cursor means a dialog closed over the settle and rang for the window itself: a second ring would cut that one. -->
-				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]] + !String.IsEmpty(Window(home).Property(artwork_cursor_$PARAM[cursor]))">NotifyAll(script.copacetic.helper,serve?lists=$PARAM[lists]&amp;mark=artwork_cursor_$PARAM[cursor]&amp;is=$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])]$PARAM[fields])</onfocus>
-				<!-- Chosen at load, as a second Focus animation outlives unfocus; the times are serve_wait's. -->
-				<include content="ani_serve_settle" condition="$EXP[effects_quick_details] + !$PARAM[parallax]">
-					<param name="time" value="225" />
-				</include>
-				<include content="ani_serve_settle" condition="!$EXP[effects_quick_details] + !$PARAM[parallax]">
-					<param name="time" value="350" />
-				</include>
-				<!-- The parallax slide (transition_1.5x) plus a frame or four, so the answers land after it. -->
-				<include content="ani_serve_settle" condition="$PARAM[parallax]">
-					<param name="time" value="525" />
-				</include>
-			</control>
+			<!-- Each wait is its view's slide, so the helper is asked as it ends; the longer detail delay (Effects) adds 125 ms, except on parallax.
+				Chosen at load where it can be. Strip's art changes in place, so its two waits are two buttons: a second Focus
+				animation on one button would outlive unfocus. -->
+			<include content="btn_serve_ring" condition="$EXP[effects_quick_details] + !$PARAM[parallax]">
+				<param name="condition" value="[$PARAM[condition]] + ![$PARAM[fanart]]" />
+				<param name="context" value="$PARAM[context]" />
+				<param name="cursor" value="$PARAM[cursor]" />
+				<param name="fields" value="$PARAM[fields]" />
+				<param name="lists" value="$PARAM[lists]" />
+				<param name="time" value="300" />
+			</include>
+			<include content="btn_serve_ring" condition="$EXP[effects_quick_details] + !$PARAM[parallax]">
+				<param name="condition" value="[$PARAM[condition]] + [$PARAM[fanart]]" />
+				<param name="context" value="$PARAM[context]" />
+				<param name="cursor" value="$PARAM[cursor]" />
+				<param name="fields" value="$PARAM[fields]" />
+				<param name="lists" value="$PARAM[lists]" />
+				<param name="time" value="375" />
+			</include>
+			<include content="btn_serve_ring" condition="!$EXP[effects_quick_details] + !$PARAM[parallax]">
+				<param name="condition" value="[$PARAM[condition]] + ![$PARAM[fanart]]" />
+				<param name="context" value="$PARAM[context]" />
+				<param name="cursor" value="$PARAM[cursor]" />
+				<param name="fields" value="$PARAM[fields]" />
+				<param name="lists" value="$PARAM[lists]" />
+				<param name="time" value="425" />
+			</include>
+			<include content="btn_serve_ring" condition="!$EXP[effects_quick_details] + !$PARAM[parallax]">
+				<param name="condition" value="[$PARAM[condition]] + [$PARAM[fanart]]" />
+				<param name="context" value="$PARAM[context]" />
+				<param name="cursor" value="$PARAM[cursor]" />
+				<param name="fields" value="$PARAM[fields]" />
+				<param name="lists" value="$PARAM[lists]" />
+				<param name="time" value="500" />
+			</include>
+			<!-- The parallax slide (transition_1.5x) plus a frame or four. -->
+			<include content="btn_serve_ring" condition="$PARAM[parallax]">
+				<param name="condition" value="$PARAM[condition]" />
+				<param name="context" value="$PARAM[context]" />
+				<param name="cursor" value="$PARAM[cursor]" />
+				<param name="fields" value="$PARAM[fields]" />
+				<param name="lists" value="$PARAM[lists]" />
+				<param name="time" value="525" />
+			</include>
 		</definition>
 	</include>
 
-	<include name="ani_serve_settle">
-		<param name="time" />
-		<definition>
+	<include name="btn_serve_ring">
+		<control type="button" id="4099">
+			<visible allowhiddenfocus="true">false</visible>
+			<!-- A menu opening on the settle still rings, and is waited out. On Strip fanart one opening between the two waits doesn't: serve_net rings after it. -->
+			<!-- An empty cursor means a dialog closed over the settle and rang for the window itself: a second ring would cut that one. -->
+			<onfocus condition="[$PARAM[context]] + [$PARAM[condition]] + !String.IsEmpty(Window(home).Property(artwork_cursor_$PARAM[cursor]))">NotifyAll(script.copacetic.helper,serve?lists=$PARAM[lists]&amp;mark=artwork_cursor_$PARAM[cursor]&amp;is=$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])]$PARAM[fields])</onfocus>
 			<animation effect="slide" end="0,0" time="$PARAM[time]" reversible="false">Focus</animation>
-		</definition>
+		</control>
 	</include>
 
 	<include name="btn_serve_settle_rail">
 		<include content="btn_serve_settle">
+			<param name="fanart" value="$PARAM[fanart]" />
 			<param name="parallax" value="$PARAM[parallax]" />
 		</include>
 	</include>
@@ -144,6 +177,7 @@
 	<include name="btn_serve_settle_infoscreen">
 		<include content="btn_serve_settle">
 			<param name="context" value="true" />
+			<param name="fanart" value="$PARAM[fanart]" />
 			<param name="fields" value="&amp;window=$VAR[serve_windows_info]&amp;echo=$INFO[Window(home).Property(moved_item)]" />
 			<param name="lists" value="$VAR[serve_lists_infoscreen]" />
 			<param name="parallax" value="$PARAM[parallax]" />
@@ -167,6 +201,7 @@
 
 	<include name="btn_serve_settle_artist">
 		<include content="btn_serve_settle">
+			<param name="fanart" value="$PARAM[fanart]" />
 			<param name="fields" value="&amp;window=11192" />
 			<param name="lists" value="$VAR[serve_lists_artist_rails]" />
 			<param name="parallax" value="$PARAM[parallax]" />
@@ -175,6 +210,7 @@
 
 	<include name="btn_serve_settle_musicosd">
 		<include content="btn_serve_settle">
+			<param name="fanart" value="$PARAM[fanart]" />
 			<param name="fields" value="&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)]" />
 			<param name="lists" value="$VAR[serve_lists_musicosd]" />
 			<param name="parallax" value="$PARAM[parallax]" />
