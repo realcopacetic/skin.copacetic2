@@ -15,7 +15,7 @@
       ]
     },
     "rail_open_{index}": {
-      "note": "N937: Home's first two rails, or a hub's first two with widgets per menu, load at once; the rest once rails_open (Timers.xml) is set. No filter here, so parent_instance counts every rail.",
+      "note": "Home's first two rails, or a hub's first two with widgets per menu, load at once; the rest once rails_open (Timers.xml) is set. No filter here, so parent_instance counts every rail.",
       "index": { "start": 3200 },
       "rules": [
         { "condition": "lessthan({index}, 3202)", "type": "assign", "value": "true" },
@@ -31,17 +31,12 @@
       "rules": [ { "type": "append", "value": "Control.HasFocus({index-range})" } ]
     },
     "rail_early_{index}": {
-      "note": "Kodi reads a rail's path only while the rail shows, so each hidden hub's rail that is empty or due a reload shows for one frame in its own second of rails_early (Timers.xml), and loads. A drilldown gets a second frame, as its path comes from its tab row's items.",
+      "note": "Kodi reads a rail's path only while it shows, so each hidden hub's rail shows for a frame in its own second of rails_early (Timers.xml), again 2 s on to ask for its pictures, and 2 s after that if its path or sort changed. Those two wait for the press under 15% free memory (5349).",
       "index": { "start": 3200 },
       "rules": [
         {
-          "condition": "equals({widget_preset}, drilldown)",
           "type": "assign",
-          "value": "Control.IsVisible(5342) + [Integer.IsEqual(Skin.TimerElapsedSecs(rails_early),{index-3199}) | Integer.IsEqual(Skin.TimerElapsedSecs(rails_early),{index-3197})] + [Integer.IsEqual(Container({index}).NumItems,0) | Container({index}).IsUpdating]"
-        },
-        {
-          "type": "assign",
-          "value": "Control.IsVisible(5342) + Integer.IsEqual(Skin.TimerElapsedSecs(rails_early),{index-3199}) + [Integer.IsEqual(Container({index}).NumItems,0) | Container({index}).IsUpdating]"
+          "value": "Control.IsVisible(5342) + [Integer.IsEqual(Skin.TimerElapsedSecs(rails_early),{index-3199}) | [Integer.IsEqual(Skin.TimerElapsedSecs(rails_early),{index-3197}) | Integer.IsEqual(Skin.TimerElapsedSecs(rails_early),{index-3195})] + Control.IsVisible(5349)]"
         }
       ]
     },
@@ -133,7 +128,7 @@
       ]
     },
     "trailer_refresh_{texture_prefix}": {
-      "note": "Kodi reloads a rail with no sort, or sorted by date added, last played or play count, on every player start and stop; held while focus is on the trailer's item or this rail holds a trailer session (orphaned too: a stale landing parks as the reload runs), and while the helper unloads a hidden trailer (trailer_reaped), whichever rail has focus by then.",
+      "note": "Kodi reloads a rail with no sort, or sorted by date added, last played or play count, on every player start and stop. Held while focus is on the trailer's item or this rail holds a trailer session (orphaned too), and while the helper unloads a hidden trailer (trailer_reaped), whichever has focus.",
       "index": { "start": 3200 },
       "rules": [
         {
@@ -189,7 +184,7 @@
       ]
     },
     "tab_held_{index}": {
-      "note": "A dual rail keeps its settled tab's path (tab_path_{index}) from a tab move until btn_tab_settle stamps the tab you rest on; an arrival is no move, so it never holds. A group's stamped random-tab path from before roll_seed's new seed (it carries the stamped seed, and the tabs' seed property now differs) holds nothing, as that listing has gone; String.Contains is true for an empty seed, hence the IsEmpty term.",
+      "note": "A dual rail keeps its settled tab's path (tab_path_{index}) from a tab move until btn_tab_settle stamps the next; an arrival never holds. Nor does a random tab's path from before roll_seed's new seed, as its listing has gone; String.Contains is true for an empty seed, hence the IsEmpty term.",
       "index": { "start": 3200 },
       "filter": "{tab_hold_filter}",
       "rules": [

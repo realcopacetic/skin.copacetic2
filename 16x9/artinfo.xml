@@ -77,7 +77,8 @@
 	<expression name="artist_shown">$EXP[artist_landed] | Control.IsVisible(5315) | Control.IsVisible(5317)</expression>
 	<!-- Held through a step to another artist (art_artist_stepping lasts the visit), so the painting's page never shows between two. -->
 	<expression name="artist_floor">$EXP[artist_shown] | !String.IsEmpty(Window(home).Property(art_artist_stepping))</expression>
-	<!-- A step to another artist: asked for (art_artist_next, its id, or back for the one before); its page may leave once the next is in hand, or as btn_artist_step takes it. -->
+	<!-- A step to another artist: asked for (art_artist_next, its id, or back for the one before);
+		its page may leave once the next is in hand, or as btn_artist_step takes it. -->
 	<expression name="artist_next">!String.IsEmpty(Window(home).Property(art_artist_next))</expression>
 	<expression name="artist_leaving">$EXP[artist_next] + [Control.HasFocus(5353) | [String.IsEqual(Container(9305).ListItem.Property(params),Control.GetLabel(6928)) + !String.IsEmpty(Container(9305).ListItem.Property(art_name))]]</expression>
 	<!-- Back's step fades the tabs' page out as it was. -->
@@ -117,7 +118,8 @@
 	<expression name="artist_rails">ControlGroup(3600).HasFocus()</expression>
 	<expression name="artist_rails_floor">!String.IsEmpty(Container(9300).ListItem.Property(current)) + String.IsEqual(Container(9300).ListItem.Property(current),Window(home).Property(artwork_cursor_primary))</expression>
 
-	<!-- The details come first, as the portrait's blur, which the page waits for, and the text read them; the text goes last. The blur is served again with them (follow=9000:9302), as a new artist's land late. -->
+	<!-- The details come first, as the portrait's blur, which the page waits for, and the text read them; the text goes last.
+		The blur is served again with them (follow=9000:9302), as a new artist's land late. -->
 	<variable name="serve_lists_artist">
 		<value>9000:6900.9302:6929.9410:6941.9420:6942.9430:6943.9360:6936</value>
 	</variable>
@@ -223,9 +225,9 @@
 		<definition>
 			<control type="image">
 				<visible>$PARAM[plate]</visible>
+				<texture colordiffuse="ff000000">common/white.png</texture>
 				<!-- Held while a late blur fades in over it (arrive). -->
 				<animation effect="fade" start="100" end="100" time="0" delay="transition_2x" condition="$PARAM[arrive]">Hidden</animation>
-				<texture colordiffuse="ff000000">common/white.png</texture>
 			</control>
 			<control type="group">
 				<include content="ani_conditional_fade1x_delay1x" condition="$PARAM[arrive]">
@@ -810,19 +812,20 @@
 	<include name="btn_artist_step">
 		<definition>
 			<control type="button" id="5353">
+				<!-- A dialog opened over the fade takes the focus meant for the tabs: disabled, Kodi gives it them. -->
+				<enable>!Control.HasFocus(5353) | $EXP[artist_next]</enable>
 				<left>-10</left>
 				<width>1</width>
 				<height>1</height>
 				<texturefocus />
 				<texturenofocus />
-				<!-- A dialog opened over the fade takes the focus meant for the tabs: disabled, Kodi gives it them. -->
-				<enable>!Control.HasFocus(5353) | $EXP[artist_next]</enable>
 				<onback>noop</onback>
 				<!-- Clears the outgoing token first, so the tab row's focus doesn't ring the page and Down waits for the new artist's answer. -->
 				<onfocus>ClearProperty(art_artist_moved,home)</onfocus>
 				<!-- Marks a step as asked, so timer 5317 can end the wait if no token comes. -->
 				<onfocus>SetProperty(art_artist_stepping,true,home)</onfocus>
-				<!-- The last row's cursor would match its blur for a frame as the next artist's row takes focus, and 5316 would hold it. Not cleared, as artist_rails_visited reads it. -->
+				<!-- The last row's cursor would match its blur for a frame as the next artist's row takes focus, and 5316 would hold it.
+					Not cleared, as artist_rails_visited reads it. -->
 				<onfocus>SetProperty(artwork_cursor_primary,3225/,home)</onfocus>
 				<!-- An empty visit always stamps, so the next artist's row, on the same place, isn't held as this one's (visit_held_artist). -->
 				<onfocus>ClearProperty(artwork_visit,home)</onfocus>

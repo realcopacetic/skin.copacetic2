@@ -31,6 +31,8 @@
 			<onunload condition="!String.IsEmpty(Window(home).Property(window_landed)) + !$EXP[home_detour]">ClearProperty(window_landed,home)</onunload>
 			<!-- Back from a genre chip's listing in another window. -->
 			<onload condition="!String.IsEmpty(Window(home).Property(info_returning))">SetProperty(info_hop,back,home)</onload>
+			<!-- As in atr_folderwatch; the last window's unload has cleared its blur. -->
+			<onload condition="!String.IsEmpty(Window(home).Property(info_returning))">SetProperty(background_darken_9300,$INFO[Window(home).Property(info_return_darken)],home)</onload>
 			<onload condition="!String.IsEmpty(Window(home).Property(info_returning))">NotifyAll(script.copacetic.helper,info?$INFO[Window(home).Property(info_returning)])</onload>
 			<onload condition="!String.IsEmpty(Window(home).Property(info_hop)) | !String.IsEmpty(Window(home).Property(info_returning))">SetProperty(window_landed,1,home)</onload>
 			<onload condition="!String.IsEmpty(Window(home).Property(info_returning))">ClearProperty(info_returning,home)</onload>
@@ -98,12 +100,16 @@
 			<onload condition="!String.IsEmpty(Window(home).Property(info_return))">ClearProperty(info_return,home)</onload>
 			<!-- Measured on the sharp fanart: one slideshow_darken fits the slide and its blur. -->
 			<onload>SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_menu]",home)</onload>
+			<!-- The item's blur, settled (5307), hides the slideshow, so the helper leaves the slide be. The menu and the header keep 5307 from a rail (backstage_slideshow, spelled out as $EXP can't go in an action). -->
+			<onload>SetProperty(slideshow_covered,Control.IsVisible(5307) + ![Control.HasFocus(3000) | Control.HasFocus(3299) | Control.HasFocus(3700) | Control.HasFocus(3710) | Control.HasFocus(3711) | Control.HasFocus(3712) | Control.HasFocus(3713) | Control.HasFocus(3714) | Control.HasFocus(4300)],home)</onload>
 			<!-- With a plain backdrop only Home shows the slideshow, so the helper holds it elsewhere. -->
 			<onload condition="!String.IsEmpty(Window(home).Property(slideshow_hold))">ClearProperty(slideshow_hold,home)</onload>
 			<!-- Set now, as RunScript runs later. -->
 			<onload condition="!$EXP[home_detour_return]">SetProperty(random_seed_prev,$INFO[Window(home).Property(random_seed)],home)</onload>
 			<!-- Not on the detour's return, where a new seed would reshuffle the random rails. -->
 			<onload condition="!$EXP[home_detour_return]">RunScript(script.copacetic.helper,action=roll_seed,prop=random_seed,genres=movie:$VAR[random_genre_slots_movie]|tvshow:$VAR[random_genre_slots_tvshow],"folders=$INFO[Skin.String(library_folders)]",folders_mode=$INFO[Skin.String(library_folders_mode)],folders_rule=library_folders_rule)</onload>
+			<!-- Home frees its pictures as it closes: reopened within the timer's half-second check, still on its screensaver, the hubs' rails take theirs again. -->
+			<onload condition="Skin.HasSetting(widgets_per_menu) + Control.HasFocus(4300)">Skin.TimerStart(rails_early)</onload>
 			<!-- Home reopens on its last control, so off the screensaver or back from an off-rail detour it goes to the menu. -->
 			<onload condition="Control.HasFocus(4300) | $EXP[music_detour_return] | String.IsEqual(Window(home).Property(home_detour),trailer_menu)">SetFocus(3000)</onload>
 			<!-- Home can land on its menu with a hold set, and no serve ends it before a rail. -->
@@ -121,6 +127,8 @@
 			<onunload condition="$EXP[backstage_slideshow]">SetProperty(home_slideshow,1,home)</onunload>
 			<onunload condition="!$EXP[backstage_slideshow] + !String.IsEmpty(Window(home).Property(home_slideshow))">ClearProperty(home_slideshow,home)</onunload>
 			<onunload>SetProperty(slideshow_artwork_params,"$VAR[slideshow_artwork_params_away]",home)</onunload>
+			<!-- A profile's picture sets it on focus, and a window exit runs no onunfocus. -->
+			<onunload condition="!String.IsEmpty(Window(home).Property(slideshow_hold))">ClearProperty(slideshow_hold,home)</onunload>
 			<onunload condition="$EXP[effects_plain_backdrop]">SetProperty(slideshow_hold,true,home)</onunload>
 			<include content="atr_home_detour" />
 		</definition>
@@ -239,6 +247,9 @@
 		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(infoscreen_focus_region,$INFO[Window(home).Property(focus_region)],home)</onload>
 		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(moved_from_primary,$INFO[Window(home).Property(artwork_cursor_primary)],home)</onload>
 		<onload condition="String.IsEmpty(Window(home).Property(infoscreen_open))">SetProperty(moved_from_secondary,$INFO[Window(home).Property(artwork_cursor_secondary)],home)</onload>
+		<!-- Reopened by Back (atr_info_return): the window underneath still shows the listing's blur, which would show as this closes. -->
+		<onload condition="$EXP[infoscreen_returned]">SetProperty(blur_hold_darken,$INFO[Window(home).Property(info_return_darken)],home)</onload>
+		<onload condition="$EXP[infoscreen_returned]">SetProperty(blur_hold,$ESCINFO[Window(home).Property(info_return_blur)],home)</onload>
 		<onload>SetProperty(infoscreen_open,1,home)</onload>
 		<onload condition="!String.IsEqual(Window(home).Property(info_hop),fullscreen)">SetProperty(moved_item,m$INFO[System.Time(hh:mm:ss)]$VAR[info_key])</onload>
 		<onload condition="!String.IsEqual(Window(home).Property(info_hop),fullscreen)">SetProperty(moved_item,$INFO[Window.Property(moved_item)],home)</onload>
@@ -247,6 +258,8 @@
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(infoscreen_open,home)</onunload>
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_current,home)</onunload>
 		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(info_trail,home)</onunload>
+		<onunload condition="$EXP[infoscreen_leaving]">ClearProperty(infoscreen_hopped,home)</onunload>
+		<onunload condition="String.IsEqual(Window(home).Property(info_hop),forward) | String.IsEqual(Window(home).Property(info_hop),back)">SetProperty(infoscreen_hopped,1,home)</onunload>
 		<!-- The window's return serve may not write them again (no art, held, or let be). -->
 		<onunload condition="$EXP[infoscreen_leaving]">SetProperty(background_blur_9300,$ESCINFO[Window(home).Property(infoscreen_window_blur)],home)</onunload>
 		<onunload condition="$EXP[infoscreen_leaving]">SetProperty(background_darken_9300,$INFO[Window(home).Property(infoscreen_window_darken)],home)</onunload>
@@ -271,7 +284,7 @@
 		<onunload condition="$EXP[infoscreen_returning] + !Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=$VAR[serve_wait])</onunload>
 		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">SetProperty(artwork_cursor_primary,$INFO[Window(home).Property(moved_from_primary)],home)</onunload>
 		<onunload condition="$EXP[infoscreen_returning] + Window.IsVisible(musicosd)">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_musicosd]&amp;mark=artwork_cursor_primary&amp;is=$INFO[Window(home).Property(artwork_cursor_primary)]&amp;window=10120&amp;echo=$INFO[Window(home).Property(musicosd_open)]&amp;wait=$VAR[serve_wait])</onunload>
-		<onunload condition="$EXP[infoscreen_returning] + !String.IsEmpty(Window(home).Property(blur_hold))">ClearProperty(blur_hold,home)</onunload>
+		<onunload condition="$EXP[infoscreen_returning] + !String.IsEmpty(Window(home).Property(blur_hold)) + !String.IsEqual(Window(home).Property(blur_hold),Window(home).Property(info_return_blur))">ClearProperty(blur_hold,home)</onunload>
 		<onunload>ClearProperty(addoninfo_launch,home)</onunload>
 	</include>
 
@@ -301,6 +314,8 @@
 
 	<!-- A closing dialog leaves the visible list before its unload runs. -->
 	<expression name="infoscreen_leaving">String.IsEmpty(Window(home).Property(info_hop)) + !$EXP[info_dialog_visible]</expression>
+	<!-- Read in onload: a hop between two infos keeps infoscreen_open. -->
+	<expression name="infoscreen_returned">String.IsEmpty(Window(home).Property(infoscreen_open)) + String.IsEqual(Window(home).Property(info_hop),back) + !String.IsEmpty(Window(home).Property(info_return_blur)) + !$EXP[effects_slideshow_blur]</expression>
 	<expression name="infoscreen_returning">$EXP[infoscreen_leaving] + String.IsEmpty(Window(home).Property(addoninfo_launch)) + String.IsEmpty(Window(home).Property(load_ahead))</expression>
 
 	<variable name="info_key">

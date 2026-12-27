@@ -154,7 +154,7 @@
 	<!-- Home's focused rail loaded within 1x (its updating latch); not under a modal, whose rails' latches don't line up with Home's. -->
 	<expression name="entrance_hold_home">$EXP[container_updating_widgets] + Window.IsActive(home) + !System.HasVisibleModalDialog</expression>
 
-	<!-- A just-loaded rail is drawn at 2% for 1x first: Kodi animates on the clock, so its first-draw stall lands there (N946). -->
+	<!-- A just-loaded rail is drawn at 2% for 1x first: Kodi animates on the clock, so its first-draw stall lands there. -->
 	<include name="efx_widget_visible">
 		<animation type="Visible" reversible="false" condition="$EXP[entrance_hold_home]">
 			<!-- Undelayed, so it is drawn through the hold: a delayed Visible animation hides it and breaks the 6300 lookup. -->
@@ -168,7 +168,7 @@
 		</animation>
 	</include>
 
-	<!-- hold: drawn at 2% at the slide's start while it holds, then the slide (N946). -->
+	<!-- hold: drawn at 2% at the slide's start while it holds, then the slide. -->
 	<include name="efx_widget_conditional">
 		<param name="condition" />
 		<param name="hold" default="false" />
@@ -311,21 +311,22 @@
 			<include content="blk_focus_hooks_landing" />
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
+				<!-- OnNext and OnPrevious are asked of 0{id}0, the same row to Kodi (atoi) but an answer of its own: a helper read of a probe tests tab_held_{id}, and one just before a press would leave these the frame's "not moving" (InfoBool.h). -->
 				<!-- A grid body is a panel, where Control.Move steps a column, so it is selected by index. -->
-				<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + String.IsEmpty(Container($PARAM[id]).Row) + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],$INFO[Container($PARAM[id]).CurrentItem,-])</onfocus>
-				<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + String.IsEmpty(Container($PARAM[id]).Row) + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],1)</onfocus>
-				<onfocus condition="[Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext] + !String.IsEmpty(Container($PARAM[id]).Row) + Integer.IsGreater(Container($PARAM[id]).CurrentItem,1)">NotifyAll(script.copacetic.helper,container_reset?id=$PARAM[id])</onfocus>
+				<onfocus condition="[Container(0$PARAM[id]0).OnPrevious | Container(0$PARAM[id]0).OnNext] + String.IsEmpty(Container($PARAM[id]).Row) + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],$INFO[Container($PARAM[id]).CurrentItem,-])</onfocus>
+				<onfocus condition="[Container(0$PARAM[id]0).OnPrevious | Container(0$PARAM[id]0).OnNext] + String.IsEmpty(Container($PARAM[id]).Row) + !String.IsEqual(Container($PARAM[id]).CurrentItem,1)">Control.Move($PARAM[id],1)</onfocus>
+				<onfocus condition="[Container(0$PARAM[id]0).OnPrevious | Container(0$PARAM[id]0).OnNext] + !String.IsEmpty(Container($PARAM[id]).Row) + Integer.IsGreater(Container($PARAM[id]).CurrentItem,1)">NotifyAll(script.copacetic.helper,container_reset?id=$PARAM[id])</onfocus>
 				<include content="atr_artwork_tab_interrupt">
-					<param name="tab" value="$PARAM[id]0" />
+					<param name="tab" value="0$PARAM[id]0" />
 				</include>
 				<include content="atr_typewriter_reset">
-					<param name="id" value="$PARAM[id]0" />
+					<param name="id" value="0$PARAM[id]0" />
 				</include>
 				<include content="atr_blur_hold_release" />
 				<!-- A tab scroll rebinds the body with no body hook, so the visit is stamped here. -->
-				<onfocus condition="String.IsEmpty(Window(home).Property(artwork_visit)) | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Tab,home)</onfocus>
+				<onfocus condition="String.IsEmpty(Window(home).Property(artwork_visit)) | Container(0$PARAM[id]0).OnPrevious | Container(0$PARAM[id]0).OnNext">SetProperty(artwork_visit,$INFO[System.Time(hh:mm:ss)]Tab,home)</onfocus>
 				<include content="atr_serve_move">
-					<param name="condition" value="String.IsEmpty(Window(home).Property(artwork_visit)) | Container($PARAM[id]0).OnPrevious | Container($PARAM[id]0).OnNext" />
+					<param name="condition" value="String.IsEmpty(Window(home).Property(artwork_visit)) | Container(0$PARAM[id]0).OnPrevious | Container(0$PARAM[id]0).OnNext" />
 					<param name="container" value="$PARAM[id]" />
 					<param name="position" value="$INFO[Container($PARAM[id]0).CurrentItem]" />
 				</include>
@@ -343,13 +344,13 @@
 			<!-- A move sets the hold and keeps its tab; an arrival stamps its tab, so the first move holds the path the rail already has. -->
 			<control type="button">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="Container($PARAM[id]0).OnNext | Container($PARAM[id]0).OnPrevious">SetProperty(tab_moving_$PARAM[id],1,home)</onfocus>
-				<onfocus condition="Container($PARAM[id]0).OnNext | Container($PARAM[id]0).OnPrevious">SetProperty(tab_next_$PARAM[id],$ESCINFO[$PARAM[path]],home)</onfocus>
-				<onfocus condition="!Container($PARAM[id]0).OnNext + !Container($PARAM[id]0).OnPrevious + String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))">SetProperty(tab_settled_$PARAM[id],$ESCINFO[$PARAM[path]],home)</onfocus>
+				<onfocus condition="Container(0$PARAM[id]0).OnNext | Container(0$PARAM[id]0).OnPrevious">SetProperty(tab_moving_$PARAM[id],1,home)</onfocus>
+				<onfocus condition="Container(0$PARAM[id]0).OnNext | Container(0$PARAM[id]0).OnPrevious">SetProperty(tab_next_$PARAM[id],$ESCINFO[$PARAM[path]],home)</onfocus>
+				<onfocus condition="!Container(0$PARAM[id]0).OnNext + !Container(0$PARAM[id]0).OnPrevious + String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))">SetProperty(tab_settled_$PARAM[id],$ESCINFO[$PARAM[path]],home)</onfocus>
 				<!-- Leaving the row ends the hold (its timer stops unfocused) and the return's arrival stamps; on a move the row keeps focus. -->
 				<onunfocus condition="!Control.HasFocus($PARAM[id]0) + !String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))">ClearProperty(tab_moving_$PARAM[id],home)</onunfocus>
 				<include content="atr_tab_group_stamp" condition="$PARAM[group]">
-					<param name="condition" value="Container($PARAM[id]0).OnNext | Container($PARAM[id]0).OnPrevious" />
+					<param name="condition" value="Container(0$PARAM[id]0).OnNext | Container(0$PARAM[id]0).OnPrevious" />
 					<param name="id" value="$PARAM[id]" />
 					<param name="seed" value="Container($PARAM[id]0).ListItem.Property(seed)" />
 					<param name="sortby" value="Container($PARAM[id]0).ListItem.Property(sortby)" />
@@ -357,7 +358,7 @@
 					<param name="to" value="next" />
 				</include>
 				<include content="atr_tab_group_stamp" condition="$PARAM[group]">
-					<param name="condition" value="!Container($PARAM[id]0).OnNext + !Container($PARAM[id]0).OnPrevious + String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))" />
+					<param name="condition" value="!Container(0$PARAM[id]0).OnNext + !Container(0$PARAM[id]0).OnPrevious + String.IsEmpty(Window(home).Property(tab_moving_$PARAM[id]))" />
 					<param name="id" value="$PARAM[id]" />
 					<param name="seed" value="Container($PARAM[id]0).ListItem.Property(seed)" />
 					<param name="sortby" value="Container($PARAM[id]0).ListItem.Property(sortby)" />
@@ -690,6 +691,11 @@
 		<param name="ready" />
 		<definition>
 			<control type="group">
+				<!-- Rests off its rail, once the parts have faded and settled: a part's own hide still costs its full price each frame. -->
+				<visible>$PARAM[visible] | $EXP[layer_awake_$PARAM[window]_$PARAM[id]]</visible>
+				<animation type="Hidden" reversible="false">
+					<effect type="fade" start="100" end="100" time="transition_3x" />
+				</animation>
 				<include content="ani_conditional_fade1x_delay1x">
 					<param name="condition" value="!$EXP[modal_bare] | $EXP[hud_art_fullscreen_$PARAM[window]]" />
 				</include>
@@ -715,6 +721,55 @@
 			</control>
 			<nested />
 		</definition>
+	</include>
+
+	<!-- A row's corner mask is read and unpacked in its press's own picture, again after every return to Home: 6 to 19 ms on the Shield.
+	     Read here at rest instead, the default layout's first, it stays loaded: Kodi keeps the textures of a hidden group. -->
+	<include name="blk_mask_hold_home">
+		<control type="group">
+			<!-- Up to 60 s, so it costs a long rest nothing, yet reads them again if Home closes and reopens unseen; under the splash the rest is already longer. -->
+			<visible>System.IdleTime(1) + [!System.IdleTime(60) | !$EXP[splash_settled]]</visible>
+			<include content="img_mask_hold" condition="$EXP[layout_strip_include_home]">
+				<param name="idle" value="1" />
+				<param name="mask" value="strip_fanart" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_strip_include_home]">
+				<param name="idle" value="1" />
+				<param name="mask" value="strip_poster" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_panorama_include_home]">
+				<param name="idle" value="2" />
+				<param name="mask" value="panorama_fanart" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_reel_include_home]">
+				<param name="idle" value="3" />
+				<param name="mask" value="reel_poster" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_showcase_include_home]">
+				<param name="idle" value="4" />
+				<param name="mask" value="showcase_square" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_reel_include_home]">
+				<param name="idle" value="5" />
+				<param name="mask" value="reel_square" />
+			</include>
+			<include content="img_mask_hold" condition="$EXP[layout_strip_include_home]">
+				<param name="idle" value="5" />
+				<param name="mask" value="strip_square" />
+			</include>
+		</control>
+	</include>
+
+	<include name="img_mask_hold">
+		<control type="group">
+			<visible>System.IdleTime($PARAM[idle])</visible>
+			<control type="image">
+				<left>3840</left>
+				<width>1</width>
+				<height>1</height>
+				<texture>diffuses/$PARAM[mask].png</texture>
+			</control>
+		</control>
 	</include>
 
 	<expression name="autoscroll_ghost_next">Control.IsVisible(5341) + !String.IsEmpty(ListItemNoWrap(-3).Label) + !String.IsEmpty(ListItemNoWrap(2).Label)</expression>
@@ -745,7 +800,7 @@
 					<left>12</left>
 					<centertop>50%</centertop>
 					<animation type="Hidden" reversible="false">
-						<effect type="slide" end="-16,0" time="transition_1x" tween="quadratic" easing="out" />
+						<effect type="slide" end="-16,0" time="transition_1x" tween="sine" easing="inout" />
 						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
 					</animation>
 				</include>
@@ -755,7 +810,7 @@
 					<left>84</left>
 					<centertop>50%</centertop>
 					<animation type="Hidden" reversible="false">
-						<effect type="slide" end="16,0" time="transition_1x" tween="quadratic" easing="out" />
+						<effect type="slide" end="16,0" time="transition_1x" tween="sine" easing="inout" />
 						<effect type="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" />
 					</animation>
 				</include>
@@ -767,8 +822,8 @@
 					<orientation>horizontal</orientation>
 					<align>center</align>
 					<itemgap>8</itemgap>
-					<animation effect="slide" start="16,0" end="0,0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!$EXP[autoscroll_ghost_next]">Conditional</animation>
-					<animation effect="slide" start="-16,0" end="0,0" time="transition_1x" tween="quadratic" easing="out" reversible="false" condition="!$EXP[autoscroll_ghost_prev]">Conditional</animation>
+					<animation effect="slide" start="16,0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!$EXP[autoscroll_ghost_next]">Conditional</animation>
+					<animation effect="slide" start="-16,0" end="0,0" time="transition_1x" tween="sine" easing="inout" reversible="false" condition="!$EXP[autoscroll_ghost_prev]">Conditional</animation>
 					<include content="tpl_dot">
 						<param name="offset" value="-4" />
 						<param name="visible" value="String.IsEmpty(ListItemNoWrap(1).Label)" />

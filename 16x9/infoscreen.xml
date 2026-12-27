@@ -6,6 +6,8 @@
 	<expression name="info_dialog_visible">Window.IsVisible(movieinformation) | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(addoninformation)</expression>
 	<expression name="info_dialog_topmost">Window.IsModalDialogTopmost(movieinformation) | Window.IsModalDialogTopmost(musicinformation) | Window.IsModalDialogTopmost(songinformation) | Window.IsModalDialogTopmost(addoninformation)</expression>
 
+	<!-- After a hop the window's own blur is another item's, so with none published the slideshow's floor covers it. -->
+	<expression name="infoscreen_hop_bare">!String.IsEmpty(Window(home).Property(infoscreen_hopped)) + String.IsEmpty(Window(home).Property(background_blur_9300))</expression>
 	<expression name="infoscreen_page_ready">$EXP[infoscreen_floor_ready] + !$EXP[infoscreen_hopping] + !String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[container_hasfocus_infoscreen]</expression>
 	<!-- A focused rail drops this, so Up or Back to the tabs replays the stagger. -->
 	<expression name="infoscreen_page_in">$EXP[infoscreen_page_ready] + [Container(4611).HasFocus(1) | Container(4611).HasFocus(2)]</expression>
@@ -289,7 +291,7 @@
 				<width>600</width>
 				<height>180</height>
 				<aspectratio align="center" aligny="bottom">keep</aspectratio>
-				<!-- Off the drawing thread, as img_clearlogo (N941). -->
+				<!-- Off the drawing thread, as img_clearlogo. -->
 				<texture background="true">$VAR[texture_clearlogo_details]</texture>
 				<fadetime>transition_0.5x</fadetime>
 				<include content="efx_widget_conditional">
@@ -913,6 +915,8 @@
 			<onclick>ClearProperty(info_return_hop,home)</onclick>
 			<onclick condition="Window.IsActive(home)">SetProperty(info_return_hop,back,home)</onclick>
 			<onclick>SetProperty(info_return_path,"$INFO[Window(home).Property(infoscreen_browse)]",home)</onclick>
+			<onclick>SetProperty(info_return_blur,$ESCINFO[Window(home).Property(background_blur_9300)],home)</onclick>
+			<onclick>SetProperty(info_return_darken,$INFO[Window(home).Property(background_darken_9300)],home)</onclick>
 			<include content="atr_infoscreen_browse">
 				<param name="condition" value="!Control.IsVisible(6972)" />
 				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
@@ -1168,7 +1172,7 @@
 					</content>
 					<focusedlayout>
 						<!-- Runs on every tab change and each time the list takes focus. -->
-						<control type="button">
+						<control type="button" id="4099">
 							<visible allowhiddenfocus="true">false</visible>
 							<include content="atr_multiart_tiles_stamp" />
 							<include content="atr_infoscreen_trailer_leave" />
@@ -1201,7 +1205,8 @@
 					<onback condition="!String.IsEmpty(Window(home).Property(info_trail)) | !String.IsEmpty(Window(home).Property(info_hop))">4612</onback>
 					<!-- Back from a rail only: an open's init rings itself. -->
 					<onfocus condition="!String.IsEmpty(Window(home).Property(infoscreen_open)) + !$EXP[infoscreen_reopening]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window(home).Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onfocus>
-					<onunfocus condition="$EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onunfocus>
+					<onunfocus condition="$EXP[infoscreen_trailer_ours] + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onunfocus>
+					<onunfocus condition="$EXP[infoscreen_trailer_ours] + $EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onunfocus>
 					<onunfocus condition="$EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onunfocus>
 					<onunfocus condition="!String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onunfocus>
 				</include>
@@ -1298,7 +1303,8 @@
 			<onclick condition="![$EXP[infoscreen_artists_one]]">SetFocus(4619)</onclick>
 		</item>
 		<item id="6">
-			<visible>$EXP[infoscreen_trailer] + [$EXP[infoscreen_trailer_inset] | !String.IsEmpty(Window(home).Property(info_current))]</visible>
+			<!-- Its own trailer keeps the tab until 9000 is served: back from full screen, onload focuses it by place. -->
+			<visible>[$EXP[infoscreen_trailer] | [$EXP[infoscreen_trailer_ours] + $EXP[infoscreen_trailer_playing]]] + [$EXP[infoscreen_trailer_inset] | !String.IsEmpty(Window(home).Property(info_current))]</visible>
 			<label>$LOCALIZE[20410]</label>
 			<icon>icons/48/FilmStrip.png</icon>
 			<onclick condition="!String.IsEmpty(Window(home).Property(info_current))">NotifyAll(script.copacetic.helper,trailer_fullscreen?trailer_info=Container(9000).ListItem.Trailer&amp;item_info=Container(9000).ListItem.Label&amp;focus_ids=4611&amp;source_prefix=ListItem&amp;viewport=$VAR[trailer_viewport_infoscreen]&amp;measure=true&amp;zoom=ladder&amp;window=infoscreen)</onclick>
@@ -1695,7 +1701,7 @@
 				</include>
 				<include content="txt_typewriter" condition="$EXP[effects_typing]">
 					<param name="hide" value="$EXP[typewriter_hide_$PARAM[window]]" />
-					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] + $EXP[window_current_$PARAM[window]] + !$EXP[spotlight_phase_body] + !$EXP[spotlight_phase_meta]" />
+					<param name="visible" value="$EXP[spotlight_gate_$PARAM[window]] + $EXP[window_current_$PARAM[window]] + !$EXP[spotlight_phase_body] + !$EXP[spotlight_phase_meta] + !$EXP[strip_fanart_sliding]" />
 				</include>
 			</control>
 		</definition>
@@ -1798,7 +1804,8 @@
 		<value>icons/48/FilmStrip.png</value>
 	</variable>
 
-	<!-- The rails' paths and sorts, here and below, ask StartsWith, not IsEqual: Kodi 22 can share IsEqual's answer with the window behind, and the rails then reload each second. -->
+	<!-- The rails' paths and sorts, here and below, ask StartsWith, not IsEqual:
+		Kodi 22 can share IsEqual's answer with the window behind, and the rails then reload each second. -->
 	<variable name="sortby_rail_episodes">
 		<value condition="String.StartsWith(ListItem.DBType,tvshow)">userpreference</value>
 		<value>episode</value>
@@ -1959,6 +1966,12 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<!-- A Default icon thumb isn't art. -->
 		<value condition="!String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+
+	<!-- The page draws no fanart, but an item with nothing else is blurred by it, as in the views. -->
+	<variable name="art_background_source_details">
+		<value condition="!String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(keyart)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + [String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)]">$INFO[ListItem.Art(fanart)]</value>
+		<value>$VAR[texture_details]</value>
 	</variable>
 
 	<expression name="infoscreen_gallery_types">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow)</expression>
@@ -3164,7 +3177,7 @@
 					<param name="textcolor" value="$VAR[color_infoscreen_tracks_focus]" />
 				</include>
 				<!-- So the context menu reads this row, not the last rail item. -->
-				<control type="button">
+				<control type="button" id="4099">
 					<visible allowhiddenfocus="true">false</visible>
 					<include content="atr_contextmenu_stash">
 						<param name="id" value="4614" />
@@ -3266,9 +3279,10 @@
 		</definition>
 	</include>
 
-	<!-- In 4611's focused layout, so leaving the Trailer tab stops its trailer. -->
+	<!-- In 4611's focused layout, so leaving the Trailer tab pauses and hides its trailer. The helper stops it at rest, as a stop freezes Kodi. -->
 	<include name="atr_infoscreen_trailer_leave">
-		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + [$EXP[trailer_playing] | $EXP[trailer_zombie]]">PlayerControl(Stop)</onfocus>
+		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + $EXP[trailer_playing] + !Player.Paused">PlayerControl(Play)</onfocus>
+		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + $EXP[trailer_playing]">SetProperty(trailer_state,interrupted,home)</onfocus>
 		<onfocus condition="!$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_ours] + String.IsEqual(Window(home).Property(trailer_state),pending)">SetProperty(trailer_state,cancelled,home)</onfocus>
 		<onfocus condition="!$EXP[infoscreen_tab_trailer] + !String.IsEmpty(Window(home).Property(trailer_played_item))">ClearProperty(trailer_played_item,home)</onfocus>
 	</include>

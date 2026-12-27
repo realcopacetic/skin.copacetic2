@@ -88,12 +88,13 @@
 		</definition>
 	</include>
 
-	<!-- First true a second in, after Kodi's start-up stall, and held once the timer stops, so the sweep starts on screen and stays through the close. -->
+	<!-- From the splash timer's start, so the logo has drawn in before info_ahead stops the picture, and held once it stops, so it stays through the close. -->
 	<!-- splash_held: at once through a profile switch's two skin loads, so the logo doesn't sweep in again on each. -->
-	<expression name="splash_logo_ready">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1) | !String.IsEmpty(Window(home).Property(splash_held))</expression>
-	<!-- Pop 2 s in, or once the splash is over, unless it ended early (a film, a modal) with no rebuild dots for 1 s since. -->
+	<expression name="splash_logo_ready">[!Skin.HasSetting(splash_logo_skip) + [Skin.TimerIsRunning(splash) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),1)]] | !String.IsEmpty(Window(home).Property(splash_held))</expression>
+	<expression name="splash_logo_push">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),2) | !String.IsEmpty(Window(home).Property(splash_held))</expression>
+	<!-- Pop 3 s in (a slow start), or in a rebuild once the splash is over, unless it ended early (a film, a modal) with no rebuild dots for 1 s since. -->
 	<!-- Its timer under 1 s with splash clear means it never ran: every stop needs 1 s, and a reload's new timers read 0. -->
-	<expression name="splash_dots_ready">!String.IsEmpty(Window(home).Property(helper_reloading)) | !String.IsEmpty(Window(home).Property(splash_held)) | [String.IsEmpty(Window(home).Property(splash)) + [!Integer.IsGreater(Skin.TimerElapsedSecs(splash),0) | Integer.IsGreater(Skin.TimerElapsedSecs(reload_splash),0)]] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),2)</expression>
+	<expression name="splash_dots_ready">!String.IsEmpty(Window(home).Property(helper_reloading)) | !String.IsEmpty(Window(home).Property(splash_held)) | [String.IsEmpty(Window(home).Property(splash)) + [!Integer.IsGreater(Skin.TimerElapsedSecs(splash),0) | Integer.IsGreater(Skin.TimerElapsedSecs(reload_splash),0)]] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(splash),3)</expression>
 
 	<!-- One layer of the start-up logo's sweep: stacked copies under soft ramp diffuses fade in left to right. -->
 	<include name="img_splash_logo">
@@ -103,7 +104,7 @@
 			<control type="image">
 				<aspectratio>keep</aspectratio>
 				<texture colordiffuse="ghosted" diffuse="$PARAM[diffuse]">common/logo.png</texture>
-				<animation effect="fade" start="0" end="100" time="1000" delay="$PARAM[delay]" tween="sine" easing="out" condition="$EXP[splash_logo_ready]">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="250" delay="$PARAM[delay]" tween="sine" easing="out" condition="$EXP[splash_logo_ready]">Conditional</animation>
 				<include content="ani_{type}_fade">
 					<param name="condition" value="!$EXP[splash_logo_ready]" />
 					<param name="end" value="0" />
@@ -119,16 +120,16 @@
 	</variable>
 
 	<variable name="slideshow_artwork_params_away">
-		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_ratio=5$VAR[params_slideshow_splash]</value>
+		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_ratio=5&amp;music_clearlogo=false$VAR[params_slideshow_splash]</value>
 	</variable>
 
 	<variable name="slideshow_artwork_params_menu">
-		<value condition="String.IsEqual(Skin.String(menu_style),vertical)">background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=240,140,960,800&amp;background_ratio=5$VAR[params_slideshow_splash]</value>
-		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,480,1920,120&amp;background_ratio=5$VAR[params_slideshow_splash]</value>
+		<value condition="String.IsEqual(Skin.String(menu_style),vertical)">background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=240,140,960,800&amp;background_ratio=5&amp;music_clearlogo=false$VAR[params_slideshow_splash]</value>
+		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=0,480,1920,120&amp;background_ratio=5&amp;music_clearlogo=false$VAR[params_slideshow_splash]</value>
 	</variable>
 
 	<variable name="slideshow_artwork_params_screensaver">
-		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=120,790,840,200&amp;background_darken_source=clearlogo:1.5&amp;background_ratio=5$VAR[params_slideshow_splash]</value>
+		<value>background_blur=true&amp;background_blur_radius=20&amp;background_edge_trim=2&amp;background_darken=true&amp;background_darken_rects=120,790,840,200&amp;background_darken_source=clearlogo:1.5&amp;background_ratio=5&amp;music_clearlogo=false$VAR[params_slideshow_splash]</value>
 	</variable>
 
 	<!-- A window's own backdrop serve; the slideshow background serves none, so the slideshow's blur shows. -->
@@ -266,14 +267,14 @@
 		<param name="colordiffuse_0x" default="ffffffff" />
 		<!-- Kodi fades each image in a group alone: a second copy at 95 % lets light through. -->
 		<param name="copy_0x" default="true" />
-		<!-- False where the dip filler must stay drawn: a texture of its own, or images that load late (their first fade has no filler). -->
-		<param name="dip_rest" default="true" />
 		<!-- False with a published texture: the hold's darken belongs to the hold's blur. -->
 		<param name="darken_condition_bridge" default="Control.IsVisible(6944)" />
 		<param name="darken_condition_multiart" default="Control.IsVisible(6945)" />
 		<param name="darken_target" default="Container(9300).ListItem.Art(background_darken)" />
 		<param name="darken_target_multiart" default="Container(9400).ListItem.Art(background_darken)" />
 		<param name="diffuse" default="" />
+		<!-- False where the dip filler must stay drawn: a texture of its own, or images that load late (their first fade has no filler). -->
+		<param name="dip_rest" default="true" />
 		<param name="entry" default="WindowOpen" />
 		<param name="entry_condition" default="true" />
 		<param name="entry_delay" default="2x" />
@@ -292,9 +293,9 @@
 			<control type="label" id="6948">
 				<width>1</width>
 				<height>1</height>
+				<label>$VAR[texture_blur]</label>
 				<font>default</font>
 				<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
-				<label>$VAR[texture_blur]</label>
 			</control>
 			<control type="group">
 				<include content="ani_windowopen/close_fade1x" condition="$PARAM[window_fades]">
@@ -369,15 +370,15 @@
 			<!-- Always under the fading copy, filling the fadetime dip. -->
 			<control type="image">
 				<visible>$PARAM[resident] + $PARAM[copy_0x]</visible>
-				<!-- Drawn only while the blur changes (blur_land, Timers.xml): at rest copy 2 covers it, so alpha 0 skips its draw and keeps its picture (N941). -->
-				<include content="ani_conditional_fade0x">
-					<param name="condition" value="![$PARAM[dip_rest]] | !String.IsEqual(Window(home).Property(blur_landed),Control.GetLabel(6948)) | !String.IsEqual(Window(home).Property(blur_landed_window),System.CurrentWindow) | Skin.TimerIsRunning(blur_land)" />
-				</include>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<!-- Loaded off the render thread: a local file would decode on it. -->
 				<texture background="true" diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[colordiffuse_0x]">$PARAM[texture]</texture>
 				<!-- A lazy load's 1 ms crossfade keeps the old texture until the new one is ready. -->
 				<fadetime>1</fadetime>
+				<!-- Drawn only while the blur changes (blur_land, Timers.xml): at rest copy 2 covers it, so alpha 0 skips its draw and keeps its picture. -->
+				<include content="ani_conditional_fade0x">
+					<param name="condition" value="![$PARAM[dip_rest]] | !String.IsEqual(Window(home).Property(blur_landed),Control.GetLabel(6948)) | !String.IsEqual(Window(home).Property(blur_landed_window),System.CurrentWindow) | Skin.TimerIsRunning(blur_land) | !System.IdleTime(3)" />
+				</include>
 			</control>
 			<control type="image">
 				<visible>$PARAM[resident]</visible>
@@ -388,7 +389,7 @@
 		</definition>
 	</include>
 
-	<!-- A window's floor: skipped under a settled backdrop, which hides it (N880). -->
+	<!-- A window's floor: skipped under a settled backdrop, which hides it. -->
 	<include name="img_blur_floor">
 		<definition>
 			<!-- On 5302's clock, then again for a close: Kodi runs onunload after the close animation. -->

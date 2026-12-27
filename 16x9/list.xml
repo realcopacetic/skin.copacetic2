@@ -3,10 +3,15 @@
 	<!-- Kodi flattens an album's discs to -2 (-1 is every album), and its All Discs (<id>/-1/) isn't told from All Albums. -->
 	<expression name="list_album_tracklist">Container.Content(songs) + [String.Contains(Container.FolderPath,/-2/) + !String.Contains(Container.FolderPath,/-1/-2/) | String.Contains(Container.FolderPath,discid=) | String.Contains(Container.FolderPath,disctitle=) | String.StartsWith(Container.FolderPath,musicdb://top100/albums/) + !String.Contains(Container.FolderPath,/-1/)]</expression>
 
+	<!-- vue_list_fanart's art, for img_layout_preload. -->
+	<constant name="list_fanart_focus_width">832</constant>
+	<constant name="list_fanart_focus_height">468</constant>
+
 	<expression name="list_rows_held">$EXP[container_hasfocus_primary] | $EXP[secondary_holding] | $EXP[viewmenu_hasfocus] | Control.HasFocus(3610)</expression>
 
 	<include name="ctn_list">
 		<include content="ctn_primary">
+			<param name="fanart_full" value="!$EXP[size_small_view_$PARAM[window]]" />
 			<param name="id" value="$PARAM[id]" />
 			<param name="orientation" value="vertical" />
 			<param name="unwrapped" value="true" />
@@ -14,6 +19,14 @@
 			<param name="viewtype" value="list" />
 			<param name="visible" value="$PARAM[visible]" />
 			<param name="window" value="$PARAM[window]" />
+			<!-- Small fanart is drawn at its own size, so a whole preload would be decoded and never used. -->
+			<itemlayout width="640" height="320" condition="$EXP[art_fanart_view_$PARAM[window]] + $EXP[size_small_view_$PARAM[window]]">
+				<include content="img_layout_preload">
+					<param name="height" value="list_fanart_focus_height" />
+					<param name="texture" value="$VAR[texture_primary_fanart0]" />
+					<param name="width" value="list_fanart_focus_width" />
+				</include>
+			</itemlayout>
 		</include>
 		<include content="tpl_list" condition="$EXP[art_fanart_small_include_list_$PARAM[window]]">
 			<param name="left" value="847" />

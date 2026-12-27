@@ -12,17 +12,20 @@
 		<param name="typewriter_hold" default="false" />
 		<param name="visit_hold" default="false" />
 		<definition>
-			<control type="button">
+			<control type="button" id="4099">
 				<visible allowhiddenfocus="true">false</visible>
-				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnPrevious">SetProperty(LastScroll,Prev,home)</onfocus>
-				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnNext">SetProperty(LastScroll,Next,home)</onfocus>
+				<!-- Every row that runs here is a message Kodi hands to each control in the window, in the press's own frame:
+					skip the ones that would change nothing. With an id, the window under a dialog isn't asked too. -->
+				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnPrevious + !String.IsEqual(Window(home).Property(LastScroll),Prev)">SetProperty(LastScroll,Prev,home)</onfocus>
+				<onfocus condition="[$PARAM[constructed]] + Container($PARAM[id]).OnNext + !String.IsEqual(Window(home).Property(LastScroll),Next)">SetProperty(LastScroll,Next,home)</onfocus>
 				<include content="atr_folderwatch" condition="$PARAM[folderwatch]" />
 				<include content="atr_artwork_visit_stamp">
 					<param name="hold" value="$PARAM[visit_hold]" />
 					<param name="id" value="$PARAM[id]" />
 				</include>
-				<onfocus>ClearProperty(from_tab_$PARAM[id],home)</onfocus>
-				<onfocus>ClearProperty(from_interlude,home)</onfocus>
+				<!-- An arrival always clears: what it came from may set these in the same frame, after the test. -->
+				<onfocus condition="![Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext] | !String.IsEmpty(Window(home).Property(from_tab_$PARAM[id]))">ClearProperty(from_tab_$PARAM[id],home)</onfocus>
+				<onfocus condition="![Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext] | !String.IsEmpty(Window(home).Property(from_interlude))">ClearProperty(from_interlude,home)</onfocus>
 				<include content="atr_typewriter_reset" condition="$PARAM[constructed]">
 					<param name="hold" value="$PARAM[typewriter_hold]" />
 					<param name="id" value="$PARAM[id]" />
@@ -42,10 +45,10 @@
 					<param name="id" value="$PARAM[id]" />
 					<param name="region" value="$PARAM[region]" />
 				</include>
-				<!-- No artwork means no plugin call to retire the bridge. Not an info rail over the slideshow: its serves write none, so the bridge is the
-					dialog's own, and Kodi can still answer Control.HasFocus as it did before the press that brought focus here (Window.Is too). -->
-				<onfocus condition="![$PARAM[ready_artwork]] + ![$EXP[effects_slideshow_blur] + $EXP[info_dialog_visible]] + !String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onfocus>
-				<onfocus condition="![$PARAM[ready_artwork]] + ![$EXP[effects_slideshow_blur] + $EXP[info_dialog_visible]] + !String.IsEmpty(Window(home).Property(background_darken_9300))">ClearProperty(background_darken_9300,home)</onfocus>
+				<!-- No artwork means no plugin call to retire the bridge. Not an info dialog's own: a music OSD rail it covers keeps it, an info rail over the
+					slideshow too, as its serves write none and Kodi can answer Control.HasFocus as before the press that brought focus here. -->
+				<onfocus condition="![$PARAM[ready_artwork]] + ![$PARAM[cursor_covered]] + ![$EXP[effects_slideshow_blur] + $EXP[info_dialog_visible]] + !String.IsEmpty(Window(home).Property(background_blur_9300))">ClearProperty(background_blur_9300,home)</onfocus>
+				<onfocus condition="![$PARAM[ready_artwork]] + ![$PARAM[cursor_covered]] + ![$EXP[effects_slideshow_blur] + $EXP[info_dialog_visible]] + !String.IsEmpty(Window(home).Property(background_darken_9300))">ClearProperty(background_darken_9300,home)</onfocus>
 				<!-- Nor will a serve end a blur hold, so it melts to the floor now. -->
 				<onfocus condition="![$PARAM[ready_artwork]] + !String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog]">ClearProperty(blur_hold,home)</onfocus>
 			</control>
@@ -102,13 +105,14 @@
 		<param name="cursor" default="primary" />
 		<param name="fields" default="" />
 		<param name="lists" default="$VAR[serve_lists_primary]" />
-		<!-- A view's parallax condition: its ring waits out the slide (N933). -->
+		<!-- A view's parallax condition: its ring waits out the slide. -->
 		<param name="parallax" default="false" />
 		<definition>
-			<control type="button">
+			<control type="button" id="4099">
 				<visible allowhiddenfocus="true">false</visible>
 				<!-- A menu opening on the settle still rings, and is waited out. -->
-				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]]">NotifyAll(script.copacetic.helper,serve?lists=$PARAM[lists]&amp;mark=artwork_cursor_$PARAM[cursor]&amp;is=$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])]$PARAM[fields])</onfocus>
+				<!-- An empty cursor means a dialog closed over the settle and rang for the window itself: a second ring would cut that one. -->
+				<onfocus condition="[$PARAM[context]] + [$PARAM[condition]] + !String.IsEmpty(Window(home).Property(artwork_cursor_$PARAM[cursor]))">NotifyAll(script.copacetic.helper,serve?lists=$PARAM[lists]&amp;mark=artwork_cursor_$PARAM[cursor]&amp;is=$INFO[Window(home).Property(artwork_cursor_$PARAM[cursor])]$PARAM[fields])</onfocus>
 				<!-- Chosen at load, as a second Focus animation outlives unfocus; the times are serve_wait's. -->
 				<include content="ani_serve_settle" condition="$EXP[effects_quick_details] + !$PARAM[parallax]">
 					<param name="time" value="225" />
@@ -116,9 +120,9 @@
 				<include content="ani_serve_settle" condition="!$EXP[effects_quick_details] + !$PARAM[parallax]">
 					<param name="time" value="350" />
 				</include>
-				<!-- The parallax slide (transition_1x) plus a frame or two, so the answers land after it. -->
+				<!-- The parallax slide (transition_1.5x) plus a frame or four, so the answers land after it. -->
 				<include content="ani_serve_settle" condition="$PARAM[parallax]">
-					<param name="time" value="325" />
+					<param name="time" value="525" />
 				</include>
 			</control>
 		</definition>
@@ -183,7 +187,7 @@
 		<param name="window" />
 		<definition>
 			<!-- A move sets the hold and keeps its name; an arrival stamps its name, so the first move holds the path the rail already has. -->
-			<control type="button">
+			<control type="button" id="4099">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious">SetProperty(cast_moving_$PARAM[window],1,home)</onfocus>
 				<onfocus condition="Container($PARAM[id]).OnNext | Container($PARAM[id]).OnPrevious">SetProperty(cast_next_$PARAM[window],$ESCINFO[Container($PARAM[id]).ListItem.Label],home)</onfocus>
@@ -193,7 +197,7 @@
 				<onunfocus condition="!Control.HasFocus($PARAM[id]) + !String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window]))">ClearProperty(cast_moving_$PARAM[window],home)</onunfocus>
 			</control>
 			<!-- From the name the move kept: a modal opening in the wait would read its own empty list. -->
-			<control type="button">
+			<control type="button" id="4099">
 				<visible allowhiddenfocus="true">false</visible>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window]))">SetProperty(cast_settled_$PARAM[window],$ESCINFO[Window(home).Property(cast_next_$PARAM[window])],home)</onfocus>
 				<onfocus condition="!String.IsEmpty(Window(home).Property(cast_moving_$PARAM[window]))">ClearProperty(cast_moving_$PARAM[window],home)</onfocus>

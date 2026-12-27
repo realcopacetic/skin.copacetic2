@@ -18,13 +18,17 @@
 		<onfocus condition="$EXP[folder_changed]">SetProperty(folder_path,$ESCINFO[Container.FolderPath],home)</onfocus>
 		<!-- Back from a genre chip's listing: its item's info reopens over the listing below, whose view is still hidden. -->
 		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">SetProperty(info_hop,back,home)</onfocus>
+		<!-- The dialog starts at this darken, or its blur fades in too bright. The listing's blur goes, or img_blur_hop would draw it at that level. -->
+		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">ClearProperty(background_blur_9300,home)</onfocus>
+		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">SetProperty(background_darken_9300,$INFO[Window(home).Property(info_return_darken)],home)</onfocus>
 		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">NotifyAll(script.copacetic.helper,info?$INFO[Window(home).Property(info_returning)])</onfocus>
 		<onfocus condition="$EXP[folder_changed] + !String.IsEmpty(Window(home).Property(info_returning))">ClearProperty(info_returning,home)</onfocus>
 		<!-- Not folder_path: the root (sources) writes an empty path. -->
 		<include content="atr_window_landing" />
 	</include>
 
-	<!-- With no control id, Kodi goes Back as well (GUIWindow.cpp, OnMove). In a filtered listing that Back only clears the filter, and over a trailer it stops it (atr_trailer_back). -->
+	<!-- With no control id, Kodi goes Back as well (GUIWindow.cpp, OnMove).
+		In a filtered listing that Back only clears the filter, and over a trailer it stops it (atr_trailer_back). -->
 	<include name="atr_info_return">
 		<onback condition="!String.IsEmpty(Window(home).Property(info_return)) + String.IsEqual(Container.FolderPath,Window(home).Property(info_return_path)) + !Container.Filtered + !$EXP[trailer_playing]">SetProperty(info_returning,$INFO[Window(home).Property(info_return)],home)</onback>
 		<onback condition="!String.IsEmpty(Window(home).Property(info_return)) + String.IsEqual(Container.FolderPath,Window(home).Property(info_return_path)) + !Container.Filtered + !$EXP[trailer_playing]">SetProperty(info_hop,$INFO[Window(home).Property(info_return_hop)],home)</onback>
@@ -76,6 +80,7 @@
 	</include>
 
 	<include name="ctn_primary">
+		<param name="fanart_full" default="true" />
 		<param name="layout_height" default="320" />
 		<param name="layout_width" default="640" />
 		<param name="parallax" default="false" />
@@ -117,6 +122,7 @@
 				<include content="atr_parallax_unfocus" condition="$PARAM[parallax]" />
 				<nested />
 				<include content="blk_layouts">
+					<param name="fanart_full" value="$PARAM[fanart_full]" />
 					<param name="height" value="$PARAM[layout_height]" />
 					<param name="preload" value="$PARAM[preload]" />
 					<param name="width" value="$PARAM[layout_width]" />
@@ -212,13 +218,14 @@
 	</include>
 
 	<include name="blk_layouts">
+		<!-- fanart_full: false while a sized fanart layout before these shows, as Kodi picks again only when the current layout's condition changes. -->
 		<param name="height" default="360" />
 		<!-- The view whose focused art's size (constants.xml) the preloads ask for. -->
 		<param name="preload" default="full" />
 		<param name="width" default="640" />
 		<param name="window" default="videos" />
 		<definition>
-			<itemlayout width="$PARAM[width]" height="$PARAM[height]" condition="$EXP[art_fanart_view_$PARAM[window]]">
+			<itemlayout width="$PARAM[width]" height="$PARAM[height]" condition="$EXP[art_fanart_view_$PARAM[window]] + [$PARAM[fanart_full]]">
 				<include content="img_layout_preload">
 					<param name="height" value="$PARAM[preload]_fanart_focus_height" />
 					<param name="texture" value="$VAR[texture_primary_fanart0]" />

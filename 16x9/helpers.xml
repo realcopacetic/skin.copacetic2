@@ -20,10 +20,10 @@
 	<!-- Their serves rest, so the dialog's rail stamps can't refire them underneath. -->
 	<expression name="infoscreen_covering">[$EXP[info_dialog_visible] | !String.IsEmpty(Window(home).Property(info_hop)) | !String.IsEmpty(Window(home).Property(infoscreen_play))] + !$EXP[infoscreen_context]</expression>
 
-	<!-- N942: no rail of these dialogs is on screen at open, so their paths wait 2 s (Timers.xml) for the serves to land. -->
-	<expression name="rails_open_movieinformation">Skin.TimerIsRunning(rails_info) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_info),2)</expression>
+	<!-- No rail of these dialogs is on screen at open, so their paths wait 2 s (Timers.xml) for the serves to land. -->
+	<expression name="rails_open_movieinformation">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_info),2)</expression>
 	<expression name="rails_open_musicinformation">$EXP[rails_open_movieinformation]</expression>
-	<expression name="rails_open_musicosd">Skin.TimerIsRunning(rails_osd) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_osd),2)</expression>
+	<expression name="rails_open_musicosd">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(rails_osd),2)</expression>
 	<expression name="rails_open_videoosd">$EXP[rails_open_musicosd]</expression>
 	<!-- The artist screen's rails already wait for the helper's answers. -->
 	<expression name="rails_open_artist">true</expression>
@@ -47,15 +47,16 @@
 	</variable>
 
 	<!-- 6940 shows for one frame as a second starts, as 6952 still shows the last one, and while 6939 does: the net's long tests are skipped in between. -->
+	<!-- Covered hides 6940: Kodi may still test 6939 first, and its answers would reach the dialog's $VARs. -->
 	<!-- No delayed animation, which would redraw a still dialog every frame. A list in no ring of this window must read empty or none. -->
 	<include name="prb_serve_net">
 		<param name="covered" default="false" />
 		<param name="scope" />
 		<definition>
 			<control type="group" id="6940">
-				<visible>Control.IsVisible(6939) | [Integer.IsOdd(System.Time(ss)) + !Control.IsVisible(6952)] | [!Integer.IsOdd(System.Time(ss)) + Control.IsVisible(6952)]</visible>
+				<visible>![$PARAM[covered]] + [Control.IsVisible(6939) | [Integer.IsOdd(System.Time(ss)) + !Control.IsVisible(6952)] | [!Integer.IsOdd(System.Time(ss)) + Control.IsVisible(6952)]]</visible>
 				<control type="group" id="6939">
-					<visible>![$PARAM[covered]] + $EXP[serve_net_$PARAM[scope]]</visible>
+					<visible>$EXP[serve_net_$PARAM[scope]]</visible>
 				</control>
 			</control>
 			<control type="group" id="6952">
@@ -128,7 +129,7 @@
 		</include>
 		<include content="prb_label">
 			<param name="id" value="6935" />
-			<param name="label" value="$VAR[texture_details]" />
+			<param name="label" value="$VAR[art_background_source_details]" />
 		</include>
 	</include>
 
@@ -267,13 +268,11 @@
 				<param name="label" value="$VAR[content_typewriter_$PARAM[scope]]" />
 				<param name="probe" value="6920" />
 			</include>
-			<!-- Typing on: caps the line's wait for TMDb's tagline (content_typewriter); a new item's request resets the delay. -->
-			<include content="blk_nested" condition="$EXP[effects_typing]">
-				<control type="group" id="6922">
-					<visible>String.IsEqual(Container(9000).ListItem.Property(tmdb_pending),true) + !$EXP[serve_pending_6900]</visible>
-					<animation effect="fade" start="100" end="100" time="0" delay="transition_4x">Visible</animation>
-				</control>
-			</include>
+			<!-- Caps the wait for TMDb's tagline (content_typewriter, spotlight_quote_waiting), from a Reel's zoom out; a new item's request resets the delay. -->
+			<control type="group" id="6922">
+				<visible>String.IsEqual(Container(9000).ListItem.Property(tmdb_pending),true) + !$EXP[serve_pending_6900] + $EXP[reel_spotlight_ready_$PARAM[window]]</visible>
+				<animation effect="fade" start="100" end="100" time="0" delay="transition_4x">Visible</animation>
+			</control>
 			<!-- Typing off: shows while 6920 names the plain line, which no ring serves; the focused art's label reads it. -->
 			<!-- It waits on the flags' gate and hold, so the label fades in with them. -->
 			<include content="blk_nested" condition="!$EXP[effects_typing]">

@@ -67,7 +67,7 @@
 			<!-- A layout rebuilt under the info dialog writes the cursor its close restores (atr_infoscreen_loads). -->
 			<onfocus condition="$PARAM[covered]">SetProperty(moved_from_$PARAM[cursor],$PARAM[id]/$INFO[Container($PARAM[id]).CurrentItem]/$INFO[Container($PARAM[id]).ListItem.DBID]/$INFO[Window(home).Property(artwork_visit)],home)</onfocus>
 			<!-- An arrival ends the last move's token, so a served list bound for it no longer reads as current. -->
-			<onfocus condition="![$PARAM[covered]]">ClearProperty(moved_$PARAM[cursor],home)</onfocus>
+			<onfocus condition="![$PARAM[covered]] + [![Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext] | !String.IsEmpty(Window(home).Property(moved_$PARAM[cursor]))]">ClearProperty(moved_$PARAM[cursor],home)</onfocus>
 		</definition>
 	</include>
 
@@ -372,11 +372,16 @@
 		<param name="ani_condition" />
 		<param name="ani_effect" />
 		<param name="ani_end" />
+		<param name="ani_time" default="1x" />
 		<param name="ani_type" />
+		<param name="focus_size" default="false" />
 		<definition>
 			<include content="tpl_art_unfocused">
 				<param name="addon_icon" value="$PARAM[addon_icon]" />
 				<param name="diffuse" value="$PARAM[diffuse]" />
+				<param name="focus_height" value="$PARAM[focus_height]" />
+				<param name="focus_size" value="$PARAM[focus_size]" />
+				<param name="focus_width" value="$PARAM[focus_width]" />
 				<param name="folder_backing" value="$PARAM[folder_backing]" />
 				<param name="height" value="$PARAM[height]" />
 				<param name="id" value="$PARAM[id]" />
@@ -388,7 +393,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="width" value="$PARAM[width]" />
-				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="transition_1x" delay="0" tween="quadratic" easing="out" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
+				<animation effect="$PARAM[ani_effect]" end="$PARAM[ani_end]" time="transition_$PARAM[ani_time]" delay="0" tween="sine" easing="inout" reversible="false" condition="$PARAM[ani_condition]">$PARAM[ani_type]</animation>
 				<nested />
 			</include>
 		</definition>
@@ -398,6 +403,8 @@
 		<param name="ani_dim" default="ani_fadediffuse_darken50_hold" />
 		<param name="ani_dim_condition" default="false" />
 		<param name="detour" default="" />
+		<!-- Loads the art at its focused size and draws it small, so Kodi loads one picture for both places, not two. -->
+		<param name="focus_size" default="false" />
 		<param name="nowplaying_hold" default="false" />
 		<param name="overlay_dim" default="false" />
 		<param name="visible" default="true" />
@@ -421,6 +428,12 @@
 					<include content="$PARAM[ani_dim]">
 						<param name="condition" value="$PARAM[ani_dim_condition]" />
 					</include>
+					<include content="atr_art_focus_size" condition="$PARAM[focus_size]">
+						<param name="focus_height" value="$PARAM[focus_height]" />
+						<param name="focus_width" value="$PARAM[focus_width]" />
+						<param name="height" value="$PARAM[height]" />
+						<param name="width" value="$PARAM[width]" />
+					</include>
 				</include>
 				<nested />
 				<include content="blk_nowplaying_berth">
@@ -433,6 +446,14 @@
 					<param name="texture_stub" value="$PARAM[texture_stub]" />
 				</include>
 			</include>
+		</definition>
+	</include>
+
+	<include name="atr_art_focus_size">
+		<definition>
+			<width>$PARAM[focus_width]</width>
+			<height>$PARAM[focus_height]</height>
+			<animation effect="zoom" end="0,0,$PARAM[width],$PARAM[height]" time="0" condition="true">Conditional</animation>
 		</definition>
 	</include>
 
@@ -666,7 +687,7 @@
 		<definition>
 			<animation type="Visible" reversible="false">
 				<effect type="fade" start="0" end="100" time="transition_1x" tween="sine" easing="inout" />
-				<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[center]" time="transition_1x" tween="quadratic" easing="out" />
+				<effect type="zoom" start="$PARAM[zoom_start]" end="100" center="$PARAM[center]" time="transition_1x" tween="sine" easing="inout" />
 			</animation>
 		</definition>
 	</include>
@@ -843,10 +864,10 @@
 		<param name="mask_top" />
 		<param name="mask_width" />
 		<param name="raise" default="false" />
-		<param name="resident" default="false" />
-		<!-- Stops the mask under an info dialog's tabs. Only info mounts 5374, so elsewhere it never does. -->
 		<!-- The view's region, primary or hub: picks atr_view_mask_stopped. -->
 		<param name="region" default="hub" />
+		<param name="resident" default="false" />
+		<!-- Stops the mask under an info dialog's tabs. Only info mounts 5374, so elsewhere it never does. -->
 		<param name="rest" default="Control.IsVisible(5374)" />
 		<!-- ANDed into the draw gate only, never residency, so both of showcase's cuts stay loaded across a scroll. -->
 		<param name="select" default="true" />
@@ -863,14 +884,14 @@
 			</control>
 			<control type="grouplist">
 				<visible>![$PARAM[rest]]</visible>
-				<include content="atr_view_mask_stopped_$PARAM[region]">
-					<param name="resident" value="$PARAM[resident]" />
-					<param name="view" value="$PARAM[view]" />
-				</include>
 				<left>$PARAM[mask_left]</left>
 				<top>$PARAM[mask_top]</top>
 				<width>$PARAM[mask_width]</width>
 				<height>$PARAM[mask_height]</height>
+				<include content="atr_view_mask_stopped_$PARAM[region]">
+					<param name="resident" value="$PARAM[resident]" />
+					<param name="view" value="$PARAM[view]" />
+				</include>
 				<include content="$PARAM[ani_visible]">
 					<param name="condition" value="[$PARAM[visible]] + [$PARAM[select]] + [[Control.IsVisible(6960) + Control.IsVisible(3100)] | Control.IsVisible(6984) | [!$PARAM[hide_on_trailer_playing] + $EXP[trailer_playing]] | [$PARAM[raise]]]" />
 				</include>
