@@ -8,10 +8,15 @@
 precision highp float;
 #endif
 
+// The helper rewrites this for each song: the cover's colour, vivid (this near-white for
+// a cover with none).
+#define ACCENT vec3(0.941, 0.937, 0.937)
+
 // Tuning, at 1080 lines: the tallest peak, the first and last bins shown (43 Hz each),
 // the lift per octave, the levels drawn as silence and as the knee's midpoint (the
-// height eases towards the top instead of stopping flat), the fill's colour, how much
-// of it shows (the veil is thin along the bottom) and its foot.
+// height eases towards the top instead of stopping flat), how much of the fill
+// shows in near-white and in a full colour, which reads darker (the veil is thin along
+// the bottom), and its foot.
 // The control's height in 1080 lines (16x9/visualisation.xml): it covers only this strip.
 #define LINES 210.0
 #define HEIGHT 150.0
@@ -20,8 +25,8 @@ precision highp float;
 #define TILT 0.085
 #define FLOOR 0.75
 #define CEIL 1.15
-#define FILL vec3(0.941, 0.937, 0.937)
 #define BRIGHTNESS 0.55
+#define BRIGHTNESS_COLOUR 0.95
 #define FOOT 0.3
 
 // The spectrum sits on the audio texture's first row, 0-255 over -100 to -30 dB, and
@@ -39,6 +44,13 @@ float level(float x)
   return u / sqrt(1.0 + u * u);
 }
 
+// The fill's colour: the less grey in it, the more of it shows.
+vec3 tint()
+{
+  float grey = min(ACCENT.r, min(ACCENT.g, ACCENT.b));
+  return ACCENT * mix(BRIGHTNESS_COLOUR, BRIGHTNESS, smoothstep(0.5, 0.9, grey));
+}
+
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
   float unit = LINES / iResolution.y;
@@ -51,5 +63,5 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   }
   float top = level(fragCoord.x / iResolution.x) * HEIGHT;
   float a = 1.0 - smoothstep(top - unit * 0.5, top + unit * 0.5, y);
-  fragColor = vec4(FILL * BRIGHTNESS * a * mix(FOOT, 1.0, clamp(y / HEIGHT, 0.0, 1.0)), 1.0);
+  fragColor = vec4(tint() * a * mix(FOOT, 1.0, clamp(y / HEIGHT, 0.0, 1.0)), 1.0);
 }
