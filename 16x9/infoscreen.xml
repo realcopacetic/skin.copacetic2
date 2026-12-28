@@ -908,15 +908,9 @@
 			<!-- Read while the dialog is still up; a genre the helper found no listing for opens its library's Genres. -->
 			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$INFO[Container(9000).ListItem.Property($PARAM[property]_path)],home)</onclick>
 			<onclick condition="String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$VAR[path_genres_item],home)</onclick>
-			<!-- For Back (atr_info_return). An OSD's window has no landing; the helper can't open a season. -->
-			<onclick>ClearProperty(info_return,home)</onclick>
-			<onclick condition="Integer.IsGreater(ListItem.DBID,0) + !String.IsEqual(ListItem.DBType,season) + !Window.IsActive(musicosd) + !Window.IsActive(videoosd)">SetProperty(info_return,dbtype=$INFO[ListItem.DBType]&amp;dbid=$INFO[ListItem.DBID],home)</onclick>
-			<!-- Home rests from the press, or its rail shows for a frame; a view in the same window must take focus first. -->
-			<onclick>ClearProperty(info_return_hop,home)</onclick>
-			<onclick condition="Window.IsActive(home)">SetProperty(info_return_hop,back,home)</onclick>
-			<onclick>SetProperty(info_return_path,"$INFO[Window(home).Property(infoscreen_browse)]",home)</onclick>
-			<onclick>SetProperty(info_return_blur,$ESCINFO[Window(home).Property(background_blur_9300)],home)</onclick>
-			<onclick>SetProperty(info_return_darken,$INFO[Window(home).Property(background_darken_9300)],home)</onclick>
+			<include content="atr_chip_return">
+				<param name="condition" value="true" />
+			</include>
 			<include content="atr_infoscreen_browse">
 				<param name="condition" value="!Control.IsVisible(6972)" />
 				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
@@ -932,6 +926,37 @@
 				<param name="dialog" value="songinformation" />
 				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
 				<param name="window" value="music" />
+			</include>
+			<onclick>ClearProperty(infoscreen_browse,home)</onclick>
+		</definition>
+	</include>
+
+	<!-- For Back (atr_info_return). An OSD's window has no landing; the helper can't open a season. -->
+	<include name="atr_chip_return">
+		<param name="condition" />
+		<definition>
+			<onclick condition="$PARAM[condition]">ClearProperty(info_return,home)</onclick>
+			<onclick condition="[$PARAM[condition]] + Integer.IsGreater(ListItem.DBID,0) + !String.IsEqual(ListItem.DBType,season) + !Window.IsActive(musicosd) + !Window.IsActive(videoosd)">SetProperty(info_return,dbtype=$INFO[ListItem.DBType]&amp;dbid=$INFO[ListItem.DBID],home)</onclick>
+			<!-- Home rests from the press, or its rail shows for a frame; a view in the same window must take focus first. -->
+			<onclick condition="$PARAM[condition]">ClearProperty(info_return_hop,home)</onclick>
+			<onclick condition="[$PARAM[condition]] + Window.IsActive(home)">SetProperty(info_return_hop,back,home)</onclick>
+			<onclick condition="$PARAM[condition]">SetProperty(info_return_path,"$INFO[Window(home).Property(infoscreen_browse)]",home)</onclick>
+			<onclick condition="$PARAM[condition]">SetProperty(info_return_blur,$ESCINFO[Window(home).Property(background_blur_9300)],home)</onclick>
+			<onclick condition="$PARAM[condition]">SetProperty(info_return_darken,$INFO[Window(home).Property(background_darken_9300)],home)</onclick>
+		</definition>
+	</include>
+
+	<!-- Films and shows only, so no music window. A chip that leads nowhere, focused only to scroll past, does nothing. -->
+	<include name="atr_chip_click_story">
+		<param name="property" />
+		<definition>
+			<onclick condition="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))">SetProperty(infoscreen_browse,$INFO[Container(9000).ListItem.Property($PARAM[property]_path)],home)</onclick>
+			<include content="atr_chip_return">
+				<param name="condition" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))" />
+			</include>
+			<include content="atr_infoscreen_browse">
+				<param name="condition" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))" />
+				<param name="path" value="$INFO[Window(home).Property(infoscreen_browse)]" />
 			</include>
 			<onclick>ClearProperty(infoscreen_browse,home)</onclick>
 		</definition>
@@ -2265,14 +2290,17 @@
 	</variable>
 
 	<variable name="params_story_plot">
-		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;original_language=true&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_filmed_in=$LOCALIZE[31249]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_original_language=$LOCALIZE[31250]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=1480&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_info=true&amp;story_scroll=true&amp;story_width=1480</value>
+		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;original_language=true&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_filmed_in=$LOCALIZE[31249]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_original_language=$LOCALIZE[31250]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=1480&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_info=true&amp;story_paths=true&amp;story_scroll=true&amp;story_width=1480</value>
 	</variable>
 
 	<variable name="params_genre_row">
 		<value>&amp;chip_font=meta&amp;chip_gap=12&amp;chip_max=1480&amp;chip_padding=12&amp;chip_upper=true&amp;genre_paths=true&amp;genre_row=10</value>
 	</variable>
 
-	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
+	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + [$EXP[infoscreen_band_overflow] | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_links))]</expression>
+	<expression name="infoscreen_band_overflow">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
+	<!-- A chip that leads nowhere takes focus once focus is in the band, to scroll past it, or where no chip in view leads anywhere. -->
+	<expression name="infoscreen_band_scrolls">$EXP[infoscreen_band_overflow] + [$EXP[infoscreen_band_focus] | String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_links))]</expression>
 	<expression name="infoscreen_band_focus">Control.IsVisible(5346)</expression>
 	<!-- 3600 counts its shown children that can take focus (GUIControlGroupList.cpp:487-491). -->
 	<expression name="story_band_rails">Integer.IsGreater(Container(3600).NumItems,0)</expression>
@@ -2824,37 +2852,37 @@
 	</include>
 
 	<include name="blk_story_chips_set_in">
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4701" />
 			<param name="property" value="wikidata_set_in_1" />
 		</include>
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4702" />
 			<param name="property" value="wikidata_set_in_2" />
 		</include>
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4703" />
 			<param name="property" value="wikidata_set_in_3" />
 		</include>
 	</include>
 
 	<include name="blk_story_chips_about">
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4704" />
 			<param name="property" value="wikidata_about_1" />
 		</include>
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4705" />
 			<param name="property" value="wikidata_about_2" />
 		</include>
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4706" />
 			<param name="property" value="wikidata_about_3" />
 		</include>
 	</include>
 
 	<include name="blk_story_chips_universe">
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4707" />
 			<param name="property" value="wikidata_universe_1" />
 		</include>
@@ -2868,18 +2896,18 @@
 	</include>
 
 	<include name="blk_story_chips_filmed_in">
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4722" />
 			<param name="property" value="wikidata_filmed_in_1" />
 		</include>
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4723" />
 			<param name="property" value="wikidata_filmed_in_2" />
 		</include>
 	</include>
 
 	<include name="blk_story_chips_original_language">
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4724" />
 			<param name="property" value="wikidata_original_language_1" />
 		</include>
@@ -2937,11 +2965,11 @@
 	</include>
 
 	<include name="blk_story_chips_awards">
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4718" />
 			<param name="property" value="wikidata_awards_1" />
 		</include>
-		<include content="btn_chip_band">
+		<include content="btn_chip_story">
 			<param name="id" value="4719" />
 			<param name="property" value="wikidata_awards_2" />
 		</include>
@@ -3029,6 +3057,29 @@
 				<param name="id" value="$PARAM[id]0" />
 				<param name="label" value="$INFO[Container(9000).ListItem.Property($PARAM[property])]" />
 				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property])) + !Control.IsVisible(6968) + !$EXP[infoscreen_band_focus]" />
+				<param name="width_max" value="1480" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- btn_chip_band for a film's or show's band: a chip that leads nowhere keeps its outline and is passed over (infoscreen_band_scrolls). -->
+	<include name="btn_chip_story">
+		<param name="id" />
+		<param name="property" />
+		<definition>
+			<include content="btn_chip_focus">
+				<param name="alt" value="$EXP[infoscreen_band_focus]" />
+				<param name="click" value="atr_chip_click_story" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="nofocus_diffuse" value="$VAR[color_chip_band]" />
+				<param name="nofocus_texture" value="fills/chip_35_ring.png" />
+				<param name="property" value="$PARAM[property]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property])) + [Control.IsVisible(6968) | $EXP[infoscreen_band_focus]] + [$EXP[infoscreen_band_scrolls] | !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))]" />
+			</include>
+			<include content="btn_chip">
+				<param name="id" value="$PARAM[id]0" />
+				<param name="label" value="$INFO[Container(9000).ListItem.Property($PARAM[property])]" />
+				<param name="visible" value="!String.IsEmpty(Container(9000).ListItem.Property($PARAM[property])) + [[!Control.IsVisible(6968) + !$EXP[infoscreen_band_focus]] | [!$EXP[infoscreen_band_scrolls] + String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_path))]]" />
 				<param name="width_max" value="1480" />
 			</include>
 		</definition>
