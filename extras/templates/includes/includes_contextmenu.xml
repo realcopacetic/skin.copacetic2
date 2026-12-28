@@ -2,7 +2,7 @@
 <xml>
 	<mapping>none</mapping>
 	<includes>
-		<!-- Berth b shows clone S+b-1 (S = window start); probe label 680b carries its text for the icon variable. -->
+		<!-- Berth b shows the row b places on from the window's start; image 680b holds its text for the icon variable. -->
 		<template>
 			<range start="1" end="6" />
 			<include name="contextmenu_berths">
@@ -11,6 +11,65 @@
 					<param name="id" value="{range+6800}" />
 					<param name="width" value="$PARAM[width]" />
 				</include>
+			</include>
+		</template>
+		<!-- 684i is up when a row up to i leads; 6840 stands for a menu that isn't turned. Each reads the one before, so in order. -->
+		<template>
+			<range start="1" end="20" />
+			<include name="contextmenu_probes_lead">
+				<control type="group" id="{range+6840}">
+					<visible>$EXP[contextmenu_lead_{range}] | Control.IsVisible({range+6839})</visible>
+				</control>
+			</include>
+		</template>
+		<template>
+			<range start="1" end="5" />
+			<include name="contextmenu_probes_short">
+				<control type="group" id="{range+6860}">
+					<visible>$EXP[contextmenu_short_{range}]</visible>
+				</control>
+			</include>
+		</template>
+		<!-- As the menu opens: contextmenu_top{b} is the text of the b-th row drawn and contextmenu_at{b} its place in Kodi's list, Kodi's own order first. -->
+		<template>
+			<range start="1" end="6" />
+			<include name="contextmenu_onload_plain">
+				<onload>SetProperty(contextmenu_top{range},$ESCINFO[Control.GetLabel({range+1000})],home)</onload>
+				<onload>SetProperty(contextmenu_at{range},{range},home)</onload>
+			</include>
+		</template>
+		<!-- Then from the first row that leads, {range}. -->
+		<template>
+			<range start="2" end="20" />
+			<items>1,2,3,4,5,6</items>
+			<filter>lessthan({range+item}, 22)</filter>
+			<include name="contextmenu_onload_turn">
+				<onload condition="$EXP[contextmenu_turn_{range}]">SetProperty(contextmenu_top{item},$ESCINFO[Control.GetLabel({range+item+999})],home)</onload>
+				<onload condition="$EXP[contextmenu_turn_{range}]">SetProperty(contextmenu_at{item},{range+item-1},home)</onload>
+			</include>
+		</template>
+		<!-- Then on into row 1, where under six rows lead ({range} of them). -->
+		<template>
+			<range start="1" end="5" />
+			<items>2,3,4,5,6</items>
+			<filter>greaterthan({item}, {range})</filter>
+			<include name="contextmenu_onload_short">
+				<onload condition="Control.IsVisible({range+6860})">SetProperty(contextmenu_top{item},$ESCINFO[Control.GetLabel({item-range+1000})],home)</onload>
+				<onload condition="Control.IsVisible({range+6860})">SetProperty(contextmenu_at{item},{item-range},home)</onload>
+			</include>
+		</template>
+		<!-- contextmenu_end{j} is the text of the row j from the last: Up from row 1 wraps there. -->
+		<template>
+			<range start="7" end="20" />
+			<items>0,1,2,3,4</items>
+			<include name="contextmenu_onload_end">
+				<onload condition="Integer.IsEqual(Container(996).NumItems,{range})">SetProperty(contextmenu_end{item},$ESCINFO[Control.GetLabel({range-item+1000})],home)</onload>
+			</include>
+		</template>
+		<template>
+			<range start="2" end="20" />
+			<include name="contextmenu_onload_focus">
+				<onload condition="$EXP[contextmenu_turn_{range}]">SetFocus({range+1000})</onload>
 			</include>
 		</template>
 	</includes>

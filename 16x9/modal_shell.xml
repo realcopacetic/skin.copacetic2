@@ -17,11 +17,14 @@
 		<value condition="Window.IsVisible(ingamesaves)">$LOCALIZE[31702]</value>
 		<value condition="Window.IsVisible(gamesaves)">$LOCALIZE[31701]</value>
 		<value condition="$EXP[game_select_tiles]">$INFO[Control.GetLabel(10810)]</value>
+		<!-- Kodi's "Select movie to add as a version" is wider than the column beside a poster. -->
+		<value condition="String.IsEqual(Control.GetLabel(1),$LOCALIZE[40030])">$LOCALIZE[40014]</value>
 		<value>$INFO[Control.GetLabel(1)]</value>
 	</variable>
 
+	<!-- A film, not a version: Add version's list of films, which would all read "Standard Edition". -->
 	<variable name="label_versions_row">
-		<value condition="$EXP[modal_versions] + !String.IsEmpty(ListItem.VideoVersionName)">$INFO[ListItem.VideoVersionName]</value>
+		<value condition="$EXP[modal_versions] + !String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.VideoVersionName)">$INFO[ListItem.VideoVersionName]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
@@ -158,6 +161,12 @@
 
 	<expression name="videomanager_poster">!String.IsEmpty(Container(50).ListItem.Art(poster)) | !String.IsEmpty(Container(50).ListItem.Art(keyart))</expression>
 
+	<!-- Kodi's "Versions Manager: " fills the column before the film's name starts. -->
+	<variable name="label_videomanager_heading">
+		<value condition="Window.IsVisible(managevideoextras)">$LOCALIZE[40211]</value>
+		<value>$LOCALIZE[40000]</value>
+	</variable>
+
 	<variable name="texture_videomanager_2x3">
 		<value condition="!String.IsEmpty(Container(50).ListItem.Art(poster))">$INFO[Container(50).ListItem.Art(poster)]</value>
 		<value>$INFO[Container(50).ListItem.Art(keyart)]</value>
@@ -166,6 +175,12 @@
 	<variable name="texture_videomanager_16x9">
 		<value condition="!String.IsEmpty(Container(50).ListItem.Art(thumb))">$INFO[Container(50).ListItem.Art(thumb)]</value>
 		<value>$INFO[Container(50).ListItem.Art(fanart)]</value>
+	</variable>
+
+	<!-- Kodi's heading ends in the film's name, so a name left from another film doesn't fit. -->
+	<variable name="label_videomanager_title">
+		<value condition="!String.IsEmpty(Window(home).Property(videomanager_title)) + String.EndsWith(Control.GetLabel(2),Window(home).Property(videomanager_title))">$INFO[Window(home).Property(videomanager_title)]</value>
+		<value>$INFO[Control.GetLabel(2)]</value>
 	</variable>
 
 	<include name="atr_contextmenu_stash">
@@ -250,6 +265,23 @@
 					<param name="fadeout_time" value="0.5x" />
 				</include>
 				<nested />
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_modal_breadcrumb">
+		<!-- Names what the pop-up is about. It stays under a pop-up opened from this one, and leaves under one with no glass. -->
+		<param name="label" />
+		<param name="texture" />
+		<definition>
+			<control type="group">
+				<include content="ani_windowopen/close_fade1x_delay1x" />
+				<include content="blk_breadcrumb">
+					<param name="label_left" value="$PARAM[label]" />
+					<param name="texture_left" value="$PARAM[texture]" />
+					<param name="visible_left" value="!$EXP[modal_bare]" />
+					<param name="visible_right" value="false" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -1084,6 +1116,7 @@
 
 	<include name="blk_modal_settings_column">
 		<!-- Peripheral settings slides the list into the thumbnail layout, so its rows narrow to 554. -->
+		<param name="heading" default="$INFO[Control.GetLabel(2)]" />
 		<param name="slider_textwidth" />
 		<param name="textwidth" />
 		<param name="thumbnail" />
@@ -1091,7 +1124,7 @@
 		<param name="width" />
 		<definition>
 			<include content="blk_modal_column">
-				<param name="heading" value="$INFO[Control.GetLabel(2)]" />
+				<param name="heading" value="$PARAM[heading]" />
 				<param name="thumbnail" value="$PARAM[thumbnail]" />
 				<param name="track" value="false" />
 				<param name="width" value="1054" />
