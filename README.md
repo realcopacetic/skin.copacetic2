@@ -1,5 +1,8 @@
 # Copacetic 2 [![License](https://img.shields.io/badge/License-GPLv3-blue)](https://www.gnu.org/licenses/gpl-3.0.html) [![License](https://img.shields.io/badge/license-CC--NC--SA%204.0-green)](http://creativecommons.org/licenses/by-nc-sa/4.0/)
 
+> [!IMPORTANT]
+> **Install Copacetic 2 from the [realcopacetic Repository](https://github.com/realcopacetic/realcopacetic.github.io), not from a zip of this page.** A zip downloaded here doesn't bring the helper the skin needs, and won't update itself. The [install steps](#install) take you through it.
+
 All code contained in this project is licensed under GPL 3.0.
 
 All designs contained in this work are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 Unported License.
