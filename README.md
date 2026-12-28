@@ -11,6 +11,18 @@ or send a letter to Creative Commons, 171 Second Street, Suite 300, San Francisc
 ---
 Kodi 22 (Piers) or later.
 
+### Install
+---
+Copacetic 2 is an alpha, so expect rough edges.
+
+1. In *Settings > System > Add-ons*, turn on *Unknown sources*.
+2. In *Settings > File manager*, choose *Add source* and enter `https://realcopacetic.github.io`.
+3. In *Settings > Add-ons*, choose *Install from zip file*, open the source you added and pick `realcopacetic.github.io-1.2.zip`.
+4. Choose *Install from repository > realcopacetic Repository > Video add-ons > Copacetic Helper* and install it. Do this before the skin, even if you already have the helper, or Kodi can stop with a dependency error.
+5. In the same repository, choose *Look and feel > Skin > Copacetic 2* and install it.
+
+Updates then arrive from the same repository.
+
 ### Setup
 ---
 Copacetic 2 opens its *Set up* page once after install, and it stays first in *Settings › Copacetic 2*. Each row shows a feature's state and, underneath, what it needs.
