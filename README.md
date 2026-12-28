@@ -56,5 +56,14 @@ A log shows what went wrong far better than a description. Turn on *Enable debug
 
 ### Changelog
 ---
+**1.0.0~alpha3** (28 December 2026)
+- Story chips open your own films and shows sooner on their first look.
+- Lighter lines over video and artwork.
+- View menu: Update library is no longer hidden when Movies has eight rows.
+- Full-screen video: the Playlist key no longer stops the film.
+- Info: a set's films row shows its logo, bar and flags every time.
+- Awards on artist and album pages list the major ones first.
+- Home: the wallpaper darkens or clears sooner to suit what is on screen.
+
 **1.0.0~alpha2** (28 December 2026)
 - First public alpha.
