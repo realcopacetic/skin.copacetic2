@@ -45,9 +45,9 @@ The *Visualiser* in *Settings › Copacetic 2 › Player* is off by default, and
 - `16x9/script-copacetic-helper_*.xml` — written by the helper's builder from the templates below; not in git.
 - `extras/templates/` — the builder's JSON: `mappings` (the rows), `configs` and `controls` (the in-skin settings editors), and the `includes`, `variables` and `expressions` templates expanded from them.
 - `extras/playlists/` — smart playlists shipped with the skin.
-- `extras/search/` — what Search lists before anything is typed, each hidden from the playlist pickers (`hide_playlists`).
 - `colors/defaults.xml` — the colour names; `Font.xml` (in `16x9/`) the text styles; `fonts/` the typefaces.
 - `media/` — textures, white on transparent; `resources/` — the add-on's icon, fanart and screenshots.
+- `resources/search/` — what Search lists before anything is typed; outside `extras/`, so no playlist picker offers them.
 - `language/` — the skin's strings.
 
 ### Sending a log
