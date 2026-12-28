@@ -1,11 +1,8 @@
-# Copacetic 2 [![License](https://img.shields.io/badge/License-GPLv3-blue)](https://github.com/realcopacetic/skin.copacetic/blob/master/LICENSE.txt) [![License](https://img.shields.io/badge/license-CC--NC--SA%204.0-green)](http://creativecommons.org/licenses/by-nc-sa/4.0/)
+# Copacetic 2 [![License](https://img.shields.io/badge/License-GPLv3-blue)](https://www.gnu.org/licenses/gpl-3.0.html) [![License](https://img.shields.io/badge/license-CC--NC--SA%204.0-green)](http://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 All code contained in this project is licensed under GPL 3.0.
 
 All designs contained in this work are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 Unported License.
-
-To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
-or send a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
 
 ### Requirements
 ---
@@ -27,13 +24,17 @@ Updates then arrive from the same repository.
 ---
 Copacetic 2 opens its *Set up* page once after install, and it stays first in *Settings › Copacetic 2*. Each row shows a feature's state and, underneath, what it needs.
 
-**Trailers.** Trailers play through the YouTube add-on; trailer files kept with your media play without it. Select the YouTube row to install the add-on (Kodi asks first) or switch it on; once it is on, selecting the row again opens its settings, where signing in and setting it up with your own API keys is recommended. Keep YouTube's defaults, *Maximum video quality* at *1080p (FHD)* with *Enable VP9 video* ticked: if you raised the cap, set it back to 1080p, as a device without hardware VP9 decodes 4K VP9 in software, and on one such device the picture froze and Kodi hung when the trailer stopped. *Trailers while browsing* opens View settings at Movies, where each view can play the trailer of the item you rest on; Home's *Latest movies* row plays them already.
+**Trailers.** Trailers saved with your media play as they are; online ones need the YouTube add-on, which the YouTube row installs. Leave YouTube's *Maximum video quality* at *1080p (FHD)*: 4K trailers can freeze Kodi on some devices.
 
 **Your keys.** TMDB (TV creators, trailers, missing plots and extra artwork) and ListenBrainz (Top songs, popularity order, similar artists for mixes and the endless queue) each need your own token, pasted into the Copacetic helper's settings; the rows open them.
 
 **On from the start.** Play next episode, skipping intros and credits, lyrics and the endless queue are on unless you turn them off, on the page or in *Player*. Play next follows library episodes only: if you stream episodes from add-ons, use Up Next instead. With Up Next or CU LRC Lyrics on too, Copacetic 2 asks once, back on Home, which to keep.
 
 **Home.** The *Main menu* row opens the menu editor, as *General* does.
+
+### Visualiser and Shadertoy
+---
+The *Visualiser* in *Settings › Copacetic 2 › Player* is off by default, and best left off for now. It runs Kodi's Shadertoy add-on, whose current version (22.1.1) has a bug that can turn parts of the skin, such as the seek bar, dark red or black. If you see that, turn *Visualiser* off and restart Kodi. The fix is waiting for Kodi's developers in [this pull request](https://github.com/xbmc/visualization.shadertoy/pull/142).
 
 ### File map
 ---
@@ -52,5 +53,5 @@ A log shows what went wrong far better than a description. Turn on *Enable debug
 
 ### Changelog
 ---
-**1.0.0**
-- xxx
+**1.0.0~alpha2** (28 December 2026)
+- First public alpha.
