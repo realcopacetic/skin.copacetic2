@@ -56,6 +56,11 @@ A log shows what went wrong far better than a description. Turn on *Enable debug
 
 ### Changelog
 ---
+**1.0.0~alpha4** (29 December 2026)
+- The loading spinner no longer stays up for good, most often seen in Add-ons.
+- Home's Billboard names the show and the episode.
+- The optional fonts add-on is no longer listed when installing the skin.
+
 **1.0.0~alpha3** (28 December 2026)
 - Story chips open your own films and shows sooner on their first look.
 - Lighter lines over video and artwork.
