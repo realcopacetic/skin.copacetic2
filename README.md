@@ -37,7 +37,7 @@ Copacetic 2 opens its *Set up* page once after install, and it stays first in *S
 
 ### Visualiser and Shadertoy
 ---
-The *Visualiser* in *Settings › Copacetic 2 › Player* is off by default, and best left off for now. It runs Kodi's Shadertoy add-on, whose current version (22.1.1) has a bug that can turn parts of the skin, such as the seek bar, dark red or black. If you see that, turn *Visualiser* off and restart Kodi. The fix is waiting for Kodi's developers in [this pull request](https://github.com/xbmc/visualization.shadertoy/pull/142).
+The *Visualiser* in *Settings › Copacetic 2 › Player* is off by default. It runs Kodi's Shadertoy add-on and needs version 22.1.2 or later, which Kodi installs by itself on Android, Mac and Windows unless you have turned automatic updates off; on Linux it comes with your system's updates. The version before, 22.1.1, can turn parts of the skin, such as the seek bar, dark red or black: update it, then restart Kodi.
 
 ### File map
 ---
