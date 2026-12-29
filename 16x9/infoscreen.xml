@@ -940,6 +940,8 @@
 			<!-- Home rests from the press, or its rail shows for a frame; a view in the same window must take focus first. -->
 			<onclick condition="$PARAM[condition]">ClearProperty(info_return_hop,home)</onclick>
 			<onclick condition="[$PARAM[condition]] + Window.IsActive(home)">SetProperty(info_return_hop,back,home)</onclick>
+			<onclick condition="$PARAM[condition]">ClearProperty(info_return_page,home)</onclick>
+			<onclick condition="[$PARAM[condition]] + $EXP[infoscreen_tab_plot]">SetProperty(info_return_page,plot,home)</onclick>
 			<onclick condition="$PARAM[condition]">SetProperty(info_return_path,"$INFO[Window(home).Property(infoscreen_browse)]",home)</onclick>
 			<onclick condition="$PARAM[condition]">SetProperty(info_return_blur,$ESCINFO[Window(home).Property(background_blur_9300)],home)</onclick>
 			<onclick condition="$PARAM[condition]">SetProperty(info_return_darken,$INFO[Window(home).Property(background_darken_9300)],home)</onclick>
@@ -981,6 +983,7 @@
 		<param name="property" />
 		<definition>
 			<onclick condition="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop))">SetProperty(info_hop,forward,home)</onclick>
+			<onclick condition="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop)) + $EXP[infoscreen_tab_plot]">SetProperty(info_page,plot,home)</onclick>
 			<onclick condition="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop)) + !String.IsEmpty(Window(home).Property(helper_active))">NotifyAll(script.copacetic.helper,info?dbtype=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbtype)]&amp;dbid=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbid)])</onclick>
 			<onclick condition="[$PARAM[condition]] + !String.IsEmpty(Container(9000).ListItem.Property($PARAM[property]_dbid)) + String.IsEmpty(Window(home).Property(info_hop)) + String.IsEmpty(Window(home).Property(helper_active))">RunScript(script.copacetic.helper,action=info,"dbtype=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbtype)]","dbid=$INFO[Container(9000).ListItem.Property($PARAM[property]_dbid)]")</onclick>
 		</definition>
@@ -1177,6 +1180,15 @@
 	<!-- From the return's first frame: init reads conditions before onload sets playing. -->
 	<expression name="infoscreen_trailer_playing">$EXP[trailer_playing] | $EXP[infoscreen_trailer_resume]</expression>
 	<expression name="infoscreen_trailer_shown">Control.HasFocus(4611) + $EXP[infoscreen_tab_trailer]</expression>
+
+	<!-- Plot's place depends on the tabs before it; on init the list already holds this item's. -->
+	<variable name="infoscreen_tab_start">
+		<value condition="$EXP[infoscreen_trailer_resume]">1</value>
+		<value condition="String.IsEqual(Window(home).Property(info_page),plot) + String.IsEqual(Container(4611).ListItemAbsolute(1).Icon,icons/48/BookOpenText.png)">1</value>
+		<value condition="String.IsEqual(Window(home).Property(info_page),plot) + String.IsEqual(Container(4611).ListItemAbsolute(2).Icon,icons/48/BookOpenText.png)">2</value>
+		<value condition="String.IsEqual(Window(home).Property(info_page),plot) + String.IsEqual(Container(4611).ListItemAbsolute(3).Icon,icons/48/BookOpenText.png)">3</value>
+		<value>0</value>
+	</variable>
 
 	<variable name="trailer_viewport_infoscreen">
 		<value>16x9</value>
