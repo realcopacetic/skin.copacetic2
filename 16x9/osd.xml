@@ -3,7 +3,7 @@
 	<!-- More from <cast member> (3251) keeps its path while 3250 moves; the move frame counts before btn_cast_settle's hold lands. -->
 	<expression name="cast_held_osd">Control.HasFocus(3250) + [!String.IsEmpty(Window(home).Property(cast_moving_osd)) | Container(3250).OnNext | Container(3250).OnPrevious]</expression>
 	<!-- After a chapter jump it reads the helper's player_seek_chapter: Kodi doesn't report that offset reliably. -->
-	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.ChapterCount,0) + !Window.IsActive(videobookmarks) + !$EXP[osd_skip_pending] + [Control.HasFocus(60) | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression>
+	<expression name="osd_chapter_eyebrow">Integer.IsGreater(Player.ChapterCount,0) + !Window.IsActive(videobookmarks) + !$EXP[osd_skip_pending] + [Control.HasFocus(60) | Control.HasFocus(61) | [Player.HasPerformedSeek(2) + !String.IsEmpty(Window(home).Property(player_seek_chapter))]]</expression>
 	<expression name="osd_clearlogo_present">!String.IsEmpty(VideoPlayer.Art(clearlogo)) | !String.IsEmpty(VideoPlayer.Art(tvshow.clearlogo))</expression>
 	<!-- Kodi draws these under VideoOSD (zorder 1-2) or tied with it in open order, so the OSD steps back either way. -->
 	<expression name="osd_dialog_over">Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(dialogselectvideo) | Window.IsVisible(dialogselectaudio) | Window.IsVisible(dialogselectsubtitle) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog) | Window.IsVisible(okdialog) | Window.IsVisible(progressdialog) | Window.IsVisible(movieinformation)</expression>
@@ -265,7 +265,7 @@
 		<value>icons/48/Television.png</value>
 	</variable>
 
-	<!-- Down from seek slider 60 opens the bookmarks rail (VideoOSDBookmarks.xml), which leads on to the rails in 3650. -->
+	<!-- Down from seek button 60 opens the bookmarks rail (VideoOSDBookmarks.xml), which leads on to the rails in 3650. -->
 	<include name="blk_osd_videoosd">
 		<include content="blk_osd_bars">
 			<param name="raised" value="$EXP[osd_rail_up]" />
@@ -321,6 +321,15 @@
 				<include content="blk_osd_buttons_livetv" />
 			</control>
 		</control>
+	</include>
+
+	<!-- By include, as a window's defaultcontrol takes no condition. -->
+	<include name="atr_osd_defaultcontrol">
+		<defaultcontrol always="true">60</defaultcontrol>
+	</include>
+
+	<include name="atr_osd_defaultcontrol_livetv">
+		<defaultcontrol always="true">4702</defaultcontrol>
 	</include>
 
 	<!-- Pure black, so the grid holds whatever the file's own bars; they slide in from their edges rather than fade. -->
@@ -514,7 +523,7 @@
 							<param name="label" value="$VAR[label_osd_rail_bookmarks]" />
 							<param name="rotate_icon" value="false" />
 							<param name="texture" value="icons/48/CaretCircleDown.png" />
-							<param name="visible" value="Control.HasFocus(60) + !Window.IsActive(videobookmarks)" />
+							<param name="visible" value="[Control.HasFocus(60) | Control.HasFocus(61)] + !Window.IsActive(videobookmarks)" />
 						</include>
 						<include content="blk_breadcrumb_hint">
 							<param name="color" value="ghosted75" />
@@ -768,7 +777,6 @@
 					<texturebg colordiffuse="transparent">common/white.png</texturebg>
 				</control>
 				<include content="btn_osd_scrub" condition="$PARAM[scrub]">
-					<param name="action" value="pvr.seek" />
 					<param name="ondown" value="$PARAM[ondown]" />
 				</include>
 			</control>
@@ -815,7 +823,7 @@
 	</include>
 
 	<include name="grp_osd_track">
-		<!-- scrub adds Kodi's seek slider 60; the music OSD's seek is its own button 64 (blk_musicosd). -->
+		<!-- scrub adds the video OSD's seek button 60; the music OSD's is its own button 64 (blk_musicosd). -->
 		<param name="backing" />
 		<param name="cached" />
 		<param name="chapters" />
@@ -860,7 +868,7 @@
 					<info>Player.SeekBar</info>
 					<texturebg colordiffuse="transparent">common/white.png</texturebg>
 				</control>
-				<include content="btn_osd_scrub" condition="$PARAM[scrub]">
+				<include content="btn_osd_seek" condition="$PARAM[scrub]">
 					<param name="ondown" value="$PARAM[ondown]" />
 					<param name="width" value="$PARAM[width]" />
 				</include>
@@ -868,19 +876,57 @@
 		</definition>
 	</include>
 
-	<include name="btn_osd_scrub">
-		<!-- Kodi's seek slider: Left and Right step 1% and seek there (PlayerControl(SeekPercentage)). -->
-		<param name="action" default="seek" />
+	<include name="btn_osd_seek">
+		<!-- The remote's: OK plays and pauses, Left and Right sum Kodi's skip steps and seek once, as with no controls up. -->
 		<param name="ondown" />
-		<param name="width" default="1500" />
+		<param name="width" />
 		<definition>
-			<control type="slider" id="60">
+			<!-- The nib: a slider with an action ignores the skip being summed. First, or it takes the mouse from 61. -->
+			<control type="slider">
+				<visible>Control.HasFocus(60)</visible>
+				<width>$PARAM[width]</width>
+				<height>30</height>
+				<info>Player.SeekBar</info>
+				<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
+				<textureslidernib colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernib>
+			</control>
+			<control type="button" id="60">
+				<width>$PARAM[width]</width>
+				<height>30</height>
+				<!-- The mouse goes to slider 61. -->
+				<hitrect x="0" y="0" w="-1" h="-1" />
+				<texturefocus />
+				<texturenofocus />
+				<onup>4000</onup>
+				<ondown>$PARAM[ondown]</ondown>
+				<onleft>Action(StepBack)</onleft>
+				<onright>Action(StepForward)</onright>
+				<onclick>PlayerControl(Play)</onclick>
+			</control>
+			<control type="slider" id="61">
 				<width>$PARAM[width]</width>
 				<height>30</height>
 				<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
 				<textureslidernib colordiffuse="transparent">controls/SliderNibHud.png</textureslidernib>
 				<textureslidernibfocus colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernibfocus>
-				<action>$PARAM[action]</action>
+				<action>seek</action>
+				<onup>4000</onup>
+				<ondown>$PARAM[ondown]</ondown>
+			</control>
+		</definition>
+	</include>
+
+	<include name="btn_osd_scrub">
+		<!-- Live TV's seek slider: Left and Right step 1% of the timeshift buffer. -->
+		<param name="ondown" />
+		<definition>
+			<control type="slider" id="60">
+				<width>1500</width>
+				<height>30</height>
+				<texturesliderbar colordiffuse="transparent">controls/SliderBarHud.png</texturesliderbar>
+				<textureslidernib colordiffuse="transparent">controls/SliderNibHud.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="ghosted">controls/SliderNibHud.png</textureslidernibfocus>
+				<action>pvr.seek</action>
 				<onup>4000</onup>
 				<ondown>$PARAM[ondown]</ondown>
 			</control>
@@ -897,6 +943,8 @@
 				<orientation>horizontal</orientation>
 				<align>center</align>
 				<itemgap>0</itemgap>
+				<!-- Kodi remembers a group's last button, which could be Stop from the video before. -->
+				<defaultcontrol always="true">4702</defaultcontrol>
 				<include content="btn_osd">
 					<param name="id" value="4700" />
 					<param name="label" value="$LOCALIZE[210]" />
