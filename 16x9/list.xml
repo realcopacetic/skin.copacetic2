@@ -9,10 +9,61 @@
 
 	<expression name="list_rows_held">$EXP[container_hasfocus_primary] | $EXP[secondary_holding] | $EXP[viewmenu_hasfocus] | Control.HasFocus(3610)</expression>
 
+	<!-- Every file's clean name in the listing's order (".." last), its cursor moved with the listing's, so row n reads its item n. -->
+	<expression name="list_names_ready">!String.IsEmpty(Control.GetLabel(6907)) + Integer.IsGreater(Container(9070).NumAllItems,1) + String.IsEqual(Container(9070).ListItemAbsolute(0).Property(params),Control.GetLabel(6907))</expression>
+
+	<!-- The names' cursor follows a frame after the listing's: the rows read past it for that frame. -->
+	<expression name="list_names_next">String.IsEqual(Container(9070).ListItem(1).Property(path),ListItem.FileNameAndPath)</expression>
+	<expression name="list_names_previous">String.IsEqual(Container(9070).ListItem(-1).Property(path),ListItem.FileNameAndPath)</expression>
+
+	<!-- A new listing's rows wait up to 4x for its names, so none swaps in view; from the view menu's close, where it changed them. -->
+	<include name="ani_list_names_wait">
+		<definition>
+			<animation effect="fade" start="0" end="100" time="transition_0.5x" delay="transition_4x" reversible="false" condition="!String.IsEmpty(Control.GetLabel(6907)) + !$EXP[list_names_ready] + !$EXP[viewmenu_rows_latched]">Conditional</animation>
+			<animation effect="fade" start="0" end="100" time="transition_0.5x" reversible="false" condition="$EXP[list_names_ready]">Conditional</animation>
+		</definition>
+	</include>
+
+	<!-- 300 files at most: Kodi keeps each label the names are read from, and window loads slow with them. -->
+	<variable name="content_list_names">
+		<value condition="$EXP[layout_list_visible_videos] + $EXP[size_small_visible_videos] + !Integer.IsGreater(Container.NumAllItems,300) + Container.Content(files) + !String.IsEmpty(Window(home).Property(helper_active)) + !String.StartsWith(Container.FolderPath,plugin://)">count=$INFO[Container.NumAllItems]&amp;sort=$INFO[Container.SortMethod]$INFO[Container.SortOrder]&amp;folder=$INFO[Container.FolderPath]</value>
+	</variable>
+
+	<include name="ctn_list_names_videos">
+		<definition>
+			<include content="prb_label">
+				<param name="id" value="6907" />
+				<param name="label" value="$VAR[content_list_names,info=clean_names&amp;cursor_of=$PARAM[id]&amp;]" />
+			</include>
+			<control type="fixedlist" id="9070">
+				<height>10</height>
+				<width>10</width>
+				<orientation>vertical</orientation>
+				<scrolltime>0</scrolltime>
+				<focusposition>0</focusposition>
+				<visible>false</visible>
+				<itemlayout width="10" height="10" />
+				<focusedlayout width="10" height="10" />
+			</control>
+		</definition>
+	</include>
+
+	<!-- Up past the first name to the last, then on to the listing's place. A ".." is place 0. -->
+	<include name="btn_list_names">
+		<definition>
+			<control type="button" id="4099">
+				<visible allowhiddenfocus="true">false</visible>
+				<onfocus condition="Container.Content(files) + Integer.IsGreater(Container(9070).NumItems,1)">Control.Move(9070,$INFO[Container(9070).CurrentItem,-])</onfocus>
+				<onfocus condition="Container.Content(files) + Integer.IsGreater(Container(9070).NumItems,1)">Control.Move(9070,$INFO[Container($PARAM[id]).CurrentItem])</onfocus>
+			</control>
+		</definition>
+	</include>
+
 	<include name="ctn_list">
 		<include content="ctn_primary">
 			<param name="fanart_full" value="!$EXP[size_small_view_$PARAM[window]]" />
 			<param name="id" value="$PARAM[id]" />
+			<param name="names" value="$EXP[list_names_include_$PARAM[window]]" />
 			<param name="orientation" value="vertical" />
 			<param name="unwrapped" value="true" />
 			<param name="view" value="list" />
@@ -28,8 +79,12 @@
 				</include>
 			</itemlayout>
 		</include>
+		<include content="ctn_list_names_videos" condition="$EXP[art_fanart_small_include_list_$PARAM[window]] + $EXP[list_names_include_$PARAM[window]]">
+			<param name="id" value="$PARAM[id]" />
+		</include>
 		<include content="tpl_list" condition="$EXP[art_fanart_small_include_list_$PARAM[window]]">
 			<param name="left" value="847" />
+			<param name="names" value="$EXP[list_names_include_$PARAM[window]]" />
 			<param name="nowplaying" value="$PARAM[nowplaying]" />
 			<param name="visible" value="[$PARAM[visible]] + $EXP[art_fanart_visible_$PARAM[window]] + $EXP[size_small_visible_$PARAM[window]] + $EXP[content_visible_$PARAM[window]]" />
 			<param name="width" value="983" />
@@ -114,50 +169,57 @@
 	</include>
 
 	<include name="tpl_list">
-		<control type="grouplist">
-			<!-- Not the vue fade, as hiding the rows replays their Visible entrance. -->
-			<visible>$PARAM[visible] + $EXP[list_rows_held] + !$EXP[level_switching]</visible>
-			<left>$PARAM[left]</left>
-			<centertop>50%</centertop>
-			<width>$PARAM[width]</width>
-			<height>700</height>
-			<orientation>vertical</orientation>
-			<align>center</align>
-			<!-- Rows 76 tall, 60 apart, so an accent or a mark below isn't clipped by its row's rect. -->
-			<itemgap>-16</itemgap>
-			<include content="efx_txt_entrance_delay1.5x" />
-			<include content="efx_trailer_playing_hide" />
-			<include content="ani_conditional_viewmenu" />
-			<include content="blk_list_rows_above">
-				<param name="width_max" value="$PARAM[width_max]" />
-				<param name="width_max_song" value="$PARAM[width_max_song]" />
-				<param name="window" value="$PARAM[window]" />
-			</include>
-			<include content="tpl_list_row">
-				<param name="textcolor" value="lemon_meringue" />
-				<param name="width_max" value="$PARAM[width_max]" />
-				<param name="width_max_song" value="$PARAM[width_max_song]" />
-				<param name="window" value="$PARAM[window]" />
-				<include content="tpl_list_row_meta">
-					<param name="label" value="$VAR[label_list_meta_fit]" />
-					<param name="visible" value="$EXP[probe_meta_fit] + !String.IsEqual(ListItem.DBType,song)" />
-				</include>
-				<include content="tpl_list_row_meta">
-					<param name="label" value="$VAR[label_list_meta_fit]" />
-					<param name="visible" value="String.IsEqual(ListItem.DBType,song) + [$EXP[probe_meta_fit] | $EXP[list_liked_0]]" />
+		<param name="names" default="false" />
+		<definition>
+			<control type="grouplist">
+				<!-- Not the vue fade, as hiding the rows replays their Visible entrance. -->
+				<visible>$PARAM[visible] + $EXP[list_rows_held] + !$EXP[level_switching]</visible>
+				<left>$PARAM[left]</left>
+				<centertop>50%</centertop>
+				<width>$PARAM[width]</width>
+				<height>700</height>
+				<orientation>vertical</orientation>
+				<align>center</align>
+				<!-- Rows 76 tall, 60 apart, so an accent or a mark below isn't clipped by its row's rect. -->
+				<itemgap>-16</itemgap>
+				<include content="efx_txt_entrance_delay1.5x" />
+				<include content="efx_trailer_playing_hide" />
+				<include content="ani_conditional_viewmenu" />
+				<include content="ani_list_names_wait" condition="$PARAM[names]" />
+				<include content="blk_list_rows_above">
+					<param name="names" value="$PARAM[names]" />
 					<param name="width_max" value="$PARAM[width_max]" />
+					<param name="width_max_song" value="$PARAM[width_max_song]" />
+					<param name="window" value="$PARAM[window]" />
 				</include>
+				<include content="tpl_list_row">
+					<param name="names" value="$PARAM[names]" />
+					<param name="textcolor" value="lemon_meringue" />
+					<param name="width_max" value="$PARAM[width_max]" />
+					<param name="width_max_song" value="$PARAM[width_max_song]" />
+					<param name="window" value="$PARAM[window]" />
+					<include content="tpl_list_row_meta">
+						<param name="label" value="$VAR[label_list_meta_fit]" />
+						<param name="visible" value="$EXP[probe_meta_fit] + !String.IsEqual(ListItem.DBType,song)" />
+					</include>
+					<include content="tpl_list_row_meta">
+						<param name="label" value="$VAR[label_list_meta_fit]" />
+						<param name="visible" value="String.IsEqual(ListItem.DBType,song) + [$EXP[probe_meta_fit] | $EXP[list_liked_0]]" />
+						<param name="width_max" value="$PARAM[width_max]" />
+					</include>
+				</include>
+				<include content="blk_list_rows_below">
+					<param name="names" value="$PARAM[names]" />
+					<param name="width_max" value="$PARAM[width_max]" />
+					<param name="width_max_song" value="$PARAM[width_max_song]" />
+					<param name="window" value="$PARAM[window]" />
+				</include>
+			</control>
+			<include content="img_list_nowplaying_$PARAM[nowplaying]">
+				<param name="left" value="$PARAM[left]" />
+				<param name="visible" value="$PARAM[visible] + $EXP[list_rows_held] + !$EXP[level_switching]" />
 			</include>
-			<include content="blk_list_rows_below">
-				<param name="width_max" value="$PARAM[width_max]" />
-				<param name="width_max_song" value="$PARAM[width_max_song]" />
-				<param name="window" value="$PARAM[window]" />
-			</include>
-		</control>
-		<include content="img_list_nowplaying_$PARAM[nowplaying]">
-			<param name="left" value="$PARAM[left]" />
-			<param name="visible" value="$PARAM[visible] + $EXP[list_rows_held] + !$EXP[level_switching]" />
-		</include>
+		</definition>
 	</include>
 
 	<include name="img_list_nowplaying_true">
@@ -187,7 +249,10 @@
 	<include name="img_list_nowplaying_false"><!-- Empty for a window that never lists music: an include with no child node isn't registered. --></include>
 
 	<include name="tpl_list_row">
+		<param name="names" />
 		<param name="offset" default="0" />
+		<param name="offset_next" default="1" />
+		<param name="offset_previous" default="-1" />
 		<param name="textcolor" default="ghosted" />
 		<definition>
 			<control type="grouplist">
@@ -225,24 +290,20 @@
 					<font>info</font>
 					<textcolor>$PARAM[textcolor]</textcolor>
 				</control>
-				<include content="tpl_list_row_title">
-					<param name="label" value="$INFO[ListItem($PARAM[offset]).Title]" />
+				<include content="blk_list_row_titles" condition="!$PARAM[names]">
+					<param name="offset" value="$PARAM[offset]" />
 					<param name="textcolor" value="$PARAM[textcolor]" />
-					<param name="visible" value="!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title) + !String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
 					<param name="width_max" value="$PARAM[width_max]" />
+					<param name="width_max_song" value="$PARAM[width_max_song]" />
 				</include>
-				<!-- Not "126r": a horizontal grouplist is 0 wide while its children load, so that max measured -126. -->
-				<include content="tpl_list_row_title">
-					<param name="label" value="$INFO[ListItem($PARAM[offset]).Title]" />
+				<!-- Names on: one group shows, so the others' labels cost nothing. -->
+				<include content="blk_list_row_names" condition="$PARAM[names]">
+					<param name="offset" value="$PARAM[offset]" />
 					<param name="textcolor" value="$PARAM[textcolor]" />
-					<param name="visible" value="!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title) + String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
-					<param name="width_max" value="$PARAM[width_max_song]" />
-				</include>
-				<include content="tpl_list_row_title">
-					<param name="label" value="$INFO[ListItem($PARAM[offset]).Label]" />
-					<param name="textcolor" value="$PARAM[textcolor]" />
-					<param name="visible" value="String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title)" />
 					<param name="width_max" value="$PARAM[width_max]" />
+					<param name="width_max_song" value="$PARAM[width_max_song]" />
+					<param name="offset_next" value="$PARAM[offset_next]" />
+					<param name="offset_previous" value="$PARAM[offset_previous]" />
 				</include>
 				<nested />
 			</control>
@@ -264,6 +325,87 @@
 				<label>$PARAM[label]</label>
 				<font>info</font>
 				<textcolor>ibis</textcolor>
+			</control>
+		</definition>
+	</include>
+
+	<include name="blk_list_row_titles">
+		<definition>
+			<include content="tpl_list_row_title">
+				<param name="label" value="$INFO[ListItem($PARAM[offset]).Title]" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="visible" value="!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title) + !String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
+				<param name="width_max" value="$PARAM[width_max]" />
+			</include>
+			<!-- Not "126r": a horizontal grouplist is 0 wide while its children load, so that max measured -126. -->
+			<include content="tpl_list_row_title">
+				<param name="label" value="$INFO[ListItem($PARAM[offset]).Title]" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="visible" value="!String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title) + String.IsEqual(ListItemNoWrap($PARAM[offset]).DBType,song)" />
+				<param name="width_max" value="$PARAM[width_max_song]" />
+			</include>
+			<include content="tpl_list_row_title">
+				<param name="label" value="$INFO[ListItem($PARAM[offset]).Label]" />
+				<param name="textcolor" value="$PARAM[textcolor]" />
+				<param name="visible" value="String.IsEmpty(ListItemNoWrap($PARAM[offset]).Title)" />
+				<param name="width_max" value="$PARAM[width_max]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="blk_list_row_names">
+		<definition>
+			<control type="grouplist">
+				<visible>!$EXP[list_names_ready]</visible>
+				<width max="$PARAM[width_max]">auto</width>
+				<height>100%</height>
+				<orientation>horizontal</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="blk_list_row_titles">
+					<param name="offset" value="$PARAM[offset]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="width_max" value="$PARAM[width_max]" />
+					<param name="width_max_song" value="$PARAM[width_max_song]" />
+				</include>
+			</control>
+			<control type="grouplist">
+				<visible>$EXP[list_names_ready] + ![$EXP[list_names_next] | $EXP[list_names_previous]]</visible>
+				<width max="$PARAM[width_max]">auto</width>
+				<height>100%</height>
+				<orientation>horizontal</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="tpl_list_row_title">
+					<param name="label" value="$INFO[Container(9070).ListItem($PARAM[offset]).Label]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="visible" value="true" />
+					<param name="width_max" value="$PARAM[width_max]" />
+				</include>
+			</control>
+			<control type="grouplist">
+				<visible>$EXP[list_names_ready] + $EXP[list_names_next]</visible>
+				<width max="$PARAM[width_max]">auto</width>
+				<height>100%</height>
+				<orientation>horizontal</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="tpl_list_row_title">
+					<param name="label" value="$INFO[Container(9070).ListItem($PARAM[offset_next]).Label]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="visible" value="true" />
+					<param name="width_max" value="$PARAM[width_max]" />
+				</include>
+			</control>
+			<control type="grouplist">
+				<visible>$EXP[list_names_ready] + $EXP[list_names_previous] + !$EXP[list_names_next]</visible>
+				<width max="$PARAM[width_max]">auto</width>
+				<height>100%</height>
+				<orientation>horizontal</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="tpl_list_row_title">
+					<param name="label" value="$INFO[Container(9070).ListItem($PARAM[offset_previous]).Label]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
+					<param name="visible" value="true" />
+					<param name="width_max" value="$PARAM[width_max]" />
+				</include>
 			</control>
 		</definition>
 	</include>
