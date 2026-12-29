@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog" id="1193">
+	<!-- Black either side of a full-screen video, so the display's change of refresh rate and the window under it are one dip. -->
+	<!-- A window-level visible makes this dialog modeless: Kodi opens and closes it, no input. -->
+	<visible>$EXP[videocover_leaving] | $EXP[videocover_opening]</visible>
+	<zorder>7</zorder>
+	<!-- Player opened, no stream yet: the rate before Kodi switches it for the video, which it does before full screen opens. -->
+	<onload condition="String.IsEmpty(Window(home).Property(videocover_left))">SetProperty(videocover_rate,$INFO[System.ScreenResolution],home)</onload>
+	<!-- Leaving stops the video here, once the next window is up: stopped mid-close, Kodi goes back a second time. -->
+	<!-- Only the video that was on screen, as a new one may have started since; not by alarm, which could stop one that starts before it fires. -->
+	<onload condition="!String.IsEmpty(Window(home).Property(fullscreen_stop)) + Player.HasVideo + String.IsEqual(Player.Filenameandpath,Window(home).Property(fullscreen_file))">PlayerControl(Stop)</onload>
+	<!-- Counted from the end of the stop. Long enough for the switch and the fade; both images are clear by then. -->
+	<onload condition="!String.IsEmpty(Window(home).Property(videocover_left))">AlarmClock(videocover,ClearProperty(videocover_left,home),00:03,silent)</onload>
+	<!-- Kept until now, as the fades below read it. -->
+	<onunload condition="!String.IsEmpty(Window(home).Property(fullscreen_stop))">ClearProperty(fullscreen_stop,home)</onunload>
+	<controls>
+		<control type="group">
+			<visible>$EXP[videocover_leaving]</visible>
+			<!-- Stopped or ended before it left: Kodi has already switched, and would apply the conditional fades below at once. -->
+			<animation effect="fade" start="100" end="0" time="transition_1x" condition="$EXP[videocover_ended] + !$EXP[videocover_restored]">WindowOpen</animation>
+			<!-- Held by an effect, as Kodi doesn't draw a control whose open is delayed. -->
+			<animation type="WindowOpen" condition="$EXP[videocover_ended] + $EXP[videocover_restored]">
+				<effect type="fade" start="100" end="100" time="transition_4x" />
+				<effect type="fade" start="100" end="0" delay="transition_4x" time="transition_1x" />
+			</animation>
+			<!-- Not switched (yet): up a moment after the video ends, as Kodi switches just after it. -->
+			<control type="image">
+				<visible>!$EXP[videocover_restored]</visible>
+				<texture colordiffuse="ff000000">common/white.png</texture>
+				<animation effect="fade" start="100" end="0" delay="transition_1x" time="transition_1x" condition="!String.IsEmpty(Window(home).Property(fullscreen_stop)) + $EXP[videocover_ended]">Conditional</animation>
+			</control>
+			<!-- Switched: up while the TV finds its picture again. -->
+			<control type="image">
+				<visible>$EXP[videocover_restored]</visible>
+				<texture colordiffuse="ff000000">common/white.png</texture>
+				<animation effect="fade" start="100" end="0" delay="transition_4x" time="transition_1x" condition="!String.IsEmpty(Window(home).Property(fullscreen_stop)) + $EXP[videocover_ended] + $EXP[videocover_restored]">Conditional</animation>
+			</control>
+		</control>
+		<!-- Opening, switched: up until full screen opens on its own black, or 10 s (timer videocover_wait). -->
+		<control type="image">
+			<visible>$EXP[videocover_switched]</visible>
+			<texture colordiffuse="ff000000">common/white.png</texture>
+		</control>
+	</controls>
+</window>

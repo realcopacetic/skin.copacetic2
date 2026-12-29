@@ -2,12 +2,15 @@
 <window><!-- fullscreenvideo -->
 	<onload>SetProperty(fullscreen_file,$ESCINFO[Player.Filenameandpath],home)</onload>
 	<onload condition="!String.IsEmpty(Window(home).Property(fullscreen_stop))">ClearProperty(fullscreen_stop,home)</onload>
+	<onload condition="!String.IsEmpty(Window(home).Property(videocover_left))">ClearProperty(videocover_left,home)</onload>
+	<onload>ClearProperty(videocover_rate,home)</onload>
 	<!-- Again as it closes: the next episode or channel starts without a new open, and a stopped video leaves it empty. -->
 	<onunload>SetProperty(fullscreen_file,$ESCINFO[Player.Filenameandpath],home)</onunload>
 	<!-- Leaving stops the video, but not live TV, a trailer, or a visit to the playlist (fullscreen_leave) or Kodi's calibration. -->
 	<!-- The Playlist key looks the same as Back to the playlist a film was started from, so it is a visit only if that isn't Window.Previous. -->
-	<!-- By timer (video_stop), once the next window is up: stopped mid-close, Kodi goes back a second time. -->
-	<onunload condition="Player.HasVideo + !$EXP[osd_livetv] + !$EXP[trailer_file_match] + String.IsEmpty(Window(home).Property(fullscreen_leave)) + !Window.Next(screencalibration) + [!Window.Next(videoplaylist) | Window.Previous(videoplaylist)]">SetProperty(fullscreen_stop,true,home)</onunload>
+	<!-- The black cover stops it (custom_videocover.xml), once the next window is up. -->
+	<onunload condition="$EXP[fullscreen_stopping]">SetProperty(fullscreen_stop,true,home)</onunload>
+	<onunload condition="$EXP[fullscreen_stopping] | $EXP[fullscreen_ended]">SetProperty(videocover_left,$INFO[System.ScreenResolution],home)</onunload>
 	<onunload condition="!String.IsEmpty(Window(home).Property(fullscreen_leave))">ClearProperty(fullscreen_leave,home)</onunload>
 	<controls>
 		<control type="grouplist" id="0">
@@ -46,6 +49,16 @@
 			<texture colordiffuse="ff000000">common/white.png</texture>
 			<animation effect="fade" start="100" end="0" time="transition_1x" reversible="false" condition="$EXP[fullscreen_starting]">WindowOpen</animation>
 			<animation effect="fade" start="0" end="0" time="0" condition="!$EXP[fullscreen_starting]">WindowOpen</animation>
+		</control>
+		<!-- A video that stops as it's left fades down to black. Its own image, as closing resets only a control's first open animation. -->
+		<control type="image">
+			<texture colordiffuse="ff000000">common/white.png</texture>
+			<animation effect="fade" start="0" end="0" time="0">WindowOpen</animation>
+			<animation type="WindowClose" condition="$EXP[fullscreen_stopping] | $EXP[fullscreen_ended]">
+				<effect type="fade" start="0" end="100" time="transition_0.5x" />
+				<!-- Held until what draws over it has faded too (fullscreen_closing), and a full black is up before Kodi stalls on the next window. -->
+				<effect type="fade" start="100" end="100" delay="transition_0.5x" time="transition_0.5x" />
+			</animation>
 		</control>
 	</controls>
 </window>
