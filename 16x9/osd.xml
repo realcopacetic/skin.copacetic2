@@ -22,6 +22,8 @@
 	<expression name="osd_playlist_playing">Integer.IsGreater(Playlist.Length(video),1) + Integer.IsGreater(Playlist.Position(video),0)</expression>
 	<expression name="osd_playstart">Skin.TimerIsRunning(video_start) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(video_start),1)</expression>
 	<expression name="osd_rail_up">ControlGroup(3650).HasFocus() | Window.IsActive(videobookmarks)</expression>
+	<!-- The bookmarks rail can be empty but for its Add button. Its list 11 is in another window, so this asks the player. -->
+	<expression name="osd_rail_filled">$EXP[osd_rail_up] + [!Window.IsActive(videobookmarks) | Integer.IsGreater(Player.ChapterCount,0) | Player.HasBookmarks]</expression>
 	<!-- Kodi reads a rail's path at the open, then only while its group shows: at the next video's start, and as rails_open_videoosd turns true at 2 s. -->
 	<expression name="osd_rails_live">$EXP[osd_rail_up] | $EXP[osd_rails_loading] | String.IsEmpty(Window(videoosd).Property(ready)) | !String.IsEmpty(Window(home).Property(player_start)) | Skin.TimerIsRunning(video_start) | Integer.IsLess(Skin.TimerElapsedSecs(rails_osd),4)</expression>
 	<expression name="osd_seekbar_state">Player.Seeking | Player.HasPerformedSeek(3) | Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching</expression>
@@ -268,7 +270,7 @@
 	<!-- Down from seek slider 60 opens the bookmarks rail (VideoOSDBookmarks.xml), which leads on to the rails in 3650. -->
 	<include name="blk_osd_videoosd">
 		<include content="blk_osd_bars">
-			<param name="raised" value="$EXP[osd_rail_up]" />
+			<param name="raised" value="$EXP[osd_rail_filled]" />
 			<!-- The menus draw under the OSD: the raised bar would cut one off. -->
 			<param name="visible" value="$EXP[osd_unobstructed]" />
 		</include>
