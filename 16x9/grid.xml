@@ -383,6 +383,9 @@
 		</definition>
 	</include>
 
+	<!-- A file's raw name waits up to 4x for its clean one, so it never swaps in view; one the last serve held (near_*) shows at once. -->
+	<expression name="grid_title_waiting">Window.Is(videos) + Container.Content(files) + !String.IsEmpty(Window(home).Property(helper_active)) + String.IsEmpty(ListItem.DBID) + !ListItem.IsFolder + !String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.IsEqual(Container(9000).ListItem.Label,ListItem.Label) + !String.IsEqual(Container(9000).ListItem.Property(near_path_1),ListItem.FileNameAndPath) + !String.IsEqual(Container(9000).ListItem.Property(near_path_2),ListItem.FileNameAndPath) + !String.IsEqual(Container(9000).ListItem.Property(near_path_3),ListItem.FileNameAndPath) + !String.IsEqual(Container(9000).ListItem.Property(near_path_4),ListItem.FileNameAndPath) + !String.IsEqual(Container(9000).ListItem.Property(near_path_5),ListItem.FileNameAndPath) + !String.IsEqual(Container(9000).ListItem.Property(near_path_6),ListItem.FileNameAndPath)</expression>
+
 	<include name="vue_grid">
 		<control type="group">
 			<visible>[$PARAM[visible]] + !$EXP[overlay_modal_$PARAM[window]]</visible>
@@ -414,6 +417,10 @@
 					<label>$VAR[label_title]</label>
 					<font>title_wide_l</font>
 					<textcolor>ibis</textcolor>
+					<animation effect="fade" start="0" end="100" time="transition_0.5x" reversible="false" condition="!$EXP[grid_title_waiting]">Conditional</animation>
+					<animation effect="fade" start="0" end="100" time="transition_0.5x" delay="transition_4x" reversible="false" condition="$EXP[grid_title_waiting] + ![Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext]">Conditional</animation>
+					<!-- Each move starts the wait again, so a held key never shows raw names. -->
+					<animation effect="fade" start="0" end="0" time="0" reversible="false" condition="$EXP[grid_title_waiting] + [Container($PARAM[id]).OnPrevious | Container($PARAM[id]).OnNext]">Conditional</animation>
 					<include content="efx_grid_title_zoom">
 						<param name="id" value="$PARAM[id]" />
 					</include>
