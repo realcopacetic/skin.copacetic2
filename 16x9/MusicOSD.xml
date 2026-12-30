@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window><!-- musicosd -->
 	<!-- Kodi keeps this dialog's last selection, so the Playlist rail goes to the playing song. -->
-	<onload condition="!String.IsEqual(Container(3220).CurrentItem,MusicPlayer.PlaylistPosition) + String.IsEmpty(Window(home).Property(load_ahead))">NotifyAll(script.copacetic.helper,container_reset?id=3220&amp;item=$INFO[MusicPlayer.PlaylistPosition])</onload>
+	<onload condition="!String.IsEqual(Container(3220).CurrentItem,MusicPlayer.PlaylistPosition) + !$EXP[musicosd_queue_long] + String.IsEmpty(Window(home).Property(load_ahead))">NotifyAll(script.copacetic.helper,container_reset?id=3220&amp;item=$INFO[MusicPlayer.PlaylistPosition])</onload>
+	<!-- The list the helper keeps on the stretch of a long queue around the playing song. -->
+	<onload condition="$EXP[musicosd_queue_long] + String.IsEmpty(Window(home).Property(load_ahead))">SetProperty(queue_list,3220,musicosd)</onload>
+	<onload condition="$EXP[musicosd_queue_long] + String.IsEmpty(Window(home).Property(load_ahead))">NotifyAll(script.copacetic.helper,queue_select?id=3220)</onload>
 	<onload condition="$EXP[lyrics_on] + $EXP[lyrics_synced] + !String.IsEqual(Container(3511).CurrentItem,Window(home).Property(lyrics_p1))">NotifyAll(script.copacetic.helper,container_reset?id=3511&amp;item=$INFO[Window(home).Property(lyrics_p1)])</onload>
 	<onload condition="$EXP[lyrics_on] + $EXP[lyrics_plain] + Integer.IsGreater(Container(3512).CurrentItem,1)">Control.Move(3512,$INFO[Container(3512).CurrentItem,-])</onload>
 	<onload condition="$EXP[lyrics_on] + $EXP[lyrics_plain] + Integer.IsGreater(Container(3512).CurrentItem,1)">Control.Move(3512,1)</onload>
@@ -14,6 +17,7 @@
 	<!-- Last: opened only to read this XML (timer load_ahead), it closes before a frame is drawn. -->
 	<onload condition="!String.IsEmpty(Window(home).Property(load_ahead))">Dialog.Close(musicosd,true)</onload>
 	<onunload>ClearProperty(ready,musicosd)</onunload>
+	<onunload condition="!String.IsEmpty(Window(musicosd).Property(queue_list))">ClearProperty(queue_list,musicosd)</onunload>
 	<onunload condition="!String.IsEmpty(Window(musicosd).Property(lyrics_focus))">ClearProperty(lyrics_focus,musicosd)</onunload>
 	<!-- Kodi removes the dialog before its unload runs, so 9300 here is the visualisation's. -->
 	<onunload condition="!String.IsEmpty(Window(home).Property(blur_hold)) + Window.IsActive(visualisation) + !Window.IsVisible(busydialog) + !Container(9300).IsUpdating">ClearProperty(blur_hold_darken,home)</onunload>
