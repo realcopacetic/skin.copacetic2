@@ -46,11 +46,11 @@
 	<!-- genre_chips=22: two chips with padding and gap fit the 360 column at DM Mono's 13.2 px. -->
 	<variable name="content_metadata_item">
 		<value condition="Window.Is(addoninformation)">none</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]$VAR[params_recap]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) + Skin.HasSetting(trailer_prefer_tmdb) + Skin.HasSetting(trailer_tmdb_info) + System.AddonIsEnabled(plugin.video.youtube)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;enrich_with_tmdb=true&amp;tmdb_trailer_only=true$VAR[params_trailer_tmdb_info]&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;show_creators=true&amp;genre_chips=22$VAR[params_genre_row]&amp;wikidata=true$VAR[params_story_plot]$VAR[params_recap]</value>
 		<!-- The helper reads each opt-in only for the types it serves; the rest ignore it. -->
-		<value>info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;one_track_album=true&amp;artist_links=7&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]&amp;album_count=true$VAR[params_story_plot]</value>
+		<value>info=metadata&amp;settled=info_settled&amp;target=item&amp;type=$INFO[ListItem.DBType]&amp;id=$INFO[ListItem.DBID]&amp;genre_chips=22$VAR[params_genre_row]&amp;album_format=true&amp;compilation_artists=true&amp;name_counts=false&amp;most_played=true&amp;one_track_album=true&amp;artist_links=7&amp;mood_chips=22&amp;wikidata=true&amp;place_chips=22&amp;years_present=$LOCALIZE[31240]&amp;album_count=true$VAR[params_story_plot]$VAR[params_recap]</value>
 	</variable>
 
 	<variable name="content_popularity_label_item">
@@ -1164,6 +1164,11 @@
 	<expression name="infoscreen_tab_gallery">Container(4611).HasFocus(3)</expression>
 	<expression name="infoscreen_tab_manage">Container(4611).HasFocus(4)</expression>
 	<expression name="infoscreen_tab_plot">Container(4611).HasFocus(5)</expression>
+	<!-- Previously: where a show was left, on the Plot page. Only watched episodes are told. -->
+	<expression name="infoscreen_tab_recap">Container(4611).HasFocus(11)</expression>
+	<!-- By the text on the page, so its other lines never change a frame before it. -->
+	<expression name="infoscreen_page_recap">String.Contains(Container(9360).ListItem.Property(params),text_headings=true)</expression>
+	<expression name="infoscreen_recap">$EXP[infoscreen_metadata_current] + !String.IsEmpty(Container(9000).ListItem.Property(recap))</expression>
 	<!-- Kodi gives a song its artist's biography beside its album's review; About is the review alone. -->
 	<expression name="infoscreen_plot">!String.IsEmpty(ListItem.Plot) | [!String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Property(artist_description))] | !String.IsEmpty(ListItem.Property(album_description))</expression>
 	<expression name="infoscreen_tab_trailer">Container(4611).HasFocus(6)</expression>
@@ -1198,7 +1203,7 @@
 	</variable>
 
 	<!-- Waits for 9000 too: tagline, line and band come in together and the stack centres once. -->
-	<expression name="infoscreen_plot_up">[Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]] + $EXP[infoscreen_tab_plot] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text)) + [!$EXP[infoscreen_plot_wikidata] | $EXP[infoscreen_metadata_current]]</expression>
+	<expression name="infoscreen_plot_up">[Control.HasFocus(4611) | Control.HasFocus(4609) | $EXP[infoscreen_band_focus]] + [$EXP[infoscreen_tab_plot] | $EXP[infoscreen_tab_recap]] + $EXP[infoscreen_plot_current] + !String.IsEmpty(Container(9360).ListItem.Art(text)) + [!$EXP[infoscreen_plot_wikidata] | $EXP[infoscreen_metadata_current]]</expression>
 	<!-- A late answer changing the lines hides the page (not the darken) until 9360 re-serves. -->
 	<expression name="infoscreen_plot_shown">$EXP[infoscreen_plot_up] + String.IsEqual(Container(9360).ListItem.Property(params),Control.GetLabel(6936))</expression>
 
@@ -1222,6 +1227,8 @@
 							<visible allowhiddenfocus="true">false</visible>
 							<include content="atr_multiart_tiles_stamp" />
 							<include content="atr_infoscreen_trailer_leave" />
+							<!-- 9360 holds one page's text, so a show with a recap asks again as the tab changes. -->
+							<onfocus condition="$EXP[infoscreen_recap] + [$EXP[infoscreen_tab_plot] | $EXP[infoscreen_tab_recap]]">NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_item]&amp;mark=moved_item&amp;is=$INFO[Window(home).Property(moved_item)]&amp;window=$VAR[serve_windows_info])</onfocus>
 						</control>
 						<include content="btn_trailer">
 							<param name="enabled" value="$EXP[infoscreen_tab_trailer] + $EXP[infoscreen_trailer_inset]" />
@@ -1331,6 +1338,11 @@
 				<param name="window" value="music" />
 			</include>
 			<onclick>ClearProperty(infoscreen_browse,home)</onclick>
+		</item>
+		<item id="11">
+			<visible>$EXP[infoscreen_recap]</visible>
+			<label>$LOCALIZE[31602]</label>
+			<icon>icons/48/ClockCounterClockwise.png</icon>
 		</item>
 		<item id="7">
 			<visible>$EXP[infoscreen_tracks]</visible>
@@ -2312,12 +2324,14 @@
 	<!-- After the floor; plot via $INFO ($ESCINFO quotes) and last: the helper cuts at &KEY=. -->
 	<variable name="content_textrenderer_item">
 		<value condition="$EXP[infoscreen_plot] + $EXP[infoscreen_plot_wikidata] + !$EXP[infoscreen_metadata_current]">wait</value>
+		<value condition="$EXP[infoscreen_tab_recap]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=plot&amp;text_size=40&amp;text_line_height=1.13&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=416&amp;text_headings=true&amp;text=$INFO[Container(9000).ListItem.Property(recap)]</value>
 		<value condition="$EXP[infoscreen_plot] + String.IsEqual(ListItem.DBType,song)">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=plot&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=416&amp;text=$INFO[ListItem.Property(album_description)]</value>
 		<value condition="$EXP[infoscreen_plot]">info=text&amp;target=item&amp;identity_labels=ListItem.DBType,ListItem.DBID,ListItem.Label&amp;target_id=4360&amp;text_font=plot&amp;text_size=46&amp;text_line_height=1.1&amp;text_letter_spacing=-1.5&amp;text_width=1280&amp;text_height=416&amp;text=$INFO[ListItem.Plot]$INFO[ListItem.Property(artist_description)]$INFO[ListItem.Property(album_description)]</value>
 		<value>none</value>
 	</variable>
 
 	<variable name="label_heading_plot">
+		<value condition="$EXP[infoscreen_page_recap]"></value>
 		<value condition="$EXP[infoscreen_story] + !String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Container(9000).ListItem.Property(tagline))">$INFO[Container(9000).ListItem.Property(tagline)]</value>
 		<value>$VAR[label_identity_plot]</value>
@@ -2327,11 +2341,16 @@
 		<value>&amp;based_on_font=description_l&amp;based_on_width=1280&amp;heading_font=title_wide_xl&amp;heading_width=1280&amp;original_language=true&amp;set_suffix=$LOCALIZE[31241]&amp;story_bio=true&amp;story_caption_about=$LOCALIZE[31237]&amp;story_caption_awards=$LOCALIZE[31244]&amp;story_caption_collection=$LOCALIZE[31827]&amp;story_caption_depicts=$LOCALIZE[31818]&amp;story_caption_filmed_in=$LOCALIZE[31249]&amp;story_caption_font=description_s&amp;story_caption_genre=$LOCALIZE[515]&amp;story_caption_influences=$LOCALIZE[31824]&amp;story_caption_known_for=$LOCALIZE[31245]&amp;story_caption_lyricist=$LOCALIZE[38035]&amp;story_caption_mood=$LOCALIZE[175]&amp;story_caption_original_date=$LOCALIZE[38079]&amp;story_caption_original_language=$LOCALIZE[31250]&amp;story_caption_part_of=$LOCALIZE[31239]&amp;story_caption_producer=$LOCALIZE[38039]&amp;story_caption_set_in=$LOCALIZE[31184]&amp;story_caption_theme=$LOCALIZE[21895]&amp;story_caption_universe=$LOCALIZE[31238]&amp;story_caption_worked_in=$LOCALIZE[31246]&amp;story_chip_font=meta&amp;story_chip_gap=15&amp;story_chip_max=1480&amp;story_chip_padding=12&amp;story_chip_upper=true&amp;story_gap=60&amp;story_info=true&amp;story_paths=true&amp;story_scroll=true&amp;story_width=1480</value>
 	</variable>
 
+	<!-- recap_after=14: a show left two weeks or more gets the Previously tab. -->
+	<variable name="params_recap">
+		<value>&amp;recap=true&amp;recap_after=14&amp;recap_episodes=2&amp;recap_weeks=$LOCALIZE[31603]&amp;recap_months=$LOCALIZE[31604]&amp;recap_years=$LOCALIZE[31605]&amp;recap_resume=$LOCALIZE[31606]</value>
+	</variable>
+
 	<variable name="params_genre_row">
 		<value>&amp;chip_font=meta&amp;chip_gap=12&amp;chip_max=1480&amp;chip_padding=12&amp;chip_upper=true&amp;genre_paths=true&amp;genre_row=10</value>
 	</variable>
 
-	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + [$EXP[infoscreen_band_overflow] | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_links))]</expression>
+	<expression name="infoscreen_band_row">$EXP[infoscreen_plot_wikidata] + $EXP[infoscreen_metadata_current] + [$EXP[infoscreen_band_overflow] | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_links))] + !$EXP[infoscreen_page_recap]</expression>
 	<expression name="infoscreen_band_overflow">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_overflow))</expression>
 	<!-- A chip that leads nowhere takes focus once focus is in the band, to scroll past it, or where no chip in view leads anywhere. -->
 	<expression name="infoscreen_band_scrolls">$EXP[infoscreen_band_overflow] + [$EXP[infoscreen_band_focus] | String.IsEmpty(Container(9000).ListItem.Property(wikidata_band_links))]</expression>
@@ -2350,10 +2369,10 @@
 		<value>$VAR[color_artinfo_9302]</value>
 	</variable>
 
-	<expression name="infoscreen_heading_two">String.IsEqual(Container(9000).ListItem.Property(heading_lines),2)</expression>
+	<expression name="infoscreen_heading_two">String.IsEqual(Container(9000).ListItem.Property(heading_lines),2) + !$EXP[infoscreen_page_recap]</expression>
 	<expression name="infoscreen_plot_based_on">$EXP[infoscreen_story] + !String.IsEmpty(Container(9000).ListItem.Property(wikidata_based_on))</expression>
 	<expression name="infoscreen_plot_member">String.IsEqual(ListItem.DBType,artist) + [!String.IsEmpty(Container(9000).ListItem.Property(wikidata_members)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_member_of))]</expression>
-	<expression name="infoscreen_plot_line">$EXP[infoscreen_plot_based_on] | $EXP[infoscreen_plot_member]</expression>
+	<expression name="infoscreen_plot_line">$EXP[infoscreen_plot_based_on] | $EXP[infoscreen_plot_member] | $EXP[infoscreen_page_recap]</expression>
 	<expression name="infoscreen_plot_tight">$EXP[infoscreen_heading_two] + $EXP[infoscreen_plot_line]</expression>
 	<expression name="infoscreen_plot_wikidata">$EXP[infoscreen_story] | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)</expression>
 	<expression name="infoscreen_story_band">!String.IsEmpty(Container(9000).ListItem.Property(wikidata_set_in_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_about_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_universe_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_part_of_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_filmed_in_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_language_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_lyricist_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_producer_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_original_date_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_mood_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_theme_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_awards_1)) | !String.IsEmpty(Container(9000).ListItem.Property(wikidata_influences_1))</expression>
@@ -2395,6 +2414,7 @@
 			<param name="line_caption" value="$VAR[label_caption_plot_line]" />
 			<param name="line_label" value="$VAR[label_plot_line]" />
 			<param name="page_height" value="416" />
+			<param name="recap" value="true" />
 			<param name="tight" value="$EXP[infoscreen_plot_tight]" />
 			<param name="top" value="150" />
 			<param name="visible" value="Control.IsVisible(6975)" />
@@ -2402,7 +2422,7 @@
 		<include content="grp_story_band">
 			<param name="columns" value="blk_story_columns_plot" />
 			<param name="condition" value="Control.IsVisible(6975) + !Control.IsVisible(6970)" />
-			<param name="visible" value="Control.IsVisible(6975) + $EXP[infoscreen_plot_wikidata]" />
+			<param name="visible" value="Control.IsVisible(6975) + $EXP[infoscreen_plot_wikidata] + !$EXP[infoscreen_page_recap]" />
 		</include>
 		<!-- After the details page and these stacks: the blocks above read last frame's state. -->
 		<include content="prb_wikidata_landing" />
@@ -2422,6 +2442,8 @@
 		<param name="line_caption" />
 		<param name="line_label" />
 		<param name="page_height" />
+		<!-- Build-time: the page also serves the Previously tab. -->
+		<param name="recap" default="false" />
 		<param name="story" default="true" />
 		<param name="text_height" default="100%" />
 		<param name="tight" />
@@ -2439,6 +2461,10 @@
 				<itemgap>60</itemgap>
 				<!-- The spacers' top offsets count, so control coordinates must be on. -->
 				<usecontrolcoords>true</usecontrolcoords>
+				<include content="grp_recap_ago" condition="$PARAM[recap]">
+					<param name="condition" value="$PARAM[condition]" />
+					<param name="visible" value="$PARAM[visible]" />
+				</include>
 				<include content="blk_text_page">
 					<param name="color" value="$PARAM[color]" />
 					<param name="color_spotlight" value="$PARAM[color_spotlight]" />
@@ -2466,6 +2492,29 @@
 					<param name="label" value="$PARAM[line_label]" />
 					<param name="visible" value="[$PARAM[visible]] + [$PARAM[line]]" />
 				</include>
+			</include>
+		</definition>
+	</include>
+
+	<!-- The Previously tab's mono line, in place of a heading; the spacer closes up the heading's gap. -->
+	<include name="grp_recap_ago">
+		<param name="condition" />
+		<param name="visible" />
+		<definition>
+			<control type="label">
+				<visible>[$PARAM[visible]] + $EXP[infoscreen_page_recap]</visible>
+				<width>1280</width>
+				<height>30</height>
+				<label>$INFO[Container(9000).ListItem.Property(recap_ago)]</label>
+				<font>meta</font>
+				<textcolor>ghosted</textcolor>
+				<include content="efx_txt_entrance_conditional">
+					<param name="condition" value="$PARAM[condition]" />
+				</include>
+			</control>
+			<include content="grp_stack_spacer">
+				<param name="condition" value="[$PARAM[visible]] + $EXP[infoscreen_page_recap]" />
+				<param name="top" value="-141" />
 			</include>
 		</definition>
 	</include>
@@ -2601,12 +2650,16 @@
 	</include>
 
 	<variable name="label_caption_plot_line">
+		<value condition="$EXP[infoscreen_page_recap] + !String.IsEmpty(Container(9000).ListItem.Property(recap_stopped))">$LOCALIZE[31607]</value>
+		<value condition="$EXP[infoscreen_page_recap]">$LOCALIZE[31608]</value>
 		<value condition="$EXP[infoscreen_plot_based_on]">$LOCALIZE[31183]</value>
 		<value condition="!String.IsEmpty(Container(9000).ListItem.Property(wikidata_members))">$LOCALIZE[31243]</value>
 		<value>$LOCALIZE[31242]</value>
 	</variable>
 
 	<variable name="label_plot_line">
+		<value condition="$EXP[infoscreen_page_recap] + !String.IsEmpty(Container(9000).ListItem.Property(recap_stopped))">$INFO[Container(9000).ListItem.Property(recap_stopped)]</value>
+		<value condition="$EXP[infoscreen_page_recap]">$INFO[Container(9000).ListItem.Property(recap_last)]</value>
 		<value condition="$EXP[infoscreen_plot_based_on]">$INFO[Container(9000).ListItem.Property(wikidata_based_on)]</value>
 		<value>$INFO[Container(9000).ListItem.Property(wikidata_members)]$INFO[Container(9000).ListItem.Property(wikidata_member_of)]</value>
 	</variable>
