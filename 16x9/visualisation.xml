@@ -42,6 +42,7 @@
 	<expression name="visualisation_slide_shown">!Container(9300).IsUpdating + !String.IsEmpty(Control.GetLabel(3400))</expression>
 	<expression name="visualisation_cover_current">String.IsEqual(Window(home).Property(cover_file_visualisation),Player.Filenameandpath)</expression>
 	<expression name="visualisation_cover_switching">[Control.IsVisible(5323) + !Control.IsVisible(5324)] | [!Control.IsVisible(5323) + Control.IsVisible(5324)]</expression>
+	<expression name="visualisation_reason">!String.IsEmpty(MusicPlayer.Property(added_from)) + Integer.IsLess(Player.Time(secs),10)</expression>
 	<!-- MusicPlayer.Codec reports the decoder's ffmpeg codec name. -->
 	<expression name="visualisation_lossless">String.IsEqual(MusicPlayer.Codec,flac) | String.IsEqual(MusicPlayer.Codec,alac) | String.IsEqual(MusicPlayer.Codec,ape) | String.IsEqual(MusicPlayer.Codec,wavpack) | String.IsEqual(MusicPlayer.Codec,tta) | String.StartsWith(MusicPlayer.Codec,pcm) | String.StartsWith(MusicPlayer.Codec,dsd)</expression>
 
@@ -92,7 +93,7 @@
 	</variable>
 
 	<variable name="label_visualisation_eyebrow">
-		<value condition="!String.IsEmpty(MusicPlayer.Property(added_from))">$LOCALIZE[31981] $INFO[MusicPlayer.Property(added_from)]</value>
+		<value condition="Control.IsVisible(5353)">$LOCALIZE[31981] $INFO[MusicPlayer.Property(added_from)]</value>
 		<value condition="!String.IsEmpty(MusicPlayer.Year)">$INFO[MusicPlayer.Year]$INFO[MusicPlayer.Duration, · ]$VAR[label_visualisation_format, · ]</value>
 		<value condition="!String.IsEmpty(MusicPlayer.Duration)">$INFO[MusicPlayer.Duration]$VAR[label_visualisation_format, · ]</value>
 		<value>$VAR[label_visualisation_format]</value>
@@ -206,6 +207,10 @@
 			<animation effect="slide" end="0,0" time="transition_4x" reversible="false">Hidden</animation>
 		</control>
 		<include content="dly_visualisation_cover" />
+		<include content="dly_late_both_ways">
+			<param name="condition" value="$EXP[visualisation_reason]" />
+			<param name="id" value="5353" />
+		</include>
 		<!-- Waits for this song's cover size: Kodi keeps this window, so the size may be stale.
 		     cover_open is empty on the first frame, so a return on the same song fades in too. -->
 		<control type="group" id="5325">
@@ -474,6 +479,11 @@
 		</control>
 	</include>
 
+	<!-- Dips the line while the reason and the song's facts change places (5353, late both ways). -->
+	<include name="efx_visualisation_eyebrow">
+		<animation effect="fade" start="100" end="0" time="transition_0.5x" tween="sine" easing="inout" condition="[$EXP[visualisation_reason] + !Control.IsVisible(5353)] | [!$EXP[visualisation_reason] + Control.IsVisible(5353)]">Conditional</animation>
+	</include>
+
 	<include name="blk_visualisation_text">
 		<include content="grp_stack">
 			<param name="height" value="780" />
@@ -484,6 +494,7 @@
 			<itemgap>30</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
 			<include content="grp_identity_meta">
+				<param name="entrance" value="efx_visualisation_eyebrow" />
 				<param name="heart" value="$VAR[label_nowplaying_liked]" />
 				<param name="label" value="$VAR[label_visualisation_eyebrow]" />
 				<param name="liked" value="$EXP[musicosd_liked]" />
