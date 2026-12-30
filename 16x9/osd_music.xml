@@ -7,6 +7,8 @@
 	<expression name="musicosd_queue">MusicPlayer.PlaylistPlaying + !MusicPartyMode.Enabled</expression>
 	<!-- Past the queue's end Kodi stops and resets it; repeat one restarts the song. -->
 	<expression name="musicosd_next">MusicPartyMode.Enabled | Playlist.IsRepeat | Playlist.IsRepeatOne | Integer.IsLess(MusicPlayer.PlaylistPosition,MusicPlayer.PlaylistLength)</expression>
+	<!-- Kodi looks up every listed song's artwork first, so past this many songs the Playlist rail lists a stretch. -->
+	<expression name="musicosd_queue_long">Integer.IsGreater(Playlist.Length(music),200)</expression>
 	<!-- The OSD can't see 5510, so no lyrics or an instrumental count as no stage all song. -->
 	<expression name="musicosd_info_fixed">!Visualisation.Enabled + !$EXP[musicosd_stage_lyrics]</expression>
 	<expression name="musicosd_stage_lyrics">$EXP[lyrics_on] + [$EXP[lyrics_synced] | $EXP[lyrics_searching]]</expression>
@@ -442,6 +444,17 @@
 	<variable name="path_musicosd_albums">
 		<value condition="!System.GetBool(musiclibrary.showcompilationartists)">musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]&amp;albumartistsonly=true</value>
 		<value>musicdb://albums/?artistid=$INFO[Window(home).Property(player_artistid_1)]</value>
+	</variable>
+
+	<variable name="path_musicosd_playlist">
+		<value condition="$EXP[musicosd_queue_long]">plugin://script.copacetic.helper/?info=queue&amp;start=$INFO[Window(home).Property(queue_start)]&amp;revision=$INFO[Window(home).Property(playlist_revision)]</value>
+		<value>playlistmusic://?revision=$INFO[Window(home).Property(playlist_revision)]</value>
+	</variable>
+
+	<!-- Kodi lists a row sorted by none again at each song's start; a stretch need not be. -->
+	<variable name="sortby_musicosd_playlist">
+		<value condition="$EXP[musicosd_queue_long]">userpreference</value>
+		<value>none</value>
 	</variable>
 
 	<include name="blk_musicosd_backstage">
