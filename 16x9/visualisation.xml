@@ -114,6 +114,32 @@
 		<animation effect="slide" end="0,0" time="transition_5x" reversible="false">Hidden</animation>
 	</include>
 
+	<!-- Two blur copies, thinner where the mask is, over a Shadertoy style. -->
+	<include name="blk_visualisation_veil">
+		<param name="condition" />
+		<param name="diffuse" />
+		<param name="visible" />
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<include content="ani_conditional_fade1x">
+					<param name="condition" value="$PARAM[condition]" />
+					<param name="fadeout_delay" value="0.25x" />
+					<param name="fadeout_time" value="1x" />
+				</include>
+				<include content="img_blur_background">
+					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
+					<param name="colordiffuse" value="veil50" />
+					<param name="colordiffuse_0x" value="veil90" />
+					<param name="diffuse" value="$PARAM[diffuse]" />
+					<param name="dip_rest" value="false" />
+					<param name="entry_condition" value="!$EXP[blur_hold]" />
+					<param name="window_fades" value="true" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
 	<include name="blk_visualisation">
 		<include content="ctn_helper">
 			<param name="content" value="$VAR[content_artwork_visualisation]" />
@@ -222,7 +248,7 @@
 			<!-- Shadertoy shades every pixel of its control, so each style gets only its area; outside is black, as the shader's was.
 			     Each area starts at the screen's bottom left, as gl_FragCoord does (Shadertoy main.cpp). -->
 			<control type="visualisation" id="2">
-				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_bottom_style] + !$EXP[visualisation_glow_style]</visible>
+				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_bottom_style]</visible>
 				<include content="ani_conditional_fade0x">
 					<param name="condition" value="$EXP[visualisation_veiled]" />
 				</include>
@@ -231,7 +257,7 @@
 				<width>1920</width>
 				<height>1080</height>
 			</control>
-			<!-- 210 lines: LINES in waveform_spectrum, _both and _horizon.glsl, whose tallest peak is 200. -->
+			<!-- 210 lines: LINES in shared_fill and waveform_horizon.glsl, whose tallest peak is 200. -->
 			<control type="visualisation" id="2">
 				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_bottom_style]</visible>
 				<include content="ani_conditional_fade0x">
@@ -241,15 +267,6 @@
 				<top>870</top>
 				<width>1920</width>
 				<height>210</height>
-			</control>
-			<control type="visualisation" id="2">
-				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_glow_style]</visible>
-				<include content="ani_conditional_fade0x">
-					<param name="condition" value="$EXP[visualisation_veiled]" />
-				</include>
-				<animation effect="fade" start="0" end="0" time="0">WindowClose</animation>
-				<width>1920</width>
-				<height>1080</height>
 			</control>
 			<!-- One blur copy at 95% over Waveform's opaque lines ghosts them in the art's colour. -->
 			<control type="group">
@@ -267,79 +284,31 @@
 			</control>
 			<!-- Shadertoy's black is opaque, so its veil keeps the dip filler drawn at rest too: one shown only in a change dimmed the visualiser.
 			     Two groups, as a mask is fixed (the lyrics stage has no cover); the one leaving starts late, or the black shows between them. -->
+			<!-- Thinner in a ring round the cover and along the bottom, where the glow and fills draw. -->
+			<include content="blk_visualisation_veil">
+				<param name="condition" value="$EXP[visualisation_blur] + $EXP[visualisation_ring]" />
+				<param name="diffuse" value="masks/veil_shadertoy.png" />
+				<param name="visible" value="$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_glow_style] + !$EXP[visualisation_art_style]" />
+			</include>
+			<!-- Thinner along the bottom only, so lyrics keep the full veil. -->
+			<include content="blk_visualisation_veil">
+				<param name="condition" value="$EXP[visualisation_blur] + !$EXP[visualisation_ring]" />
+				<param name="diffuse" value="masks/veil_shadertoy_stage.png" />
+				<param name="visible" value="$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_glow_style] + !$EXP[visualisation_art_style]" />
+			</include>
+			<!-- Bass glow's own: thinner on the left, fading out to the right edge. -->
+			<include content="blk_visualisation_veil">
+				<param name="condition" value="$EXP[visualisation_blur] + $EXP[visualisation_glow]" />
+				<param name="diffuse" value="masks/veil_shadertoy_glow.png" />
+				<param name="visible" value="$EXP[visualisation_waveform] + $EXP[visualisation_glow_style]" />
+			</include>
+			<!-- The whole blur, over Bass glow while no cover shows, or its light is left alone, and over an art_ style until it draws.
+			     Its own group, so a hidden one checks none of the inner conditions. -->
 			<control type="group">
-				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_glow_style] + !$EXP[visualisation_art_style]</visible>
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[visualisation_blur] + $EXP[visualisation_ring]" />
-					<param name="fadeout_delay" value="0.25x" />
-					<param name="fadeout_time" value="1x" />
-				</include>
-				<include content="img_blur_background">
-					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-					<param name="colordiffuse" value="veil50" />
-					<param name="colordiffuse_0x" value="veil90" />
-					<!-- Thinner in a ring round the cover and along the bottom, where the glow and fills draw. -->
-					<param name="diffuse" value="masks/veil_shadertoy.png" />
-					<param name="dip_rest" value="false" />
-					<param name="entry_condition" value="!$EXP[blur_hold]" />
-					<param name="window_fades" value="true" />
-				</include>
-			</control>
-			<control type="group">
-				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_shadertoy] + !$EXP[visualisation_glow_style] + !$EXP[visualisation_art_style]</visible>
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[visualisation_blur] + !$EXP[visualisation_ring]" />
-					<param name="fadeout_delay" value="0.25x" />
-					<param name="fadeout_time" value="1x" />
-				</include>
-				<include content="img_blur_background">
-					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-					<param name="colordiffuse" value="veil50" />
-					<param name="colordiffuse_0x" value="veil90" />
-					<!-- Thinner along the bottom only, so lyrics keep the full veil. -->
-					<param name="diffuse" value="masks/veil_shadertoy_stage.png" />
-					<param name="dip_rest" value="false" />
-					<param name="entry_condition" value="!$EXP[blur_hold]" />
-					<param name="window_fades" value="true" />
-				</include>
-			</control>
-			<!-- Bass glow's own two: thinner on the left, fading out to the right edge, and with no cover the whole blur, as no light is left on screen alone. -->
-			<control type="group">
-				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_glow_style]</visible>
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[visualisation_blur] + $EXP[visualisation_glow]" />
-					<param name="fadeout_delay" value="0.25x" />
-					<param name="fadeout_time" value="1x" />
-				</include>
-				<include content="img_blur_background">
-					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-					<param name="colordiffuse" value="veil50" />
-					<param name="colordiffuse_0x" value="veil90" />
-					<param name="diffuse" value="masks/veil_shadertoy_glow.png" />
-					<param name="dip_rest" value="false" />
-					<param name="entry_condition" value="!$EXP[blur_hold]" />
-					<param name="window_fades" value="true" />
-				</include>
-			</control>
-			<control type="group">
-				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_glow_style]</visible>
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[visualisation_blur] + !$EXP[visualisation_glow]" />
-					<param name="fadeout_delay" value="0.25x" />
-					<param name="fadeout_time" value="1x" />
-				</include>
-				<include content="img_blur_background">
-					<param name="close_condition" value="!$EXP[blur_hold_next] | $EXP[effects_slideshow_blur]" />
-					<param name="entry_condition" value="!$EXP[blur_hold]" />
-					<param name="window_fades" value="true" />
-				</include>
-			</control>
-			<!-- Its own group, so a hidden one checks none of the inner conditions. -->
-			<control type="group">
-				<visible>$EXP[visualisation_waveform] + $EXP[visualisation_art_style]</visible>
+				<visible>$EXP[visualisation_waveform] + [$EXP[visualisation_glow_style] | $EXP[visualisation_art_style]]</visible>
 				<control type="group">
 					<include content="ani_conditional_fade1x">
-						<param name="condition" value="$EXP[visualisation_blur] + [$EXP[visualisation_art_hidden]]" />
+						<param name="condition" value="$EXP[visualisation_blur] + [[$EXP[visualisation_glow_style] + !$EXP[visualisation_glow]] | [$EXP[visualisation_art_style] + [$EXP[visualisation_art_hidden]]]]" />
 						<param name="fadeout_delay" value="0.25x" />
 						<param name="fadeout_time" value="1x" />
 					</include>
