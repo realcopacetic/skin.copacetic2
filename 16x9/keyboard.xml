@@ -3,23 +3,11 @@
 	<expression name="search_input_focused">[Control.HasFocus(4200) | Control.HasFocus(215) | Control.HasFocus(216)]</expression>
 	<expression name="search_keys_focused">[Control.HasFocus(215) | Control.HasFocus(216)]</expression>
 
-	<!-- One likely next letter: typed like a key, then the helper offers what follows it. -->
-	<include name="search_next_key">
-		<param name="visible" default="true" />
-		<definition>
-			<item>
-				<visible>$PARAM[visible]</visible>
-				<label>$INFO[Window(home).Property(search_next.$PARAM[slot].label)]</label>
-				<onclick>SetProperty(search_query,"$INFO[Window(home).Property(search_query)]$INFO[Window(home).Property(search_next.$PARAM[slot])]",home)</onclick>
-				<onclick>SetProperty(search_log,"$INFO[Window(home).Property(search_log)]$INFO[Window(home).Property(search_next.$PARAM[slot])]",home)</onclick>
-				<onclick>SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]n$INFO[Container(216).CurrentItem],home)</onclick>
-				<onclick>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=$VAR[serve_wait])</onclick>
-				<onclick>NotifyAll(script.copacetic.helper,search_next?prefix=search_next&amp;slots=5&amp;fallback=215&amp;focus=216&amp;if=Control.HasFocus(216))</onclick>
-				<onclick>ClearProperty(search_opened_query,home)</onclick>
-				<onclick condition="!$EXP[search_has_results] + $EXP[search_rails_pending] + String.IsEqual(Window(home).Property(search_query),Window(home).Property(search_opened_query))">SetProperty(search_opened_query,"$INFO[Window(home).Property(search_query)]",home)</onclick>
-			</item>
-		</definition>
-	</include>
+	<!-- With no query a path that lists nothing: Kodi keeps the last items on an empty one. -->
+	<variable name="content_search_titles">
+		<value condition="!String.IsEmpty(Window(home).Property(search_query))">plugin://script.copacetic.helper/?info=search_best&amp;limit=6&amp;new_days=$INFO[Skin.String(new_days)]&amp;query=$INFO[Window(home).Property(search_query)]</value>
+		<value>special://skin/extras/playlists/empty.xsp</value>
+	</variable>
 
 	<!-- The engine hides keys its layout leaves empty and rows fill from the left, so an empty column has only empty ones after it. -->
 	<expression name="kb_col_10_empty">![Control.IsVisible(110) | Control.IsVisible(130) | Control.IsVisible(150) | Control.IsVisible(170)]</expression>
@@ -118,7 +106,6 @@
 						<onclick>SetProperty(search_log,"$INFO[Window(home).Property(search_log)] ",home)</onclick>
 						<onclick>SetProperty(moved_primary,m$INFO[System.Time(hh:mm:ss)]$INFO[Container(215).CurrentItem],home)</onclick>
 						<onclick>NotifyAll(script.copacetic.helper,serve?lists=$VAR[serve_lists_primary]&amp;mark=moved_primary&amp;is=$INFO[Window(home).Property(moved_primary)]&amp;wait=$VAR[serve_wait])</onclick>
-						<onclick>NotifyAll(script.copacetic.helper,search_next?prefix=search_next&amp;slots=5&amp;fallback=215&amp;focus=216&amp;if=Control.HasFocus(216) | [Control.HasFocus(215) %2B Integer.IsEqual(Container(215).CurrentItem%2C$INFO[Container(215).CurrentItem])])</onclick>
 						<onclick>ClearProperty(search_opened_query,home)</onclick>
 						<onclick condition="!$EXP[search_has_results] + $EXP[search_rails_pending] + String.IsEqual(Window(home).Property(search_query),Window(home).Property(search_opened_query))">SetProperty(search_opened_query,"$INFO[Window(home).Property(search_query)]",home)</onclick>
 					</item>
@@ -128,12 +115,11 @@
 						<onclick>SetProperty(search_log,"$INFO[Window(home).Property(search_log)]←",home)</onclick>
 						<onclick>NotifyAll(script.copacetic.helper,search_backspace?hold=search_opened_query&amp;hold_while=Control.IsVisible(6008)&amp;ring=serve?lists=$VAR[serve_lists_primary]%26mark=moved_primary%26wait=$VAR[serve_wait])</onclick>
 						<onclick condition="![!$EXP[search_has_results] + $EXP[search_rails_pending] + String.IsEqual(Window(home).Property(search_query),Window(home).Property(search_opened_query))]">ClearProperty(search_opened_query,home)</onclick>
-						<onclick>NotifyAll(script.copacetic.helper,search_next?prefix=search_next&amp;slots=5)</onclick>
 					</item>
 					<!-- Speak a title, its icon drawn after the panel: Kodi only hears a whole phrase at once on Android. -->
 					<item>
 						<visible>System.Platform.Android</visible>
-						<onclick>NotifyAll(script.copacetic.helper,search_speak?heading=$LOCALIZE[137]&amp;prefix=search_next&amp;slots=5&amp;ring=serve?lists=$VAR[serve_lists_primary]%26mark=moved_primary%26wait=$VAR[serve_wait])</onclick>
+						<onclick>NotifyAll(script.copacetic.helper,search_speak?heading=$LOCALIZE[137]&amp;ring=serve?lists=$VAR[serve_lists_primary]%26mark=moved_primary%26wait=$VAR[serve_wait])</onclick>
 					</item>
 				</content>
 				<itemlayout width="48" height="48">
@@ -150,6 +136,7 @@
 				<focusedlayout width="48" height="48">
 					<include content="btn_window_landing" />
 					<control type="image">
+						<visible>!Control.HasFocus(216)</visible>
 						<left>12</left>
 						<right>12</right>
 						<bottom>0</bottom>
@@ -164,15 +151,23 @@
 						<label>$INFO[ListItem.Label]</label>
 						<font>description_l</font>
 						<textcolor>ghosted</textcolor>
+						<include content="ani_{type}_fade">
+							<param name="condition" value="Control.HasFocus(216)" />
+							<param name="end" value="50" />
+							<param name="start" value="100" />
+							<param name="type" value="Conditional" />
+						</include>
 					</control>
 				</focusedlayout>
-				<ondown>ActivateWindow(home)</ondown>
+				<ondown condition="!Container(216).IsUpdating + Integer.IsGreater(Container(216).NumItems,0)">SetFocus(216,0,absolute)</ondown>
+				<ondown condition="!Container(216).IsUpdating + !Integer.IsGreater(Container(216).NumItems,0)">ActivateWindow(home)</ondown>
+				<ondown condition="Container(216).IsUpdating">noop</ondown>
 				<onback>ActivateWindow(home)</onback>
 				<include content="ani_conditional_fade1x">
 					<param name="condition" value="$EXP[search_keys_focused]" />
 					<param name="fadeout_time" value="1x" />
 				</include>
-				<include content="atr_search_keys_right" />
+				<include content="atr_search_input_right" />
 				<include content="atr_artwork_visit_stamp">
 					<param name="hold" value="$EXP[search_from_rail]" />
 					<param name="id" value="215" />
@@ -198,73 +193,96 @@
 					<texture colordiffuse="ghosted">icons/48/Microphone.png</texture>
 				</control>
 			</control>
-			<!-- The letters likeliest to come next (helper search_next), beside the keys. -->
+			<include content="ctn_search_titles" />
+		</control>
+	</include>
+
+	<!-- The best matches under the keys: six rows from 30 below the panel. -->
+	<include name="ctn_search_titles">
+		<control type="group">
+			<left>16</left>
+			<bottom>-318</bottom>
+			<width>440</width>
+			<height>288</height>
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="$EXP[search_keys_focused]" />
+				<param name="fadeout_time" value="1x" />
+			</include>
+			<!-- Out at once with each key, so no title shows under a query it isn't for. -->
+			<include content="ani_conditional_fade1x">
+				<param name="condition" value="!Container(216).IsUpdating" />
+			</include>
 			<control type="list" id="216">
-				<left>380</left>
-				<top>40</top>
-				<width>48</width>
-				<height>240</height>
+				<width>440</width>
+				<height>288</height>
 				<orientation>vertical</orientation>
-				<content>
-					<!-- The first is always there: an empty list can't take the focus the helper gives it. -->
-					<include content="search_next_key">
-						<param name="slot" value="1" />
-					</include>
-					<include content="search_next_key">
-						<param name="slot" value="2" />
-						<param name="visible" value="!String.IsEmpty(Window(home).Property(search_next.2))" />
-					</include>
-					<include content="search_next_key">
-						<param name="slot" value="3" />
-						<param name="visible" value="!String.IsEmpty(Window(home).Property(search_next.3))" />
-					</include>
-					<include content="search_next_key">
-						<param name="slot" value="4" />
-						<param name="visible" value="!String.IsEmpty(Window(home).Property(search_next.4))" />
-					</include>
-					<include content="search_next_key">
-						<param name="slot" value="5" />
-						<param name="visible" value="!String.IsEmpty(Window(home).Property(search_next.5))" />
-					</include>
-				</content>
-				<itemlayout width="48" height="48">
+				<content target="videos" sortby="userpreference" sortorder="ascending" limit="6" browse="never">$VAR[content_search_titles]</content>
+				<itemlayout width="440" height="48">
 					<control type="label">
-						<width>48</width>
+						<width>360</width>
 						<height>48</height>
-						<align>center</align>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
-						<font>description_l</font>
-						<textcolor>ghosted</textcolor>
+						<font>description_s</font>
+						<textcolor>ghosted50</textcolor>
 					</control>
+					<include content="txt_search_title_year" />
 				</itemlayout>
-				<focusedlayout width="48" height="48">
-					<control type="image">
-						<visible>Control.HasFocus(216)</visible>
-						<left>12</left>
-						<right>12</right>
-						<bottom>0</bottom>
-						<height>2</height>
-						<texture colordiffuse="ghosted">common/white.png</texture>
-					</control>
+				<focusedlayout width="440" height="48">
+					<include content="btn_window_landing" />
 					<control type="label">
-						<width>48</width>
+						<width>360</width>
 						<height>48</height>
-						<align>center</align>
 						<aligny>center</aligny>
 						<label>$INFO[ListItem.Label]</label>
-						<font>description_l</font>
+						<font>description_s</font>
 						<textcolor>ghosted</textcolor>
+						<include content="ani_{type}_fade">
+							<param name="condition" value="!Control.HasFocus(216)" />
+							<param name="end" value="50" />
+							<param name="start" value="100" />
+							<param name="type" value="Conditional" />
+						</include>
 					</control>
+					<include content="txt_search_title_year" />
 				</focusedlayout>
-				<onleft>215</onleft>
+				<onup>215</onup>
+				<ondown>ActivateWindow(home)</ondown>
 				<onback>ActivateWindow(home)</onback>
-				<include content="ani_conditional_fade1x">
-					<param name="condition" value="$EXP[search_keys_focused]" />
-					<param name="fadeout_time" value="1x" />
-				</include>
 				<include content="atr_search_input_right" />
 			</control>
+			<!-- As wide as the title: only a button takes its text's width, and Kodi draws none inside a list. -->
+			<control type="group">
+				<visible>Control.HasFocus(216)</visible>
+				<animation effect="slide" end="0,48" time="0" condition="Container(216).Position(1)">Conditional</animation>
+				<animation effect="slide" end="0,96" time="0" condition="Container(216).Position(2)">Conditional</animation>
+				<animation effect="slide" end="0,144" time="0" condition="Container(216).Position(3)">Conditional</animation>
+				<animation effect="slide" end="0,192" time="0" condition="Container(216).Position(4)">Conditional</animation>
+				<animation effect="slide" end="0,240" time="0" condition="Container(216).Position(5)">Conditional</animation>
+				<control type="button">
+					<enable>false</enable>
+					<width max="360">auto</width>
+					<height>46</height>
+					<textoffsetx>0</textoffsetx>
+					<label>$INFO[Container(216).ListItem.Label]</label>
+					<font>description_s</font>
+					<disabledcolor>transparent</disabledcolor>
+					<texturenofocus border="1,0,1,4" infill="false" colordiffuse="ghosted">controls/Underline.png</texturenofocus>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<include name="txt_search_title_year">
+		<control type="label">
+			<right>0</right>
+			<width>70</width>
+			<height>48</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<label>$INFO[ListItem.Year]</label>
+			<font>meta</font>
+			<textcolor>ghosted50</textcolor>
 		</control>
 	</include>
 
