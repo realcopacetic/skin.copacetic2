@@ -23,7 +23,9 @@
 	<expression name="blur_payload">!String.IsEmpty(Container(9300).ListItem.Art(background)) + [!$EXP[infoscreen_context] | $EXP[infoscreen_floor_current]] + ![$EXP[effects_slideshow_blur] + $EXP[infoscreen_rail_art]]</expression>
 	<!-- Home keeps its last blur and darken until the new item's land together (dly_blur_land). -->
 	<expression name="blur_waiting">Window.Is(home) + !Control.IsVisible(6949)</expression>
-	<expression name="blur_held">$EXP[blur_hold] + ![!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))]</expression>
+	<!-- A move is stamped in its cursor alone (atr_artwork_cursor), so the serve may carry either. -->
+	<expression name="blur_served">[!String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))] | [!String.IsEmpty(Container(9300).ListItem.Property(identity)) + [String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_primary)) | String.IsEqual(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_cursor_secondary))]]</expression>
+	<expression name="blur_held">$EXP[blur_hold] + !$EXP[blur_served]</expression>
 	<!-- Window.Is reads the window the condition runs in, so only a window's own mounts. -->
 	<expression name="blur_hold">!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[infoscreen_context] + !$EXP[pvrinfo_context] + !Window.Is(musicosd)</expression>
 	<!-- Read only as a window closes and in its unload: Kodi names the next window before both. -->
@@ -58,7 +60,7 @@
 
 	<!-- Ends a replaced hold before the stamp moves the visit on, or it returns until a serve. -->
 	<include name="atr_blur_hold_release">
-		<onfocus condition="!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog] + !String.IsEmpty(Window(home).Property(artwork_visit)) + String.EndsWith(Container(9300).ListItem.Property(identity),Window(home).Property(artwork_visit))">ClearProperty(blur_hold,home)</onfocus>
+		<onfocus condition="!String.IsEmpty(Window(home).Property(blur_hold)) + !$EXP[blur_hold_dialog] + $EXP[blur_served]">ClearProperty(blur_hold,home)</onfocus>
 	</include>
 
 	<!-- Each profile's own last picture (the helper's splash/), so a switch never shows the last profile's slide; the shared splash.jpg isn't read. -->
