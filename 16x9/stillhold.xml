@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- MOCK-UP, Movies window only: the big picture stays still while Left or Right is held. -->
+	<!-- true: the picture softens to its own blur. false: it stays sharp and dims. -->
+	<expression name="still_soft">false</expression>
+	<!-- From the third quick step until 200 ms after the last. The second leg answers in that step's own frame: 6390 still reads as before it. -->
+	<expression name="still_holding">Control.IsVisible(6391) | [Control.IsVisible(6390) + [Container.OnNext | Container.OnPrevious]]</expression>
+
+	<include name="dly_latch_still">
+		<!-- Before 6390, so a step reads whether the one before it was under 200 ms ago. -->
+		<control type="group" id="6391">
+			<visible>Control.IsVisible(6390) + [Container.OnNext | Container.OnPrevious | Control.IsVisible(6391)]</visible>
+		</control>
+		<control type="group" id="6390">
+			<visible>Container.OnNext | Container.OnPrevious</visible>
+			<animation effect="slide" end="0,0" time="200" reversible="false">Hidden</animation>
+		</control>
+		<!-- Outlasts the hold by the cover's fade (0.5x and 1x). -->
+		<control type="group" id="6392">
+			<visible>$EXP[still_holding]</visible>
+			<animation effect="slide" end="0,0" time="transition_1.75x" reversible="false">Hidden</animation>
+		</control>
+		<!-- Hidden from the hold's first frame, so the images inside keep the picture that was up. -->
+		<control type="group">
+			<visible>![$EXP[still_holding]] + !Control.IsVisible(6392)</visible>
+			<control type="image" id="6394">
+				<visible>false</visible>
+				<texture>$VAR[texture_primary_fanart0]</texture>
+			</control>
+			<control type="image" id="6395">
+				<visible>false</visible>
+				<texture>$INFO[Container(9300).ListItem.Art(background)]</texture>
+			</control>
+		</control>
+	</include>
+
+	<include name="grp_still_cover">
+		<param name="backing" default="false" />
+		<param name="darken" default="false" />
+		<param name="darken_condition" default="true" />
+		<param name="diffuse" default="common/white" />
+		<definition>
+			<control type="group">
+				<!-- In at once, as this picture is already up; out over the new one, which has 0.5x to load. -->
+				<animation effect="fade" start="100" end="0" time="transition_1x" delay="transition_0.5x" tween="sine" easing="inout" condition="![$EXP[still_holding]]" reversible="false">Conditional</animation>
+				<control type="image">
+					<visible>$PARAM[backing] + $EXP[still_soft]</visible>
+					<aspectratio>scale</aspectratio>
+					<texture background="true">$INFO[Control.GetLabel(6395)]</texture>
+					<include content="efx_art_darken" />
+				</control>
+				<control type="image">
+					<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+					<texture background="true" diffuse="$PARAM[diffuse].png">$INFO[Control.GetLabel(6394)]</texture>
+					<include content="efx_art_darken" condition="$PARAM[darken]">
+						<param name="condition" value="$PARAM[darken_condition]" />
+						<param name="time" value="1x" />
+					</include>
+					<animation effect="fadediffuse" end="ff808080" time="transition_1x" tween="sine" easing="inout" condition="[$EXP[still_holding] | Control.IsVisible(6392)] + !$EXP[still_soft]" reversible="false">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="transition_1x" tween="sine" easing="inout" condition="[$EXP[still_holding] | Control.IsVisible(6392)] + $EXP[still_soft]" reversible="false">Conditional</animation>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="lbl_still_title">
+		<param name="align" default="center" />
+		<param name="bottom" />
+		<param name="font" />
+		<param name="height" />
+		<param name="width" default="1320" />
+		<definition>
+			<control type="label">
+				<centerleft>50%</centerleft>
+				<bottom>$PARAM[bottom]</bottom>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<align>$PARAM[align]</align>
+				<label>$INFO[ListItem.Label]$INFO[ListItem.Year, • ]</label>
+				<font>$PARAM[font]</font>
+				<textcolor>ghosted</textcolor>
+				<animation effect="fade" start="100" end="0" time="transition_0.5x" condition="![$EXP[still_holding]]">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="transition_0.5x" condition="$EXP[still_holding]">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+</includes>
