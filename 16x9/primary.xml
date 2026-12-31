@@ -212,15 +212,59 @@
 	<!-- Piers decodes background art per drawn size (scale and stretch alike), and a box under
 	     8 px asks for the full image: a sized preload gives the drawn size and sits off screen. -->
 	<include name="img_layout_preload">
+		<param name="colordiffuse" default="ffffffff" />
 		<param name="texture" />
 		<definition>
 			<control type="image">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<texture background="true">$PARAM[texture]</texture>
+				<texture background="true" colordiffuse="$PARAM[colordiffuse]">$PARAM[texture]</texture>
 				<nested />
 			</control>
 		</definition>
+	</include>
+
+	<!-- Kodi sends a picture to the graphics chip when it first draws it: this draws a see-through 1 px edge of the next and previous ones,
+	     at the size they show at, once the slide is over. A press restarts the wait; the previous one waits 75 ms more, so no frame sends two. -->
+	<include name="grp_upload_ahead">
+		<param name="delay_next" default="2x" />
+		<param name="delay_previous" default="2.25x" />
+		<definition>
+			<include content="img_upload_ahead">
+				<param name="delay" value="$PARAM[delay_next]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="open" value="3x" />
+				<param name="texture" value="$PARAM[texture_next]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="$PARAM[width]" />
+			</include>
+			<include content="img_upload_ahead">
+				<param name="delay" value="$PARAM[delay_previous]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="id" value="$PARAM[id]" />
+				<param name="open" value="4x" />
+				<param name="texture" value="$PARAM[texture_previous]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="width" value="$PARAM[width]" />
+			</include>
+		</definition>
+	</include>
+
+	<include name="img_upload_ahead">
+		<control type="group">
+			<left>1919</left>
+			<visible>[$PARAM[visible]] + $EXP[view_settled] + Control.HasFocus($PARAM[id]) + !Container($PARAM[id]).OnNext + !Container($PARAM[id]).OnPrevious</visible>
+			<!-- Shown as its window opens, a group skips its Visible wait. -->
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_$PARAM[open]">WindowOpen</animation>
+			<animation effect="fade" start="100" end="100" time="0" delay="transition_$PARAM[delay]">Visible</animation>
+			<include content="img_layout_preload">
+				<param name="colordiffuse" value="00ffffff" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="texture" value="$PARAM[texture]" />
+				<param name="width" value="$PARAM[width]" />
+			</include>
+		</control>
 	</include>
 
 	<include name="blk_layouts">
