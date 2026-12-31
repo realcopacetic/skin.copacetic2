@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- MOCK-UP, Movies window only: when presses outpace parallax, one still picture changes in place instead of sliding. -->
+	<!-- true: it crossfades to each film. false: it cuts to it (0 ms). -->
+	<expression name="still_fade">true</expression>
+	<!-- From the second press within 300 ms (parallax_hot's own time) until 300 ms after the last. The second leg answers in that press's own frame: 6390 still reads as before it. -->
+	<expression name="still_fast">Control.IsVisible(6391) | [Control.IsVisible(6390) + [Container.OnNext | Container.OnPrevious]]</expression>
+
+	<!-- Empty at rest, so nothing extra is loaded and each fast run fades in from the picture kept below. -->
+	<variable name="texture_still_fast">
+		<value condition="$EXP[still_fast]">$VAR[texture_primary_fanart0]</value>
+	</variable>
+
+	<include name="dly_latch_still">
+		<!-- Before 6390, so a press reads whether the one before it was under 300 ms ago. -->
+		<control type="group" id="6391">
+			<visible>Control.IsVisible(6390) + [Container.OnNext | Container.OnPrevious | Control.IsVisible(6391)]</visible>
+		</control>
+		<!-- Rests from each press until 300 ms after it, so the image inside keeps the film the running wipe is leaving. -->
+		<control type="group">
+			<visible>!Control.IsVisible(6390) + !Container.OnNext + !Container.OnPrevious</visible>
+			<control type="image" id="6394">
+				<visible>false</visible>
+				<texture>$VAR[texture_primary_fanart0]</texture>
+			</control>
+		</control>
+		<control type="group" id="6390">
+			<visible>Container.OnNext | Container.OnPrevious</visible>
+			<animation effect="slide" end="0,0" time="transition_1x" reversible="false">Hidden</animation>
+		</control>
+	</include>
+
+	<!-- The plain slide (nf, pf) would otherwise return for its last 225 ms as the still picture leaves. -->
+	<include name="ani_still_hide_slides">
+		<animation effect="fade" start="100" end="0" time="0" condition="[$EXP[still_fast]] | [String.EndsWith(Window(home).Property(parallax_layer),f) + !Container.OnNext + !Container.OnPrevious]" reversible="false">Conditional</animation>
+	</include>
+
+	<include name="grp_still_fast">
+		<param name="darken" default="false" />
+		<param name="darken_condition" default="true" />
+		<param name="diffuse" default="common/white" />
+		<definition>
+			<!-- By alpha, not visibility: an image that comes back from hidden skips its fade. -->
+			<control type="group">
+				<visible>$EXP[still_fade]</visible>
+				<animation effect="fade" start="100" end="0" time="0" condition="![$EXP[still_fast]]" reversible="false">Conditional</animation>
+				<control type="image">
+					<visible>$EXP[still_fast]</visible>
+					<!-- Gone once the first fade is done, or it shows through every later one. The live art under it is already the new film. -->
+					<animation effect="fade" start="100" end="0" time="transition_1x" condition="$EXP[still_fast]" reversible="false">Conditional</animation>
+					<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+					<texture background="true" diffuse="$PARAM[diffuse].png">$INFO[Control.GetLabel(6394)]</texture>
+					<include content="efx_art_darken" condition="$PARAM[darken]">
+						<param name="condition" value="$PARAM[darken_condition]" />
+						<param name="time" value="1x" />
+					</include>
+				</control>
+				<control type="image">
+					<aspectratio scalediffuse="false" align="center" aligny="center">scale</aspectratio>
+					<texture background="true" diffuse="$PARAM[diffuse].png">$VAR[texture_still_fast]</texture>
+					<fadetime>transition_1x</fadetime>
+					<include content="efx_art_darken" condition="$PARAM[darken]">
+						<param name="condition" value="$PARAM[darken_condition]" />
+						<param name="time" value="1x" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+</includes>
