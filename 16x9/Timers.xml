@@ -225,7 +225,7 @@
 
 	<timer>
 		<name>info_ahead</name>
-		<description>info reads its XML (as load_ahead) under the splash, once the logo has drawn in, as it stops the picture for up to 2 s. Kodi goes through the timers by name every 0.5 s, so one named before splash first sees it running 0.5 s on. With no logo it opens with the splash. A prompt or a film leaves it to load_ahead</description>
+		<description>info reads its XML (as load_ahead) under the splash, once the logo has drawn in, as it stops the picture for up to 2 s. Kodi goes through the timers by name every 0.5 s, so one named before splash first sees it running 0.5 s on. With no logo it opens with the splash. Skipped under a prompt or a film: info's first open then reads it</description>
 		<start>!String.IsEmpty(Window(home).Property(splash)) + [Skin.TimerIsRunning(splash) | Skin.HasSetting(splash_logo_skip)] + Window.IsActive(home) + String.IsEqual(Window(home).Property(load_ahead_next),movieinformation) + !System.HasActiveModalDialog + !Player.HasMedia</start>
 		<stop>true</stop>
 		<onstart>SetProperty(load_ahead,1,home)</onstart>
@@ -309,7 +309,8 @@
 		<start reset="true">!String.IsEmpty(Window(home).Property(helper_reloading))</start>
 		<stop>String.IsEmpty(Window(home).Property(helper_reloading)) | [String.IsEqual(Window(home).Property(helper_reloading),reload) + !Control.IsVisible(6000) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),1)] | [!String.IsEqual(Window(home).Property(helper_reloading),rebuild) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),10)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(reload_splash),60)</stop>
 		<onstart>ClearProperty(rails_open,home)</onstart>
-		<!-- A reload drops every loaded window, so load_ahead starts over. -->
+		<!-- A reload drops every loaded window, so load_ahead starts over, and the visualisation reads the music OSD again. -->
+		<onstop condition="String.IsEqual(Window(home).Property(helper_reloading),reload)">ClearProperty(musicosd_open,home)</onstop>
 		<onstop condition="String.IsEqual(Window(home).Property(helper_reloading),reload) + !String.IsEmpty(Window(home).Property(load_ahead_next))">SetProperty(load_ahead_next,movieinformation,home)</onstop>
 		<onstop>ClearProperty(helper_reloading,home)</onstop>
 		<onstop condition="!System.ScreenSaverActive + !System.DPMSActive">ResetScreensaver</onstop>
